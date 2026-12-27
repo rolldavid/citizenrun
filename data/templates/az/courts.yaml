@@ -1956,7 +1956,10 @@ government_types:
         roster_url: null
       - key: 'justice-of-the-peace-placeholder'
         office_type: 'justice-of-the-peace'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Maricopa County$)'
+          population_min: null
+          population_max: null
         title: 'Justice of the Peace, {jurisdiction}'
         seats:
           arrangement: 'at_large'
@@ -2001,7 +2004,12 @@ government_types:
             citation: 'A.R.S. § 22-201(C)'
         pay:
           local: true
-        pay_range: null
+        pay_range:
+          min_cents: 5000000
+          max_cents: 14000000
+          source_url: 'https://www.azleg.gov/ars/22/00125.htm'
+          quote: 'Each justice of the peace shall be paid a percentage of the salary of a superior court judge based on the following schedule: 1. Five hundred or more judicial productivity credits equals seventy percent. 2. Two hundred or more but less than five hundred judicial productivity credits equals sixty-five percent. 3. One hundred fifty or more but less than two hundred judicial productivity credits equals fifty-five percent. 4. One hundred or more but less than one hundred fifty judicial productivity credits equals fifty percent. 5. Fifty or more but less than one hundred judicial productivity credits equals forty-five percent. 6. Twenty-five or more but less than fifty judicial productivity credits equals thirty-five percent. 7. Twenty-four or fewer judicial productivity credits equals twenty-five percent.'
+          citation: 'A.R.S. § 22-125(D); 25% to 70% of Superior Court judge salary ($50,000–$140,000 in 2026; $52,500–$147,000 effective January 1, 2027 under JLBC FY 2027 Appropriations Report, p. 426)'
         benefits: null
         eligibility: []
         job_restrictions: []
@@ -2009,3 +2017,1589 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: 'justice-of-the-peace-maricopa-agua-fria'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Agua Fria Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-arcadia-biltmore'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Arcadia-Biltmore Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-arrowhead'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Arrowhead Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-country-meadows'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Country Meadows Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-desert-ridge'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Desert Ridge Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-dreamy-draw'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Dreamy Draw Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-east-mesa'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, East Mesa Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-el-centro'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, El Centro Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-encanto'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Encanto Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-hassayampa'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Hassayampa Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-highland'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Highland Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-ironwood'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Ironwood Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-kyrene'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Kyrene Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-manistee'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Manistee Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-maryvale'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Maryvale Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-mcdowell-mountain'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, McDowell Mountain Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-moon-valley'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, Moon Valley Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-north-mesa'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, North Mesa Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-north-valley'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, North Valley Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-san-marcos'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, San Marcos Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-san-tan'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, San Tan Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-south-mountain'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, South Mountain Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-university-lakes'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, University Lakes Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-west-mcdowell'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, West McDowell Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-west-mesa'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, West Mesa Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-maricopa-white-tank'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Justice of the Peace, {jurisdiction}, White Tank Precinct'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+            quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+            citation: 'A.R.S. § 22-111'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. § 22-111'
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/22/00301.htm'
+            quote: 'The justice courts shall have jurisdiction of the following offenses committed within their respective precincts: 1. Misdemeanors and criminal offenses punishable by a fine of not more than $2,500, or imprisonment in the county jail for not more than six months, or by both a fine and imprisonment.'
+            citation: 'A.R.S. § 22-301(A)(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/22/00201.htm'
+            quote: 'C. Justices of the peace have jurisdiction concurrent with the superior court in cases of forcible entry and detainer when the amount involved, exclusive of interest, costs and awarded attorney fees when authorized by law, is ten thousand dollars or less.'
+            citation: 'A.R.S. § 22-201(C)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

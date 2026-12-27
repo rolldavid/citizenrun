@@ -452,4 +452,137 @@ describe('four content checks (without date check)', () => {
       ),
     ).toBe('nothing on the page says this is the governing body');
   });
+
+  it('guards school and college pages that list staff first or list staff only', () => {
+    const schoolUnit: RouterUnit = {
+      name: 'Fixture Unified School District',
+      kind: 'school_district',
+      state: 'CA',
+    };
+    const homeHtml = `<!doctype html><html><head><title>Fixture Unified School District, CA</title></head><body>
+      <p>Fixture Unified School District, CA 95601</p>
+    </body></html>`;
+
+    // Mixed page: staff section appears first (including two-line superintendent card), then Board of Education.
+    const mixedBoardHtml = `<!doctype html><html><head><title>Board of Education | Fixture Unified School District</title></head><body>
+      <main>
+        <h1>District Administration</h1>
+        <h3>Dr. Evelyn Vance</h3>
+        <p>Superintendent of Schools</p>
+        <h3>Marcus Holloway</h3>
+        <p>Assistant Superintendent</p>
+        <h3>Nadia Brooks</h3>
+        <p>Principal</p>
+        <h3>Arthur Mendez</h3>
+        <p>Director of Finance</p>
+        <h2>Board of Education</h2>
+        <h3>Dr. Hannah Carter</h3>
+        <p>Superintendent</p>
+        <p>Jordan Mercer - Board President</p>
+        <p>Avery Quinn - Vice President</p>
+        <p>Casey Patel - Board Member</p>
+        <p>Morgan Ellis - Board Member</p>
+        <p>Taylor Reyes - Trustee</p>
+        <p>Devon Kim - Student Trustee</p>
+      </main>
+    </body></html>`;
+
+    const mixedResult = routeAndCheckPages(schoolUnit, [
+      { url: 'https://www.fixtureusd.example.org/', html: homeHtml },
+      { url: 'https://www.fixtureusd.example.org/board-of-education', html: mixedBoardHtml },
+    ]);
+    expect(mixedResult.kept.map((r) => r.person.join(' '))).toEqual([
+      'jordan mercer',
+      'avery quinn',
+      'casey patel',
+      'morgan ellis',
+      'taylor reyes',
+    ]);
+    for (const staffName of [
+      'evelyn vance',
+      'marcus holloway',
+      'nadia brooks',
+      'arthur mendez',
+      'hannah carter',
+      'devon kim',
+    ]) {
+      expect(mixedResult.kept.some((r) => r.person.join(' ') === staffName)).toBe(false);
+    }
+
+    // Staff-only page yields nothing and does not outrank the real board page.
+    const staffOnlyHtml = `<!doctype html><html><head><title>District Administration | Fixture Unified School District</title></head><body>
+      <main>
+        <h1>District Leadership</h1>
+        <p>Dr. Evelyn Vance - Superintendent</p>
+        <p>Marcus Holloway - Assistant Superintendent</p>
+        <p>Nadia Brooks - High School Principal</p>
+        <p>Arthur Mendez - Director of Finance</p>
+        <p>Claire Bennett - Business Manager</p>
+      </main>
+    </body></html>`;
+
+    const staffOnlyResult = routeAndCheckPages(schoolUnit, [
+      { url: 'https://www.fixtureusd.example.org/', html: homeHtml },
+      { url: 'https://www.fixtureusd.example.org/administration', html: staffOnlyHtml },
+    ]);
+    expect(staffOnlyResult.kept).toEqual([]);
+
+    const routed = routeContentPages(
+      [
+        { url: 'https://www.fixtureusd.example.org/', html: homeHtml },
+        { url: 'https://www.fixtureusd.example.org/administration', html: staffOnlyHtml },
+        { url: 'https://www.fixtureusd.example.org/board-of-education', html: mixedBoardHtml },
+      ],
+      schoolUnit,
+    );
+    expect(routed.selectedIndices[0]).toBe(2);
+  });
+
+  it('rejects community college executives, deans and student trustees while keeping elected trustees', () => {
+    const collegeUnit: RouterUnit = {
+      name: 'Fixture Community College District',
+      kind: 'school_district',
+      state: 'CA',
+    };
+    const homeHtml = `<!doctype html><html><head><title>Fixture Community College District, CA</title></head><body>
+      <p>Fixture Community College District, CA 95601</p>
+    </body></html>`;
+    const trusteesHtml = `<!doctype html><html><head><title>Board of Trustees | Fixture College</title></head><body>
+      <main>
+        <h1>Executive Cabinet</h1>
+        <p>Dr. Elena Navarro - Superintendent / President</p>
+        <p>Victor Morales - Vice President of Academic Affairs</p>
+        <p>Sonia Kapoor - Dean of Student Services</p>
+        <h2>Board of Trustees</h2>
+        <p>Dr. Raymond Shaw - College President</p>
+        <p>Jordan Mercer - Board President</p>
+        <p>Avery Quinn - Trustee, Area 1</p>
+        <p>Casey Patel - Trustee, Area 2</p>
+        <p>Morgan Ellis - Trustee, Area 3</p>
+        <p>Taylor Reyes - Trustee, Area 4</p>
+        <p>Riley Chen - Student Board Member</p>
+      </main>
+    </body></html>`;
+
+    const result = routeAndCheckPages(collegeUnit, [
+      { url: 'https://www.fixturecc.example.edu/', html: homeHtml },
+      { url: 'https://www.fixturecc.example.edu/board-of-trustees', html: trusteesHtml },
+    ]);
+    expect(result.kept.map((r) => r.person.join(' '))).toEqual([
+      'jordan mercer',
+      'avery quinn',
+      'casey patel',
+      'morgan ellis',
+      'taylor reyes',
+    ]);
+    for (const excluded of [
+      'elena navarro',
+      'victor morales',
+      'sonia kapoor',
+      'raymond shaw',
+      'riley chen',
+    ]) {
+      expect(result.kept.some((r) => r.person.join(' ') === excluded)).toBe(false);
+    }
+  });
 });

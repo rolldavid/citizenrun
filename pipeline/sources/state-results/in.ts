@@ -4,7 +4,10 @@
 //
 // Strict certification gate: every election payload must carry `Root.Certified === 'T'` in
 // `settings.json` (and match the expected ISO election date when supplied) before any contest
-// tally is accepted.
+// tally or precinct committeeman winner is accepted.
+import { Readable } from 'node:stream';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { readDelimited } from '../../lib/csv.ts';
 import {
   ContestAccumulator,
   assertCertifiedElection,
@@ -21,6 +24,14 @@ const SOURCE_ID = SOURCE_IDS[0];
 
 export const IN_ENR_BASE_URL = 'https://enr.indianavoters.in.gov';
 export const IN_CERTIFIED_LABEL = 'Certified=T';
+export const IN_2024_PRIMARY_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv';
+export const IN_2026_PRIMARY_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv';
+export const IN_2024_PRIMARY_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2024Primary/data/settings.json';
+export const IN_2026_PRIMARY_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2026Primary/data/settings.json';
 
 const NAMED_WRITE_IN = /^(.+?)\s*\(W\/I\)$/iu;
 const NON_PARTY_ABBREV: ReadonlySet<string> = new Set(['', 'N', 'NP', 'NONPARTISAN', 'O']);
@@ -484,3 +495,436 @@ export const SOURCE: StateResultsSource = {
     }
   },
 };
+
+// ---------------------------------------------------------------------------------------------
+// Streaming certified primary AllOfficeResults.csv parser for Indiana Precinct Committeemen.
+// Indiana elects Republican precinct committeemen in presidential-year primaries (2024, 2028)
+// and Democratic precinct committeemen in midterm primaries (2022, 2026). The full statewide
+// AllOfficeResults.csv files are ~33-43 MB (~200k rows), so rows are streamed line-by-line and
+// only `OfficeCategory === 'Precinct Committeeman'` contests are retained in memory.
+
+const IN_COMMITTEEMAN_CATEGORY = 'precinct committeeman';
+const IN_WRITE_IN_CHOICE = /^(?:write[- ]?in|scattered|none)$/iu;
+
+const IN_PARTY_MAP: Readonly<Record<string, 'Democratic' | 'Republican'>> = Object.freeze({
+  d: 'Democratic',
+  dem: 'Democratic',
+  democrat: 'Democratic',
+  democratic: 'Democratic',
+  democractic: 'Democratic',
+  r: 'Republican',
+  rep: 'Republican',
+  republican: 'Republican',
+  repubilcan: 'Republican',
+});
+
+/** Normalizes an Indiana major-party label to `'Democratic'` or `'Republican'`, or null. */
+export function normalizeInMajorParty(raw: string | undefined): 'Democratic' | 'Republican' | null {
+  const norm = cleanCell(raw)
+    .toLowerCase()
+    .replace(/[^a-z]/gu, '');
+  return IN_PARTY_MAP[norm] ?? null;
+}
+
+function normalizeInCountyKey(county: string): string {
+  return cleanCell(county)
+    .toLowerCase()
+    .replace(/\bcounty\b/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/[^a-z]/gu, '');
+}
+
+function normalizeInPrecinctKey(label: string): string {
+  return cleanCell(label)
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’`]/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .replace(/\b0+(\d+[a-z]?)\b/gu, '$1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function normalizeInCandidateKey(name: string): string {
+  return cleanCell(name)
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z]/gu, '');
+}
+
+/** Normalized deduplication/comparison key for one `(county, party, precinct)` committeeman contest. */
+export function inCommitteemanContestKey(
+  county: string,
+  party: 'Democratic' | 'Republican',
+  precinctLabel: string,
+): string {
+  return `${normalizeInCountyKey(county)}|${party.toLowerCase()}|${normalizeInPrecinctKey(precinctLabel)}`;
+}
+
+/** Normalized comparison key for one `(county, party, candidate)` committeeman filing/ballot entry. */
+export function inCommitteemanCandidateKey(
+  county: string,
+  party: 'Democratic' | 'Republican',
+  candidateName: string,
+): string {
+  return `${normalizeInCountyKey(county)}|${party.toLowerCase()}|${normalizeInCandidateKey(candidateName)}`;
+}
+
+export type ParsedInCommitteemanOffice = {
+  readonly county: string;
+  readonly precinctLabel: string;
+  readonly altPrecinctLabel: string | null;
+};
+
+const IN_COMMITTEEMAN_TITLE_RE =
+  /\b(?:(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)\s+)?(?:Precinct\s+|Preinct\s+|Pct\.?\s+)?Com+it+e+(?:person|m[ae]n)?(?:\s*[-–—:,]?\s*(?:\(?\s*(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?|D|R)\s*\)?))?/iu;
+
+function stripPartyTags(raw: string): string {
+  return raw
+    .replace(
+      /^(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?|D|R)\s+/iu,
+      '',
+    )
+    .replace(
+      /\s+(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)$/iu,
+      '',
+    )
+    .replace(/^\((?:Democratic|Republican|D|R)\)\s*/iu, '')
+    .replace(/\s*\((?:Democratic|Republican|D|R)\)?$/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Extracts county and precinct label from an Indiana Precinct Committeeman `Office` or `DISTRICT`
+ * string (with optional `ReportingCountyName` and `JurisdictionName` fallbacks from ENR CSV rows).
+ * When `JurisdictionName` carries a distinct precinct identifier (not the county name), it is
+ * preferred because ENR's `JurisdictionName` matches the state GIS `p26` precinct code/label even
+ * when a county's `Office` text uses ward prose or ballot typos.
+ */
+export function parseInCommitteemanOffice(
+  officeText: string,
+  fallbackCounty?: string,
+  jurisdictionName?: string,
+): ParsedInCommitteemanOffice | null {
+  let text = cleanCell(officeText)
+    .replace(/\s+\d{1,2}\/\d{1,2}\/\d{4}\s*$/u, '')
+    .replace(/[)]+\s*$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (text === '') return null;
+
+  let county = cleanCell(fallbackCounty)
+    .replace(/\s+County$/iu, '')
+    .trim();
+
+  // Pattern 1: trailing `, <County> Count[y]` (including truncated `Count` on Allen/Jay ballots).
+  const trailingCounty = /,\s*([A-Za-z.\s]+?)\s+Count(?:y)?\.?\s*$/iu.exec(text);
+  if (trailingCounty?.[1] !== undefined) {
+    if (county === '') county = trailingCounty[1].trim();
+    text = text.slice(0, trailingCounty.index).trim();
+  }
+
+  // Pattern 2: trailing `(<County> County)`.
+  if (county === '') {
+    const parenCounty = /\(([A-Za-z.\s]+?)\s+County\)\s*$/iu.exec(text);
+    if (parenCounty?.[1] !== undefined) {
+      county = parenCounty[1].trim();
+      text = text.slice(0, parenCounty.index).trim();
+    }
+  }
+
+  // Pattern 3: leading `<County> County Precinct Committeeman, <Precinct>` (e.g. Boone County PDF).
+  const leadingCounty =
+    /^([A-Za-z.\s]+?)\s+County\s+(?:(?:Democratic|Republican)\s+)?Precinct\s+Com+it+e+(?:person|m[ae]n)?\s*[,:-]\s*(.+)$/iu.exec(
+      text,
+    );
+  if (leadingCounty?.[1] !== undefined && leadingCounty[2] !== undefined) {
+    if (county === '') county = leadingCounty[1].trim();
+    const label = stripPartyTags(leadingCounty[2].trim());
+    if (county === '' || label === '') return null;
+    return { county, precinctLabel: label, altPrecinctLabel: null };
+  }
+
+  const titleMatch = IN_COMMITTEEMAN_TITLE_RE.exec(text);
+  let officeLabel = '';
+  if (titleMatch !== null) {
+    const before = stripPartyTags(text.slice(0, titleMatch.index).replace(/[-–—:,(\s]+$/u, ''));
+    const after = stripPartyTags(
+      text.slice(titleMatch.index + titleMatch[0].length).replace(/^[-–—:,)\s]+/u, ''),
+    );
+    if (before !== '' && after === '') {
+      officeLabel = before;
+    } else if (after !== '' && before === '') {
+      officeLabel = after;
+    } else if (before !== '' && after !== '') {
+      officeLabel = `${before} ${after}`;
+    }
+  }
+
+  const jClean = cleanCell(jurisdictionName);
+  const jDistinct =
+    jClean !== '' &&
+    !/^statewide$/iu.test(jClean) &&
+    normalizeInCountyKey(jClean) !== normalizeInCountyKey(county)
+      ? jClean
+      : null;
+
+  if (county === '') return null;
+  if (jDistinct !== null) {
+    const altPrecinctLabel =
+      officeLabel !== '' &&
+      normalizeInPrecinctKey(officeLabel) !== normalizeInPrecinctKey(jDistinct)
+        ? officeLabel
+        : null;
+    return { county, precinctLabel: jDistinct, altPrecinctLabel };
+  }
+  if (officeLabel === '') return null;
+  return { county, precinctLabel: officeLabel, altPrecinctLabel: null };
+}
+
+export type InPrecinctCommitteemanWinner = {
+  readonly electionDate: string;
+  readonly party: 'Democratic' | 'Republican';
+  readonly county: string;
+  readonly precinctLabel: string;
+  readonly altPrecinctLabel: string | null;
+  readonly office: string;
+  readonly nameOnBallot: string;
+  readonly totalVotes: number;
+  readonly sourceRows: number;
+  readonly sourceUrl: string;
+};
+
+export type InPrecinctCommitteemenCsvOptions = {
+  readonly electionDate: string;
+  /** Must be `true` (verified from `settings.json` `Root.Certified === 'T'`). */
+  readonly certified: boolean;
+  readonly sourceUrl?: string | undefined;
+};
+
+export type InPrecinctCommitteemenCsvResult = {
+  readonly electionDate: string;
+  readonly winners: readonly InPrecinctCommitteemanWinner[];
+  /** Every certified committeeman contest key present in the CSV (including contested/tie/zero-winner contests). */
+  readonly certifiedContestKeys: ReadonlySet<string>;
+  /** Every candidate on a certified committeeman ballot (winner or loser), keyed by `(county, party, name)`. */
+  readonly certifiedCandidateKeys: ReadonlySet<string>;
+  readonly rowsScanned: number;
+  readonly committeemanRows: number;
+  readonly contests: number;
+  readonly splitRowsDeduplicated: number;
+  readonly skippedPersonal: number;
+  readonly skippedWriteIn: number;
+  readonly unparsedOffices: readonly string[];
+};
+
+const REQUIRED_CSV_COLUMNS = [
+  'JurisdictionName',
+  'ReportingCountyName',
+  'Office',
+  'OfficeCategory',
+  'NameonBallot',
+  'PoliticalParty',
+  'Winner',
+  'TotalVotes',
+] as const;
+
+type MutablePrecinctContest = {
+  readonly party: 'Democratic' | 'Republican';
+  readonly county: string;
+  readonly precinctLabel: string;
+  readonly altPrecinctLabel: string | null;
+  readonly office: string;
+  readonly winners: Map<string, { name: string; votes: number; rows: number }>;
+};
+
+function parseCsvVotes(raw: string | undefined): number {
+  const cleaned = cleanCell(raw).replace(/,/gu, '');
+  if (cleaned === '') return 0;
+  if (!/^\d{1,12}$/u.test(cleaned)) return 0;
+  return Number(cleaned);
+}
+
+/**
+ * Streams an official certified Indiana primary `AllOfficeResults.csv` file line-by-line and
+ * extracts deduplicated `Precinct Committeeman` winners (`Winner === 'Yes'`), deduplicating split
+ * precinct rows cleanly per `(county, precinct, party)` and recording every certified contest key
+ * so lone filers never override a contest present in the certified file.
+ */
+export async function parseInPrecinctCommitteemenCsvStream(
+  body: Readable,
+  opts: InPrecinctCommitteemenCsvOptions,
+): Promise<InPrecinctCommitteemenCsvResult> {
+  if (!opts.certified) {
+    throw new ResultsFormatError(
+      SOURCE_ID,
+      'Indiana primary AllOfficeResults.csv is not certified (Certified=T required)',
+    );
+  }
+  if (!IsoDateSchema.safeParse(opts.electionDate).success) {
+    throw new ResultsFormatError(SOURCE_ID, 'invalid Indiana primary electionDate');
+  }
+  const sourceUrl =
+    opts.sourceUrl ??
+    (opts.electionDate.startsWith('2024') ? IN_2024_PRIMARY_CSV_URL : IN_2026_PRIMARY_CSV_URL);
+
+  const contests = new Map<string, MutablePrecinctContest>();
+  const certifiedContestKeys = new Set<string>();
+  const certifiedCandidateKeys = new Set<string>();
+  const unparsedOffices: string[] = [];
+  const seenUnparsed = new Set<string>();
+
+  let colIndex: Record<(typeof REQUIRED_CSV_COLUMNS)[number], number> | null = null;
+  let rowsScanned = 0;
+  let committeemanRows = 0;
+  let skippedPersonal = 0;
+  let skippedWriteIn = 0;
+
+  for await (const { record } of readDelimited(body, {
+    delimiter: ',',
+    header: true,
+    encoding: 'utf8',
+  })) {
+    if (colIndex === null) {
+      const headerMap = new Map<string, number>();
+      record.forEach((col, i) => {
+        headerMap.set(cleanCell(col), i);
+      });
+      const resolved = {} as Record<(typeof REQUIRED_CSV_COLUMNS)[number], number>;
+      for (const req of REQUIRED_CSV_COLUMNS) {
+        const idx = headerMap.get(req);
+        if (idx === undefined) {
+          throw new ResultsFormatError(
+            SOURCE_ID,
+            `Indiana AllOfficeResults.csv is missing required column ${req}`,
+          );
+        }
+        resolved[req] = idx;
+      }
+      colIndex = resolved;
+      continue;
+    }
+
+    rowsScanned += 1;
+    const category = cleanCell(record[colIndex.OfficeCategory]).toLowerCase();
+    if (category !== IN_COMMITTEEMAN_CATEGORY) continue;
+    committeemanRows += 1;
+
+    const party = normalizeInMajorParty(record[colIndex.PoliticalParty]);
+    const county = cleanCell(record[colIndex.ReportingCountyName]);
+    const office = cleanCell(record[colIndex.Office]);
+    const jurisdictionName = cleanCell(record[colIndex.JurisdictionName]);
+    const rawName = cleanCell(record[colIndex.NameonBallot]).replace(/\s+/gu, ' ');
+    const winnerFlag = cleanCell(record[colIndex.Winner]).toLowerCase();
+    const votes = parseCsvVotes(record[colIndex.TotalVotes]);
+
+    if (party === null || county === '' || office === '') continue;
+
+    const parsed = parseInCommitteemanOffice(office, county, jurisdictionName);
+    if (parsed === null) {
+      const key = `${county}|${office}`;
+      if (!seenUnparsed.has(key) && !looksPersonal(key)) {
+        seenUnparsed.add(key);
+        unparsedOffices.push(`${county}: ${office}`);
+      }
+      continue;
+    }
+
+    const contestKey = inCommitteemanContestKey(parsed.county, party, parsed.precinctLabel);
+    certifiedContestKeys.add(contestKey);
+    if (parsed.altPrecinctLabel !== null) {
+      certifiedContestKeys.add(
+        inCommitteemanContestKey(parsed.county, party, parsed.altPrecinctLabel),
+      );
+    }
+
+    if (rawName === '' || IN_WRITE_IN_CHOICE.test(rawName)) {
+      if (winnerFlag === 'yes') skippedWriteIn += 1;
+      continue;
+    }
+    if (looksPersonal(rawName) || looksPersonal(parsed.precinctLabel)) {
+      skippedPersonal += 1;
+      continue;
+    }
+
+    certifiedCandidateKeys.add(inCommitteemanCandidateKey(parsed.county, party, rawName));
+
+    let entry = contests.get(contestKey);
+    if (entry === undefined) {
+      entry = {
+        party,
+        county: parsed.county,
+        precinctLabel: parsed.precinctLabel,
+        altPrecinctLabel: parsed.altPrecinctLabel,
+        office,
+        winners: new Map(),
+      };
+      contests.set(contestKey, entry);
+    }
+
+    if (winnerFlag === 'yes') {
+      const candKey = normalizeInCandidateKey(rawName);
+      const prev = entry.winners.get(candKey);
+      if (prev === undefined) {
+        entry.winners.set(candKey, { name: rawName, votes, rows: 1 });
+      } else {
+        prev.votes += votes;
+        prev.rows += 1;
+      }
+    }
+  }
+
+  let splitRowsDeduplicated = 0;
+  const winners: InPrecinctCommitteemanWinner[] = [];
+  for (const contest of contests.values()) {
+    for (const w of contest.winners.values()) {
+      if (w.rows > 1) splitRowsDeduplicated += w.rows - 1;
+      winners.push({
+        electionDate: opts.electionDate,
+        party: contest.party,
+        county: contest.county,
+        precinctLabel: contest.precinctLabel,
+        altPrecinctLabel: contest.altPrecinctLabel,
+        office: contest.office,
+        nameOnBallot: w.name,
+        totalVotes: w.votes,
+        sourceRows: w.rows,
+        sourceUrl,
+      });
+    }
+  }
+
+  winners.sort(
+    (a, b) =>
+      byteOrder(a.county, b.county) ||
+      byteOrder(a.party, b.party) ||
+      byteOrder(a.precinctLabel, b.precinctLabel) ||
+      byteOrder(a.nameOnBallot, b.nameOnBallot),
+  );
+  unparsedOffices.sort(byteOrder);
+
+  return {
+    electionDate: opts.electionDate,
+    winners,
+    certifiedContestKeys,
+    certifiedCandidateKeys,
+    rowsScanned,
+    committeemanRows,
+    contests: contests.size,
+    splitRowsDeduplicated,
+    skippedPersonal,
+    skippedWriteIn,
+    unparsedOffices,
+  };
+}
+
+/** Convenience wrapper parsing an in-memory CSV string or buffer via the streaming parser. */
+export function parseInPrecinctCommitteemenCsv(
+  input: string | Uint8Array,
+  opts: InPrecinctCommitteemenCsvOptions,
+): Promise<InPrecinctCommitteemenCsvResult> {
+  return parseInPrecinctCommitteemenCsvStream(Readable.from([input]), opts);
+}

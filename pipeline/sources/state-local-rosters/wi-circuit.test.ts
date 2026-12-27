@@ -46,9 +46,24 @@ describe('Wisconsin circuit clerks', () => {
     for (const changed of [
       html.replace('Circuit courts', 'Elections'),
       html.replace('Adams', 'Monroe'),
-      html.replace('Sample, Taylor', 'Other, Taylor'),
     ])
       expect(readWisconsinCircuitTable(changed, today, digest).kind).toBe('format');
+    // A changed clerk name or a page served one byte longer passes when form and row counts hold.
+    const updatedName = readWisconsinCircuitTable(
+      html.replace('Sample, Taylor', 'Other, Taylor'),
+      today,
+      digest,
+    );
+    expect(updatedName.kind).toBe('ok');
+    if (updatedName.kind === 'ok') {
+      expect(updatedName.rows).toHaveLength(69);
+      expect(updatedName.rows[0]?.holder?.full).toBe('Taylor Other');
+    }
+    const oneByteLonger = readWisconsinCircuitTable(html + ' ', today, digest);
+    expect(oneByteLonger.kind).toBe('ok');
+    if (oneByteLonger.kind === 'ok') {
+      expect(oneByteLonger.rows).toEqual(read.rows);
+    }
     const pairsWithSuffix = Array.from({ length: 72 }, (_, i): [string, string] => [
       ['Adams', 'Kewaunee', 'Monroe'][i] ??
         'Sample' + String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
@@ -122,7 +137,8 @@ describe('Wisconsin circuit clerks', () => {
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
 
-    // Past the January 4 turnover, saved rows from the prior term stay held for 60 days with termEndedOn.
+    // Past the January 4 turnover, both saved Dec rows and fresh Jan 4-10 reads stay held for
+    // 60 days with termEndedOn: '2027-01-03' and expire on day 61 (2027-03-05).
     const heldJan4 = placeDirectoryRows({
       ...input,
       today: '2027-01-04',
@@ -133,6 +149,30 @@ describe('Wisconsin circuit clerks', () => {
     }).holdings;
     expect(heldJan4).toHaveLength(1);
     expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    const currentNewJan6 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-06',
+      checkedAt: '2027-01-06T12:00:00.000Z',
+      rows: [{ ...row, read_on: '2027-01-06' }],
+    }).holdings;
+    expect(currentNewJan6).toHaveLength(1);
+    expect(currentNewJan6[0]?.termEndedOn).toBeUndefined();
+    const freshJan6 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-06',
+      checkedAt: '2027-01-06T12:00:00.000Z',
+      rows: [{ ...row, first_seen_on: '2027-01-03', read_on: '2027-01-06' }],
+    }).holdings;
+    expect(freshJan6).toHaveLength(1);
+    expect(freshJan6[0]?.termEndedOn).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+        rows: [{ ...row, first_seen_on: '2027-01-03', read_on: '2027-03-05' }],
+      }).holdings,
+    ).toEqual([]);
     expect(
       placeDirectoryRows({
         ...input,
@@ -144,15 +184,24 @@ describe('Wisconsin circuit clerks', () => {
       }).holdings[0]?.termEndedOn,
     ).toBe('2027-01-03');
   });
-  it('holds an unreviewed roster and stops requesting before the next term', async () => {
+  it('accepts an updated roster served one byte longer and keeps reading past January 4', async () => {
     const bucket = createMemoryBucket();
+    const baseHtml = sample().html;
     const fetcher = fakeFetcher(bucket, {
-      [WI_CIRCUIT_CLERKS.url]: { body: sample().html, contentType: 'text/html' },
+      [WI_CIRCUIT_CLERKS.url]: { body: baseHtml + '\n', contentType: 'text/html' },
     });
     const context = (day: string) =>
       fixtureContext({ bucket, fetcher, now: new Date(day + 'T12:00:00Z') });
-    expect((await readWisconsinCircuitClerks(context(today))).kind).toBe('format');
-    expect((await readWisconsinCircuitClerks(context('2027-01-04'))).kind).toBe('not_found');
-    expect(fetcher.requests).toHaveLength(1);
+    const dec = await readWisconsinCircuitClerks(context(today));
+    const jan4 = await readWisconsinCircuitClerks(context('2027-01-04'));
+    const jan10 = await readWisconsinCircuitClerks(context('2027-01-10'));
+    expect(dec.kind).toBe('ok');
+    expect(jan4.kind).toBe('ok');
+    expect(jan10.kind).toBe('ok');
+    if (dec.kind === 'ok' && jan4.kind === 'ok') {
+      expect(dec.rows).toHaveLength(69);
+      expect(jan4.rows).toHaveLength(69);
+    }
+    expect((await readWisconsinCircuitClerks(context('2026-12-17'))).kind).toBe('not_found');
   });
 });

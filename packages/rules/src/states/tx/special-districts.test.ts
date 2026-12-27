@@ -239,7 +239,7 @@ describe('TX special-district rules', () => {
       ['confirm_on_ballot', 'always', null, []],
     ]);
     expect(template.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'Tex. Elec. Code § 141.031(a)(2)',
+      'Tex. Elec. Code § 141.031(a)(2); Tex. Elec. Code § 52.031',
     );
     expect(template.steps.every((s) => s.offsetDays === 0 && s.ruleCitation === null)).toBe(true);
   });

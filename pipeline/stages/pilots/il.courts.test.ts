@@ -454,16 +454,19 @@ describe('Illinois statute pass, court', () => {
       (e) => e.key === 'circuit-23-judge-retention',
     );
     expect(out?.term_start?.value).toEqual(rule);
-    // Circuit 24 resident judges start on the first Monday in December following the election;
-    // Cook Circuit and Supreme Court District 1 remain null here.
-    expect(entry('circuit-24-resident-judge').term_start?.value).toEqual({
+    // Ill. Const. art. VI, sec. 12(d): judges begin on the first Monday in December following election.
+    const firstMonDec = {
       month: 12,
       day: null,
       nth_weekday: { n: 1, weekday: 'mon' },
       year_offset: 0,
-    });
-    for (const key of ['cook-circuit-judge', 'supreme-court-district-1']) {
-      expect(entry(key).term_start, key).toBeNull();
+    };
+    for (const key of [
+      'circuit-24-resident-judge',
+      'cook-circuit-judge',
+      'supreme-court-district-1',
+    ]) {
+      expect(entry(key).term_start?.value, key).toEqual(firstMonDec);
     }
   });
 

@@ -17,10 +17,18 @@ import {
   VT_DEMOCRATIC_STATE_COMMITTEE,
   readStatePartyBatch19,
 } from '../../../sources/state-local-rosters/state-party-batch19.ts';
+import {
+  VT_NOV_2026_WINNERS_ID,
+  readVtNov2026Winners,
+} from '../../../sources/state-local-rosters/vt-nov-2026-winners.ts';
+import {
+  VT_TOWN_MEETINGS,
+  readVtTownMeetings,
+} from '../../../sources/state-local-rosters/vt-town-meetings-2026.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
-  [VT_JP, readVtJustices],
+  [VT_JP, (ctx) => readVtJustices(ctx)],
   [VT_CLERKS_TREASURERS.key, (ctx) => readVtClerksTreasurers(ctx)],
   [VT_MUNICIPAL_WEBSITES.key, readVtMunicipalWebsites],
   [VT_SAS_STATES_ATTORNEYS.key, readVtSasStatesAttorneys],
@@ -28,6 +36,8 @@ export const READERS: readonly DirectoryReader[] = [
     VT_DEMOCRATIC_STATE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'vt-democratic-state-committee'),
   ],
+  [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
+  [VT_TOWN_MEETINGS.key, readVtTownMeetings],
 ];
 
 export const GATED_READERS: readonly string[] = [

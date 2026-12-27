@@ -1711,3 +1711,86 @@ describe('one incremental review of a newly available same-site directory', () =
     expect(all.result.bodies[0]?.read_on).toBe(TODAY);
   });
 });
+
+describe('state_directory named board pages', () => {
+  it('merges state_directory members pages onto an existing unit_website candidate', async () => {
+    const boardPage = `${S}/governing-board`;
+    const unit = only(
+      unitsOf([{ ...SCHOOL, website: `${S}/` }], {
+        extra: new Map([
+          [
+            SCHOOL.source_key,
+            [
+              {
+                url: `${S}/`,
+                found_via: 'state_directory',
+                pages: [{ url: boardPage, role: 'members' }],
+              },
+            ],
+          ],
+        ]),
+      }),
+    );
+    expect(unit.candidates).toHaveLength(1);
+    expect(unit.candidates[0]?.found_via).toBe('unit_website');
+    expect(unit.candidates[0]?.pages).toEqual([{ url: boardPage, role: 'members' }]);
+
+    const { ctx } = harness(
+      {
+        [`${S}/`]: page(
+          'Fixture County Schools',
+          '<h1>Fixture County Schools</h1><h2>Governing Board</h2>',
+        ),
+      },
+      NOW,
+    );
+    const { body } = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(body?.pages).toContainEqual({
+      url: boardPage,
+      page_kind: 'roster',
+      role: 'members',
+    });
+  });
+
+  it('attaches same-domain state_directory pages across www variants and drops off-domain pages', async () => {
+    const apex = 'https://fixture-schools.example.org';
+    const www = 'https://www.fixture-schools.example.org';
+    const boardPage = `${www}/governing-board`;
+    const offSite = 'https://other-district.example.org/governing-board';
+    const unit = only(
+      unitsOf([{ ...SCHOOL, website: `${apex}/` }], {
+        extra: new Map([
+          [
+            SCHOOL.source_key,
+            [
+              {
+                url: `${www}/`,
+                found_via: 'state_directory',
+                pages: [
+                  { url: boardPage, role: 'members' },
+                  { url: offSite, role: 'members' },
+                ],
+              },
+            ],
+          ],
+        ]),
+      }),
+    );
+    const { ctx } = harness(
+      {
+        [`${apex}/`]: page(
+          'Fixture County Schools',
+          '<h1>Fixture County Schools</h1><h2>Governing Board</h2>',
+        ),
+      },
+      NOW,
+    );
+    const { body } = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(body?.pages).toContainEqual({
+      url: boardPage,
+      page_kind: 'roster',
+      role: 'members',
+    });
+    expect(body?.pages.some((p) => p.url === offSite)).toBe(false);
+  });
+});

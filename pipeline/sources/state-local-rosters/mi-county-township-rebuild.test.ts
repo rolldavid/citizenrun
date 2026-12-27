@@ -209,13 +209,127 @@ describe('mi-county-township-rebuild', () => {
       ['township', 'Bloomfield', 'Supervisor', 'Claire Brooks', 'Republican', 'elected'],
       ['township', 'Bloomfield', 'Treasurer', 'Riley Park', 'Republican', 'elected'],
       ['township', 'Bloomfield', 'Trustee', 'Avery Collins', 'Republican', 'elected'],
-      ['township', 'Bloomfield', 'Trustee', 'Taylor Morgan', 'Democratic', 'appointed'],
-      ['village', 'Ortonville', 'President', 'Grace Kim', null, 'elected'],
       ['village', 'Ortonville', 'Trustee', 'Chloe Price', null, 'elected'],
       ['village', 'Ortonville', 'Trustee', 'Ethan Ross', null, 'elected'],
+      ['village', 'Ortonville', 'Village President', 'Grace Kim', null, 'elected'],
     ]);
     const serialized = JSON.stringify(read);
-    expect(serialized).not.toMatch(/555-0101|555-0190|example\.gov|Civic Dr|Expired Member/u);
+    expect(serialized).not.toMatch(
+      /555-0101|555-0190|example\.gov|Civic Dr|Expired Member|Taylor Morgan/u,
+    );
+  });
+
+  it('parses Tuscola tabular contact lists and Lenawee two-column blocks while preventing merged Alcona units and over-seat Cass/Eaton boards', () => {
+    const tuscola = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-tuscola-directory');
+    const lenawee = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-lenawee-directory');
+    const alcona = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-alcona-directory');
+    const cass = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-cass-directory');
+    if (!tuscola || !lenawee || !alcona || !cass) throw new Error('missing MI configs');
+
+    // Tuscola County tabular PDF (wide horizontal column gaps, contact PII stripped).
+    const tuscolaPage: PdfItem[] = [
+      item(28, 740, 'Local Unit'),
+      item(170, 740, 'Office'),
+      item(280, 740, 'Name'),
+      item(430, 740, 'Address'),
+      item(570, 740, 'Phone'),
+      item(28, 718, 'Akron Township'),
+      item(170, 718, 'Supervisor'),
+      item(280, 718, 'Owen Carter'),
+      item(430, 718, '4380 Beach St, Akron MI 48701'),
+      item(570, 718, '989-555-0140'),
+      item(170, 700, 'Clerk'),
+      item(280, 700, 'Clara Nguyen'),
+      item(170, 682, 'Treasurer'),
+      item(280, 682, 'David Patel'),
+      item(28, 650, 'City of Caro'),
+      item(170, 650, 'Mayor'),
+      item(280, 650, 'Grace Kim'),
+    ];
+    const tuscolaRead = parseMiCountyDirectoryPdf([tuscolaPage], tuscola, {
+      sourceUrl: tuscola.url,
+      readOn: '2026-12-26',
+    });
+    expect(tuscolaRead.kind).toBe('ok');
+    if (tuscolaRead.kind === 'ok') {
+      expect(
+        tuscolaRead.rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.holder?.full]),
+      ).toEqual([
+        ['Caro', 'city', 'Mayor', 'Grace Kim'],
+        ['Akron', 'township', 'Clerk', 'Clara Nguyen'],
+        ['Akron', 'township', 'Supervisor', 'Owen Carter'],
+        ['Akron', 'township', 'Treasurer', 'David Patel'],
+      ]);
+      expect(JSON.stringify(tuscolaRead.rows)).not.toMatch(/Beach St|555-0140/u);
+    }
+
+    // Lenawee County two-column block directory PDF.
+    const lenaweePage: PdfItem[] = [
+      item(36, 740, 'Adrian Township'),
+      item(320, 740, 'City of Tecumseh'),
+      item(36, 720, 'Supervisor'),
+      item(320, 720, 'Mayor'),
+      item(36, 704, 'Samuel Reed 517-555-0111'),
+      item(320, 704, 'Elena Alvarez'),
+      item(36, 686, 'Clerk'),
+      item(320, 686, 'City Council'),
+      item(36, 670, 'Nora Patel'),
+      item(320, 670, 'Marcus Chen'),
+    ];
+    const lenaweeRead = parseMiCountyDirectoryPdf([lenaweePage], lenawee, {
+      sourceUrl: lenawee.url,
+      readOn: '2026-12-26',
+    });
+    expect(lenaweeRead.kind).toBe('ok');
+    if (lenaweeRead.kind === 'ok') {
+      expect(
+        lenaweeRead.rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.holder?.full]),
+      ).toEqual([
+        ['Tecumseh', 'city', 'Councilmember', 'Marcus Chen'],
+        ['Tecumseh', 'city', 'Mayor', 'Elena Alvarez'],
+        ['Adrian', 'township', 'Clerk', 'Nora Patel'],
+        ['Adrian', 'township', 'Supervisor', 'Samuel Reed'],
+      ]);
+      expect(JSON.stringify(lenaweeRead.rows)).not.toMatch(/555-0111/u);
+    }
+
+    // Alcona two-column page: Alcona Township (left) and Millen Township (right) must NEVER merge into "Alcona Township Millen".
+    const alconaPage: PdfItem[] = [
+      item(36, 740, 'Alcona Township'),
+      item(330, 740, 'Millen Township'),
+      item(36, 720, 'Supervisor: Claire Brooks'),
+      item(330, 720, 'Supervisor: Victor Alvarez'),
+      item(36, 700, 'Clerk: Riley Park'),
+      item(330, 700, 'Clerk: Hannah Diaz'),
+    ];
+    const alconaRead = parseMiCountyDirectoryPdf([alconaPage], alcona, {
+      sourceUrl: alcona.url,
+      readOn: '2026-12-26',
+    });
+    expect(alconaRead.kind).toBe('ok');
+    if (alconaRead.kind === 'ok') {
+      expect(new Set(alconaRead.rows.map((r) => r.unit.name))).toEqual(
+        new Set(['Alcona', 'Millen']),
+      );
+      expect(alconaRead.rows.some((r) => /Alcona.*Millen/iu.test(r.unit.name))).toBe(false);
+    }
+
+    // Cass County over-seat guard: a township with 5+ trustees (> statutory max 4 under MCL 41.70) fails closed.
+    const cassOverSeat: PdfItem[] = [
+      item(40, 740, 'Calvin Township'),
+      item(40, 720, 'Trustees:'),
+      item(40, 700, 'Alice One'),
+      item(40, 684, 'Bob Two'),
+      item(40, 668, 'Cara Three'),
+      item(40, 652, 'Dan Four'),
+      item(40, 636, 'Eva Five'),
+    ];
+    expect(
+      parseMiCountyDirectoryPdf([cassOverSeat], cass, {
+        sourceUrl: cass.url,
+        readOn: '2026-12-26',
+      }).kind,
+    ).toBe('format');
   });
 
   it('streams ArcGIS JSON with transientStream enabled and handles HTTP refusals', async () => {
@@ -285,5 +399,46 @@ describe('mi-county-township-rebuild', () => {
     if (!eaton) throw new Error('missing Eaton config');
     const refused = await readMiCountyDirectory(refusedCtx, eaton);
     expect(refused.kind).toBe('refused');
+  });
+
+  it('parses MM/YYYY term ends (11/2024), refuses pre-election Benzie editions, and ignores General Law / Home Rule headings', () => {
+    const benzie = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-benzie-directory');
+    if (!benzie) throw new Error('missing Benzie config');
+
+    // Pre-election edition (revised April 18, 2024 < November 5, 2024 election) fails closed completely.
+    const staleEdition: PdfItem[] = [
+      item(40, 760, 'Benzie County Directory Revised: 04/18/2024'),
+      item(40, 720, 'Almira Township'),
+      item(40, 700, 'Supervisor: Mark Expired 11/2024'),
+      item(40, 680, 'Clerk: Nora Active 11/2028'),
+    ];
+    expect(
+      parseMiCountyDirectoryPdf([staleEdition], benzie, {
+        sourceUrl: benzie.url,
+        readOn: '2026-12-26',
+      }).kind,
+    ).toBe('format');
+
+    // Post-election edition drops 11/2024 expired rows and never creates bogus General Law or Home Rule units.
+    const refreshedEdition: PdfItem[] = [
+      item(40, 760, 'Benzie County Directory Revised: 02/10/2025'),
+      item(40, 740, 'General Law Village'),
+      item(40, 725, 'President: Ignored Classification'),
+      item(40, 705, 'Home Rule City'),
+      item(40, 690, 'Mayor: Ignored Classification'),
+      item(40, 660, 'Almira Township'),
+      item(40, 640, 'Supervisor: Mark Expired 11/2024'),
+      item(40, 620, 'Clerk: Nora Active 11/2028'),
+    ];
+
+    const read = parseMiCountyDirectoryPdf([refreshedEdition], benzie, {
+      sourceUrl: benzie.url,
+      readOn: '2026-12-26',
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Almira', 'Clerk', 'Nora Active', '2028-11'],
+    ]);
   });
 });

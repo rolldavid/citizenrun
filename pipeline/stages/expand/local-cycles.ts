@@ -27,6 +27,7 @@ import { quoteSha256 } from '../../templates/checked.ts';
 import { QUOTE_REASONS, groundCited } from '../../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../../templates/ground.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
+import type { HeldCycle } from './derived-cycle.ts';
 
 const STATE = /^[A-Z]{2}$/;
 
@@ -41,6 +42,12 @@ export const LocalCycleRowSchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: z.string().min(1).max(2000),
   read_on: IsoDateSchema,
+  /** Optional exact published vote day for charter municipalities whose dates come from an official calendar. */
+  election_date: IsoDateSchema.optional(),
+  /** Optional election status (`cancelled` rows record a published cancellation without emitting an active vote). */
+  status: z.enum(['held', 'cancelled']).optional(),
+  /** Optional statutory or charter citation backing the published schedule. */
+  citation: z.string().min(1).max(300).optional(),
 });
 export type LocalCycleRow = z.infer<typeof LocalCycleRowSchema>;
 
@@ -278,7 +285,7 @@ function pageCycleRow(row: LocalCycleRow, checkedAt: string | null): DerivedCycl
     first: row.first,
     every: row.every,
     citation: {
-      citation: `Election page, read ${row.read_on}`,
+      citation: row.citation ?? `Election page, read ${row.read_on}`,
       sourceUrl: row.source_url,
       quote: row.quote,
       validFrom: row.read_on,
@@ -287,6 +294,7 @@ function pageCycleRow(row: LocalCycleRow, checkedAt: string | null): DerivedCycl
     result_key: null,
     checked_at: checkedAt,
     basis: 'page',
+    ...(row.election_date !== undefined ? { election_date: row.election_date } : {}),
   };
 }
 
@@ -320,13 +328,16 @@ export function pageCycles(input: {
     bySeat.set(seatKey, list);
   }
   for (const row of input.rows) {
+    if (row.status === 'cancelled') {
+      continue;
+    }
     const matches = bySeat.get(localCycleKey(row)) ?? [];
     const ref = matches.length === 1 ? matches[0] : undefined;
     if (ref === undefined) {
       counts.page_cycle_unmatched += 1;
       continue;
     }
-    if (ref.schedule === null) {
+    if (ref.schedule === null && row.election_date === undefined) {
       counts.page_cycle_unscheduled += 1;
       continue;
     }
@@ -389,12 +400,15 @@ function conflictRow(
 /**
  * Each office's cycle from its result cycle and its page cycle (D-1016 A2): the result's when
  * only it exists or both agree, the page's when only it exists, and none when they disagree, with
- * the disagreement as a conflicts row, so the office's years read unknown.
+ * the disagreement as a conflicts row, so the office's years read unknown. A page that disagrees
+ * with a board's deciding class but agrees with another of its classes (`held`) is no
+ * disagreement: the result cycle of the page's class is used.
  */
 export function mergeCycles(input: {
   readonly refs: readonly OfficeRefRow[];
   readonly results: ReadonlyMap<string, DerivedCycleRow>;
   readonly pages: ReadonlyMap<string, DerivedCycleRow>;
+  readonly held: ReadonlyMap<string, readonly HeldCycle[]>;
   readonly now: Date;
 }): {
   readonly cycles: ReadonlyMap<string, DerivedCycleRow>;
@@ -415,8 +429,15 @@ export function mergeCycles(input: {
       continue;
     }
     seen.add(ref.slug);
-    const result = input.results.get(ref.slug);
     const page = input.pages.get(ref.slug);
+    const deciding = input.results.get(ref.slug);
+    const result =
+      deciding === undefined || page === undefined || cyclesAgree(deciding, page)
+        ? deciding
+        : (input.held
+            .get(ref.slug)
+            ?.find(({ cycle, onlyFirst }) => !onlyFirst && cyclesAgree(cycle, page))?.cycle ??
+          deciding);
     if (result !== undefined && page !== undefined) {
       if (cyclesAgree(result, page)) {
         cycles.set(ref.slug, result);

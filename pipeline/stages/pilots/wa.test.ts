@@ -245,13 +245,7 @@ describe('WA pilot expansion', () => {
       ['city-officer', 1],
       ['mayor', 1],
     ]);
-    for (const name of [
-      'Lacey city',
-      'Olympia city',
-      'Shelton city',
-      'Tumwater city',
-      'Yelm city',
-    ]) {
+    for (const name of ['Lacey city', 'Shelton city', 'Tumwater city', 'Yelm city']) {
       expect(
         officesByName(name)
           .map((o) => [o.office_type_id, o.seats, o.placeholder])
@@ -262,6 +256,16 @@ describe('WA pilot expansion', () => {
         ['mayor', 1, true],
       ]);
     }
+    // Olympia elects one municipal court judge on the odd-year judicial cycle (2025, 2029).
+    expect(
+      officesByName('Olympia city')
+        .map((o) => [o.office_type_id, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['city-council', 7, false],
+      ['mayor', 1, true],
+      ['trial-judge', 1, false],
+    ]);
   });
 
   it('the 2026 county contests carry the published filing week', () => {
@@ -314,7 +318,8 @@ describe('WA pilot expansion', () => {
       'town-treasurer': 1,
       'municipal-council': 2,
       'municipal-mayor': 7,
-      'port-commissioner': 18,
+      'port-commissioner': 15,
+      'port-commissioner-five-district': 5,
       'pud-commissioner': 9,
     };
     const byKey: Record<string, number> = {};
@@ -330,7 +335,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(46);
+    expect(run.expand.counts['election_years_unknown']).toBe(48);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(
@@ -577,6 +582,18 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020
   'district-court-judge': ['bail-and-sentencing'],
+  'king-county-district-court-judge': ['bail-and-sentencing'],
+  'snohomish-county-district-court-judge': ['bail-and-sentencing'],
+  'pierce-county-district-court-judge': ['bail-and-sentencing'],
+  'clark-county-district-court-judge': ['bail-and-sentencing'],
+  'clallam-county-district-court-judge': ['bail-and-sentencing'],
+  'whatcom-county-district-court-judge': ['bail-and-sentencing'],
+  'san-juan-county-district-court-judge': ['bail-and-sentencing'],
+  'seattle-municipal-judge': ['bail-and-sentencing'],
+  'tacoma-municipal-judge': ['bail-and-sentencing'],
+  'spokane-municipal-judge': ['bail-and-sentencing'],
+  'municipal-judge-two-seat': ['bail-and-sentencing'],
+  'municipal-judge-one-seat': ['bail-and-sentencing'],
   'town-mayor': ['police-jail-budget', 'public-employee-bargaining'], // RCW 35.27.240, 35.27.070
   'town-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35.27.370, 35.63.080
   'town-treasurer': ['public-fund-investment'], // RCW 35.27.170
@@ -602,6 +619,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
   'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220
   'port-commissioner': ['property-tax-levy'], // RCW 53.36.020
+  'port-commissioner-five-position': ['property-tax-levy'], // RCW 53.36.020
+  'port-commissioner-five-district': ['property-tax-levy'], // RCW 53.36.020
   'park-commissioner': ['property-tax-levy'], // RCW 36.69.140
   'cemetery-commissioner': ['property-tax-levy'], // RCW 68.52.290
   'charter-county-assessor': ['property-assessment'], // RCW 84.40.040
@@ -615,6 +634,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
 
 /** Every superior court judicial district: key suffix, member county GEOIDs and judges (RCW 2.08.061 to 2.08.065). */
 const SUPERIOR_COURTS: readonly (readonly [string, readonly string[], number])[] = [
+  ['king', ['53033'], 58],
   ['spokane', ['53063'], 13],
   ['pierce', ['53053'], 24],
   ['chelan', ['53007'], 4],
@@ -695,16 +715,15 @@ describe('WA statute powers and trial courts', () => {
   });
 
   it('trial courts are offices on their districts', () => {
-    // Every county but King, whose count is a ceiling ("no more than fifty-eight", RCW 2.08.061),
-    // in exactly one judicial district.
+    // All 39 counties in exactly one judicial district, including King County's 58 seats (RCW 2.08.061).
     const sets = template.county_sets.filter((s) => s.id.startsWith('wa-superior-court-'));
     expect(sets.map((s) => [s.id, s.counties])).toEqual(
       SUPERIOR_COURTS.map(([id, counties]) => [`wa-superior-court-${id}`, counties]),
     );
     const counties = sets.flatMap((s) => s.counties);
     expect(new Set(counties).size).toBe(counties.length);
-    expect(counties).toHaveLength(38);
-    expect(counties).not.toContain('53033');
+    expect(counties).toHaveLength(39);
+    expect(counties).toContain('53033');
     const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
     expect(
       courts.map((e) => [
@@ -737,7 +756,7 @@ describe('WA statute powers and trial courts', () => {
         entry.key,
       ).toEqual([judges === 1 ? 'at_large' : 'by_district', judges]);
     }
-    expect(SUPERIOR_COURTS.reduce((sum, [, , judges]) => sum + judges, 0)).toBe(153);
+    expect(SUPERIOR_COURTS.reduce((sum, [, , judges]) => sum + judges, 0)).toBe(211);
 
     // The capture's two courts: Thurston County's nine positions and Mason County's three.
     const expanded = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');
@@ -809,6 +828,196 @@ describe('WA statute powers and trial courts', () => {
       true,
       'wa_district_court',
       '^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)',
+    ]);
+  });
+
+  it('expands charter-county district judges using ballot counts, elected municipal judges, and Tacoma civil service seats', async () => {
+    const mkCounty = (pid6: string, name: string, fipsCounty: string, pop: number) => ({
+      jurisdiction: {
+        source_key: `census:${pid6}`,
+        kind: 'county' as const,
+        name,
+        state: 'WA',
+        census_id: pid6,
+        parent_key: null,
+        population: pop,
+        website: null,
+        timezone: 'America/Los_Angeles',
+        budget_cents: null,
+        budget_year: null,
+        census_active: true,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+      district: {
+        source_key: `tiger:county:53${fipsCounty}`,
+        jurisdiction_key: `census:${pid6}`,
+        level: 'county' as const,
+        name,
+        population: pop,
+        population_18: null,
+        lean: null,
+        lean_basis: null,
+        geom_hash: '0'.repeat(64),
+        geometry_quality: 'exact' as const,
+        field_meta: {},
+      },
+      listing: {
+        tab: 'General Purpose' as const,
+        pid6,
+        unit_name: name.toUpperCase(),
+        unit_type: '1 - COUNTY',
+        title: null,
+        city: null,
+        state: 'WA',
+        zip: null,
+        web_address: null,
+        political_code_description: null,
+        population: pop,
+        population_source_year: 2024,
+        fips_state: '53',
+        fips_county: fipsCounty,
+        fips_place: null,
+        county_area_name: name,
+        active: true,
+        function_name: null,
+        school_enrollment: null,
+        enrollment_year: null,
+        school_level_description: null,
+        parent_pid6: null,
+        parent_unit_name: null,
+      },
+    });
+    const mkCity = (pid6: string, name: string, fipsPlace: string, pop: number) => ({
+      jurisdiction: {
+        source_key: `census:${pid6}`,
+        kind: 'city' as const,
+        name,
+        state: 'WA',
+        census_id: pid6,
+        parent_key: null,
+        population: pop,
+        website: null,
+        timezone: 'America/Los_Angeles',
+        budget_cents: null,
+        budget_year: null,
+        census_active: true,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+      district: {
+        source_key: `tiger:place:53${fipsPlace}`,
+        jurisdiction_key: `census:${pid6}`,
+        level: 'local' as const,
+        name,
+        population: pop,
+        population_18: null,
+        lean: null,
+        lean_basis: null,
+        geom_hash: '0'.repeat(64),
+        geometry_quality: 'exact' as const,
+        field_meta: {},
+      },
+      listing: {
+        tab: 'General Purpose' as const,
+        pid6,
+        unit_name: name.toUpperCase(),
+        unit_type: '2 - MUNICIPAL',
+        title: null,
+        city: null,
+        state: 'WA',
+        zip: null,
+        web_address: null,
+        political_code_description: null,
+        population: pop,
+        population_source_year: 2024,
+        fips_state: '53',
+        fips_county: '033',
+        fips_place: fipsPlace,
+        county_area_name: 'King',
+        active: true,
+        function_name: null,
+        school_enrollment: null,
+        enrollment_year: null,
+        school_level_description: null,
+        parent_pid6: null,
+        parent_unit_name: null,
+      },
+    });
+
+    const extras = [
+      mkCounty('990033', 'King County', '033', 2_300_000),
+      mkCounty('990061', 'Snohomish County', '061', 850_000),
+      mkCounty('990053', 'Pierce County', '053', 930_000),
+      mkCounty('990011', 'Clark County', '011', 520_000),
+      mkCounty('990009', 'Clallam County', '009', 78_000),
+      mkCounty('990073', 'Whatcom County', '073', 230_000),
+      mkCounty('990055', 'San Juan County', '055', 18_000),
+      mkCity('991001', 'Seattle city', '63000', 750_000),
+      mkCity('991002', 'Tacoma city', '70000', 220_000),
+      mkCity('991003', 'Spokane city', '67000', 230_000),
+      mkCity('991004', 'Bellingham city', '05280', 95_000),
+      mkCity('991005', 'Kirkland city', '35940', 93_000),
+    ];
+    const sampleCountyGeom = units.geometry.find((g) => g.source_key === 'tiger:county:53067');
+    if (sampleCountyGeom === undefined) throw new Error('expected Thurston County geometry');
+    const extraGeoms = extras.map((e) => ({
+      ...sampleCountyGeom,
+      source_key: e.district.source_key,
+    }));
+    const expanded = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: waRules,
+      units: {
+        ...units,
+        jurisdictions: [...units.jurisdictions, ...extras.map((e) => e.jurisdiction)],
+        districts: [...units.districts, ...extras.map((e) => e.district)],
+        geometry: [...units.geometry, ...extraGeoms],
+        listing: [...units.listing, ...extras.map((e) => e.listing)],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    const judgeSeats = (unitKey: string) =>
+      officesOf(expanded, unitKey)
+        .filter((o) => o.office_type_id === 'trial-judge' && !o.placeholder)
+        .reduce((sum, o) => sum + o.seats, 0);
+
+    // Ballot counts (King 25 not 26; Pierce 8 not 11; Snohomish 9; Clark 6; Clallam 2; Whatcom 2; San Juan 1 = 53).
+    expect(judgeSeats('census:990033')).toBe(25);
+    expect(judgeSeats('census:990061')).toBe(9);
+    expect(judgeSeats('census:990053')).toBe(8);
+    expect(judgeSeats('census:990011')).toBe(6);
+    expect(judgeSeats('census:990009')).toBe(2);
+    expect(judgeSeats('census:990073')).toBe(2);
+    expect(judgeSeats('census:990055')).toBe(1);
+
+    // Elected municipal judges: Seattle 7 (2026/2030), Tacoma 3 (2026/2030), Spokane 3 (2025/2029),
+    // Bellingham 2 (2025/2029), Kirkland 1 (2025/2029).
+    expect(judgeSeats('census:991001')).toBe(7);
+    expect(judgeSeats('census:991002')).toBe(3);
+    expect(judgeSeats('census:991003')).toBe(3);
+    expect(judgeSeats('census:991004')).toBe(2);
+    expect(judgeSeats('census:991005')).toBe(1);
+
+    const seattleJudge1 = officesOf(expanded, 'census:991001').find(
+      (o) => o.office_type_id === 'trial-judge' && o.title.endsWith('Position 1'),
+    );
+    expect(
+      electionsOf(expanded, seattleJudge1?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual(['2026-11-03', '2030-11-05']);
+
+    // Tacoma's 3 elected civil service board seats.
+    const tacomaCivilService = officesOf(expanded, 'census:991002').filter(
+      (o) => o.office_type_id === 'city-officer' && o.title.includes('Civil Service Board'),
+    );
+    expect(tacomaCivilService.map((o) => [o.title, o.seats, o.placeholder])).toEqual([
+      ['Tacoma city Civil Service Board Member', 3, false],
     ]);
   });
 });

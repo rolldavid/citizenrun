@@ -17,6 +17,7 @@ import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
@@ -630,13 +631,116 @@ describe('Minnesota statute pass, municipal', () => {
   it('elected superintendents, regents and township officers: the township officers', () => {
     for (const key of ['town-clerk', 'town-treasurer']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set], key).toEqual([
         'township-officer',
         'mn_muni_town_march',
         'mn_muni_town',
-        null,
       ]);
+      expect(e.applies_to?.name_pattern, key).toBeNull();
+      expect(e.applies_to?.population_min, key).toBeNull();
+      expect(e.applies_to?.population_max, key).toBeNull();
     }
+    const clerk = entry('town-clerk');
+    const treasurer = entry('town-treasurer');
+    // 155 verified Option B (appointed) and Option D (combined clerk-treasurer) township offices:
+    // 130 immediate exclusions (63 clerks + 67 treasurers) and 25 dated exclusions keeping
+    // sitting officers on screen until their running terms expire (10 on 2027-01-04, 15 on 2029-01-01).
+    expect(clerk.applies_to?.exclude_unit_keys).toHaveLength(63);
+    expect(clerk.applies_to?.exclude_unit_keys_from).toHaveLength(10);
+    expect(treasurer.applies_to?.exclude_unit_keys).toHaveLength(67);
+    expect(treasurer.applies_to?.exclude_unit_keys_from).toHaveLength(15);
+    const allDated = [
+      ...(clerk.applies_to?.exclude_unit_keys_from ?? []),
+      ...(treasurer.applies_to?.exclude_unit_keys_from ?? []),
+    ];
+    expect(allDated.filter((d) => d.from === '2027-01-04')).toHaveLength(10);
+    expect(allDated.filter((d) => d.from === '2029-01-01')).toHaveLength(15);
+
+    // Immediate Option B / Option D exclusions drop off right away (e.g., Alma clerk, Brunswick
+    // treasurer, Belgrade Option D treasurer, Walden clerk).
+    expect(
+      appliesTo(clerk, 'town-clerk', 'Alma township', 100, 'census:168100', [], '2026-12-27'),
+    ).toBe(false);
+    expect(
+      appliesTo(
+        treasurer,
+        'town-treasurer',
+        'Brunswick township',
+        1200,
+        'census:190574',
+        [],
+        '2026-12-27',
+      ),
+    ).toBe(false);
+    expect(
+      appliesTo(
+        treasurer,
+        'town-treasurer',
+        'Belgrade township',
+        1000,
+        'census:107094',
+        [],
+        '2026-12-27',
+      ),
+    ).toBe(false);
+    expect(
+      appliesTo(clerk, 'town-clerk', 'Walden township', 450, 'census:128844', [], '2026-12-27'),
+    ).toBe(false);
+
+    // Sitting officers elected in 2022 stay on screen through 2027-01-03 and drop on 2027-01-04
+    // (Garrison clerk, Higdem Option D treasurer, Moore treasurer).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:167879', 'Garrison township'],
+      [treasurer, 'census:107130', 'Higdem township'],
+      [treasurer, 'census:168455', 'Moore township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2026-12-27'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-03'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-04'), name).toBe(
+        false,
+      );
+    }
+
+    // Sitting officers elected in 2024 stay on screen through 2028-12-31 and drop on 2029-01-01
+    // (Deer River clerk, Clay treasurer, Beulah Option D treasurer, Burleene clerk & treasurer).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:167990', 'Deer River township'],
+      [treasurer, 'census:167979', 'Clay township'],
+      [treasurer, 'census:128835', 'Beulah township'],
+      [clerk, 'census:168470', 'Burleene township'],
+      [treasurer, 'census:168470', 'Burleene township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-04'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2028-12-31'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2029-01-01'), name).toBe(
+        false,
+      );
+    }
+
+    // Towns whose offices remain elected stay included (Danielson, Walden treasurer, Workman clerk
+    // and treasurer, and ordinary townships like White Bear).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:208549', 'Danielson township'],
+      [treasurer, 'census:208549', 'Danielson township'],
+      [treasurer, 'census:128844', 'Walden township'],
+      [clerk, 'census:128805', 'Workman township'],
+      [treasurer, 'census:128805', 'Workman township'],
+      [clerk, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
+      [treasurer, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2029-06-01'), name).toBe(
+        true,
+      );
+    }
+
     expect(
       officesOf(merged, WHITE_BEAR_TOWNSHIP)
         .filter((o) => o.office_type_id === 'township-officer')

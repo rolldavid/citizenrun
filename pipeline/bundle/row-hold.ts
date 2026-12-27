@@ -178,16 +178,23 @@ export function holdInvalidStateRows(
     const list = (current[table] ?? []) as readonly KeyedRow[];
     totalByFile.set(table, list.length);
     let priorMap: Map<string, KeyedRow> | null = null;
-    let changed = false;
-    const kept: KeyedRow[] = [];
+    // Allocate the replacement array lazily so valid tables never retain a full Zod-cloned copy.
+    let kept: KeyedRow[] | null = null;
 
-    for (const row of list) {
+    for (let i = 0; i < list.length; i += 1) {
+      const row = list[i];
+      if (row === undefined) continue;
       const parsed = schema.safeParse(row);
       if (parsed.success) {
-        kept.push(parsed.data as KeyedRow);
+        if (kept !== null) kept.push(parsed.data as KeyedRow);
         continue;
       }
-      changed = true;
+      if (kept === null) {
+        kept = [];
+        for (let j = 0; j < i; j += 1) {
+          kept.push(schema.parse(list[j]) as KeyedRow);
+        }
+      }
       const key = rowKey(row);
       heldRows.push({
         file: table,
@@ -217,7 +224,7 @@ export function holdInvalidStateRows(
       set.add(key);
     }
 
-    if (changed) {
+    if (kept !== null) {
       (next as Record<string, unknown>)[table] = kept;
     }
   }

@@ -310,6 +310,25 @@ describe('New York counties family rules', () => {
     expect([2025, 2026, 2027, 2028].filter((y) => evenYearActElects(odd, y))).toEqual([
       2025, 2026, 2028,
     ]);
+    // An annual probe cycle (every: 1) must terminate and report every year in cycle.
+    const annual = { first: 2024, every: 1, citation: anchor };
+    expect([2024, 2025, 2026, 2027].filter((y) => evenYearActElects(annual, y))).toEqual([
+      2024, 2025, 2026, 2027,
+    ]);
+    const probe = { first: 2026, every: 1, citation: anchor };
+    expect([2024, 2025, 2026, 2027].map((y) => evenYearActElects(probe, y))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    const probedOffice = onSchedule(
+      NY_COUNTY_EVEN_YEAR,
+      'county-legislature',
+      'county-commission',
+      { first: 2026, every: 1 },
+    );
+    expect(refs(rules.contests({ office: probedOffice, year: 2026 })).length).toBeGreaterThan(0);
   });
 
   it("New York City's county officers are elected in odd years on their cited cycles", () => {
@@ -450,6 +469,27 @@ describe('New York counties family rules', () => {
     ).toMatchObject({
       value: { kind: 'fixed', count: 500 },
       citation: { citation: 'N.Y. Election Law § 6-136(2)(f)' },
+    });
+    // County comptroller is county-wide: population-tier designating cap, 1,500 independent cap,
+    // and county board filing office.
+    const comptroller = {
+      ...withPop(315_000, 'county-comptroller', 'county-row-other'),
+      schedule: NY_COUNTY_EVEN_YEAR,
+    };
+    const comptrollerPrimary = rules.filingTracks({
+      office: comptroller,
+      contest: PRIMARY_2027,
+    })[0];
+    expect(comptrollerPrimary?.signatures).toMatchObject({
+      value: { kind: 'fixed', count: 2000 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(d)' },
+    });
+    expect(comptrollerPrimary?.whereToFile?.value).toBe('the county board of elections');
+    expect(
+      rules.filingTracks({ office: comptroller, contest: GENERAL_2027 })[0]?.signatures,
+    ).toMatchObject({
+      value: { kind: 'fixed', count: 1500 },
+      citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
     });
     // Districted county legislature designating count stays null; independent caps at 1,500 outside NYC.
     const leg = withPop(300_000, 'county-legislature', 'county-commission');

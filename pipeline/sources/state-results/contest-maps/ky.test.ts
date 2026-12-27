@@ -529,6 +529,37 @@ describe('KY results contest map', () => {
         PARSE,
       ),
     ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil and Water Conservation District Supervisors', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil & Water Conservation District Supervisors', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(row('Kenton County Soil and Water Conservation District Supervisors'), PARSE),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil Conservation District Supervisors', { jurisdiction_text: 'Kenton' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Supervisors of Kenton County Soil and Water Conservation District'),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
   });
 
   it('resolves Jefferson County cities, Saint/St. spellings, city commissioners, and warded council seats', () => {
@@ -589,6 +620,7 @@ describe('KY results contest map', () => {
   });
 
   it('rejects presidential, constables, amendments, and wrong state', () => {
+    expect(resolveOffice(row('Kenton County Judge-Executive'), PARSE)).toBe('ky-kenton-je');
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();

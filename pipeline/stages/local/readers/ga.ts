@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   GA_APPELLATE_JUDGES,
   readGaAppellateJudges,
@@ -35,6 +36,10 @@ import {
   readGaCpcjProbateJudges,
 } from '../../../sources/state-local-rosters/ga-cpcj-probate-judges.ts';
 import {
+  GA_GMA_CITIES,
+  readGaGmaCities,
+} from '../../../sources/state-local-rosters/ga-gma-cities.ts';
+import {
   GA_PACGA_PROSECUTORS,
   readGaPacgaProsecutors,
 } from '../../../sources/state-local-rosters/ga-pacga-prosecutors.ts';
@@ -52,6 +57,8 @@ export const READERS: readonly DirectoryReader[] = [
   [GA_PACGA_PROSECUTORS.key, readGaPacgaProsecutors],
   [GA_DEMOCRATIC_OFFICERS.key, (ctx) => readGaDemocraticOfficers(ctx)],
   [GA_ETHICS_LOCAL_FILINGS.key, (ctx) => readGaEthicsLocalFilings(ctx)],
+  [GA_GMA_CITIES.key, (ctx) => readGaGmaCities(ctx)],
+  ...countyLocalDirectoryReaders('GA'),
 ];
 
 export const GATED_READERS: readonly string[] = [GA_SHERIFFS.key, GA_CLERKS.key, GA_TAX.key];

@@ -390,6 +390,39 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
     resolve: districtSeat('state-house'),
   },
   {
+    id: 'trial-judge',
+    test: rx(
+      String.raw`(?:(?:nc|north carolina) )?(?<court>superior|district) court judge (?<district>(?:district|dist) (?<code>0*[1-9]\d?[a-z]?) seat (?<seat>0*[1-9]\d?))(?: \([^()]*\)|\s+-\s+(?:dem|rep|lib|grn|cst))*`,
+    ),
+    resolve: (m, row, parse) => {
+      // North Carolina renumbered superior and district court districts effective 2024
+      // (S.L. 2023-134 § 16.21). Pre-2024 files carry obsolete district numbers and must not
+      // be matched by number onto post-2023 trial-court offices.
+      if (row.election_date < '2024-01-01') {
+        return null;
+      }
+      const court = named(m, 'court');
+      const code = named(m, 'code')
+        .replace(/^0+(?=\d)/u, '')
+        .toLowerCase();
+      const seat = named(m, 'seat').replace(/^0+(?=\d)/u, '');
+      if ((court !== 'superior' && court !== 'district') || code === '' || seat === '') {
+        return null;
+      }
+      const wanted = `${court} court judge, ${court} court district ${code}, seat ${seat}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'trial-judge' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'district-attorney',
     test: rx(
       String.raw`(?:(?:nc|north carolina) )?district attorney (?:prosecutorial )?(?:district|dist) (?<code>0*[1-9]\d?[a-z]?)${NOTE}|(?:prosecutorial )?(?:district|dist) (?<code2>0*[1-9]\d?[a-z]?) district attorney${NOTE}`,

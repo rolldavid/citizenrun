@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { mnTownships, readTownships } from '../../../sources/state-local-rosters/mn-townships.ts';
 import { MN_SOS, readMinnesotaSos } from '../../../sources/state-local-rosters/mn.ts';
 import {
@@ -47,6 +48,18 @@ import {
   MN_MASWCD_SWCD_WEBSITES,
   readMnMaswcdSwcdWebsites,
 } from '../../../sources/state-local-rosters/mn-maswcd-swcd-websites.ts';
+import {
+  MN_PENSION_BOARDS,
+  readMnPensionBoards,
+} from '../../../sources/state-local-rosters/mn-pension-boards.ts';
+import {
+  MN_PAPER_TOWN_NOTICES,
+  readMnPaperTownNotices,
+} from '../../../sources/state-local-rosters/mn-paper-town-notices.ts';
+import {
+  MN_TOWN_BOARD_PAGES,
+  readMnTownBoardPages,
+} from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -65,6 +78,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
   ...MN_BATCH23_READERS,
   [MN_CFB_OFFICIALS.key, (ctx) => readMnCfbOfficials(ctx)],
+  [MN_PENSION_BOARDS.key, (ctx) => readMnPensionBoards(ctx)],
   [
     MN_SOS_SCHOOL_BOARDS.key,
     (ctx, _browser, units) =>
@@ -74,6 +88,9 @@ export const READERS: readonly DirectoryReader[] = [
           : {}),
       }),
   ],
+  ...countyLocalDirectoryReaders('MN'),
+  [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
+  [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

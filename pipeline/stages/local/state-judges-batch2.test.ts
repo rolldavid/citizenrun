@@ -1,10 +1,16 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
   IL_SBE_JUDICIAL_PDF_URL,
   IL_SBE_OFFICIALS,
 } from '../../sources/state-local-rosters/il-sbe-officials.ts';
+import {
+  IN_COURTS_JUDGES,
+  IN_COURTS_PDF_URL,
+  parseInCourtsPages,
+} from '../../sources/state-local-rosters/in-courts-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
@@ -628,6 +634,441 @@ describe('state-judges-batch2 placer', () => {
         '2026-12-07',
         '2032-12-06',
         undefined,
+      ],
+    ]);
+  });
+
+  it('places Indiana Elkhart, Clinton, Jay, St. Joseph, and Lake Superior division judges without city/town bleed or vacant-bench contamination', () => {
+    const page = `Elkhart County
+Superior Court #6
+Hon. David Bonfiglio, Judge
+Elkhart City Court
+Hon. Charles H. Grodnik, Judge
+Clinton County
+Superior Court
+Hon. Justin Hunter, Judge
+Frankfort City Court
+Hon. Matthew K. Beardsley, Judge
+Jay County
+Superior Court
+Hon. Gail M. Dues, Judge
+Portland City Court
+Hon. Donald C. Gillespie, Judge
+St. Joseph County
+Probate Court
+Hon. Loris Zappia, Judge
+Superior Court (South Bend)
+Hon. David Francisco, Judge
+Superior Court (Mishawaka)
+Hon. Jenny Pitts Manier, Judge
+Walkerton Town Court
+Hon. Daniel P. Chamberlin, Judge
+Boone County
+Superior Court #2
+Zionsville Town Court
+Hon. Samantha H. Spencer, Judge
+Lake County
+Superior Court - Civil Division 1
+Hon. John M. Sedia, Judge
+Superior Court - Criminal Division 3
+Hon. Gina Jones
+Superior Court - County Division 4
+Hon. Aleksandra Dimitrijevic, Judge
+Superior Court - Juvenile Division
+Hon. Thomas P. Stefaniak, Jr.
+Crown Point City Court
+Hon. Kent A. Jeffirs, Judge`;
+
+    const parsed = parseInCourtsPages([page], {
+      sourceUrl: IN_COURTS_PDF_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsed).not.toBeNull();
+
+    const inOffices: BOffice[] = [
+      makeOffice({
+        slug: 'in/elkhart-superior-court-6',
+        source_key: 'in/elkhart-superior-court-6',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Elkhart Superior Court No. 6',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/clinton-superior-court',
+        source_key: 'in/clinton-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Clinton Superior Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/jay-superior-court',
+        source_key: 'in/jay-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Jay Superior Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/st-joseph-probate-court',
+        source_key: 'in/st-joseph-probate-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, St. Joseph Probate Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/st-joseph-superior-court',
+        source_key: 'in/st-joseph-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, St. Joseph Superior Court',
+        seats: 8,
+        body_size: 8,
+      }),
+      makeOffice({
+        slug: 'in/boone-superior-court-2',
+        source_key: 'in/boone-superior-court-2',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Boone Superior Court No. 2',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-civil-1',
+        source_key: 'in/lake-superior-court-civil-1',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Civil Division 1',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-criminal-3',
+        source_key: 'in/lake-superior-court-criminal-3',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Criminal Division 3',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-county-4',
+        source_key: 'in/lake-superior-court-county-4',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, County Division 4',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-juvenile',
+        source_key: 'in/lake-superior-court-juvenile',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Juvenile Division',
+        seats: 1,
+        body_size: 1,
+      }),
+    ];
+    const inRefs = inOffices.map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:IN',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: o.seats,
+        body_size: o.body_size,
+        template_seats: o.seats,
+      }),
+    );
+
+    const rows: DirectoryHolder[] = (parsed?.rows ?? []).map((r) =>
+      makeRow({
+        directory: IN_COURTS_JUDGES.key,
+        unit_name: 'Indiana',
+        unit_kind: null,
+        office_title: r.officeTitle,
+        seat: null,
+        name: r.holder?.full ?? null,
+        first: r.holder?.first ?? null,
+        middle: r.holder?.middle ?? null,
+        last: r.holder?.last ?? null,
+        suffix: r.holder?.suffix ?? null,
+        role: r.role,
+        term_start: null,
+        term_end: null,
+        source_url: r.sourceUrl,
+        quote: r.quote,
+        read_on: r.readOn,
+      }),
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'IN',
+      source: 'directories',
+      read_on: '2026-12-26',
+      read_at: '2026-12-26T12:00:00.000Z',
+      payload: {
+        outcomes: { [IN_COURTS_JUDGES.key]: 'ok' },
+        rows,
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-26T18:00:00.000Z'),
+      refs: inRefs,
+      records: new Map(inOffices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+
+    expect(
+      placed
+        .map((h) => [h.officeKey, h.name])
+        .sort(
+          (a, b) =>
+            (a[0] ?? '').localeCompare(b[0] ?? '') || (a[1] ?? '').localeCompare(b[1] ?? ''),
+        ),
+    ).toEqual([
+      ['in/clinton-superior-court', 'Justin Hunter'],
+      ['in/elkhart-superior-court-6', 'David Bonfiglio'],
+      ['in/jay-superior-court', 'Gail M. Dues'],
+      ['in/lake-superior-court-civil-1', 'John M. Sedia'],
+      ['in/lake-superior-court-county-4', 'Aleksandra Dimitrijevic'],
+      ['in/lake-superior-court-criminal-3', 'Gina Jones'],
+      ['in/lake-superior-court-juvenile', 'Thomas P. Stefaniak, Jr.'],
+      ['in/st-joseph-probate-court', 'Loris Zappia'],
+      ['in/st-joseph-superior-court', 'David Francisco'],
+      ['in/st-joseph-superior-court', 'Jenny Pitts Manier'],
+    ]);
+    expect(placed.some((h) => h.officeKey === 'in/boone-superior-court-2')).toBe(false);
+  });
+
+  it('falls through from an overfilled Cook Circuit directory to il-sbe-officials and places all four 24th Circuit resident judges', () => {
+    const cookOffice = makeOffice({
+      slug: 'il/cook-circuit-judge',
+      source_key: 'il/cook-circuit-judge',
+      jurisdiction_key: 'state:IL',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Circuit Court of Cook County',
+      seats: 2,
+      body_size: 2,
+      partisan: true,
+    });
+    const circuit24Counties = [
+      {
+        key: 'census:171330',
+        slug: 'monroe-county',
+        name: 'Monroe County',
+        holder: ['Chris', 'Hitzemann'],
+        termStart: '2026-12-07',
+        termEnd: '2032-12-06',
+      },
+      {
+        key: 'census:171450',
+        slug: 'perry-county',
+        name: 'Perry County',
+        holder: ['James', 'Campanella'],
+        termStart: '2026-12-07',
+        termEnd: '2032-12-06',
+      },
+      {
+        key: 'census:171570',
+        slug: 'randolph-county',
+        name: 'Randolph County',
+        holder: ['Jeremy', 'Walker'],
+        termStart: null,
+        termEnd: '2028-12-04',
+      },
+      {
+        key: 'census:171890',
+        slug: 'washington-county',
+        name: 'Washington County',
+        holder: ['Daniel', 'Emge'],
+        termStart: null,
+        termEnd: '2030-12-02',
+      },
+    ] as const;
+
+    const offices: BOffice[] = [
+      cookOffice,
+      ...circuit24Counties.map((c) =>
+        makeOffice({
+          slug: `il/${c.slug}/circuit-24-resident-judge`,
+          source_key: `il/${c.slug}/circuit-24-resident-judge`,
+          jurisdiction_key: c.key,
+          office_type_id: 'trial-judge',
+          title: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit`,
+          seats: 1,
+          body_size: 1,
+          partisan: true,
+        }),
+      ),
+    ];
+    const refs: OfficeRefRow[] = [
+      makeRef({
+        slug: cookOffice.slug,
+        jurisdiction_key: 'state:IL',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: 2,
+        body_size: 2,
+        template_seats: 2,
+      }),
+      ...circuit24Counties.map((c) =>
+        makeRef({
+          slug: `il/${c.slug}/circuit-24-resident-judge`,
+          jurisdiction_key: c.key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'trial-judge',
+          seats: 1,
+          body_size: 1,
+          template_seats: 1,
+        }),
+      ),
+    ];
+    const units: BJurisdiction[] = circuit24Counties.map(
+      (c) =>
+        ({
+          source_key: c.key,
+          state: 'IL',
+          kind: 'county',
+          name: c.name,
+          census_active: true,
+        }) as BJurisdiction,
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'IL',
+      source: 'directories',
+      read_on: '2026-12-27',
+      read_at: '2026-12-27T12:00:00.000Z',
+      payload: {
+        outcomes: {
+          [IL_COOK_CIRCUIT_JUDGES.key]: 'ok',
+          [IL_SBE_OFFICIALS.key]: 'ok',
+        },
+        rows: [
+          // Overfilled Cook directory (3 > 2 seats) is skipped without locking out il-sbe-officials.
+          ...(['Alpha', 'Beta', 'Gamma'] as const).map((last) =>
+            makeRow({
+              directory: IL_COOK_CIRCUIT_JUDGES.key,
+              unit_name: 'Illinois',
+              unit_kind: null,
+              office_title: 'Judge of the Circuit Court of Cook County',
+              name: `Cook ${last}`,
+              first: 'Cook',
+              middle: null,
+              last,
+              term_start: null,
+              term_end: null,
+            }),
+          ),
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Steven Q. McKenzie',
+            first: 'Steven',
+            middle: 'Q.',
+            last: 'McKenzie',
+            roster_party: 'Democratic',
+            term_start: '2026-12-07',
+            term_end: '2032-12-06',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Steven Q. McKenzie',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Pablo F. de Castro',
+            first: 'Pablo',
+            middle: 'F.',
+            last: 'de Castro',
+            term_start: null,
+            term_end: '2030-12-02',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Pablo F. de Castro',
+            read_on: '2026-12-27',
+          }),
+          ...circuit24Counties.map((c) =>
+            makeRow({
+              directory: IL_SBE_OFFICIALS.key,
+              unit_name: c.name,
+              unit_kind: 'county',
+              office_title: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit`,
+              name: `${c.holder[0]} ${c.holder[1]}`,
+              first: c.holder[0],
+              middle: null,
+              last: c.holder[1],
+              term_start: c.termStart,
+              term_end: c.termEnd,
+              source_url: IL_SBE_JUDICIAL_PDF_URL,
+              quote: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit | ${c.holder[0]} ${c.holder[1]}`,
+              read_on: '2026-12-27',
+            }),
+          ),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-27T18:00:00.000Z'),
+      refs,
+      records: new Map(offices.map((o) => [o.slug, o])),
+      units,
+      blocked: new Set(),
+    });
+
+    expect(placed.map((h) => [h.officeKey, h.directory, h.name, h.since, h.termEnd])).toEqual([
+      [
+        'il/cook-circuit-judge',
+        IL_SBE_OFFICIALS.key,
+        'Steven Q. McKenzie',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      ['il/cook-circuit-judge', IL_SBE_OFFICIALS.key, 'Pablo F. de Castro', null, '2030-12-02'],
+      [
+        'il/monroe-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Chris Hitzemann',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      [
+        'il/perry-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'James Campanella',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      [
+        'il/randolph-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Jeremy Walker',
+        null,
+        '2028-12-04',
+      ],
+      [
+        'il/washington-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Daniel Emge',
+        null,
+        '2030-12-02',
       ],
     ]);
   });

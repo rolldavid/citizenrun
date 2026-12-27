@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  PA_SCHOOL_DIRECTORS,
+  readPaSchoolDirectors,
+} from '../../../sources/state-local-rosters/pa-school-directors.ts';
 import { PA_PLEAS, readPaPleas } from '../../../sources/state-local-rosters/pa-common-pleas.ts';
 import { PA_MDJ, readPaMdj } from '../../../sources/state-local-rosters/pa-magisterial-judges.ts';
 import {
@@ -89,6 +93,10 @@ import {
   readLancasterDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/pa-party-batch3.ts';
 import {
+  PA_STATE_COMMITTEE,
+  readPaStateCommittee,
+} from '../../../sources/state-local-rosters/pa-state-committee.ts';
+import {
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS,
   readDelawareDemocraticLocalChairs,
   PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS,
@@ -98,6 +106,10 @@ import {
   PA_PCCD_CONSTABLES,
   readPaPccdConstables,
 } from '../../../sources/state-local-rosters/pa-pccd-constables.ts';
+import {
+  PA_ERIE_COURT_CONSTABLES,
+  readPaErieCourtConstables,
+} from '../../../sources/state-local-rosters/pa-constables-2021.ts';
 import {
   PA_APPELLATE_JUDGES,
   readPaAppellateJudges,
@@ -173,6 +185,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_PACD_CONSERVATION_WEBSITES.key, readPaPacdConservationWebsites],
   [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
   [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
+  [PA_STATE_COMMITTEE.key, readPaStateCommittee],
   [PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS.key, readAlleghenyRepublicanLocalChairs],
   [PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key, (ctx) => readDelawareDemocraticLocalChairs(ctx)],
   [PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key, (ctx) => readDelawareRepublicanLocalLeaders(ctx)],
@@ -209,6 +222,8 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
   [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
   [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
+  [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
+  [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
 ];
 
@@ -219,6 +234,7 @@ export const GATED_READERS: readonly string[] = [
   PA_DCED_OFFICIALS.key,
   PA_LANCASTER_REPUBLICAN_COMMITTEE.key,
   PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key,
+  PA_STATE_COMMITTEE.key,
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key,
   PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key,
   PA_ALLEGHENY_REPUBLICAN_COMMITTEE.key,

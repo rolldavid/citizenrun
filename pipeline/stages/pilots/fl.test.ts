@@ -892,6 +892,7 @@ describe('Florida statute pass, merged', () => {
       'registered_voter',
       'party_member',
       'other',
+      'other',
     ]);
     expect(precinct?.eligibility?.[1]).toEqual({
       kind: 'registered_voter',

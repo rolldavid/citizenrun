@@ -187,7 +187,7 @@ describe('Oregon courts family', () => {
         'county_pay',
         'eligibility_common',
         'federal',
-        'government_types',
+        'government_types:county',
         'legislature',
         'parties_with_primaries',
         'party_committee',
@@ -199,6 +199,8 @@ describe('Oregon courts family', () => {
   it('every schedule and track set of the fragment is the part own, and each is named', () => {
     const entries = courtEntries();
     expect(entries.map((e) => e.key)).toEqual([
+      'justice-of-the-peace',
+      'douglas-county-justice-of-the-peace',
       'supreme-court-justice',
       'court-of-appeals-judge',
       'tax-court-judge',
@@ -307,9 +309,20 @@ describe('Oregon courts family', () => {
       ['Judge of the Oregon Tax Court', 'trial-judge', 1, false, 'tiger:state:41'],
       ['Justice of the Oregon Supreme Court', 'state-appellate-judge', 7, false, 'tiger:state:41'],
     ]); // prettier-ignore
-    for (const county of ['census:183793', 'census:111584', 'census:173621']) {
-      expect(courtOffices(county)).toEqual([]);
-    }
+    // Baker and Gilliam counties elect a justice of the peace (ORS 51.210); Multnomah does not.
+    expect(courtOffices('census:183793')).toEqual([
+      ['Baker County Justice of the Peace', 'justice-of-the-peace', 1, false, 'tiger:county:41001'],
+    ]);
+    expect(courtOffices('census:111584')).toEqual([
+      [
+        'Gilliam County Justice of the Peace',
+        'justice-of-the-peace',
+        1,
+        false,
+        'tiger:county:41021',
+      ],
+    ]);
+    expect(courtOffices('census:173621')).toEqual([]);
   });
 
   it('elections follow the schedules', () => {

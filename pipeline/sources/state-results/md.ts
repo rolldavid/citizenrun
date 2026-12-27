@@ -40,8 +40,24 @@ export const SOURCE_IDS = [
 ] as const;
 
 const HOST_URL = 'https://elections.maryland.gov';
+/** The label carried by Maryland's official results pages once an election is certified. */
+export const MD_CERTIFIED_LABEL = 'Official';
 /** The first year whose precinct files carry every vote (2018's hold election-night votes only). */
 export const MD_PRECINCT_TOTALS_FROM = 2020;
+
+/**
+ * The matching results summary page on `elections.maryland.gov` for a stored precinct CSV URL,
+ * whose heading carries `Official` once certified; null when the URL is not a recognized data file.
+ */
+export function mdResultsPageUrl(storedUrl: string, part: MdPart): string | null {
+  const match =
+    /^(https:\/\/elections\.maryland\.gov\/elections\/(?:archive\/)?\d{4})\/election_data\/[^/?#]+\.csv(?:[?#].*)?$/iu.exec(
+      storedUrl,
+    );
+  if (match?.[1] === undefined) return null;
+  const folder = part === 'general' ? 'general_results' : 'primary_results';
+  return `${match[1]}/${folder}/index.html`;
+}
 
 /** The link of each part on a year's data page: `GG22_AllPrecincts.csv`, `PP24_AllPrecinctsNon-partisian.csv`. */
 const PART_LINKS: Readonly<Record<MdPart, RegExp>> = {
@@ -232,6 +248,7 @@ export function parseMdText(text: string, part: MdPart): readonly ContestTally[]
     district: at('Office District'),
     candidate: at('Candidate Name'),
     party: at('Party'),
+    winner: at('Winner'),
     writeIn: at('Write-In?'),
   };
   const parts = new Map<string, Part>();
@@ -261,17 +278,21 @@ export function parseMdText(text: string, part: MdPart): readonly ContestTally[]
     for (const index of votes) count += countCell(PART_IDS[part], row[index]) ?? 0;
     const choice = value(cols.candidate);
     const writeIn = value(cols.writeIn) === 'Y';
+    const place = MD_COUNTY_NAMES[county] ?? county;
     if (writeIn && choice === OTHER_WRITE_INS) {
+      entry.contest.places.add(place);
       entry.contest.writeInTotal += count;
       continue;
     }
+    const isWinner = value(cols.winner).toUpperCase() === 'Y';
     entry.contest.add({
       choice,
       namedWriteIn: writeIn ? choice : null,
       partyText: value(cols.party) || null,
       votes: count,
-      place: MD_COUNTY_NAMES[county] ?? county,
+      place,
       magnitude: null,
+      isWinner,
     });
   }
   const byContest = new Map<string, ContestAccumulator[]>();
@@ -279,13 +300,18 @@ export function parseMdText(text: string, part: MdPart): readonly ContestTally[]
     if (entry.retention) continue;
     const contestKey = key.slice(0, key.lastIndexOf('\u0000'));
     const joined = byContest.get(contestKey) ?? [];
-    const same = joined.find((other) => other.signature() === entry.contest.signature());
+    const sig = entry.contest.signature();
+    const same = sig === '' ? undefined : joined.find((other) => other.signature() === sig);
     if (same === undefined) joined.push(entry.contest);
     else same.absorb(entry.contest);
     byContest.set(contestKey, joined);
   }
   return sortTallies(
-    [...byContest.values()].flat().map((contest) => contest.tally(PART_IDS[part])),
+    [...byContest.values()].flat().map((contest) => {
+      const tally = contest.tally(PART_IDS[part]);
+      const winnerCount = tally.candidates.filter((c) => c.isWinner === true).length;
+      return winnerCount > 0 ? { ...tally, magnitude: winnerCount } : tally;
+    }),
   );
 }
 
@@ -382,9 +408,12 @@ function mdSource(part: MdPart): StateResultsSource {
     state: 'MD',
     status: 'export',
     resolver: 'inventory',
-    // No certified label of the data pages is recorded.
-    certifiedLabel: null,
-    parserVersion: 1,
+    certifiedLabel: MD_CERTIFIED_LABEL,
+    parserVersion: 2,
+
+    certifiedLabelUrl(stored: StoredExport): string | null {
+      return mdResultsPageUrl(stored.url, part);
+    },
 
     listDates(ctx: RunContext): Promise<readonly string[] | null> {
       const dates: string[] = [];

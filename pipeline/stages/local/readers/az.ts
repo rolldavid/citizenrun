@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   AZ_APPELLATE_JUDGES,
   readAzAppellateJudges,
@@ -43,6 +44,44 @@ import {
   AZ_MESA_COUNCIL,
   readAzMesaCouncil,
 } from '../../../sources/state-local-rosters/az-mesa-council.ts';
+import {
+  AZ_COCHISE_PRECINCT_COMMITTEEMEN,
+  AZ_GILA_PRECINCT_COMMITTEEMEN,
+  AZ_GREENLEE_PRECINCT_COMMITTEEMEN,
+  AZ_LA_PAZ_PRECINCT_COMMITTEEMEN,
+  AZ_MARICOPA_PRECINCT_COMMITTEEMEN,
+  AZ_PIMA_PRECINCT_COMMITTEEMEN,
+  AZ_PINAL_PRECINCT_COMMITTEEMEN,
+  AZ_YUMA_PRECINCT_COMMITTEEMEN,
+  readAzCochisePrecinctCommitteemen,
+  readAzGilaPrecinctCommitteemen,
+  readAzGreenleePrecinctCommitteemen,
+  readAzLaPazPrecinctCommitteemen,
+  readAzMaricopaPrecinctCommitteemen,
+  readAzPimaPrecinctCommitteemen,
+  readAzPinalPrecinctCommitteemen,
+  readAzYumaPrecinctCommitteemen,
+} from '../../../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
+  AZ_MARICOPA_JUSTICES,
+  readAzMaricopaJustices,
+} from '../../../sources/state-local-rosters/az-maricopa-justices.ts';
+import {
+  AZ_MARICOPA_SCHOOL_BOARDS,
+  readAzMaricopaSchoolBoards,
+} from '../../../sources/state-local-rosters/az-maricopa-school-boards.ts';
+import {
+  AZ_MARICOPA_NEWLY_ELECTED_BOARDS,
+  readAzMaricopaNewlyElectedBoards,
+} from '../../../sources/state-local-rosters/az-maricopa-newly-elected-boards.ts';
+import {
+  AZ_MOHAVE_SCHOOL_BOARDS,
+  readAzMohaveSchoolBoards,
+} from '../../../sources/state-local-rosters/az-mohave-school-boards.ts';
+import {
+  AZ_LAPAZ_DISTRICT_BOARDS,
+  readAzLapazDistrictBoards,
+} from '../../../sources/state-local-rosters/az-lapaz-district-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -54,14 +93,36 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_ASA_SHERIFFS.key, readAzAsaSheriffs],
   [AZ_MESA_COUNCIL.key, readAzMesaCouncil],
   [AZ_AZLEAGUE_MUNICIPAL.key, readAzAzleagueMunicipal],
+  [AZ_MARICOPA_JUSTICES.key, readAzMaricopaJustices],
+  [AZ_MARICOPA_SCHOOL_BOARDS.key, readAzMaricopaSchoolBoards],
+  [AZ_MARICOPA_NEWLY_ELECTED_BOARDS.key, (ctx) => readAzMaricopaNewlyElectedBoards(ctx)],
+  [AZ_MOHAVE_SCHOOL_BOARDS.key, (ctx) => readAzMohaveSchoolBoards(ctx)],
+  [AZ_LAPAZ_DISTRICT_BOARDS.key, (ctx) => readAzLapazDistrictBoards(ctx)],
   [
     AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
     (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),
   ],
   [AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key, (ctx) => readMaricopaRepublicanLdChairs(ctx)],
+  [AZ_MARICOPA_PRECINCT_COMMITTEEMEN.key, readAzMaricopaPrecinctCommitteemen],
+  [AZ_PIMA_PRECINCT_COMMITTEEMEN.key, readAzPimaPrecinctCommitteemen],
+  [AZ_PINAL_PRECINCT_COMMITTEEMEN.key, readAzPinalPrecinctCommitteemen],
+  [AZ_COCHISE_PRECINCT_COMMITTEEMEN.key, readAzCochisePrecinctCommitteemen],
+  [AZ_YUMA_PRECINCT_COMMITTEEMEN.key, readAzYumaPrecinctCommitteemen],
+  [AZ_GILA_PRECINCT_COMMITTEEMEN.key, readAzGilaPrecinctCommitteemen],
+  [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
+  [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
+  ...countyLocalDirectoryReaders('AZ'),
 ];
 
 export const GATED_READERS: readonly string[] = [
   AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
   AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key,
+  AZ_MARICOPA_PRECINCT_COMMITTEEMEN.key,
+  AZ_PIMA_PRECINCT_COMMITTEEMEN.key,
+  AZ_PINAL_PRECINCT_COMMITTEEMEN.key,
+  AZ_COCHISE_PRECINCT_COMMITTEEMEN.key,
+  AZ_YUMA_PRECINCT_COMMITTEEMEN.key,
+  AZ_GILA_PRECINCT_COMMITTEEMEN.key,
+  AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key,
+  AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key,
 ];

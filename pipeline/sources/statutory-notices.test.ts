@@ -1,19 +1,42 @@
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { parseAspxGridRows, parseColumnSearchResponse } from './notice-portals.ts';
 import {
+  MN_COUNTIES,
+  MN_MARCH_2026_CLERK_TERM_END,
+  MN_TOWNSHIP_ASPX_QUERIES,
   STATUTORY_NOTICE_PORTALS,
   classifyStatutoryNotice,
   extractGaQualifyingFeeNotice,
+  extractMnPaperTownNoticeClerks,
+  extractMnTownshipFilingNotice,
   extractNyFireDistrictNotice,
+  extractNyFireDistrictNoticeDetails,
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
   extractVacancyOrSpecialElectionNotice,
   extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
+  inferMnCountyFromNewspaper,
   isSchoolBoardNotice,
   isStaffRollCallPrefix,
+  matchMnTownshipFilingNotice,
+  matchNyFireDistrictUnit,
+  mergeMnTownshipFilingNotices,
+  mergeNyFireDistrictNotices,
+  mnTownshipMarchElectionDate,
+  mnTownshipMarchFilingWindow,
   unglueNoticeText,
 } from './statutory-notices.ts';
+
+const FIXTURES_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '__fixtures__',
+  'statutory-notices',
+);
 
 describe('STATUTORY_NOTICE_PORTALS and notice classifier', () => {
   it('registers all verified statewide portals with corrected WI/NY/KS/DE/CT hosts and matches portal URLs', () => {
@@ -421,5 +444,432 @@ describe('extractStatutoryNoticeOfficials', () => {
       nonSeatMeasureExcluded: false,
       electionDateText: 'January 12, 2027',
     });
+  });
+
+  it('classifies recall questions, recall elections, and recall petitions as recall_question and never as open seats or vacancies', () => {
+    const recallNotices = [
+      {
+        label: 'Seward County KS special recall election',
+        title: 'County Commission 1 - Special Election',
+        body: 'COUNTY COMMISSION DISTRICT 1 SPECIAL QUESTION ELECTION SEWARD COUNTY, KANSAS TO BE HELD TUESDAY, JANUARY 19, 2027. Notice is hereby given pursuant to K.S.A. 25-105 that the following question will appear on the ballot for special recall election: Shall Todd Stanton be recalled from the office of County Commissioner District 1? YES NO',
+        expectedOffice: 'County Commissioner District 1',
+        expectedDate: 'JANUARY 19, 2027',
+      },
+      {
+        label: 'Black Canyon City Water Improvement District AZ recall election',
+        title: 'Notice of Special Election - Black Canyon City Water Improvement District',
+        body: 'Notice is hereby given that a special recall election will be held on November 3, 2026 for the recall of a member of the board of directors.',
+        expectedOffice: 'board of directors',
+        expectedDate: 'November 3, 2026',
+      },
+      {
+        label: 'Town of Gilcrest CO recall election',
+        title: 'Notice of Recall Election - Town of Gilcrest',
+        body: 'A recall election for Town Trustee will be held on December 8, 2026. Voters will decide the recall question and, if recalled, fill the vacancy.',
+        expectedOffice: 'Trustee',
+        expectedDate: 'December 8, 2026',
+      },
+      {
+        label: 'Loveland Rural Fire Protection District CO recall election',
+        title: 'Loveland Rural Fire Protection District Recall Election',
+        body: 'Following certification of a recall petition, a special recall election for Board of Directors will be conducted on May 5, 2026.',
+        expectedOffice: 'Board of Directors',
+        expectedDate: 'May 5, 2026',
+      },
+      {
+        label: 'City of Freeport TX recall election',
+        title: 'Notice of Special Recall Election - City of Freeport',
+        body: 'Notice of special election for the recall of City Council member, to be held on November 3, 2026.',
+        expectedOffice: 'City Council',
+        expectedDate: 'November 3, 2026',
+      },
+      {
+        label: 'City of Independence MO recall ballot question',
+        title: 'Special Election Notice - City of Independence',
+        body: 'Ballot question for recall election held on September 1, 2026: Shall the incumbent be recalled from the office of Council Member District 1? YES / NO.',
+        expectedOffice: 'Council Member District 1',
+        expectedDate: 'September 1, 2026',
+      },
+      {
+        label: 'Recall petition notice without election date',
+        title: 'Notice of Recall Petition Filing',
+        body: 'A recall petition has been filed seeking the recall of Mayor. This notice does not create a vacant seat.',
+        expectedOffice: 'Mayor',
+        expectedDate: null,
+      },
+    ] as const;
+
+    for (const sample of recallNotices) {
+      expect(classifyStatutoryNotice(sample.title, sample.body), sample.label).toBe(
+        'recall_question',
+      );
+      const parsed = extractVacancyOrSpecialElectionNotice(sample.title, sample.body);
+      expect(parsed, sample.label).toEqual({
+        kind: 'recall_question',
+        office: sample.expectedOffice,
+        electionDateText: sample.expectedDate,
+        appointedBoardExcluded: false,
+        nonSeatMeasureExcluded: false,
+      });
+    }
+
+    // Product, vehicle, and budget recalls must not be classified as electoral recall questions.
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Public Safety Notice - Vehicle Recall',
+        'Municipal fleet vehicles are subject to a manufacturer brake recall.',
+      ),
+    ).toBeNull();
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Notice of Budget Recall Hearing',
+        'The committee will consider a budget recall adjustment at its regular meeting.',
+      ),
+    ).toBeNull();
+    expect(
+      classifyStatutoryNotice(
+        'Food Safety Product Recall Notice',
+        'Consumers should discard affected lots under the voluntary product recall.',
+      ),
+    ).toBeNull();
+  });
+
+  it('extracts Minnesota paper township clerks while holding pre-2026-03-10 notices', () => {
+    const allowed = new Map([
+      ['barsness', { town: 'Barsness', censusKey: 'census:168305' }],
+      ['gillford', { town: 'Gillford', censusKey: 'census:129112' }],
+      ['pepin', { town: 'Pepin', censusKey: 'census:107192' }],
+    ]);
+
+    const res = extractMnPaperTownNoticeClerks([
+      {
+        county: 'Pope',
+        allowedTowns: allowed,
+        title: 'Barsness Township Notice',
+        body: 'Notice printed before election. Old Clerk, Clerk.',
+        publishedDate: '2026-03-02',
+        url: 'https://pctribune.com/barsness',
+      },
+      {
+        county: 'Wabasha',
+        allowedTowns: allowed,
+        title: 'Gillford Township Notice',
+        body: 'Notice of filing. Call 651-555-0100. Mary Peterson, Clerk.',
+        publishedDate: '2026-12-24',
+        url: 'https://www.lakecitygraphic.com/public-notices/township-notices-december-24-2026-edition',
+      },
+      {
+        county: 'Wabasha',
+        allowedTowns: allowed,
+        title: 'Pepin Township Notice',
+        body: 'Notice of filing. Clerk: Daniel Olson.',
+        publishedDate: '2026-12-17',
+        url: 'https://www.lakecitygraphic.com/public-notices/township-notices-december-17-2026-issue',
+      },
+    ]);
+
+    expect(res.held).toEqual([
+      {
+        town: 'Barsness',
+        county: 'Pope',
+        publishedDate: '2026-03-02',
+        reason: 'printed_before_march_2026_election',
+      },
+    ]);
+    expect(res.records.map((r) => [r.town, r.name, r.termEnd])).toEqual([
+      ['Gillford', 'Mary Peterson', MN_MARCH_2026_CLERK_TERM_END],
+      ['Pepin', 'Daniel Olson', MN_MARCH_2026_CLERK_TERM_END],
+    ]);
+    expect(res.records.every((r) => !looksPersonal(r.quote))).toBe(true);
+  });
+});
+
+describe('Minnesota March township filing notices (mnpublicnotice.com)', () => {
+  it('computes statutory March 9, 2027 town election date and Dec 29 – Jan 12 filing window and covers all 87 MN counties', () => {
+    expect(MN_COUNTIES.size).toBe(87);
+    expect(MN_TOWNSHIP_ASPX_QUERIES.length).toBeGreaterThanOrEqual(5);
+    expect(mnTownshipMarchElectionDate(2027)).toBe('2027-03-09');
+    expect(mnTownshipMarchFilingWindow('2027-03-09')).toEqual({
+      opensOn: '2026-12-29',
+      closesOn: '2027-01-12',
+    });
+    expect(inferMnCountyFromNewspaper('Perham Focus')).toBe('OTTER TAIL');
+    expect(inferMnCountyFromNewspaper('Hinckley/Sandstone - North Pine County News')).toBeNull();
+  });
+
+  it('parses the saved official mnpublicnotice.com sample with valid sidecar, resolves county before matching, and stays PII-free', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'mn-township-filing-list.html'));
+    const html = Buffer.from(sample.bytes).toString('utf8');
+    expect(looksPersonal(html)).toBe(false);
+
+    const grid = parseAspxGridRows(html);
+    expect(grid.rows).toHaveLength(10);
+
+    const parsed = grid.rows.map((row) =>
+      extractMnTownshipFilingNotice({
+        noticeId: row.noticeId,
+        newspaper: row.newspaper,
+        publishedDate: row.publishedDate,
+        text: row.previewText,
+        sourceUrl: 'https://www.mnpublicnotice.com/default.aspx',
+      }),
+    );
+
+    // Generic county-wide Red Lake County notice (id 1158397) names no specific township and is excluded.
+    expect(parsed[1]).toBeNull();
+
+    const accepted = parsed.filter((n) => n !== null);
+    expect(accepted).toHaveLength(9);
+
+    const byName = new Map(accepted.map((n) => [n.townshipName, n]));
+
+    // Burbank Township (Kandiyohi via Lakes Area Review): 3-year Supervisor + 2-year Treasurer
+    expect(byName.get('Burbank Township')).toMatchObject({
+      county: 'KANDIYOHI',
+      countySource: 'newspaper',
+      statutoryElectionDate: '2027-03-09',
+      statutoryFilingOpenDate: '2026-12-29',
+      statutoryFilingCloseDate: '2027-01-12',
+      seats: [
+        { office: 'Supervisor', seatCount: 1, termYears: 3, isShortTerm: false },
+        { office: 'Treasurer', seatCount: 1, termYears: 2, isShortTerm: false },
+      ],
+    });
+
+    // Gorman Township (Otter Tail via Perham Focus): Dec 29 – Jan 12 + Supervisor 3yr + Treasurer 2yr
+    expect(byName.get('Gorman Township')).toMatchObject({
+      county: 'OTTER TAIL',
+      countySource: 'newspaper',
+      filingOpenDate: '2026-12-29',
+      filingCloseDate: '2027-01-12',
+      printedDatesMatchStatute: true,
+      seats: [
+        { office: 'Supervisor', seatCount: 1, termYears: 3, isShortTerm: false },
+        { office: 'Treasurer', seatCount: 1, termYears: 2, isShortTerm: false },
+      ],
+    });
+
+    // Pomroy Township printed in Hinckley/Sandstone (Pine County paper) MUST resolve to KANABEC from text!
+    expect(byName.get('Pomroy Township')).toMatchObject({
+      county: 'KANABEC',
+      countySource: 'notice_text',
+    });
+
+    // Wyanett Township printed in Princeton Union-Times (Mille Lacs paper) MUST resolve to ISANTI from text!
+    expect(byName.get('Wyanett Township')).toMatchObject({
+      county: 'ISANTI',
+      countySource: 'notice_text',
+      filingOpenDate: '2026-12-29',
+      filingCloseDate: '2027-01-12',
+    });
+
+    // HenryvilleTownship (glued in real notice) unglues cleanly, gets RENVILLE from text, and reads March 9, 2027
+    expect(byName.get('Henryville Township')).toMatchObject({
+      county: 'RENVILLE',
+      countySource: 'notice_text',
+      electionDate: '2027-03-09',
+      placeToFile: 'Town Clerk',
+    });
+
+    for (const notice of accepted) {
+      expect(looksPersonal(notice.townshipName)).toBe(false);
+      expect(looksPersonal(notice.placeToFile ?? '')).toBe(false);
+    }
+  });
+
+  it('matches strictly on township + county together (never name alone), strips home PII, detects short terms, and merges additively', () => {
+    const units = [
+      { censusId: '106950', name: 'LIBERTY TOWNSHIP', county: 'BELTRAMI' },
+      { censusId: '168201', name: 'LIBERTY TOWNSHIP', county: 'POLK' },
+      { censusId: '190600', name: 'PINE LAKE TOWNSHIP', county: 'PINE' },
+      { censusId: '168150', name: 'PINE LAKE TOWNSHIP', county: 'OTTER TAIL' },
+      { censusId: '167890', name: 'GALENA TOWNSHIP', county: 'MARTIN' },
+    ] as const;
+
+    // Same township name ("Pine Lake Township") in two counties never collides
+    const otterTailNotice = extractMnTownshipFilingNotice({
+      newspaper: 'Perham Focus',
+      publishedDate: '2026-12-24',
+      text: 'NOTICE OF FILING Pine Lake Township filing opens December 29, 2026 through January 12, 2027 for one Supervisor (3-year term) and one Supervisor (1-year unexpired term) and Clerk-Treasurer (2-year term).',
+    });
+    const otterTailMatch = matchMnTownshipFilingNotice(otterTailNotice, units);
+    expect(otterTailMatch.matched).toBe(true);
+    if (otterTailMatch.matched) {
+      expect(otterTailMatch.unit.censusId).toBe('168150');
+      expect(otterTailMatch.jurisdictionScopeKey).toBe('MN:otter-tail:pine-lake-township');
+      expect(otterTailMatch.notice.seats).toEqual([
+        { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+        { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 1, isShortTerm: true },
+        {
+          office: 'Clerk-Treasurer',
+          seatCount: 1,
+          seatLabel: null,
+          termYears: 2,
+          isShortTerm: false,
+        },
+      ]);
+    }
+
+    // Missing county (multi-county paper + no county in text) MUST be refused — never match by name alone!
+    const noCountyNotice = extractMnTownshipFilingNotice({
+      newspaper: 'Hinckley/Sandstone - North Pine County News',
+      publishedDate: '2026-12-24',
+      text: 'NOTICE OF FILING Pine Lake Township filing opens December 29, 2026 through January 12, 2027 for Supervisor (3-year term).',
+    });
+    expect(noCountyNotice?.county).toBeNull();
+    expect(matchMnTownshipFilingNotice(noCountyNotice, units)).toMatchObject({
+      matched: false,
+      reason: 'missing_county_disambiguation',
+    });
+
+    // Residential home address & personal phone stripped in memory; erroneous printed dates flagged
+    const piiNotice = extractMnTownshipFilingNotice({
+      newspaper: 'Martin County Star (Sherburn)',
+      publishedDate: '2026-12-24',
+      text: 'Filing Notice Affidavits of Candidacy for Galena Township may be filed with the Clerk at her home in rural Trimont, MN, 56176 - 2247 90th Ave, calling 507-555-0199, from January 3, 2027 thru January 17, 2027 for One Supervisor (3-year term).',
+    });
+    expect(piiNotice).not.toBeNull();
+    expect(piiNotice?.piiTokensStripped).toBeGreaterThanOrEqual(2);
+    expect(piiNotice?.placeToFile).toBe('Town Clerk');
+    expect(piiNotice?.printedDatesMatchStatute).toBe(false);
+    expect(piiNotice?.statutoryFilingOpenDate).toBe('2026-12-29');
+    expect(piiNotice?.statutoryFilingCloseDate).toBe('2027-01-12');
+
+    // Foreclosure mentioning "Township" and stale 2026 election notices are rejected
+    expect(
+      extractMnTownshipFilingNotice({
+        newspaper: 'Star Tribune (Minneapolis)',
+        text: 'NOTICE OF MORTGAGE FORECLOSURE SALE Township 115 Range 22 filing notice.',
+      }),
+    ).toBeNull();
+    expect(
+      extractMnTownshipFilingNotice({
+        newspaper: 'Perham Focus',
+        text: 'Gorman Township Election held March 10, 2026. Affidavits of candidacy for Supervisor (3-year term).',
+      }),
+    ).toBeNull();
+
+    // Additive-only merge: failed/null read preserves previously matched townships unchanged
+    const galenaMatch = matchMnTownshipFilingNotice(piiNotice, units);
+    expect(galenaMatch.matched).toBe(true);
+    if (otterTailMatch.matched && galenaMatch.matched) {
+      const merged = mergeMnTownshipFilingNotices([otterTailMatch], [galenaMatch]);
+      expect(merged).toHaveLength(2);
+      expect(mergeMnTownshipFilingNotices(merged, null)).toEqual(merged);
+      expect(mergeMnTownshipFilingNotices(merged, [])).toEqual(merged);
+    }
+  });
+});
+
+describe('New York fire district annual election notices (Column API)', () => {
+  it('parses the saved official Column sample with valid sidecar, respects registration traps, and matches units strictly', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'ny-fire-district-notices.json'));
+    const rawJson = Buffer.from(sample.bytes).toString('utf8');
+    expect(rawJson).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(rawJson).not.toMatch(/\b[2-9]\d{2}[-.)\s]+\d{3}[-.\s]+\d{4}\b/);
+    expect(rawJson).not.toMatch(/\bP\.?\s*O\.?\s*Box\s+\d+\b/i);
+
+    const parsedFeed = parseColumnSearchResponse(JSON.parse(rawJson));
+    expect(parsedFeed.notices).toHaveLength(6);
+
+    const units = [
+      { censusId: '109766', name: 'CLARENCE FIRE DISTRICT 1', county: 'ERIE' },
+      { censusId: '109859', name: 'WADING RIVER FIRE DISTRICT', county: 'SUFFOLK' },
+      { censusId: '131510', name: 'WESTPORT FIRE DISTRICT', county: 'ESSEX' },
+      { censusId: '131580', name: 'SAND LAKE FIRE DISTRICT 3', county: 'RENSSELAER' },
+      { censusId: '153357', name: 'MT MARION FIRE DISTRICT', county: 'ULSTER' },
+      { censusId: '211403', name: 'MARION FIRE DISTRICT', county: 'WAYNE' },
+      { censusId: '206847', name: 'COPAKE FIRE DISTRICT', county: 'COLUMBIA' },
+    ] as const;
+
+    const matched = parsedFeed.notices.map((n) =>
+      matchNyFireDistrictUnit(
+        extractNyFireDistrictNoticeDetails(n.body, { county: n.county ?? null }),
+        units,
+      ),
+    );
+    expect(matched.every((m) => m.matched)).toBe(true);
+
+    const byId = new Map(matched.filter((m) => m.matched).map((m) => [m.unit.censusId, m]));
+
+    // Clarence (Erie): 25-signature petition, 5:00 p.m. on Nov 18 (NOT Nov 16 voter reg!), 5-yr seat
+    expect(byId.get('109766')?.details).toMatchObject({
+      county: 'ERIE',
+      electionDate: '2026-12-08',
+      hasFiveYearSeat: true,
+      ballotAccess: 'petition_25_signatures',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: '17:00',
+      namesWinner: false,
+      isHistoricalPatternOnly: true,
+    });
+
+    // Wading River (Suffolk): 25-signature petition, 3:00 p.m. on Nov 18
+    expect(byId.get('109859')?.details).toMatchObject({
+      county: 'SUFFOLK',
+      electionDate: '2026-12-08',
+      ballotAccess: 'petition_25_signatures',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: '15:00',
+    });
+
+    // Westport (Essex): 5-year seat + unexpired terms + 3-year Treasurer, written letter, 12:00 noon
+    expect(byId.get('131510')?.details).toMatchObject({
+      county: 'ESSEX',
+      hasFiveYearSeat: true,
+      hasUnexpiredSeat: true,
+      hasTreasurerSeat: true,
+      ballotAccess: 'letter_or_name',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: '12:00',
+    });
+
+    // Sand Lake 3: notice text gives RENSSELAER (overriding Saratoga paper metadata), 11:59 p.m.
+    expect(byId.get('131580')?.details).toMatchObject({
+      county: 'RENSSELAER',
+      countySource: 'notice_text',
+      ballotAccess: 'letter_or_name',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: '23:59',
+    });
+
+    // Mt. Marion (Ulster): matches 153357 and NEVER collides with Wayne County's Marion Fire District (211403)
+    expect(byId.has('153357')).toBe(true);
+    expect(byId.has('211403')).toBe(false);
+    expect(byId.get('153357')?.details).toMatchObject({
+      county: 'ULSTER',
+      countySource: 'notice_text',
+      ballotAccess: 'letter_or_name',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: '17:00',
+    });
+
+    // Copake (Columbia): 5-year + 2-year unexpired seat, written name, namesWinner stays false even when candidates listed
+    expect(byId.get('206847')?.details).toMatchObject({
+      county: 'COLUMBIA',
+      hasFiveYearSeat: true,
+      shortOrUnexpiredTermYears: [2],
+      ballotAccess: 'letter_or_name',
+      filingDeadlineDate: '2026-11-18',
+      filingClosingTime24: null,
+      namesWinner: false,
+      isHistoricalPatternOnly: true,
+    });
+
+    // Board of Registration hours MUST NOT leak into candidate filing closing time
+    const regBoardNotice = extractNyFireDistrictNoticeDetails(`
+      ANNUAL ELECTION OF THE NORTH SEA FIRE DISTRICT
+      Annual election will be held on December 8, 2026 for one Commissioner for a 5-year term.
+      Petitions signed by twenty-five (25) qualified voters must be filed with the District Secretary no later than November 18, 2026
+      PLEASE TAKE FURTHER NOTICE that the Board of Registration of the North Sea Fire District will meet on November 23, 2026 at 4:30 p.m.
+    `);
+    expect(regBoardNotice?.ballotAccess).toBe('petition_25_signatures');
+    expect(regBoardNotice?.filingDeadlineDate).toBe('2026-11-18');
+    expect(regBoardNotice?.filingClosingTime24).toBeNull();
+
+    // Additive-only merge: failed/null read preserves previously confirmed districts unchanged
+    const initial = [...byId.values()];
+    expect(mergeNyFireDistrictNotices(initial, null)).toEqual(initial);
+    expect(mergeNyFireDistrictNotices(initial, [])).toEqual(initial);
   });
 });

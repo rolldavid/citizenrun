@@ -1,4 +1,5 @@
-import { createEnqueue, createFlagReader, posts } from '@citizenrun/db';
+import { createEnqueue, createFlagReader, decidePost, movePost, posts } from '@citizenrun/db';
+import type { DecideContext, PostStatus } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -11,10 +12,6 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, describe, expect, it } from 'vitest';
-import { decidePost } from './decide-post.ts';
-import type { DecideContext } from './decide-post.ts';
-import { movePost } from './post-status.ts';
-import type { PostStatus } from './post-status.ts';
 
 // CTL-61, the worker's rows: each move changes a row only from its from-state.
 

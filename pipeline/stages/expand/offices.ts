@@ -5,7 +5,14 @@ import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
+import { nyTownOfficeOverride } from '@citizenrun/rules/states/ny/town-laws';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import {
+  ARIZONA_JP_STATUTE,
+  ARIZONA_PAY,
+  arizonaJpTemplateRange,
+  arizonaSalary,
+} from '../../pay/arizona-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
 import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
 import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
@@ -165,6 +172,7 @@ export function appliesTo(
   population: number | null,
   unitKey?: string | null,
   geoids?: readonly (string | null | undefined)[],
+  asOf?: string,
 ): boolean {
   const narrow = entry.applies_to;
   if (narrow === null) {
@@ -188,6 +196,15 @@ export function appliesTo(
   }
   if (narrow.exclude_unit_keys !== undefined) {
     if (narrow.exclude_unit_keys.some((key) => unitIds.has(key))) {
+      return false;
+    }
+  }
+  if (narrow.exclude_unit_keys_from !== undefined && asOf !== undefined) {
+    if (
+      narrow.exclude_unit_keys_from.some(
+        ({ unit_key, from }) => unitIds.has(unit_key) && asOf >= from,
+      )
+    ) {
       return false;
     }
   }
@@ -330,6 +347,28 @@ function entryPayEvidence(
       payPath,
       { ...pay, citation: rate.citation },
       { ...stated, amount_cents: rate.amount },
+    );
+  }
+  if (pay.source_url === ARIZONA_PAY) {
+    const fromColumn = (day: string) => arizonaSalary(pay.quote, day, entry.office_type);
+    const current = fromColumn(ctx.today);
+    if (
+      ctx.state !== 'AZ' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      fromColumn('2026-01-01') !== pay.amount_cents ||
+      current === null ||
+      (ctx.today >= '2027-01-01' &&
+        current !== pay.amount_cents &&
+        ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation = pay.citation + ', January 1, ' + String(ctx.now.getUTCFullYear()) + ' column';
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: current },
     );
   }
   return citedEvidence(ctx.out, payPath, pay, stated);
@@ -523,6 +562,10 @@ export function entryOffices(
     ctx.state === 'MN' && target.jurisdictionKind === 'township'
       ? mnNovemberTownOfficeSchedule(target.jurisdictionKey, entry.key, ctx.today)
       : null;
+  const nyTownLaw =
+    ctx.state === 'NY' && target.jurisdictionKind === 'township'
+      ? nyTownOfficeOverride(target.jurisdictionKey, entry.key, ctx.today)
+      : null;
 
   const make = (variant: {
     readonly districtKey: string;
@@ -535,7 +578,12 @@ export function entryOffices(
   }) => {
     const seats = mnTown?.seats ?? variant.seats;
     const bodySize = mnTown?.seats ?? entry.body_size?.value ?? null;
-    const termYears = mnTown !== null ? mnTown.termYears : (entry.term_years?.value ?? null);
+    const termYears =
+      mnTown !== null
+        ? mnTown.termYears
+        : nyTownLaw !== null
+          ? nyTownLaw.termYears
+          : (entry.term_years?.value ?? null);
     const stagger: OfficeRefRow['stagger'] =
       mnTown !== null ? mnTown.stagger.map((g) => ({ ...g })) : variant.stagger;
     const identity = officeIdentity(
@@ -572,7 +620,9 @@ export function entryOffices(
           ? null
           : entry.pay_range.source_url === MS_JUDICIAL
             ? mississippiSalary(entry.pay_range.quote, ctx.today, entry.office_type, entry.key)
-            : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
+            : entry.pay_range.source_url === ARIZONA_JP_STATUTE
+              ? arizonaJpTemplateRange(entry.pay_range.quote, ctx.today)
+              : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
@@ -634,6 +684,19 @@ export function entryOffices(
         };
       }
     }
+    if (nyTownLaw !== null) {
+      if (nyTownLaw.kind === 'appointed') {
+        delete fieldMeta['term_years'];
+      } else {
+        fieldMeta['term_years'] = {
+          source_url: nyTownLaw.law.sourceUrl,
+          quote: nyTownLaw.law.quote,
+          rule_citation: nyTownLaw.law.citation,
+          confidence: 'high',
+          checked_at: ctx.now.toISOString(),
+        };
+      }
+    }
     if (joined.columns.benefits === null) {
       delete fieldMeta['benefits'];
     }
@@ -671,7 +734,7 @@ export function entryOffices(
           joined.meta['pay_annual_cents']?.source_url,
         ),
       },
-      seatsUpNext: variant.seatsUpNext,
+      seatsUpNext: nyTownLaw?.kind === 'appointed' ? 'none' : variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,
       payYears: joined.years,
@@ -694,18 +757,30 @@ export function entryOffices(
   }
   const districtCount = entry.seats.district_count;
   const labelPattern = entry.seats.label_pattern;
+  const explicitLabels = entry.seats.district_labels;
   if (
     (arrangement === 'by_district' || arrangement === 'mixed') &&
     districtCount !== null &&
-    labelPattern !== null
+    (labelPattern !== null || explicitLabels !== undefined)
   ) {
     const seatsMeta = citedMeta(ctx.out, `${path}.seats.district_count`, districtCount);
     const grounded = isGrounded(ctx, `${path}.seats.district_count`);
     const staggered = entry.stagger.length > 0;
     // D-965: a district that elects several members is one office with that many seats.
     const perDistrict = entry.seats.per_district ?? 1;
-    for (let n = 1; n <= districtCount.value; n += 1) {
-      const label = fillLabel(labelPattern, n);
+    const seatSpecs: readonly { readonly label: string; readonly seats: number }[] =
+      explicitLabels !== undefined
+        ? explicitLabels.map((item) =>
+            typeof item === 'string'
+              ? { label: item, seats: perDistrict }
+              : { label: item.label, seats: item.seats },
+          )
+        : Array.from({ length: districtCount.value }, (_, i) => ({
+            label: fillLabel(labelPattern ?? '', i + 1),
+            seats: perDistrict,
+          }));
+    for (const spec of seatSpecs) {
+      const label = spec.label;
       const labelKey = kebab(label);
       const wardUnit = targetWardUnitGeoid(target);
       const wholeUnit =
@@ -742,10 +817,10 @@ export function entryOffices(
       make({
         districtKey,
         title: fillTitle(entry.title, { jurisdiction: target.jurisdictionName, label }),
-        seats: perDistrict,
+        seats: spec.seats,
         seatsMeta,
         stagger: [],
-        templateSeats: grounded ? perDistrict : null,
+        templateSeats: grounded ? spec.seats : null,
         seatsUpNext: staggered ? 'none' : 'contests',
       });
     }
@@ -961,10 +1036,15 @@ export function unitOffices(
   const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
     .filter(({ entry, path }) =>
-      appliesTo(entry, path, unit.name, unit.population, unit.key, [
-        unit.placeGeoid,
-        unit.countyGeoid,
-      ]),
+      appliesTo(
+        entry,
+        path,
+        unit.name,
+        unit.population,
+        unit.key,
+        [unit.placeGeoid, unit.countyGeoid],
+        ctx.today,
+      ),
     );
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;

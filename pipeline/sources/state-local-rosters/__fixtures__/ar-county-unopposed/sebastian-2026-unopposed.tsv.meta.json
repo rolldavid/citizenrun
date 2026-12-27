@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sebastiancountyar.gov/Portals/0/Content/Election/2026/2026%20Nov%203%20Notice%20of%20General%20Election.pdf",
+  "fetchedAt": "2026-12-27T04:39:00.000Z",
+  "sha256": "76544c3096303bc557f31b068b6a3888d96eee17479f097cabbd3998b7be43f3",
+  "contentType": "text/tab-separated-values; charset=utf-8",
+  "originalSha256": "d714591d7d75938161f5e0c3e0b99b2111c6b1290b9d3ea0e2164375f653f56e",
+  "transformations": [
+    "transcribed pages 4-7 county and municipal candidate tables from scanned PDF images (double-verified)",
+    "omitted federal/state offices, polling site addresses, ballot measures, and county clerk phone numbers"
+  ]
+}

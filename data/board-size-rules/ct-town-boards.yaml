@@ -1,0 +1,1438 @@
+# Verified Connecticut board sizes from the Connecticut Secretary of the State Register and
+# Manual (Section VII), 2021-2025 municipal ballots, town pages, and 1992 Census agreement:
+# 90 town school boards and 47 town board size overrides (22 finance, 13 assessment appeals,
+# 12 selectmen).
+schema_version: 1
+sources:
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---a-b
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---c
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---d
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---e
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---f-g
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---h-i-j
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---k-l
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---m
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---n
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---o
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---p-r
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---s
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---t-u-v
+  - url: https://portal.ct.gov/sots/register-manual/section-vii/towns---w
+  - url: https://www.haddam.org/board-of-finance
+sizes:
+  - state: CT
+    unit_key: census:101698
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 7
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101702
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 2
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101705
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 4
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101707
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101711
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101721
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101724
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101734
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101735
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101738
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 4
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101742
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101744
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101745
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101751
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116059
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 2
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116062
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116064
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116065
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116069
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116070
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116071
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116076
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116082
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116083
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116085
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116086
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:116087
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 12
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119518
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119540
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119544
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119546
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119550
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119555
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119558
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119560
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119562
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 5
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119563
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119565
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119572
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:119573
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160236
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160238
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 7
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160239
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160241
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160242
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160244
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160245
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160247
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160248
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160252
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160253
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160254
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160255
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 9
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160256
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160257
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 7
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160258
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160260
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160261
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160262
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 12
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160264
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 7
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160265
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 12
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160266
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 5
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:160267
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:184669
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188181
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188182
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188183
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188184
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188738
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:188741
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 6
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:193038
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:201540
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 2
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:201544
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203032
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203033
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203034
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 12
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203036
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203037
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 4
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203038
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 9
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:203039
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207424
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207427
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 9
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207428
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207429
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 6
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207430
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 8
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207431
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 12
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207432
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:207433
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 10
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:212951
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 1
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:213307
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from:
+      members named by the State Register plus printed vacancies = count of the 1992 Census
+      of Governments
+    grade: A
+  - state: CT
+    unit_key: census:101716
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 7
+    derived_from:
+      'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots:
+      5 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:101716
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 7
+    derived_from:
+      'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots:
+      4 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:124045
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Bethel) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:124052
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 8
+    derived_from:
+      'Connecticut SOTS Register Section VII (New Milford) and 2021-2025 municipal ballots:
+      7 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:124056
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 9
+    derived_from:
+      'Connecticut SOTS Register Section VII (Old Saybrook) and 2021-2025 municipal ballots:
+      7 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161455
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 2
+    derived_from:
+      'Connecticut SOTS Register Section VII (Darien) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161456
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 5
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161456
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 9
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 9
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161457
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Greenwich) and 2021-2025 municipal ballots: 5
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161462
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Westport) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161463
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 5 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161463
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161467
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 6
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Farmington) and 2021-2025 municipal ballots: 6
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161468
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Glastonbury) and 2021-2025 municipal ballots:
+      5 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161469
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 3
+    basis: charter_or_official_record
+    source: 5
+    derived_from:
+      'Connecticut SOTS Register Section VII (Hartland) and 2021-2025 municipal ballots: 3 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161472
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 11
+    derived_from:
+      'Connecticut SOTS Register Section VII (Southington) and 2021-2025 municipal ballots:
+      7 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161489
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 3
+    derived_from:
+      'Connecticut SOTS Register Section VII (East Hampton) and 2021-2025 municipal ballots:
+      7 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161491
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 6
+    basis: charter_or_official_record
+    source: 10
+    derived_from:
+      'Connecticut SOTS Register Section VII (Portland) and 2021-2025 municipal ballots: 6 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161495
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 6
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 6 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161495
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161497
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 8
+    derived_from:
+      'Connecticut SOTS Register Section VII (North Haven) and 2021-2025 municipal ballots:
+      5 regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161500
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 3
+    derived_from:
+      'Connecticut SOTS Register Section VII (East Lyme) and 2021-2025 municipal ballots: 5
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161507
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 11
+    derived_from:
+      'Connecticut SOTS Register Section VII (Stonington) and 2021-2025 municipal ballots: 7
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161508
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161508
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 4 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161509
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 1
+    derived_from:
+      'Connecticut SOTS Register Section VII (Coventry) and 2021-2025 municipal ballots: 5 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161510
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 5
+    derived_from:
+      'Connecticut SOTS Register Section VII (Hebron) and 2021-2025 municipal ballots: 4 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161518
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 10
+    derived_from:
+      'Connecticut SOTS Register Section VII (Plainfield) and 2021-2025 municipal ballots: 7
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:161519
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 5 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:161519
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:183940
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 6
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Bolton) and 2021-2025 municipal ballots: 6 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:183941
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 7
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:183941
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 0
+    derived_from:
+      'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 4
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:183942
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 1
+    derived_from:
+      'Connecticut SOTS Register Section VII (Columbia) and 2021-2025 municipal ballots: 4 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:183944
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 8
+    basis: charter_or_official_record
+    source: 8
+    derived_from:
+      'Connecticut SOTS Register Section VII (Newtown) and 2021-2025 municipal ballots: 8 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:183950
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 9
+    basis: charter_or_official_record
+    source: 11
+    derived_from:
+      'Connecticut SOTS Register Section VII (Simsbury) and 2021-2025 municipal ballots: 9 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:183953
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 5
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:183953
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 7
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:184676
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 4
+    derived_from:
+      'Connecticut SOTS Register Section VII (Griswold) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:189781
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 10
+    derived_from:
+      'Connecticut SOTS Register Section VII (Putnam) and 2021-2025 municipal ballots: 4 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:193137
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 14
+    derived_from: 'Town of Haddam Board of Finance page: 7 regular members (3 alternates)'
+    grade: A
+  - state: CT
+    unit_key: census:193138
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 13
+    derived_from:
+      'Connecticut SOTS Register Section VII (Woodbridge) and 2021-2025 municipal ballots: 4
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:204162
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 6
+    derived_from:
+      'Connecticut SOTS Register Section VII (Litchfield) and 2021-2025 municipal ballots: 4
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:204164
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 9
+    basis: charter_or_official_record
+    source: 3
+    derived_from:
+      'Connecticut SOTS Register Section VII (East Haven) and 2021-2025 municipal ballots: 9
+      regular seats'
+    grade: A
+  - state: CT
+    unit_key: census:204165
+    office_type_id: township-board
+    template_key: town-selectmen
+    seats: 4
+    basis: charter_or_official_record
+    source: 6
+    derived_from:
+      'Connecticut SOTS Register Section VII (Lebanon) and 2021-2025 municipal ballots: 4 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:207640
+    office_type_id: township-officer
+    template_key: town-board-of-assessment-appeals
+    seats: 5
+    basis: charter_or_official_record
+    source: 7
+    derived_from:
+      'Connecticut SOTS Register Section VII (Madison) and 2021-2025 municipal ballots: 5 regular
+      seats'
+    grade: A
+  - state: CT
+    unit_key: census:207641
+    office_type_id: township-officer
+    template_key: town-board-of-finance
+    seats: 7
+    basis: charter_or_official_record
+    source: 11
+    derived_from:
+      'Connecticut SOTS Register Section VII (Seymour) and 2021-2025 municipal ballots: 7 regular
+      seats'
+    grade: A
+removals: []

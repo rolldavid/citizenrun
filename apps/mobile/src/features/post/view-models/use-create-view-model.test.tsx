@@ -412,6 +412,40 @@ describe('useCreateViewModel', () => {
     expect(start.mock.calls[1]?.[0]).toMatchObject({ caption: 'A fixture caption', tags: [] });
   });
 
+  it('the files sent while the caption is written are named for the post they end in', async () => {
+    const ahead = vi.spyOn(postUpload, 'sendAhead');
+    const start = vi.spyOn(postUpload, 'start').mockReturnValue(false);
+    const hook = mount();
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    expect(ahead).toHaveBeenCalledTimes(1);
+    const named = ahead.mock.calls[0]?.[1];
+    expect(start.mock.calls[0]?.[0].postId).toBe(named);
+
+    // Its post was sent once: the id stays, however long the retry takes.
+    vi.setSystemTime(Date.now() + 13 * 60 * 60 * 1000);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    expect(start.mock.calls[1]?.[0].postId).toBe(named);
+  });
+
+  it('an id that waited for half a day is made again', async () => {
+    const ahead = vi.spyOn(postUpload, 'sendAhead');
+    const start = vi.spyOn(postUpload, 'start').mockReturnValue(false);
+    const hook = mount();
+    await toDetails(hook);
+    vi.setSystemTime(Date.now() + 13 * 60 * 60 * 1000);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    const id = start.mock.calls[0]?.[0].postId;
+    expect(id).toEqual(expect.any(String));
+    expect(id).not.toBe(ahead.mock.calls[0]?.[1]);
+  });
+
   it('a second post waits for the first', async () => {
     const first = mount();
     await toDetails(first);

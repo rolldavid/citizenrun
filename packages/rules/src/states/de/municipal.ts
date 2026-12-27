@@ -412,6 +412,7 @@ export {
   deMunicipalitySlug,
   deSolicitationNoticeDay,
   lookupDeCharterRule,
+  lookupDeCharterRuleByUnitKey,
   resolveDeMunicipalFiling,
 } from './charter-filing.ts';
 export type {

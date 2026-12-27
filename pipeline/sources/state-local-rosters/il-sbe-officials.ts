@@ -165,7 +165,7 @@ const TOWN_STATE_ZIP_OR_COMMA_RE = /^(?:,|.+,\s*(?:IL|Il|Illinois)\s*\d{0,5}(?:-
 
 function canonicalPartyOfficerTitle(rawTitle: string): string {
   const cleaned = words(rawTitle);
-  if (/chair/iu.test(cleaned) && !/vice/iu.test(cleaned)) {
+  if (/^(?:county\s+)?chair(?:man|woman|person)?$/iu.test(cleaned)) {
     return 'County Party Chair';
   }
   return titleCasePlace(cleaned);
@@ -888,6 +888,7 @@ export type IlCanvassContestOutcome =
       readonly scope: IlJudicialScope;
       readonly retainName: string;
       readonly retained: boolean;
+      readonly yesPercent?: number | null;
     };
 
 export type IlCanvassParseResult = {
@@ -960,20 +961,24 @@ export function parseIlOfficialVotePdfLink(
   return found;
 }
 
+/** Minimum affirmative percentage required for Illinois judicial retention (Ill. Const. art. VI, § 12(d)). */
+export const IL_RETENTION_THRESHOLD_PCT = 60;
+
 const CANVASS_COURT_RE = /^JUDGE\s+OF\s+THE\s+(SUPREME|APPELLATE|CIRCUIT)\s+COURT$/iu;
 const CANVASS_VACANCY_RE =
   /^\(To\s+fill\s+the\s+vacancy\s+of(?:\s+the)?\s+(?:Hon\.?\s*)?(.+?)\)?$/iu;
 const CANVASS_CONVERTED_RE = /^\(Converted\s+from\s+Associate\s+Judgeship\s+of\s+(.+?)\)?$/iu;
 const CANVASS_RETAIN_RE = /^RETAIN\s+(.+)$/iu;
 const CANVASS_WON_RE = /^\(Won\)\s+(.+?)\s+(DEM|REP|IND|LIB|GRN|NP)\s+[\d,]+\s+[\d.]+\s*%$/iu;
-const CANVASS_RTN_YES_RE = /^\(RTN\)\s+YES\b/iu;
-const CANVASS_PLAIN_YES_RE = /^YES\s+[\d,]+\s+[\d.]+\s*%$/iu;
-const CANVASS_NR_RE = /^\(NR\)\s+/iu;
+const CANVASS_RTN_YES_RE = /^\(RTN\)\s+YES(?:\s+[\d,]+\s+([\d.]+)\s*%)?$/iu;
+const CANVASS_PLAIN_YES_RE = /^YES\s+[\d,]+\s+([\d.]+)\s*%$/iu;
+const CANVASS_NR_RE = /^\(NR\)\s+(?:YES\s+[\d,]+\s+([\d.]+)\s*%)?/iu;
 
 /**
  * Parses judicial vacancy, retention, and converted-associate outcomes from the certified ISBE
  * General Election Official Canvass PDF (`<year>GEOfficialVote.pdf`). Deduplicates repeated
- * multi-page contest headers so every judicial contest is applied at most once.
+ * multi-page contest headers so every judicial contest is applied at most once and enforces the
+ * three-fifths (`>= 60%`) retention threshold of Ill. Const. art. VI, § 12(d).
  */
 export function parseIlSbeCanvassPages(
   pages: readonly (readonly PdfItem[])[],
@@ -1007,6 +1012,7 @@ export function parseIlSbeCanvassPages(
     winnerName: string | null;
     winnerParty: 'Democratic' | 'Republican' | null;
     retained: boolean | null;
+    yesPercent: number | null;
     sawYesNo: boolean;
   };
 
@@ -1032,6 +1038,7 @@ export function parseIlSbeCanvassPages(
           winnerName: null,
           winnerParty: null,
           retained: null,
+          yesPercent: null,
           sawYesNo: false,
         };
         continue;
@@ -1064,19 +1071,32 @@ export function parseIlSbeCanvassPages(
         continue;
       }
 
-      if (CANVASS_RTN_YES_RE.test(line)) {
-        current.retained = true;
+      const rtnMatch = CANVASS_RTN_YES_RE.exec(line);
+      if (rtnMatch !== null) {
+        const pct = rtnMatch[1] !== undefined ? Number.parseFloat(rtnMatch[1]) : null;
+        const validPct = pct !== null && Number.isFinite(pct) ? pct : null;
+        current.yesPercent = validPct;
+        current.retained = validPct === null ? true : validPct >= IL_RETENTION_THRESHOLD_PCT;
         current.sawYesNo = true;
         continue;
       }
 
-      if (CANVASS_NR_RE.test(line)) {
+      const nrMatch = CANVASS_NR_RE.exec(line);
+      if (nrMatch !== null) {
+        const pct = nrMatch[1] !== undefined ? Number.parseFloat(nrMatch[1]) : null;
+        if (pct !== null && Number.isFinite(pct)) current.yesPercent = pct;
         current.retained = false;
         current.sawYesNo = true;
         continue;
       }
 
-      if (CANVASS_PLAIN_YES_RE.test(line)) {
+      const plainYesMatch = CANVASS_PLAIN_YES_RE.exec(line);
+      if (plainYesMatch?.[1]) {
+        const pct = Number.parseFloat(plainYesMatch[1]);
+        if (Number.isFinite(pct)) {
+          current.yesPercent = pct;
+          current.retained = pct >= IL_RETENTION_THRESHOLD_PCT;
+        }
         current.sawYesNo = true;
         continue;
       }
@@ -1173,6 +1193,7 @@ export function parseIlSbeCanvassPages(
         scope: draft.scope,
         retainName: draft.retainName,
         retained,
+        yesPercent: draft.yesPercent,
       });
       continue;
     }

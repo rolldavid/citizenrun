@@ -44,14 +44,62 @@ export const caCountySources = [
   },
 ] as const;
 export type CaCountySource = (typeof caCountySources)[number];
-export const caCountyPeriod = (s: CaCountySource, day: string) =>
-  day >= '2026-12-20' && day < s.stop;
-/** Active term window plus the 60-day post-term-end hold window for saved rows. */
-export function caCountyHoldPeriod(s: CaCountySource, day: string, holdDays = 60): boolean {
-  if (caCountyPeriod(s, day)) return true;
+export type CaCountyTermWindow = { readonly stop: string; readonly termEnd: string };
+
+/**
+ * Statutory or charter stop and term-end dates for a California county office row.
+ *
+ * General-law and presidential-cycle sheriffs elected in 2022 serve six years through
+ * 2029-01-07 (Cal. Elec. Code § 1300(a),(d); Cal. Gov. Code § 24200). Two charter counties
+ * kept gubernatorial sheriff elections (2026, next election 2030):
+ * - Los Angeles County Charter art. IV, § 13: four years from noon on the first Monday in
+ *   December (2026-12-07 through 2030-12-01; prior term ended 2026-12-06).
+ * - San Bernardino County Charter art. III, § 303: four years from noon on the first Monday
+ *   after January 1 (2027-01-04 through 2031-01-05; prior term ended 2027-01-03).
+ */
+export function caCountyTermWindow(
+  s: CaCountySource,
+  county?: string,
+  asOf?: string,
+): CaCountyTermWindow {
+  if (s.key === 'ca-cssa-sheriffs') {
+    if (county === 'Los Angeles') {
+      return asOf !== undefined && asOf < '2026-12-07'
+        ? { stop: '2026-12-07', termEnd: '2026-12-06' }
+        : { stop: '2030-12-02', termEnd: '2030-12-01' };
+    }
+    if (county === 'San Bernardino') {
+      return asOf !== undefined && asOf < '2027-01-04'
+        ? { stop: '2027-01-04', termEnd: '2027-01-03' }
+        : { stop: '2031-01-06', termEnd: '2031-01-05' };
+    }
+  }
+  return { stop: s.stop, termEnd: s.termEnd };
+}
+
+export const caCountyPeriod = (_s: CaCountySource, day: string): boolean => day >= '2026-12-20';
+export const caCountyTermPeriod = (
+  s: CaCountySource,
+  day: string,
+  county?: string,
+  asOf?: string,
+): boolean => {
+  const { termEnd } = caCountyTermWindow(s, county, asOf);
+  return day >= '2026-12-20' && day <= termEnd;
+};
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover listings. */
+export function caCountyHoldPeriod(
+  s: CaCountySource,
+  day: string,
+  holdDays = 60,
+  county?: string,
+  asOf?: string,
+): boolean {
   if (day < '2026-12-20') return false;
+  const { termEnd } = caCountyTermWindow(s, county, asOf);
+  if (day <= termEnd) return true;
   const elapsed =
-    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${s.termEnd}T00:00:00.000Z`)) / 86_400_000;
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
   return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 const stamp = z.iso.datetime({ offset: true });
@@ -68,15 +116,7 @@ const sheriffReview = new Set([
 const assessorReview = new Set(['Humboldt', 'Mendocino', 'Sierra']);
 export function caCountyFact(s: CaCountySource, parts: readonly string[], day: string) {
   const [modified, area, title, name] = parts;
-  if (
-    !caCountyPeriod(s, day) ||
-    parts.length !== 4 ||
-    !modified ||
-    !area ||
-    title !== s.title ||
-    !name
-  )
-    return null;
+  if (parts.length !== 4 || !modified || !area || title !== s.title || !name) return null;
   const sheriff = s.title === 'Sheriff';
   if (sheriff ? !stamp.safeParse(modified).success : new Date(modified).toUTCString() !== modified)
     return null;
@@ -85,6 +125,14 @@ export function caCountyFact(s: CaCountySource, parts: readonly string[], day: s
   const asOf = date.toISOString().slice(0, 10);
   if (asOf < s.earliest || asOf > day) return null;
   const county = sheriff ? area : area.replace(/^\d+\. /u, '');
+  if (!caCountyPeriod(s, day)) return null;
+  if (
+    s.key === 'ca-cssa-sheriffs' &&
+    ((county === 'Los Angeles' && asOf < '2026-12-07' && day >= '2026-12-07') ||
+      (county === 'San Bernardino' && asOf < '2027-01-04' && day >= '2027-01-04'))
+  ) {
+    return null;
+  }
   const i = caCounties.indexOf(county);
   if (
     i < 0 ||

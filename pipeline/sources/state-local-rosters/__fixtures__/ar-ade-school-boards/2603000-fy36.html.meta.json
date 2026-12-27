@@ -1,0 +1,12 @@
+{
+  "url": "https://myschoolinfo.arkansas.gov/Districts/Detail/2603000?FY=36",
+  "fetchedAt": "2026-12-27T07:03:39.000Z",
+  "sha256": "bbc2da7cc615915f4d5f659ccfe95a33a95b9ba9e16e2833e68f892cd3167d42",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2062fee160937373ec5fa6ed6f9a131ca360b5f41a6a1298b9ba6d8428a39202",
+  "transformations": [
+    "kept the page's real login h1, district h1.text-blue heading, and County, Zoned Status, and School Board Members table rows unchanged",
+    "dropped head, scripts, charts, district office phone/address/superintendent contact card, and unrelated metric tables",
+    "line endings normalized from CRLF to LF for repository storage"
+  ]
+}

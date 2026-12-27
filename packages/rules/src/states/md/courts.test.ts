@@ -267,7 +267,7 @@ describe('MD courts rules', () => {
         }).not.toThrow();
         expect(
           continuance.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation,
-        ).toBe('Md. Code, Election Law § 5-301(f)(2)');
+        ).toBe('Md. Code, Election Law § 5-301(f)(2); Md. Code, Election Law § 5-301(c)');
       }
       expect(rules.runPlan('state-appellate-judge', 'nonpartisan', on)).toBeNull();
       expect(rules.runPlan('trial-judge', null, on)).toBeNull();

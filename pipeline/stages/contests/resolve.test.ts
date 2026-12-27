@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
+  contestTitleWordMismatch,
+  foldSeatLabel,
   foldUnitName,
   inventoryKey,
   inventoryOfficeSlug,
@@ -11,7 +13,7 @@ import {
   resolveInventoryContest,
   unitIndex,
 } from './resolve.ts';
-import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
+import type { ContestTitleMismatch, InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
 import { loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
 
@@ -928,6 +930,84 @@ describe('resolveInventoryContest', () => {
     expect(
       inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [labelledOffice]),
     ).toBeNull();
+    // Padded and unpadded contest office keys of the same seat kind resolve to one office,
+    // while distinct numbers (1 vs 10) and distinct kinds (ward vs district) stay apart.
+    const paddedCountySeat = office({
+      slug: 'nc-mecklenburg-county-board-of-commissioners-district-04',
+      identity: 'contest:NC|census:370119|county-commission|district-04',
+      jurisdiction_key: 'census:370119',
+      office_type_id: 'county-commission',
+      district_key: 'parent_fallback:census:370119:district-04',
+    });
+    const districtOne = office({
+      slug: 'nc-mecklenburg-county-board-of-commissioners-district-1',
+      identity: 'contest:NC|census:370119|county-commission|district-1',
+      jurisdiction_key: 'census:370119',
+      office_type_id: 'county-commission',
+      district_key: 'parent_fallback:census:370119:district-1',
+    });
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|district-4', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBe('nc-mecklenburg-county-board-of-commissioners-district-04');
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|ward-4', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBeNull();
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|district-10', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBeNull();
+  });
+
+  it('folds leading zeros in seat labels across councils and county boards while keeping District 1/10 and Ward 4/District 4 apart', async () => {
+    expect(foldSeatLabel('District 04')).toBe('DISTRICT 4');
+    expect(foldSeatLabel('District 4')).toBe('DISTRICT 4');
+    expect(foldSeatLabel('Ward 02')).toBe('WARD 2');
+    expect(foldSeatLabel('Seat 03')).toBe('SEAT 3');
+    expect(foldSeatLabel('District 01A')).toBe('DISTRICT 1A');
+    expect(foldSeatLabel('District 01 Seat 02')).toBe('DISTRICT 1 SEAT 2');
+    expect(foldSeatLabel('District 10')).toBe('DISTRICT 10');
+    expect(foldSeatLabel('District 10')).not.toBe(foldSeatLabel('District 1'));
+    expect(foldSeatLabel('Ward 4')).not.toBe(foldSeatLabel('District 4'));
+
+    const ncRules = await loadLocalContestRules();
+    const ncUnits = unitIndex([
+      { ...jurisdiction('370119', 'county', 'Mecklenburg County'), state: 'NC' },
+      { ...jurisdiction('370201', 'city', 'Fayetteville city'), state: 'NC' },
+    ]);
+    const placeNc = (contestTitle: string) =>
+      placeGroup(
+        group({
+          source: 'nc-enrs',
+          officeText: contestTitle,
+          districtText: ncDistrictText(contestTitle),
+          countyFips: null,
+        }),
+        ncRules,
+        ncUnits,
+        'NC',
+      );
+    // County board: DISTRICT 04 and DISTRICT 4 collapse into one canonical key.
+    expect(placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 04')).toEqual(
+      placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 4'),
+    );
+    expect(placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 01')).not.toEqual(
+      placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 10'),
+    );
+    // City council: DISTRICT 04 and DISTRICT 4 collapse, while WARD 4 stays apart from DISTRICT 4.
+    expect(placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 04')).toEqual(
+      placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 4'),
+    );
+    expect(placeNc('CITY OF FAYETTEVILLE CITY COUNCIL WARD 04')).not.toEqual(
+      placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 04'),
+    );
   });
 
   it('falls through to a later rule only on unit_not_found, never on unit_ambiguous or label_unreadable', () => {
@@ -992,5 +1072,222 @@ describe('resolveInventoryContest', () => {
         'ZZ',
       ),
     ).toMatchObject({ reason: 'label_unreadable' });
+  });
+
+  it('cleans Louisiana justice of the peace and constable ballot labels and resolves consolidated parishes', () => {
+    const laJpRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Justices?(?:\\(s\\))? of the Peace$',
+      office_type_id: 'justice-of-the-peace',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Justice of the Peace',
+    });
+    const laConstableRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Constable(?:\\(s\\))?$',
+      office_type_id: 'county-row-other',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Constable',
+      match_title: true,
+    });
+    const laUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:105701',
+        kind: 'county',
+        name: 'Ascension Parish',
+        folded: 'ascension parish',
+        countyGeoids: ['22005'],
+        active: true,
+      },
+      {
+        key: 'census:166054',
+        kind: 'city',
+        name: 'Baton Rouge city',
+        folded: 'baton rouge city',
+        countyGeoids: ['22033'],
+        active: true,
+      },
+    ];
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Justice(s) of the Peace',
+          districtText: '1st Justice Court (2 to be elected)',
+          jurisdictionText: 'Ascension',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:105701|justice-of-the-peace|district-1',
+      label: 'DISTRICT 1',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Constable',
+          districtText: 'JOP Ward 2, District 1',
+          jurisdictionText: 'East Baton Rouge',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:166054|county-row-other|ward-2-district-1',
+      label: 'WARD 2, DISTRICT 1',
+    });
+  });
+
+  it('reports role-word mismatches without refusing the match', () => {
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Supervisor'),
+    ).toEqual({
+      contestRole: 'council',
+      officeRole: 'supervisor',
+    });
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Council'),
+    ).toBeNull();
+    expect(
+      contestTitleWordMismatch('ADAMS COUNTY CLERK', 'Adams County Clerk-Recorder'),
+    ).toBeNull();
+    expect(contestTitleWordMismatch('ADAMS COUNTY RECORDER', 'Adams County Clerk')).toBeNull();
+    expect(contestTitleWordMismatch('FIXTURE TOWN BOARD', 'Fixture town Supervisor')).toBeNull();
+
+    const wrongTarget = office({
+      slug: 'zz-fixtureville-supervisor',
+      identity: 'census:900010|town-supervisor|tiger:cousub:9900100001',
+      office_type_id: 'city-council',
+      title: 'Fixtureville Supervisor',
+    });
+    const reported: ContestTitleMismatch[] = [];
+    const resolved = resolveInventoryContest(group({}), {
+      rules: RULES,
+      units: UNITS,
+      offices: [wrongTarget],
+      state: 'ZZ',
+      onTitleMismatch: (m) => reported.push(m),
+    });
+    expect(resolved).toEqual({
+      officeSlug: 'zz-fixtureville-supervisor',
+      key: 'ZZ|census:900010|city-council|all',
+      titleMismatch: {
+        contestRole: 'council',
+        officeRole: 'supervisor',
+        contestText: 'CITY OF FIXTUREVILLE COUNCIL',
+        officeTitle: 'Fixtureville Supervisor',
+        officeSlug: 'zz-fixtureville-supervisor',
+        key: 'ZZ|census:900010|city-council|all',
+      },
+    });
+    expect(reported).toHaveLength(1);
+  });
+
+  it('refuses a namesake district in another county on a county-scoped result file unless the district crosses the county line', () => {
+    const orRule = rule({
+      state: 'OR',
+      source: 'or-county-results',
+      office_pattern: '^(?<unit>.+?) DIRECTOR$',
+      office_type_id: 'fire-district-board',
+      unit_kind: 'special_district',
+      unit_from: 'unit',
+      strip_words: [],
+      district_from: 'none',
+      title: 'Director',
+    });
+    const orUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:410001',
+        kind: 'county',
+        name: 'Columbia County',
+        folded: foldUnitName('Columbia County', []),
+        countyGeoids: ['41009'],
+        active: true,
+      },
+      {
+        key: 'census:410002',
+        kind: 'county',
+        name: 'Wasco County',
+        folded: foldUnitName('Wasco County', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410500',
+        kind: 'special_district',
+        name: 'Columbia Rural Fire Protection District',
+        folded: foldUnitName('Columbia Rural Fire Protection District', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410501',
+        kind: 'special_district',
+        name: 'Borderline Rural Fire Protection District',
+        folded: foldUnitName('Borderline Rural Fire Protection District', []),
+        countyGeoids: ['41009', '41065'],
+        active: true,
+      },
+    ];
+
+    // Columbia County (41009) file must NOT match Wasco County's (41065) namesake fire district.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ reason: 'unit_not_found' });
+
+    // Wasco County (41065) file matches its own district normally.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Wasco County',
+          countyFips: '41065',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410500' });
+
+    // A cross-county district (41009 + 41065) IS accepted from either participating county.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'BORDERLINE RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410501' });
   });
 });

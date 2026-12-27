@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.delaware.gov/school/schedule.html",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "a853de560569e5e5abbbebb610b76b1d9a59f7b6ed21469161257bdcb429e469",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "eaa89e51435017a3d72a62ab6b0a1977b874e4b24cafba9ca2b18b8a293467ae",
+  "transformations": [
+    "converted CRLF line endings to LF"
+  ]
+}

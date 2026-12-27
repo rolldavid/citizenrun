@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../../../sources/state-local-rosters/ny.ts';
 import {
   NY_LOCALITY_WEBSITES,
@@ -59,6 +60,14 @@ import {
   NY_ERIE_SCHOOLS,
   readNyErieSchools,
 } from '../../../sources/state-local-rosters/ny-erie-schools.ts';
+import {
+  NY_STATE_LIBRARY_DISTRICTS,
+  readNyStateLibraryDistricts,
+} from '../../../sources/ny-libraries.ts';
+import {
+  NY_FIRE_DISTRICT_WINNERS_2026,
+  readNyFireDistrictWinners2026,
+} from '../../../sources/state-local-rosters/ny-fire-district-winners.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -72,6 +81,8 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
   [NY_ERIE_LEGISLATURE.key, readNyErieLegislature],
   [NY_ERIE_SCHOOLS.key, (ctx) => readNyErieSchools(ctx)],
+  [NY_STATE_LIBRARY_DISTRICTS.key, (ctx) => readNyStateLibraryDistricts(ctx)],
+  [NY_FIRE_DISTRICT_WINNERS_2026.key, (ctx) => readNyFireDistrictWinners2026(ctx)],
   [
     NY_DEMOCRATIC_STATE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'ny-democratic-state-committee'),
@@ -96,6 +107,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [NY_PUTNAM_COUNTY_COMMITTEE.key, (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
+  ...countyLocalDirectoryReaders('NY'),
 ];
 
 export const GATED_READERS: readonly string[] = [

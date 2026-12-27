@@ -17,6 +17,7 @@ import { nameKey } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { isOrRecalledOfficial } from './or-recalled.ts';
 import {
   cleanRows,
   countsOf,
@@ -405,6 +406,19 @@ export function parseOrOgecCsv(
       hasUnsafeComma(rawName, holder)
     ) {
       unread.push(`OR OGEC ${target.normalizedUnitName}: unparsed filer name`);
+      continue;
+    }
+
+    if (
+      isOrRecalledOfficial({
+        unitName: target.normalizedUnitName,
+        unitKind: target.unitKind,
+        officeTitle: `${target.normalizedOfficeTitle} ${target.officeName}`,
+        first: holder.first,
+        last: holder.last,
+        readOn: opts.readOn,
+      })
+    ) {
       continue;
     }
 

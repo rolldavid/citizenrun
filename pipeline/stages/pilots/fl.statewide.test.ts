@@ -674,6 +674,11 @@ describe('Florida statute pass, statewide', () => {
         'with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins',
         chapter99,
       ],
+      [
+        'other',
+        'have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)',
+        'https://www.flsenate.gov/Laws/Statutes/2026/99.021',
+      ],
     ];
     for (const type of ['state-senate', 'state-house']) {
       const rows = chamberEligibility(merged.template, type, `${STATE}|${type}`);
@@ -697,9 +702,12 @@ describe('Florida statute pass, statewide', () => {
   });
 
   it('terms start as the law says', () => {
-    // Art. III, s. 15(d): "Members of the legislature shall take office upon election", a day the
-    // term-start rule (a fixed day or the nth weekday of a month) cannot state: none written.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Fla. Const. art. III, sec. 15(d): members of the Legislature take office upon election.
+    const electionDay = { kind: 'days_after_election', days: 0, nth_weekday: null };
+    expect(merged.template.template.legislature.map((c) => c.term_start?.value)).toEqual([
+      electionDay,
+      electionDay,
+    ]);
     const gov = mergedEntry('governor');
     expect(gov.term_start?.value).toEqual({
       kind: 'on_or_after',

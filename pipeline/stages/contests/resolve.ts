@@ -5,6 +5,7 @@
 // published rules do not place is returned with its reason.
 import { kebab } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { normalizeLaJusticeSeatLabel } from '../../lib/la-seat-label.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { ContestGroup, Unplaced } from './inventory.ts';
@@ -25,7 +26,7 @@ export type PlaceableGroup = Pick<
   ContestGroup,
   'source' | 'officeText' | 'districtText' | 'jurisdictionText' | 'countyFips'
 > &
-  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude'>>;
+  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude' | 'countyScoped'>>;
 
 /**
  * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
@@ -58,7 +59,7 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
 const LABEL_WORD =
   /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(?:POSITION|POS\.?)\s+(\d{1,2})$/;
+  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+(\d{1,2})$/;
 const LABEL_ORDINAL_NUM =
   /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
@@ -122,7 +123,26 @@ function expandLabelKind(raw: string): string {
   return LABEL_ABBREV[clean] ?? clean;
 }
 function normalizeSeatNumber(raw: string): string {
-  return /^\d+$/.test(raw) ? String(Number(raw)) : raw;
+  return /^0+\d+[A-Z]?$/.test(raw) ? raw.replace(/^0+(?=\d)/, '') : raw;
+}
+
+/**
+ * Folds leading zeros in a seat label (`District 04` -> `DISTRICT 4`, `Ward 02` -> `WARD 2`,
+ * `Seat 03` -> `SEAT 3`, `District 01A` -> `DISTRICT 1A`) while keeping `District 1` apart from
+ * `District 10` and `Ward 4` apart from `District 4`.
+ */
+export function foldSeatLabel(raw: string): string {
+  const collapsed = raw.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (collapsed === '') return '';
+  if (LABEL_NUMBER.test(collapsed)) return normalizeSeatNumber(collapsed);
+  const atLargePrefixed = LABEL_AT_LARGE_PREFIX.exec(collapsed);
+  if (atLargePrefixed?.[1] !== undefined) {
+    const inner = parseSeatLabel(atLargePrefixed[1]);
+    if (inner !== null && /\b(?:WARD|DISTRICT)\b/.test(inner)) {
+      return `AT-LARGE ${inner}`;
+    }
+  }
+  return parseSeatLabel(collapsed) ?? collapsed;
 }
 function normalizeCompass(raw: string): string {
   return COMPASS_DIRECTIONS[raw] ?? raw;
@@ -216,12 +236,13 @@ export function foldUnitName(name: string, stripWords: readonly string[]): strin
 
 /**
  * The state's county, city, township, school and special district units, sorted by key. `listing`
- * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its county; without it
- * no unit has a county.
+ * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its primary county;
+ * optional `multiCountyByUnit` adds every county GEOID a cross-county unit spans.
  */
 export function unitIndex(
   jurisdictions: readonly BJurisdiction[],
   listing: ReadonlyMap<string, Pick<ParsedListingRow, 'fips_state' | 'fips_county'>> = new Map(),
+  multiCountyByUnit: ReadonlyMap<string, readonly string[]> = new Map(),
 ): readonly UnitIndexEntry[] {
   const units: UnitIndexEntry[] = [];
   for (const row of jurisdictions) {
@@ -231,12 +252,18 @@ export function unitIndex(
       listed === undefined || listed.fips_county === null
         ? null
         : `${listed.fips_state}${listed.fips_county}`;
+    const extras = multiCountyByUnit.get(row.source_key) ?? [];
+    const geoids = new Set<string>();
+    if (county !== null) geoids.add(county);
+    for (const extra of extras) {
+      if (extra !== '') geoids.add(extra);
+    }
     units.push({
       key: row.source_key,
       kind: row.kind as InventoryUnitKind, // narrowed by INVENTORY_KINDS above
       name: row.name,
       folded: foldUnitName(row.name, []),
-      countyGeoids: county === null ? [] : [county],
+      countyGeoids: [...geoids].sort(byteOrder),
       active: row.census_active !== false,
     });
   }
@@ -407,11 +434,89 @@ function findUnit(
       agency.toLowerCase() + (college ? ' district' : ' school district'),
     ]);
   }
+  // Iowa townships frequently share identical names across 20-50 counties (Washington, Center,
+  // Jackson, Union, etc.). Require the reporting county and match strictly within that county so
+  // a missing township never cross-matches a namesake in another county.
+  if (rule.state === 'IA' && rule.unit_kind === 'township') {
+    const fips =
+      group.countyFips ??
+      (() => {
+        const j = collapse(group.jurisdictionText);
+        if (j === null) return null;
+        const want = foldUnitName(j, ['county']);
+        if (want === '') return null;
+        const counties = units.filter(
+          (u) =>
+            u.active &&
+            u.kind === 'county' &&
+            u.countyGeoids.length === 1 &&
+            foldUnitName(u.name, ['county']) === want,
+        );
+        return counties.length === 1 ? (counties[0]?.countyGeoids[0] ?? null) : null;
+      })();
+    if (fips === null || !/^19\d{3}$/u.test(fips)) return 'unit_not_found';
+    const rawUnit =
+      rule.unit_from === 'district'
+        ? group.districtText
+        : rule.unit_from === 'jurisdiction_name'
+          ? group.jurisdictionText
+          : match.groups?.[rule.unit_from];
+    const name = collapse(rawUnit);
+    if (name === null) return 'unit_not_found';
+    const folded = foldUnitName(name, rule.strip_words);
+    if (folded === '') return 'unit_not_found';
+    const inCounty = (unitsNamed(units, rule).get(folded) ?? []).filter((u) =>
+      u.countyGeoids.includes(fips),
+    );
+    const [only] = inCounty;
+    if (only === undefined) return 'unit_not_found';
+    return inCounty.length === 1 ? only : 'unit_ambiguous';
+  }
+  if (group.source === 'ks-local-results' && rule.state === 'KS') {
+    if (rule.unit_kind === 'city') {
+      const cityRaw = collapse(match.groups?.[rule.unit_from]);
+      if (cityRaw === null) return 'unit_not_found';
+      // Preserve literal "City" inside Kansas city names ("Park" != "Park City"): match against
+      // the Census "<name> city" folded form directly without stripping "city".
+      const expectedFolded = `${foldUnitName(cityRaw, [])} city`;
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'city' && u.folded === expectedFolded,
+      );
+      const [first] = hits;
+      if (first === undefined) return 'unit_not_found';
+      if (hits.length === 1) return first;
+      const fips = group.countyFips;
+      const inCounty = fips === null ? [] : hits.filter((u) => u.countyGeoids.includes(fips));
+      const [only] = inCounty;
+      return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+    }
+    if (rule.unit_kind === 'school_district' && rule.office_type_id === 'school-board') {
+      const usd = collapse(match.groups?.[rule.unit_from]);
+      if (usd === null || !/^\d{3}$/u.test(usd)) return 'unit_not_found';
+      const suffix = ` ${usd}`;
+      const hits = units.filter((u) => {
+        if (!u.active || u.kind !== 'school_district') return false;
+        if (u.folded.endsWith(suffix)) return true;
+        if (usd === '512' && u.folded.startsWith('shawnee mission')) return true;
+        return false;
+      });
+      if (hits.length > 1) return 'unit_ambiguous';
+      return hits[0] ?? 'unit_not_found';
+    }
+  }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
-    return unit !== undefined && unit.active && unit.kind === rule.unit_kind
-      ? unit
-      : 'unit_not_found';
+    if (unit === undefined || !unit.active || unit.kind !== rule.unit_kind) {
+      return 'unit_not_found';
+    }
+    if (
+      isCountyScopedGroup(group) &&
+      group.countyFips !== null &&
+      !unitInOrCrossesCounty(unit, group.countyFips)
+    ) {
+      return 'unit_not_found';
+    }
+    return unit;
   }
   if (rule.unit_from === 'county') {
     // The county the row's county code names.
@@ -456,13 +561,40 @@ function findUnit(
         const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
         const altFolded = foldUnitName(name, altStrip);
         if (altFolded !== '') {
-          return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+          return findUnitByKind(
+            units,
+            altKind,
+            altStrip,
+            altFolded,
+            group.countyFips,
+            isCountyScopedGroup(group),
+          );
         }
+      }
+    }
+    // Louisiana consolidated city-parishes (East Baton Rouge, Lafayette, Terrebonne, Orleans)
+    // are Census `city` units; resolve parish-level contests onto their consolidated city unit.
+    if (rule.state === 'LA' && rule.unit_kind === 'county') {
+      const consolidatedCity = LA_CONSOLIDATED_PARISH_CITY[folded];
+      if (consolidatedCity !== undefined) {
+        const hit = units.find(
+          (u) => u.active && u.kind === 'city' && u.folded === consolidatedCity,
+        );
+        if (hit !== undefined) return hit;
       }
     }
     return 'unit_not_found';
   }
-  if (named.length === 1) return first;
+  if (named.length === 1) {
+    if (
+      isCountyScopedGroup(group) &&
+      group.countyFips !== null &&
+      !unitInOrCrossesCounty(first, group.countyFips)
+    ) {
+      return 'unit_not_found';
+    }
+    return first;
+  }
   // Several units share the name: the row's county tells them apart.
   const fips = group.countyFips;
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
@@ -471,6 +603,33 @@ function findUnit(
 }
 
 const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+/**
+ * True when the contest comes from a single-county result file whose district matches must stay
+ * inside the reporting county (unless the district crosses the county line via `countyGeoids`).
+ */
+export function isCountyScopedGroup(
+  group: Pick<PlaceableGroup, 'source' | 'countyScoped'>,
+): boolean {
+  return (
+    group.countyScoped === true ||
+    group.source === 'clarity-enr' ||
+    group.source === 'enhanced-voting' ||
+    group.source.endsWith('-county-results')
+  );
+}
+
+/** True when `unit` belongs to or crosses into `countyFips` (or carries no county metadata). */
+function unitInOrCrossesCounty(unit: UnitIndexEntry, countyFips: string): boolean {
+  return unit.countyGeoids.length === 0 || unit.countyGeoids.includes(countyFips);
+}
+
+const LA_CONSOLIDATED_PARISH_CITY: Readonly<Record<string, string>> = {
+  'east baton rouge': 'baton rouge city',
+  lafayette: 'lafayette city',
+  terrebonne: 'houma city',
+  orleans: 'new orleans city',
+};
 
 function normalizeSpecialDistrict(text: string): string {
   return text
@@ -488,6 +647,7 @@ function findUnitByKind(
   stripWords: readonly string[],
   foldedName: string,
   countyFips: string | null,
+  countyScoped = false,
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
   const words = foldedWords(stripWords);
   const hits: UnitIndexEntry[] = [];
@@ -501,7 +661,12 @@ function findUnitByKind(
   }
   const [first] = hits;
   if (first === undefined) return 'unit_not_found';
-  if (hits.length === 1) return first;
+  if (hits.length === 1) {
+    if (countyScoped && countyFips !== null && !unitInOrCrossesCounty(first, countyFips)) {
+      return 'unit_not_found';
+    }
+    return first;
+  }
   const inCounty =
     countyFips === null ? [] : hits.filter((u) => u.countyGeoids.includes(countyFips));
   const [only] = inCounty;
@@ -588,8 +753,13 @@ function parseSeatLabel(label: string): string | null {
     return `${expandLabelKind(word[1])} ${normalizeSeatNumber(word[2])}`;
   }
   const compound = LABEL_COMPOUND_POSITION.exec(label);
-  if (compound?.[1] !== undefined && compound[2] !== undefined && compound[3] !== undefined) {
-    return `${expandLabelKind(compound[1])} ${normalizeSeatNumber(compound[2])} POSITION ${normalizeSeatNumber(compound[3])}`;
+  if (
+    compound?.[1] !== undefined &&
+    compound[2] !== undefined &&
+    compound[3] !== undefined &&
+    compound[4] !== undefined
+  ) {
+    return `${expandLabelKind(compound[1])} ${normalizeSeatNumber(compound[2])} ${expandLabelKind(compound[3])} ${normalizeSeatNumber(compound[4])}`;
   }
   const ordinalNum = LABEL_ORDINAL_NUM.exec(label);
   if (ordinalNum?.[1] !== undefined && ordinalNum[2] !== undefined) {
@@ -613,6 +783,23 @@ function readLabel(
   const raw =
     rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
   const collapsed = collapse(raw);
+  if (
+    rule.state === 'LA' &&
+    rule.source === 'la-results' &&
+    (rule.office_type_id === 'justice-of-the-peace' ||
+      (rule.office_type_id === 'county-row-other' && /\bconstable\b/iu.test(rule.title)))
+  ) {
+    if (collapsed === null) return { label: null };
+    if (
+      /^(?:justice(?:\(s\)|s)?\s+of\s+the\s+peace\s+)?(?:parish[- ]?wide|at[- ]?large)$/iu.test(
+        collapsed,
+      )
+    ) {
+      return { label: null };
+    }
+    const cleaned = normalizeLaJusticeSeatLabel(collapsed);
+    if (cleaned !== null) return { label: cleaned.toUpperCase() };
+  }
   const label = collapsed === null ? null : collapsed.toUpperCase();
   if (label === null || LABEL_WHOLE.test(label)) return { label: null };
   const atLargePrefixed = LABEL_AT_LARGE_PREFIX.exec(label);
@@ -708,7 +895,7 @@ export function seatToken(key: string): string {
     rest = tokens.slice(1);
   }
   const joined = rest.join('-');
-  return /^\d+$/.test(joined) ? String(Number(joined)) : joined;
+  return /^0+\d+[a-z]?$/.test(joined) ? joined.replace(/^0+(?=\d)/, '') : joined;
 }
 
 /** True when a kebab seat label is a bare number or single letter without a kind word (`003`, `3`, `a`). */
@@ -752,6 +939,103 @@ function officeLabel(office: InventoryOfficeRef): string {
 /** The placing rule's office title, and whether a template office must carry it (`match_title`). */
 export type RuleTitle = { readonly text: string; readonly required: boolean };
 
+/** Report emitted when a placed contest's office words name a different role than the matched office title. */
+export type ContestTitleMismatch = {
+  readonly contestRole: string;
+  readonly officeRole: string;
+  readonly contestText: string;
+  readonly officeTitle: string;
+  readonly officeSlug: string;
+  readonly key: string;
+};
+
+const OFFICE_ROLE_PATTERNS: readonly (readonly [role: string, pattern: RegExp])[] = [
+  [
+    'council',
+    /\b(?:council(?:\s*(?:member|person|man|woman|or))?s?|alder(?:man|men|woman|women|person|persons)|select(?:man|men|woman|women|person|persons|board))\b/iu,
+  ],
+  ['supervisor', /\bsupervisors?\b/iu],
+  ['mayor', /\bmayors?\b/iu],
+  ['clerk', /\bclerks?\b/iu],
+  ['treasurer', /\btreasurers?\b/iu],
+  ['sheriff', /\bsheriffs?\b/iu],
+  ['assessor', /\bassessors?\b/iu],
+  ['auditor', /\bauditors?\b/iu],
+  ['coroner', /\bcoroners?\b/iu],
+  ['recorder', /\brecorders?\b/iu],
+  ['surveyor', /\bsurveyors?\b/iu],
+  ['constable', /\bconstables?\b/iu],
+  ['highway', /\b(?:(?:highway|road)\s+superintendents?|superintendents?\s+of\s+highways)\b/iu],
+  ['judge', /\b(?:judges?|justices?|magistrates?)\b/iu],
+  [
+    'prosecutor',
+    /\b(?:district|prosecuting|county|state(?:'s)?|commonwealth(?:'s)?)\s+attorneys?\b/iu,
+  ],
+  ['tax_collector', /\b(?:tax\s+collectors?|collectors?\s+of\s+taxes|receivers?\s+of\s+taxes)\b/iu],
+];
+
+/** Role pairs that frequently represent the same or combined office across state naming conventions. */
+const COMPATIBLE_ROLE_PAIRS: ReadonlySet<string> = new Set([
+  'assessor|tax_collector',
+  'auditor|clerk',
+  'auditor|recorder',
+  'auditor|treasurer',
+  'clerk|recorder',
+  'tax_collector|treasurer',
+]);
+
+function rolePairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+function officeRolesOf(text: string): readonly string[] {
+  const roles: string[] = [];
+  for (const [role, pattern] of OFFICE_ROLE_PATTERNS) {
+    if (pattern.test(text)) {
+      roles.push(role);
+    }
+  }
+  return roles;
+}
+
+/**
+ * Checks whether a contest's office text names a different office role than the resolved office's
+ * title. Returns null when either text names no recognized role, when they share a role, or when
+ * the role pair is a known combined-office equivalence. Used in report mode so mismatches are
+ * surfaced without refusing valid matches.
+ */
+export function contestTitleWordMismatch(
+  contestText: string,
+  officeTitle: string | null | undefined,
+): { readonly contestRole: string; readonly officeRole: string } | null {
+  if (officeTitle === null || officeTitle === undefined || officeTitle.trim() === '') {
+    return null;
+  }
+  const contestRoles = officeRolesOf(contestText);
+  const officeRoles = officeRolesOf(officeTitle);
+  if (contestRoles.length === 0 || officeRoles.length === 0) {
+    return null;
+  }
+  for (const cRole of contestRoles) {
+    if (officeRoles.includes(cRole)) {
+      return null;
+    }
+  }
+  for (const cRole of contestRoles) {
+    for (const oRole of officeRoles) {
+      if (COMPATIBLE_ROLE_PAIRS.has(rolePairKey(cRole, oRole))) {
+        return null;
+      }
+    }
+  }
+  const [contestRole] = contestRoles;
+  const [officeRole] = officeRoles;
+  if (contestRole === undefined || officeRole === undefined) {
+    return null;
+  }
+  return { contestRole, officeRole };
+}
+
 /**
  * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
  * the key (identity contest:<key>), else the one template office of the same unit, type and seat
@@ -769,8 +1053,9 @@ export function inventoryOfficeSlug(
   const parts = parseInventoryKey(key);
   if (parts === null) return null;
   const seat = seatToken(parts.label);
-  if (parts.label !== 'all' && (/^\d+$/.test(seat) || /^[a-z]$/.test(seat))) {
+  if (parts.label !== 'all' && (/^\d+[a-z]?$/.test(seat) || /^[a-z]$/.test(seat))) {
     const queryBare = isBareSeatLabelKey(parts.label);
+    const queryKind = seatKindPrefix(parts.label);
     const joinedContest = offices.filter((office) => {
       if (
         office.jurisdiction_key !== parts.unitKey ||
@@ -782,7 +1067,8 @@ export function inventoryOfficeSlug(
       const officeKey = parseInventoryKey(office.identity.slice('contest:'.length));
       if (officeKey === null || officeKey.label === 'all') return false;
       if (seatToken(officeKey.label) !== seat) return false;
-      return queryBare || isBareSeatLabelKey(officeKey.label);
+      if (queryBare || isBareSeatLabelKey(officeKey.label)) return true;
+      return queryKind !== null && queryKind === seatKindPrefix(officeKey.label);
     });
     const [onlyJoined] = joinedContest;
     if (onlyJoined !== undefined && joinedContest.length === 1) return onlyJoined.slug;
@@ -821,9 +1107,14 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     readonly units: readonly UnitIndexEntry[];
     readonly offices: readonly InventoryOfficeRef[];
     readonly state: string;
+    readonly onTitleMismatch?: (mismatch: ContestTitleMismatch) => void;
   },
 ):
-  | { readonly officeSlug: string; readonly key: string }
+  | {
+      readonly officeSlug: string;
+      readonly key: string;
+      readonly titleMismatch?: ContestTitleMismatch;
+    }
   | Unplaced<G>
   | { readonly reason: 'no_office' } {
   const placed = placeGroup(group, ctx.rules, ctx.units, ctx.state);
@@ -848,5 +1139,23 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     )
       return { reason: 'no_office' };
   }
-  return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
+  if (officeSlug === null) {
+    return { reason: 'no_office' };
+  }
+  const matched = ctx.offices.find((o) => o.slug === officeSlug);
+  const mismatch =
+    matched === undefined ? null : contestTitleWordMismatch(group.officeText, matched.title);
+  if (mismatch !== null && matched?.title !== undefined && matched.title !== null) {
+    const report: ContestTitleMismatch = {
+      contestRole: mismatch.contestRole,
+      officeRole: mismatch.officeRole,
+      contestText: group.officeText,
+      officeTitle: matched.title,
+      officeSlug,
+      key: placed.key,
+    };
+    ctx.onTitleMismatch?.(report);
+    return { officeSlug, key: placed.key, titleMismatch: report };
+  }
+  return { officeSlug, key: placed.key };
 }

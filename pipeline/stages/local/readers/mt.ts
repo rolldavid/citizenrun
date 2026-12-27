@@ -1,4 +1,11 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
+import {
+  MT_CARTER_SCHOOLS,
+  MT_MISSOULA_SCHOOLS,
+  readMtCarterSchools,
+  readMtMissoulaSchools,
+} from '../../../sources/state-local-rosters/mt-missoula-schools.ts';
 import {
   MT_SUPREME_COURT,
   readMtSupremeCourt,
@@ -31,6 +38,9 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MACO_COUNTY_WEBSITES.key, readMtMacoCountyWebsites],
   [MT_DEMOCRATIC_COUNTY_OFFICERS.key, readMtDemocraticCountyOfficers],
   [MT_OPI_TRUSTEES.key, (ctx) => readMtOpiTrustees(ctx)],
+  [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
+  [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
+  ...countyLocalDirectoryReaders('MT'),
 ];
 
 export const GATED_READERS: readonly string[] = [];

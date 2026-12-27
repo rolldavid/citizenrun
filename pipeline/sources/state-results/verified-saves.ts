@@ -16,9 +16,11 @@ const ITEMS = {
   HI: 'hi-election-results-media',
   LA: 'la-sos-results-workbooks',
   MD: 'md-sbe-results-files',
+  ME: 'me-sos-results-workbooks',
   MI: 'mi-sos-results-files',
   MN: 'mn-sos-results-files',
   NE: 'ne-sos-results-exports',
+  NH: 'nh-sos-results-workbooks',
   NY: 'ny-sboe-results-workbooks',
   OH: 'oh-sos-results-workbooks',
   OK: 'ok-sos-results-exports',
@@ -114,7 +116,9 @@ export function canReadStored(source: StateResultsSource): boolean {
         (source.state === 'NE' && source.id === 'ne-sos-results'))) ||
     (source.status === 'robots' &&
       ((source.state === 'OK' && source.id === 'ok-sos-results') ||
+        (source.state === 'ME' && source.id === 'me-sos-results') ||
         (source.state === 'MI' && source.id === 'mi-sos-results') ||
+        (source.state === 'NH' && source.id === 'nh-sos-results') ||
         (source.state === 'NY' && source.id === 'ny-sboe-results') ||
         (source.state === 'OH' && source.id === 'oh-sos-results')))
   );
@@ -167,12 +171,14 @@ export async function withVerifiedSaves(
     state !== 'LA' &&
     state !== 'HI' &&
     state !== 'MD' &&
+    state !== 'ME' &&
     state !== 'MI' &&
     state !== 'OK' &&
     state !== 'AK' &&
     state !== 'FL' &&
     state !== 'MN' &&
     state !== 'NE' &&
+    state !== 'NH' &&
     state !== 'NY' &&
     state !== 'OH'
   )

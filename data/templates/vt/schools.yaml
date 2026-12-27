@@ -182,7 +182,7 @@ government_types:
       - key: town-school-directors-c
         office_type: school-board
         applies_to:
-          name_pattern: ^(?:(?:Hartland|Sharon|Weathersfield|Troy|Colchester) School District|Westmore Town Sch Dist|Halifax|Readsboro)$
+          name_pattern: ^(?:(?:Hartland|Sharon|Weathersfield|Troy) School District|Westmore Town Sch Dist|Halifax|Readsboro)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of School Directors'
@@ -350,7 +350,7 @@ government_types:
       - key: town-school-directors-australian-b
         office_type: school-board
         applies_to:
-          name_pattern: ^(?:Hartford|Springfield|Westfield|Fletcher|Arlington|Stamford|South Hero|Windham|St\. Johnsbury) School District$
+          name_pattern: ^(?:Springfield|Westfield|Fletcher|Arlington|Stamford|South Hero|Windham) School District$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of School Directors'
@@ -386,6 +386,142 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
           quote: Each town school district shall have a school board consisting of three directors, one of whom shall be elected by ballot at each annual meeting of the town school district for a term of three years
           citation: 16 V.S.A. § 423(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+          quote: one of whom shall be elected by ballot at each annual meeting of the town school district for a term of three years, beginning the day of election
+          citation: 16 V.S.A. § 423(a)
+        schedule: vt_school_annual
+        track_set: vt_school_australian
+        partisan: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: 'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.'
+            citation: 16 V.S.A. § 563(1)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/057
+            quote: The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment
+            citation: 16 V.S.A. § 2004(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Legal voter in the school district.
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: A legal voter in a school district shall be eligible for election to a school board
+            citation: 16 V.S.A. § 558(a)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: May not be a regular employee of the district or its supervisory union while on the board.
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: a member of a school board may not be regularly employed by the school district or by a school district within the same supervisory union, or by the same supervisory union during the board member’s term of office
+            citation: 16 V.S.A. § 558(a)
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-school-directors-five-floor
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Colchester School District$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://legislature.vermont.gov/statutes/section/16/009/00423
+            quote: The electorate may vote at an annual or special town school district meeting to elect not more than two additional directors for terms of either one or two years.
+            citation: 16 V.S.A. § 423(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://legislature.vermont.gov/statutes/section/16/009/00423
+          quote: The electorate may vote at an annual or special town school district meeting to elect not more than two additional directors for terms of either one or two years.
+          citation: 16 V.S.A. § 423(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+          quote: one of whom shall be elected by ballot at each annual meeting of the town school district for a term of three years, beginning the day of election
+          citation: 16 V.S.A. § 423(a)
+        schedule: vt_school_annual
+        track_set: vt_school_floor
+        partisan: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: 'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.'
+            citation: 16 V.S.A. § 563(1)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/057
+            quote: The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment
+            citation: 16 V.S.A. § 2004(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Legal voter in the school district.
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: A legal voter in a school district shall be eligible for election to a school board
+            citation: 16 V.S.A. § 558(a)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: May not be a regular employee of the district or its supervisory union while on the board.
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/16/009
+            quote: a member of a school board may not be regularly employed by the school district or by a school district within the same supervisory union, or by the same supervisory union during the board member’s term of office
+            citation: 16 V.S.A. § 558(a)
+        district: null
+        wikidata_position: null
+        roster_url: https://www.csdvt.org/district/schoolboard/members.php
+      - key: town-school-directors-five-australian
+        office_type: school-board
+        applies_to:
+          name_pattern: ^(?:Hartford|St\. Johnsbury) School District$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://legislature.vermont.gov/statutes/section/16/009/00423
+            quote: The electorate may vote at an annual or special town school district meeting to elect not more than two additional directors for terms of either one or two years.
+            citation: 16 V.S.A. § 423(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://legislature.vermont.gov/statutes/section/16/009/00423
+          quote: The electorate may vote at an annual or special town school district meeting to elect not more than two additional directors for terms of either one or two years.
+          citation: 16 V.S.A. § 423(b)
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:

@@ -1,5 +1,9 @@
 import type { DirectoryRead } from '../../../sources/state-local-rosters/types.ts';
 import type { DirectoryReader } from './types.ts';
+import {
+  MO_EDCOUNSEL_SCHOOL_BOARDS,
+  readMoEdcounselSchoolBoards,
+} from '../../../sources/state-local-rosters/mo-edcounsel-school-boards.ts';
 import { MO_MANUAL, readMissouriManual } from '../../../sources/state-local-rosters/mo.ts';
 import {
   MO_CLAY_CENTRAL_COMMITTEE,
@@ -80,7 +84,7 @@ export function withoutMoSosCountyRows(read: DirectoryRead): DirectoryRead {
 }
 
 export const READERS: readonly DirectoryReader[] = [
-  [MO_MANUAL.key, readMissouriManual],
+  [MO_MANUAL.key, (ctx) => readMissouriManual(ctx)],
   [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
   [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
   [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],
@@ -97,6 +101,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
   [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
   [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
+  [MO_EDCOUNSEL_SCHOOL_BOARDS.key, (ctx) => readMoEdcounselSchoolBoards(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -1,5 +1,5 @@
-import { BContactPointSchema, BJurisdictionSchema } from '@citizenrun/shared';
-import type { BJurisdiction } from '@citizenrun/shared';
+import { BContactPointSchema, BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
 import type { ContactFeedLoadResult } from '../contacts/feed-cache.ts';
@@ -329,5 +329,132 @@ describe('s06-contacts stage runner', () => {
     expect(written.length).toBe(1);
     expect(written[0]?.source_id).toBe('wa-sao-local-governments');
     expect(written[0]?.kind).toBe('postal_address');
+  });
+
+  it('emits verified DC Advisory Neighborhood Commission official seat mailboxes through contactPointSet with zero PII in logs', async () => {
+    const { ctx, captured } = makeCtx('2027-01-05');
+    await seedJurisdictions(ctx, 'DC', [
+      sampleJurisdiction({
+        source_key: 'census:124214',
+        census_id: '124214',
+        name: 'Washington city',
+        kind: 'city',
+        state: 'DC',
+        parent_key: 'state:DC',
+        timezone: 'America/New_York',
+        website: 'https://dc.gov/',
+      }),
+    ]);
+
+    const makeAncOffice = (slug: string, districtSuffix: string, seat: string): BOffice =>
+      BOfficeSchema.parse({
+        source_key: slug,
+        slug,
+        jurisdiction_key: 'census:124214',
+        district_key: `parent_fallback:census:124214:${districtSuffix}`,
+        office_type_id: 'city-council',
+        title: `Advisory Neighborhood Commissioner, Single Member District ${seat}`,
+        seats: 1,
+        body_size: null,
+        seat_count_known: true,
+        seats_up_next: 1,
+        vacant_seats_up_next: null,
+        placeholder: false,
+        term_years: 2,
+        term_limit_terms: null,
+        partisan: false,
+        party_selection: null,
+        electorate: null,
+        pay_kind: 'none',
+        pay_amount_cents: 0,
+        pay_period: 'year',
+        pay_annual_cents: 0,
+        pay_change_note: null,
+        pay_max_cents: null,
+        pay_max_period: null,
+        pay_max_annual_cents: null,
+        benefits: null,
+        hours_per_week: null,
+        full_time: null,
+        meeting_times: null,
+        fits_day_job: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+        eligibility: null,
+        body_page_url: null,
+        field_meta: {},
+      });
+    const ancOffices: BOffice[] = [
+      makeAncOffice('dc-washington-city-anc-1a01', '1a01', '1A01'),
+      makeAncOffice('dc-washington-city-anc-68f01', '6-8f01', '6/8F01'),
+    ];
+    const seedOfficesStage: StageModule = {
+      id: 's04-expand',
+      milestone: 4,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DC']),
+      run: async (_ctx, _st, opts) => ({
+        files: [await opts.out.writeRows('offices', ancOffices)],
+        checks: [],
+        datasets: {},
+      }),
+    };
+    expect((await runStage(seedOfficesStage, ctx, ['DC'], { dryRun: false })).exitCode).toBe(0);
+
+    const stage = makeS06Contacts({
+      sources: () =>
+        Promise.resolve(
+          S06_CONTACT_SOURCE_IDS.map((id) => ({
+            id,
+            forbidden: false,
+          })),
+        ),
+      loadF33: () => Promise.resolve(null),
+      fetchFvap: () => Promise.resolve(loaded([])),
+      loadNcesContacts: () => Promise.resolve(loaded([])),
+      fetchHud: () => Promise.resolve([]),
+      loadImls: () => Promise.resolve([]),
+      fetchDcAncMailboxes: () =>
+        Promise.resolve([
+          {
+            seat: '1A01',
+            profileId: '1a',
+            commission: 'ANC 1A',
+            mailbox: '1a01@anc.dc.gov',
+            sourceUrl: 'https://oanc.dc.gov/anc-profile/anc-1a',
+            readOn: '2027-01-05',
+          },
+          {
+            seat: '6/8F01',
+            profileId: '68f',
+            commission: 'ANC 6/8F',
+            mailbox: '8f01@anc.dc.gov',
+            sourceUrl: 'https://oanc.dc.gov/anc-profile/anc-68f',
+            readOn: '2027-01-05',
+          },
+        ]),
+    });
+
+    const outcome = await runStage(stage, ctx, ['DC'], { dryRun: false });
+    expect(outcome.exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(
+        ctx,
+        CONTACT_POINTS_STAGE,
+        'DC',
+        CONTACT_POINTS_FILE,
+        BContactPointSchema,
+      )) ?? [];
+    expect(written).toHaveLength(2);
+    expect(written.map((row) => [row.owner_kind, row.owner_key, row.kind, row.value])).toEqual([
+      ['office', 'dc-washington-city-anc-1a01', 'office_mailbox', '1a01@anc.dc.gov'],
+      ['office', 'dc-washington-city-anc-68f01', 'office_mailbox', '8f01@anc.dc.gov'],
+    ]);
+
+    const serializedLogs = captured.lines.map((line) => line.raw).join('\n');
+    expect(serializedLogs).not.toContain('1a01@anc.dc.gov');
+    expect(serializedLogs).not.toContain('8f01@anc.dc.gov');
   });
 });

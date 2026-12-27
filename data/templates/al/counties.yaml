@@ -30,8 +30,22 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.onecle.com/alabama/title-11/11-3-1.html'
+          quote: 'who shall be elected at the time prescribed by law and shall hold office for four years'
+          citation: 'Ala. Code 11-3-1(c)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'wed'
+          source_url: 'https://law.onecle.com/alabama/title-11/11-3-1.html'
+          quote: 'the term of office for county commissioner shall commence at 12:00 a.m. on the second Wednesday following the general election at which he or she is elected'
+          citation: 'Ala. Code 11-3-1(d)'
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:

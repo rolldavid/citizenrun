@@ -283,12 +283,51 @@ function supervisors(name: string, key: string, count: number): Row[] {
   ]);
 }
 
-/** The superior court judges of the county's own court and its justice of the peace placeholder. */
+const MARICOPA_JP_PRECINCTS = [
+  'Agua Fria',
+  'Arcadia-Biltmore',
+  'Arrowhead',
+  'Country Meadows',
+  'Desert Ridge',
+  'Dreamy Draw',
+  'East Mesa',
+  'El Centro',
+  'Encanto',
+  'Hassayampa',
+  'Highland',
+  'Ironwood',
+  'Kyrene',
+  'Manistee',
+  'Maryvale',
+  'McDowell Mountain',
+  'Moon Valley',
+  'North Mesa',
+  'North Valley',
+  'San Marcos',
+  'San Tan',
+  'South Mountain',
+  'University Lakes',
+  'West McDowell',
+  'West Mesa',
+  'White Tank',
+] as const;
+
+/** The superior court judges of the county's own court and its justice of the peace entries. */
 function courts(name: string, geoid: string, judges: number): Row[] {
   const district = `tiger:county:${geoid}`;
+  const justices: Row[] =
+    name === 'Maricopa County'
+      ? MARICOPA_JP_PRECINCTS.map((precinct): Row => [
+          `Justice of the Peace, ${name}, ${precinct} Precinct`,
+          'justice-of-the-peace',
+          1,
+          false,
+          district,
+        ])
+      : [[`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district]];
   return [
     [`Judge of the Superior Court, ${name}`, 'trial-judge', judges, false, district],
-    [`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district],
+    ...justices,
   ];
 }
 
@@ -524,9 +563,10 @@ describe('Arizona, the merged template', () => {
       ['Duncan town Council', 'city-council', 5, false, 'tiger:place:0420750'],
     ]);
 
-    // Schools: boards at large (Blue, Kyrene, Mesa three members, Tempe Union five), EVIT by five
-    // districts, the community college districts by precinct (Maricopa's two at large besides),
-    // and the PIPE-expand placeholder for the regional school district no entry applies to.
+    // Schools: boards at large (Blue and Kyrene three members, Mesa and Tempe Union five), EVIT by
+    // five districts, the community college districts by precinct (Maricopa's two at large
+    // besides), and the PIPE-expand placeholder for the regional school district no entry applies
+    // to.
     const schools = capture('schools');
     expect(rows(schools, BLUE)).toEqual([
       ['Blue Elementary District Governing Board', 'school-board', 3, false, 'tiger:elsd:0401230'],
@@ -541,7 +581,7 @@ describe('Arizona, the merged template', () => {
       ],
     ]);
     expect(rows(schools, MESA)).toEqual([
-      ['Mesa Unified District Governing Board', 'school-board', 3, false, 'tiger:unsd:0404970'],
+      ['Mesa Unified District Governing Board', 'school-board', 5, false, 'tiger:unsd:0404970'],
     ]);
     expect(rows(schools, TEMPE_UNION)).toEqual([
       [
@@ -873,14 +913,14 @@ describe('Arizona statute pass, merged', () => {
     expect(sourcesOf(statewide, STATE, 'Arizona State Treasurer')).toEqual([
       ['public-fund-investment', 3, ARS('35/00313')],
     ]);
-    // Art. V, § 6(A): gubernatorial succession power for the Lieutenant Governor.
-    expect(powersOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([
-      [
-        'state-legislation',
-        1,
-        "In the event of the death of the governor, or the governor's resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify.",
-        CONST('5/6'),
-      ],
+    // Ariz. Const. art. V, § 6(A) covers gubernatorial succession only, not legislative power;
+    // the new office carries no taxonomy power and no statutory salary yet.
+    expect(powersOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([]);
+    expect(payOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([
+      null,
+      null,
+      null,
+      null,
     ]);
     // Art. 4, pt. 2, secs. 4 and 5, on both chambers.
     for (const chamber of statewide.template.template.legislature) {

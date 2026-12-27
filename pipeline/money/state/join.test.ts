@@ -1400,6 +1400,7 @@ describe('autoLink and changed person key recovery', () => {
     // Departed official stays absent; successor Stephen Sherrill never receives Catherine Stefani's link.
     expect(recovered.absent).toBe(1);
     expect(recovered.recoveredTriples.size).toBe(2);
+    expect(recovered.recoveredWithoutOffice).toBe(0);
   });
 
   it('requires a matching place or register ID when a filer states no office, never linking a namesake in another Washington county', () => {
@@ -1461,6 +1462,7 @@ describe('autoLink and changed person key recovery', () => {
     expect(twoCountiesNoProof.links).toEqual([]);
     expect(twoCountiesNoProof.absent).toBe(1);
     expect(twoCountiesNoProof.recoveredTriples.size).toBe(0);
+    expect(twoCountiesNoProof.recoveredWithoutOffice).toBe(0);
 
     // Even when only the other county's namesake is present in persons, a departed King County
     // link must NOT bind to the Pierce County namesake by name alone.
@@ -1477,6 +1479,7 @@ describe('autoLink and changed person key recovery', () => {
     });
     expect(crossCountyOnlyNamesake.links).toEqual([]);
     expect(crossCountyOnlyNamesake.absent).toBe(2);
+    expect(crossCountyOnlyNamesake.recoveredWithoutOffice).toBe(0);
 
     // Matching place carried by the old roster key recovers cleanly to King County and ignores Pierce County.
     const matchedByRosterPlace = recoverChangedPersonLinks({
@@ -1491,6 +1494,7 @@ describe('autoLink and changed person key recovery', () => {
       [kingJane.personKey, unstatedFiler.filerId],
     ]);
     expect(matchedByRosterPlace.absent).toBe(0);
+    expect(matchedByRosterPlace.recoveredWithoutOffice).toBe(1);
 
     // Matching jurisdictionText on an office-less filer recovers cleanly to the matching county.
     const filerWithJurisdiction: StateFiler = {
@@ -1510,6 +1514,28 @@ describe('autoLink and changed person key recovery', () => {
       [kingJane.personKey, filerWithJurisdiction.filerId],
     ]);
     expect(matchedByFilerPlace.absent).toBe(0);
+    expect(matchedByFilerPlace.recoveredWithoutOffice).toBe(1);
+
+    // Conflicting place between a departed King County roster key and a Pierce County filer text
+    // never binds to the Pierce County namesake.
+    const conflictingFilerPlace: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-CONFLICT-COUNTY',
+      jurisdictionText: 'Pierce County',
+    };
+    const conflictingRosterAndFilerPlace = recoverChangedPersonLinks({
+      links: [
+        reviewedLink('roster:wa-king-county-assessor:jane smith', conflictingFilerPlace.filerId),
+      ],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[conflictingFilerPlace.filerId, conflictingFilerPlace]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(conflictingRosterAndFilerPlace.links).toEqual([]);
+    expect(conflictingRosterAndFilerPlace.absent).toBe(1);
+    expect(conflictingRosterAndFilerPlace.recoveredWithoutOffice).toBe(0);
 
     // Ambiguous jurisdictionText (matches both city and county) gives no link when office is unstated.
     const bayPerson = localPerson(
@@ -1537,6 +1563,7 @@ describe('autoLink and changed person key recovery', () => {
     });
     expect(ambiguousPlace.links).toEqual([]);
     expect(ambiguousPlace.absent).toBe(1);
+    expect(ambiguousPlace.recoveredWithoutOffice).toBe(0);
 
     // Matching register ID recovers cleanly even when the filer states no office or place.
     const filerWithRegisterId: StateFiler = {
@@ -1556,6 +1583,27 @@ describe('autoLink and changed person key recovery', () => {
       [kingJane.personKey, filerWithRegisterId.filerId],
     ]);
     expect(matchedByRegisterId.absent).toBe(0);
+    expect(matchedByRegisterId.recoveredWithoutOffice).toBe(1);
+
+    // Differing register ID with no matching place gives no link.
+    const filerWithUnmatchedRegNoPlace: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-UNMATCHED-REG',
+      registerId: 'WA-REG-9999',
+    };
+    const unmatchedRegisterOnly = recoverChangedPersonLinks({
+      links: [
+        reviewedLink('openstates:ocd-person/wa-old-jane', filerWithUnmatchedRegNoPlace.filerId),
+      ],
+      persons: [pierceJane],
+      filers: new Map([[filerWithUnmatchedRegNoPlace.filerId, filerWithUnmatchedRegNoPlace]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(unmatchedRegisterOnly.links).toEqual([]);
+    expect(unmatchedRegisterOnly.absent).toBe(1);
+    expect(unmatchedRegisterOnly.recoveredWithoutOffice).toBe(0);
 
     // A differing register ID never disproves identity when place matches (registers can assign two numbers).
     const filerWithSecondRegisterId: StateFiler = {
@@ -1581,6 +1629,7 @@ describe('autoLink and changed person key recovery', () => {
       [kingJane.personKey, filerWithSecondRegisterId.filerId],
     ]);
     expect(recoveredDespiteSecondNumber.absent).toBe(0);
+    expect(recoveredDespiteSecondNumber.recoveredWithoutOffice).toBe(1);
 
     // Legistar client matches the same county's new Legistar or roster key and never crosses counties.
     const kingLegistar = localPerson(
@@ -1615,6 +1664,7 @@ describe('autoLink and changed person key recovery', () => {
       [kingLegistar.personKey, unstatedFiler.filerId],
     ]);
     expect(sameLegistarClient.absent).toBe(0);
+    expect(sameLegistarClient.recoveredWithoutOffice).toBe(1);
 
     const otherLegistarClient = recoverChangedPersonLinks({
       links: [reviewedLink('legistar:kingcounty:2532')],
@@ -1626,5 +1676,20 @@ describe('autoLink and changed person key recovery', () => {
     });
     expect(otherLegistarClient.links).toEqual([]);
     expect(otherLegistarClient.absent).toBe(1);
+    expect(otherLegistarClient.recoveredWithoutOffice).toBe(0);
+
+    // Conflicting place between a departed King County Legistar key and a Pierce County filer text
+    // never binds to the Pierce County namesake.
+    const conflictingLegistarAndFilerPlace = recoverChangedPersonLinks({
+      links: [reviewedLink('legistar:kingcounty:2532', conflictingFilerPlace.filerId)],
+      persons: [pierceLegistar, pierceJane],
+      filers: new Map([[conflictingFilerPlace.filerId, conflictingFilerPlace]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(conflictingLegistarAndFilerPlace.links).toEqual([]);
+    expect(conflictingLegistarAndFilerPlace.absent).toBe(1);
+    expect(conflictingLegistarAndFilerPlace.recoveredWithoutOffice).toBe(0);
   });
 });

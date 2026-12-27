@@ -189,6 +189,7 @@ describe('Maryland party part', () => {
       expect(NO_CAMPAIGN_ACCOUNT.quote).toBe('Central Committee County No No $10.00');
       expect(plan.steps.filter((s) => s.note !== null).map((s) => s.id)).toEqual([
         'check_eligibility',
+        'prepare_declaration',
         'file_paperwork',
       ]);
       expect(plan.steps[0]?.note).toEqual({

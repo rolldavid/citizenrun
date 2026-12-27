@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rulesFor } from '../index.ts';
 import type { OfficeRef } from '../types.ts';
 import {
+  MN_APPOINTED_MARCH_TOWN_OFFICERS,
   MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS,
   MN_NOVEMBER_TOWNS,
   MN_SIX_YEAR_SUPERVISOR_TOWNS,
@@ -198,6 +199,33 @@ describe('verified local election-year schedules', () => {
       expect(mn?.contests({ office: unconfirmed, year: 2027 }), key).toEqual([]);
       expect(mn?.contests({ office: unconfirmed, year: 2028 }), key).toEqual([]);
     }
+    // Burleene township (March town) adopted Option B for clerk and treasurer on 2026-11-03:
+    // clerk and treasurer emit no March 2027 or 2028 contests while supervisors keep March 2027.
+    expect(MN_APPOINTED_MARCH_TOWN_OFFICERS.has('census:168470:town-clerk')).toBe(true);
+    expect(MN_APPOINTED_MARCH_TOWN_OFFICERS.has('census:168470:town-treasurer')).toBe(true);
+    for (const templateKey of ['town-clerk', 'town-treasurer'] as const) {
+      const burleeneOfficer = baseOffice({
+        state: 'MN',
+        templateKey,
+        officeTypeId: 'township-officer',
+        jurisdictionKind: 'township',
+        jurisdictionKey: 'census:168470',
+        schedule: 'mn_muni_town_march',
+        trackSet: 'mn_muni_town',
+      });
+      expect(mn?.contests({ office: burleeneOfficer, year: 2027 }), templateKey).toEqual([]);
+      expect(mn?.contests({ office: burleeneOfficer, year: 2028 }), templateKey).toEqual([]);
+    }
+    const burleeneBoard = { ...novTown, jurisdictionKey: 'census:168470' };
+    expect(mn?.contests({ office: burleeneBoard, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-03-09',
+    ]);
+    const march2027Tracks = mn?.filingTracks({
+      office: burleeneBoard,
+      contest: { date: '2027-03-09', kind: 'general', party: null },
+    });
+    expect(march2027Tracks?.[0]?.opensOn?.value).toBe('2026-12-29');
+    expect(march2027Tracks?.[0]?.closesOn.value).toBe('2027-01-12');
     const teienClerk = baseOffice({
       state: 'MN',
       templateKey: 'town-clerk',

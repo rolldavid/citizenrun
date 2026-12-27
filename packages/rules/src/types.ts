@@ -119,6 +119,7 @@ export type TrackOut = {
   }[];
   readonly whereToFile: Computed<string> | null;
   readonly withdrawalDeadline: Computed<IsoDate> | null;
+  readonly objectionDeadline?: Computed<IsoDate> | null;
 };
 
 export type NoFilerOutcomeKind =

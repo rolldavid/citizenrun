@@ -1,6 +1,7 @@
 // PIPE-template-schema: the shape of data/templates/<st>.yaml. Frozen once released; later changes
 // are additive.
 import {
+  IsoDateSchema,
   LocalSetBySchema,
   PartySchema,
   RefIdSchema,
@@ -212,6 +213,19 @@ export const PartisanSchema = cited(z.boolean())
   })
   .nullable();
 
+function isCalendarIsoDate(value: string): boolean {
+  const [y, m, d] = value.split('-').map(Number);
+  if (y === undefined || m === undefined || d === undefined) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d;
+}
+
+/** One unit excluded from a template office starting on a verified statutory effective date. */
+export const DatedUnitExclusionSchema = z.strictObject({
+  unit_key: z.string().min(1).max(60),
+  from: IsoDateSchema.refine(isCalendarIsoDate, { message: 'must be a valid calendar date' }),
+});
+
 export const OfficeEntrySchema = z.strictObject({
   key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // unique in the state; part of the office identity (PIPE-slugs)
   office_type: RefIdSchema,
@@ -224,6 +238,31 @@ export const OfficeEntrySchema = z.strictObject({
       // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
       unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
       exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      // optional dated denylist: exclude each unit starting on `from` (YYYY-MM-DD), keeping
+      // sitting officers on screen until their running term expires.
+      exclude_unit_keys_from: z.array(DatedUnitExclusionSchema).min(1).optional(),
+    })
+    .superRefine((narrow, ctx) => {
+      if (narrow.exclude_unit_keys_from === undefined) return;
+      const immediate = new Set(narrow.exclude_unit_keys ?? []);
+      const seen = new Set<string>();
+      narrow.exclude_unit_keys_from.forEach((item, index) => {
+        if (immediate.has(item.unit_key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['exclude_unit_keys_from', index, 'unit_key'],
+            message: 'unit_key cannot appear in both exclude_unit_keys and exclude_unit_keys_from',
+          });
+        }
+        if (seen.has(item.unit_key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['exclude_unit_keys_from', index, 'unit_key'],
+            message: 'duplicate unit_key in exclude_unit_keys_from',
+          });
+        }
+        seen.add(item.unit_key);
+      });
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}
@@ -235,11 +274,35 @@ export const OfficeEntrySchema = z.strictObject({
       label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
       // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
       per_district: z.int().min(1).max(10).optional(),
+      // Explicit district/ward labels for non-contiguous or uniquely named districts.
+      district_labels: z
+        .array(
+          z.union([
+            text(80),
+            z.strictObject({
+              label: text(80),
+              seats: z.int().min(1).max(10),
+            }),
+          ]),
+        )
+        .min(1)
+        .max(60)
+        .optional(),
     })
     .refine((seats) => seats.per_district === undefined || seats.arrangement === 'by_district', {
       path: ['per_district'],
       message: 'per_district belongs to a by_district office',
-    }),
+    })
+    .refine(
+      (seats) =>
+        seats.district_labels === undefined ||
+        seats.arrangement === 'by_district' ||
+        seats.arrangement === 'mixed',
+      {
+        path: ['district_labels'],
+        message: 'district_labels belongs to a by_district or mixed office',
+      },
+    ),
   body_size: cited(z.int().min(1)).nullable(),
   stagger: z.array(StaggerGroupSchema).max(6), // empty: every seat is elected together; a by_district office carries no group (PIPE-expand step 10)
   term_years: cited(z.number().positive().max(15)).nullable(),
@@ -284,6 +347,11 @@ export const OfficeEntrySchema = z.strictObject({
   // states no split, so each of those elections is the body's, with its seats up null ("not known
   // yet"); cited to the text that elects it in parts. Absent: D-923's term check applies.
   elected_in_part: cited(z.literal(true)).optional(),
+  // Statutory date on which all sitting terms of this office expire (e.g., abolition or board
+  // reorganization taking effect on a fixed future calendar date).
+  terms_expire_on: cited(IsoDateSchema).optional(),
+  // Statutory elected seat count taking effect after a scheduled future transition or expansion.
+  successor_seats: cited(z.int().min(1)).optional(),
   // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
   // state it makes one office per voting district (PIPE-expand step 6). Only on a party
   // committee's `party-precinct-committee` entry whose unit is `precinct`. `true`: in every party
@@ -302,7 +370,7 @@ export const GovernmentTypeSchema = z.strictObject({
   school_levels: z.array(text(100)).nullable(), // narrows by SCHOOL_LEVEL_DESCRIPTION
   name_pattern: z.string().max(300).optional(), // narrows by unit name (case-insensitive regex)
   elected: cited(z.boolean()), // false: no offices and no placeholder
-  offices: z.array(OfficeEntrySchema).max(120), // PIPE-template-schema: 120 (40 before)
+  offices: z.array(OfficeEntrySchema).max(250), // PIPE-template-schema: 250 (120 before)
 });
 
 export const SpecialDistrictBlockSchema = z.strictObject({

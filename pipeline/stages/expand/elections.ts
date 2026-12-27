@@ -16,6 +16,7 @@ import type { OfficeContests, WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
 import { probeContests, probeOffice } from './derived-cycle.ts';
+import type { HeldCycle } from './derived-cycle.ts';
 import { turnoutClasses, turnoutKey } from './turnout.ts';
 import type { DatedContest } from './turnout.ts';
 
@@ -90,6 +91,40 @@ function scheduledContests(
     yearsUnknown: office.yearsUnknown,
     derived: new Set(contests.filter((c) => !cited.has(JSON.stringify(c)))),
   };
+}
+
+/**
+ * The votes an office's held cycles date in the window up to `today` that `known` does not have,
+ * each with the cycle that gave it.
+ */
+function heldContests(
+  ref: OfficeRefRow,
+  held: readonly HeldCycle[],
+  known: readonly WindowContest[],
+  state: string,
+  rules: StateRules,
+  today: string,
+): ReadonlyMap<WindowContest, DerivedVia | null> {
+  const seen = new Set(known.map(turnoutKey));
+  const found = new Map<WindowContest, DerivedVia | null>();
+  for (const { cycle, onlyFirst } of held) {
+    const own = scheduledContests({ ...ref, derived_cycle: cycle }, state, rules, today);
+    for (const contest of own.contests) {
+      if (
+        contest.date > today ||
+        (onlyFirst && Number(contest.date.slice(0, 4)) !== cycle.first) ||
+        seen.has(turnoutKey(contest))
+      ) {
+        continue;
+      }
+      seen.add(turnoutKey(contest));
+      found.set(
+        contest,
+        own.derived.has(contest) ? { cycle, ruleCitation: contest.dateCitation.citation } : null,
+      );
+    }
+  }
+  return found;
 }
 
 /**
@@ -203,7 +238,8 @@ function cycleMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
  * The election rows of `refs`, each office's contests by slug for its seats up next, the number
  * of offices whose election years no cited source gives (D-923), the number of rows marked derived,
  * the number of rows dated through a cited election page's cycle and the number of offices whose
- * cycle still gives no dated contest. With no rules module there are none.
+ * cycle still gives no dated contest. `heldCycles` adds the votes already held of an office's
+ * cycles that do not decide its next vote. With no rules module there are none.
  */
 export function buildElections(input: {
   readonly refs: readonly ElectionRef[];
@@ -212,6 +248,7 @@ export function buildElections(input: {
   readonly today: string;
   readonly now: Date;
   readonly newestRetrievedOn: string | null;
+  readonly heldCycles: ReadonlyMap<string, readonly HeldCycle[]>;
 }): {
   readonly elections: readonly BElection[];
   readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
@@ -243,8 +280,22 @@ export function buildElections(input: {
     if (ref.schedule === null && cycle !== null) {
       const dateSchedule = cycle.date_schedule ?? null;
       if (cycle.basis === 'page') {
-        // A page gives years, never the date of an office no schedule dates.
-        contests = [];
+        if (cycle.election_date !== undefined) {
+          contests = [
+            {
+              date: cycle.election_date,
+              kind: 'general',
+              party: null,
+              dateCitation: cycle.citation,
+              electsOutright: true,
+              seatsUp: ref.seats,
+            },
+          ];
+          viaOf = () => ({ cycle, ruleCitation: cycle.citation.citation });
+        } else {
+          // A page gives years, never the date of an office no schedule dates.
+          contests = [];
+        }
       } else if (dateSchedule === null) {
         contests = novemberContests(ref, cycle, input.today);
         viaOf = () => ({ cycle, ruleCitation: null });
@@ -263,13 +314,38 @@ export function buildElections(input: {
           derivedCycleDateUnknown += 1;
         }
       }
-      contests = scheduled.contests;
-      if (cycle !== null) {
-        viaOf = (contest) =>
-          scheduled.derived.has(contest)
+      const held = heldContests(
+        ref,
+        input.heldCycles.get(ref.slug) ?? [],
+        scheduled.contests,
+        input.state,
+        rules,
+        input.today,
+      );
+      const datedPageContest: WindowContest | null =
+        cycle?.basis === 'page' &&
+        cycle.election_date !== undefined &&
+        !scheduled.contests.some((c) => c.date === cycle.election_date)
+          ? {
+              date: cycle.election_date,
+              kind: 'general',
+              party: null,
+              dateCitation: cycle.citation,
+              electsOutright: true,
+              seatsUp: ref.seats,
+            }
+          : null;
+      contests = [
+        ...held.keys(),
+        ...scheduled.contests,
+        ...(datedPageContest === null ? [] : [datedPageContest]),
+      ];
+      viaOf = (contest) =>
+        datedPageContest !== null && contest === datedPageContest && cycle !== null
+          ? { cycle, ruleCitation: cycle.citation.citation }
+          : cycle !== null && scheduled.derived.has(contest)
             ? { cycle, ruleCitation: contest.dateCitation.citation }
-            : null;
-      }
+            : (held.get(contest) ?? null);
     }
     contestsBySlug.set(ref.slug, contests);
     for (const contest of contests) {

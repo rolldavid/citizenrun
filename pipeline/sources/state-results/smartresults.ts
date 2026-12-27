@@ -23,6 +23,7 @@ export const SOURCE_IDS = ['smartresults'] as const;
 const SOURCE_NAME = 'smartresults';
 
 export const SMART_RESULTS_HOST = 'livevoterturnout.com';
+export const OH_LIVE_RESULTS_HOST = 'liveresults.boe.ohio.gov';
 
 export type SmartResultsParseOptions = {
   /** Fallback county/jurisdiction label when the export omits one. */
@@ -48,11 +49,15 @@ const CONTEST_PARTY_SUFFIX =
   /(?:\s-\s(Democratic|Republican|Libertarian|Green|Constitution|Nonpartisan|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|Green|Constitution|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
 const VOTE_FOR_IN_TITLE = /\(\s*Vote\s+For\s*:?\s*(\d{1,3})\s*\)/iu;
 
-/** True when a URL points to a `livevoterturnout.com` host (or subdomain). */
+/** True when a URL points to a `livevoterturnout.com` or `liveresults.boe.ohio.gov` host. */
 export function isSmartResultsHost(rawUrl: string): boolean {
   try {
     const host = new URL(rawUrl).hostname.toLowerCase();
-    return host === SMART_RESULTS_HOST || host.endsWith(`.${SMART_RESULTS_HOST}`);
+    return (
+      host === SMART_RESULTS_HOST ||
+      host.endsWith(`.${SMART_RESULTS_HOST}`) ||
+      host === OH_LIVE_RESULTS_HOST
+    );
   } catch {
     return false;
   }

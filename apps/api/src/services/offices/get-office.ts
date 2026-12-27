@@ -50,6 +50,7 @@ import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { loadLastBallot } from './last-ballot.ts';
+import { loadPayYears } from './pay-years.ts';
 import { loadLeaving } from './leaving.ts';
 import type { HolderSays } from './leaving.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
@@ -646,6 +647,7 @@ export async function loadOfficeDetail(
     contactPoints,
     incomingWinners,
     lastBallot,
+    payYears,
     leaving,
     [winMoney, winRecord],
     positions,
@@ -685,6 +687,7 @@ export async function loadOfficeDetail(
     loadContactPoints(db, summary),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
+    loadPayYears(db, officeId),
     Promise.all([people, detailRow]).then(([[{ officeholders, says }], detail]) =>
       loadLeaving(db, {
         office: {
@@ -746,6 +749,7 @@ export async function loadOfficeDetail(
       leaving,
       incomingWinners,
       lastBallot,
+      payYears,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

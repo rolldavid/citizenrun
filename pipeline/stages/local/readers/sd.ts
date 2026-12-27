@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   SD_SUPREME_COURT,
   readSdSupremeCourt,
@@ -29,9 +30,19 @@ import {
   SD_DEMOCRATIC_COUNTY_OFFICERS,
   readSdDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/sd-party-batch1.ts';
+import {
+  SD_SOS_AUDITORS,
+  SD_SOS_REGISTERS_OF_DEEDS,
+  readSdSosAuditors,
+  readSdSosRegistersOfDeeds,
+} from '../../../sources/state-local-rosters/sd-sos-county-officers.ts';
+import {
+  SD_VACANCY_NOTICES,
+  readSdVacancyNotices,
+} from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
 
 export const READERS: readonly DirectoryReader[] = [
-  [SD_MANUAL.key, readSouthDakotaManual],
+  [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
   [SD_DANR_CONSERVATION.key, (ctx) => readSdConservation(ctx)],
   [SD_JUDGES.key, readSdJudges],
   [SD_SUPREME_COURT.key, readSdSupremeCourt],
@@ -40,6 +51,10 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_DEMOCRATIC_COUNTY_OFFICERS.key, readSdDemocraticCountyOfficers],
   [SD_SDSA_SHERIFFS.key, readSdSdsaSheriffs],
   [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
+  [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
+  [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
+  ...countyLocalDirectoryReaders('SD'),
+  [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

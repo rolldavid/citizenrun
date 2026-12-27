@@ -987,9 +987,107 @@ describe('user agent', () => {
       fetcher.fetch({ url: PAGE, class: 'dataset', headers: { Cookie: 'a=b' } }),
     ).rejects.toThrow('cookie');
     await expect(
+      fetcher.fetch({
+        url: PAGE,
+        class: 'adapter',
+        anonymousSession: true,
+        headers: { Cookie: 'a=b' },
+      }),
+    ).rejects.toThrow('cookie');
+    await expect(
       fetcher.fetch({ url: PAGE, class: 'api', headers: { Authorization: 'fixture' } }),
     ).rejects.toThrow('Authorization');
     expect(transport.requests).toHaveLength(0);
+  });
+
+  it('replays in-memory anonymous session cookies only to the same host when anonymousSession is enabled and clears on close', async () => {
+    const OTHER_HOST = 'other.example.gov';
+    const OTHER_PAGE = `https://${OTHER_HOST}/page`;
+    const { fetcher, transport } = await makeFetcher({
+      handler: (req) => {
+        if (req.url.endsWith('/robots.txt')) {
+          return { status: 404, body: '' };
+        }
+        if (req.method === 'GET' && req.url === PAGE) {
+          return {
+            status: 200,
+            headers: {
+              'content-type': 'text/html',
+              'set-cookie': 'ASP.NET_SessionId=anon-session-42; path=/; HttpOnly',
+            },
+            body: '<html>index</html>',
+          };
+        }
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: '<html>ok</html>',
+        };
+      },
+    });
+
+    const drain = async (body: AsyncIterable<Uint8Array>) => {
+      let bytes = 0;
+      for await (const chunk of body) {
+        bytes += chunk.byteLength;
+      }
+      expect(bytes).toBeGreaterThan(0);
+      return 'done' as const;
+    };
+
+    // First stream captures the anonymous session cookie for HOST.
+    const first = await fetcher.stream(
+      { url: PAGE, class: 'adapter', transientStream: true, anonymousSession: true },
+      drain,
+    );
+    expect(first.kind).toBe('streamed');
+
+    // Follow-up POST to the same host with anonymousSession replays the cookie.
+    const second = await fetcher.stream(
+      {
+        url: PAGE,
+        class: 'adapter',
+        method: 'POST',
+        body: Buffer.from('__EVENTTARGET=ShowAll', 'utf8'),
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        transientStream: true,
+        anonymousSession: true,
+      },
+      drain,
+    );
+    expect(second.kind).toBe('streamed');
+
+    // A request without anonymousSession never sends the cookie.
+    await fetcher.stream({ url: PAGE, class: 'adapter', transientStream: true }, drain);
+
+    // A request to another host with anonymousSession never receives HOST's cookie.
+    await fetcher.stream(
+      { url: OTHER_PAGE, class: 'adapter', transientStream: true, anonymousSession: true },
+      drain,
+    );
+
+    const pageReqs = transport.requests.filter((r) => !r.url.endsWith('/robots.txt'));
+    expect(pageReqs).toHaveLength(4);
+    expect(pageReqs[0]?.headers['Cookie']).toBeUndefined();
+    expect(pageReqs[1]?.headers['Cookie']).toBe('ASP.NET_SessionId=anon-session-42');
+    expect(pageReqs[2]?.headers['Cookie']).toBeUndefined();
+    expect(pageReqs[3]?.headers['Cookie']).toBeUndefined();
+
+    // Closing the fetcher clears the in-memory jar.
+    await fetcher.close();
+    await fetcher.stream(
+      {
+        url: PAGE,
+        class: 'adapter',
+        method: 'POST',
+        body: Buffer.from('__EVENTTARGET=ShowAll', 'utf8'),
+        transientStream: true,
+        anonymousSession: true,
+      },
+      drain,
+    );
+    const afterClose = transport.requests.filter((r) => !r.url.endsWith('/robots.txt')).at(-1);
+    expect(afterClose?.headers['Cookie']).toBeUndefined();
   });
 });
 

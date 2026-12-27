@@ -4,6 +4,7 @@
 import { nameKey } from '@citizenrun/shared';
 import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
+import { hasIaElectedMayorContest } from './ia-elected-mayors.ts';
 import {
   mayorName,
   municipalPage,
@@ -85,16 +86,46 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   return links.filter(({ target }) => !ambiguous.has(cityKey(target.city)));
 }
 
-export function leagueFact(t: LeagueTarget, url: string, name: string, day: string) {
+const councilForms = new Set([
+  'Mayor-council',
+  'Mayor-council with appointed manager',
+  'Council-manager',
+  'Council-manager-at-large',
+  'Council-manager-ward',
+  'Home rule charter',
+  'Special charter',
+  'Special Charter',
+  'Commission',
+]);
+
+export function isElectedMayorForm(city: string, form: string): boolean {
+  if (form === 'Mayor-council') return true;
+  return councilForms.has(form) && hasIaElectedMayorContest(city);
+}
+
+export function leagueFact(
+  t: LeagueTarget,
+  url: string,
+  name: string,
+  day: string,
+  form = 'Mayor-council',
+) {
   const directory = leagueGroup(t.place);
   const holder = mayorName(name);
-  if (!directory || !leagueDay(day) || !profilePattern.test(url) || !holder) return null;
+  if (
+    !directory ||
+    !leagueDay(day) ||
+    !profilePattern.test(url) ||
+    !holder ||
+    !isElectedMayorForm(t.city, form)
+  )
+    return null;
   const row = directoryRow({
     directory,
     unit: { kind: 'city', state: 'IA', name: t.city, county: t.county },
     holder,
     officeTitle: 'Mayor',
-    formOfGovernment: 'Mayor-council',
+    formOfGovernment: form,
     readOn: day,
     sourceUrl: url,
     quote: [
@@ -103,23 +134,13 @@ export function leagueFact(t: LeagueTarget, url: string, name: string, day: stri
       'Mayor',
       name,
       'Type of Government',
-      'Mayor-council',
+      form,
       'County',
       t.county,
     ].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
-
-const councilForms = new Set([
-  'Mayor-council',
-  'Council-manager',
-  'Council-manager-at-large',
-  'Council-manager-ward',
-  'Home rule charter',
-  'Special charter',
-  'Commission',
-]);
 
 export function leagueCouncilFact(
   t: LeagueTarget,
@@ -168,11 +189,12 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
     const keys = $('div.group-col > strong').filter((_, e) => words($(e).text()) === label);
     return keys.length === 1 ? words(keys.next('p').text()) : '';
   };
+  const form = field('Type of Government');
   if (
     title.length !== 1 ||
     cityKey(words(title.text())) !== cityKey(t.city) ||
     field('County') !== t.county ||
-    field('Type of Government') !== 'Mayor-council'
+    !isElectedMayorForm(t.city, form)
   )
     return null;
   const headings = $('div.group-tbl-col > h4').filter(
@@ -191,7 +213,7 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
     words(cells.eq(0).text()) !== 'Mayor'
   )
     return null;
-  return leagueFact(t, url, words(cells.eq(1).text()), day);
+  return leagueFact(t, url, words(cells.eq(1).text()), day, form);
 }
 
 export function leagueOfficials(

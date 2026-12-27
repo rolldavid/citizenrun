@@ -314,8 +314,10 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
 
 const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
   'judge/executive': { type: 'county-executive', suffix: 'judge/executive' },
+  'judge-executive': { type: 'county-executive', suffix: 'judge/executive' },
   'judge executive': { type: 'county-executive', suffix: 'judge/executive' },
   'county judge/executive': { type: 'county-executive', suffix: 'judge/executive' },
+  'county judge-executive': { type: 'county-executive', suffix: 'judge/executive' },
   'county judge executive': { type: 'county-executive', suffix: 'judge/executive' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
   'county clerk': { type: 'county-clerk', suffix: 'clerk' },
@@ -591,7 +593,7 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>county judge\/executive|county judge executive|judge\/executive|judge executive|property valuation administrator|pva|circuit court clerk|circuit clerk|county clerk|county attorney|clerk|attorney|sheriff|jailer|coroner|surveyor)`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>county judge[/-]executive|county judge executive|judge[/-]executive|judge executive|property valuation administrator|pva|circuit court clerk|circuit clerk|county clerk|county attorney|clerk|attorney|sheriff|jailer|coroner|surveyor)`,
     ),
     resolve: (m, row, parse) => {
       const named = m.groups?.['county'] ?? '';
@@ -719,7 +721,7 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'soil-water-supervisor',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?soil (?:and|&) water conservation district(?: supervisor| board of supervisors)?`,
+      String.raw`(?:supervisors? (?:of )?)?(?:(?<county>[a-z .'-]+?) )?(?:county )?soil(?: (?:and|&) water)? conservation(?: district)?(?: supervisors?| board of supervisors)?`,
     ),
     resolve: (m, row, parse) => {
       const base = countyBase(m.groups?.['county'] || row.jurisdiction_text || '');

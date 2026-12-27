@@ -588,4 +588,151 @@ describe('New Mexico results contest map', () => {
       'nm-albuquerque-mayor',
     );
   });
+
+  it('places merged countywide magistrates, by-district Lea/San Juan divisions, and Public Education Commission variants', () => {
+    const nmParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:170368', kind: 'county', name: 'Lea County', parentKey: 'state:NM' },
+        { key: 'census:170371', kind: 'county', name: 'Quay County', parentKey: 'state:NM' },
+        { key: 'census:213102', kind: 'county', name: 'San Juan County', parentKey: 'state:NM' },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-chaves-county-magistrate-judge',
+          title: 'Chaves County Magistrate Judge',
+          jurisdictionKey: 'census:170358',
+          districtKey: 'tiger:county:35005',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-quay-county-magistrate-judge',
+          title: 'Quay County Magistrate Judge',
+          jurisdictionKey: 'census:170371',
+          districtKey: 'tiger:county:35037',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-lea-county-magistrate-judge-division-1',
+          title: 'Lea County Magistrate Judge, Division 1',
+          jurisdictionKey: 'census:170368',
+          districtKey: 'parent_fallback:census:170368:division-1',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-lea-county-magistrate-judge-division-2',
+          title: 'Lea County Magistrate Judge, Division 2',
+          jurisdictionKey: 'census:170368',
+          districtKey: 'parent_fallback:census:170368:division-2',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-san-juan-county-magistrate-judge-division-4',
+          title: 'San Juan County Magistrate Judge, Division 4',
+          jurisdictionKey: 'census:213102',
+          districtKey: 'parent_fallback:census:213102:division-4',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-san-juan-county-magistrate-judge-division-5',
+          title: 'San Juan County Magistrate Judge, Division 5',
+          jurisdictionKey: 'census:213102',
+          districtKey: 'parent_fallback:census:213102:division-5',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-new-mexico-public-education-commission-district-2',
+          title: 'Public Education Commission, District 2',
+          jurisdictionKey: 'state:NM',
+          districtKey: 'parent_fallback:state:NM:district-2',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-new-mexico-public-education-commission-district-7',
+          title: 'Public Education Commission, District 7',
+          jurisdictionKey: 'state:NM',
+          districtKey: 'parent_fallback:state:NM:district-7',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    const mk = (
+      office_text: string,
+      district_text: string | null,
+      jurisdiction_text: string | null = null,
+      election_date = '2026-11-03',
+    ) =>
+      resolveOffice(
+        {
+          name: 'Synthetic Candidate',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text,
+          jurisdiction_text,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date,
+          source_url: URL_OF,
+        },
+        nmParse,
+      );
+
+    // Merged at-large magistrate tally (district_text: null) and single-seat Quay magistrate.
+    expect(mk('Magistrate Judge', null, 'Chaves')).toBe('nm-chaves-county-magistrate-judge');
+    expect(mk('Magistrate Judge', 'MAGISTRATE', 'Quay')).toBe('nm-quay-county-magistrate-judge');
+    // By-district Lea and San Juan divisions, including leading-zero division labels and county-in-district/title.
+    expect(mk('Magistrate Judge', 'Division 04', 'San Juan')).toBe(
+      'nm-san-juan-county-magistrate-judge-division-4',
+    );
+    expect(mk('San Juan County Magistrate Judge Division 04', null, null)).toBe(
+      'nm-san-juan-county-magistrate-judge-division-4',
+    );
+    expect(mk('Magistrate Judge', 'Lea - Division 2', null)).toBe(
+      'nm-lea-county-magistrate-judge-division-2',
+    );
+    // Mismatched county is rejected.
+    expect(mk('Magistrate Judge', 'Chaves - Division 1', 'Bernalillo')).toBeNull();
+
+    // Public Education Commission (official CSV & ElectionStats variants) and pre-2022 guard.
+    expect(mk('Public Education Commissioner', 'DISTRICT 02')).toBe(
+      'nm-new-mexico-public-education-commission-district-2',
+    );
+    expect(mk('PUBLIC EDUCATION COMMISSION', '02')).toBe(
+      'nm-new-mexico-public-education-commission-district-2',
+    );
+    expect(mk('Public Education Commissioner - District 7', null)).toBe(
+      'nm-new-mexico-public-education-commission-district-7',
+    );
+    expect(mk('Member of the Public Education Commission', 'PEC District 7')).toBe(
+      'nm-new-mexico-public-education-commission-district-7',
+    );
+    expect(mk('Public Education Commissioner', 'DISTRICT 02', null, '2020-11-03')).toBeNull();
+
+    // Official CSV U.S. Representative with DISTRICT 02 and county-prefixed row office.
+    expect(mk('UNITED STATES REPRESENTATIVE', 'DISTRICT 02')).toBe('nm-us-house-2');
+    expect(mk('Bernalillo County Clerk', null, 'Bernalillo')).toBe('nm-bernalillo-clerk');
+  });
 });

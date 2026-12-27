@@ -1,0 +1,816 @@
+import { describe, expect, it } from 'vitest';
+import {
+  countyLocalDirectories,
+  evaluateCountyDirectoryRefreshSchedule,
+} from './county-local-directories.ts';
+import {
+  enforceIlTownshipSeatCaps,
+  IL_TOWNSHIP_MAX_HOLDERS,
+  isHeldByIlMunicipalTurnover,
+  parseIlAdamsVillageHtml,
+  parseIlBondHtml,
+  parseIlCarrollBookPages,
+  parseIlCassBookPages,
+  parseIlCumberlandItems,
+  parseIlHancockHtml,
+  parseIlHenryBookPages,
+  parseIlHighwayCommissionersHtml,
+  parseIlHighwayCommissionersPdf,
+  parseIlLaSalleBookPages,
+  parseIlLivingstonBookPages,
+  parseIlMaconBookPages,
+  parseIlMarionHtml,
+  parseIlMercerTownshipsHtml,
+  parseIlMontgomeryPages,
+  parseIlQuadCitiesPages,
+  parseIlScottHtml,
+  parseIlTermEnd,
+  parseIlWhitesideMunicipalPages,
+} from './il-county-books.ts';
+import { directoryRow, holderName, rowCarriesContact } from './types.ts';
+import type { PdfLine } from './batch23-shared.ts';
+import type { PdfItem } from './va.ts';
+
+function getIlEntry(directory: string) {
+  const entry = countyLocalDirectories('IL').find((e) => e.directory === directory);
+  if (!entry) throw new Error(`missing IL directory entry: ${directory}`);
+  return entry;
+}
+
+function pdfRow(y: number, cols: readonly (readonly [number, string])[]): PdfLine {
+  return cols.map(([x, str]) => ({ str, x, y, width: str.length * 5 }));
+}
+
+function rotatedItem(x: number, y: number, str: string): PdfItem {
+  return { str, x, y, width: str.length * 5 };
+}
+
+describe('Illinois county books, township pages, highway commissioners, and Quad Cities register', () => {
+  it('registers all 29 verified Illinois county book profiles with May 2027 turnover guards on municipal lists', () => {
+    const ilBooks = countyLocalDirectories('IL').filter((e) => e.shape === 'il_county_book');
+    expect(ilBooks).toHaveLength(29);
+
+    const municipalKinds = new Set([
+      'city',
+      'village',
+      'town',
+      'municipality',
+      'school_district',
+      'special_district',
+    ]);
+    for (const entry of ilBooks) {
+      const hasMunicipal = entry.expected_kinds.some((k) => municipalKinds.has(k));
+      if (hasMunicipal) {
+        expect(entry.turnover_hold_on, entry.directory).toBe('2027-05-01');
+        expect(entry.expected_refresh_by, entry.directory).toBe('2027-05-31');
+      } else {
+        expect(entry.turnover_hold_on, entry.directory).toBeNull();
+      }
+    }
+  });
+
+  it('parses Illinois term ends including M/YY Bi-State dates and resolves bare years by unit kind', () => {
+    expect(parseIlTermEnd('5/27', 'village')).toBe('2027-05');
+    expect(parseIlTermEnd('5/29', 'city')).toBe('2029-05');
+    expect(parseIlTermEnd('5/25', 'village')).toBe('2025-05');
+    expect(parseIlTermEnd('April 2027', 'village')).toBe('2027-04');
+    expect(parseIlTermEnd('April 2029', 'city')).toBe('2029-04');
+    expect(parseIlTermEnd('2023-2027', 'special_district')).toBe('2027-05-03');
+    expect(parseIlTermEnd('2027', 'village')).toBe('2027-05-03');
+    expect(parseIlTermEnd('2029', 'township')).toBe('2029-05-21');
+  });
+
+  it('holds Illinois village/city rows after April 6, 2027 handover while preserving 2029 seats and townships', () => {
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: '2027-05',
+        readOn: '2026-12-27',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-04',
+      }),
+    ).toBe(false);
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: '2027-05',
+        readOn: '2027-05-01',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-04',
+      }),
+    ).toBe(true);
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: '2027-05-03',
+        readOn: '2027-05-02',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-12-02',
+      }),
+    ).toBe(true);
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: null,
+        readOn: '2027-05-02',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-08',
+      }),
+    ).toBe(true);
+    // 2029 village terms survive the 2027 consolidated election handover
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: '2029-05',
+        readOn: '2027-05-02',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-04',
+      }),
+    ).toBe(false);
+    // Illinois townships serve May 2025 - May 2029 and are never held by the 2027 municipal turnover
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'township',
+        termEnd: null,
+        readOn: '2027-05-02',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2026-08',
+      }),
+    ).toBe(false);
+    // A refreshed May 2027 edition clears the hold
+    expect(
+      isHeldByIlMunicipalTurnover({
+        unitKind: 'village',
+        termEnd: null,
+        readOn: '2027-05-10',
+        turnoverHoldOn: '2027-05-01',
+        editionDate: '2027-05-05',
+      }),
+    ).toBe(false);
+
+    // Refresh scheduler triggers a May 2027 re-read round for directories with turnover_hold_on
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-05-05',
+        lastReadOn: '2027-04-20',
+        turnoverHoldOn: '2027-05-01',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'post_handover_round',
+      nextScheduledReadOn: '2027-05-05',
+    });
+  });
+
+  it('enforces the Illinois <= 4 trustees and <= 8 elected holders cap per township', () => {
+    const mk = (officeTitle: string, full: string) =>
+      directoryRow({
+        directory: 'il-marion-local-directory',
+        unit: { state: 'IL', name: 'Salem', kind: 'township', county: 'Marion' },
+        officeTitle,
+        bodyName: officeTitle === 'Trustee' ? 'Township Board' : null,
+        holder: holderName(full),
+        selection: 'elected',
+        sourceUrl: 'https://marioncountyil.gov/township-officials/',
+        quote: `Salem | ${officeTitle} | ${full}`,
+        readOn: '2026-12-27',
+      });
+
+    const mixed = [
+      mk('Supervisor', 'Alice Carter'),
+      mk('Clerk', 'Brian Lopez'),
+      mk('Highway Commissioner', 'Clara Nguyen'),
+      mk('Assessor', 'David Patel'),
+      mk('Trustee', 'Elena Rivera'),
+      mk('Trustee', 'Frank Miller'),
+      mk('Trustee', 'Grace Brooks'),
+      mk('Trustee', 'Henry Walsh'),
+      mk('Trustee', 'Irene Stone'),
+    ];
+    const capped = enforceIlTownshipSeatCaps(mixed);
+    // The 5-trustee mixed board is refused while the 4 clean single-seat offices stay
+    expect(capped.rows).toHaveLength(4);
+    expect(capped.rows.length).toBeLessThanOrEqual(IL_TOWNSHIP_MAX_HOLDERS);
+    expect(capped.rows.some((r) => r.officeTitle === 'Trustee')).toBe(false);
+    expect(capped.refusedTownshipOffices).toHaveLength(1);
+  });
+});
+
+describe('Illinois county book PDF parsers on verified document shapes', () => {
+  it('parses Henry County Handbook sections and holds 2027 village rows on 2027-05-01 while keeping 2029 seats', () => {
+    const entry = getIlEntry('il-henry-local-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(760, [[216, 'MAYOR OR VILLAGE PRESIDENT']]),
+        pdfRow(740, [[83, 'ALPHA ----------Alice Carter (2029) (309)555-0100']]),
+        pdfRow(720, [[83, 'GALVA ----------Brian Lopez (2027) (309)555-0101']]),
+        pdfRow(700, [[290, 'CLERKS']]),
+        pdfRow(680, [[83, '(V) ALPHA----Clara Nguyen (2029) (309)555-0102']]),
+        pdfRow(660, [[83, '(V) ANNAWAN---David Patel (A) (309)555-0103']]),
+        pdfRow(640, [[241, 'CITIES AND VILLAGES']]),
+        pdfRow(620, [[230, 'City of Geneseo Aldermen']]),
+        pdfRow(600, [[83, 'Ward 1']]),
+        pdfRow(580, [[83, 'Elena Rivera (2027) 100 Oak St Geneseo 61254']]),
+        pdfRow(560, [[83, 'Frank Miller (2028) 200 Oak St Geneseo 61254']]),
+        pdfRow(540, [[83, '(Vacancy) (2028)']]),
+        pdfRow(520, [[83, 'City Administrator – Grace Brooks']]),
+        pdfRow(500, [[238, 'TOWNSHIP SUPERVISORS']]),
+        pdfRow(480, [[83, 'ALBA-----------Henry Walsh (309)555-0104']]),
+        pdfRow(460, [[256, 'TOWNSHIP CLERKS']]),
+        pdfRow(440, [[83, 'ALBA-----------Irene Stone (309)555-0105']]),
+        pdfRow(420, [[202, 'TOWNSHIP HIGHWAY COMMISSIONERS']]),
+        pdfRow(400, [[83, 'ALBA-----------Jack Foster (309)555-0106']]),
+        pdfRow(380, [[202, 'TOWNSHIP TRUSTEES']]),
+        pdfRow(360, [[241, 'Alba Trustees']]),
+        pdfRow(340, [[83, 'Karen Reed N/A']]),
+        pdfRow(320, [[83, 'Liam Hayes (309)555-0107']]),
+        pdfRow(300, [[83, 'Maya Grant (309)555-0108']]),
+        pdfRow(280, [[83, 'Noah Brooks N/A']]),
+        pdfRow(260, [[194, 'Kewanee Public Library District']]),
+        pdfRow(240, [[227, 'Owen Perry – Director']]),
+        pdfRow(220, [[83, 'Paula Ross - President (2029) (309)555-0109']]),
+        pdfRow(200, [[245, 'PARK COMMISSIONERS']]),
+        pdfRow(180, [[240, 'GENESEO PARK DISTRICT']]),
+        pdfRow(160, [[83, 'Quinn Adams – President (2023-2027) (309)555-0110']]),
+        pdfRow(140, [[198, 'DISTRICT 228 - GENESEO C.U.S.D.']]),
+        pdfRow(120, [[184, 'Rita Cole - Unit Superintendent']]),
+        pdfRow(100, [[83, 'Sam Price 2029']]),
+      ],
+    ];
+
+    const dec = parseIlHenryBookPages(pages, entry, entry.landing_url, '2026-12-27');
+    expect(dec.rows).toHaveLength(15);
+    expect(dec.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(dec.rows.some((r) => r.holder?.full === 'David Patel')).toBe(false);
+    expect(dec.rows.some((r) => r.holder?.full === 'Grace Brooks')).toBe(false);
+    expect(dec.rows.some((r) => r.holder?.full === 'Owen Perry')).toBe(false);
+    expect(dec.rows.some((r) => r.holder?.full === 'Rita Cole')).toBe(false);
+
+    const may = parseIlHenryBookPages(pages, entry, entry.landing_url, '2027-05-02');
+    // Galva Mayor (2027), Geneseo Ward 1 (2027), and Geneseo Park (2023-2027) are held; 12 rows stay
+    expect(may.rows).toHaveLength(12);
+    expect(may.rows.some((r) => r.holder?.full === 'Brian Lopez')).toBe(false);
+    expect(may.rows.some((r) => r.holder?.full === 'Elena Rivera')).toBe(false);
+    expect(may.rows.some((r) => r.holder?.full === 'Quinn Adams')).toBe(false);
+    // 2028/2029 municipal + 2029 Alba township rows survive
+    expect(may.rows.some((r) => r.holder?.full === 'Frank Miller')).toBe(true);
+    expect(may.rows.some((r) => r.holder?.full === 'Henry Walsh')).toBe(true);
+  });
+
+  it('parses Livingston County Yearbook townships and municipalities and stops at MABAS', () => {
+    const entry = getIlEntry('il-livingston-local-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(760, [[244, 'TOWNSHIP OFFICIALS']]),
+        pdfRow(740, [[255, 'AMITY TOWNSHIP']]),
+        pdfRow(720, [[140, 'Supervisor ........................................ Alice Carter']]),
+        pdfRow(700, [[140, 'Clerk ............................................. Brian Lopez']]),
+        pdfRow(680, [[140, 'Highway Commissioner .............................. Clara Nguyen']]),
+        pdfRow(660, [[140, 'Assessor .......................................... David Patel']]),
+        pdfRow(640, [[286, 'Trustees']]),
+        pdfRow(620, [[188, 'Elena Rivera, Frank Miller, Grace Brooks, Henry Walsh']]),
+        pdfRow(600, [[221, 'CITY AND VILLAGE OFFICIALS']]),
+        pdfRow(580, [[253, 'CITY OF FAIRBURY']]),
+        pdfRow(560, [[140, 'Mayor ............................................. Irene Stone']]),
+        pdfRow(540, [[140, 'Superintendent .................................... Jack Foster']]),
+        pdfRow(520, [[275, 'Alderpersons']]),
+        pdfRow(500, [
+          [140, 'Ward 1 ............................................ Karen Reed & Liam Hayes'],
+        ]),
+        pdfRow(480, [[243, 'VILLAGE OF CORNELL']]),
+        pdfRow(460, [[140, 'President ......................................... Maya Grant']]),
+        pdfRow(440, [[264, 'Board of Trustees']]),
+        pdfRow(420, [[111, 'Noah Brooks, Owen Perry']]),
+        pdfRow(400, [[252, 'MABAS DIVISION 23']]),
+        pdfRow(380, [[72, 'Chief: Paula Ross']]),
+      ],
+    ];
+
+    const dec = parseIlLivingstonBookPages(pages, entry, entry.landing_url, '2026-12-27');
+    expect(dec.rows).toHaveLength(14);
+    expect(dec.rows.filter((r) => r.unit.kind === 'township')).toHaveLength(8);
+    expect(dec.rows.some((r) => r.holder?.full === 'Jack Foster')).toBe(false);
+    expect(dec.rows.some((r) => r.holder?.full === 'Paula Ross')).toBe(false);
+
+    const may = parseIlLivingstonBookPages(pages, entry, entry.landing_url, '2027-05-02');
+    // All 8 Amity Township rows stay; all 6 undated municipal rows are held
+    expect(may.rows).toHaveLength(8);
+    expect(may.rows.every((r) => r.unit.kind === 'township')).toBe(true);
+  });
+
+  it('parses Macon County Handbook while excluding contracted assessors', () => {
+    const entry = getIlEntry('il-macon-local-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(760, [[221, 'CITY OF DECATUR OFFICIALS']]),
+        pdfRow(740, [[90, 'Mayor: Alice Carter']]),
+        pdfRow(720, [[90, 'City Council Members: Brian Lopez']]),
+        pdfRow(700, [[234, 'Clara Nguyen']]),
+        pdfRow(680, [[90, 'CITY OFFICERS:']]),
+        pdfRow(660, [[90, 'City Manager David Patel']]),
+        pdfRow(640, [[196, 'VILLAGE BOARD PRESIDENTS/MAYOR']]),
+        pdfRow(620, [[90, 'ARGENTA']]),
+        pdfRow(600, [
+          [90, 'Elena Rivera, Mayor - 100 Main St Argenta, IL 62501 – phone: 217-555-0100'],
+        ]),
+        pdfRow(580, [[196, 'TOWNSHIP ASSESSORS']]),
+        pdfRow(560, [[90, 'MT. ZION']]),
+        pdfRow(540, [[90, 'Frank Miller – Contracted - phone: 217-555-0101']]),
+        pdfRow(520, [[90, 'OAKLEY']]),
+        pdfRow(500, [[90, 'Grace Brooks, 200 Elm Rd Oakley, IL 62501']]),
+        pdfRow(480, [[99, 'oakley@example.org - Elected']]),
+        pdfRow(460, [[193, 'TOWNSHIP HIGHWAY COMMISSIONERS']]),
+        pdfRow(440, [[90, 'OAKLEY']]),
+        pdfRow(420, [[90, 'Henry Walsh, 300 Pine St, Oakley, IL 62501']]),
+      ],
+    ];
+
+    const parsed = parseIlMaconBookPages(pages, entry, entry.landing_url, '2026-12-27');
+    expect(parsed.rows).toHaveLength(6);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(parsed.rows.some((r) => r.holder?.full === 'David Patel')).toBe(false);
+    expect(parsed.rows.some((r) => r.holder?.full === 'Frank Miller')).toBe(false);
+    expect(
+      parsed.rows.some((r) => r.officeTitle === 'Assessor' && r.holder?.full === 'Grace Brooks'),
+    ).toBe(true);
+  });
+
+  it('parses LaSalle County x-band PDF table, drops contact bands, and flips Last, First names', () => {
+    const entry = getIlEntry('il-lasalle-local-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(760, [
+          [66, 'MUNICIPALITY'],
+          [159, 'TITLE'],
+          [243, 'NAME'],
+          [352, 'ADDRESS'],
+        ]),
+        pdfRow(740, [
+          [51, 'Village of Dana'],
+          [139, 'Village President'],
+          [221, 'Carter, Alice M.'],
+          [323, '100 Main St'],
+        ]),
+        pdfRow(720, [
+          [51, 'Dana, IL 61321'],
+          [156, 'Trustee'],
+          [227, 'Brian Lopez'],
+          [316, '200 Elm St'],
+        ]),
+        pdfRow(700, [
+          [51, 'City of Earlville'],
+          [147, 'Deputy Clerk'],
+          [236, 'Clara Nguyen'],
+          [340, '300 Oak St'],
+        ]),
+        pdfRow(680, [
+          [51, 'PO Box 98'],
+          [138, 'Alderperson Ward 2'],
+          [222, 'David Patel'],
+          [331, '400 Pine St'],
+        ]),
+      ],
+    ];
+
+    const parsed = parseIlLaSalleBookPages(pages, entry, entry.landing_url, '2026-12-27');
+    expect(parsed.rows).toHaveLength(3);
+    expect(parsed.rows[0]?.holder?.full).toBe('Alice M. Carter');
+    expect(parsed.rows[2]?.seat).toBe('Ward 2');
+    expect(parsed.rows.some((r) => r.holder?.full === 'Clara Nguyen')).toBe(false);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Carroll, Whiteside municipal, Cass, Montgomery, and rotated Cumberland PDF books', () => {
+    const carroll = parseIlCarrollBookPages(
+      [
+        [
+          pdfRow(760, [[279, 'City of Savanna']]),
+          pdfRow(740, [[198, 'Mayor ........................................ Alice Carter']]),
+          pdfRow(720, [[273, 'Village of Shannon']]),
+          pdfRow(700, [[198, 'President .................................... Brian Lopez']]),
+          pdfRow(680, [[201, 'Carroll County Township Officials']]),
+          pdfRow(660, [[72, 'FREEDOM TOWNSHIP']]),
+          pdfRow(640, [[72, 'S: Clara Nguyen 100 Oak Rd, Lanark IL 61046']]),
+          pdfRow(620, [[72, 'HC: David Patel PO Box 42, Lanark IL 61046']]),
+        ],
+      ],
+      getIlEntry('il-carroll-local-directory'),
+      'https://example.gov/carroll.pdf',
+      '2026-12-27',
+    );
+    expect(carroll.rows).toHaveLength(4);
+    expect(carroll.rows.find((r) => r.unit.name === 'Savanna')?.holder?.full).toBe('Alice Carter');
+    expect(carroll.rows.find((r) => r.officeTitle === 'Highway Commissioner')?.holder?.full).toBe(
+      'David Patel',
+    );
+
+    const whiteside = parseIlWhitesideMunicipalPages(
+      [
+        [
+          pdfRow(760, [[54, 'MAYORS OF WHITESIDE COUNTY']]),
+          pdfRow(740, [[54, 'Fulton']]),
+          pdfRow(720, [[90, 'Alice Carter, 100 4th St, Fulton, IL 61252']]),
+          pdfRow(700, [[234, 'CITY MANAGERS/ADMINISTRATORS']]),
+          pdfRow(680, [[234, 'Fulton']]),
+          pdfRow(660, [[270, 'Brian Lopez, 100 4th St, Fulton, IL 61252']]),
+          pdfRow(640, [[54, 'CITY CLERKS']]),
+          pdfRow(620, [[54, 'Albany']]),
+          pdfRow(600, [[90, 'Clara Nguyen, 200 Main St, Albany, IL 61230']]),
+        ],
+      ],
+      getIlEntry('il-whiteside-municipal-directory'),
+      'https://example.gov/whiteside.pdf',
+      '2026-12-27',
+    );
+    expect(whiteside.rows).toHaveLength(2);
+    expect(whiteside.rows.some((r) => r.holder?.full === 'Brian Lopez')).toBe(false);
+
+    const cass = parseIlCassBookPages(
+      [
+        [
+          pdfRow(760, [[90, 'HIGHWAY COMMISSIONERS']]),
+          pdfRow(740, [
+            [90, 'Arenzville'],
+            [234, 'Alice Carter'],
+            [378, '100 Main Rd'],
+          ]),
+          pdfRow(720, [
+            [90, 'Ashland'],
+            [234, 'Brian Lopez(Appt)'],
+            [378, '200 Oak Rd'],
+          ]),
+          pdfRow(700, [[243, 'CITY & VILLAGE OFFICIALS']]),
+          pdfRow(680, [[90, 'VILLAGE OF ARENZVILLE – 201 E. MAIN']]),
+          pdfRow(660, [
+            [90, 'Village Clerk'],
+            [198, 'Clara Nguyen'],
+            [450, 'April 2029'],
+          ]),
+          pdfRow(640, [
+            [90, 'Village Treasurer'],
+            [198, 'David Patel'],
+            [450, 'April 2029'],
+          ]),
+          pdfRow(620, [[90, '(Appointed)']]),
+          pdfRow(600, [[252, 'ALDERMEN/TRUSTEES']]),
+          pdfRow(580, [[90, 'BEARDSTOWN']]),
+          pdfRow(560, [
+            [90, 'Elena Rivera (W-1)'],
+            [486, 'April 2027'],
+          ]),
+        ],
+      ],
+      getIlEntry('il-cass-local-directory'),
+      'https://example.gov/cass.pdf',
+      '2026-12-27',
+    );
+    expect(cass.rows).toHaveLength(3);
+    expect(cass.rows.some((r) => r.holder?.full === 'Brian Lopez')).toBe(false);
+    expect(cass.rows.some((r) => r.holder?.full === 'David Patel')).toBe(false);
+    expect(cass.rows.find((r) => r.seat === 'Ward 1')?.termEnd).toBe('2027-04');
+
+    const montgomery = parseIlMontgomeryPages(
+      [
+        [
+          pdfRow(760, [[76, 'Audubon Township']]),
+          pdfRow(740, [
+            [73, 'Highway Commissioner'],
+            [163, 'Carter, Alice N'],
+            [277, '100 Main Rd'],
+          ]),
+        ],
+      ],
+      getIlEntry('il-montgomery-local-directory'),
+      'https://example.gov/montgomery.pdf',
+      '2026-12-27',
+    );
+    expect(montgomery.rows).toHaveLength(1);
+    expect(montgomery.rows[0]?.holder?.full).toBe('Alice N Carter');
+
+    // Cumberland rotated 90-degree booklet: x is line number, y<396 left half, y>=396 right half
+    const cumberland = parseIlCumberlandItems(
+      [
+        [
+          rotatedItem(31, 410, 'TOWNSHIP ROAD COMMISSIONERS'),
+          rotatedItem(42, 410, 'Cr Creek Alice Carter, 100 CR 200N, Greenup 555 - 0100'),
+          rotatedItem(52, 410, 'Springpoint Brian Lopez, 200 CR 300N, Sigel 555 - 0101'),
+          rotatedItem(39, 40, 'VILLAGE OF TOLEDO'),
+          rotatedItem(77, 40, 'Mayor 2029 Clara Nguyen 555 - 0102'),
+          rotatedItem(109, 40, 'Village Attorney David Patel 555 - 0103'),
+          rotatedItem(142, 40, 'Village Trustees'),
+          rotatedItem(153, 40, '2027 Elena Rivera 555 - 0104'),
+        ],
+      ],
+      getIlEntry('il-cumberland-local-directory'),
+      'https://example.gov/cumberland.pdf',
+      '2026-12-27',
+    );
+    expect(cumberland.rows).toHaveLength(4);
+    expect(cumberland.rows.some((r) => r.unit.name === 'Crooked Creek')).toBe(true);
+    expect(cumberland.rows.some((r) => r.unit.name === 'Spring Point')).toBe(true);
+    expect(cumberland.rows.some((r) => r.holder?.full === 'David Patel')).toBe(false);
+  });
+});
+
+describe('Illinois HTML county/village/township & highway commissioner parsers', () => {
+  it('parses Adams County village tables, skips NOT ELECTED, normalizes LAPRAIRIE, and holds 2027 rows in May', () => {
+    const entry = getIlEntry('il-adams-villages-directory');
+    const html = `
+      <h1>Clerks</h1>
+      <table>
+        <tr><th>VILLAGE</th><th>Name</th><th>Address</th><th>Phone</th><th>Term Ends</th></tr>
+        <tr><td>CAMP POINT</td><td>ALICE CARTER</td><td>100 Main St</td><td>217-555-0100</td><td>NOT ELECTED</td></tr>
+        <tr><td>LAPRAIRIE</td><td>BRIAN LOPEZ</td><td>200 Oak St</td><td>217-555-0101</td><td>2029</td></tr>
+        <tr><td>GOLDEN</td><td>CLARA NGUYEN</td><td>300 Elm St</td><td>217-555-0102</td><td>2027</td></tr>
+      </table>`;
+    const dec = parseIlAdamsVillageHtml(
+      html,
+      { officeTitle: 'Clerk', bodyName: null },
+      entry,
+      entry.landing_url,
+      '2026-12-27',
+    );
+    expect(dec).toHaveLength(2);
+    expect(dec[0]?.unit.name).toBe('La Prairie');
+    expect(dec.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    const may = parseIlAdamsVillageHtml(
+      html,
+      { officeTitle: 'Clerk', bodyName: null },
+      entry,
+      entry.landing_url,
+      '2027-05-02',
+    );
+    expect(may).toHaveLength(1);
+    expect(may[0]?.holder?.full).toBe('Brian Lopez');
+  });
+
+  it('parses Marion County HTML while refusing multi-township, cemetery, and 5-trustee mixed boards', () => {
+    const entry = getIlEntry('il-marion-local-directory');
+    const html = `
+      <table>
+        <tr><th>POSITION</th><th>NAME</th><th>TOWN</th><th>PHONE#</th></tr>
+        <tr><td>ALMA TOWNSHIP</td><td></td><td></td><td></td></tr>
+        <tr><td>SUPERVISOR</td><td>CARTER, ALICE</td><td>ALMA</td><td>555-0100</td></tr>
+        <tr><td>HWY COMMISIONER</td><td>LOPEZ, BRIAN</td><td>ALMA</td><td>555-0101</td></tr>
+        <tr><td>CEMETERY TRUSTEE</td><td>NGUYEN, CLARA</td><td>ALMA</td><td>555-0102</td></tr>
+        <tr><td>FOSTER/TONTI MULTI TOWNSHIP</td><td></td><td></td><td></td></tr>
+        <tr><td>SUPERVISOR</td><td>PATEL, DAVID</td><td>FOSTER</td><td>555-0103</td></tr>
+        <tr><td>RACCOON TOWNSHIP</td><td></td><td></td><td></td></tr>
+        <tr><td>SUPERVISOR</td><td>RIVERA, ELENA</td><td>CENTRALIA</td><td>555-0104</td></tr>
+        <tr><td>TRUSTEE</td><td>MILLER, FRANK</td><td>CENTRALIA</td><td>555-0105</td></tr>
+        <tr><td>TRUSTEE</td><td>BROOKS, GRACE</td><td>CENTRALIA</td><td>555-0106</td></tr>
+        <tr><td>TRUSTEE</td><td>WALSH, HENRY</td><td>CENTRALIA</td><td>555-0107</td></tr>
+        <tr><td>TRUSTEE</td><td>STONE, IRENE</td><td>CENTRALIA</td><td>555-0108</td></tr>
+        <tr><td>TRUSTEE</td><td>FOSTER, JACK</td><td>CENTRALIA</td><td>555-0109</td></tr>
+      </table>`;
+    const rows = parseIlMarionHtml(html, entry, entry.landing_url, '2026-12-27');
+    expect(rows).toHaveLength(3);
+    expect(
+      rows.some(
+        (r) => r.officeTitle === 'Highway Commissioner' && r.holder?.full === 'Brian Lopez',
+      ),
+    ).toBe(true);
+    expect(rows.some((r) => r.holder?.full === 'Clara Nguyen')).toBe(false);
+    expect(rows.some((r) => r.holder?.full === 'David Patel')).toBe(false);
+    expect(rows.filter((r) => r.unit.name === 'Raccoon')).toHaveLength(1);
+  });
+
+  it('parses Bond, Hancock, Scott, and Mercer HTML pages cleanly', () => {
+    const bond = parseIlBondHtml(
+      `<h3>Township Supervisor</h3><table><tr><td>Tamalco</td><td>Alice Carter</td><td>618-555-0100</td></tr></table>`,
+      getIlEntry('il-bond-local-directory'),
+      'https://bondcountyil.gov/county-clerk/elected-officials/',
+      '2026-12-27',
+    );
+    expect(bond).toHaveLength(1);
+
+    const hancock = parseIlHancockHtml(
+      `<h1>Township Officials</h1><p>APPANOOSE</p><p>Clerk</p><p>Alice Carter 217-555-0100</p><p>Road Commissioner</p><p>Brian Lopez</p>`,
+      getIlEntry('il-hancock-local-directory'),
+      'https://hancockcounty-il.gov/township-officials/',
+      '2026-12-27',
+    );
+    expect(hancock).toHaveLength(2);
+    expect(hancock[1]?.officeTitle).toBe('Highway Commissioner');
+
+    const scott = parseIlScottHtml(
+      `<h2>Village of Exeter</h2><div>Mayor : Alice Carter<br>Clerk : Position is currently VACANT (this is an Appointed Position)<br>Board Members :<br>Brian Lopez, Clara Nguyen, there are 2 seats VACANT</div>
+       <h2>City of Winchester</h2><div>Mayor : David Patel<br>Board Members :<br>Ward #1 - Elena Rivera &amp; Frank Miller</div>`,
+      getIlEntry('il-scott-local-directory'),
+      'https://www.scottcoil.gov/villagesandtownships',
+      '2026-12-27',
+    );
+    expect(scott).toHaveLength(6);
+    expect(scott.filter((r) => r.seat === 'Ward 1')).toHaveLength(2);
+
+    const mercer = parseIlMercerTownshipsHtml(
+      `<table><tr><th>Township</th><th>Name</th><th>Address</th><th>Phone</th></tr>
+       <tr><td>Abington</td></tr>
+       <tr><td>Supervisor</td><td>Alice Carter</td><td>PO Box 1</td><td>309-555-0100</td></tr>
+       <tr><td>Road Commissioner</td><td>Brian Lopez</td><td>100 Main</td><td>309-555-0101</td></tr></table>`,
+      getIlEntry('il-mercer-townships-directory'),
+      'https://www.mercercountyil.org/deparments/highway.php',
+      '2026-12-27',
+    );
+    expect(mercer).toHaveLength(2);
+    expect(mercer[1]?.officeTitle).toBe('Highway Commissioner');
+  });
+
+  it('parses highway commissioner PDFs and HTML layouts including Schuyler spam immunity and Lee page 2 numbering', () => {
+    const fulton = parseIlHighwayCommissionersPdf(
+      [
+        [
+          pdfRow(760, [
+            [62, 'ROAD DISTRICT'],
+            [151, 'HIGHWAY COMM.'],
+          ]),
+          pdfRow(740, [
+            [53, 'ASTORIA'],
+            [146, 'Alice Carter'],
+            [245, '100 Main Rd, Astoria, IL 61501'],
+          ]),
+        ],
+      ],
+      getIlEntry('il-fulton-highway-commissioners'),
+      'https://example.gov/fulton.pdf',
+      '2026-12-27',
+    );
+    expect(fulton).toHaveLength(1);
+    expect(fulton[0]?.officeTitle).toBe('Highway Commissioner');
+
+    const lee = parseIlHighwayCommissionersPdf(
+      [
+        [
+          pdfRow(760, [[90, '01) Road District: Alto Twp']]),
+          pdfRow(740, [
+            [90, 'Alice Carter'],
+            [342, 'Home Phone: 815-555-0100'],
+          ]),
+        ],
+        [
+          pdfRow(760, [[90, 'Road District: East Grove Twp']]),
+          pdfRow(740, [
+            [90, '08) Brian Lopez'],
+            [342, 'Home Phone: 815-555-0101'],
+          ]),
+        ],
+      ],
+      getIlEntry('il-lee-highway-commissioners'),
+      'https://example.gov/lee.pdf',
+      '2026-12-27',
+    );
+    expect(lee).toHaveLength(2);
+    expect(lee[1]?.unit.name).toBe('East Grove');
+    expect(lee[1]?.holder?.full).toBe('Brian Lopez');
+
+    const schuyler = parseIlHighwayCommissionersHtml(
+      `<h1>Highway Department Unrelated Spam Link Text</h1>
+       <table><tr><th>Entity</th><th>Permit</th></tr><tr><td>Solar LLC</td><td>Approved</td></tr></table>
+       <h4>Camden Township</h4><p>Alice Carter 100 Main Rd | Camden, IL 62319 217-555-0100</p>`,
+      getIlEntry('il-schuyler-highway-commissioners'),
+      'https://www.schuylercounty.org/departments/highway-department/',
+      '2026-12-27',
+    );
+    expect(schuyler).toHaveLength(1);
+    expect(schuyler[0]?.unit.name).toBe('Camden');
+    expect(schuyler[0]?.holder?.full).toBe('Alice Carter');
+
+    const clay = parseIlHighwayCommissionersHtml(
+      `<p>Bible Grove – Alice Carter</p><p>Clay City – Brian Lopez</p>`,
+      getIlEntry('il-clay-highway-commissioners'),
+      'https://claycounty.illinois.gov/engineering-highway/',
+      '2026-12-27',
+    );
+    expect(clay).toHaveLength(2);
+
+    const piatt = parseIlHighwayCommissionersHtml(
+      `<table><tr><td><strong>BEMENT</strong><br>Alice Carter<br>100 Main St<br>Bement, IL 61813</td></tr></table>`,
+      getIlEntry('il-piatt-highway-commissioners'),
+      'https://highway.piatt.gov/road_commissioners/index.php',
+      '2026-12-27',
+    );
+    expect(piatt).toHaveLength(1);
+    expect(piatt[0]?.unit.name).toBe('Bement');
+
+    const dewitt = parseIlHighwayCommissionersHtml(
+      `<table><tr><th>Road District</th><th>Name</th><th>Address</th></tr><tr><td>BARNETT (2)</td><td>Alice Carter</td><td>100 Main</td></tr></table>`,
+      getIlEntry('il-dewitt-highway-commissioners'),
+      'https://dewittcountyil.gov/township_highway_commissioners/index.php',
+      '2026-12-27',
+    );
+    expect(dewitt).toHaveLength(1);
+    expect(dewitt[0]?.unit.name).toBe('Barnett');
+  });
+});
+
+describe('Quad Cities / Bi-State Regional Commission parser (Rock Island and Mercer IL only)', () => {
+  it('reads Rock Island and Mercer municipalities, excludes Henry and Iowa, expires 5/25, and holds 5/27 in May 2027', () => {
+    const entry = getIlEntry('il-quad-cities-regional-directory');
+    const pages: PdfLine[][] = [
+      // Page 1: Rock Island (ward city, Rock Island County IL -> INCLUDE)
+      [
+        pdfRow(780, [[520, 'Municipalities']]),
+        pdfRow(760, [[36, 'Rock Island']]),
+        pdfRow(740, [[36, 'Rock Island County, Illinois']]),
+        pdfRow(720, [[36, 'Rock Island City Hall']]),
+        pdfRow(700, [[36, 'Mayor, 4-Year Term']]),
+        pdfRow(680, [[36, 'Alice Carter ............. 5/29 mayor@example.gov']]),
+        pdfRow(660, [[36, 'City Manager']]),
+        pdfRow(640, [[36, 'Brian Lopez ............. 309-555-0100']]),
+        pdfRow(620, [[36, 'City Council, 4-Year Staggered Terms']]),
+        pdfRow(600, [[36, 'Ward Name Term Ending Contact']]),
+        pdfRow(580, [
+          [
+            45,
+            '1 .................... Clara Nguyen ......................5/29 ................. council@example.gov',
+          ],
+        ]),
+        pdfRow(560, [
+          [
+            45,
+            '2 .................... David Patel.......................5/27 ................. council2@example.gov',
+          ],
+        ]),
+        pdfRow(540, [[36, 'City Departments']]),
+        pdfRow(520, [
+          [
+            36,
+            'City Clerk ...............................................Elena Rivera .......... 309-555-0101',
+          ],
+        ]),
+      ],
+      // Page 2: Viola (Mercer County IL -> INCLUDE, skip appointed clerk)
+      [
+        pdfRow(780, [[27, 'Municipalities']]),
+        pdfRow(760, [[36, 'Viola']]),
+        pdfRow(740, [[36, 'Mercer County, Illinois']]),
+        pdfRow(720, [[36, 'Viola Village Hall']]),
+        pdfRow(700, [[36, 'President, Village Board of Trustees, 4-Year Term']]),
+        pdfRow(680, [[36, 'Frank Miller  ........ 5/29 ........ 309-555-0102']]),
+        pdfRow(660, [[36, 'Village Clerk, Appointed']]),
+        pdfRow(640, [[36, 'Grace Brooks .......... 309-555-0103']]),
+        pdfRow(620, [[36, 'Village Board, 4-Year Staggered Terms']]),
+        pdfRow(600, [[36, 'Name Term Ending']]),
+        pdfRow(580, [[36, 'Henry Walsh ................. 5/25']]),
+        pdfRow(560, [[36, 'Irene Stone ................. 5/27']]),
+      ],
+      // Page 3: Kewanee (Henry County IL -> MUST EXCLUDE)
+      [
+        pdfRow(780, [[27, 'Municipalities']]),
+        pdfRow(760, [[36, 'Kewanee']]),
+        pdfRow(740, [[36, 'Henry County, Illinois']]),
+        pdfRow(720, [[36, 'Kewanee City Hall']]),
+        pdfRow(700, [[36, 'Mayor, 4-Year Term']]),
+        pdfRow(680, [[36, 'Jack Foster ............. 5/29']]),
+      ],
+      // Page 4: Coal Valley (Henry & Rock Island Counties -> MUST EXCLUDE so Henry stays on Henry Handbook)
+      [
+        pdfRow(780, [[27, 'Municipalities']]),
+        pdfRow(760, [[36, 'Coal Valley']]),
+        pdfRow(740, [[36, 'Henry & Rock Island Counties, Illinois']]),
+        pdfRow(720, [[36, 'Coal Valley Village Hall']]),
+        pdfRow(700, [[36, 'President, Village Board of Trustees, 4-Year Term']]),
+        pdfRow(680, [[36, 'Karen Reed ............. 5/29']]),
+      ],
+      // Page 5: Stockton (Iowa -> MUST EXCLUDE)
+      [
+        pdfRow(780, [[520, 'Municipalities']]),
+        pdfRow(760, [[36, 'Stockton']]),
+        pdfRow(740, [[36, 'Muscatine County, Iowa']]),
+        pdfRow(720, [[36, 'Stockton City Hall']]),
+        pdfRow(700, [[36, 'Mayor, 4-Year Term']]),
+        pdfRow(680, [[36, 'Liam Hayes ............. 1/28']]),
+      ],
+    ];
+
+    const dec = parseIlQuadCitiesPages(pages, entry, entry.landing_url, '2026-12-27');
+    expect(dec.rows).toHaveLength(5);
+    expect(new Set(dec.rows.map((r) => r.unit.county))).toEqual(new Set(['Rock Island', 'Mercer']));
+    expect(dec.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    // Excluded: City Manager, City Departments clerk, Appointed clerk, expired 5/25, Henry County, Coal Valley, Iowa
+    for (const excluded of [
+      'Brian Lopez',
+      'Elena Rivera',
+      'Grace Brooks',
+      'Henry Walsh',
+      'Jack Foster',
+      'Karen Reed',
+      'Liam Hayes',
+    ]) {
+      expect(
+        dec.rows.some((r) => r.holder?.full === excluded),
+        excluded,
+      ).toBe(false);
+    }
+
+    const may = parseIlQuadCitiesPages(pages, entry, entry.landing_url, '2027-05-02');
+    // 5/27 seats (David Patel, Irene Stone) are held; 5/29 seats (Alice Carter, Clara Nguyen, Frank Miller) survive
+    expect(may.rows).toHaveLength(3);
+    expect(may.rows.map((r) => r.holder?.full)).toEqual([
+      'Alice Carter',
+      'Clara Nguyen',
+      'Frank Miller',
+    ]);
+  });
+});

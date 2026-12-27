@@ -1,13 +1,16 @@
-// Arkansas's results contest map (08 section 8.4): the contest names of the Secretary of State's
-// precinct results workbook (`ar-results`) placed on the state's offices. Arkansas has no filing
-// contest map, so each rule here reads the normalised contest name and places the row on the one
-// office that qualifies (an office with an election on the row's date wins a tie of several):
-// congressional and legislative seats by their TIGER district keys, statewide offices by the
-// template's titles, and county offices by `<county> County <office>` in the county the row names.
-// A name no rule places, or that no single office fits, gets null.
+// Arkansas's results contest map: places contest names from Arkansas official election exports
+// (`ar-results`, both the 2024 precinct workbook and the Tally ENR JSON exports) onto the state's
+// non-placeholder offices. Each rule reads the normalised contest name and places the row on the
+// single qualifying office (an office with an election on the row's date breaks a tie):
+// congressional and legislative seats by TIGER district keys, statewide and judicial seats by
+// template titles, county offices and quorum court justices by `<county> County <office>` (with or
+// without the county prefix in the contest title), municipal mayors and officers by city unit, and
+// municipal council seats by city unit plus explicit single-seat ward/district/position (never
+// collapsing a single-seat council contest onto a whole multi-seat board).
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { subDistrictLabel } from '../../../lib/district-keys.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 export type ArContestRule = {
@@ -20,12 +23,24 @@ export type ArContestRule = {
   ) => string | null;
 };
 
+/** Parsed city and single-seat specifier from an Arkansas municipal council contest title. */
+export type ArCouncilContest = {
+  readonly city: string;
+  readonly ward: string | null;
+  readonly district: string | null;
+  readonly position: string | null;
+};
+
 /** Arkansas's state FIPS code, the prefix of its TIGER district codes. */
 export const AR_FIPS = '05';
 const STATE_KEY = 'state:AR';
 
 function rx(source: string): RegExp {
   return new RegExp(`^${source}$`, 'u');
+}
+
+function escapeRx(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 
 function group(m: RegExpExecArray, name: string): string {
@@ -75,25 +90,61 @@ const STATEWIDE_TITLES: Readonly<Record<string, string>> = {
   'commissioner of state lands': 'commissioner of state lands of arkansas',
 };
 
-/** The words after `<county> County ` in the template's title of each county office, by the contest's words. */
-const COUNTY_TITLES: Readonly<Record<string, string>> = {
+/**
+ * The words after `<county> County ` in the template's title of each county office, by the contest's
+ * words. Entries in `PREFIX_ONLY_COUNTY_TITLES` (`judge`, `clerk`, `collector`) are accepted only
+ * when preceded by `<county> county ` so bare municipal titles are never misclassified.
+ */
+const BARE_COUNTY_TITLES: Readonly<Record<string, string>> = {
   'county judge': 'judge',
   sheriff: 'sheriff',
   'county sheriff': 'sheriff',
   'sheriff and collector': 'sheriff',
   'sheriff & collector': 'sheriff',
+  'sheriff/collector': 'sheriff',
+  'sheriff / collector': 'sheriff',
+  'sheriff - tax collector': 'sheriff',
+  'sheriff-tax collector': 'sheriff',
   'county sheriff and collector': 'sheriff',
+  'county sheriff/collector': 'sheriff',
+  'county sheriff / collector': 'sheriff',
   'circuit clerk': 'circuit clerk',
+  'circuit and county clerk': 'circuit clerk',
+  'circuit & county clerk': 'circuit clerk',
+  'circuit/county clerk': 'circuit clerk',
+  'circuit clerk & recorder': 'circuit clerk',
+  'circuit clerk and recorder': 'circuit clerk',
   'county clerk': 'clerk',
   assessor: 'assessor',
   'county assessor': 'assessor',
+  'tax assessor': 'assessor',
   coroner: 'coroner',
   'county coroner': 'coroner',
   treasurer: 'treasurer',
   'county treasurer': 'treasurer',
+  'treasurer/tax collector': 'treasurer',
+  'treasurer / tax collector': 'treasurer',
+  'county treasurer/tax collector': 'treasurer',
+  'county treasurer / tax collector': 'treasurer',
+  'tax collector': 'collector of taxes',
+  'collector of taxes': 'collector of taxes',
   surveyor: 'surveyor',
   'county surveyor': 'surveyor',
 };
+
+const PREFIXED_COUNTY_TITLES: Readonly<Record<string, string>> = {
+  ...BARE_COUNTY_TITLES,
+  judge: 'judge',
+  clerk: 'clerk',
+  collector: 'collector of taxes',
+};
+
+function alternationOf(keys: readonly string[]): string {
+  return [...keys]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRx)
+    .join('|');
+}
 
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   '1': 'first',
@@ -121,7 +172,31 @@ const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   '23': 'twenty-third',
 };
 
-/** The county a row names, as the workbook writes it (`PULASKI`, `St. Francis`), normalised; null when none. */
+const NUMBER_WORDS: Readonly<Record<string, string>> = {
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+};
+
+/** Short municipal abbreviations used on Arkansas county ballots. */
+const AR_CITY_ALIASES: Readonly<Record<string, string>> = {
+  hwh: 'helena-west helena',
+  fay: 'fayetteville',
+  fc: 'forrest city',
+  rsvl: 'russellville',
+  'mt pine': 'mountain pine',
+  'mt. pine': 'mountain pine',
+  'devalls bluff': 'de valls bluff',
+};
+
+/** The county a row names, as the workbook or ENR export writes it (`PULASKI`, `St. Francis`), normalised; null when none. */
 function countyOf(row: AllowedFilingRow): string | null {
   const text = normaliseOfficeText(row.jurisdiction_text ?? '').replace(/\s+county$/u, '');
   return text === '' ? null : text;
@@ -143,11 +218,245 @@ function arUnitKey(
     }
     return out;
   };
-  const wanted = strip(rawName);
+  const base = strip(rawName);
+  const wanted = AR_CITY_ALIASES[base] ?? base;
   if (wanted === '') return null;
   const found = parse.jurisdictions.filter((j) => j.kind === kind && strip(j.name) === wanted);
   return found.length === 1 ? (found[0]?.key ?? null) : null;
 }
+
+const COUNCIL_EXCLUDED =
+  /\b(?:school|isd|water district|ngcwd|levee|justice of|supreme|appeals|circuit|prosecuting|county|state|u\.s\.|united states|mayor|clerk|treasurer|recorder|attorney|constable|sheriff|assessor|coroner|surveyor|proposition|ordinance|sales|tax|issue|initiative|referendum)\b/u;
+
+const COUNCIL_ROLE_SRC = String.raw`(?:city council member|town council member|city council|town council|council member|councilmember|council|aldermen|alderman|alderwoman|alderperson|c\.m\.|cm|c\.c\.|cc|city director|director(?:\s*-\s*at\s*-\s*large|\s+at[- ]large)?|board of directors)`;
+
+const COUNCIL_SEAT_SRC = String.raw`(?:(?:(?<wardDir>north|south|east|west) ward|ward 0*(?<wardNum>\d{1,2}))(?:[,\s]+(?:position|pos\.?|seat) 0*(?<posWithWard>\d{1,2}))?|(?:district|dist\.?) 0*(?<distNum>\d{1,2})(?:[,\s]+(?:position|pos\.?|seat) 0*(?<posWithDist>\d{1,2}))?|(?:at[- ]large )?(?:position|pos\.?|seat) 0*(?<posOnly>\d{1,2}))`;
+
+const COUNCIL_LAYOUT_A = rx(
+  String.raw`(?<city>[a-z][a-z .'-]*?)(?:,\s*|\s+|\s*-\s*)${COUNCIL_ROLE_SRC}(?:,\s*|\s+|\s*-\s*)${COUNCIL_SEAT_SRC}(?:\s+(?<tail>[a-z][a-z0-9 .'-]*))?`,
+);
+
+const COUNCIL_LAYOUT_B = rx(
+  String.raw`${COUNCIL_ROLE_SRC}(?:,\s*|\s+|\s*-\s*)${COUNCIL_SEAT_SRC}(?:,\s*|\s+|\s*-\s*)(?<city>[a-z][a-z .'-]*?)(?:\s+(?:ward|district|dist\.?)\s+0*\d{1,2})?`,
+);
+
+const COUNCIL_LAYOUT_C = rx(
+  String.raw`${COUNCIL_SEAT_SRC}(?:,\s*|\s+|\s*-\s*)${COUNCIL_ROLE_SRC}(?:,\s*|\s+|\s*-\s*)(?<city>[a-z][a-z .'-]*?)`,
+);
+
+const COUNCIL_LAYOUT_D = rx(
+  String.raw`(?:city council|town council|council member|aldermen|alderman)(?:\s*-\s*|\s+)(?<city>[a-z][a-z .'-]*?)\s+${COUNCIL_SEAT_SRC}`,
+);
+
+// Implicit council titles without a role word: `Stamps Ward 1 Position 2`, `Horseshoe Bend W2 P2`,
+// `City Ward 2, Pos. 1 Rockport`, `City of Texarkana Ward 04`, `Hope City Ward 1`,
+// `Fountain Hill Position 2`.
+const COUNCIL_LAYOUT_E = rx(
+  String.raw`(?:city\s+${COUNCIL_SEAT_SRC}\s+(?<cityAfter>[a-z][a-z .'-]*?)|(?:city|town) of (?<cityOf>[a-z][a-z .'-]*?),?\s+${COUNCIL_SEAT_SRC}|(?<cityBare>[a-z][a-z .'-]*?)\s+(?:(?<wardDirE>north|south|east|west) ward|ward 0*(?<wardNumE>\d{1,2}))[,\s]+(?:position|pos\.?|seat) 0*(?<posWithWardE>\d{1,2})|(?<cityWord>[a-z][a-z .'-]*?) city\s+ward 0*(?<wardOnlyE>\d{1,2})|(?<cityPos>[a-z][a-z .'-]*?)\s+(?:position|pos\.?)\s+0*(?<posOnlyE>\d{1,2}))`,
+);
+
+function cleanCouncilCity(raw: string): string {
+  const cleaned = raw
+    .replace(/^(?:city|town) of /u, '')
+    .replace(/^(?<p>.+?)\s+(?:(?:city|town) of )?\k<p>$/u, '$<p>')
+    .replace(/^(?<p>.+?)\s+(?:city|town) of [a-z .'-]+$/u, '$<p>')
+    .replace(/\s+(?:city|town)$/u, '')
+    .replace(/[,:-]+$/u, '')
+    .trim();
+  return AR_CITY_ALIASES[cleaned] ?? cleaned;
+}
+
+/** Normalises Arkansas municipal council shorthand into canonical ward/district/position words. */
+function normaliseCouncilText(contestName: string): string {
+  let text = normaliseOfficeText(contestName);
+  // Strip trailing `-At Large` / `At-Large` qualifier after an explicit ward/position.
+  text = text.replace(/(\b(?:position|pos\.?|p-?\d+)\s*#?\d+)\s*[- ]+at[- ]large$/u, '$1');
+  // Normalise `Pos.1`, `Pos #2`, `Ward #3`, `Po. 3`.
+  text = text
+    .replace(/\bpo\.\s*#?(\d{1,2})\b/gu, 'pos $1')
+    .replace(/\b(pos\.?|position|ward|district|dist\.?)\s*#\s*(\d{1,2})\b/gu, '$1 $2')
+    .replace(/\bpos\.(\d{1,2})\b/gu, 'pos $1');
+  // Normalise `W-3 P-2`, `W2 P2`, `W1 P2`.
+  text = text.replace(/\bw-?0*(\d{1,2})\s+p-?0*(\d{1,2})\b/gu, 'ward $1 position $2');
+  // Normalise `Pos. Ward 1-1` (`City of Earle, C.M., Pos. Ward 1-1`).
+  text = text.replace(
+    /\b(?:pos\.?|position)\s+ward\s+0*(\d{1,2})-0*(\d{1,2})\b/gu,
+    'ward $1 position $2',
+  );
+  // Normalise word numbers after ward/position/district (`Ward Four, Pos. Two`).
+  text = text.replace(
+    /\b(ward|position|pos\.?|district|dist\.?)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/gu,
+    (_whole, label: string, word: string) => `${label} ${NUMBER_WORDS[word] ?? word}`,
+  );
+  return text.replace(/\s+/gu, ' ').trim();
+}
+
+function extractSeat(m: RegExpExecArray): {
+  readonly ward: string | null;
+  readonly district: string | null;
+  readonly position: string | null;
+} {
+  const wardDir = group(m, 'wardDir') || group(m, 'wardDirE');
+  const wardNum = group(m, 'wardNum') || group(m, 'wardNumE') || group(m, 'wardOnlyE');
+  const distNum = group(m, 'distNum');
+  const posRaw =
+    group(m, 'posWithWard') ||
+    group(m, 'posWithWardE') ||
+    group(m, 'posWithDist') ||
+    group(m, 'posOnly') ||
+    group(m, 'posOnlyE');
+  return {
+    ward: wardDir !== '' ? wardDir : wardNum !== '' ? String(Number(wardNum)) : null,
+    district: distNum !== '' ? String(Number(distNum)) : null,
+    position: posRaw !== '' ? String(Number(posRaw)) : null,
+  };
+}
+
+/**
+ * Parses an Arkansas municipal council contest title into its city and single-seat specifier
+ * (`ward`, `district`, and/or `position`). Returns null for non-council contests or board-wide
+ * contests that identify no specific seat.
+ */
+export function parseArCouncilContest(contestName: string): ArCouncilContest | null {
+  const text = normaliseCouncilText(contestName);
+  if (text === '' || COUNCIL_EXCLUDED.test(text)) return null;
+
+  for (const layout of [COUNCIL_LAYOUT_A, COUNCIL_LAYOUT_B, COUNCIL_LAYOUT_C, COUNCIL_LAYOUT_D]) {
+    const m = layout.exec(text);
+    if (m === null) continue;
+    const rawCity = group(m, 'city');
+    const seat = extractSeat(m);
+    if (seat.ward === null && seat.district === null && seat.position === null) continue;
+    // In Layout A, reject a trailing tail unless it repeats the city (e.g. `Bonanza`, `Searcy Ward 1`, `McRae City`).
+    const tail = group(m, 'tail');
+    const city = cleanCouncilCity(rawCity);
+    if (city === '') continue;
+    if (tail !== '') {
+      const tailClean = cleanCouncilCity(
+        tail.replace(/\s+(?:ward|district|dist\.?)\s+0*\d{1,2}$/u, '').trim(),
+      );
+      if (tailClean !== city) continue;
+    }
+    return { city, ...seat };
+  }
+
+  const mE = COUNCIL_LAYOUT_E.exec(text);
+  if (mE !== null) {
+    const rawCity =
+      group(mE, 'cityAfter') ||
+      group(mE, 'cityOf') ||
+      group(mE, 'cityBare') ||
+      group(mE, 'cityWord') ||
+      group(mE, 'cityPos');
+    const seat = extractSeat(mE);
+    const city = cleanCouncilCity(rawCity);
+    if (city !== '' && (seat.ward !== null || seat.district !== null || seat.position !== null)) {
+      return { city, ...seat };
+    }
+  }
+
+  return null;
+}
+
+function tokenPresent(text: string, pattern: string): boolean {
+  return new RegExp(`(?:^|[^a-z0-9])(?:${pattern})(?=$|[^a-z0-9])`, 'u').test(text);
+}
+
+/**
+ * True when a single-seat `city-council` office matches the exact ward/district/position of a
+ * parsed council contest. Rejects whole-board (`seats !== 1`) and unlabeled offices so a single
+ * council contest never replaces an entire council board.
+ */
+function officeMatchesCouncilSeat(
+  office: ContestOffice,
+  cityKey: string,
+  parsed: ArCouncilContest,
+): boolean {
+  if (office.placeholder || office.jurisdictionKey !== cityKey) return false;
+  if (office.officeTypeId !== 'city-council' || office.seats !== 1) return false;
+
+  const label = subDistrictLabel(office.districtKey, cityKey)?.toLowerCase() ?? null;
+  const title = normaliseOfficeText(office.title);
+
+  if (parsed.ward !== null && parsed.position !== null) {
+    const w = escapeRx(parsed.ward);
+    const p = escapeRx(parsed.position);
+    const labelMatch =
+      label !== null &&
+      (label === `ward-${parsed.ward}-position-${parsed.position}` ||
+        label === `ward-${parsed.ward}-pos-${parsed.position}` ||
+        label === `ward-${parsed.ward}-seat-${parsed.position}` ||
+        label === `${parsed.ward}-ward-position-${parsed.position}` ||
+        label === `w${parsed.ward}-p${parsed.position}`);
+    const wardInTitle = /^\d+$/u.test(parsed.ward)
+      ? tokenPresent(title, `ward 0*${w}`)
+      : tokenPresent(title, `${w} ward|ward ${w}`);
+    const posInTitle = tokenPresent(title, `(?:position|pos\\.?|seat) 0*${p}`);
+    return labelMatch || (wardInTitle && posInTitle);
+  }
+
+  if (parsed.district !== null && parsed.position !== null) {
+    const d = escapeRx(parsed.district);
+    const p = escapeRx(parsed.position);
+    const labelMatch =
+      label !== null &&
+      (label === `district-${parsed.district}-position-${parsed.position}` ||
+        label === `district-${parsed.district}-pos-${parsed.position}` ||
+        label === `ward-${parsed.district}-position-${parsed.position}`);
+    const distInTitle = tokenPresent(title, `(?:district|dist\\.?|ward) 0*${d}`);
+    const posInTitle = tokenPresent(title, `(?:position|pos\\.?|seat) 0*${p}`);
+    return labelMatch || (distInTitle && posInTitle);
+  }
+
+  const hasPositionQualifier =
+    (label !== null && /(?:^|-)(?:position|pos|seat)-/u.test(label)) ||
+    /\b(?:position|pos\.?|seat)\s*#?\d/u.test(title);
+
+  if (parsed.ward !== null) {
+    if (hasPositionQualifier) return false;
+    const w = escapeRx(parsed.ward);
+    const labelMatch =
+      label !== null &&
+      (label === `ward-${parsed.ward}` ||
+        label === `district-${parsed.ward}` ||
+        label === `${parsed.ward}-ward`);
+    const titleMatch = /^\d+$/u.test(parsed.ward)
+      ? tokenPresent(title, `(?:ward|district|dist\\.?) 0*${w}`)
+      : tokenPresent(title, `${w} ward|ward ${w}`);
+    return labelMatch || titleMatch;
+  }
+
+  if (parsed.district !== null) {
+    if (hasPositionQualifier) return false;
+    const d = escapeRx(parsed.district);
+    const labelMatch =
+      label !== null &&
+      (label === `district-${parsed.district}` || label === `ward-${parsed.district}`);
+    const titleMatch = tokenPresent(title, `(?:district|dist\\.?|ward) 0*${d}`);
+    return labelMatch || titleMatch;
+  }
+
+  if (parsed.position !== null) {
+    const hasWardOrDistrict =
+      (label !== null && /(?:^|-)(?:ward|district|dist)-/u.test(label)) ||
+      /\b(?:ward|district|dist\.?)\s*#?\d/u.test(title);
+    if (hasWardOrDistrict) return false;
+    const p = escapeRx(parsed.position);
+    const labelMatch =
+      label !== null &&
+      (label === `position-${parsed.position}` ||
+        label === `pos-${parsed.position}` ||
+        label === `seat-${parsed.position}` ||
+        label === `at-large-position-${parsed.position}`);
+    const titleMatch = tokenPresent(title, `(?:position|pos\\.?|seat) 0*${p}`);
+    return labelMatch || titleMatch;
+  }
+
+  return false;
+}
+
+const PREFIXED_COUNTY_ALT = alternationOf(Object.keys(PREFIXED_COUNTY_TITLES));
+const BARE_COUNTY_ALT = alternationOf(Object.keys(BARE_COUNTY_TITLES));
 
 export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
@@ -163,22 +472,24 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   },
   {
     id: 'us-house',
-    test: rx(String.raw`(?:u\.s\. congress|u\.s\. representative) district (?<number>\d{1,2})`),
+    test: rx(
+      String.raw`(?:u\.s\. congress|u\.s\. representative),? (?:district|dist\.?) 0*(?<number>\d{1,2})`,
+    ),
     resolve: numberedSeat('us-house', 'cd', 2),
   },
   {
     id: 'state-senate',
-    test: rx(String.raw`state senat(?:e|or) district (?<number>\d{1,3})`),
+    test: rx(String.raw`state senat(?:e|or),? (?:district|dist\.?) 0*(?<number>\d{1,3})`),
     resolve: numberedSeat('state-senate', 'sldu', 3),
   },
   {
     id: 'state-house',
-    test: rx(String.raw`state representative district (?<number>\d{1,3})`),
+    test: rx(String.raw`state representative,? (?:district|dist\.?) 0*(?<number>\d{1,3})`),
     resolve: numberedSeat('state-house', 'sldl', 3),
   },
   {
     id: 'statewide',
-    test: rx(`(?<office>${Object.keys(STATEWIDE_TITLES).join('|')})`),
+    test: rx(`(?<office>${alternationOf(Object.keys(STATEWIDE_TITLES))})`),
     resolve: (m, row, parse) => {
       const title = STATEWIDE_TITLES[group(m, 'office')];
       return title === undefined
@@ -317,14 +628,20 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
     },
   },
   {
-    // `Circuit Clerk` in the county the row names, or `Ouachita County Circuit Clerk`.
+    // `Circuit Clerk` in the county the row names, or `<County> County <office>` (`Ashley County
+    // Judge`, `Ouachita County Circuit Clerk`, `Baxter County Circuit and County Clerk`,
+    // `Sheriff/Collector`).
     id: 'county-office',
     test: rx(
-      `(?:(?<county>[a-z][a-z .'-]*?) county )?(?<office>${Object.keys(COUNTY_TITLES).join('|')})`,
+      `(?:(?<county>[a-z][a-z .'-]*?) county (?<prefixed>${PREFIXED_COUNTY_ALT})|(?<bare>${BARE_COUNTY_ALT}))`,
     ),
     resolve: (m, row, parse) => {
       const county = group(m, 'county') || countyOf(row);
-      const words = COUNTY_TITLES[group(m, 'office')];
+      const officeKey = group(m, 'prefixed') || group(m, 'bare');
+      const words =
+        group(m, 'prefixed') !== ''
+          ? PREFIXED_COUNTY_TITLES[officeKey]
+          : BARE_COUNTY_TITLES[officeKey];
       if (county === null || words === undefined) return null;
       const title = `${county} county ${words}`;
       return pickOne(
@@ -336,13 +653,14 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   },
   {
     // The quorum court: one office per justice of the peace district, titled `<county> County
-    // Justice of the Peace, District <n>`.
+    // Justice of the Peace, District <n>`. Accepts optional `<county> County ` prefix and either
+    // `District` or `Position`.
     id: 'justice-of-the-peace',
     test: rx(
-      String.raw`justice of (?:the )?peace,? district 0*(?<number>\d{1,2})(?: (?:district|dist\.?) \d{1,2})?`,
+      String.raw`(?:(?<county>[a-z][a-z .'-]*?) county )?justice of (?:the )?peace,? (?:district|dist\.?|position|pos\.?) 0*(?<number>\d{1,2})(?: (?:district|dist\.?) \d{1,2})?`,
     ),
     resolve: (m, row, parse) => {
-      const county = countyOf(row);
+      const county = group(m, 'county') || countyOf(row);
       if (county === null) return null;
       const title = `${county} county justice of the peace, district ${String(Number(group(m, 'number')))}`;
       return pickOne(
@@ -355,16 +673,22 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
     id: 'municipal-mayor',
     test: rx(
-      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? mayor|(?:city )?mayor(?:,| of(?: the)?)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) mayor)`,
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? mayor|(?:city )?mayor(?:,| -| of(?: the)?)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?)(?:\s+|-)mayor(?:\s+(?<tailC>[a-z][a-z .'-]*?))?)`,
     ),
     resolve: (m, row, parse) => {
       const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
       if (rawCity === '') return null;
+      const tail = group(m, 'tailC');
       // Strip a duplicated trailing place phrase (e.g. `Beaver City of Beaver`, `Nimmons nimmons`).
       const cleaned = rawCity
         .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
         .replace(/^(?<p>.+?) (?:city|town) of [a-z .'-]+$/u, '$<p>')
         .trim();
+      if (tail !== '') {
+        const cleanBase = cleanCouncilCity(cleaned);
+        const cleanTail = cleanCouncilCity(tail);
+        if (cleanBase !== cleanTail) return null;
+      }
       const key = arUnitKey(parse, 'city', cleaned, ['city', 'town']);
       return key === null
         ? null
@@ -378,11 +702,13 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
     id: 'municipal-officer',
     test: rx(
-      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? (?<roleA>city clerk|city treasurer|city attorney|town attorney|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer)(?: (?:city|town) of .+)?|(?<roleB>city clerk|city treasurer|city attorney|town attorney|city clerk\s*\/\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer)(?:,| of)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) (?<roleC>city clerk|city treasurer|city attorney|town attorney|city recorder\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer|treasurer)(?: (?:(?:city|town) of [a-z .'-]+|\k<cityC>))?)`,
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? (?<roleA>city clerk|city treasurer|city attorney|town attorney|city clerk\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer|recorder)(?: (?:city|town) of .+)?|(?<roleB>city clerk|city treasurer|city attorney|town attorney|city clerk\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|recorder)(?:,| of)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) (?<roleC>city clerk|city treasurer|city attorney|town attorney|city clerk\s*[-/]\s*treasurer|city recorder\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer|treasurer)(?: (?:(?:city|town) of [a-z .'-]+|\k<cityC>(?: city)?))?|(?<cityD>[a-z][a-z .'-]*?)-(?<roleD>city clerk|city treasurer|city attorney|town attorney|recorder\s*[-/]\s*treasurer|clerk\s*[-/]\s*treasurer))`,
     ),
     resolve: (m, row, parse) => {
-      const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
-      const rawRole = group(m, 'roleA') || group(m, 'roleB') || group(m, 'roleC');
+      const rawCity =
+        group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC') || group(m, 'cityD');
+      const rawRole =
+        group(m, 'roleA') || group(m, 'roleB') || group(m, 'roleC') || group(m, 'roleD');
       if (rawCity === '' || rawRole === '') return null;
       const city = rawCity
         .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
@@ -395,7 +721,8 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
         role === 'recorder-treasurer' ||
         role === 'treasurer-recorder' ||
         role === 'city recorder-treasurer' ||
-        role === 'clerk-recorder-treasurer'
+        role === 'clerk-recorder-treasurer' ||
+        role === 'recorder'
           ? ['recorder-treasurer', 'clerk-treasurer']
           : role === 'clerk-treasurer' || role === 'city clerk-treasurer'
             ? ['clerk-treasurer', 'recorder-treasurer']
@@ -408,6 +735,24 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
           const title = normaliseOfficeText(o.title);
           return tokens.some((token) => title.includes(token));
         }),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    // Single-seat municipal council contests (`City Council Ward 1 Position 2`, `Alderman`,
+    // `Council Member`, `C.M.`, `CC`, `City Director`, `W1 P2`). Maps only to the matching
+    // single-seat office (`seats === 1`), never to a whole multi-seat board.
+    id: 'municipal-council',
+    test: /^(?=.*\b(?:ward|district|dist\.?|position|pos\.?|po\.?|seat|w-?\d{1,2}\s+p-?\d{1,2})).+$/u,
+    resolve: (_m, row, parse) => {
+      const parsed = parseArCouncilContest(row.office_text);
+      if (parsed === null) return null;
+      const cityKey = arUnitKey(parse, 'city', parsed.city, ['city', 'town']);
+      if (cityKey === null) return null;
+      return pickOne(
+        parse.offices.filter((office) => officeMatchesCouncilSeat(office, cityKey, parsed)),
         row,
         parse,
       );
@@ -444,6 +789,9 @@ export function arContestRuleOf(
 ): { rule: ArContestRule; match: RegExpExecArray } | null {
   const text = normaliseOfficeText(contestName);
   for (const rule of AR_CONTEST_RULES) {
+    if (rule.id === 'municipal-council') {
+      if (parseArCouncilContest(contestName) === null) continue;
+    }
     const match = rule.test.exec(text);
     if (match !== null) return { rule, match };
   }

@@ -1,16 +1,19 @@
 // Pennsylvania sitting elected county Prothonotaries, Clerks of Courts, and Registers of Wills
 // from the Unified Judicial System of Pennsylvania (`https://www.pacourts.us/courts/courts-of-common-pleas/...`).
 //
-// Under 16 Pa.C.S. § 14102, Pennsylvania counties elect these court officers according to statutory
-// county class:
-// - 2A/3rd/4th class (18 counties): separate Prothonotary, Clerk of Courts, and Register of Wills
-//   and Clerk of Orphans' Court.
-// - 5th class (7 counties): combined Prothonotary and Clerk of Courts, plus Register of Wills and
-//   Clerk of Orphans' Court.
-// - 6th/7th class (28 counties): combined Prothonotary and Clerk of Courts, plus Register of Wills,
-//   Recorder of Deeds and Clerk of Orphans' Court.
-// - 8th class (6 counties): single combined Prothonotary, Clerk of Courts, Clerk of Orphans' Court,
-//   Register of Wills and Recorder of Deeds.
+// Under 16 Pa.C.S. § 14102 (and preserved local-law exceptions under § 14102(e), (g), (h)),
+// Pennsylvania counties elect these court officers according to statutory county class and local law:
+// - Separate Prothonotary + Clerk of Courts (23 counties): 18 2A/3rd/4th-class counties plus
+//   Adams, Carbon, Crawford, Greene, and Somerset.
+// - Mercer County (5th class): standalone Prothonotary plus combined Clerk of Courts, Register of
+//   Wills and Clerk of Orphans' Court.
+// - Combined Prothonotary and Clerk of Courts (31 counties): 5 remaining 5th-class counties,
+//   24 remaining 6th/7th-class counties, plus Montour and Potter (8th-class local-law splits).
+// - Separate Register of Wills and Clerk of Orphans' Court (27 counties): 18 2A/3rd/4th-class
+//   counties, 6 5th-class counties (all except Mercer), plus Carbon, McKean, and Somerset.
+// - Combined Register of Wills, Recorder of Deeds and Clerk of Orphans' Court (27 counties):
+//   25 remaining 6th/7th-class counties plus Montour and Potter.
+// - 8th-class five-office combined row office (4 counties): Cameron, Forest, Fulton, Sullivan.
 // - Philadelphia (1st class): Philadelphia Register of Wills.
 // Home-rule counties with appointed court-record directors (Allegheny, Delaware, Erie, Lackawanna,
 // Lehigh, Luzerne, Northampton) are excluded. Reads only county and officer name (`<strong>`);
@@ -65,12 +68,81 @@ export const PA_PACOURTS_CLERKS: DirectorySource = {
 const MAX_BYTES = 1_000_000;
 const IsoDateSchema = z.iso.date();
 
-const SEPARATE_OFFICE_COUNTIES: ReadonlySet<string> = new Set([
+/** 23 PA counties electing separate Prothonotary and Clerk of Courts. */
+const SEPARATE_PROTHONOTARY_CLERK_COUNTIES: ReadonlySet<string> = new Set([
+  'Adams County',
   'Beaver County',
   'Berks County',
   'Bucks County',
   'Butler County',
   'Cambria County',
+  'Carbon County',
+  'Centre County',
+  'Chester County',
+  'Crawford County',
+  'Cumberland County',
+  'Dauphin County',
+  'Fayette County',
+  'Franklin County',
+  'Greene County',
+  'Lancaster County',
+  'Monroe County',
+  'Montgomery County',
+  'Schuylkill County',
+  'Somerset County',
+  'Washington County',
+  'Westmoreland County',
+  'York County',
+]);
+
+/** Mercer County elects a standalone Prothonotary and a dual Clerk of Courts / Register of Wills. */
+const MERCER_DUAL_CLERK_REGISTER_COUNTY = 'Mercer County';
+
+/** 31 PA counties electing a combined Prothonotary and Clerk of Courts. */
+const COMBINED_PROTHONOTARY_CLERK_COUNTIES: ReadonlySet<string> = new Set([
+  'Armstrong County',
+  'Bedford County',
+  'Blair County',
+  'Bradford County',
+  'Clarion County',
+  'Clearfield County',
+  'Clinton County',
+  'Columbia County',
+  'Elk County',
+  'Huntingdon County',
+  'Indiana County',
+  'Jefferson County',
+  'Juniata County',
+  'Lawrence County',
+  'Lebanon County',
+  'Lycoming County',
+  'McKean County',
+  'Mifflin County',
+  'Montour County',
+  'Northumberland County',
+  'Perry County',
+  'Pike County',
+  'Potter County',
+  'Snyder County',
+  'Susquehanna County',
+  'Tioga County',
+  'Union County',
+  'Venango County',
+  'Warren County',
+  'Wayne County',
+  'Wyoming County',
+]);
+
+/** 27 PA counties electing Register of Wills and Clerk of Orphans' Court apart from Recorder of Deeds. */
+const SEPARATE_REGISTER_OF_WILLS_COUNTIES: ReadonlySet<string> = new Set([
+  'Adams County',
+  'Beaver County',
+  'Berks County',
+  'Blair County',
+  'Bucks County',
+  'Butler County',
+  'Cambria County',
+  'Carbon County',
   'Centre County',
   'Chester County',
   'Cumberland County',
@@ -78,29 +150,25 @@ const SEPARATE_OFFICE_COUNTIES: ReadonlySet<string> = new Set([
   'Fayette County',
   'Franklin County',
   'Lancaster County',
+  'Lawrence County',
+  'Lebanon County',
+  'Lycoming County',
+  'McKean County',
   'Monroe County',
   'Montgomery County',
+  'Northumberland County',
   'Schuylkill County',
+  'Somerset County',
   'Washington County',
   'Westmoreland County',
   'York County',
 ]);
 
-const FIFTH_CLASS_COUNTIES: ReadonlySet<string> = new Set([
-  'Adams County',
-  'Blair County',
-  'Lawrence County',
-  'Lebanon County',
-  'Lycoming County',
-  'Mercer County',
-  'Northumberland County',
-]);
-
-const SIXTH_SEVENTH_CLASS_COUNTIES: ReadonlySet<string> = new Set([
+/** 27 PA counties electing a combined Register of Wills, Recorder of Deeds and Clerk of Orphans' Court. */
+const COMBINED_REGISTER_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'Armstrong County',
   'Bedford County',
   'Bradford County',
-  'Carbon County',
   'Clarion County',
   'Clearfield County',
   'Clinton County',
@@ -112,12 +180,12 @@ const SIXTH_SEVENTH_CLASS_COUNTIES: ReadonlySet<string> = new Set([
   'Indiana County',
   'Jefferson County',
   'Juniata County',
-  'McKean County',
   'Mifflin County',
+  'Montour County',
   'Perry County',
   'Pike County',
+  'Potter County',
   'Snyder County',
-  'Somerset County',
   'Susquehanna County',
   'Tioga County',
   'Union County',
@@ -127,12 +195,11 @@ const SIXTH_SEVENTH_CLASS_COUNTIES: ReadonlySet<string> = new Set([
   'Wyoming County',
 ]);
 
+/** 4 eighth-class PA counties electing one five-part combined court and records officer. */
 const EIGHTH_CLASS_COUNTIES: ReadonlySet<string> = new Set([
   'Cameron County',
   'Forest County',
   'Fulton County',
-  'Montour County',
-  'Potter County',
   'Sullivan County',
 ]);
 
@@ -140,6 +207,7 @@ const ALLOWED_ROLES: ReadonlySet<string> = new Set([
   'Prothonotary',
   'Clerk of Courts',
   'Prothonotary and Clerk of Courts',
+  "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
   "Register of Wills and Clerk of Orphans' Court",
   "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
   "Prothonotary, Clerk of Courts, Clerk of Orphans' Court, Register of Wills and Recorder of Deeds",
@@ -276,34 +344,59 @@ export function buildPaPacourtsClerkRows(
     );
   };
 
-  for (const county of SEPARATE_OFFICE_COUNTIES) {
+  for (const county of SEPARATE_PROTHONOTARY_CLERK_COUNTIES) {
     emit(county, 'county', 'Prothonotary', protoMap.get(county));
     emit(county, 'county', 'Clerk of Courts', clerkMap.get(county));
-    emit(county, 'county', "Register of Wills and Clerk of Orphans' Court", regMap.get(county));
   }
 
-  for (const county of FIFTH_CLASS_COUNTIES) {
-    const p = protoMap.get(county);
-    const c = clerkMap.get(county);
-    // In 5th-class counties where one elected official holds both offices, emit the combined title.
-    if (p && c && sameOfficerName(p, c)) {
-      emit(county, 'county', 'Prothonotary and Clerk of Courts', p);
-    } else {
-      emit(county, 'county', 'Prothonotary', p);
-      emit(county, 'county', 'Clerk of Courts', c);
-    }
-    emit(county, 'county', "Register of Wills and Clerk of Orphans' Court", regMap.get(county));
+  // Mercer County elects a standalone Prothonotary and one dual Clerk of Courts, Register of
+  // Wills and Clerk of Orphans' Court.
+  emit(
+    MERCER_DUAL_CLERK_REGISTER_COUNTY,
+    'county',
+    'Prothonotary',
+    protoMap.get(MERCER_DUAL_CLERK_REGISTER_COUNTY),
+  );
+  const mercerClerk = clerkMap.get(MERCER_DUAL_CLERK_REGISTER_COUNTY);
+  const mercerReg = regMap.get(MERCER_DUAL_CLERK_REGISTER_COUNTY);
+  if (mercerReg && (!mercerClerk || sameOfficerName(mercerClerk, mercerReg))) {
+    emit(
+      MERCER_DUAL_CLERK_REGISTER_COUNTY,
+      'county',
+      "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
+      mercerReg,
+    );
+  } else if (!mercerReg && mercerClerk) {
+    emit(
+      MERCER_DUAL_CLERK_REGISTER_COUNTY,
+      'county',
+      "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
+      mercerClerk,
+    );
+  } else if (mercerClerk && mercerReg) {
+    unread.push(
+      `${MERCER_DUAL_CLERK_REGISTER_COUNTY} | Clerk of Courts, Register of Wills and Clerk of Orphans' Court | disagree:${mercerClerk.name}/${mercerReg.name}`,
+    );
   }
 
-  for (const county of SIXTH_SEVENTH_CLASS_COUNTIES) {
+  for (const county of COMBINED_PROTHONOTARY_CLERK_COUNTIES) {
     const p = protoMap.get(county);
     const c = clerkMap.get(county);
     if (p && (!c || sameOfficerName(p, c))) {
       emit(county, 'county', 'Prothonotary and Clerk of Courts', p);
+    } else if (!p && c) {
+      emit(county, 'county', 'Prothonotary and Clerk of Courts', c);
     } else {
       emit(county, 'county', 'Prothonotary', p);
       emit(county, 'county', 'Clerk of Courts', c);
     }
+  }
+
+  for (const county of SEPARATE_REGISTER_OF_WILLS_COUNTIES) {
+    emit(county, 'county', "Register of Wills and Clerk of Orphans' Court", regMap.get(county));
+  }
+
+  for (const county of COMBINED_REGISTER_RECORDER_COUNTIES) {
     emit(
       county,
       'county',

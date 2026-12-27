@@ -240,3 +240,72 @@ export async function texasWaterAssignments(
   });
   return found;
 }
+
+/**
+ * Identifies Census-inactive Texas special-district units (`censusActive === false`) that
+ * unambiguously match an `Active` TCEQ water district in the same county and match no `Inactive`
+ * TCEQ record in that county. Restores active Texas water districts hidden by the Census flag.
+ */
+export function findTxWaterReactivatedUnits(
+  units: readonly ExpandUnit[],
+  waterRows: readonly TexasWaterRow[],
+): ReadonlySet<string> {
+  if (waterRows.length === 0) return new Set();
+  const countyByName = single(
+    units.filter((u) => u.kind === 'county'),
+    (u) => u.name.toUpperCase().replace(/ COUNTY$/u, ''),
+  );
+  const activeByKey = new Map<string, TexasWaterRow[]>();
+  const inactiveByKey = new Map<string, TexasWaterRow[]>();
+  for (const row of waterRows) {
+    const k = key(row.distict_name);
+    if (k === '') continue;
+    const map = row.activity_status === 'Active' ? activeByKey : inactiveByKey;
+    const list = map.get(k) ?? [];
+    list.push(row);
+    map.set(k, list);
+  }
+  const matchesRowCounty = (unitCounty: string | null, row: TexasWaterRow): boolean => {
+    if (!unitCounty || !row.county) return false;
+    return countyByName.get(row.county.toUpperCase())?.countyGeoid === unitCounty;
+  };
+  const reactivated = new Set<string>();
+  for (const unit of units) {
+    if (unit.kind !== 'special_district' || unit.censusActive !== false || !unit.countyGeoid) {
+      continue;
+    }
+    const k = key(unit.name);
+    if (k === '') continue;
+    const inactiveMatches = (inactiveByKey.get(k) ?? []).filter((r) =>
+      matchesRowCounty(unit.countyGeoid, r),
+    );
+    if (inactiveMatches.length > 0) continue;
+    const activeMatches = (activeByKey.get(k) ?? []).filter((r) =>
+      matchesRowCounty(unit.countyGeoid, r),
+    );
+    if (activeMatches.length === 1) {
+      reactivated.add(unit.key);
+    }
+  }
+  return reactivated;
+}
+
+/**
+ * Reads the stored Texas TCEQ `tx_water` roster snapshot from the bucket without making network
+ * requests and returns unit keys for Census-inactive Texas special districts that TCEQ lists as
+ * Active in the same county.
+ */
+export async function txWaterReactivatedUnits(
+  ctx: RunContext,
+  units: readonly ExpandUnit[],
+): Promise<ReadonlySet<string>> {
+  const water = await readRosterState(ctx, 'TX', 'tx_water', TexasWaterSchema);
+  if (!water) return new Set();
+  const reactivated = findTxWaterReactivatedUnits(units, water.payload);
+  ctx.log.info('expand.tx_water_reactivated', {
+    state: 'TX',
+    water: water.read_on,
+    reactivatedUnits: reactivated.size,
+  });
+  return reactivated;
+}

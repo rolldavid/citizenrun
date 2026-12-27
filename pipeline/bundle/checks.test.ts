@@ -744,6 +744,38 @@ describe('updateSlugRegistries', () => {
     expect(JSON.stringify(failureCounts(['slug_unique'], [check]))).not.toContain('fixture');
     expect(clashesToLeaveOut(check)).toEqual([]);
   });
+
+  it('skips loading the published full bundle when no unregistered office claims a held slug', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(bucket, 'offices', new Map([['office:1', 'wa-seattle-mayor']]));
+    let pointerReads = 0;
+    const origReadIndexFile = bucket.readIndexFile.bind(bucket);
+    bucket.readIndexFile = (key, schema) => {
+      if (key.includes('full')) pointerReads += 1;
+      return origReadIndexFile(key, schema);
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-27T00:00:00.000Z'),
+      runId: 'test-slug-no-claims',
+    });
+    const refs = new Map([
+      [
+        'wa-seattle-mayor',
+        officeRef('wa-seattle-mayor', {
+          identity: 'office:1',
+          jurisdiction_key: 'census:1',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:5363000',
+          office_type_id: 'mayor',
+        }),
+      ],
+    ]);
+    const check = await updateSlugRegistries(ctx, refs, [], true);
+    expect(check).toMatchObject({ passed: true, detail: 'collisions=0' });
+    expect(pointerReads).toBe(0);
+  });
 });
 
 describe('clashesToLeaveOut', () => {

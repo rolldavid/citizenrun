@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   IL_SUPREME_COURT,
   readIlSupremeCourt,
@@ -142,6 +143,7 @@ import {
   IL_LASALLE_PRECINCT_COMMITTEEPERSONS,
   readLaSalleCommitteepersons,
 } from '../../../sources/state-local-rosters/il-party-batch5.ts';
+import { IL_CLERK_FEED_READERS } from '../../../sources/state-local-rosters/il-clerk-feed.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -225,6 +227,8 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
   ...IL_BATCH23_READERS,
+  ...IL_CLERK_FEED_READERS,
+  ...countyLocalDirectoryReaders('IL'),
 ];
 
 export const GATED_READERS: readonly string[] = [

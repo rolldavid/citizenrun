@@ -284,6 +284,15 @@ export type DirectoryCounts = {
   readonly unread: number;
 };
 
+/** Old-to-new normalized name-key transition recorded when a reader turns surname-first names. */
+export type PersonKeyChange = {
+  readonly personId: string;
+  readonly oldName: string;
+  readonly newName: string;
+  readonly oldNameKey: string;
+  readonly newNameKey: string;
+};
+
 /** What one read of a directory came to. */
 export type DirectoryRead =
   | {
@@ -296,6 +305,8 @@ export type DirectoryRead =
       readonly failed: readonly string[];
       /** The lines that could not be read, for the coverage report (no contact data). */
       readonly unreadLines: readonly string[];
+      /** Old-to-new name-key transitions so renamed people keep a single roster key and page. */
+      readonly personKeyChanges?: readonly PersonKeyChange[];
     }
   /** The directory's terms forbid automated collection: no request is made (D-331 rule 6). */
   | { readonly kind: 'terms_refused'; readonly directory: string; readonly sentence: string }

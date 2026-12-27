@@ -508,6 +508,7 @@ describe('the county results source', () => {
   it("lists the state's dates with no request and reads a date with one adapter", async () => {
     const source = countyTableSource('CA', () => Promise.resolve([first, second, later]));
     expect(source.id).toBe('ca-county-results');
+    expect(source.backfillListedDates).toBe(true);
     expect(countyResultsSourceId('NV')).toBe('nv-county-results');
     expect(source.resolver).toBe('inventory');
     const { ctx, fetcher } = tableContext({});

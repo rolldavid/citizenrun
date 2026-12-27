@@ -50,6 +50,7 @@ function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
+    .replace(/\s*\/\s*/gu, '/')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(PARTY_PREFIX, '')
@@ -57,6 +58,7 @@ function cleanHeading(raw: string): string {
     .replace(NOTE_TAIL, '')
     .replace(PARTY_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s+county$/u, '')
     .trim();
 }
 
@@ -205,23 +207,66 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
   );
 }
 
-const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
-  commission: { type: 'county-commission', suffix: 'commission' },
-  commissioner: { type: 'county-commission', suffix: 'commission' },
-  executive: { type: 'county-executive', suffix: 'executive' },
-  'county mayor': { type: 'county-executive', suffix: 'executive' },
-  assessor: { type: 'county-assessor', suffix: 'assessor' },
-  attorney: { type: 'district-attorney', suffix: 'attorney' },
-  'county attorney': { type: 'district-attorney', suffix: 'attorney' },
-  'district attorney': { type: 'district-attorney', suffix: 'district attorney' },
-  auditor: { type: 'county-row-other', suffix: 'auditor' },
-  clerk: { type: 'county-clerk', suffix: 'clerk' },
-  'clerk/auditor': { type: 'county-clerk', suffix: 'clerk' },
-  'clerk-auditor': { type: 'county-clerk', suffix: 'clerk' },
-  recorder: { type: 'county-row-other', suffix: 'recorder' },
-  sheriff: { type: 'sheriff', suffix: 'sheriff' },
-  surveyor: { type: 'county-row-other', suffix: 'surveyor' },
-  treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
+const COUNTY_ROLES: Readonly<
+  Record<
+    string,
+    { readonly type: string; readonly suffixes: readonly string[]; readonly fallbackType?: string }
+  >
+> = {
+  commission: { type: 'county-commission', suffixes: ['commission'] },
+  commissioner: { type: 'county-commission', suffixes: ['commission'] },
+  'commissioner/surveyor': { type: 'county-commission', suffixes: ['commission'] },
+  'commissioner-surveyor': { type: 'county-commission', suffixes: ['commission'] },
+  executive: { type: 'county-executive', suffixes: ['executive', 'executive/surveyor'] },
+  'executive/surveyor': { type: 'county-executive', suffixes: ['executive/surveyor', 'executive'] },
+  'executive-surveyor': { type: 'county-executive', suffixes: ['executive/surveyor', 'executive'] },
+  'county mayor': { type: 'county-executive', suffixes: ['executive'] },
+  assessor: { type: 'county-assessor', suffixes: ['assessor'] },
+  attorney: { type: 'district-attorney', suffixes: ['attorney'] },
+  'county attorney': { type: 'district-attorney', suffixes: ['attorney'] },
+  'district attorney': { type: 'district-attorney', suffixes: ['district attorney'] },
+  auditor: { type: 'county-row-other', suffixes: ['auditor'] },
+  controller: { type: 'county-row-other', suffixes: ['controller', 'auditor'] },
+  'county controller': { type: 'county-row-other', suffixes: ['controller', 'auditor'] },
+  clerk: { type: 'county-clerk', suffixes: ['clerk', 'clerk/auditor'] },
+  'clerk/auditor': { type: 'county-clerk', suffixes: ['clerk/auditor', 'clerk'] },
+  'clerk-auditor': { type: 'county-clerk', suffixes: ['clerk/auditor', 'clerk'] },
+  'clerk and auditor': { type: 'county-clerk', suffixes: ['clerk/auditor', 'clerk'] },
+  'clerk & auditor': { type: 'county-clerk', suffixes: ['clerk/auditor', 'clerk'] },
+  recorder: {
+    type: 'county-row-other',
+    suffixes: ['recorder', 'recorder/surveyor', 'recorder/treasurer'],
+  },
+  'recorder/surveyor': { type: 'county-row-other', suffixes: ['recorder/surveyor', 'recorder'] },
+  'recorder-surveyor': { type: 'county-row-other', suffixes: ['recorder/surveyor', 'recorder'] },
+  'recorder and surveyor': {
+    type: 'county-row-other',
+    suffixes: ['recorder/surveyor', 'recorder'],
+  },
+  'recorder & surveyor': { type: 'county-row-other', suffixes: ['recorder/surveyor', 'recorder'] },
+  'recorder/treasurer': {
+    type: 'county-row-other',
+    suffixes: ['recorder/treasurer', 'recorder'],
+    fallbackType: 'county-treasurer',
+  },
+  'recorder-treasurer': {
+    type: 'county-row-other',
+    suffixes: ['recorder/treasurer', 'recorder'],
+    fallbackType: 'county-treasurer',
+  },
+  'treasurer/recorder': {
+    type: 'county-row-other',
+    suffixes: ['recorder/treasurer', 'recorder'],
+    fallbackType: 'county-treasurer',
+  },
+  'treasurer-recorder': {
+    type: 'county-row-other',
+    suffixes: ['recorder/treasurer', 'recorder'],
+    fallbackType: 'county-treasurer',
+  },
+  sheriff: { type: 'sheriff', suffixes: ['sheriff'] },
+  surveyor: { type: 'county-row-other', suffixes: ['surveyor'] },
+  treasurer: { type: 'county-treasurer', suffixes: ['treasurer'] },
 };
 
 export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
@@ -371,24 +416,41 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>district attorney|county attorney|county mayor|clerk\/auditor|clerk-auditor|commissioner|commission|executive|assessor|attorney|auditor|recorder|sheriff|surveyor|treasurer|clerk)`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>district attorney|county attorney|county mayor|county controller|commissioner\/surveyor|commissioner-surveyor|executive\/surveyor|executive-surveyor|clerk\/auditor|clerk-auditor|clerk (?:and|&) auditor|recorder\/surveyor|recorder-surveyor|recorder (?:and|&) surveyor|recorder\/treasurer|recorder-treasurer|treasurer\/recorder|treasurer-recorder|commissioner|commission|executive|assessor|attorney|auditor|controller|recorder|sheriff|surveyor|treasurer|clerk)`,
     ),
     resolve: (m, row, parse) => {
       const county = utCounty(m.groups?.['county'] ?? '', row, parse);
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (county === null || role === undefined) return null;
-      const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
-      return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === county.key &&
-            office.officeTypeId === role.type &&
-            normaliseOfficeText(office.title) === wanted,
-        ),
-        row,
-        parse,
-      );
+      const countyNorm = normaliseOfficeText(county.name);
+      for (const suffix of role.suffixes) {
+        const wanted = `${countyNorm} ${suffix}`;
+        const matched = pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === county.key &&
+              office.officeTypeId === role.type &&
+              normaliseOfficeText(office.title) === wanted,
+          ),
+          row,
+          parse,
+        );
+        if (matched !== null) return matched;
+      }
+      if (role.fallbackType !== undefined) {
+        return pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === county.key &&
+              office.officeTypeId === role.fallbackType,
+          ),
+          row,
+          parse,
+        );
+      }
+      return null;
     },
   },
   {

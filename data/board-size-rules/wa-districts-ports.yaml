@@ -1,0 +1,1313 @@
+# Washington verified local board sizes, default-size corrections, five-seat port
+# commissions, and non-directly-elected fire authority removals corroborated across
+# the Washington State Auditor FIT register and certified odd-year ballot results.
+schema_version: 1
+sources:
+  - url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+    quote: 'Washington State Auditor Financial Intelligence Tool local governments register (governingBodySize, governingBodyOriginsDesc, entityDescription).'
+  - url: https://results.vote.wa.gov/results/20251104/export/20251104_AllCounties.csv
+    quote: 'Washington Secretary of State certified odd-year local general election results (2021, 2023, 2025) numbered board positions.'
+  - url: https://voter.votewa.gov/ScheduledRaces.aspx
+    quote: Washington Secretary of State VoteWA scheduled races register (2026-2032).
+sizes:
+  - state: WA
+    unit_key: census:114621
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:114652
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:114678
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1052 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114701
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:114710
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #0833 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114715
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2133 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114722
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114757
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1227 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114778
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:114811
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: District'
+    arrangement: district
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:114840
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:136093
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136103
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136139
+    office_type_id: water-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:136156
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1157 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136164
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:136169
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:136180
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136182
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:136200
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2215 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136202
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 3 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136211
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2246 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136222
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136237
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:136239
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136247
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136248
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136264
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136269
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136273
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1252 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136277
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1257 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136280
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136287
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: Position'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:136308
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136311
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:136312
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:136347
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2622 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:140713
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:140727
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1258 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:140735
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:158764
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158775
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158776
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158808
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158812
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158831
+    office_type_id: water-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:158837
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1069 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158844
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:158862
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158864
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1084 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158866
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:158870
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158876
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158878
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:158886
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158887
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158916
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1113 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158963
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:158970
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2240 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158973
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: Position'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158983
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:158992
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2139 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:158997
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1163 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159021
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1181 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159023
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:159031
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1185 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159036
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:159045
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:159047
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:159052
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1206 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159054
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:159085
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:159091
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1238 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159115
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 3 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:159133
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1255 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159139
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2562 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159140
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: Position'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159142
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:159157
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2302 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159164
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: Position'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159213
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1307 (7 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159223
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2587 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159233
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2594 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159236
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2596 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159249
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2316 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159273
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1346 (5 elected) corroborated by certified WA odd-year ballots; text says five, the number field six'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159276
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1351 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159277
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1352 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159295
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:159318
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2941 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159319
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2902 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159325
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159340
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2330 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:159355
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:159356
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176811
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176811
+    office_type_id: mayor
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176813
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176814
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176819
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176827
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176832
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176849
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176891
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176893
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:176899
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:187891
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:187893
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:187894
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:187910
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:191772
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:191781
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2546 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:191782
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:191787
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:192996
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2678 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:193012
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:194185
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:196010
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:202776
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2684 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:202781
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:202783
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:205584
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:205604
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:205608
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1060 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:205619
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:205620
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:205626
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:207323
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:207337
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2209 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:207340
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:207341
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021): positions 2 3 5'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:207346
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:207350
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3'
+    grade: A
+  - state: WA
+    unit_key: census:207359
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:207362
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5; seat labels: District 1 to 3, Position 4 and 5'
+    arrangement: mixed
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:207376
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5 6 7'
+    grade: A
+  - state: WA
+    unit_key: census:209724
+    office_type_id: mayor
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:209726
+    office_type_id: mayor
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 6 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:209752
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 8 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:211959
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #1049 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:217302
+    office_type_id: hospital-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 3 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:235965
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:237142
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register #2508 (5 elected) corroborated by certified WA odd-year ballots'
+    grade: A
+    replaces_default: true
+  - state: WA
+    unit_key: census:237562
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:245474
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:245475
+    office_type_id: hospital-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 7 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:245485
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:250025
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:250026
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'WA certified ballots (2021 2023 2025): positions 1 2 3 4 5'
+    grade: A
+  - state: WA
+    unit_key: census:250862
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+  - state: WA
+    unit_key: census:251244
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 3 Elected; checker: register text says five, number field says 3'
+    grade: B
+  - state: WA
+    unit_key: census:253075
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'State Auditor register: 5 Elected'
+    grade: A
+removals:
+  - state: WA
+    unit_key: census:114721
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+  - state: WA
+    unit_key: census:158953
+    office_type_id: fire-district-board
+    reason: appointed_not_elected
+    source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+    remove_sized: true
+  - state: WA
+    unit_key: census:223930
+    office_type_id: fire-district-board
+    reason: appointed_not_elected
+    source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+    remove_sized: true
+  - state: WA
+    unit_key: census:241342
+    office_type_id: fire-district-board
+    reason: appointed_not_elected
+    source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+    remove_sized: true

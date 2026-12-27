@@ -47,6 +47,35 @@ export function mayBeFewGivers(r: {
     : r.cents <= STATE_FEW_GIVERS_CENTS;
 }
 
+/** The most elections a person has in one cycle, as money_person_cycles holds them. */
+const MOST_ELECTIONS = 4;
+const NEWEST_LIMIT_CYCLE = Math.max(...Object.keys(INDIVIDUAL_LIMIT_CENTS_BY_CYCLE).map(Number));
+
+/**
+ * Whether two sums of one period's gifts, taken from each other, leave what a few people may have
+ * given. An unknown number of elections counts as the most there can be, and a cycle without a limit
+ * uses the newest known one: the most four people may give stays an amount, never everything.
+ */
+export function partFewGivers(
+  period: { scope: string; cycle: number; electionsInCycle: number | null },
+  aCents: number,
+  bCents: number,
+): boolean {
+  const cents = Math.abs(aCents - bCents);
+  return (
+    cents > 0 &&
+    mayBeFewGivers({
+      scope: period.scope,
+      cents,
+      cycle:
+        INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[period.cycle] === undefined
+          ? NEWEST_LIMIT_CYCLE
+          : period.cycle,
+      electionsInCycle: period.electionsInCycle ?? MOST_ELECTIONS,
+    })
+  );
+}
+
 /** True when a count of people may be printed. */
 export function mayCountPeople(n: number): boolean {
   return n >= SMALL_GROUP_MIN;

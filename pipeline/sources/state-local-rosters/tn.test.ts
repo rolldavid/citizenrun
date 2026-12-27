@@ -110,9 +110,12 @@ describe('Tennessee county officer directories', () => {
     names[0] = 'Fentress';
     names[1] = 'Davidson County';
     names[2] = 'Cannon County';
+    names[3] = 'Moore County';
+    names[4] = 'Trousdale County';
     const read = parseTennesseeSheriffs(directory(names), day);
     if (read.kind !== 'ok') throw Error('fixture not parsed');
-    expect(read.counts).toMatchObject({ documents: 1, holders: 93, unread: 2 });
+    // Only Davidson County remains held on the sheriff list; Cannon, Moore, and Trousdale pass.
+    expect(read.counts).toMatchObject({ documents: 1, holders: 94, unread: 1 });
     expect(read.rows[0]).toMatchObject({
       officeTitle: 'Sheriff',
       unit: { name: 'Fentress County' },
@@ -161,6 +164,43 @@ describe('Tennessee county officer directories', () => {
     );
     expect(tennesseeOfficeTitle('Fixture County', 'Trustee')).toBe('Fixture County Trustee');
     expect(tennesseeOfficeTitle('Fixture County', 'Deputy Sheriff')).toBeNull();
+    // Released offices from the held list now resolve cleanly.
+    expect(tennesseeOfficeTitle('Hancock County', 'Trustee')).toBe('Hancock County Trustee');
+    expect(tennesseeOfficeTitle('Polk County', 'Trustee')).toBe('Polk County Trustee');
+    expect(tennesseeOfficeTitle('Cannon County', 'Sheriff')).toBe('Cannon County Sheriff');
+    expect(tennesseeOfficeTitle('Loudon County', 'Assessor')).toBe(
+      'Loudon County Assessor of Property',
+    );
+    expect(tennesseeOfficeTitle('Loudon County', 'Trustee')).toBe('Loudon County Trustee');
+    expect(tennesseeOfficeTitle('Loudon County', 'Sheriff')).toBe('Loudon County Sheriff');
+    expect(tennesseeOfficeTitle('Sevier County', 'Sheriff')).toBe('Sevier County Sheriff');
+    // Moore and Trousdale map to their consolidated metro office titles (both from county and metro names).
+    expect(tennesseeOfficeTitle('Moore County', 'Sheriff')).toBe(
+      'Lynchburg, Moore County metropolitan government Sheriff',
+    );
+    expect(
+      tennesseeOfficeTitle('Lynchburg, Moore County metropolitan government', 'Assessor'),
+    ).toBe('Lynchburg, Moore County metropolitan government Assessor of Property');
+    expect(tennesseeOfficeTitle('Trousdale County', 'Trustee')).toBe(
+      'Hartsville/Trousdale County Trustee',
+    );
+    expect(tennesseeOfficeTitle('Hartsville/Trousdale County', 'Sheriff')).toBe(
+      'Hartsville/Trousdale County Sheriff',
+    );
+    expect(
+      inTennesseeScope(
+        {
+          ...row,
+          unit_kind: 'city',
+          unit_name: 'Hartsville/Trousdale County',
+        },
+        day,
+      ),
+    ).toBe(true);
+    // Confirmed conflicts and Davidson County stay held.
+    expect(tennesseeOfficeTitle('Macon County', 'Assessor')).toBeNull();
+    expect(tennesseeOfficeTitle('Crockett County', 'Trustee')).toBeNull();
+    expect(tennesseeOfficeTitle('Davidson County', 'Sheriff')).toBeNull();
   });
 });
 function countyLabels() {
@@ -207,9 +247,9 @@ describe('Tennessee directory reads', () => {
   });
 });
 
-it('matches a Tennessee trustee only to the exact office and protects occupied seats', () => {
-  expect(tennesseeOfficeTitle('Loudon County', 'Trustee')).toBeNull();
-  expect(tennesseeOfficeTitle('Sevier County', 'Sheriff')).toBeNull();
+it('matches a Tennessee trustee only to the exact office and keeps confirmed conflicts held', () => {
+  expect(tennesseeOfficeTitle('Crockett County', 'Trustee')).toBeNull();
+  expect(tennesseeOfficeTitle('Macon County', 'Assessor')).toBeNull();
   const read = parseTennesseeComptroller(taxData(), day);
   if (read.kind !== 'ok') throw new Error('No directory rows');
   const trustee = read.rows.find((r) => r.officeTitle === 'Trustee');

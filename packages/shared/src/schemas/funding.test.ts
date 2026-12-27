@@ -228,6 +228,7 @@ const COMMITTEE: CommitteeDetail = {
   ],
   registrant: null,
   sources: [],
+  campaignOf: null,
   stateLobbying: [],
   links: [],
   changes: [],

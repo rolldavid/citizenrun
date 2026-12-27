@@ -38,6 +38,7 @@ export const DerivedCycleRowSchema = z
     result_key: SourceKeySchema.nullable(),
     checked_at: IsoInstantSchema.nullable(),
     basis: z.enum(['result', 'page']).optional(),
+    election_date: IsoDateSchema.optional(),
     date_schedule: z
       .string()
       .regex(/^[a-z0-9_]+$/)
@@ -155,12 +156,15 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     throw new OfficeRefUnscheduled();
   }
   const passPlaceKeys = PLACE_KEYED_RULES_STATES.has(state);
+  const passJurisdictionKey =
+    passPlaceKeys ||
+    (state === 'NY' && row.schedule === 'ny_muni_town' && row.jurisdiction_kind === 'township');
   return {
     state,
     templateKey: row.template_key ?? row.office_type_id,
     officeTypeId: row.office_type_id,
     jurisdictionKind: row.jurisdiction_kind,
-    ...(passPlaceKeys ? { jurisdictionKey: row.jurisdiction_key } : {}),
+    ...(passJurisdictionKey ? { jurisdictionKey: row.jurisdiction_key } : {}),
     ...(passPlaceKeys ||
     (state === 'WI' &&
       (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')) ||

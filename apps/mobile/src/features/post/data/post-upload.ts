@@ -17,7 +17,8 @@ import { playHaptic } from '@/ui/haptic';
 
 import type { CreateFailure, PostInMaking, PostUploadViewModel } from '../view-models/create.types';
 
-import { requestPostTicket, sendCreatePost } from './post-requests';
+import { loadFirstPicture } from './load-pictures';
+import { announceFile, discardFile, requestPostTicket, sendCreatePost } from './post-requests';
 import type { PostTagInput } from './post-requests';
 import { postUploadState, setState } from './post-upload-state';
 import { forgetWithdrawals, keepPost, withdrawPost } from './post-withdrawals';
@@ -50,6 +51,7 @@ type Running = {
   abort: AbortController;
   files: PreparedFile[] | null; // null until a video is prepared
   keys: (string | null)[]; // the key of each file the bucket took
+  uploadIds: (string | null)[]; // the upload of each file the bucket took
   tickets: (UploadTicket | null)[]; // a ticket kept for a retry after a network failure
   ahead: (Ahead | null)[]; // each file as it was sent while the caption was written
   busy: boolean; // a phase is running; a second retry does nothing
@@ -104,6 +106,13 @@ function stopAhead(current: Running): void {
   current.ahead = current.ahead.map(() => null);
 }
 
+/** Throws away what the bucket took of a post that was not made. */
+function discardSent(current: Running): void {
+  for (const uploadId of current.uploadIds) {
+    if (uploadId !== null) void discardFile(uploadId);
+  }
+}
+
 /** Ends the job: aborts what runs, releases its files and removes the caption's draft. */
 function end(current: Running): void {
   current.abort.abort();
@@ -115,14 +124,15 @@ function end(current: Running): void {
 }
 
 /**
- * The person's own discard. The files the bucket took belong to no post and are swept there; a post
- * that may have been made is deleted, now or when E-POST-01 has answered.
+ * The person's own discard. A post that may have been made is deleted, now or when E-POST-01 has
+ * answered; else the files the bucket took are thrown away.
  */
 function discard(current: Running): void {
   if (running !== current) return;
   end(current);
   if (current.busy) current.isWithdrawn = true;
   else if (current.mayExist) withdrawPost(current.job.postId);
+  else discardSent(current);
 }
 
 /** The refusals that a change of the post, or another day, can answer (rule 9). */
@@ -156,6 +166,8 @@ function fail(current: Running, failure: CreateFailure, canRetry: boolean): Step
 /** The job was discarded, or its request aborted: nothing more is done or shown. */
 function quietStop(current: Running): Step {
   current.busy = false;
+  // What was sent until then goes too, unless a post may hold it. After a sign-out it is the sweep's.
+  if (current.isWithdrawn && !current.mayExist && current.session === session) discardSent(current);
   return STOP;
 }
 
@@ -190,6 +202,7 @@ async function prepareVideo(current: Running, item: PickedVideo): Promise<Step> 
     case 'ready':
       current.files = [outcome.file];
       current.keys = [null];
+      current.uploadIds = [null];
       current.tickets = [null];
       return NEXT;
     case 'rejected':
@@ -286,6 +299,7 @@ async function sendFile(
     current.ahead[index] = null;
     if (key !== null) {
       current.keys[index] = key;
+      current.uploadIds[index] = ahead.uploadId();
       return NEXT;
     }
     // It did not arrive: it is sent here, as if for the first time.
@@ -315,6 +329,9 @@ async function sendFile(
     switch (sent.kind) {
       case 'sent':
         current.keys[index] = sent.key;
+        current.uploadIds[index] = ticket.uploadId;
+        // The files after it take their time; the post comes at once after the last.
+        if (index < files.length - 1) void announceFile(ticket.uploadId, current.job.postId);
         return NEXT;
       case 'expired':
         if (renewed) return fail(current, 'upload_failed', true);
@@ -362,6 +379,7 @@ function createFailure(
   if (code === 'upload_invalid') {
     // The retry sends every file again with new tickets.
     current.keys = current.keys.map(() => null);
+    current.uploadIds = current.uploadIds.map(() => null);
     current.tickets = current.tickets.map(() => null);
     return { failure: 'upload_failed', canRetry: true };
   }
@@ -390,6 +408,10 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
   });
   // Once in doubt it stays so: a later refusal says nothing of a request whose answer was lost.
   if (answer.ok || !isRefusal(answer.failure)) current.mayExist = true;
+  // Live in its first answer: it enters the feed with its picture there.
+  if (answer.ok && answer.value.status === 'live' && isLive(current)) {
+    await loadFirstPicture(answer.value);
+  }
   if (!isLive(current)) {
     // After a sign-out it is no longer this session's to delete.
     if (current.isWithdrawn && current.mayExist && current.session === session) {
@@ -456,7 +478,7 @@ function followSession(): void {
 }
 
 export const postUpload: {
-  sendAhead: (sources: readonly AheadSource[]) => void; // while the caption is still being written
+  sendAhead: (sources: readonly AheadSource[], postId: string) => void; // while the caption is still being written
   stopAhead: (sources: readonly AheadSource[]) => void; // before the files are released
   start: (job: PostUploadJob, client: QueryClient) => boolean; // false (and nothing starts) while a job exists
   getState: () => PostUploadViewModel;
@@ -469,9 +491,9 @@ export const postUpload: {
   leaveIt: () => void; // Create keeps what it holds: the refused post stays in Home's row
   resetForTests: () => void;
 } = {
-  sendAhead: (sources) => {
+  sendAhead: (sources, postId) => {
     followSession();
-    sendAhead.start(sources);
+    sendAhead.start(sources, postId);
   },
   stopAhead: sendAhead.stop,
   start: (job, client) => {
@@ -487,6 +509,7 @@ export const postUpload: {
       abort: new AbortController(),
       files: files === null ? null : [...files],
       keys: Array.from({ length: count }, () => null),
+      uploadIds: Array.from({ length: count }, () => null),
       tickets: Array.from({ length: count }, () => null),
       ahead: sources.map((source) => sendAhead.take(source)),
       busy: false,
@@ -515,6 +538,8 @@ export const postUpload: {
     if (current?.isWanted !== true) return null;
     running = null;
     stopAhead(current);
+    // The refused post took none of its files: they are sent again.
+    discardSent(current);
     const { job } = current;
     if (job.media.kind === 'video') {
       // The file made to be sent is made again; the web sends the picked one itself.

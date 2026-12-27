@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NJ_FIRE_DISTRICTS,
+  readNjFireDistricts,
+} from '../../../sources/state-local-rosters/nj-fire-districts.ts';
 import { SUSSEX_COMMITTEE, readSussex } from '../../../sources/state-local-rosters/nj-sussex.ts';
 import { NJ_DCA, readNjMayors } from '../../../sources/state-local-rosters/nj-mayors.ts';
 import {
@@ -18,11 +22,15 @@ import {
 import {
   NJ_ESSEX_DEMOCRATIC_COMMITTEE,
   readNjEssexDemocraticCommittee,
-  NJ_SOMERSET_DEMOCRATIC_COMMITTEE,
-  readNjSomersetDemocraticCommittee,
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE,
   readNjCumberlandRepublicanCommittee,
 } from '../../../sources/state-local-rosters/nj-party-batch16.ts';
+import {
+  NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
+  readNjSomersetBoardDemocraticCommittee,
+  NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE,
+  readNjSomersetBoardRepublicanCommittee,
+} from '../../../sources/state-local-rosters/nj-somerset-board.ts';
 import {
   NJ_MORRIS_DEMOCRATIC_COMMITTEE,
   readMorrisDemocraticCommittee,
@@ -39,7 +47,6 @@ import {
   NJ_DOE_SCHOOL_ETHICS,
   readNjDoeSchoolEthics,
 } from '../../../sources/state-local-rosters/nj-doe-school-ethics.ts';
-import { NJ_DCA_FDS, readNjDcaFds } from '../../../sources/state-local-rosters/nj-dca-fds.ts';
 import {
   NJ_JERSEYCITY_COUNCIL,
   readJerseyCityCouncil,
@@ -76,7 +83,7 @@ import {
 export const READERS: readonly DirectoryReader[] = [
   [NJ_DCA, readNjMayors],
   [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
-  [SUSSEX_COMMITTEE.key, readSussex],
+  [SUSSEX_COMMITTEE.key, (ctx) => readSussex(ctx)],
   [NJ_DEMOCRATIC_COUNTY_CHAIRS.key, readNjDemocraticCountyChairs],
   [NJ_DEMOCRATIC_STATE_COMMITTEE.key, readNjDemocraticStateCommittee],
   [NJ_REPUBLICAN_COUNTY_CHAIRS.key, readNjRepublicanCountyChairs],
@@ -94,13 +101,20 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_BURLINGTON_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjBurlingtonDemocraticCommittee(ctx)],
   [NJ_CAMDEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCamdenRepublicanCommittee(ctx)],
   [NJ_ESSEX_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjEssexDemocraticCommittee(ctx)],
-  [NJ_SOMERSET_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjSomersetDemocraticCommittee(ctx)],
+  [
+    NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE.key,
+    (ctx) => readNjSomersetBoardDemocraticCommittee(ctx),
+  ],
+  [
+    NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE.key,
+    (ctx) => readNjSomersetBoardRepublicanCommittee(ctx),
+  ],
   [NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCumberlandRepublicanCommittee(ctx)],
   [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
   [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
   [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
-  [NJ_DCA_FDS.key, (ctx) => readNjDcaFds(ctx)],
+  [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
@@ -116,7 +130,8 @@ export const GATED_READERS: readonly string[] = [
   NJ_BURLINGTON_DEMOCRATIC_COMMITTEE.key,
   NJ_CAMDEN_REPUBLICAN_COMMITTEE.key,
   NJ_ESSEX_DEMOCRATIC_COMMITTEE.key,
-  NJ_SOMERSET_DEMOCRATIC_COMMITTEE.key,
+  NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE.key,
+  NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE.key,
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key,
   NJ_OCEAN_DEMOCRATIC_COMMITTEE.key,
   NJ_OCEAN_REPUBLICAN_COMMITTEE.key,

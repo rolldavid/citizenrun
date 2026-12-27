@@ -1,0 +1,12 @@
+{
+  "url": "https://avfcwd.specialdistrict.org/board-members",
+  "fetchedAt": "2026-12-27T07:25:00.000Z",
+  "sha256": "bdcfbb1dc2d3a45477bf7b61cd9df65fd12f8e1d6f934f2fa94e5cd809dbc98f",
+  "contentType": "text/html",
+  "originalSha256": "a281f178f755d0cca0817e58094a4f8af698ff66da5b11aaf3f2313d27eaed7c",
+  "transformations": [
+    "extracted main board intro article and member card articles from the live official Streamline page",
+    "removed site chrome, scripts, styles, and all contact fields (email addresses, phone numbers, and mailing addresses)",
+    "removed remote image tags"
+  ]
+}

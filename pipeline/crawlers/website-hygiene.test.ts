@@ -134,6 +134,19 @@ describe('website-hygiene', () => {
 
     expect(
       resolveWebsiteHygiene({
+        webAddress: 'http://www.fairmount-in.us/',
+        state: 'IN',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'fairmount-in.us',
+      reason: 'parked_sale_page',
+      needsDiscovery: true,
+    });
+
+    expect(
+      resolveWebsiteHygiene({
         webAddress: 'https://www.example-town.gov/',
         state: 'CO',
         kind: 'city',
@@ -141,6 +154,75 @@ describe('website-hygiene', () => {
     ).toEqual({
       action: 'keep',
       url: 'https://www.example-town.gov/',
+    });
+  });
+
+  it('clears per-unit wrong sites without blocking the rightful owner municipality', () => {
+    // Madison Township (IN) listed the City of Madison site; clearing it keeps City of Madison intact.
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://www.madison-in.gov/',
+        unitId: 'census:164205',
+        state: 'IN',
+        kind: 'township',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'madison-in.gov',
+      reason: 'held_other_owner',
+      needsDiscovery: true,
+    });
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://www.madison-in.gov/',
+        unitId: 'census:999999',
+        state: 'IN',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'keep',
+      url: 'https://www.madison-in.gov/',
+    });
+
+    // Town of Boley (OK) listed the City of Shawnee site; clearing it keeps City of Shawnee intact.
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://www.shawneeok.org/',
+        unitId: 'census:133017',
+        state: 'OK',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'shawneeok.org',
+      reason: 'held_other_owner',
+      needsDiscovery: true,
+    });
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://www.shawneeok.org/',
+        unitId: 'census:999998',
+        state: 'OK',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'keep',
+      url: 'https://www.shawneeok.org/',
+    });
+
+    // Town of Clay City (IN) listed a community foundation site.
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://www.claycity.net/',
+        unitId: 'census:185243',
+        state: 'IN',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'claycity.net',
+      reason: 'held_other_owner',
+      needsDiscovery: true,
     });
   });
 });

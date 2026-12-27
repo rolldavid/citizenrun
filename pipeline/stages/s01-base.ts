@@ -22,12 +22,15 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import {
   loadBoundarySources,
+  loadPrecinctMaps,
   loadPrecinctRollout,
   loadRegistries,
   loadUnitOverrides,
+  precinctMapForState,
 } from '../lib/data-files.ts';
 import type {
   BoundarySource,
+  PrecinctMapEntry,
   PrecinctRolloutRow,
   RegistryEntry,
   UnitOverride,
@@ -163,6 +166,7 @@ import {
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readPrecinctMapLayer, replaceCountyVtds } from './base/precinct-maps.ts';
 import { readTexasLayer } from './base/tx-precincts.ts';
 import { readWashingtonLayer } from './base/wa-precincts.ts';
 import { readOregonLayers } from './base/or-precincts.ts';
@@ -191,6 +195,7 @@ import {
 import {
   UNIT_KINDS,
   applyUnitOverrides,
+  isUnitOverrideActive,
   loadKnownUnitTypes,
   nationalCounts,
   readCheckedListing,
@@ -212,6 +217,7 @@ import {
   settleRegistryShapes,
 } from './base/registry-boundaries.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
+import { applyWaEndedJurisdictions } from './expand/wa-sao-inactive.ts';
 import {
   buildWardDistricts,
   filterBalancedWardDistricts,
@@ -278,6 +284,7 @@ type RunInputs = {
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
   rollout?: Promise<readonly PrecinctRolloutRow[]>;
+  precinctMaps?: Promise<readonly PrecinctMapEntry[]>;
 };
 
 const runInputs = new WeakMap<RunContext, RunInputs>();
@@ -587,6 +594,7 @@ export async function votingDistrictLayer(
     readonly mask: MultiPolygonCoords;
     readonly blocksKey: string;
     readonly plFileUrl: string;
+    readonly precinctMaps?: readonly PrecinctMapEntry[] | undefined;
   },
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
@@ -600,6 +608,14 @@ export async function votingDistrictLayer(
   // The county map has its own codes, no TIGER block join or VEST comparison.
   if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
   if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
+  const precinctMap =
+    input.precinctMaps !== undefined ? precinctMapForState(input.precinctMaps, state) : null;
+  if (precinctMap !== null && precinctMap.state_fips !== input.stateFips) {
+    throw Error(`Inconsistent ${state} precinct map state FIPS`);
+  }
+  if (precinctMap !== null && precinctMap.counties === undefined && precinctMap.replaces_2020_vtd) {
+    return readPrecinctMapLayer(ctx, precinctMap, input.mask);
+  }
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
@@ -711,6 +727,10 @@ export async function votingDistrictLayer(
     vest: compared.status,
   });
   const layer = { districts, geometry, counties, counters, check, used };
+  if (precinctMap !== null && precinctMap.replaces_2020_vtd) {
+    const mapLayer = await readPrecinctMapLayer(ctx, precinctMap, input.mask);
+    return replaceCountyVtds(layer, mapLayer);
+  }
   return state === 'NY' && input.stateFips === '36'
     ? withNycPrecincts(ctx, layer, input.mask)
     : layer;
@@ -848,20 +868,30 @@ export async function runState(
   const plFileUrl = `${PL_ROOT}${plStateFolder(state)}${state.toLowerCase()}2020.pl.zip`;
 
   // Units of the state, corrected by data/unit-overrides.yaml.
-  // Units are placed by FIPS_STATE, the code the joins use: a row's STATE can disagree with it
-  // (the 2026 file has a Wisconsin town listed with STATE WA).
-  const listedRows = listing.rows.filter((row) => row.fips_state === fips);
-  const mismatched = listedRows.filter((row) => row.state !== state).length;
+  // Overrides run before state filtering so state-reassignment overrides move a unit to its
+  // target FIPS state and added units appear in their state.
+  const listedByPid6 = new Map(listing.rows.map((row) => [row.pid6, row]));
+  const overridesByPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+  const overriddenRows = applyUnitOverrides(listing.rows, overrides, ctx.today).filter(
+    (row) => row.fips_state === fips,
+  );
+  const mismatched = overriddenRows.filter((row) => row.state !== state).length;
   if (mismatched > 0) {
     ctx.log.warn('listing.state_mismatch', { state, count: mismatched });
   }
-  const listedByPid6 = new Map(listedRows.map((row) => [row.pid6, row]));
   const overrideNames = new Map(
-    overrides.flatMap((row) => (row.name === undefined ? [] : [[row.pid6, row.name] as const])),
+    overrides.flatMap((row) =>
+      row.name === undefined || !isUnitOverrideActive(row, ctx.today)
+        ? []
+        : [[row.pid6, row.name] as const],
+    ),
   );
-  const units: Unit[] = applyUnitOverrides(listedRows, overrides).map((row) => ({
+  const units: Unit[] = overriddenRows.map((row) => ({
     row,
-    listed: listedByPid6.get(row.pid6) ?? row,
+    listed:
+      overridesByPid6.get(row.pid6)?.fips_state !== undefined
+        ? row
+        : (listedByPid6.get(row.pid6) ?? row),
     kind: unitKind(row),
   }));
   for (const kind of UNIT_KINDS) {
@@ -1113,12 +1143,14 @@ export async function runState(
 
   // Voting districts of a rollout state, compared with VEST after their geometry (PIPE-precincts).
   const rollout = await once(ctx, 'rollout', () => loadPrecinctRollout());
+  const precinctMaps = await once(ctx, 'precinctMaps', () => loadPrecinctMaps());
   const precincts = await votingDistrictLayer(ctx, state, {
     rollout: new Set(rollout.map((row) => row.state)),
     stateFips: fips,
     mask,
     blocksKey,
     plFileUrl,
+    precinctMaps,
   });
   if (precincts !== null) {
     for (const [name, value] of Object.entries(precincts.counters)) coverage.set(name, value);
@@ -1407,14 +1439,16 @@ export async function runState(
 
   const staffed = attachEmployees(aspep, state, jurisdictions, ctx.now);
   coverage.set(EMPLOYEES_COUNTER, staffed.withValue);
+  const finalJurisdictions =
+    state === 'WA' ? applyWaEndedJurisdictions(staffed.rows, ctx.now.toISOString()) : staffed.rows;
 
   // Writing, in the stage's order, each file sorted by its key.
-  staffed.rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  finalJurisdictions.sort((a, b) => byteOrder(a.source_key, b.source_key));
   districts.sort((a, b) => byteOrder(a.source_key, b.source_key));
   fallbacks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   geometryRows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   const files = [
-    await opts.out.writeRows('jurisdictions', staffed.rows),
+    await opts.out.writeRows('jurisdictions', finalJurisdictions),
     await opts.out.writeRows('districts', districts),
     await opts.out.writeRows('district_fallbacks', fallbacks),
     await opts.out.writeRows('geometry', geometryRows),
@@ -2080,9 +2114,8 @@ export async function refreshWebsites(
     }
   }
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
-  const listed = applyUnitOverrides(
-    (await parsedListingOnce(ctx)).filter((row) => row.fips_state === fips),
-    overrides,
+  const listed = applyUnitOverrides(await parsedListingOnce(ctx), overrides, ctx.today).filter(
+    (row) => row.fips_state === fips,
   );
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
   const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);

@@ -9,6 +9,7 @@ import {
   mnSchoolDistrictByUniqueNumber,
 } from '../../state-local-rosters/mn-school-districts.ts';
 import { toGeoid } from '../../openstates-districts/mn.ts';
+import { isVoidMnTownshipElectionByCensusKey } from '../mn-void-elections.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 const STATE_KEY = 'state:MN';
@@ -97,7 +98,12 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
     return Number.isSafeInteger(n) && n >= 1 ? n : null;
   }
   if (row.district_text === null) return null;
-  const norm = normaliseOfficeText(row.district_text);
+  const trimmed = row.district_text.trim();
+  // Minnesota school district codes (4 digits, e.g. `0319`, `0001`), SWCD codes (`3001`), and
+  // city/town MCD/place codes (5 digits, e.g. `00172`, `17000`, `43000-01`) are unit identifiers,
+  // never seat, ward, or subdistrict numbers.
+  if (/^\d{4,5}(?:-\d+)?$/u.test(trimmed)) return null;
+  const norm = normaliseOfficeText(trimmed);
   const parsed =
     /^(?:(?:congressional |senate |commissioner |judicial )?(?:district|dist|ward|seat) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
       norm,
@@ -462,7 +468,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'district-court-judge',
     test: rx(
-      String.raw`judge(?: (?:- )?(?:of the )?)?(?:(?<ord>\d{1,2})(?:st|nd|rd|th) |(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:judicial )?district court(?: (?<word2>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) judicial district| (?<ord2>\d{1,2})(?:st|nd|rd|th) judicial district| district (?<num>\d{1,2}))?(?: (?:seat )?\d{1,2})?`,
+      String.raw`judge(?: (?:- )?(?:of the )?)?(?:(?<ord>\d{1,2})(?:st|nd|rd|th) |(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:judicial )?district court(?: (?<word2>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) judicial district| (?<ord2>\d{1,2})(?:st|nd|rd|th) judicial district| district (?<num>\d{1,2}))?(?: (?:seat )?(?<seat>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const wordRaw = m.groups?.['word'] || m.groups?.['word2'] || '';
@@ -477,6 +483,27 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
       const word = JUDICIAL_DISTRICTS[n];
       if (word === undefined) return null;
       const wanted = `judge of the district court, ${word} judicial district`;
+      const seatRaw = m.groups?.['seat'] ?? '';
+      if (seatRaw !== '') {
+        const seatNum = Number(seatRaw);
+        if (Number.isSafeInteger(seatNum) && seatNum >= 1) {
+          const bySeat = pickOne(
+            parse.offices.filter(
+              (office) =>
+                !office.placeholder &&
+                office.jurisdictionKey === STATE_KEY &&
+                office.officeTypeId === 'trial-judge' &&
+                office.seats === 1 &&
+                normaliseOfficeText(office.title).startsWith(wanted) &&
+                (normaliseOfficeText(office.title).endsWith(`seat ${String(seatNum)}`) ||
+                  office.districtKey.endsWith(`:seat-${String(seatNum)}`)),
+            ),
+            row,
+            parse,
+          );
+          if (bySeat !== null) return bySeat;
+        }
+      }
       return pickOne(
         parse.offices.filter(
           (office) =>
@@ -642,7 +669,8 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
     resolve: (m, row, parse) => {
       const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
       const role = m.groups?.['role'] ?? '';
-      if (twp === null || role === '') return null;
+      if (twp === null || (role !== 'clerk' && role !== 'treasurer')) return null;
+      if (isVoidMnTownshipElectionByCensusKey(row.election_date, twp.key, role)) return null;
       const wanted = `${normaliseOfficeText(twp.name)} ${role}`;
       return pickOne(
         parse.offices.filter(

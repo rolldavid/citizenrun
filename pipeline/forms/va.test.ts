@@ -10,12 +10,13 @@ it('uses the reviewed 2027 Virginia forms and limits the sealed-petition stateme
     'ce3a12a8968d6cbda11721c4e8401c1130f8f9e9b710b5b5a4e3132e9d42c145',
     '5af20af016ccac76b9b9b1f4e2c8c787251a011e8deecd8d412b0e2f92abeb57',
     '0157d7dc62fd69ddd9c32e9fdbbf913ffffedad54c0d0002966f9b1086db7b8d',
+    '2f21ff6b281fca7a8df3b19593790bf3971d49c6754b31ac34d95e387d7b53e3',
   ]);
   for (const entry of edition) {
     expect(entry.source_url).toMatch(
       /^https:\/\/www\.elections\.virginia\.gov\/media\/candidatesandpacs\/2027-candidate-access-documents\/ELECT-.+\(Rev-1-2027\)\.pdf$/,
     );
-    expect(entry.office_types).toHaveLength(17);
+    expect(entry.office_types).toHaveLength(18);
     expect(entry.office_types).toEqual(
       expect.arrayContaining([
         'us-house',
@@ -39,5 +40,5 @@ it('uses the reviewed 2027 Virginia forms and limits the sealed-petition stateme
   ]);
   expect(statement.ballot_line).toEqual(['party:democratic', 'party:republican']);
   const rows = entries.flatMap((e) => entryRows('VA', e));
-  expect(new Set(rows.map((r) => r.sourceKey)).size).toBe(59);
+  expect(new Set(rows.map((r) => r.sourceKey)).size).toBe(80);
 });

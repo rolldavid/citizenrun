@@ -1,8 +1,10 @@
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
+import { VT_NOV_2026_WINNERS_ID } from './vt-nov-2026-winners.ts';
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
 import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
 import { vtBooks } from './vt-towns.ts';
+import { VT_TOWN_MEETINGS } from './vt-town-meetings-2026.ts';
 import { VT_MUNICIPAL_WEBSITES } from './vt-websites.ts';
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
@@ -262,6 +264,8 @@ describe('Vermont justice register', () => {
         VT_MUNICIPAL_WEBSITES.key,
         VT_SAS_STATES_ATTORNEYS.key,
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
+        VT_NOV_2026_WINNERS_ID,
+        VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
       ]),
     );
@@ -276,5 +280,62 @@ describe('Vermont justice register', () => {
     const { read } = fixture();
     expect(directorySchedule(read, new Date('2026-12-20'), ROSTER_REFRESH_DAYS).due).toBe(false);
     expect(directorySchedule(read, new Date('2026-12-21'), ROSTER_REFRESH_DAYS).due).toBe(true);
+  });
+
+  it('accepts a valid 43-page justice PDF served one byte longer when form and counts pass', async () => {
+    // 248 unique towns, 1898 total printed names: Shoreham (2 valid names) + 247 other towns totaling 1896 names
+    // (167 towns with 8 names + 80 towns with 7 names = 1336 + 560 = 1896), all positioned within y ∈ (33, 542).
+    const fullPages: ReturnType<typeof page>[] = Array.from({ length: 43 }, () => [...header]);
+    fullPages[0]?.push(
+      cell(23, 533, 'Addison'),
+      cell(60, 533, 'Shoreham'),
+      cell(125, 533, 'Avery Sample'),
+      cell(125, 520, 'Robin Example'),
+    );
+    for (let t = 0; t < 247; t++) {
+      const targetPage = fullPages[1 + (t % 42)];
+      const namesForTown = t < 167 ? 8 : 7;
+      const startY = 530 - Math.floor(t / 42) * 80;
+      for (let k = 0; k < namesForTown; k++) {
+        const y = startY - k * 8;
+        if (k === 0) {
+          targetPage?.push(cell(23, y, 'Orange'), cell(60, y, `SampleTown${String(t)}`));
+        }
+        targetPage?.push(cell(125, y, `Alex Person${String(k)}`));
+      }
+    }
+    const run = async (payload: Buffer) => {
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date(at) });
+      return readVtJustices(ctx, () => Promise.resolve(fullPages));
+    };
+    const base = await run(Buffer.from('%PDF-vt-jp'));
+    const longer = await run(Buffer.from('%PDF-vt-jp\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(2);
+      expect(longer.rows).toEqual(base.rows);
+    }
   });
 });

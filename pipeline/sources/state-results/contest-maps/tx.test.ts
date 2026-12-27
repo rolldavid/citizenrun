@@ -343,6 +343,27 @@ describe('tx results contest map', () => {
     expect(resolveOffice(row('Harris Co Comm 2', { jurisdiction: 'Harris' }), txParseContext)).toBe(
       'tx-harris-county-commissioner-precinct-2',
     );
+    expect(
+      resolveOffice(
+        row('County Commissioner, Precinct No. 2', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-commissioner-precinct-2');
+    expect(
+      resolveOffice(row('Commissioner, Pct. 1', { jurisdiction: 'Harris' }), txParseContext),
+    ).toBe('tx-harris-county-commissioner-precinct-1');
+    expect(
+      resolveOffice(
+        row('County Commissioner, Precinct 2 (Unexpired Term)', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-commissioner-precinct-2');
+    expect(
+      resolveOffice(
+        row('County Commissioner, Precinct 5', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBeNull();
 
     const harrisKey =
       txParseContext.jurisdictions.find((j) => j.name === 'Harris County')?.key ?? 'census:175891';

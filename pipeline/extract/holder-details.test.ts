@@ -17,6 +17,7 @@ import type { Finding, FindingsFile } from './findings-file.ts';
 import {
   cleanHolderName,
   contactFreeQuote,
+  disqualifiedHolderQuoteReason,
   holderDetailColumns,
   holderDetails,
   holderKey,
@@ -528,5 +529,324 @@ describe('cleanHolderName and isDisqualifiedHolderQuote', () => {
     expect(isDisqualifiedHolderQuote('Vice Mayor: Blake Marrow', 'Blake Marrow', 1, 'mayor')).toBe(
       true,
     );
+  });
+
+  it('blanks civilian past occupations and the office own elected title without dropping former/resigned/deceased/staff guards', () => {
+    const cases: readonly {
+      readonly label: string;
+      readonly quote: string;
+      readonly name: string;
+      readonly seats: number | null;
+      readonly officeTypeId?: string | null;
+      readonly officeTitle?: string | null;
+      readonly expectedDisqualified: boolean;
+    }[] = [
+      // Past civilian occupations in sitting members' bios MUST be kept.
+      {
+        label: 'retired teacher on school board',
+        quote: 'Avery Quill is a retired teacher serving on the School Board',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'former nurse on city council',
+        quote: 'Avery Quill, former nurse, District 3 Councilmember',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-council',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired elementary school principal on school board',
+        quote: 'Avery Quill, retired elementary school principal, Board of Education',
+        name: 'Avery Quill',
+        seats: 7,
+        officeTypeId: 'school-board',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired firefighter on county board',
+        quote: 'Avery Quill (retired firefighter), County Commissioner',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'county-commission',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired Air Force colonel on city council',
+        quote: 'Avery Quill, retired Air Force colonel, Ward 2',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-council',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'former small business owner on town council',
+        quote: 'Avery Quill is a former small business owner and Council Member',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'city-council',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired private attorney on city council',
+        quote: 'Avery Quill, retired attorney, City Council District 4',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-council',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired police officer on township board',
+        quote: 'Avery Quill, retired police officer, Township Trustee',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'township-board',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'retired from teaching on school board',
+        quote: 'Avery Quill retired from teaching and sits on the Board',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        expectedDisqualified: false,
+      },
+      // Elected office own title MUST be kept (not falsely dropped as staff).
+      {
+        label: 'elected county superintendent',
+        quote: 'County Superintendent of Schools: Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'school-superintendent',
+        officeTitle: 'Fixture County Superintendent of Schools',
+        expectedDisqualified: false,
+      },
+      {
+        label: 'elected city attorney',
+        quote: 'City Attorney: Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-officer',
+        officeTitle: 'San Diego City Attorney',
+        expectedDisqualified: false,
+      },
+      // Critical guards: ALL former public offices, non-current, staff, and pro-tem rows MUST stay dropped.
+      {
+        label: 'superintendent on school board page is staff',
+        quote: 'Superintendent: Avery Quill',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        officeTitle: 'Fixture School Board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'assistant superintendent on superintendent office is staff',
+        quote: 'Assistant Superintendent: Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'school-superintendent',
+        officeTitle: 'Fixture County Superintendent of Schools',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former superintendent on superintendent office is former',
+        quote: 'Former Superintendent Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'school-superintendent',
+        officeTitle: 'Fixture County Superintendent of Schools',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'city attorney on city council page is staff',
+        quote: 'City Attorney: Avery Quill',
+        name: 'Avery Quill',
+        seats: 7,
+        officeTypeId: 'city-council',
+        officeTitle: 'Fixture City Council',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'deputy city attorney on elected city attorney office is staff',
+        quote: 'Deputy City Attorney: Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-officer',
+        officeTitle: 'San Diego City Attorney',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former city attorney on elected city attorney office is former',
+        quote: 'Former City Attorney Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-officer',
+        officeTitle: 'San Diego City Attorney',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former mayor stays disqualified',
+        quote: 'Former Mayor Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'mayor',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'retired teacher who is also former mayor stays disqualified',
+        quote: 'Avery Quill, retired teacher and former mayor',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'mayor',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'retired judge stays disqualified',
+        quote: 'Retired Judge Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'trial-judge',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former district attorney stays disqualified',
+        quote: 'Former District Attorney Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'district-attorney',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'bare retired with no occupation stays disqualified',
+        quote: 'Avery Quill (retired)',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'city-council',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'retired from the board stays disqualified',
+        quote: 'Avery Quill retired from the board in 2025',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'resigned in May stays disqualified',
+        quote: 'Avery Quill resigned in May',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'city-council',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'deceased stays disqualified',
+        quote: 'Avery Quill (deceased)',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'city-council',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'Mayor Pro Tem on mayor seat stays disqualified',
+        quote: 'Mayor Pro Tem: Avery Quill',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'mayor',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'ex officio stays disqualified',
+        quote: 'Avery Quill, ex officio member',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'nominee stays disqualified',
+        quote: 'Avery Quill, nominee for District 4',
+        name: 'Avery Quill',
+        seats: 1,
+        officeTypeId: 'city-council',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'non-voting student representative stays disqualified',
+        quote: 'Avery Quill, student representative (non-voting)',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'school-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former general manager stays disqualified as former',
+        quote: 'Avery Quill, Former General Manager',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former general counsel stays disqualified as former',
+        quote: 'Avery Quill, Former General Counsel',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former general contractor stays disqualified as former',
+        quote: 'Avery Quill, Former General Contractor',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'retired army general remains allowed as past military occupation',
+        quote: 'Avery Quill, retired Army general, sits on the board',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: false,
+      },
+    ];
+
+    for (const tc of cases) {
+      expect(
+        isDisqualifiedHolderQuote(tc.quote, tc.name, tc.seats, tc.officeTypeId, tc.officeTitle),
+        tc.label,
+      ).toBe(tc.expectedDisqualified);
+    }
+    expect(
+      disqualifiedHolderQuoteReason(
+        'Avery Quill resigned in May',
+        'Avery Quill',
+        5,
+        'city-council',
+      ),
+    ).toBe('resigned');
+    expect(
+      disqualifiedHolderQuoteReason(
+        'Superintendent: Avery Quill',
+        'Avery Quill',
+        5,
+        'school-board',
+      ),
+    ).toBe('superintendent');
+    expect(
+      disqualifiedHolderQuoteReason(
+        'Avery Quill is a retired teacher serving on the School Board',
+        'Avery Quill',
+        5,
+        'school-board',
+      ),
+    ).toBeNull();
   });
 });

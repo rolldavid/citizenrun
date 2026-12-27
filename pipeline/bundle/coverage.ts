@@ -436,6 +436,12 @@ export async function crawlCoverage(
   return out;
 }
 
+function* stateFreshnessRows(state: string, rows: AssembledRows): Generator<FreshnessRow> {
+  for (const table of FRESHNESS_TABLES) {
+    for (const row of rows[table]) yield freshnessRow(table, state, row);
+  }
+}
+
 /** The freshness counters of one state's rows at the bundle's build time. */
 function freshnessCounts(
   state: string,
@@ -454,12 +460,10 @@ function freshnessCounts(
       ctx.today <= track.closes_on
     );
   });
-  const fields: FreshnessRow[] = [];
-  for (const table of FRESHNESS_TABLES) {
-    for (const row of rows[table]) fields.push(freshnessRow(table, state, row));
-  }
   const windowOpenStates = new Set(windowOpen ? [state] : []);
-  for (const row of staleFieldCounts(fields, ctx.now, { windowOpenStates })) {
+  for (const row of staleFieldCounts(stateFreshnessRows(state, rows), ctx.now, {
+    windowOpenStates,
+  })) {
     counts[row.family] = { fields: row.fields, past_target: row.past_target };
   }
   return counts;

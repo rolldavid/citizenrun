@@ -39,26 +39,33 @@ const COLUSA = 'census:100617';
 const LOS_ANGELES = 'census:123085';
 
 /** The keys of the offices this family added; every other office of the fragment was moved. */
-const ADDED = ['los-angeles-county-executive', 'county-retirement-board-member-trustees'];
+const ADDED = [
+  'los-angeles-board-of-supervisors',
+  'los-angeles-county-sheriff',
+  'los-angeles-county-district-attorney',
+  'los-angeles-county-assessor',
+  'los-angeles-county-executive',
+  'county-retirement-board-member-trustees',
+];
 
 /**
  * Moved entries this family completed or corrected, with the fields changed: each officer's
  * eligibility from the Government Code (§§ 24001, 24002, 24004.3, 25041, 26945, 27000.7), appended
- * after the moved items, and the officers the Los Angeles County Charter makes appointive
- * (art. IV, § 14; Cal. Const. art. XI, § 4(c)), no longer given to that county.
+ * after the moved items, and Los Angeles County exclusions (charter December start for supervisors,
+ * sheriff, district attorney, and assessor; appointive row offices under art. IV, § 14).
  */
 const CHANGED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
-  'board-of-supervisors': ['eligibility'],
-  'county-sheriff': ['eligibility'],
-  'county-district-attorney': ['eligibility'],
-  'county-assessor': ['eligibility'],
-  'county-clerk': ['applies_to', 'eligibility'],
-  'county-auditor': ['applies_to', 'eligibility'],
-  'county-treasurer': ['applies_to', 'eligibility'],
-  'county-tax-collector': ['applies_to', 'eligibility'],
-  'county-recorder': ['applies_to', 'eligibility'],
-  'county-public-administrator': ['applies_to', 'eligibility'],
-  'county-coroner': ['applies_to', 'eligibility'],
+  'board-of-supervisors': ['applies_to', 'eligibility'],
+  'county-sheriff': ['applies_to', 'eligibility'],
+  'county-district-attorney': ['applies_to', 'eligibility'],
+  'county-assessor': ['applies_to', 'eligibility', 'term_years'],
+  'county-clerk': ['applies_to', 'eligibility', 'term_years'],
+  'county-auditor': ['applies_to', 'eligibility', 'term_years'],
+  'county-treasurer': ['applies_to', 'eligibility', 'term_years'],
+  'county-tax-collector': ['applies_to', 'eligibility', 'term_years'],
+  'county-recorder': ['applies_to', 'eligibility', 'term_years'],
+  'county-public-administrator': ['applies_to', 'eligibility', 'term_years'],
+  'county-coroner': ['applies_to', 'eligibility', 'term_years'],
 };
 
 /**
@@ -162,7 +169,9 @@ describe('CA counties family', () => {
       'superior-court-judge',
     ]);
     const moved = single.filter((e) => e.office_type !== 'trial-judge');
-    expect(fragment.map((e) => e.key)).toEqual([...moved.map((e) => e.key), ...ADDED]);
+    expect([...fragment.map((e) => e.key)].sort()).toEqual(
+      [...moved.map((e) => e.key), ...ADDED].sort(),
+    );
     for (const entry of moved) {
       const copy = fragment.find((e) => e.key === entry.key);
       const changed = [...(CHANGED[entry.key] ?? []), ...STATUTE_PASS_FIELDS];
@@ -268,8 +277,10 @@ describe('CA counties family', () => {
 
   it('elections follow the schedules', () => {
     // The window runs from 2025-10-27 to 2029-11-30. County officers at the gubernatorial
-    // primary (Elections Code § 1300(b)); the sheriff and district attorney at the presidential
-    // primary from 2028 (§ 1300(a), (d)); the County Executive at the 2028 presidential primary
+    // primary (Elections Code § 1300(b)); general-law sheriffs and district attorneys and the
+    // Los Angeles County District Attorney at the presidential primary from 2028 (§ 1300(a), (d);
+    // Charter art. IV, § 13); Los Angeles County Sheriff on the gubernatorial cycle (Charter
+    // art. IV, § 13: 2026 and 2030); the County Executive at the 2028 presidential primary
     // (§ 8140) and general (Charter art. III-B, § 11.2).
     expect(dates('Colusa County Assessor')).toEqual([
       '2026-06-02 primary',
@@ -277,9 +288,16 @@ describe('CA counties family', () => {
       '2030-06-04 primary',
       '2030-11-05 general',
     ]);
-    expect(dates('Los Angeles County Sheriff')).toEqual([
+    expect(dates('Colusa County Sheriff')).toEqual(['2028-03-07 primary', '2028-11-07 general']);
+    expect(dates('Los Angeles County District Attorney')).toEqual([
       '2028-03-07 primary',
       '2028-11-07 general',
+    ]);
+    expect(dates('Los Angeles County Sheriff')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(dates('Los Angeles County Executive')).toEqual([
       '2028-03-07 primary',
