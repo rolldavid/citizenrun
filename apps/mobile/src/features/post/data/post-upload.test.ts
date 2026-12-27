@@ -706,12 +706,17 @@ describe('the post upload', () => {
     }
   });
 
-  it('a refusal that names no reason the app knows can be edited too', async () => {
-    routes({ posts: () => json(422, { error: { code: 'from_a_later_server' } }) });
+  it('a refusal that names no reason the app knows can be edited, or tried again', async () => {
+    const first = [json(422, { error: { code: 'from_a_later_server' } })];
+    routes({ posts: (body) => first.pop() ?? json(201, postOf(body.id)) });
     postUpload.start(photoJob([100]), client);
     const failed = await untilFailed();
-    expect(failed).toMatchObject({ failure: 'generic', onRetry: null });
+    expect(failed.failure).toBe('generic');
     expect(failed.onEdit).not.toBeNull();
+    failed.onRetry?.();
+    await vi.waitFor(() => {
+      expect(postUpload.postedSeq()).toBe(1);
+    });
   });
 
   it('gives a refused post back whole to be edited, and only when it was asked for', async () => {

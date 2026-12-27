@@ -439,9 +439,10 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
     quietStop(current);
     return;
   }
-  // Whatever it was that the server would not take, a change of the post may answer it.
+  // Whatever it was that the server would not take, a change of the post may answer it, or a new try.
   const notTaken = answer.failure.kind === 'api' && answer.failure.code === 'invalid_request';
-  fail(current, refusal.failure, refusal.canRetry, notTaken || EDITABLE.has(refusal.failure));
+  const { failure, canRetry } = refusal;
+  fail(current, failure, notTaken || canRetry, notTaken || EDITABLE.has(failure));
 }
 
 /** Runs the job from the step that has not finished: prepare, send each file, create. */
