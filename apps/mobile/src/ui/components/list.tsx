@@ -3,6 +3,7 @@ import { FlashList, useFlashListContext } from '@shopify/flash-list';
 import type { FlashListProps, FlashListRef, ViewToken } from '@shopify/flash-list';
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -34,7 +35,6 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
-import { isElement } from './focus-rest';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
 import { createListVideoTracker } from './list-video';
@@ -42,6 +42,7 @@ import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
 import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
+import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 import { Skeleton } from './skeleton';
 
 export function isAtTop(offsetY: number): boolean {
@@ -153,11 +154,6 @@ const GRID_CELL: ViewStyle = { padding: space.pip };
 /** The share of a row one item takes, by the number of columns. */
 const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%', 4: '25%', 5: '20%' } as const;
 const FAILED: ViewStyle = { paddingVertical: space.x3 };
-/**
- * The scroll element fills the box that clips it, so its focus ring is drawn inside its edge, with the
- * ring's gap between the two.
- */
-const RING_INSET = -(rule.focus + rule.focusGap);
 
 /** MO-tab-restore: the scroll offset of each list that asked for one, kept while the app runs. */
 const offsets = new Map<string, number>();
@@ -535,89 +531,6 @@ function useVideoActivation<T>(
   };
 }
 
-/** An element whose attributes and focus can be reached from code: the web's is one, a phone's view is not. */
-type FocusHost = {
-  setAttribute: (name: string, value: string) => void;
-  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-};
-
-function isFocusHost(host: unknown): host is FocusHost {
-  return (
-    typeof host === 'object' &&
-    host !== null &&
-    'setAttribute' in host &&
-    typeof host.setAttribute === 'function' &&
-    'addEventListener' in host &&
-    typeof host.addEventListener === 'function' &&
-    'removeEventListener' in host &&
-    typeof host.removeEventListener === 'function'
-  );
-}
-
-/**
- * True for a scroll element the page has measured and that shows all it holds: there is nothing to
- * scroll. A list scrolls up and down only. One that is not measured yet has no height, and is
- * taken to scroll.
- */
-function holdsAll(host: HTMLElement): boolean {
-  return host.clientHeight > 0 && host.scrollHeight <= host.clientHeight + 1;
-}
-
-/**
- * The keyboard reaches a list on the web as it reaches any scrolling region: its scroll element is a
- * Tab stop, a named group, whose arrow and page keys scroll it, with the focus ring while it has
- * focus. A list whose rows hold no control could not be scrolled from the keyboard otherwise. A
- * list that holds all its rows in its box has nothing to scroll, and is no stop. A phone's scroll
- * view has no attributes and is left as it is. True while the element has focus.
- */
-function useKeyboardScroll<T>(
-  listRef: RefObject<FlashListRef<T> | null>,
-  drawn: boolean,
-  label: string,
-): boolean {
-  const [focused, setFocused] = useState(false);
-  useLayoutEffect(() => {
-    if (!drawn) return undefined;
-    const host: unknown = listRef.current?.getScrollableNode();
-    if (!isFocusHost(host)) return undefined;
-    const mark = (): void => {
-      if (isElement(host) && holdsAll(host)) {
-        host.removeAttribute('tabindex');
-        host.removeAttribute('role');
-        host.removeAttribute('aria-label');
-        return;
-      }
-      host.setAttribute('tabindex', '0');
-      host.setAttribute('role', 'group');
-      host.setAttribute('aria-label', label);
-    };
-    mark();
-    // What it holds arrives and grows after it is drawn, and its box follows its window.
-    const sizes =
-      isElement(host) && typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
-    if (sizes !== null && isElement(host)) {
-      sizes.observe(host);
-      if (host.firstElementChild !== null) sizes.observe(host.firstElementChild);
-    }
-    const focus = (): void => {
-      setFocused(true);
-    };
-    const blur = (): void => {
-      setFocused(false);
-    };
-    host.addEventListener('focus', focus);
-    host.addEventListener('blur', blur);
-    return () => {
-      sizes?.disconnect();
-      host.removeEventListener('focus', focus);
-      host.removeEventListener('blur', blur);
-      setFocused(false);
-    };
-  }, [listRef, drawn, label]);
-  return focused;
-}
-
 // Between two row cards: the row gap, with no line.
 const ROW_GAP: ViewStyle = { height: space.x2 };
 
@@ -817,7 +730,8 @@ export function List<T>({
   }, [screenFocused]);
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
-  const focused = useKeyboardScroll(listRef, drawn, t('ui.list.label'));
+  const scrollNode = useCallback((): unknown => listRef.current?.getScrollableNode() ?? null, []);
+  const focused = useScrollAreaFocus(scrollNode, drawn, t('ui.list.label'));
   // A pull is a gesture of phones; the refresh action is for every screen reader.
   const pull = useGestureParts(onRefresh !== undefined && isPullToRefreshSupported());
   const refreshAction =
@@ -1099,9 +1013,7 @@ export function List<T>({
       onMomentumScrollEnd={activation.momentumEnded}
       overrideProps={{
         ...(!bottom && restsAtTop ? { maintainVisibleContentPosition: KEEPS_ITS_VIEWS } : {}),
-        ...(focused
-          ? { style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET } }
-          : {}),
+        ...(focused ? { style: scrollAreaRing(theme, focused) } : {}),
       }}
       onCommitLayoutEffect={() => {
         // Before the first paint of the items, so the list opens where it was left.

@@ -634,8 +634,8 @@ export const size = {
   messagesListMedium: 300, // the list of conversations beside a thread at medium
   settingsListMedium: 260, // the settings list beside its pane at medium
   besideMin: 320, // the least width of a pane beside a list; with less the two are screens of their own
-  authPanel: 420, // sign-in and the onboarding steps
-  authPanelWide: 560, // the issue picker and the reveal
+  authPanel: 420, // the block of a screen that says one thing, and a block's glow at its widest
+  authPanelWide: 560, // the reveal, less the room at its sides
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   // The landing's own measures: compact, medium and expanded where a value changes with the window.
   landing: {
@@ -645,7 +645,14 @@ export const size = {
     text: 560, // the hero's words at most
     field: 440, // the ZIP field at most
     fieldHeight: 60,
-    card: { min: 300, max: 440, besideCanvas: 232 }, // the window's height less this holds the canvas
+    card: {
+      min: 300,
+      max: 440,
+      besideCanvas: 232, // the window's height less this holds the canvas
+      // The canvas loses its empty room in at most this many steps, each in units of its 1080.
+      closeStep: 22,
+      closeMost: 5,
+    },
     fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
     tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways

@@ -22,10 +22,139 @@ function titleElement(): HTMLTitleElement | null {
   return document.querySelector('title');
 }
 
+describe('head.FocusSource', () => {
+  const root = document.documentElement;
+  const key = (name: string, target: EventTarget, held: KeyboardEventInit = {}): void => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, ...held }));
+  };
+  const press = (target: EventTarget): void => {
+    target.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  };
+
+  it('marks the page with what moved the focus last', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+        <input aria-label="two" />
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    const field = drawn.getByLabelText('two');
+    // Nobody has pressed anything yet: the browser decides.
+    button.focus();
+    expect(root.dataset.focus).toBeUndefined();
+    button.blur();
+
+    press(button);
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    // The next keys move no focus: the clicked control stays without a frame.
+    key('Shift', button);
+    key('4', button, { metaKey: true, shiftKey: true });
+    key('ArrowDown', button);
+    expect(root.dataset.focus).toBe('pointer');
+
+    key('Tab', button);
+    field.focus();
+    expect(root.dataset.focus).toBe('keys');
+    // Writing says nothing about how the person moves.
+    key('a', field);
+    button.focus();
+    expect(root.dataset.focus).toBe('keys');
+
+    // A press takes the frame away at once, also from the control that has the focus.
+    press(button);
+    expect(root.dataset.focus).toBe('pointer');
+    field.focus();
+    key('a', field);
+    key('Enter', field);
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+
+    drawn.unmount();
+    expect(root.dataset.focus).toBeUndefined();
+  });
+
+  it('takes Alt and Tab for the keyboard, and Control and Tab for the browser', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    press(button);
+    key('Tab', document.body, { ctrlKey: true });
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    button.blur();
+    key('Tab', document.body, { altKey: true });
+    button.focus();
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
+  it('marks the page at once at Tab, for a control that keeps the focus', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    press(button);
+    button.focus();
+    key('Tab', button);
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
+  it('takes a focus that enters with the window for the keyboard, unless a pointer brought it', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+        <button type="button">two</button>
+      </>,
+    );
+    const one = drawn.getByRole('button', { name: 'one' });
+    const two = drawn.getByRole('button', { name: 'two' });
+    const enter = (): void => {
+      window.dispatchEvent(new FocusEvent('focus'));
+    };
+    // Back to the window by a click on another control.
+    press(one);
+    one.focus();
+    enter();
+    press(two);
+    two.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    // Back to the window, which gives the focus to the control that had it, also after a key that
+    // moved no focus.
+    key(' ', two);
+    enter();
+    two.dispatchEvent(new FocusEvent('focus'));
+    expect(root.dataset.focus).toBe('pointer');
+    // From the address bar by Tab.
+    enter();
+    one.focus();
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
+  it('is nothing on a phone', () => {
+    const drawn = render(<native.head.FocusSource />);
+    expect(root.dataset.focus).toBeUndefined();
+    drawn.unmount();
+  });
+});
+
 describe('head', () => {
   it('both files export the same members', () => {
     expect(Object.keys(native.head).sort()).toEqual([
       'CoveredView',
+      'FocusSource',
       'ModalLayer',
       'ThemeColor',
       'Title',
@@ -33,6 +162,7 @@ describe('head', () => {
     ]);
     expect(Object.keys(web.head).sort()).toEqual([
       'CoveredView',
+      'FocusSource',
       'ModalLayer',
       'ThemeColor',
       'Title',

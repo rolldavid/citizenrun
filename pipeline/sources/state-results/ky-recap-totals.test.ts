@@ -134,17 +134,25 @@ describe('the totals of a Kentucky precinct sheet', () => {
     const sum = wrong('DEM Dana EXAMPLE 120 100 0 0 20 0', 'DEM Dana EXAMPLE');
     expect(sum[0]).toMatchObject({ contest: 'COUNTY CLERK', leftOut: true });
     expect(sum[1]).toEqual(good);
-    // Nothing says that the page is one precinct's: the code stays in the heading of the first contest.
-    const split = read([
-      page('A107', clerk(300, 100)).slice(1, -2),
-      page('A108', sheriff(10), clerk(40, 90)),
-    ]);
+    // Nothing says that the page is one precinct's: the name stays in the heading of the first contest.
+    const withFirst = (precinct: string) =>
+      read([
+        page(precinct, clerk(300, 100)).slice(1, -2),
+        page('A108', sheriff(10), clerk(40, 90)),
+      ]);
+    const split = withFirst('ELSMERE');
     expect(split).toMatchObject([
-      { contest: 'A107 COUNTY CLERK', leftOut: true },
       { contest: 'COUNTY CLERK', leftOut: true },
+      { contest: 'ELSMERE COUNTY CLERK', leftOut: true },
       { contest: 'SHERIFF' },
     ]);
     expect(split[2]).not.toHaveProperty('leftOut');
+    // A code is known as a precinct there too.
+    expect(withFirst('A107')[0]).toEqual({
+      contest: 'COUNTY CLERK',
+      votes: { 'Dana EXAMPLE': 230, 'Robin SAMPLE': 360 },
+      writeIns: 0,
+    });
   });
 
   it('are left out of the results with a warning when they do not agree', async () => {
@@ -210,5 +218,15 @@ describe('the totals of a Kentucky precinct sheet', () => {
     const warnings = logger.lines.filter(({ raw }) => raw.includes('totals_disagree'));
     expect(warnings).toHaveLength(2);
     expect(warnings[0]?.raw).toContain('COUNTY CLERK');
+    expect(JSON.parse(warnings[0]?.raw ?? '{}')).toMatchObject({
+      left_out: 1,
+      first: {
+        contest: 'COUNTY CLERK',
+        row: 'REP Robin SAMPLE',
+        column: 'modes',
+        printed: 310,
+        added: 210,
+      },
+    });
   });
 });

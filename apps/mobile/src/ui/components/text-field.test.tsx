@@ -216,7 +216,7 @@ describe('TextField', () => {
     }
   });
 
-  it('the frame draws the ring, for a pointer and a keyboard alike, and the input draws none', () => {
+  it('the frame draws the line of the focus, for a pointer and a keyboard alike, and the input draws none', () => {
     const input = draw(probe());
     const frame = frameOf(input);
     expect(frame.style.outlineStyle).toBe('');
@@ -226,8 +226,10 @@ describe('TextField', () => {
       input.focus();
     });
     expect(frameOf(input).style.outlineStyle).toBe('solid');
-    expect(frameOf(input).style.outlineWidth).toBe(`${String(rule.focus)}px`);
-    expect(frameOf(input).style.outlineColor).toBe(written(color.light.focusRing));
+    // One line, over the field's own border: nothing stands outside the field.
+    expect(frameOf(input).style.outlineWidth).toBe(`${String(rule.fieldState)}px`);
+    expect(frameOf(input).style.outlineOffset).toBe(`${String(-rule.fieldState)}px`);
+    expect(frameOf(input).style.outlineColor).toBe(written(color.light.brand));
     expect(input.style.outlineWidth).toBe('0px');
     act(() => {
       input.blur();

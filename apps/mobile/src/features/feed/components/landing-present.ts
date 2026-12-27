@@ -1,16 +1,16 @@
 import {
   buildCandidateThumb,
+  buildLandingCardModel,
   buildOfficeThumb,
-  buildRunAgainstModel,
   newFilingAltText,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { CanvasPage, CardContext } from '@citizenrun/cards';
-import { filingWindowState, landingPromise } from '@citizenrun/shared';
+import type { CardContext, RunAgainstModel } from '@citizenrun/cards';
+import { RESOURCES, filingWindowState, landingPromise } from '@citizenrun/shared';
 import type { LandingPromise, OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import { issueShortName } from '@/ui/present/issue-short-name';
-import { officeRowClosing, officeRowPlace } from '@/ui/present/office-row-parts';
+import { officeRowClosing } from '@/ui/present/office-row-parts';
 
 import type { LandingCandidate } from '../view-models/landing.types';
 
@@ -65,30 +65,31 @@ function filingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): stri
   return officeRowClosing(office, t, ctx).text;
 }
 
-/** A visitor's card names no person, so it draws no photo. */
-function noPhoto(): null {
-  return null;
+/** A state's name; its two letters where the catalog does not name it. */
+function stateName(code: string, t: TFunction): string {
+  const segment = code.toLowerCase();
+  return Object.hasOwn(RESOURCES.en.common.state, segment) ? t(`common:state.${segment}`) : code;
 }
 
-/** The featured office as the feed draws it: its two header lines and its canvas, with no sticker. */
+/**
+ * The featured office as the feed draws it: its two header lines and its canvas, with no sticker and
+ * no person. The state is said in the header, so the canvas names the place alone.
+ */
 export function presentLandingCard(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
-): { page: CanvasPage; line: string; place: string } {
+): { model: RunAgainstModel; alt: string; line: string; place: string } {
   const data = { office, featuredPerson: null, lastResult: null };
+  const level = t(LEVEL_LABEL_KEY[office.level]);
   return {
-    page: {
-      key: office.id,
-      officeId: office.id,
-      template: 'run_against',
-      model: buildRunAgainstModel(data, t, ctx, { stickerAllowed: false, photoHrefFor: noPhoto }),
-      alt: runAgainstAltText(data, t, ctx),
-    },
+    model: buildLandingCardModel(office, t, ctx),
+    alt: runAgainstAltText(data, t, ctx),
     line: filingLine(office, t, ctx),
-    place: [t(LEVEL_LABEL_KEY[office.level]), officeRowPlace(office, t)].join(
-      t('office:winPath.line.separator'),
-    ),
+    place:
+      office.jurisdiction.kind === 'state'
+        ? level
+        : [level, stateName(office.state, t)].join(t('office:winPath.line.separator')),
   };
 }
 

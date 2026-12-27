@@ -75,7 +75,7 @@ export function LandingCount({
   return (
     <View testID="landing.count">
       <View style={HEADING}>
-        <Text role="eyebrow" tone="brand" heading={2}>
+        <Text role="title" heading={2}>
           {t('common:ui.nav.method')}
         </Text>
         {linked ? (

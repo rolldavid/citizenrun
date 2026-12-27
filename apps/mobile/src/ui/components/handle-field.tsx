@@ -22,6 +22,11 @@ export type HandleFieldProps = {
   statusText: string | null;
   /** Default false. True where the handle is all its screen asks for. */
   autoFocus?: boolean;
+  /**
+   * The keyboard's own key sends the handle. The field then keeps the focus, so a handle that was
+   * refused can be put right at once.
+   */
+  onSubmit?: () => void;
   testID: string;
 };
 
@@ -29,6 +34,13 @@ type Check = HandleFieldProps['check'];
 
 // One line is as tall as its row, so the text stands in the middle of the frame.
 const ONE_LINE: TextStyle = { alignSelf: 'stretch' };
+// What the keyboard's own key says and does where it sends the handle.
+const SENDS = {
+  returnKeyType: 'next',
+  enterKeyHint: 'next',
+  submitBehavior: 'submit',
+  blurOnSubmit: false,
+} as const;
 
 /** The state of the field's line for each answer of the check. */
 function statusOf(check: Check): FieldShellProps['status'] {
@@ -47,13 +59,20 @@ function statusOf(check: Check): FieldShellProps['status'] {
   }
 }
 
-type InputProps = Pick<HandleFieldProps, 'value' | 'onChangeText' | 'testID'> & {
+type InputProps = Pick<HandleFieldProps, 'value' | 'onChangeText' | 'onSubmit' | 'testID'> & {
   autoFocus: boolean;
   status: FieldShellProps['status'];
 };
 
 /** The input behind its "@"; it reads its name and its description from the field around it. */
-function Input({ value, onChangeText, status, autoFocus, testID }: InputProps): JSX.Element {
+function Input({
+  value,
+  onChangeText,
+  onSubmit,
+  status,
+  autoFocus,
+  testID,
+}: InputProps): JSX.Element {
   const { describedBy, ...named } = useFieldA11y();
   const preview = useInteractionPreview();
   const input = useRef<TextInputInstance>(null);
@@ -90,6 +109,7 @@ function Input({ value, onChangeText, status, autoFocus, testID }: InputProps): 
         autoComplete="username"
         // One more than a handle holds: a pasted handle may start with "@", which is dropped.
         maxLength={HANDLE_MAX + 1}
+        {...(onSubmit === undefined ? null : { ...SENDS, onSubmitEditing: onSubmit })}
         onFocus={() => {
           setFocused(true);
         }}
@@ -115,6 +135,7 @@ export function HandleField({
   check,
   statusText,
   autoFocus = false,
+  onSubmit,
   testID,
 }: HandleFieldProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -136,6 +157,7 @@ export function HandleField({
         onChangeText={onChangeText}
         status={status}
         autoFocus={autoFocus}
+        {...(onSubmit === undefined ? {} : { onSubmit })}
         testID={testID}
       />
     </FieldShell>

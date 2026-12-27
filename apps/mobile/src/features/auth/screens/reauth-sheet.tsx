@@ -14,7 +14,7 @@ import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { size, space } from '@/ui/tokens';
+import { gutter, size, space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
 
@@ -100,7 +100,7 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
           <ProviderButtons
             appleButton={appleButton}
             googleButton={googleButton}
-            within={size.dialogMax}
+            within={size.dialogMax - 2 * gutter.regular}
           />
         )}
       </View>

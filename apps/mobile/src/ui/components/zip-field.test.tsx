@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { color } from '@/ui/tokens';
+import { color, rule } from '@/ui/tokens';
 
 import { ZipField } from './zip-field';
 import type { ZipFieldProps } from './zip-field';
@@ -81,13 +81,20 @@ describe('ZipField', () => {
     expect(beside()).toBe(false);
   });
 
-  it('draws its ring and its error in the hero colors on a hero', () => {
-    const input = draw({ ...STATES.invalid, ground: 'hero' });
-    fireEvent.focus(input);
-    const field = input.parentElement;
-    if (field === null) throw new Error('the input stands in a field');
-    const probe = document.createElement('div');
-    probe.style.outlineColor = color.light.focusRingOnHero;
-    expect(getComputedStyle(field).outlineColor).toBe(probe.style.outlineColor);
+  it('draws one line inside its edge while it has the focus, in the color of an error it has', () => {
+    for (const [state, line, width] of [
+      [STATES.empty, color.light.brand, rule.fieldState],
+      [STATES.invalid, color.light.danger, rule.focus],
+    ] as const) {
+      const input = draw({ ...state, ground: 'hero' });
+      fireEvent.focus(input);
+      const field = input.parentElement;
+      if (field === null) throw new Error('the input stands in a field');
+      const probe = document.createElement('div');
+      probe.style.outlineColor = line;
+      expect(getComputedStyle(field).outlineColor).toBe(probe.style.outlineColor);
+      expect(field.style.outlineOffset).toBe(`${String(-width)}px`);
+      cleanup();
+    }
   });
 });
