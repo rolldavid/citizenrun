@@ -332,6 +332,13 @@ government_types:
           name_pattern: '^(?!Maricopa County Community College District$)'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - 'census:209981' # Arizona Western College (Yuma/La Paz)
+            - 'census:183741' # Eastern Arizona College (Graham County)
+            - 'census:177971' # Northland Pioneer College (Navajo County)
+            - 'census:177994' # Yavapai College
+            - 'census:191941' # Coconino Community College District
+            - 'census:177940' # Cochise County Community College District
         title: '{jurisdiction} Governing Board, {label}'
         seats:
           arrangement: 'by_district'
@@ -348,6 +355,835 @@ government_types:
           quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
           citation: 'A.R.S. § 15-1441(A)'
         stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Verified six-year precinct cycles from the official district governing board pages:
+      # Arizona Western (census:209981: P1-3 2026/2032, P4-5 2030), Eastern Arizona (census:183741:
+      # P1 2028, P2-3 2026/2032, P4-5 2030), Northland Pioneer (census:177971: P1,4 2026/2032,
+      # P2,5 2028, P3 2030), Yavapai (census:177994: P1,3 2030, P2 2028, P4-5 2026/2032),
+      # Coconino (census:191941: P1,4,5 2026/2032, P2-3 2028), and Cochise (census:177940:
+      # P1,4 2026/2032, P2 2028, P3,5 2030).
+      - key: 'college-precinct-1-2026'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:209981'
+            - 'census:177971'
+            - 'census:191941'
+            - 'census:177940'
+        title: '{jurisdiction} Governing Board, Precinct 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2020
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-1-2028'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:183741'
+        title: '{jurisdiction} Governing Board, Precinct 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-1-2030'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177994'
+        title: '{jurisdiction} Governing Board, Precinct 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-2-2026'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:209981'
+            - 'census:183741'
+        title: '{jurisdiction} Governing Board, Precinct 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2020
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-2-2028'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177971'
+            - 'census:177994'
+            - 'census:191941'
+            - 'census:177940'
+        title: '{jurisdiction} Governing Board, Precinct 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-3-2026'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:209981'
+            - 'census:183741'
+        title: '{jurisdiction} Governing Board, Precinct 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2020
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-3-2028'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:191941'
+        title: '{jurisdiction} Governing Board, Precinct 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-3-2030'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177971'
+            - 'census:177994'
+            - 'census:177940'
+        title: '{jurisdiction} Governing Board, Precinct 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-4-2026'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177971'
+            - 'census:177994'
+            - 'census:191941'
+            - 'census:177940'
+        title: '{jurisdiction} Governing Board, Precinct 4'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2020
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-4-2030'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:209981'
+            - 'census:183741'
+        title: '{jurisdiction} Governing Board, Precinct 4'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-5-2026'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177994'
+            - 'census:191941'
+        title: '{jurisdiction} Governing Board, Precinct 5'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2020
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-5-2028'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:177971'
+        title: '{jurisdiction} Governing Board, Precinct 5'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+        term_years:
+          value: 6
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: "Thereafter each member's term is six years, except for a county with a population of at least three million persons, beginning at the next election after June 30, 2012, each member's term is four years."
+          citation: 'A.R.S. § 15-1441(C)'
+        term_limit_terms: null
+        schedule: 'az_school_college'
+        track_set: 'az_school_board'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'college-precinct-5-2030'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:209981'
+            - 'census:183741'
+            - 'census:177940'
+        title: '{jurisdiction} Governing Board, Precinct 5'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+            quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+            citation: 'A.R.S. § 15-1441(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'The board of supervisors shall establish in the same manner as provided in section 16-411 five precincts in a community college district for the election of a district board member from each precinct.'
+          citation: 'A.R.S. § 15-1441(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2024
         term_years:
           value: 6
           source_url: 'https://www.azleg.gov/ars/15/01441.htm'
