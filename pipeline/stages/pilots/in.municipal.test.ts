@@ -177,7 +177,12 @@ describe('Indiana municipal family', () => {
           'town-clerk-treasurer',
         ],
       ],
-      ['township', 'township', [3], ['township-trustee', 'township-board']],
+      [
+        'township',
+        'township',
+        [3],
+        ['township-trustee', 'township-board', 'marion-township-board'],
+      ],
     ]);
   });
 
@@ -293,15 +298,43 @@ describe('Indiana municipal family', () => {
     expect([trustee.term_years, trustee.partisan]).toEqual([4, true]);
   });
 
-  it("Marion County's township board is elected in 2028", () => {
-    // The board's seven members are a local exception on the three-member entry; its trustee is
-    // elected with every other trustee in 2026.
+  it("Marion County's township board has five seats and is elected in 2028", () => {
+    // Under IC 36-6-6-2(b), each of the nine townships in Marion County (FIPS 18097) elects a
+    // five-member township board in 2028, while its trustee is elected with all other trustees in 2026.
+    expect(rows(CENTER)).toEqual([
+      ['Center township Board', 'township-board', 5, false],
+      ['Center township Trustee', 'township-officer', 1, false],
+    ]);
+    expect(office(CENTER, 'Center township Board').body_size).toBe(5);
     expect(dates(CENTER, 'Center township Trustee')).toEqual(
       primaryAndGeneral('2026-05-05', '2026-11-03'),
     );
     expect(dates(CENTER, 'Center township Board')).toEqual(
       primaryAndGeneral('2028-05-02', '2028-11-07'),
     );
+  });
+
+  it('all nine Marion County townships match the 5-seat marion-township-board entry', () => {
+    const marionTownships = [
+      'Center township',
+      'Decatur township',
+      'Franklin township',
+      'Lawrence township',
+      'Perry township',
+      'Pike township',
+      'Warren township',
+      'Washington township',
+      'Wayne township',
+    ];
+    const townshipType = fragment.template.government_types.find((t) => t.key === 'township');
+    const standard = townshipType?.offices.find((o) => o.key === 'township-board');
+    const marion = townshipType?.offices.find((o) => o.key === 'marion-township-board');
+    expect(standard?.applies_to?.exclude_unit_keys).toEqual(['18097']);
+    expect(standard?.seats.count?.value).toBe(3);
+    expect(marion?.applies_to?.unit_keys).toEqual(['18097']);
+    expect(marion?.seats.count?.value).toBe(5);
+    expect(marion?.body_size?.value).toBe(5);
+    expect(marionTownships).toHaveLength(9);
   });
 
   it('every saved unit gets an office', () => {
