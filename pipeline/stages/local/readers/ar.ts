@@ -29,6 +29,10 @@ import {
   AR_DEMOCRATIC_EXECUTIVE_COMMITTEE,
   readStatePartyBatch19,
 } from '../../../sources/state-local-rosters/state-party-batch19.ts';
+import {
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  readArCountyUnopposedNotices,
+} from '../../../sources/state-local-rosters/ar-open-filings.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AR_CIRCUITS.key, readCircuitJudges],
@@ -43,6 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
     AR_DEMOCRATIC_EXECUTIVE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'ar-democratic-executive-committee'),
   ],
+  [AR_COUNTY_UNOPPOSED_NOTICES.key, readArCountyUnopposedNotices],
 ];
 
 export const GATED_READERS: readonly string[] = [

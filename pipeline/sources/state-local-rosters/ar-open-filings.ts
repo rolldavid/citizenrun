@@ -101,6 +101,11 @@ export const ALLOWED_AR_OPEN_HOSTS: ReadonlySet<string> = new Set([
   'www.kvom.com',
   'magnoliareporter.com',
   'www.magnoliareporter.com',
+  'www.garlandcountyvote.org',
+  'www.stonecountyar.gov',
+  'carrollcounty.us',
+  'www.sebastiancountyar.gov',
+  'craigheadcountyar.gov',
 ]);
 
 export const AR_OPEN_MUNICIPAL_FILINGS: DirectorySource = {
@@ -1136,3 +1141,10 @@ export async function readArOpenFilingPage(
     unreadLines: parsed.unreadLines,
   };
 }
+
+export {
+  AR_COUNTY_NOTICE_URLS,
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  arCountyUnopposedTitle,
+  readArCountyUnopposedNotices,
+} from './ar-county-unopposed-notices.ts';
