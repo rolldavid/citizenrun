@@ -2,6 +2,7 @@ import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
 import type { FetchRequest, Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { mergeRosterHolders } from '../../stages/s09-local.ts';
 import type { CivicDataLead, CivicDataPostSummary } from '../civic-data.ts';
 import {
   MA_TOWN_BOARDS,
@@ -717,5 +718,124 @@ describe('Massachusetts municipal template comparison helper', () => {
       'unknown_selection_mode',
       'appointed_excluded',
     ]);
+  });
+
+  it('qualifies bare Commissioner/Trustee posts, omits bodySize on non-governing boards, and treats ma-town-boards as fallback-only in mergeRosterHolders', async () => {
+    const html = `<!doctype html><html><head><title>Elected Town Boards</title></head><body>
+      <h1>Elected Town Boards</h1>
+      <h2>Park Commission</h2>
+      <p>Sam Rivers, Commissioner (Term Expires 2028)</p>
+      <h2>Select Board</h2>
+      <p>Nora Hill, Select Board Member (Term Expires 2028)</p>
+    </body></html>`;
+    const doc = await extractTownPageDocument(
+      Buffer.from(html, 'utf8'),
+      'text/html',
+      'https://www.abingtonma.gov/boards',
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const parkLead = makeLead({
+      organizationName: 'Park Commission',
+      postId: 'abington-ma/park-commissioner',
+      postTitle: 'Commissioner',
+      postSeats: 3,
+      personName: 'Sam Rivers',
+      role: 'Commissioner',
+      termEnd: '2028',
+      termEndYear: 2028,
+    });
+    const parkVerified = verifyLeadOnTownPage(parkLead, doc, {
+      verifiedUrl: 'https://www.abingtonma.gov/boards',
+      readOn: DAY,
+    });
+    expect(parkVerified.kind).toBe('verified');
+    if (parkVerified.kind === 'verified') {
+      expect(parkVerified.entry.row.officeTitle).toBe('Park Commission Commissioner');
+      expect(parkVerified.entry.row.bodyName).toBe('Park Commission');
+      expect(parkVerified.entry.row.bodySize).toBeNull();
+    }
+
+    const selectLead = makeLead({
+      organizationName: 'Select Board',
+      postId: 'abington-ma/select-board',
+      postTitle: 'Select Board Member',
+      postSeats: 5,
+      personName: 'Nora Hill',
+      role: 'Select Board Member',
+      termEnd: '2028',
+      termEndYear: 2028,
+    });
+    const selectVerified = verifyLeadOnTownPage(selectLead, doc, {
+      verifiedUrl: 'https://www.abingtonma.gov/boards',
+      readOn: DAY,
+    });
+    expect(selectVerified.kind).toBe('verified');
+    if (selectVerified.kind === 'verified') {
+      expect(selectVerified.entry.row.bodySize).toBe(5);
+    }
+
+    // Partial ma-town-boards list (3 names, newer date) must NEVER replace a full 5-member
+    // Select Board read from the town's own page a week earlier.
+    const officeKey = 'ma-abington-town-select-board';
+    const makeHolding = (
+      name: string,
+      opts: { kind: 'body_page' | 'directory'; directory?: string; checkedAt: string; url: string },
+    ) => {
+      const [first = '', last = ''] = name.split(' ');
+      return {
+        officeKey,
+        kind: opts.kind,
+        ...(opts.directory === undefined ? {} : { directory: opts.directory }),
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        carried: false,
+        proof: {
+          source_url: opts.url,
+          quote: `${name} | Select Board`,
+          confidence: 'medium' as const,
+          checked_at: opts.checkedAt,
+        },
+      };
+    };
+
+    const fullTownPage = ['Alice One', 'Bob Two', 'Cara Three', 'Dan Four', 'Eve Five'].map(
+      (name) =>
+        makeHolding(name, {
+          kind: 'body_page',
+          checkedAt: '2026-12-20T10:00:00.000Z',
+          url: 'https://www.abingtonma.gov/select-board',
+        }),
+    );
+    const partialMaTownBoards = ['Alice One', 'Bob Two', 'Frank New'].map((name) =>
+      makeHolding(name, {
+        kind: 'directory',
+        directory: 'ma-town-boards',
+        checkedAt: '2026-12-27T10:00:00.000Z',
+        url: 'https://www.abingtonma.gov/elected-officials',
+      }),
+    );
+
+    const merged = mergeRosterHolders({
+      officeholders: [],
+      people: [],
+      holdings: [...fullTownPage, ...partialMaTownBoards],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    const sittingNames = merged.officeholders
+      .map((row) => merged.people.find((p) => p.source_key === row.person_key)?.name)
+      .sort();
+    expect(sittingNames).toEqual(['Alice One', 'Bob Two', 'Cara Three', 'Dan Four', 'Eve Five']);
   });
 });

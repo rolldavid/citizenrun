@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { tallyToResult } from './aggregate.ts';
 import {
   SOURCE_ID,
   SOURCE_IDS,
@@ -358,6 +359,7 @@ describe('vt-sos-open-results', () => {
 
     const orwell = jpTallies.find((t) => t.districtText === 'Orwell town');
     expect(orwell?.magnitude).toBe(5);
+    expect(orwell?.certifiedWinners).toEqual(['Casey Winner']);
     expect(orwell?.candidates).toEqual([
       {
         name: 'Casey Winner',
@@ -377,6 +379,116 @@ describe('vt-sos-open-results', () => {
 
     expect(tallies.some((t) => /ballot/iu.test(t.contestName))).toBe(false);
     expect(tallies.some((t) => t.districtText?.includes('Pownal'))).toBe(false);
+  });
+
+  it('populates certifiedWinners for Vermont justices so unmarked low-vote write-ins and tied losers never corrupt results, and holds 0-winner contests', () => {
+    const jpBundle = {
+      electionDetails: SAMPLE_BUNDLE.electionDetails,
+      town: {
+        d: [
+          {
+            o: [
+              {
+                // Fewer marked winners (3) than seats (6), plus tied unmarked write-ins at rank 6 (like Shoreham).
+                tn: 'SHOREHAM',
+                on: 'JUSTICE OF THE PEACE - 2 YEARS',
+                vf: 6,
+                bq: null,
+                cs: [
+                  {
+                    tn: 'SHOREHAM',
+                    rc: [
+                      { cid: 1, cn: 'MARTHA TEER', vc: 464, isWriteIn: false, isWinner: true },
+                      { cid: 2, cn: 'ROBERTA BLODGETT', vc: 439, isWriteIn: false, isWinner: true },
+                      { cid: 3, cn: 'KEVIN DRUMMOND', vc: 406, isWriteIn: false, isWinner: true },
+                    ],
+                    wc: [
+                      { cid: 10, cn: 'ED JAMES', vc: 4, isWriteIn: true, isWinner: false },
+                      { cid: 11, cn: 'NORRIS BRISSON', vc: 3, isWriteIn: true, isWinner: false },
+                      { cid: 12, cn: 'CORA WAAG', vc: 2, isWriteIn: true, isWinner: false },
+                      { cid: 13, cn: 'JEFF BRONSON', vc: 2, isWriteIn: true, isWinner: false },
+                    ],
+                  },
+                ],
+              },
+              {
+                // Explicit winner-mark metadata where 0 candidates are marked winner: must hold winners.
+                tn: 'TINMOUTH',
+                on: 'JUSTICE OF THE PEACE - 2 YEARS',
+                vf: 5,
+                bq: null,
+                cs: [
+                  {
+                    tn: 'TINMOUTH',
+                    rc: [
+                      { cid: 20, cn: 'UNMARKED ONE', vc: 12, isWriteIn: false, isWinner: false },
+                      { cid: 21, cn: 'UNMARKED TWO', vc: 8, isWriteIn: false, isWinner: false },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const tallies = parseVtOpenResultsBundle(encodeJson(jpBundle));
+    const shoreham = tallies.find((t) => t.districtText === 'Shoreham town');
+    expect(shoreham).toBeDefined();
+    if (shoreham === undefined) return;
+    expect(shoreham.certifiedWinners).toEqual([
+      'Kevin Drummond',
+      'Martha Teer',
+      'Roberta Blodgett',
+    ]);
+    expect(shoreham.holdWinner).toBeUndefined();
+    const shorehamResult = tallyToResult({
+      tally: shoreham,
+      officeSlug: 'vt-shoreham-town-justice-of-the-peace',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: shoreham.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: VT_OPEN_RESULTS_2026_GENERAL_URL,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+    });
+    expect('skipped' in shorehamResult).toBe(false);
+    if (!('skipped' in shorehamResult)) {
+      expect(shorehamResult.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Martha Teer',
+        'Roberta Blodgett',
+        'Kevin Drummond',
+      ]);
+      expect(shorehamResult.candidates?.map((c) => c.name)).not.toContain('Ed James');
+    }
+
+    const tinmouth = tallies.find((t) => t.districtText === 'Tinmouth town');
+    expect(tinmouth).toBeDefined();
+    if (tinmouth === undefined) return;
+    expect(tinmouth.certifiedWinners).toEqual([]);
+    expect(tinmouth.holdWinner).toBe(true);
+    const tinmouthResult = tallyToResult({
+      tally: tinmouth,
+      officeSlug: 'vt-tinmouth-town-justice-of-the-peace',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: tinmouth.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: VT_OPEN_RESULTS_2026_GENERAL_URL,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+    });
+    expect('skipped' in tinmouthResult).toBe(false);
+    if (!('skipped' in tinmouthResult)) {
+      expect(tinmouthResult.candidates?.every((c) => !c.winner)).toBe(true);
+      expect(tinmouthResult.winner_votes).toBeNull();
+    }
   });
 
   it('checks official certification flag strictly', () => {

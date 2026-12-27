@@ -284,6 +284,7 @@ function sumContestSlices(
   });
   const winnerByName = new Set<string>();
   let hasAnyVotes = false;
+  let hasWinnerMetadata = false;
 
   for (const slice of slices) {
     if (isVtSummaryRow(slice.tn)) continue;
@@ -309,8 +310,9 @@ function sumContestSlices(
       }
       const displayName = vtTitleCase(rawName);
       const isNamedWriteIn = row.isWriteIn === true;
+      if (typeof row.isWinner === 'boolean') hasWinnerMetadata = true;
       if (votes > 0 || row.isWinner === true) hasAnyVotes = true;
-      if (opts.preserveWinnerFlag && row.isWinner === true) {
+      if (row.isWinner === true) {
         winnerByName.add(displayName.toUpperCase());
       }
       acc.add({
@@ -328,18 +330,40 @@ function sumContestSlices(
   if (!hasAnyVotes && base.candidates.length === 0 && opts.magnitude !== null) {
     return { ...base, magnitude: opts.magnitude };
   }
-  if (!opts.preserveWinnerFlag || winnerByName.size === 0) {
-    return opts.magnitude !== null && base.magnitude === null
+  const withMagnitude =
+    opts.magnitude !== null && base.magnitude === null
       ? { ...base, magnitude: opts.magnitude }
       : base;
+  if (!hasWinnerMetadata && !opts.preserveWinnerFlag) {
+    return withMagnitude;
+  }
+  const certifiedWinners = withMagnitude.candidates
+    .filter((candidate) => winnerByName.has(candidate.name.toUpperCase()))
+    .map((candidate) => candidate.name);
+  const candidates = opts.preserveWinnerFlag
+    ? withMagnitude.candidates.map((candidate) => ({
+        ...candidate,
+        isWinner: winnerByName.has(candidate.name.toUpperCase()),
+      }))
+    : withMagnitude.candidates;
+  if (certifiedWinners.length > 0) {
+    return {
+      ...withMagnitude,
+      candidates,
+      certifiedWinners,
+    };
+  }
+  if (hasWinnerMetadata && withMagnitude.candidates.length > 0) {
+    return {
+      ...withMagnitude,
+      candidates,
+      certifiedWinners: [],
+      holdWinner: true,
+    };
   }
   return {
-    ...base,
-    magnitude: base.magnitude ?? opts.magnitude,
-    candidates: base.candidates.map((candidate) => ({
-      ...candidate,
-      isWinner: winnerByName.has(candidate.name.toUpperCase()),
-    })),
+    ...withMagnitude,
+    candidates,
   };
 }
 
@@ -432,8 +456,10 @@ export function parseVtOpenResultsBundle(raw: Uint8Array): readonly ContestTally
     }
   }
 
-  // 4. Town Justice of the Peace contests: skip ballot questions; keep only towns with explicit
-  //    winner marks (`isWinner === true`). Contested towns with no result emit no candidates.
+  // 4. Town Justice of the Peace contests: skip ballot questions and empty contested towns.
+  //    Honor explicit state winner marks (`isWinner === true`); if a town reports candidates with
+  //    explicit winner-mark metadata where 0 candidates are marked winner, hold winners so low-vote
+  //    unmarked write-ins never get crowned.
   for (const group of bundle.town?.d ?? []) {
     for (const contest of group.o ?? []) {
       const officeRaw = candidateNameOf(contest.on);
@@ -443,12 +469,15 @@ export function parseVtOpenResultsBundle(raw: Uint8Array): readonly ContestTally
       const townRaw = candidateNameOf(contest.tn);
       if (townRaw === '') continue;
       const slices = contest.cs ?? [];
-      const hasExplicitWinner = slices.some(
+      const hasCandidateRows = slices.some(
         (slice) =>
           !isVtSummaryRow(slice.tn) &&
-          [...(slice.rc ?? []), ...(slice.wc ?? [])].some((row) => row.isWinner === true),
+          [...(slice.rc ?? []), ...(slice.wc ?? [])].some((row) => {
+            const name = candidateNameOf(row.cn);
+            return name !== '' && !AGGREGATE_WRITE_IN_RE.test(name);
+          }),
       );
-      if (!hasExplicitWinner) continue;
+      if (!hasCandidateRows) continue;
       const municipality = canonicalVtMunicipality(townRaw);
       const magnitude =
         typeof contest.vf === 'number' && Number.isInteger(contest.vf) && contest.vf > 0
@@ -490,7 +519,7 @@ export const vtOpenResults: StateResultsSource = {
   state: 'VT',
   status: 'export',
   certifiedLabel: '"isOfficial":true',
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const page = await fetchPage(

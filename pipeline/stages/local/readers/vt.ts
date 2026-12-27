@@ -21,10 +21,6 @@ import {
   VT_NOV_2026_WINNERS_ID,
   readVtNov2026Winners,
 } from '../../../sources/state-local-rosters/vt-nov-2026-winners.ts';
-import {
-  VT_SCHOOL_BOARDS_ID,
-  readVtSchoolBoards,
-} from '../../../sources/state-local-rosters/vt-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
@@ -37,7 +33,6 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'vt-democratic-state-committee'),
   ],
   [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
-  [VT_SCHOOL_BOARDS_ID, readVtSchoolBoards],
 ];
 
 export const GATED_READERS: readonly string[] = [

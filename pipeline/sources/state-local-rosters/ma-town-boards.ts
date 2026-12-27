@@ -177,7 +177,12 @@ const TERM_START_CUE_BEFORE_YEAR_RE =
   /\b(?:since|elected\s+(?:in\s+)?|from|started|began|sworn\s+in)\s*$/iu;
 
 const BOARD_BODY_RE =
-  /\b(?:select\s*board|board\s+of\s+selectmen|board\s+of\s+assessors|assessors|planning\s+board|board\s+of\s+health|library\s+trustees|school\s+committee|housing\s+authority|cemetery\s+commission|water\s+commission|sewer\s+commission|park\s+commission|recreation\s+commission|finance\s+committee|light\s+(?:board|commission)|city\s+council|town\s+council)\b/iu;
+  /\b(?:select\s*board|board\s+of\s+selectmen|board\s+of\s+assessors|assessors|planning\s+board|zoning\s+board|board\s+of\s+health|library\s+trustees|school\s+committee|housing\s+authority|cemetery\s+commission|water\s+(?:and\s+sewer\s+)?commission|sewer\s+commission|park\s+(?:and\s+recreation\s+)?commission|recreation\s+commission|conservation\s+commission|finance\s+committee|light\s+(?:board|commission)|trust\s+funds?|public\s+works|city\s+council|town\s+council|board\s+of\s+(?:aldermen|commissioners|trustees)|commissioners?\s+of\s+\w+)\b/iu;
+
+const GENERIC_POST_TITLE_RE =
+  /^(?:member|board\s+member|committee\s+member|commission\s+member|commissioner|trustee|chair(?:man|woman|person)?|vice[\s-]+chair|representative|director)$/iu;
+
+const MA_GOVERNING_BODY_POST_KINDS: ReadonlySet<string> = new Set(['select-board', 'city-council']);
 
 const GENERIC_POST_WORDS = new Set([
   'board',
@@ -846,12 +851,22 @@ export function verifyLeadOnTownPage(
     return { kind: 'rejected', reason: 'expired_term' };
   }
 
-  const officeTitle = titleCasePlace(lead.postTitle);
-  const bodyName = BOARD_BODY_RE.test(lead.organizationName)
-    ? titleCasePlace(lead.organizationName)
-    : BOARD_BODY_RE.test(lead.postTitle)
-      ? titleCasePlace(lead.postTitle.replace(/\s+Member$/iu, ''))
-      : null;
+  const rawPostTitle = titleCasePlace(lead.postTitle);
+  const orgTitle = lead.organizationName.trim() !== '' ? titleCasePlace(lead.organizationName) : '';
+  const officeTitle =
+    GENERIC_POST_TITLE_RE.test(rawPostTitle) && orgTitle !== ''
+      ? words(`${orgTitle} ${rawPostTitle}`)
+      : rawPostTitle;
+  const bodyName =
+    orgTitle !== '' &&
+    (BOARD_BODY_RE.test(lead.organizationName) ||
+      /\b(?:board|commission|committee|authority|trustees|council)\b/iu.test(lead.organizationName))
+      ? orgTitle
+      : BOARD_BODY_RE.test(lead.postTitle)
+        ? titleCasePlace(lead.postTitle.replace(/\s+Member$/iu, ''))
+        : null;
+  const postKind = canonicalMaPostKind(`${officeTitle} ${lead.organizationName}`);
+  const isGoverningBody = MA_GOVERNING_BODY_POST_KINDS.has(postKind);
 
   const termStart =
     lead.termStart !== null && lead.termStart <= opts.readOn ? lead.termStart : null;
@@ -884,7 +899,8 @@ export function verifyLeadOnTownPage(
     role: null,
     termStart,
     termEnd,
-    bodySize: lead.postSeats !== null && lead.postSeats > 1 ? lead.postSeats : null,
+    bodySize:
+      isGoverningBody && lead.postSeats !== null && lead.postSeats > 1 ? lead.postSeats : null,
     selection: 'elected',
     unitSite: lead.jurisdictionWebsite,
     bodyPage: opts.verifiedUrl,

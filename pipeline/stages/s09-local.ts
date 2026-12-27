@@ -5148,6 +5148,17 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       );
     }
   }
+  /**
+   * Partial or lead-verified directories that may cover only a subset of seats on a board: they
+   * corroborate matching sitting holders and fill otherwise empty seats, but always yield when a
+   * full current roster or certified winner fills the board and never evict sitting members through
+   * whole-board list competition.
+   */
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set(['ma-town-boards']);
+  const isFallbackHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   // When both a directory (or special-district register) and an official/extracted page report on
   // an unsized placeholder board, the directory wins so page mismatches never empty the board.
   const directoryCoveredPlaceholders = new Set<string>();
@@ -5161,7 +5172,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isFallbackHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5172,11 +5183,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current full-list holdings before carried ones, then partial/fallback directories last
+  // so newer full rosters and certified winners always take precedence while matching names still
+  // corroborate.
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5249,14 +5262,26 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isFallbackHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
+    }
+    if (isFallbackHolding(holding)) {
+      const seat = normSeat(holding.seatLabel);
+      if (
+        currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1) ||
+        (seat !== null && nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true)
+      ) {
+        bump('roster_fallback_superseded');
+        continue;
+      }
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
     if (!people.has(personKey)) {
@@ -5316,11 +5341,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isFallbackHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??

@@ -501,6 +501,104 @@ describe('tallyToResult', () => {
     );
     expect(sdRunoff.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['Runoff A']);
   });
+
+  it('applies the unified winner-mark rule for partial seats, tied unmarked losers, empty/unmatched certifiedWinners, and candidate isWinner marks', () => {
+    // Fewer marked winners (3) than seats (6) with tied unmarked write-ins at rank 6:
+    // ONLY the 3 marked winners win; never skips as a tie and never crowns low-vote write-ins.
+    const vtPartial = row(
+      build(
+        {
+          ...tally([
+            ['Winner One', 460],
+            ['Winner Two', 440],
+            ['Winner Three', 410],
+            ['Low Vote Writein', 15, true],
+            ['Tied Loser A', 3, true],
+            ['Tied Loser B', 3, true],
+            ['Tied Loser C', 3, true],
+          ]),
+          certifiedWinners: ['Winner One', 'Winner Two', 'Winner Three'],
+        },
+        6,
+        { officeSlug: 'vt-shoreham-town-justice-of-the-peace', electionDate: '2026-11-03' },
+      ),
+    );
+    expect(vtPartial.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Winner One',
+      'Winner Two',
+      'Winner Three',
+    ]);
+    expect(vtPartial.winner_votes).toBe(410);
+
+    // Explicit empty certifiedWinners array withholds ALL winners (never falls through to vote ranking).
+    const emptyCertified = row(
+      build(
+        {
+          ...tally([
+            ['Low Candidate A', 25],
+            ['Low Candidate B', 12],
+          ]),
+          certifiedWinners: [],
+        },
+        5,
+      ),
+    );
+    expect(emptyCertified.candidates?.every((c) => !c.winner)).toBe(true);
+    expect(emptyCertified.winner_votes).toBeNull();
+
+    // Unmatched certifiedWinners also withholds ALL winners instead of falling through.
+    const unmatchedCertified = row(
+      build(
+        {
+          ...tally([
+            ['Candidate A', 200],
+            ['Candidate B', 150],
+          ]),
+          certifiedWinners: ['Missing Person'],
+        },
+        1,
+      ),
+    );
+    expect(unmatchedCertified.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // More marked winners than seats withholds ALL winners.
+    const overMarked = row(
+      build(
+        {
+          ...tally([
+            ['Candidate A', 200],
+            ['Candidate B', 150],
+            ['Candidate C', 100],
+          ]),
+          certifiedWinners: ['Candidate A', 'Candidate B', 'Candidate C'],
+        },
+        2,
+      ),
+    );
+    expect(overMarked.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Candidate-level `isWinner` flags (without `certifiedWinners`) follow the same rule.
+    const byCandidateFlag = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Marked A', partyText: null, votes: 400, writeIn: false, isWinner: true },
+            { name: 'Marked B', partyText: null, votes: 350, writeIn: false, isWinner: true },
+            { name: 'Unmarked Tie 1', partyText: null, votes: 5, writeIn: false, isWinner: false },
+            { name: 'Unmarked Tie 2', partyText: null, votes: 5, writeIn: false, isWinner: false },
+          ],
+        },
+        3,
+      ),
+    );
+    expect(byCandidateFlag.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Marked A', true],
+      ['Marked B', true],
+      ['Unmarked Tie 1', false],
+      ['Unmarked Tie 2', false],
+    ]);
+  });
 });
 
 describe('resolveContestMagnitude', () => {

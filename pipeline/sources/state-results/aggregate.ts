@@ -254,6 +254,7 @@ export function tallyToResult(input: {
       party: filingParty(candidate.partyText),
       votes: candidate.votes,
       writeIn: candidate.writeIn,
+      isWinner: candidate.isWinner,
     }))
     .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
   const party = PARTY_KINDS.has(input.kind) ? input.party : null;
@@ -268,7 +269,7 @@ export function tallyToResult(input: {
       candidates: order,
       totalVotes: total,
     });
-  if (magnitude === null || holdWinner) {
+  const withholdWinnersResult = (): BResult | { readonly skipped: 'too_many_candidates' } => {
     const listed = order
       .filter((candidate) => !candidate.writeIn)
       .map((candidate) => ({
@@ -297,54 +298,73 @@ export function tallyToResult(input: {
       source_url: input.sourceUrl,
       checked_at: input.checkedAt,
     });
+  };
+  if (magnitude === null || holdWinner) {
+    return withholdWinnersResult();
   }
 
-  // Official certified winners (such as RCV final-round winners or certified write-in winners)
-  // beat the first-round vote count.
-  const certifiedWinnerKeys = new Set(
-    (effectiveTally.certifiedWinners ?? []).map(normaliseWinnerName).filter((k) => k !== ''),
-  );
-  if (certifiedWinnerKeys.size > 0) {
+  // Unified explicit winner-mark rule (RCV final-round winners, certified write-ins, or state
+  // winner marks via `certifiedWinners` or candidate `isWinner`): when a contest has at least one
+  // winner mark and not more marks than seats, take ONLY the marked winners without falling through
+  // to raw vote ranking or tie detection on unmarked losers. When `certifiedWinners` is explicitly
+  // provided (`!== undefined`) as empty, unmatched, or exceeding seats, withhold winners instead of
+  // falling through to vote ranking.
+  const hasExplicitCertifiedList = effectiveTally.certifiedWinners !== undefined;
+  const hasCandidateWinnerMarks =
+    !hasExplicitCertifiedList && order.some((candidate) => candidate.isWinner === true);
+  if (hasExplicitCertifiedList || hasCandidateWinnerMarks) {
     const winningIndices = new Set<number>();
-    for (const [index, candidate] of order.entries()) {
-      if (certifiedWinnerKeys.has(normaliseWinnerName(candidate.name))) {
-        winningIndices.add(index);
+    if (hasExplicitCertifiedList) {
+      const certifiedWinnerKeys = new Set(
+        (effectiveTally.certifiedWinners ?? []).map(normaliseWinnerName).filter((k) => k !== ''),
+      );
+      for (const [index, candidate] of order.entries()) {
+        if (certifiedWinnerKeys.has(normaliseWinnerName(candidate.name))) {
+          winningIndices.add(index);
+        }
+      }
+    } else {
+      for (const [index, candidate] of order.entries()) {
+        if (candidate.isWinner === true) {
+          winningIndices.add(index);
+        }
       }
     }
-    if (winningIndices.size > 0) {
-      const listed = order
-        .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
-        .filter((candidate) => !candidate.writeIn || candidate.winner);
-      if (listed.length > MAX_CANDIDATES) {
-        return { skipped: 'too_many_candidates' };
-      }
-      const winnerVoteCounts = listed
-        .filter((candidate) => candidate.winner && candidate.votes > 0)
-        .map((candidate) => candidate.votes);
-      const lowestWinnerVotes = winnerVoteCounts.length > 0 ? Math.min(...winnerVoteCounts) : null;
-      return BResultSchema.parse({
-        source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
-        office_key: input.officeSlug,
-        election_key: input.electionKey,
-        election_date: input.electionDate,
-        kind: input.kind,
-        party,
-        turnout_class: input.turnoutClass,
-        total_votes: total,
-        winner_votes: lowestWinnerVotes,
-        margin_votes: null,
-        contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
-        candidates: listed.map((candidate) => ({
-          name: candidate.name,
-          party: candidate.party,
-          votes: candidate.votes,
-          winner: candidate.winner,
-        })),
-        certified: input.certified,
-        source_url: input.sourceUrl,
-        checked_at: input.checkedAt,
-      });
+    if (winningIndices.size === 0 || winningIndices.size > magnitude) {
+      return withholdWinnersResult();
     }
+    const listed = order
+      .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
+      .filter((candidate) => !candidate.writeIn || candidate.winner);
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    const winnerVoteCounts = listed
+      .filter((candidate) => candidate.winner && candidate.votes > 0)
+      .map((candidate) => candidate.votes);
+    const lowestWinnerVotes = winnerVoteCounts.length > 0 ? Math.min(...winnerVoteCounts) : null;
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: lowestWinnerVotes,
+      margin_votes: null,
+      contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+      candidates: listed.map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: candidate.winner,
+      })),
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
   }
   type RankedEntry =
     | {

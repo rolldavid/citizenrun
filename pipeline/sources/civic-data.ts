@@ -1,18 +1,27 @@
 // Civic-Data archive lead reader (CC0-1.0, https://github.com/CivicMirror/Civic-Data).
 //
-// Reads jurisdictions, organizations, posts, memberships, and person names from the repository
-// tarball (`https://codeload.github.com/CivicMirror/Civic-Data/tar.gz/HEAD`) using streaming
-// gzip/tar extraction. Strictly allowlists public civic fields and drops contact, address,
-// phone, email, image, and candidacy fields at parse.
+// Streams the repository tarball (`https://codeload.github.com/CivicMirror/Civic-Data/tar.gz/HEAD`)
+// strictly in memory (`transientStream: true`), filters to the requested state and tiers (default
+// Massachusetts municipal), strips all contact, address, phone, email, image, and candidacy fields,
+// and stores ONLY the sanitized state/tier lead snapshot in the data bucket. The raw archive is
+// NEVER written to storage.
 //
 // IMPORTANT: Records emitted by this module are LEADS ONLY. A downstream reader must fetch and
 // verify each candidate on the municipality's own official page before publishing any holder.
 import type { Readable } from 'node:stream';
-import { looksPersonal } from '@citizenrun/shared';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
-import { openDatasetFile, requireDatasetFile } from './dataset.ts';
+import {
+  DatasetUnavailableError,
+  EDITION_RECORD_FILE,
+  EditionRecordSchema,
+  readEditionRecord,
+  rememberEditionRecord,
+} from './dataset.ts';
 import { readTarGz } from './openstates-executive.ts';
 import { officialUrl, words } from './state-local-rosters/types.ts';
 
@@ -22,9 +31,17 @@ export const CIVIC_DATA_DATASET = 'civic-data';
 export const CIVIC_DATA_REPO_URL = 'https://github.com/CivicMirror/Civic-Data';
 export const CIVIC_DATA_TARBALL_URL =
   'https://codeload.github.com/CivicMirror/Civic-Data/tar.gz/HEAD';
-const TARBALL_FILE = 'head.tar.gz';
 const DEFAULT_EDITION = 'head';
+const MAX_TARBALL_BYTES = 200_000_000;
 const COMMIT_SHA = /^[0-9a-f]{40}$/u;
+const HTML_CONTENT_TYPE = /^text\/html\b/iu;
+
+const EMAIL_IN_TEXT_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu;
+const PHONE_IN_TEXT_RE =
+  /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\b\d{3})[-.\s]\d{3}[-.\s]\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
+const STREET_ADDRESS_IN_TEXT_RE =
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Drive|Dr\.?|Lane|Ln\.?|Boulevard|Blvd\.?|Court|Ct\.?|Circle|Cir\.?|Way|Place|Pl\.?|Terrace|Ter\.?|Parkway|Pkwy\.?|Highway|Hwy\.?|Turnpike|Tpke\.?)\b/giu;
+const PO_BOX_IN_TEXT_RE = /\bP\.?\s*O\.?\s*Box\s+\d+\b/giu;
 
 export const CIVIC_DATA_JURISDICTION_PATH =
   /^[^/]+\/data\/us\/([a-z]{2})\/jurisdictions\/([a-z0-9-]+)\/[^/]+\.ya?ml$/u;
@@ -269,22 +286,48 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function stripPersonalContacts(text: string): string {
+  return words(
+    text
+      .replace(EMAIL_IN_TEXT_RE, ' ')
+      .replace(PHONE_IN_TEXT_RE, ' ')
+      .replace(STREET_ADDRESS_IN_TEXT_RE, ' ')
+      .replace(PO_BOX_IN_TEXT_RE, ' '),
+  );
+}
+
 function cleanOptionalText(value: string | undefined): string | null {
   if (value === undefined) return null;
-  const cleaned = words(value);
-  return cleaned === '' ? null : cleaned;
+  const cleaned = stripPersonalContacts(value);
+  if (cleaned === '' || looksPersonal(cleaned)) return null;
+  return cleaned;
+}
+
+function cleanSafeHttpUrl(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const trimmed = words(raw);
+  if (trimmed === '' || trimmed.includes('@')) return null;
+  const safe = officialUrl(trimmed);
+  if (safe === null) return null;
+  if (EMAIL_IN_TEXT_RE.test(safe) || PHONE_IN_TEXT_RE.test(safe)) {
+    EMAIL_IN_TEXT_RE.lastIndex = 0;
+    PHONE_IN_TEXT_RE.lastIndex = 0;
+    return null;
+  }
+  EMAIL_IN_TEXT_RE.lastIndex = 0;
+  PHONE_IN_TEXT_RE.lastIndex = 0;
+  return safe;
 }
 
 function parseSourceRefs(raw: z.infer<typeof SourceRefListSchema>): CivicDataSourceRef[] {
   if (raw === undefined) return [];
   const out: CivicDataSourceRef[] = [];
   for (const item of raw) {
-    const rawUrl = words(item.url);
-    if (rawUrl === '') continue;
-    const safe = officialUrl(rawUrl);
+    const safe = cleanSafeHttpUrl(item.url);
+    if (safe === null) continue;
     const note = cleanOptionalText(item.note);
     out.push({
-      url: safe ?? rawUrl,
+      url: safe,
       note,
       retrieved: item.retrieved ?? null,
     });
@@ -385,9 +428,9 @@ export function parseCivicDataJurisdiction(
     divisionId: data.division_id.trim(),
     classification: data.classification.trim(),
     governmentForm: cleanOptionalText(data.government_form),
-    website: officialUrl(data.website),
-    officialsDirectoryUrl: officialUrl(data.site_intelligence?.officials_directory_url),
-    electionResultsUrl: officialUrl(data.site_intelligence?.election_results_url),
+    website: cleanSafeHttpUrl(data.website),
+    officialsDirectoryUrl: cleanSafeHttpUrl(data.site_intelligence?.officials_directory_url),
+    electionResultsUrl: cleanSafeHttpUrl(data.site_intelligence?.election_results_url),
     cmsPlatform: cleanOptionalText(data.site_intelligence?.cms_platform),
     sources: parseSourceRefs(data.sources),
   };
@@ -733,6 +776,121 @@ export type LoadCivicDataOptions = ParseCivicDataOptions & {
   readonly tarballUrl?: string | undefined;
 };
 
+const StoredSourceRefSchema = z.strictObject({
+  url: SafeUrlSchema,
+  note: z.string().nullable(),
+  retrieved: z.string().nullable(),
+});
+
+const StoredJurisdictionSchema = z.strictObject({
+  id: z.string(),
+  state: z.string(),
+  tier: z.string(),
+  name: z.string(),
+  municipalityName: z.string(),
+  unitKind: z.enum(['city', 'town', 'municipality']),
+  divisionId: z.string(),
+  classification: z.string(),
+  governmentForm: z.string().nullable(),
+  website: SafeUrlSchema.nullable(),
+  officialsDirectoryUrl: SafeUrlSchema.nullable(),
+  electionResultsUrl: SafeUrlSchema.nullable(),
+  cmsPlatform: z.string().nullable(),
+  sources: z.array(StoredSourceRefSchema),
+});
+
+const StoredOrganizationSchema = z.strictObject({
+  id: z.string(),
+  state: z.string(),
+  tier: z.string(),
+  name: z.string(),
+  jurisdictionId: z.string(),
+  status: z.enum(['active', 'inactive', 'historical']).nullable(),
+  totalSeats: z.number().int().nullable(),
+  sources: z.array(StoredSourceRefSchema),
+});
+
+const StoredPostSummarySchema = z.strictObject({
+  state: z.string(),
+  tier: z.string(),
+  jurisdictionId: z.string(),
+  jurisdictionName: z.string(),
+  municipalityName: z.string(),
+  unitKind: z.enum(['city', 'town', 'municipality']),
+  organizationId: z.string(),
+  organizationName: z.string(),
+  postId: z.string(),
+  postTitle: z.string(),
+  seats: z.number().int(),
+  membershipCount: z.number().int(),
+  selectionMode: z.enum(['elected', 'appointed', 'mixed', 'unknown']),
+  sourceUrls: z.array(SafeUrlSchema),
+});
+
+const StoredLeadSchema = z.strictObject({
+  membershipId: z.string(),
+  state: z.string(),
+  tier: z.string(),
+  jurisdictionId: z.string(),
+  jurisdictionName: z.string(),
+  municipalityName: z.string(),
+  unitKind: z.enum(['city', 'town', 'municipality']),
+  organizationId: z.string(),
+  organizationName: z.string(),
+  postId: z.string().nullable(),
+  postTitle: z.string(),
+  postSeats: z.number().int().nullable(),
+  personId: z.string(),
+  personName: z.string(),
+  role: z.string(),
+  seat: z.string().nullable(),
+  howSeated: z.enum(['elected', 'appointed', 'succeeded', 'acting']).nullable(),
+  termStart: z.string().nullable(),
+  termEnd: z.string().nullable(),
+  termEndYear: z.number().int().nullable(),
+  termEndSource: z.enum(['printed', 'derived']).nullable(),
+  termEndDerived: z.boolean(),
+  jurisdictionWebsite: SafeUrlSchema.nullable(),
+  officialsDirectoryUrl: SafeUrlSchema.nullable(),
+  sourceUrls: z.array(SafeUrlSchema),
+  retrievedOn: z.string().nullable(),
+});
+
+const StoredSanitizedArchiveSchema = z.strictObject({
+  commit: z.string().nullable(),
+  state: z.string(),
+  jurisdictions: z.array(StoredJurisdictionSchema),
+  organizations: z.array(StoredOrganizationSchema),
+  posts: z.array(StoredPostSummarySchema),
+  leads: z.array(StoredLeadSchema),
+  invalid: z.number().int().min(0),
+});
+
+function sanitizedSnapshotFileName(state: string, tiers: readonly string[]): string {
+  const safeState = state.toLowerCase().replace(/[^a-z]/gu, '') || 'ma';
+  const safeTiers = tiers
+    .map((t) => t.toLowerCase().replace(/[^a-z0-9-]/gu, ''))
+    .filter(Boolean)
+    .sort()
+    .join('_');
+  return `${safeState}-${safeTiers || 'municipal'}-leads.json.gz`;
+}
+
+async function readStoredSanitizedSnapshot(
+  ctx: RunContext,
+  key: string,
+): Promise<Omit<CivicDataArchive, 'key' | 'edition'> | null> {
+  const raw = await ctx.bucket.getBytes(key);
+  if (raw === null) return null;
+  try {
+    const text = gunzipSync(Buffer.from(raw)).toString('utf8');
+    const parsed = StoredSanitizedArchiveSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 const memo = new WeakMap<object, Map<string, Promise<CivicDataArchive>>>();
 
 async function loadArchive(
@@ -741,18 +899,130 @@ async function loadArchive(
 ): Promise<CivicDataArchive> {
   const edition = opts?.edition ?? DEFAULT_EDITION;
   const tarballUrl = opts?.tarballUrl ?? CIVIC_DATA_TARBALL_URL;
-  const key = await requireDatasetFile(ctx, {
-    dataset: CIVIC_DATA_DATASET,
-    edition,
-    url: tarballUrl,
-    file: TARBALL_FILE,
-  });
-  const parsed = await parseCivicDataTarGz(await openDatasetFile(ctx, key), opts);
-  return {
-    key,
-    edition,
-    ...parsed,
+  const targetState = (opts?.state ?? 'MA').toUpperCase();
+  const targetTiers =
+    opts?.tiers !== undefined && opts.tiers.length > 0
+      ? [...opts.tiers].map((t) => t.toLowerCase())
+      : ['municipal'];
+  const fileName = sanitizedSnapshotFileName(targetState, targetTiers);
+  const fileKey = bucketKeys.dataset(CIVIC_DATA_DATASET, edition, fileName);
+
+  const existingRecord = await readEditionRecord(ctx, CIVIC_DATA_DATASET, edition);
+  const listed = existingRecord?.files.find((f) => f.name === fileName) ?? null;
+  const storedHead = listed === null ? null : await ctx.bucket.head(fileKey);
+  const conditional =
+    listed !== null && storedHead !== null
+      ? { etag: listed.etag, lastModified: listed.last_modified }
+      : undefined;
+
+  const state: {
+    parsed: Omit<CivicDataArchive, 'key' | 'edition'> | null;
+    meta: { etag: string | null; lastModified: string | null } | null;
+    rejectedReason: string | null;
+  } = {
+    parsed: null,
+    meta: null,
+    rejectedReason: null,
   };
+
+  // Stream the upstream tarball strictly in memory (`transientStream: true`) so the unfiltered
+  // archive (which contains non-MA folders and personal phone/email contacts) NEVER lands in the
+  // data bucket or raw fetch cache.
+  const streamed = await ctx.fetcher.stream(
+    {
+      url: tarballUrl,
+      class: 'dataset',
+      transientStream: true,
+      maxBytes: MAX_TARBALL_BYTES,
+      ...(conditional === undefined ? {} : { conditional }),
+    },
+    async (body, meta) => {
+      const contentType = meta.contentType ?? '';
+      if (HTML_CONTENT_TYPE.test(contentType)) {
+        state.rejectedReason = 'needs_seed';
+        return 'abort';
+      }
+      state.meta = { etag: meta.etag, lastModified: meta.lastModified };
+      state.parsed = await parseCivicDataTarGz(body, {
+        state: targetState,
+        tiers: targetTiers,
+      });
+      return 'done';
+    },
+  );
+
+  if (streamed.kind === 'not_modified') {
+    const cached = await readStoredSanitizedSnapshot(ctx, fileKey);
+    if (cached !== null) {
+      if (
+        existingRecord !== null &&
+        (existingRecord.confirmed_on ?? existingRecord.downloaded_on) < ctx.today
+      ) {
+        const updatedRecord = { ...existingRecord, confirmed_on: ctx.today };
+        await ctx.bucket.putJson(
+          bucketKeys.dataset(CIVIC_DATA_DATASET, edition, EDITION_RECORD_FILE),
+          updatedRecord,
+          EditionRecordSchema,
+        );
+        rememberEditionRecord(ctx, updatedRecord);
+      }
+      return { key: fileKey, edition, ...cached };
+    }
+    throw new DatasetUnavailableError(CIVIC_DATA_DATASET, 'not_modified_without_file');
+  }
+
+  if (streamed.kind === 'streamed' && !streamed.aborted && state.parsed !== null) {
+    const sanitized = StoredSanitizedArchiveSchema.parse(state.parsed);
+    const gzBytes = gzipSync(Buffer.from(JSON.stringify(sanitized), 'utf8'));
+    const written = await ctx.bucket.putBytes(fileKey, gzBytes, 'application/gzip');
+    const finalUrl = SafeUrlSchema.safeParse(streamed.finalUrl).success
+      ? streamed.finalUrl
+      : tarballUrl;
+    const entry = {
+      name: fileName,
+      url: finalUrl,
+      sha256: written.sha256,
+      bytes: written.bytes,
+      etag: state.meta?.etag ?? null,
+      last_modified: state.meta?.lastModified ?? null,
+    };
+    const files = (existingRecord?.files ?? []).filter((f) => f.name !== fileName);
+    files.push(entry);
+    files.sort((a, b) => byteOrder(a.name, b.name));
+    const nextRecord = {
+      dataset: CIVIC_DATA_DATASET,
+      edition,
+      downloaded_on: ctx.today,
+      source_url: existingRecord?.source_url ?? tarballUrl,
+      seeded: existingRecord?.seeded ?? false,
+      files,
+    };
+    await ctx.bucket.putJson(
+      bucketKeys.dataset(CIVIC_DATA_DATASET, edition, EDITION_RECORD_FILE),
+      nextRecord,
+      EditionRecordSchema,
+    );
+    rememberEditionRecord(ctx, nextRecord);
+    return { key: fileKey, edition, ...sanitized };
+  }
+
+  // Fallback to the previously stored sanitized snapshot when upstream is unavailable.
+  const previous = await readStoredSanitizedSnapshot(ctx, fileKey);
+  if (previous !== null) {
+    const reason =
+      state.rejectedReason ??
+      (streamed.kind === 'error' || streamed.kind === 'disallowed'
+        ? streamed.reason
+        : streamed.kind);
+    ctx.log.warn('dataset.previous_file', { dataset: CIVIC_DATA_DATASET, edition, reason });
+    return { key: fileKey, edition, ...previous };
+  }
+
+  const reason =
+    state.rejectedReason ??
+    (streamed.kind === 'error' || streamed.kind === 'disallowed' ? streamed.reason : streamed.kind);
+  const status = streamed.kind === 'error' ? (streamed.status ?? undefined) : undefined;
+  throw new DatasetUnavailableError(CIVIC_DATA_DATASET, reason, status);
 }
 
 /**
