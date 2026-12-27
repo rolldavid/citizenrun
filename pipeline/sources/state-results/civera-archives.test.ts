@@ -449,5 +449,55 @@ describe('civera-archives', () => {
       );
       expect(v1Parsed.map((t) => t.contestName)).toEqual(['City Council Member']);
     });
+
+    it('reads th.year data-sort dates and td.stage/office/division cells so primaries never leak into general dates', () => {
+      const marquette = CIVERA_PUBLIC_ARCHIVES.find((a) => a.tenant === 'marquettemi');
+      expect(marquette).toBeDefined();
+      if (marquette === undefined) return;
+      const html = `<!doctype html>
+      <html><body>
+        <table id="search_results_table"><tbody>
+          <tr id="contest-id-10" class="election_item">
+            <th class="year" data-sort="20260804">2026</th>
+            <td class="stage">Republican Primary</td>
+            <td class="office">County Clerk</td>
+            <td class="division">Marquette County</td>
+            <td class="results"><details><summary>2 candidates ran for 1 seat</summary>
+              <table class="candidates"><tbody>
+                <tr class="candidate-id-1 winner"><td class="candidate"><div class="name">Primary Winner</div></td><td class="number">900</td></tr>
+              </tbody></table>
+            </details></td>
+          </tr>
+          <tr id="contest-id-11" class="election_item">
+            <th class="year" data-sort="20261103">2026</th>
+            <td class="stage">General</td>
+            <td class="office">School Board Member</td>
+            <td class="division">Marquette Area Public Schools</td>
+            <td class="results"><details><summary>1 candidate ran unopposed</summary>
+              <table class="candidates"><tbody>
+                <tr class="candidate-id-2 winner"><td class="candidate"><div class="name">General Winner</div></td><td class="number">4,200</td></tr>
+              </tbody></table>
+            </details></td>
+          </tr>
+        </tbody></table>
+      </body></html>`;
+
+      const novOnly = parseCiveraV1Html(marquette, html, { date: '2026-11-03' });
+      expect(novOnly).toHaveLength(1);
+      expect(novOnly[0]).toMatchObject({
+        contestName: 'School Board Member',
+        districtText: 'Marquette Area Public Schools',
+        electionLabel: '2026 General',
+        magnitude: 1,
+        candidates: [{ name: 'General Winner', partyText: null, votes: 4200, writeIn: false }],
+      });
+
+      const noPrimaries = parseCiveraV1Html(marquette, html, {
+        yearFrom: 2022,
+        yearTo: 2026,
+        excludePrimaries: true,
+      });
+      expect(noPrimaries.map((t) => t.contestName)).toEqual(['School Board Member']);
+    });
   });
 });

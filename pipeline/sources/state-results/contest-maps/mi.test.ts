@@ -300,4 +300,101 @@ describe('Michigan county result placement', () => {
     // Millages and proposals are refused even with matching unit names.
     expect(resolveOffice(row('CITY OF ANN ARBOR OPERATING MILLAGE 4 YEAR TERM'), parse)).toBeNull();
   });
+
+  it('resolves Michigan Dominion SOVC and Marquette archive school, city, and village titles', () => {
+    const parse: ParseContext = {
+      ...context(
+        {
+          slug: 'mi-alpena-schools',
+          title: 'Alpena Public Schools Board of Education',
+          districtKey: 'census:2602370',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:2602370',
+          placeholder: false,
+          seats: 7,
+        },
+        {
+          slug: 'mi-cadillac-schools',
+          title: 'Cadillac Area Public Schools Board of Education',
+          districtKey: 'census:2607260',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:2607260',
+          placeholder: false,
+          seats: 7,
+        },
+        {
+          slug: 'mi-marquette-schools',
+          title: 'Marquette Area Public Schools Board of Education',
+          districtKey: 'census:2622710',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:2622710',
+          placeholder: false,
+          seats: 7,
+        },
+        {
+          slug: 'mi-shelby-village-trustee',
+          title: 'Shelby Village Council',
+          districtKey: 'census:2673120',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2673120',
+          placeholder: false,
+          seats: 6,
+        },
+        {
+          slug: 'mi-alpena-mayor',
+          title: 'Mayor of Alpena',
+          districtKey: 'census:2601740',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:2601740',
+          placeholder: false,
+          seats: 1,
+        },
+      ),
+      jurisdictions: [
+        {
+          key: 'census:2602370',
+          kind: 'school_district',
+          name: 'Alpena Public Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:2607260',
+          kind: 'school_district',
+          name: 'Cadillac Area Public Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:2622710',
+          kind: 'school_district',
+          name: 'Marquette Area Public Schools',
+          parentKey: null,
+        },
+        { key: 'census:2673120', kind: 'city', name: 'Shelby village', parentKey: null },
+        { key: 'census:2601740', kind: 'city', name: 'Alpena city', parentKey: null },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('Local School District Board Member for Alpena Public Schools 6 Year Term'),
+        parse,
+      ),
+    ).toBe('mi-alpena-schools');
+    expect(resolveOffice(row('Sch Bd Member for Alpena Public Schools Partial Term'), parse)).toBe(
+      'mi-alpena-schools',
+    );
+    expect(resolveOffice(row('Board Member School District of the City of Cadillac'), parse)).toBe(
+      'mi-cadillac-schools',
+    );
+    expect(resolveOffice(row('Cadillac Area Public Schools Brd. Mem.'), parse)).toBe(
+      'mi-cadillac-schools',
+    );
+    expect(resolveOffice(row('School Board Member', 'Marquette Area Public Schools'), parse)).toBe(
+      'mi-marquette-schools',
+    );
+    expect(resolveOffice(row('Village Trustee for Village of Shelby'), parse)).toBe(
+      'mi-shelby-village-trustee',
+    );
+    expect(resolveOffice(row('Mayor City of Alpena'), parse)).toBe('mi-alpena-mayor');
+  });
 });
