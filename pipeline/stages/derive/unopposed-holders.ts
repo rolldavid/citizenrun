@@ -8,6 +8,7 @@
 // winners into certified general `BResult` rows with full statutory provenance so `deriveHolders`
 // enforces cited term-start dates, the 100-day unknown-start hold, seat caps, sourced-holder
 // protection, and certified-ballot precedence. Pure.
+import { novemberElectionDay } from '@citizenrun/rules';
 import {
   BJurisdictionSchema,
   BOfficeSchema,
@@ -18,11 +19,35 @@ import {
   looksPersonal,
   text,
 } from '@citizenrun/shared';
-import type { BJurisdiction, BOffice, BResult, ElectionKind } from '@citizenrun/shared';
+import type {
+  BJurisdiction,
+  BOffice,
+  BOfficeholder,
+  BPerson,
+  BResult,
+  ElectionKind,
+} from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  OK_COUNTY_OFFICE_TYPES,
+  OK_FILINGS_EXTRACT_URL,
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
+} from '../../filings/adapters/ok-filings/adapter.ts';
+import type { OkUnopposedOfficial } from '../../filings/adapters/ok-filings/adapter.ts';
+import { newestArchivedSnapshot } from '../../filings/raw-snapshot.ts';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
 import type { UnopposedRuleRow } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  okDistrictCountyKey,
+  verifyOkSoleFilersWithBoardRoster,
+} from '../../sources/state-local-rosters/ok-school-boards.ts';
+import type {
+  OkConfirmedUnexpiredReplacement,
+  OkDistrictBoardRoster,
+  OkHeldSoleFiler,
+} from '../../sources/state-local-rosters/ok-school-boards.ts';
 import {
   containsPii,
   deriveUnopposedBySetSubtraction,
@@ -424,6 +449,28 @@ export function matchUnopposedWinnersToOffices(input: {
     let candidates = input.offices.filter((office) =>
       officeMatchesWinner(office, item.winner, infoFor(office.jurisdiction_key), false),
     );
+    // When substring matching produces multiple candidates (for example County Clerk vs Court
+    // Clerk), narrow to exact stripped-title matches before giving up as ambiguous.
+    if (candidates.length > 1) {
+      const exactTitle = candidates.filter((office) => {
+        const jurName = infoFor(office.jurisdiction_key)?.name;
+        const normOff = normalizeContestKey(office.title);
+        const normWin = normalizeContestKey(item.winner.officeTitle);
+        if (normOff === normWin) return true;
+        const strippedOff = stripJurisdictionFromTitle(
+          office.title,
+          jurName ?? item.winner.jurisdiction,
+        );
+        const strippedWin = stripJurisdictionFromTitle(
+          item.winner.officeTitle,
+          item.winner.jurisdiction ?? jurName ?? null,
+        );
+        return strippedOff !== '' && strippedOff === strippedWin;
+      });
+      if (exactTitle.length === 1) {
+        candidates = exactTitle;
+      }
+    }
     // Tier 2: county-scoped number-optional match ONLY when tier 1 found 0 candidates and
     // the winner's district carries a trailing number omitted by the unit name.
     if (candidates.length === 0) {
@@ -853,20 +900,305 @@ export type UncontestedLoaderContext = {
   readonly officeRefs?: readonly OfficeRefRow[];
   readonly jurisdictions?: readonly BJurisdiction[];
   readonly rules?: readonly UnopposedRuleRow[];
+  readonly sourced?: readonly BOfficeholder[];
+  readonly people?: ReadonlyMap<string, BPerson>;
+};
+
+const OK_SCHOOL_TYPES: ReadonlySet<string> = new Set(['SBI', 'SBD', 'TBD']);
+const OK_DISTRICT_NUM_RE = /(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?0?([1-9]\d?)\b/iu;
+
+function formatOkCountyName(rawCounty: string): string {
+  const trimmed = rawCounty.replace(/\s+county$/iu, '').trim();
+  if (trimmed === '') return '';
+  const titled = trimmed
+    .split(/\s+/u)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ')
+    .replace(/\bMc([a-z])/gu, (_, ch: string) => `Mc${ch.toUpperCase()}`);
+  return `${titled} County`;
+}
+
+const OK_NAME_SUFFIX_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu;
+
+function formatOkCandidateDisplayName(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.includes(',')) {
+    const [last = '', rest = ''] = trimmed.split(',', 2);
+    const restTokens = rest.trim().split(/\s+/u).filter(Boolean);
+    let suffix = '';
+    if (restTokens.length > 1 && OK_NAME_SUFFIX_RE.test(restTokens.at(-1) ?? '')) {
+      suffix = restTokens.pop() ?? '';
+    }
+    const flipped = [restTokens.join(' '), last.trim(), suffix]
+      .filter((part) => part !== '')
+      .join(' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    if (flipped !== '') {
+      const parsed = holderName(flipped);
+      return parsed !== null && parsed.full.trim() !== '' ? parsed.full : flipped;
+    }
+  }
+  const parsed = holderName(trimmed);
+  if (parsed !== null && parsed.full.trim() !== '') {
+    return parsed.full;
+  }
+  return trimmed;
+}
+
+function okDistrictLabel(desc: string, officeCode: string): string | null {
+  const fromDesc = OK_DISTRICT_NUM_RE.exec(desc);
+  if (fromDesc?.[1] !== undefined) return `District ${String(Number(fromDesc[1]))}`;
+  const fromCode = /^0?([1-9]\d?)$/u.exec(officeCode.trim());
+  if (fromCode?.[1] !== undefined) return `District ${String(Number(fromCode[1]))}`;
+  return null;
+}
+
+function okOfficialToEvidenceRow(official: OkUnopposedOfficial): UnopposedWinnerEvidenceRow | null {
+  const candidateName = formatOkCandidateDisplayName(official.candidateName);
+  if (candidateName === '' || containsPii(candidateName) || looksPersonal(candidateName)) {
+    return null;
+  }
+  const ty = official.officeType.toUpperCase();
+  const filingYear = Number(official.filingDate.slice(0, 4));
+  const county =
+    official.filingCounty.toLowerCase() === 'state'
+      ? null
+      : formatOkCountyName(official.filingCounty) || null;
+
+  if (ty === 'SEN') {
+    const seat = okDistrictLabel(official.officeDescription, official.officeCode);
+    if (seat === null) return null;
+    const electionDate = novemberElectionDay(filingYear);
+    return UnopposedWinnerEvidenceRowSchema.parse({
+      path: 'set_subtraction',
+      state: 'OK',
+      county: null,
+      jurisdiction: 'Oklahoma',
+      officeTitle: 'State Senate',
+      seat,
+      electionDate,
+      candidateName,
+      party: null,
+      magnitude: 1,
+      termYears: 4,
+      statusFlag: official.unexpired ? 'unopposed_unexpired' : 'unopposed_sole_filer',
+      sourceFormat: 'set-subtraction',
+      statutoryBasis: '26 O.S. § 6-102; Okla. Const. art. V, § 9A',
+      sourceUrl: OK_FILINGS_EXTRACT_URL,
+      quote: `Oklahoma State Senate ${seat} | ${candidateName} | sole filer elected unopposed ${electionDate}`,
+      dataset: 'ok-filings-unopposed',
+    });
+  }
+
+  if (OK_COUNTY_OFFICE_TYPES.has(ty)) {
+    if (county === null) return null;
+    const electionDate = novemberElectionDay(filingYear);
+    let officeTitle: string;
+    let seat: string | null = null;
+    switch (ty) {
+      case 'CC':
+        officeTitle = 'County Commissioner';
+        seat = okDistrictLabel(official.officeDescription, official.officeCode);
+        if (seat === null) return null;
+        break;
+      case 'CA':
+        officeTitle = 'County Assessor';
+        break;
+      case 'CTREA':
+        officeTitle = 'County Treasurer';
+        break;
+      case 'CLK':
+        officeTitle = 'County Clerk';
+        break;
+      case 'COURT':
+        officeTitle = 'Court Clerk';
+        break;
+      case 'SHER':
+        officeTitle = 'County Sheriff';
+        break;
+      default:
+        return null;
+    }
+    return UnopposedWinnerEvidenceRowSchema.parse({
+      path: 'set_subtraction',
+      state: 'OK',
+      county,
+      jurisdiction: county,
+      officeTitle,
+      seat,
+      electionDate,
+      candidateName,
+      party: null,
+      magnitude: 1,
+      termYears: 4,
+      statusFlag: official.unexpired ? 'unopposed_unexpired' : 'unopposed_sole_filer',
+      sourceFormat: 'set-subtraction',
+      statutoryBasis: '26 O.S. § 6-102; 19 O.S. § 131',
+      sourceUrl: OK_FILINGS_EXTRACT_URL,
+      quote: `${county} ${officeTitle}${seat ? `, ${seat}` : ''} | ${candidateName} | sole filer elected unopposed ${electionDate} (term starts ${official.expectedSeatingDate})`,
+      dataset: 'ok-filings-unopposed',
+    });
+  }
+
+  if (OK_SCHOOL_TYPES.has(ty)) {
+    const magnitude = ty === 'SBD' ? 3 : 5;
+    const termYears = ty === 'SBD' ? 3 : ty === 'TBD' ? 7 : 5;
+    return UnopposedWinnerEvidenceRowSchema.parse({
+      path: 'set_subtraction',
+      state: 'OK',
+      county,
+      jurisdiction: official.entityName,
+      officeTitle: 'Board of Education',
+      seat: null,
+      electionDate: official.expectedSeatingDate,
+      candidateName,
+      party: null,
+      magnitude,
+      termYears,
+      districtCategory: 'school',
+      statusFlag: official.unexpired ? 'unopposed_unexpired' : 'unopposed_sole_filer',
+      sourceFormat: 'set-subtraction',
+      statutoryBasis: '26 O.S. § 6-102; 26 O.S. § 13A-103',
+      sourceUrl: OK_FILINGS_EXTRACT_URL,
+      quote: `${official.entityName}${county ? ` (${county})` : ''} | ${official.officeDescription || 'Board of Education'} | ${candidateName} | elected unopposed ${official.expectedSeatingDate}`,
+      dataset: 'ok-filings-unopposed',
+    });
+  }
+
+  const isFire = ty === 'FBD';
+  const magnitude = isFire ? 3 : Math.max(1, official.seats);
+  const seat =
+    ty === 'COUN' && official.officeDescription !== '' ? official.officeDescription : null;
+  return UnopposedWinnerEvidenceRowSchema.parse({
+    path: 'set_subtraction',
+    state: 'OK',
+    county,
+    jurisdiction: official.entityName,
+    officeTitle: official.officeLabel,
+    seat,
+    electionDate: official.expectedSeatingDate,
+    candidateName,
+    party: null,
+    magnitude,
+    ...(official.inferredTermYears === undefined ? {} : { termYears: official.inferredTermYears }),
+    ...(isFire ? { districtCategory: 'fire' } : {}),
+    statusFlag: official.unexpired ? 'unopposed_unexpired' : 'unopposed_sole_filer',
+    sourceFormat: 'set-subtraction',
+    statutoryBasis: '26 O.S. § 6-102',
+    sourceUrl: OK_FILINGS_EXTRACT_URL,
+    quote: `${official.entityName}${county ? ` (${county})` : ''} | ${official.officeLabel}${seat ? ` (${seat})` : ''} | ${candidateName} | elected unopposed ${official.expectedSeatingDate}`,
+    dataset: 'ok-filings-unopposed',
+  });
+}
+
+export type OkUnopposedEvidenceBuildResult = {
+  readonly rows: readonly UnopposedWinnerEvidenceRow[];
+  readonly heldSoleFilers: readonly OkHeldSoleFiler[];
+  readonly confirmedUnexpiredReplacements: readonly OkConfirmedUnexpiredReplacement[];
 };
 
 /**
+ * Builds Oklahoma county-disambiguated unopposed winner evidence rows from the state filing
+ * extract while enforcing both the unexpired-term replacement guard and full board-page
+ * verification against `boardRosters`.
+ */
+export function buildOkUnopposedEvidenceRows(
+  filingsRaw: Uint8Array,
+  options: {
+    readonly asOf: string;
+    readonly upcomingCutoffDate?: string;
+    readonly boardRosters?: ReadonlyMap<string, OkDistrictBoardRoster>;
+    readonly includeSenate?: boolean;
+  },
+): OkUnopposedEvidenceBuildResult {
+  const verified = verifyOkSoleFilersWithBoardRoster(
+    filingsRaw,
+    options.boardRosters ?? new Map(),
+    {
+      asOf: options.asOf,
+      ...(options.upcomingCutoffDate === undefined
+        ? {}
+        : { upcomingCutoffDate: options.upcomingCutoffDate }),
+      includeSenate: options.includeSenate ?? true,
+    },
+  );
+
+  const rows: UnopposedWinnerEvidenceRow[] = [];
+  for (const official of verified.retainedOfficials) {
+    const row = okOfficialToEvidenceRow(official);
+    if (row !== null) rows.push(row);
+  }
+  return {
+    rows,
+    heldSoleFilers: verified.heldSoleFilers,
+    confirmedUnexpiredReplacements: verified.confirmedUnexpiredReplacements,
+  };
+}
+
+/**
+ * Builds a `(county, district)` school board roster map from current Stage 9 sourced officeholders
+ * so Stage 10a can verify every Oklahoma school sole filer against full board pages.
+ */
+export function buildOkSchoolBoardRostersFromSourced(input: {
+  readonly today: string;
+  readonly offices: readonly BOffice[];
+  readonly jurisdictions: ReadonlyMap<string, JurisdictionMatchInfo>;
+  readonly sourced: readonly BOfficeholder[];
+  readonly people: ReadonlyMap<string, BPerson>;
+}): ReadonlyMap<string, OkDistrictBoardRoster> {
+  const officeBySlug = new Map<string, BOffice>();
+  for (const office of input.offices) {
+    if (office.slug.startsWith('ok-') && office.office_type_id === 'school-board') {
+      officeBySlug.set(office.slug, office);
+    }
+  }
+  const namesByOffice = new Map<string, Set<string>>();
+  for (const holder of input.sourced) {
+    if (holder.until !== null && holder.until <= input.today) continue;
+    if (!officeBySlug.has(holder.office_key)) continue;
+    const person = input.people.get(holder.person_key);
+    const fullName = person?.name.trim() ?? '';
+    if (fullName === '') continue;
+    let names = namesByOffice.get(holder.office_key);
+    if (names === undefined) {
+      names = new Set<string>();
+      namesByOffice.set(holder.office_key, names);
+    }
+    names.add(fullName);
+  }
+
+  const out = new Map<string, OkDistrictBoardRoster>();
+  for (const [slug, names] of namesByOffice) {
+    const office = officeBySlug.get(slug);
+    if (office === undefined) continue;
+    const info = input.jurisdictions.get(office.jurisdiction_key);
+    const county = info?.county ?? '';
+    const districtName = info?.name ?? '';
+    if (county === '' || districtName === '') continue;
+    const expectedSeats = office.body_size ?? (office.seats >= 3 ? office.seats : 5);
+    const members = [...names];
+    out.set(okDistrictCountyKey(county, districtName), {
+      members,
+      isFullBoard: members.length >= expectedSeats && members.length >= 3,
+    });
+  }
+  return out;
+}
+
+/**
  * Production supplier for Stage 10a (`s10Derive`) and Stage 7 (`s07Results`): loads verified
- * unopposed winner evidence rows from `s09-local/unopposed_winners`, enforces `data/unopposed-rules.csv`,
- * scopes every unit match by county, and pre-resolves `officeSlug` before returning
- * `UnifiedWinnerInput[]`.
+ * unopposed winner evidence rows from `s09-local/unopposed_winners` (plus, for Oklahoma, the
+ * newest archived `ok-filings` extract verified against current school board rosters), enforces
+ * `data/unopposed-rules.csv`, scopes every unit match by county, and pre-resolves `officeSlug`
+ * before returning `UnifiedWinnerInput[]`.
  */
 export async function loadUncontestedWinnersForState(
   ctx: RunContext,
   state: string,
   context?: UncontestedLoaderContext,
 ): Promise<readonly UnifiedWinnerInput[]> {
-  const evidenceRows =
+  const storedRows =
     (await loadStageRows(
       ctx,
       's09-local',
@@ -874,7 +1206,20 @@ export async function loadUncontestedWinnersForState(
       UNOPPOSED_WINNERS_FILE,
       UnopposedWinnerEvidenceRowSchema,
     )) ?? [];
-  if (evidenceRows.length === 0) return [];
+
+  let okFilingsBytes: Uint8Array | null = null;
+  if (state.toUpperCase() === OK_FILINGS_STATE) {
+    const snapshot = await newestArchivedSnapshot(
+      ctx.bucket,
+      OK_FILINGS_STATE,
+      OK_FILINGS_SOURCE_ID,
+    );
+    if (snapshot !== null) {
+      okFilingsBytes = await ctx.bucket.getBytes(snapshot.bodyKey);
+    }
+  }
+
+  if (storedRows.length === 0 && okFilingsBytes === null) return [];
 
   const offices: readonly BOffice[] = context?.offices ?? [
     ...((await loadStageRows(ctx, 's02-known', state, 'offices', BOfficeSchema)) ?? []),
@@ -896,6 +1241,29 @@ export async function loadUncontestedWinnersForState(
   const rules = context?.rules ?? (await loadUnopposedRules());
 
   const jurisdictionMap = buildJurisdictionMatchMap(jurisdictions, officeRefs);
+
+  const evidenceRows: UnopposedWinnerEvidenceRow[] = [...storedRows];
+  if (okFilingsBytes !== null) {
+    const boardRosters =
+      context?.sourced !== undefined && context.people !== undefined
+        ? buildOkSchoolBoardRostersFromSourced({
+            today: ctx.today,
+            offices,
+            jurisdictions: jurisdictionMap,
+            sourced: context.sourced,
+            people: context.people,
+          })
+        : new Map<string, OkDistrictBoardRoster>();
+    const okBuilt = buildOkUnopposedEvidenceRows(okFilingsBytes, {
+      asOf: ctx.today,
+      boardRosters,
+      includeSenate: true,
+    });
+    evidenceRows.push(...okBuilt.rows);
+  }
+
+  if (evidenceRows.length === 0) return [];
+
   const resolved = resolveUnopposedWinnersToUnifiedInputs({
     state,
     rows: evidenceRows,
