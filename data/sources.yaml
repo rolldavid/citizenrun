@@ -49438,7 +49438,7 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of current elected North Dakota county commissioners and county officers (including combined posts) across all 53 counties; addresses, PO boxes, phones, and emails are dropped at parse. Post-handover rows are held until verified against certified November 2026 winners (Dec 7 commissioners, Jan 1 sheriff/state''s attorney/recorder/clerk, Apr 1 auditor, May 1 treasurer).'
+  notes: "Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of current elected North Dakota county commissioners and county officers (including combined posts) across all 53 counties; addresses, PO boxes, phones, and emails are dropped at parse. Post-handover rows are held until verified against certified November 2026 winners (Dec 7 commissioners, Jan 1 sheriff/state's attorney/recorder/clerk, Apr 1 auditor, May 1 treasurer)."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
