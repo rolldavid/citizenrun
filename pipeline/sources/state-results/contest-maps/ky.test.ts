@@ -589,6 +589,7 @@ describe('KY results contest map', () => {
   });
 
   it('rejects presidential, constables, amendments, and wrong state', () => {
+    expect(resolveOffice(row('Kenton County Judge-Executive'), PARSE)).toBe('ky-kenton-je');
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();

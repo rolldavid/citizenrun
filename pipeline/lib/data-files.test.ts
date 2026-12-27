@@ -386,6 +386,7 @@ describe('the register files', () => {
       'in-results',
       'ks-sos-results',
       'ky-sbe-results',
+      'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
       'md-sbe-results',
@@ -961,6 +962,7 @@ describe('sourceHostRules', () => {
       'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.wkyt.com',
     ]);
   });
 

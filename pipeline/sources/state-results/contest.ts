@@ -894,7 +894,8 @@ function officeOf(
         state !== 'WA' &&
         state !== 'LA' &&
         state !== 'VA' &&
-        source.id !== 'ky-sbe-results'
+        source.id !== 'ky-sbe-results' &&
+        source.id !== 'ky-wkyt-results'
       ) {
         return null;
       }
@@ -913,8 +914,9 @@ function officeOf(
       const mapped = resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
       if (mapped === null) return null;
       if (
-        source.id === 'ky-sbe-results' &&
-        (tally.jurisdictionText !== null || /recap/iu.test(sourceUrl))
+        (source.id === 'ky-sbe-results' &&
+          (tally.jurisdictionText !== null || /recap/iu.test(sourceUrl))) ||
+        source.id === 'ky-wkyt-results'
       ) {
         const office = parse.offices.find((o) => o.slug === mapped);
         if (office?.jurisdictionKey === 'state:KY') return null;
