@@ -24,7 +24,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { Text } from '@/ui/components/text';
-import { rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { publicPageVisitor } from '../view-models/public-page-states';
 import {
@@ -202,6 +202,13 @@ beforeAll(async () => {
 // These cases follow several pages of a list, which a busy machine does not do in a second.
 configure({ asyncUtilTimeout: 5_000 });
 
+/** The group of votes on show: the marked tab, or the ordinary votes where there is no choice. */
+function groupShown(): string {
+  if (screen.queryByTestId('record.issue-tabs') === null) return 'votes';
+  const larger = screen.getByTestId('record.issue-tabs-larger');
+  return larger.getAttribute('aria-selected') === 'true' ? 'larger' : 'votes';
+}
+
 describe('RecordIssueScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
@@ -250,7 +257,10 @@ describe('RecordIssueScreenView', () => {
             at,
           ).toEqual([vm.data.topic.topicName]);
           expect(screen.getByTestId('record.issue-share'), at).toBeTruthy();
-          expect(screen.getByTestId('record.issue-tabs'), at).toBeTruthy();
+          // One group of votes needs no choice of groups.
+          expect(screen.queryByTestId('record.issue-tabs') !== null, at).toBe(
+            vm.data.topic.largerCount >= 1 || vm.data.group === 'larger',
+          );
         }
       }
     }
@@ -260,12 +270,12 @@ describe('RecordIssueScreenView', () => {
     warnings.mockRestore();
   });
 
-  it('directed rows count and family lines stand above the tabs', () => {
+  it('directed rows count and family lines stand above the votes', () => {
     draw(fixtures.recordIssueDirected);
     const family = screen.getByTestId('record.issue-family-0');
-    const tabs = screen.getByTestId('record.issue-tabs');
-    expect(follows(family, tabs)).toBe(true);
+    expect(screen.queryByTestId('record.issue-tabs')).toBeNull();
     const row0 = screen.getByTestId('record.vote-0');
+    expect(follows(family, row0)).toBe(true);
     expect(row0.textContent).toContain('A measure that would');
     expect(row0.textContent).toContain('Counted under our rules.');
   });
@@ -459,25 +469,16 @@ describe('RecordIssueScreenView', () => {
     }
   });
 
-  it('a soft rule splits each row from the one before it', () => {
+  it('each vote stands on a card of its own, apart from the next', () => {
     draw(fixtures.recordIssueDirected);
     const rows = screen.getAllByTestId(/^record\.vote-\d+$/u);
     expect(rows.length).toBeGreaterThan(1);
-    rows.forEach((row, index) => {
-      const cell = row.parentElement;
-      if (cell === null) {
-        throw new Error('a vote row stands in no cell');
-      }
-      const rules = [...cell.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
-        (node) => node.style.height === `${String(rule.hairline)}px` && !row.contains(node),
-      );
-      // The first row follows the header with no rule; every later row has one above it.
-      expect(rules, `row ${String(index)}`).toHaveLength(index === 0 ? 0 : 1);
-      const above = rules[0];
-      if (above !== undefined) {
-        expect(follows(above, row)).toBe(true);
-      }
-    });
+    for (const row of rows) {
+      const card = row.firstElementChild;
+      if (!(card instanceof HTMLElement)) throw new Error('a vote row draws nothing');
+      expect(card.style.borderTopLeftRadius).toBe(`${String(radius.row)}px`);
+      expect(row.parentElement?.style.paddingBottom).toBe(`${String(space.x3)}px`);
+    }
   });
 
   it("the list stands a step wider than the column, so a vote's receipt row is drawn whole", () => {
@@ -596,12 +597,10 @@ describe('RecordIssueScreenView', () => {
     expect(follows(screen.getByTestId('record.issue-person'), senate)).toBe(true);
     expect(follows(senate, house)).toBe(true);
     expect(follows(house, control)).toBe(true);
-    const tabs = screen.getByTestId('record.issue-tabs');
-    expect(follows(control, tabs)).toBe(true);
     const rows = screen.getAllByTestId(/^record\.vote-\d+$/u);
     expect(rows).toHaveLength(3);
     for (const row of rows) {
-      expect(follows(tabs, row)).toBe(true);
+      expect(follows(control, row)).toBe(true);
       expect(row.textContent).toContain('Fixture Senate');
       expect(row.textContent).not.toContain('Fixture House');
     }
@@ -1591,9 +1590,7 @@ describe('RecordIssueScreenView', () => {
         expect(
           screen.getByTestId(`record.issue-body-${start.key}`).getAttribute('aria-checked'),
         ).toBe('true');
-        expect(screen.getByTestId(`record.issue-tabs-${tab}`).getAttribute('aria-selected')).toBe(
-          'true',
-        );
+        expect(groupShown()).toBe(tab);
         expect(screen.getByTestId('record.vote-0').textContent).toContain(
           rows.find((row) => row.group === tab)?.measure.identifier,
         );
@@ -1667,9 +1664,7 @@ describe('RecordIssueScreenView', () => {
         expect(
           screen.getByTestId(`record.issue-body-${office.key}`).getAttribute('aria-checked'),
         ).toBe('true');
-        expect(
-          screen.getByTestId(`record.issue-tabs-${row.group}`).getAttribute('aria-selected'),
-        ).toBe('true');
+        expect(groupShown()).toBe(row.group);
         expect(screen.getByTestId('record.vote-0').textContent).toContain(row.measure.identifier);
         expect(screen.queryByTestId('record.issue-none')).toBeNull();
       });
@@ -1765,10 +1760,9 @@ describe('RecordIssueScreenView', () => {
       screen.getByTestId('record.issue-family-0-report'),
       screen.getByTestId('record.issue-family-1-report'),
       senate,
-      screen.getByTestId('record.issue-tabs-votes'),
       ...screen.getAllByTestId(/^record\.vote-\d+-receipt$/u),
     ];
-    expect(stops).toHaveLength(9);
+    expect(stops).toHaveLength(8);
     for (const [index, stop] of stops.entries()) {
       expect(stop.tabIndex, stop.getAttribute('data-testid') ?? '').toBe(0);
       const previous = stops[index - 1];
@@ -1795,10 +1789,9 @@ describe('RecordIssueScreenView', () => {
     expect(house.tabIndex).toBe(0);
     expect(screen.queryByTestId(/^record\.vote-\d+$/u)).toBeNull();
     expect(screen.queryByTestId('record.issue-none')).toBeNull();
-    const tabs = screen.getByTestId('record.issue-tabs');
     for (const skeleton of screen.getAllByRole('progressbar')) {
       expect(skeleton.getAttribute('aria-busy')).toBe('true');
-      expect(follows(tabs, skeleton)).toBe(true);
+      expect(follows(house, skeleton)).toBe(true);
     }
     fireEvent.keyDown(house, { key: 'ArrowLeft' });
     expect(onSelectBody).toHaveBeenLastCalledWith('zz-senate');
