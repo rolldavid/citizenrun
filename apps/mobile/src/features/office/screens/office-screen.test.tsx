@@ -157,7 +157,10 @@ function draw(vm: OfficeViewModel | OfficeAnswer, options: RenderWithProvidersOp
 }
 
 /** Draws a view-model as it is before anything has been laid out. */
-function drawUnplaced(vm: OfficeViewModel | OfficeAnswer, options: RenderWithProvidersOptions = {}): void {
+function drawUnplaced(
+  vm: OfficeViewModel | OfficeAnswer,
+  options: RenderWithProvidersOptions = {},
+): void {
   cleanup();
   renderWithProviders(
     <NowOverrideContext.Provider value={NOW}>
