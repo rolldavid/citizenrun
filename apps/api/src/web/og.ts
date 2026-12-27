@@ -44,10 +44,18 @@ import { errorClassOf } from '../lib/process-errors.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import { checkRateLimitPolicy, limit } from '../middleware/rate-limit.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
-import { civicReadContextOf, loadOfficeSummaries } from '../services/civic/loaders.ts';
+import {
+  civicReadContextOf,
+  feedReadContextOf,
+  loadOfficeSummaries,
+} from '../services/civic/loaders.ts';
 import type { CivicReadContext } from '../services/civic/loaders.ts';
 import { loadFeaturedOffices } from '../services/feed/featured-person.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
+import { shareRefOf } from '../services/posts/post-view.ts';
+import { resolveRecordContext } from '../services/records/context.ts';
+import { loadShared } from '../services/shares/load-shared.ts';
+import type { ShareRef } from '../services/shares/load-shared.ts';
 import { currentTileVersion } from '../services/tiles/tile-version.ts';
 import { encodeOgImage, OG_CONTENT_TYPES } from './og-encode.ts';
 import type { OgEncoding } from './og-encode.ts';
@@ -410,7 +418,39 @@ async function userSource(deps: Deps, params: OgParams): Promise<OgSource | null
   };
 }
 
-async function postSource(deps: Deps, params: OgParams): Promise<OgSource | null> {
+/**
+ * The frame of what a share is about (D-1160): the office's or the person's own, with no vote and no
+ * amount in it. A picture another site has kept cannot be called back, so a fact is in the preview's
+ * text alone; the context without `deps` keeps money and record figures out of the office's card too.
+ */
+async function shareSource(
+  deps: Deps,
+  params: OgParams,
+  options: OgOptions,
+  ref: ShareRef,
+): Promise<OgSource | null> {
+  const ctx = feedReadContextOf(deps);
+  const record = await resolveRecordContext(deps, params.now);
+  const read = (
+    await loadShared(deps.db, { refs: [ref], viewerId: null, now: params.now, ctx, record })
+  ).get(ref.id);
+  if (read === undefined || read.thing.state === 'gone') {
+    return NOT_FOUND;
+  }
+  const source =
+    read.officeId !== null
+      ? await officeSource(deps, { ...params, id: read.officeId }, options, ctx)
+      : read.personId !== null
+        ? await personSource(deps, { ...params, id: read.personId }, options, ctx)
+        : NOT_FOUND;
+  return source === null ? NOT_FOUND : { ...source, noindex: true };
+}
+
+async function postSource(
+  deps: Deps,
+  params: OgParams,
+  options: OgOptions,
+): Promise<OgSource | null> {
   // index: posts_pkey, users_pkey. No avatar column is read: a preview draws none (D-538).
   const [row] = await deps.db
     .select({
@@ -420,17 +460,28 @@ async function postSource(deps: Deps, params: OgParams): Promise<OgSource | null
       handle: users.handle,
       name: users.name,
       authorStatus: users.status,
+      sharedOfficeId: posts.sharedOfficeId,
+      shareType: posts.shareType,
+      shareKey: posts.shareKey,
+      sharePersonId: posts.sharePersonId,
+      shareDigest: posts.shareDigest,
     })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
     .where(eq(posts.id, params.id));
   if (
     row === undefined ||
-    row.kind !== 'post' ||
     row.status !== 'live' ||
     row.authorStatus !== 'active' ||
     row.handle === null
   ) {
+    return NOT_FOUND;
+  }
+  const shared = shareRefOf({ ...row, id: params.id });
+  if (shared !== null) {
+    return shareSource(deps, params, options, shared);
+  }
+  if (row.kind !== 'post') {
     return NOT_FOUND;
   }
   // index: post_media_position_key
@@ -492,7 +543,7 @@ export async function loadOgSource(
     case 'user':
       return userSource(deps, params);
     case 'post':
-      return postSource(deps, params);
+      return postSource(deps, params, options);
     case 'default':
       return defaultSource(deps);
     default:

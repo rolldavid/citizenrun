@@ -42,7 +42,7 @@ export type NotificationType = z.infer<typeof NotificationTypeSchema>;
 export const ActivityPostRefSchema = z
   .object({
     id: z.uuid(),
-    kind: z.enum(['post', 'repost', 'office_share']),
+    kind: z.enum(['post', 'repost', 'office_share', 'share']),
     thumb: MediaVariantSchema.nullable(),
   })
   .meta({ id: 'ActivityPostRef' });

@@ -1,4 +1,5 @@
 // E-WEB-18 GET /p/:id: the post page for the request's viewer, noindex, with its initial data.
+import { shareSentence } from '@citizenrun/cards/shared';
 import { cutAtWord, postPageMeta } from '@citizenrun/shared';
 import type { PostView, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -12,6 +13,9 @@ import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
 import { heroImg } from './hero-format.ts';
 import { isRefusal } from './user.ts';
+
+/** The language the public pages are written in. */
+const PAGE_LOCALE = 'en';
 
 /** A caption in the hero is cut at a word to this many characters (03e section 10.3). */
 const HERO_CAPTION_MAX = 300;
@@ -60,9 +64,18 @@ function heroMedia(post: PostView, t: TFunction): { html: string; src: string } 
 }
 
 /**
- * E-WEB-18: the post is E-POST-02's for this viewer; a repost answers 301 to its original and an
- * office share 302 to the office. A post that is not live reaches only its author, with no image,
- * the generic description and the author line alone (INV-54).
+ * What a share says as one sentence (D-1160), written from the record as it is now; null for any other
+ * post, and while the thing is looked into or gone.
+ */
+function sharedSentence(post: PostView, t: TFunction): string | null {
+  const statement = post.shared?.statement ?? null;
+  return statement === null ? null : shareSentence(statement, t, PAGE_LOCALE);
+}
+
+/**
+ * E-WEB-18: the post is E-POST-02's for this viewer; a repost answers 301 to its original. A share
+ * says what it shares and leads to it (D-1160). A post that is not live reaches only its author, with
+ * no image, the generic description and the author line alone (INV-54).
  */
 export async function postPage(
   deps: Deps,
@@ -81,14 +94,14 @@ export async function postPage(
   if (post.kind === 'repost' && post.repostOf !== null) {
     return { kind: 'redirect', status: 301, location: `/p/${post.repostOf.id}` };
   }
-  if (post.kind === 'office_share' && post.sharedOffice !== null) {
-    return { kind: 'redirect', status: 302, location: `/office/${post.sharedOffice.slug}` };
-  }
   const ctx = pageContextOf(env);
   const { t } = ctx;
   const live = post.status === 'live';
   const image = live ? await previewImageMeta(deps, { type: 'post', id: post.id, now }) : null;
-  const meta = postPageMeta(post, {
+  const sentence = live ? sharedSentence(post, t) : null;
+  // The preview's text is the statement; the author's words stand in the page itself.
+  const described = sentence === null ? post : { ...post, caption: sentence };
+  const meta = postPageMeta(described, {
     t,
     origin: ctx.origin,
     appStoreId: ctx.appStoreId,
@@ -102,11 +115,17 @@ export async function postPage(
     live && caption !== ''
       ? `<p class="os-hero__caption">${escapeHtml(cutAtWord(caption, HERO_CAPTION_MAX))}</p>`
       : '';
+  const href = post.shared?.href ?? null;
+  const sharedLine =
+    sentence !== null && href !== null
+      ? `<p class="os-hero__caption"><a href="${escapeHtml(href)}">${escapeHtml(sentence)}</a></p>`
+      : '';
   const hero =
     '<div id="os-hero" class="os-hero os-hero--post" data-nosnippet>' +
     (media?.html ?? '') +
     `<p class="os-hero__author">${escapeHtml(author)}</p>` +
     captionLine +
+    sharedLine +
     '</div>';
   return publicPageResult({
     meta,

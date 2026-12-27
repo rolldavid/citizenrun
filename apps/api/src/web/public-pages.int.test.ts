@@ -980,12 +980,27 @@ describe('the post page', () => {
     const { post } = await livePost();
     const repost = await insertRepost(db, { original: post.id }, ctx());
     expectRedirect(await page(`/p/${repost.id}`), 301, `/p/${post.id}`);
-    const office = await countyOffice();
-    const share = await insertOfficeShare(db, { officeId: office.id }, ctx());
-    expectRedirect(await page(`/p/${share.id}`), 302, `/office/${office.slug}`);
     const removed = await insertPost(db, { status: 'removed' }, ctx());
     expectNotFound(await page(`/p/${removed.id}`));
     expectNotFound(await page('/p/not-a-uuid'));
+  });
+
+  it('an office share is a page that says what is shared and leads to it', async () => {
+    const office = await countyOffice();
+    const share = await insertOfficeShare(
+      testApp.deps.db,
+      { officeId: office.id, caption: 'A fixture note.' },
+      ctx(),
+    );
+    const { html } = await page(`/p/${share.id}`);
+    const hero = heroOf(html);
+    expect(hero).toContain('A fixture note.');
+    expect(hero).toContain(`<a href="/office/${office.slug}">`);
+    // The preview's text is the statement, never the author's words.
+    const description = /<meta name="description" content="([^"]*)"/u.exec(html)?.[1] ?? '';
+    expect(description).toContain(escapeHtml(office.title));
+    expect(description).not.toContain('A fixture note.');
+    expect(html).toContain(`/og/post/${share.id}.png`);
   });
 
   it('post data is the read for the same viewer', async () => {

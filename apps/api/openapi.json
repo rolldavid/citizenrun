@@ -95,7 +95,8 @@
             "enum": [
               "post",
               "repost",
-              "office_share"
+              "office_share",
+              "share"
             ]
           },
           "thumb": {

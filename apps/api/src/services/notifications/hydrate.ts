@@ -79,7 +79,12 @@ type DeclarationDbRow = {
   hiddenAt: Date | null;
 };
 
-type PostDbRow = { id: string; repostOf: string | null; sharedOfficeId: string | null };
+type PostDbRow = {
+  id: string;
+  kind: string;
+  repostOf: string | null;
+  sharedOfficeId: string | null;
+};
 
 type MediaDbRow = {
   id: string;
@@ -382,7 +387,12 @@ async function readPosts(
   }
   // index: posts_pkey; users_pkey; blocks_pkey
   const rows = await db
-    .select({ id: posts.id, repostOf: posts.repostOf, sharedOfficeId: posts.sharedOfficeId })
+    .select({
+      id: posts.id,
+      kind: posts.kind,
+      repostOf: posts.repostOf,
+      sharedOfficeId: posts.sharedOfficeId,
+    })
     .from(posts)
     .innerJoin(usersTable, eq(usersTable.id, posts.authorId))
     .where(
@@ -471,6 +481,8 @@ async function postRefs(
       kind = 'office_share';
     } else if (post.repostOf !== null) {
       kind = 'repost';
+    } else if (post.kind === 'share') {
+      kind = 'share';
     }
     const first = kind === 'post' ? media.get(post.id) : undefined;
     const thumb =

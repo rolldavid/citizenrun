@@ -97,8 +97,13 @@ function viewKind(row: PostDbRow): PostView['kind'] {
   return row.repostOf === null ? 'post' : 'repost';
 }
 
+type ShareColumns = Pick<
+  PostDbRow,
+  'id' | 'kind' | 'sharedOfficeId' | 'shareType' | 'shareKey' | 'sharePersonId' | 'shareDigest'
+>;
+
 /** What a share or an office share names; null for any other post. */
-function shareRefOf(row: PostDbRow): ShareRef | null {
+export function shareRefOf(row: ShareColumns): ShareRef | null {
   if (row.sharedOfficeId !== null) {
     return { id: row.id, type: 'office', key: row.sharedOfficeId, personId: null, digest: null };
   }
