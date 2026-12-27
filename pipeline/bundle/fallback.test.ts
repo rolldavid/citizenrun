@@ -21,9 +21,11 @@ import {
   settledHistory,
   soundAcceptedRows,
   unseatedOfState,
+  withoutEndedTerms,
 } from './fallback.ts';
 import type { StateFallbackHistory } from './fallback.ts';
-import { district, holder, jurisdiction, office, person } from './testing/rows.ts';
+import { NO_HOLD_PAST_TERM_END } from '../stages/derive/local-term-hold.ts';
+import { district, holder, jurisdiction, office, person, proof } from './testing/rows.ts';
 
 function stateRows(state: string, suffix: string, sharedPersonName: string): AssembledRows {
   const rows = emptyRows();
@@ -263,6 +265,34 @@ describe('the holders of an older edition', () => {
       expect(after.offices, today).toHaveLength(1);
       expect(history.states['CA']?.people, today).toEqual([REP]);
     }
+  });
+
+  it('go on the day after the term where the list that states its end is never held', () => {
+    const elsewhere = 'https://example.test/board';
+    const end = '2026-12-31';
+    const from = (term: string, listed = elsewhere): AssembledRows => {
+      const rows = edition(end);
+      return {
+        ...rows,
+        officeholders: rows.officeholders.map((row) => ({
+          ...row,
+          field_meta: {
+            person: proof({ source_url: listed }),
+            term_end: proof({ source_url: term }),
+          },
+        })),
+      };
+    };
+    const left = (rows: AssembledRows, today: string): number =>
+      withoutEndedTerms(rows, today, new Map()).rows.officeholders.length;
+    for (const url of Object.values(NO_HOLD_PAST_TERM_END)) {
+      expect(left(from(url), end), url).toBe(1);
+      expect(left(from(url), '2027-01-01'), url).toBe(0);
+      // It is the source of the term's end that counts, not that of the name.
+      expect(left(from(elsewhere, url), '2027-01-01'), url).toBe(1);
+    }
+    expect(left(from(elsewhere), '2027-03-01')).toBe(1);
+    expect(left(from(elsewhere), '2027-03-02')).toBe(0);
   });
 
   it('bring back no person of another state, who may have a new key there', () => {
