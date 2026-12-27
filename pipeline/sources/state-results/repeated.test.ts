@@ -20,7 +20,7 @@ it('rejects both parts of a resolved duplicate even when one would later be excl
   expect(rows.map(repeated)).toEqual([true, true, false, false, false]);
 });
 
-it('keeps distinct seat-labelled and short-term contests on the same board and date while still dropping unlabelled duplicates', () => {
+it('holds back colliding same-office same-date contests until a database seat column lands', () => {
   const board = (seatKey?: string): ResolvedResultContest => ({
     officeSlug: 'va-spotsylvania-county-board-of-supervisors',
     kind: 'general',
@@ -42,5 +42,6 @@ it('keeps distinct seat-labelled and short-term contests on the same board and d
     '2023-11-07',
     rows.map((contest) => ({ contest })),
   );
-  expect(rows.map(repeated)).toEqual([false, false, false, false, false, false, true, true]);
+  // Every row shares the 4-part database contest key (office, date, kind, party), so all are held.
+  expect(rows.map(repeated)).toEqual([true, true, true, true, true, true, true, true]);
 });

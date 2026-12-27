@@ -1865,7 +1865,7 @@ describe('results stage winner guard and shared-district guard', () => {
     ]);
   });
 
-  it('keeps distinct district, ward, at-large, and short-term contests of one board on the same date while dropping unlabelled duplicates', async () => {
+  it('holds colliding same-office same-date contests as sharedKey while the database key is 4-part', async () => {
     const bucket = createMemoryBucket();
     const date = '2023-11-07';
     const boardSlug = 'va-spotsylvania-county-board-of-supervisors';
@@ -2112,22 +2112,12 @@ describe('results stage winner guard and shared-district guard', () => {
       sources: [vaMockSource],
     });
 
-    expect(outcome.rows.map((r) => r.source_key)).toEqual([
-      `${councilSlug}|${date}|general|`,
-      `${councilSlug}|${date}|general||short-term`,
-      `${boardSlug}|${date}|general||battlefield`,
-      `${boardSlug}|${date}|general||berkeley`,
-      `${boardSlug}|${date}|general||chancellor`,
-      `${boardSlug}|${date}|general||courtland`,
-      `${boardSlug}|${date}|general||lee-hill`,
-      `${boardSlug}|${date}|general||livingston`,
-      `${boardSlug}|${date}|general||salem`,
-    ]);
-    // Both unlabelled same-term Twinville contests were dropped as sharedKey.
-    expect(outcome.rows.some((r) => r.office_key === twinSlug)).toBe(false);
+    // Every contest on the same (office, date, kind, party) shares the 4-part database contest key
+    // and is held back as sharedKey until a seat column is added to the results table.
+    expect(outcome.rows).toEqual([]);
     const checkDetail = JSON.parse(outcome.checks?.[0]?.detail ?? '{}') as {
       reasons?: { sharedKey?: number };
     };
-    expect(checkDetail.reasons?.sharedKey).toBe(2);
+    expect(checkDetail.reasons?.sharedKey).toBe(11);
   });
 });
