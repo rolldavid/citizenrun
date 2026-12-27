@@ -109,6 +109,81 @@ describe('the people facts of a local body', () => {
     expect(facts.currentSince(person(3), 'fixture-city-council-2')).toBe('2020-01-01');
     expect(facts.currentSince(person(1), 'fixture-city-council-2')).toBeNull();
   });
+
+  it('pastOffices returns ended local holdings with their span and office', () => {
+    const { facts, person } = localFacts();
+    const body = { officeTypeIds: ['city-council'], state: 'ZZ', jurisdiction: 'census:999004' };
+    expect([...(facts.pastOffices?.(body) ?? [])]).toEqual([
+      [person(3), { from: '2020-01-01', to: '2023-12-31', office: 'fixture-city-council-2' }],
+    ]);
+    expect(
+      facts.pastOffices?.({
+        officeTypeIds: ['city-council'],
+        state: 'ZZ',
+        jurisdiction: 'census:999005',
+      }).size,
+    ).toBe(0);
+    expect(
+      facts.pastOffices?.({
+        officeTypeIds: ['mayor'],
+        state: 'ZZ',
+        jurisdiction: 'census:999004',
+      }).size,
+    ).toBe(0);
+  });
+
+  it('pastOffices merges multiple ended terms for one person to earliest from and latest to/office', () => {
+    const p1 = 'openstates:ocd-person/00000000-0000-4000-8000-000000000011';
+    const p2 = 'openstates:ocd-person/00000000-0000-4000-8000-000000000012';
+    const facts = buildPeopleFacts({
+      fullVersion: 'fixture',
+      people: [
+        { source_key: p1, name: 'Fixture First', last_name: 'First', party: null, website: null },
+        { source_key: p2, name: 'Fixture Second', last_name: 'Second', party: null, website: null },
+      ],
+      offices: [
+        {
+          source_key: 'fixture-city-council-1',
+          office_type_id: 'city-council',
+          jurisdiction_key: 'census:999004',
+        },
+        {
+          source_key: 'fixture-city-council-2',
+          office_type_id: 'city-council',
+          jurisdiction_key: 'census:999004',
+        },
+      ],
+      officeholders: [
+        {
+          person_key: p1,
+          office_key: 'fixture-city-council-1',
+          since: '2019-01-01',
+          until: '2022-12-31',
+        },
+        {
+          person_key: p1,
+          office_key: 'fixture-city-council-2',
+          since: '2023-01-01',
+          until: '2026-12-31',
+        },
+        {
+          person_key: p2,
+          office_key: 'fixture-city-council-1',
+          since: null,
+          until: '2026-12-31',
+        },
+      ],
+    });
+    const past = facts.pastOffices?.({
+      officeTypeIds: ['city-council'],
+      state: 'ZZ',
+      jurisdiction: 'census:999004',
+    });
+    expect([...(past ?? [])]).toEqual([
+      [p1, { from: '2019-01-01', to: '2026-12-31', office: 'fixture-city-council-2' }],
+      [p2, { from: null, to: '2026-12-31', office: 'fixture-city-council-1' }],
+    ]);
+  });
 });
 
 describe('the people facts', () => {

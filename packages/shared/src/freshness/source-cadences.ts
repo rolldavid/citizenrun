@@ -2079,7 +2079,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.ncdp.org/leaders/ncdp/',
     'https://www.ncsbe.gov/registering/choosing-your-party-affiliation',
     'https://www.nd.gov/government/local-government/city-website-list',
-    'https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=Commission&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters',
+    'https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters',
     'https://www.ndaco.org/components/form/jsforms.php?template_id=2186&maxrows=999&ormode=0',
     'https://www.ndcourts.gov/court-locations',
     'https://www.ndcourts.gov/district-court/district-court-judges',

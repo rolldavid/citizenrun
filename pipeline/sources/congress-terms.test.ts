@@ -132,6 +132,48 @@ describe('parseCongressTerms', () => {
     expect(parseCongressTerms('id: Z000001\n')).toEqual({ ok: false });
     expect(parseCongressTerms('- id: [unclosed\n')).toEqual({ ok: false });
   });
+
+  it('preserves optional Wikidata Q-ids on current and historical Congress members', () => {
+    const currentText = [
+      '- id:',
+      '    bioguide: J000312',
+      '    wikidata: Q20684288',
+      '  terms:',
+      '  - type: sen',
+      "    start: '2025-01-14'",
+      "    end: '2031-01-03'",
+      '    state: WV',
+      '    class: 1',
+      '',
+    ].join('\n');
+    const parsedCurrent = parseCongressTerms(currentText);
+    expect(parsedCurrent.ok).toBe(true);
+    if (parsedCurrent.ok) {
+      expect(parsedCurrent.members[0]?.wikidata).toBe('Q20684288');
+    }
+
+    const pastText = [
+      '- id:',
+      '    bioguide: S001217',
+      '    wikidata: Q439729',
+      '  name:',
+      '    first: Fixture',
+      '    last: Senator',
+      '  terms:',
+      '  - type: sen',
+      "    start: '2019-01-08'",
+      "    end: '2025-01-03'",
+      '    state: FL',
+      '    class: 1',
+      '    party: Republican',
+      '',
+    ].join('\n');
+    const parsedPast = parsePastCongress(pastText);
+    expect(parsedPast.ok).toBe(true);
+    if (parsedPast.ok) {
+      expect(parsedPast.members[0]?.ids.wikidata).toBe('Q439729');
+    }
+  });
 });
 
 describe('memberTerms', () => {
