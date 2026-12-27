@@ -287,7 +287,7 @@ describe('Sheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('pulled down by its grabber it goes, and a short pull lets it back', () => {
+  it('pulled down by its grabber it goes, and a short pull lets it back', async () => {
     setViewport(...COMPACT);
     const onClose = vi.fn<() => void>();
     function Pulled(props: SheetProps): JSX.Element {
@@ -329,6 +329,10 @@ describe('Sheet', () => {
     // And as far as a hand goes, however slowly.
     pull([60, 120, 200], 200);
     expect(onClose).toHaveBeenCalledTimes(2);
+    // Its owner kept it both times, so it comes back up: until it stands.
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 700));
+    });
   });
 
   it('a sheet that is not dismissible has a grabber that takes no press', () => {
