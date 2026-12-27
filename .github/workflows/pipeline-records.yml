@@ -153,6 +153,11 @@ jobs:
       - if: ${{ needs.reports-pull.result == 'success' }}
         continue-on-error: true
         run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
+      # If the congress job timed out or failed before its executive step, still refresh the
+      # President's orders (White House feed + Federal Register) before building US.
+      - if: ${{ !cancelled() && needs.congress.result != 'success' }}
+        continue-on-error: true
+        run: pnpm run pipeline records-executive --scope US --daily
       - id: build
         run: pnpm run pipeline records-build --scope US
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
