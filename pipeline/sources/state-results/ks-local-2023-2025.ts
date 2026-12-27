@@ -229,33 +229,214 @@ const WRITE_IN_TAG_RE = /\(\s*write-?in\s*\)/giu;
 const PARTY_SUFFIX_RE = /\s*\(([A-Za-z]{1,4})\)\s*$/u;
 
 const UNEXPIRED_RE = /\b(?:unexpired(?:\s+term)?|partial\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu;
+const SHORT_TWO_YEAR_TERM_RE = /\b(?:2|two)[- ]?year(?:\s+term)?\b/iu;
+const FOUR_YEAR_TERM_RE = /\b(?:4|four)[- ]?year(?:\s+term)?\b/iu;
+
+const ROMAN_NUMERALS: Readonly<Record<string, string>> = {
+  I: '1',
+  II: '2',
+  III: '3',
+  IV: '4',
+  V: '5',
+  VI: '6',
+  VII: '7',
+  VIII: '8',
+  IX: '9',
+  X: '10',
+};
+
+const COMPASS_LABELS: Readonly<Record<string, string>> = {
+  northeast: 'Northeast',
+  'north-east': 'Northeast',
+  'north east': 'Northeast',
+  northwest: 'Northwest',
+  'north-west': 'Northwest',
+  'north west': 'Northwest',
+  southeast: 'Southeast',
+  'south-east': 'Southeast',
+  'south east': 'Southeast',
+  southwest: 'Southwest',
+  'south-west': 'Southwest',
+  'south west': 'Southwest',
+  north: 'North',
+  south: 'South',
+  east: 'East',
+  west: 'West',
+  central: 'Central',
+};
+
+function normalizeSeatToken(raw: string): string {
+  const trimmed = raw.trim().toUpperCase();
+  const ordinal = /^0*([1-9]\d?)(?:ST|ND|RD|TH)$/u.exec(trimmed);
+  if (ordinal?.[1] !== undefined) return String(Number(ordinal[1]));
+  if (trimmed in ROMAN_NUMERALS) return ROMAN_NUMERALS[trimmed] ?? trimmed;
+  const numAlpha = /^0*([1-9]\d?)([A-Z])$/u.exec(trimmed);
+  if (numAlpha?.[1] !== undefined && numAlpha[2] !== undefined) {
+    return `${String(Number(numAlpha[1]))}${numAlpha[2]}`;
+  }
+  if (/^\d+$/u.test(trimmed)) return String(Number(trimmed));
+  return trimmed;
+}
+
+function canonicalAreaKind(raw: string): string {
+  const lower = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[-.\s]+/gu, '');
+  if (lower === 'ward') return 'Ward';
+  if (lower === 'precinct' || lower === 'pct') return 'Precinct';
+  if (lower === 'subdistrict' || lower === 'subdist') return 'Subdistrict';
+  return 'District';
+}
+
+const SEAT_TOKEN_PART = '(?:0*[1-9]\\d?[A-Z]?|X|IX|VIII|VII|VI|IV|V|III|II|I|[A-Z])';
+const AREA_TOKEN_PART = '(?:0*[1-9]\\d?|X|IX|VIII|VII|VI|IV|V|III|II|I|[A-Z])';
+
+/** Multi-seat combined designations (`Member 3 4 5`, `Position 1 & 2`, `Position 1 and 2`). */
+const MULTI_SEAT_COMBINED_RE =
+  /\b(?:(?:position|pos\.?|member|seat)\s*(?:no\.?|#)?\s*\d+\s*(?:&|and)\s*\d+|\bmember\s+\d+\s+\d+(?:\s+\d+)*)\b/iu;
+
+/** Compound `<Area> <Id> [,] [Member] Position/Seat/Member <Id>` (including ordinal wards and hyphenated sub-districts). */
+const COMPOUND_ORDINAL_WARD_POS_RE = new RegExp(
+  `\\b0*([1-9]\\d?)(?:st|nd|rd|th)\\s+(ward|district|precinct)\\s*,?\\s*(?:member\\s+)?(?:position|pos\\.?|seat|member)\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\b`,
+  'iu',
+);
+const COMPOUND_AREA_POS_RE = new RegExp(
+  `\\b(ward|sub-?district|precinct|pct\\.?|member\\s+district|district|member)\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})(?:-\\d{1,2})?\\s*,?\\s*(?:member\\s+)?(?:position|pos\\.?|seat|member)\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\b`,
+  'iu',
+);
+/** Reversed compound `Position <Id> [,] [(] <Area> <Id> [)]`. */
+const COMPOUND_POS_AREA_RE = new RegExp(
+  `\\b(?:position|pos\\.?|seat)\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\s*,?\\s*\\(?\\s*(ward|sub-?district|precinct|pct\\.?|member\\s+district|district)\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})(?:-\\d{1,2})?\\s*\\)?\\b`,
+  'iu',
+);
+
+/** Numbered At-Large position (`At-Large Position #7`, `Position 6 At-Large`, `At-Large 1`). */
+const AT_LARGE_NUMBERED_POS_RE = new RegExp(
+  `(?:\\bat[- ]?large\\s*,?\\s*(?:member\\s+)?(?:position|pos\\.?|seat)?\\s*(?:no\\.?|#)?\\s*(0*[1-9]\\d?[A-Z]?)\\b|\\b(?:position|pos\\.?|seat)\\s*(?:no\\.?|#)?\\s*(0*[1-9]\\d?[A-Z]?)\\s*,?\\s*at[- ]?large\\b)`,
+  'iu',
+);
+
+const DIRECTIONAL_DISTRICT_RE =
+  /\b(north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)\s+district\b/iu;
+
+const ORDINAL_AREA_RE = /\b0*([1-9]\d?)(?:st|nd|rd|th)\s+(ward|district|precinct)\b/iu;
+
+/** `Position 4 of 1-4` or `Position 1-4` (Fort Larned USD 495). */
+const POSITION_PAIR_RE = /\bposition\s*(?:no\.?|#)?\s*0*([1-9]\d?)(?:\s+of\s+\d+-\d+|-\d+)\b/iu;
 
 const SEAT_PATTERNS: readonly { readonly re: RegExp; readonly kind: string }[] = [
-  { re: /\bward\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Ward' },
-  { re: /\bsubdistrict\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Subdistrict' },
-  { re: /\bmember\s+district\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'District' },
-  { re: /\bdistrict\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'District' },
-  { re: /\bposition\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Position' },
-  { re: /\bpos\.?\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Position' },
-  { re: /\bmember\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Position' },
-  { re: /\bseat\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Seat' },
+  { re: new RegExp(`\\bward\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'), kind: 'Ward' },
+  {
+    re: new RegExp(`\\b(?:precinct|pct\\.?)\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'),
+    kind: 'Precinct',
+  },
+  {
+    re: new RegExp(`\\bsub-?district\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'),
+    kind: 'Subdistrict',
+  },
+  {
+    re: new RegExp(`\\bmember\\s+district\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'),
+    kind: 'District',
+  },
+  {
+    re: new RegExp(`\\bdistrict\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'),
+    kind: 'District',
+  },
+  {
+    re: new RegExp(`\\bposition\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\b`, 'iu'),
+    kind: 'Position',
+  },
+  {
+    re: new RegExp(`\\bpos\\.?\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\b`, 'iu'),
+    kind: 'Position',
+  },
+  {
+    re: new RegExp(`\\bmember\\s*(?:no\\.?|#)?\\s*(${AREA_TOKEN_PART})\\b`, 'iu'),
+    kind: 'Position',
+  },
+  { re: new RegExp(`\\bseat\\s*(?:no\\.?|#)?\\s*(${SEAT_TOKEN_PART})\\b`, 'iu'), kind: 'Seat' },
+  { re: /\bnumber\s*(?:no\.?|#)?\s*0*([1-9]\d?)\b/iu, kind: 'Position' },
   { re: /\bzone\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Zone' },
   { re: /\barea\s*(?:no\.?|#)?\s*0*([1-9]\d?|[A-Z])\b/iu, kind: 'Area' },
 ];
 
 const AT_LARGE_RE = /\bat[- ]?large\b/iu;
 
-function extractSeatLabel(text: string): string | null {
-  if (text.trim() === '') return null;
+/**
+ * Extracts a canonical, collision-free seat label from a Kansas local contest heading fragment:
+ * preserves compound `Ward N Position M`, `District N Position M`, `District A Position M`,
+ * `Precinct N Position M`, and `Subdistrict N Position M` labels; normalizes ordinal wards
+ * (`1st Ward` -> `Ward 1`) and Roman numerals (`Ward II` -> `Ward 2`, `District I, Position II`
+ * -> `District 1 Position 2`); keeps numbered at-large positions (`At-Large Position 7` ->
+ * `Position 7`) and directional districts (`Northeast District`) distinct; and returns `null`
+ * for unnumbered at-large or combined multi-seat contests.
+ */
+export function extractSeatLabel(text: string): string | null {
+  const cleaned = collapseSpaces(text);
+  if (cleaned === '') return null;
+
+  // Combined multi-seat contests (`Member 3 4 5`, `District 2 Position 1 and 2`, `Position 5 & 6 (District 1)`):
+  // keep the enclosing District if one is named, otherwise treat as whole-board (`null`).
+  if (MULTI_SEAT_COMBINED_RE.test(cleaned)) {
+    const dist = /\bdistrict\s*(?:no\.?|#)?\s*(0*[1-9]\d?|[A-Z])\b/iu.exec(cleaned);
+    return dist?.[1] !== undefined ? `District ${normalizeSeatToken(dist[1])}` : null;
+  }
+
+  // 1. Compound Area + Position/Seat/Member patterns (checked first so two positions in one
+  //    ward, district, or precinct never collide on the area label alone).
+  const ordCompound = COMPOUND_ORDINAL_WARD_POS_RE.exec(cleaned);
+  if (
+    ordCompound?.[1] !== undefined &&
+    ordCompound[2] !== undefined &&
+    ordCompound[3] !== undefined
+  ) {
+    return `${canonicalAreaKind(ordCompound[2])} ${normalizeSeatToken(ordCompound[1])} Position ${normalizeSeatToken(ordCompound[3])}`;
+  }
+  const areaPos = COMPOUND_AREA_POS_RE.exec(cleaned);
+  if (areaPos?.[1] !== undefined && areaPos[2] !== undefined && areaPos[3] !== undefined) {
+    return `${canonicalAreaKind(areaPos[1])} ${normalizeSeatToken(areaPos[2])} Position ${normalizeSeatToken(areaPos[3])}`;
+  }
+  const posArea = COMPOUND_POS_AREA_RE.exec(cleaned);
+  if (posArea?.[1] !== undefined && posArea[2] !== undefined && posArea[3] !== undefined) {
+    return `${canonicalAreaKind(posArea[2])} ${normalizeSeatToken(posArea[3])} Position ${normalizeSeatToken(posArea[1])}`;
+  }
+
+  // 2. Numbered at-large positions (`At-Large Position #7`, `Position 6 At-Large`, `At-Large 1`).
+  const atLargePos = AT_LARGE_NUMBERED_POS_RE.exec(cleaned);
+  const atLargeToken = atLargePos?.[1] ?? atLargePos?.[2];
+  if (atLargeToken !== undefined) {
+    return `Position ${normalizeSeatToken(atLargeToken)}`;
+  }
+
+  // 3. Directional districts (`Northeast District`, `Southwest District`).
+  const dir = DIRECTIONAL_DISTRICT_RE.exec(cleaned);
+  if (dir?.[1] !== undefined) {
+    const compass = COMPASS_LABELS[dir[1].toLowerCase()];
+    if (compass !== undefined) return `${compass} District`;
+  }
+
+  // 4. Ordinal areas (`1st Ward`, `2nd Ward`, `3rd Ward`, `4th Ward`).
+  const ordArea = ORDINAL_AREA_RE.exec(cleaned);
+  if (ordArea?.[1] !== undefined && ordArea[2] !== undefined) {
+    return `${canonicalAreaKind(ordArea[2])} ${normalizeSeatToken(ordArea[1])}`;
+  }
+
+  // 5. Paired Fort Larned-style positions (`Position 1-4`, `Position 4 of 1-4`).
+  const posPair = POSITION_PAIR_RE.exec(cleaned);
+  if (posPair?.[1] !== undefined) {
+    return `Position ${normalizeSeatToken(posPair[1])}`;
+  }
+
+  // 6. Standard single seat labels.
   for (const { re, kind } of SEAT_PATTERNS) {
-    const m = re.exec(text);
+    const m = re.exec(cleaned);
     const token = m?.[1];
     if (token !== undefined) {
-      const normalized = /^\d+$/u.test(token) ? String(Number(token)) : token.toUpperCase();
-      return `${kind} ${normalized}`;
+      return `${kind} ${normalizeSeatToken(token)}`;
     }
   }
-  if (AT_LARGE_RE.test(text)) return null;
+  if (AT_LARGE_RE.test(cleaned)) return null;
   return null;
 }
 
@@ -337,7 +518,9 @@ function parseUsdHeading(heading: string): ParsedHeading | null {
   const usdNum = (m[1] ?? '').trim();
   const usdName = collapseSpaces(m[2] ?? '');
   const tail = collapseSpaces((m[3] ?? '').replace(/^[\s\-–—:,]+/u, ''));
-  const unexpired = UNEXPIRED_RE.test(tail);
+  // Kansas USD board members serve regular 4-year terms (K.S.A. 25-2023); a 2-year term on a USD
+  // ballot fills an unexpired vacancy rather than a full term.
+  const unexpired = UNEXPIRED_RE.test(tail) || SHORT_TWO_YEAR_TERM_RE.test(tail);
   const districtText = extractSeatLabel(tail);
   return {
     contestName: withUnexpiredSuffix(`USD ${usdNum} (${usdName}) - Board of Education`, unexpired),
@@ -347,6 +530,32 @@ function parseUsdHeading(heading: string): ParsedHeading | null {
 }
 
 function parseOtherHeading(heading: string): ParsedHeading | null {
+  // 0. Unified Government of Wyandotte County / Kansas City (K.S.A. 12-344): maps to Kansas City
+  //    Mayor/CEO, Commission District 1..8, and Commission At-Large.
+  const wyandotteGov = /^County\s*-\s*Wyandotte\s*-\s*Unified\s+Government\s+(.+)$/iu.exec(heading);
+  if (wyandotteGov?.[1] !== undefined) {
+    const rolePart = collapseSpaces(wyandotteGov[1]);
+    const unexpired = UNEXPIRED_RE.test(rolePart);
+    if (/\b(?:ceo\s*\/\s*mayor|mayor)\b/iu.test(rolePart)) {
+      return {
+        contestName: withUnexpiredSuffix('Kansas City - Mayor', unexpired),
+        jurisdictionText: 'Wyandotte County',
+        districtText: null,
+      };
+    }
+    if (/\bcommission\b/iu.test(rolePart)) {
+      // Kansas City's two At-Large commission seats are staggered (At-Large District 1 in 2023,
+      // At-Large District 2 in 2025) and map onto the single 2-seat At-Large office without
+      // colliding on any election date.
+      const isAtLarge = /\bat[- ]?large\b/iu.test(rolePart);
+      return {
+        contestName: withUnexpiredSuffix('Kansas City - City Council', unexpired),
+        jurisdictionText: 'Wyandotte County',
+        districtText: isAtLarge ? null : extractSeatLabel(rolePart),
+      };
+    }
+  }
+
   // 1. Even-year cities sometimes appear on `complete_elex_2024_gen_other.html`.
   const cityForm1 = /^(.+?)\s*-\s*(.+?)\s*\(([^()]*Count(?:y|ies)[^()]*)\)$/iu.exec(heading);
   if (cityForm1 !== null) {
@@ -424,9 +633,26 @@ function parseOtherHeading(heading: string): ParsedHeading | null {
     const districtName = coreParts[1] ?? '';
     if (districtName === '') return null;
     const rest = coreParts.slice(2).join(' - ');
+    // Multi-county extension districts list per-county positions (`Jewell County Position 1`,
+    // `Position 4 (Lincoln County)`): preserve the county qualifier so distinct counties'
+    // numbered seats never collide on the same contest key.
+    let seatCounty = county;
+    let displayName = districtName;
+    if (/^extension\s+district$/iu.test(first)) {
+      const embeddedCounty =
+        /\b([A-Za-z .']+?\s+County)\s+(?:position|pos\.?|seat)\b/iu.exec(rest)?.[1] ??
+        /\(\s*([A-Za-z .']+?\s+County)\s*\)/iu.exec(rest)?.[1];
+      if (embeddedCounty !== undefined) {
+        const cleanCounty = singleCountyFromParen(embeddedCounty);
+        if (cleanCounty !== null) {
+          seatCounty = cleanCounty;
+          displayName = `${districtName} (${cleanCounty})`;
+        }
+      }
+    }
     return {
-      contestName: withUnexpiredSuffix(`${districtName} - Special District Board`, unexpired),
-      jurisdictionText: county,
+      contestName: withUnexpiredSuffix(`${displayName} - Special District Board`, unexpired),
+      jurisdictionText: seatCounty,
       districtText: extractSeatLabel(rest),
     };
   }
@@ -570,14 +796,39 @@ export function parseKsLocalHtmlDetailed(
   const tallies: ContestTally[] = [];
   const withheld: KsLocalWithheldContest[] = [];
 
+  // Identify cities that list both a 4-year regular term and a 2-year short/unexpired term on the
+  // same ballot page (e.g. `Zurich - City Council - At-Large 2-Year` beside `At-Large 4-Year`,
+  // `Everest - City Council - (2 year term)` beside `(4 year term)`) so the 2-year contest is
+  // tagged `(Unexpired)` and does not collide with the regular 4-year general contest.
+  const fourYearCityKeys = new Set<string>();
+  for (const match of headingMatches) {
+    const rawHeading = stripTags(match[1] ?? '');
+    if (!FOUR_YEAR_TERM_RE.test(rawHeading)) continue;
+    const parsed = parseContestHeading(rawHeading, effectiveKind);
+    if (parsed !== null && parsed.districtText === null) {
+      fourYearCityKeys.add(`${parsed.contestName}|${parsed.jurisdictionText ?? ''}`);
+    }
+  }
+
   for (let i = 0; i < headingMatches.length; i += 1) {
     const match = headingMatches[i];
     if (match === undefined) continue;
     const rawHeading = stripTags(match[1] ?? '');
-    const parsedHeading = parseContestHeading(rawHeading, effectiveKind);
+    let parsedHeading = parseContestHeading(rawHeading, effectiveKind);
     if (parsedHeading === null) {
       withheld.push({ heading: rawHeading, reason: 'unrecognized_heading' });
       continue;
+    }
+    if (
+      SHORT_TWO_YEAR_TERM_RE.test(rawHeading) &&
+      !parsedHeading.contestName.endsWith('(Unexpired)') &&
+      parsedHeading.districtText === null &&
+      fourYearCityKeys.has(`${parsedHeading.contestName}|${parsedHeading.jurisdictionText ?? ''}`)
+    ) {
+      parsedHeading = {
+        ...parsedHeading,
+        contestName: withUnexpiredSuffix(parsedHeading.contestName, true),
+      };
     }
 
     const sectionStart = match.index + match[0].length;
@@ -769,7 +1020,7 @@ export const SOURCE: StateResultsSource = {
   uncertifiedCopy: true,
   severalPerDate: true,
   backfillListedDates: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   certifiedStored(): Promise<boolean> {
     return Promise.resolve(false);
