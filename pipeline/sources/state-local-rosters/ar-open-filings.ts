@@ -106,6 +106,11 @@ export const ALLOWED_AR_OPEN_HOSTS: ReadonlySet<string> = new Set([
   'magnoliareporter.com',
   'www.magnoliareporter.com',
   'api-ethics-disclosures.sos.arkansas.gov',
+  'www.garlandcountyvote.org',
+  'www.stonecountyar.gov',
+  'carrollcounty.us',
+  'www.sebastiancountyar.gov',
+  'craigheadcountyar.gov',
 ]);
 
 export const AR_OPEN_MUNICIPAL_FILINGS: DirectorySource = {
@@ -1572,3 +1577,10 @@ export async function fetchArCampaignAccounts(
     ...(opts?.filingYear === undefined ? {} : { filingYear: opts.filingYear }),
   });
 }
+
+export {
+  AR_COUNTY_NOTICE_URLS,
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  arCountyUnopposedTitle,
+  readArCountyUnopposedNotices,
+} from './ar-county-unopposed-notices.ts';

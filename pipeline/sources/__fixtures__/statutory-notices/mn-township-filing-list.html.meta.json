@@ -1,0 +1,11 @@
+{
+  "url": "https://www.mnpublicnotice.com/default.aspx",
+  "fetchedAt": "2026-12-27T05:58:00.000Z",
+  "sha256": "f31adbb8dec62fee23dfb2343b3e5c9b7f81b3a55ac681c8ceaf9f05f309bf2d",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a0ded8b254c7e92bf7b4088b4454e3182a800d3932804900e4c124d848bede72",
+  "transformations": [
+    "selected 10 representative March 9, 2027 township filing list rows from GridView1 search results",
+    "redacted residential street addresses, phone numbers, and emails from notice previews"
+  ]
+}

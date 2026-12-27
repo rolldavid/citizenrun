@@ -211,4 +211,44 @@ describe('winner holds before holder derivation', () => {
     });
     expect(seated.people.map((p) => p.name)).toEqual(['Alex Rivera', 'Taylor Moss']);
   });
+
+  it('excludes recalled Oregon officials from prior election results while preserving co-winners and successors', async () => {
+    const holds = await loadWinnerHolds();
+    const prairieMayor = office('or-prairie-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:155551',
+      district_key: 'tiger:place:4159550',
+      title: 'Prairie City Mayor',
+      seats: 1,
+      term_years: 4,
+    });
+    const lakeBoard = office('or-lake-county-school-district-7-board', {
+      office_type_id: 'school-board',
+      jurisdiction_key: 'census:155552',
+      district_key: 'tiger:unsd:4107140',
+      title: 'Lake County School District 7',
+      seats: 5,
+      term_years: 4,
+    });
+    const prairieResult = makeResult(prairieMayor.slug, '2024-11-05', [
+      { name: 'Ed Clark', party: null, votes: 240, winner: true },
+    ]);
+    const lakeResult = makeResult(lakeBoard.slug, '2025-05-20', [
+      { name: "Amanda O'Bryan", party: null, votes: 510, winner: true },
+      { name: 'Morgan Reed', party: null, votes: 495, winner: true },
+    ]);
+
+    const held = applyWinnerHolds({
+      state: 'OR',
+      offices: [prairieMayor, lakeBoard],
+      results: [prairieResult, lakeResult],
+      holds,
+    });
+    expect(held.heldCount).toBe(2);
+    expect(held.results[0]?.candidates?.[0]?.winner).toBe(false);
+    expect(held.results[1]?.candidates?.find((c) => c.name === "Amanda O'Bryan")?.winner).toBe(
+      false,
+    );
+    expect(held.results[1]?.candidates?.find((c) => c.name === 'Morgan Reed')?.winner).toBe(true);
+  });
 });

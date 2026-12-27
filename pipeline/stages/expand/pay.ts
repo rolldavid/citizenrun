@@ -16,7 +16,12 @@ import { riIssues, riRate } from '../../pay/rhode-island.ts';
 import { nhOffice } from '../../pay/new-hampshire-county.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
-import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
+import {
+  ARIZONA_JP_STATUTE,
+  ARIZONA_PAY,
+  arizonaJpBounds,
+  arizonaSalary,
+} from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
@@ -969,6 +974,31 @@ export function officePay(input: OfficePayInput): OfficePay {
         row.grounded.pay_max?.grounded !== true
       )
         return [];
+      if (row.pay_max.source_url === ARIZONA_JP_STATUTE) {
+        const bounds = arizonaJpBounds(row, inputs.statute, now.toISOString().slice(0, 10));
+        if (bounds === null || !row.grounded.pay_max) return [];
+        const stated: StatedMax = {
+          amount_cents: bounds.max_cents,
+          period: row.pay_max.period,
+          annual_cap_cents: bounds.max_cents,
+        };
+        const proof = {
+          ...row.pay_max,
+          citation: row.pay_max.citation + ', January 1, ' + bounds.year + ' column',
+        };
+        return [
+          {
+            evidence: markEvidence(
+              { ...row.grounded.pay_max, checked_at: bounds.maxCheckedAt },
+              stated,
+              proof,
+              now,
+            ),
+            stated,
+            source: 'statute_file' as const,
+          },
+        ];
+      }
       const stated: StatedMax = {
         amount_cents: row.pay_max.amount_cents,
         period: row.pay_max.period,
@@ -1060,6 +1090,31 @@ export function officePay(input: OfficePayInput): OfficePay {
       row.grounded.pay_min?.grounded !== true
     )
       return [];
+    if (payMin.source_url === ARIZONA_JP_STATUTE) {
+      const bounds = arizonaJpBounds(row, inputs.statute, now.toISOString().slice(0, 10));
+      if (bounds === null || !row.grounded.pay_min) return [];
+      const stated: StatedMin = {
+        amount_cents: bounds.min_cents,
+        period: payMin.period,
+        annual_floor_cents: bounds.min_cents,
+      };
+      const proof = {
+        ...payMin,
+        citation: payMin.citation + ', January 1, ' + bounds.year + ' column',
+      };
+      return [
+        {
+          evidence: markEvidence(
+            { ...row.grounded.pay_min, checked_at: bounds.minCheckedAt },
+            stated,
+            proof,
+            now,
+          ),
+          stated,
+          source: 'statute_file' as const,
+        },
+      ];
+    }
     const stated: StatedMin = {
       amount_cents: payMin.amount_cents,
       period: payMin.period,

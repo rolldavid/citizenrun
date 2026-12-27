@@ -195,4 +195,6 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Maine Secretary of State', url: 'https://www.maine.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections', url: 'https://mi-boe.entellitrak.com/' },
   { name: 'Vermont Secretary of State, Elections Division', url: 'https://static.electionresults.vermont.gov/' },
+  { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
+  { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
 ] as const;

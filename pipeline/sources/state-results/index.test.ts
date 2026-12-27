@@ -528,6 +528,12 @@ describe('the registered sources', () => {
       'enhanced-voting',
       'county-archive-official',
     ]);
+    // California county sources backfill listed past dates (such as the June 2026 primary) during scheduled runs.
+    for (const id of ['ca-county-results', 'enhanced-voting'] as const) {
+      expect(STATE_RESULTS_SOURCES.CA?.find((s) => s.id === id)?.backfillListedDates, id).toBe(
+        true,
+      );
+    }
     expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
       'il-sbe-results',
       'il-regional-enr',
@@ -574,6 +580,7 @@ describe('the registered sources', () => {
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
+          s.id === 'me-sos-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||
           s.id === 'nh-sos-results' ||
@@ -2801,5 +2808,55 @@ describe('results stage winner guard and shared-district guard', () => {
     expect(outcome.rows.map((r) => [r.office_key, r.winner_votes, r.total_votes])).toEqual([
       ['or-borderline-rfpd-board', 500, 900],
     ]);
+  });
+
+  it('backfills California June 2026 county primary dates in late December when backfillListedDates is enabled', async () => {
+    const bucket = createMemoryBucket();
+    const fetchedDates: string[] = [];
+    const caCountyStub = STATE_RESULTS_SOURCES.CA?.find((s) => s.id === 'ca-county-results');
+    expect(caCountyStub?.backfillListedDates).toBe(true);
+    const caEnhancedStub = STATE_RESULTS_SOURCES.CA?.find((s) => s.id === 'enhanced-voting');
+    expect(caEnhancedStub?.backfillListedDates).toBe(true);
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const lateDecCtx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-27T15:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: ctx.log,
+    });
+    await runStateResults(lateDecCtx, 'CA', {
+      parseContext: {
+        state: 'CA',
+        today: '2026-12-27',
+        checkedAt: '2026-12-27T15:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      },
+      certificationByElectionKey: new Map(),
+      sources: [
+        {
+          id: 'ca-county-results',
+          state: 'CA',
+          status: 'export',
+          resolver: 'inventory',
+          certifiedLabel: null,
+          severalPerDate: true,
+          backfillListedDates: true,
+          parserVersion: 1,
+          listDates: () => Promise.resolve(['2026-06-02', '2026-11-03']),
+          fetchDate: (_ctx, date) => {
+            fetchedDates.push(date);
+            return Promise.resolve(null);
+          },
+          parse: () => Promise.resolve([]),
+        },
+      ],
+    });
+    expect(fetchedDates).toEqual(['2026-06-02', '2026-11-03']);
   });
 });

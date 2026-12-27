@@ -51,7 +51,15 @@ export const OFFICES = {
     'city',
     'nj_muni_nonpartisan',
     'nj_muni_nonpartisan',
-    null,
+    false,
+  ),
+  trentonCouncil: office(
+    'municipal-governing-body-nonpartisan-november',
+    'city-council',
+    'city',
+    'nj_muni_nonpartisan_november',
+    'nj_muni_nonpartisan',
+    false,
   ),
 } as const;
 
@@ -74,11 +82,15 @@ export function primaryPetitionCases(
   }));
 }
 
-/** One year's General Election Timeline: the year's contests and the direct-nomination deadline. */
+/** One year's General Election Timeline: the year's contests, direct-nomination deadline, and November nonpartisan deadline. */
 export function generalFixtureParts(
   year: number,
-  dates: { readonly primary: string; readonly general: string },
-  quotes: { readonly contests: string; readonly petitions: string },
+  dates: { readonly primary: string; readonly general: string; readonly nonpartisanDue: string },
+  quotes: {
+    readonly contests: string;
+    readonly petitions: string;
+    readonly nonpartisanPetitions: string;
+  },
 ): { contests: Contest[]; cases: Case[] } {
   const y = String(year);
   const contests: Contest[] = [
@@ -93,21 +105,43 @@ export function generalFixtureParts(
       ],
       quote: quotes.contests,
     },
+    {
+      id: `nj-${y}-muni-nov-nonpartisan-election`,
+      office: OFFICES.trentonCouncil,
+      year,
+      expect: [{ date: dates.general, kind: 'general', party: null }],
+      quote: quotes.contests,
+    },
   ];
-  const cases: Case[] = PARTISAN_OFFICES.map((name) => ({
-    id: `nj-${y}-muni-direct-petitions-${name}`,
-    office: OFFICES[name],
-    contest: { date: dates.general, kind: 'general', party: null },
-    expect: [
-      {
-        track: 'independent',
-        closesOn: dates.primary,
-        petitionDue: dates.primary,
-        closesTime: '16:00',
-      },
-    ],
-    quote: quotes.petitions,
-  }));
+  const cases: Case[] = [
+    ...PARTISAN_OFFICES.map((name) => ({
+      id: `nj-${y}-muni-direct-petitions-${name}`,
+      office: OFFICES[name],
+      contest: { date: dates.general, kind: 'general' as const, party: null },
+      expect: [
+        {
+          track: 'independent' as const,
+          closesOn: dates.primary,
+          petitionDue: dates.primary,
+          closesTime: '16:00',
+        },
+      ],
+      quote: quotes.petitions,
+    })),
+    {
+      id: `nj-${y}-muni-nov-nonpartisan-petitions-trentonCouncil`,
+      office: OFFICES.trentonCouncil,
+      contest: { date: dates.general, kind: 'general', party: null },
+      expect: [
+        {
+          track: 'nonpartisan',
+          closesOn: dates.nonpartisanDue,
+          petitionDue: dates.nonpartisanDue,
+        },
+      ],
+      quote: quotes.nonpartisanPetitions,
+    },
+  ];
   return { contests, cases };
 }
 

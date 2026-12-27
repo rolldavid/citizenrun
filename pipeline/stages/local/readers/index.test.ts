@@ -108,6 +108,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ar-district-judges',
     'ar-ade-school-boards',
     'ar-democratic-executive-committee',
+    'ar-county-unopposed-notices',
   ],
   AZ: [
     'az-maricopa-supervisors',
@@ -580,6 +581,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'md-baltimore-republican-central-committee',
     'md-worcester-democratic-central-committee',
     'md-princegeorges-council',
+    'md-friendship-heights-council',
     'md-montgomery-school-board',
     'md-msa-circuit-judges',
     'md-msa-court-officers',
@@ -1224,6 +1226,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'va-loudoun-supervisors',
     'va-fairfax-school-board',
     'va-democratic-steering-committee',
+    'va-election-winners',
   ],
   VT: [
     'vt-sos-selectboard',

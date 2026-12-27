@@ -187,6 +187,12 @@ import {
   type KyCertifiedNov2026Winners,
 } from './local/kentucky.ts';
 import {
+  ME_COUNTY_NEW_TERM_START,
+  meCertifiedNov2026WinnersByOffice,
+  meCountyDirectoryRowAcceptedAfterTurnover,
+  type MeCertifiedNov2026Winners,
+} from './local/maine.ts';
+import {
   conservationDay,
   conservationGroups,
   readConservation,
@@ -923,6 +929,10 @@ import {
   AR_AAC_COUNTY_OFFICERS,
   arAacOfficerTitle,
 } from '../sources/state-local-rosters/ar-aac-county-officers.ts';
+import {
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  arCountyUnopposedTitle,
+} from '../sources/state-local-rosters/ar-open-filings.ts';
 import {
   MD_MSA_COURT_OFFICERS,
   mdMsaCourtOfficerTitle,
@@ -2642,6 +2652,7 @@ const exactTitles = new Map<
   [IL_CHICAGO_ALDERPERSONS.key, ilChicagoAlderpersonTitle],
   [GA_PACGA_PROSECUTORS.key, gaPacgaProsecutorTitle],
   [AR_AAC_COUNTY_OFFICERS.key, arAacOfficerTitle],
+  [AR_COUNTY_UNOPPOSED_NOTICES.key, arCountyUnopposedTitle],
   [MI_MACDC_DRAIN_COMMISSIONERS.key, miMacdcDrainTitle],
   [IL_IARSS_SUPERINTENDENTS.key, ilIarssSuperintendentTitle],
   [FL_FPDA_PUBLIC_DEFENDERS.key, flFpdaPublicDefenderTitle],
@@ -2870,6 +2881,7 @@ export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
   readonly combinedOffices?: CountyCombinedOfficeIndex;
+  readonly meCertifiedNov2026Winners?: MeCertifiedNov2026Winners;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -4313,6 +4325,25 @@ export function placeDirectoryRows(input: {
         today: input.today,
         termEnd: row.term_end,
         hasCertifiedElectionResult: row.directory === 'ny-fire-district-winners-2026',
+      })
+    ) {
+      noteDrop(row, 'not_current');
+      continue;
+    }
+    if (
+      (row.directory === ME_MCCA_COUNTY_OFFICIALS.key ||
+        row.directory === ME_MPA_DISTRICT_ATTORNEYS.key) &&
+      !meCountyDirectoryRowAcceptedAfterTurnover({
+        today: input.today,
+        asOf: row.as_of ?? null,
+        officeSlug: placement.slug,
+        holder: {
+          first: row.first,
+          middle: row.middle,
+          last: row.last,
+          suffix: row.suffix,
+        },
+        certifiedNov2026Winners: input.meCertifiedNov2026Winners,
       })
     ) {
       noteDrop(row, 'not_current');
@@ -5787,6 +5818,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_WILLIAMSON_DISTRICTS.key,
     TX_DALLAS_TAX_DISTRICTS.key,
     TX_MONTGOMERY_TAX_DISTRICTS.key,
+    'va-election-winners',
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -8648,6 +8680,18 @@ async function runRosters(
       directories.read.payload.rows.some((r) => r.directory === KY_KACO_OFFICIALS.key)
         ? kyCertifiedNov2026WinnersByOffice(stateResults)
         : undefined;
+    const meCertifiedNov2026Winners =
+      state === 'ME' &&
+      ctx.today >= ME_COUNTY_NEW_TERM_START &&
+      directories.read.payload.rows.some(
+        (r) =>
+          r.directory === ME_MCCA_COUNTY_OFFICIALS.key ||
+          r.directory === ME_MPA_DISTRICT_ATTORNEYS.key,
+      )
+        ? meCertifiedNov2026WinnersByOffice(
+            await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
+          )
+        : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
         ? {
@@ -8661,6 +8705,7 @@ async function runRosters(
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
       ...(winnerSeats.size > 0 ? { winnerSeats } : {}),
+      ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,

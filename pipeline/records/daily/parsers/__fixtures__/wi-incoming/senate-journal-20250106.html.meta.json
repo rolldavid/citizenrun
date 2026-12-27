@@ -1,0 +1,12 @@
+{
+  "url": "https://docs.legis.wisconsin.gov/2025/related/journals/senate/20250106",
+  "fetchedAt": "2026-12-27T06:36:00.000Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "8f3ec0fd30dbb8dbe2f6a5e3c1bfad5b55d89dd5ff8848989acb18f8222939aa",
+  "transformations": [
+    "kept only the Statement of Canvass div[data-path] entries for State Senator from the opening journal",
+    "removed page chrome, scripts, correspondence addresses, and senator introduction speeches",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "0e011742e442a3c23c794589248c801e2ceebb4b63b5df9a972ac19562aa9fca"
+}

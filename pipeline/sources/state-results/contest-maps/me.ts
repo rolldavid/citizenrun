@@ -277,18 +277,18 @@ export const ME_RESULTS_CONTEST_RULES: readonly MeResultsContestRule[] = [
   {
     id: 'register-of-deeds',
     test: rx(
-      String.raw`(?:(?<county>[a-z ]+?) )?(?:county )?register of deeds(?: (?<div1>northern|southern)(?: district)?)?`,
+      String.raw`(?:(?<county>[a-z ]+?) )?(?:county )?register of deeds(?: (?<div1>north(?:ern)?|south(?:ern)?)(?: district)?)?`,
     ),
     resolve: (m, row, parse) => {
       const county = meCounty(m.groups?.['county'] ?? '', row, parse);
       if (county === null) return null;
+      const rawDiv = m.groups?.['div1'] ?? '';
       const div =
-        m.groups?.['div1'] ||
-        (/northern/iu.test(row.district_text ?? '')
+        rawDiv.startsWith('north') || /\bnorth(?:ern)?\b/iu.test(row.district_text ?? '')
           ? 'northern'
-          : /southern/iu.test(row.district_text ?? '')
+          : rawDiv.startsWith('south') || /\bsouth(?:ern)?\b/iu.test(row.district_text ?? '')
             ? 'southern'
-            : '');
+            : '';
       const base = `${normaliseOfficeText(county.name)} register of deeds`;
       const wanted = div !== '' ? `${base}, ${div} district` : base;
       return pickOne(

@@ -108,6 +108,17 @@
     kind: get
     url: https://dcboe.org/getContentAsset/5532a17e-37dc-4d52-a54b-a6ce21fdbe4b/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07162026.pdf?language=en
 
+- source: dc-boe-special-2027
+  state: DC
+  always: false
+  windows:
+    - from: '2026-12-27'
+      to: '2027-04-06'
+  recipe:
+    kind: discover_get
+    page: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+    link_pattern: '/getContentAsset/[^?]+Special-Election-CANDIDATE-LIST[^?]*\.pdf(?:\?.*)?$'
+
 - source: de-elections-general
   state: DE
   always: true

@@ -16,6 +16,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import {
   extractGaQualifyingFeeNotice,
+  extractMnTownshipFilingNotice,
   extractNyFireDistrictNotice,
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
@@ -27,6 +28,7 @@ import type {
   ExtractStatutoryNoticeOptions,
   ExtractStatutoryNoticeResult,
   GaQualifyingFeeNotice,
+  MnTownshipFilingNotice,
   NyFireDistrictNotice,
   NyVillageNotice,
   StatutoryNoticeInput,
@@ -917,6 +919,7 @@ export function parseAspxGridRows(html: string): {
 export type ProcessedNoticeBatch = {
   readonly officialExtractions: readonly ExtractStatutoryNoticeResult[];
   readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
+  readonly mnTownshipFilings: readonly MnTownshipFilingNotice[];
   readonly nyFireDistricts: readonly NyFireDistrictNotice[];
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
@@ -930,8 +933,9 @@ export type ProcessedNoticeBatch = {
 
 /**
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
- * specialized structured extractors (WI Type A/caucus, NY fire districts, NY villages, GA fees,
- * and vacancy/special election filters). Pure and additive: never emits deletions.
+ * specialized structured extractors (WI Type A/caucus, MN township filings, NY fire districts,
+ * NY villages, GA fees, and vacancy/special election filters). Pure and additive: never emits
+ * deletions.
  */
 export function processPortalNoticeBatch(
   notices: readonly NormalizedPortalNotice[],
@@ -939,6 +943,7 @@ export function processPortalNoticeBatch(
 ): ProcessedNoticeBatch {
   const officialExtractions: ExtractStatutoryNoticeResult[] = [];
   const wisconsinTypeA: WisconsinTypeANotice[] = [];
+  const mnTownshipFilings: MnTownshipFilingNotice[] = [];
   const nyFireDistricts: NyFireDistrictNotice[] = [];
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
@@ -956,6 +961,17 @@ export function processPortalNoticeBatch(
     const state = (notice.state ?? '').toUpperCase();
     if (state === 'WI') {
       wisconsinTypeA.push(...extractWisconsinTypeANotices(notice.body));
+    }
+    if (state === 'MN') {
+      const mnTownship = extractMnTownshipFilingNotice({
+        noticeId: notice.noticeId ?? null,
+        newspaper: notice.newspaper,
+        countyHint: notice.county ?? null,
+        publishedDate: notice.publishedDate ?? null,
+        text: notice.body,
+        sourceUrl: notice.url ?? null,
+      });
+      if (mnTownship !== null) mnTownshipFilings.push(mnTownship);
     }
     if (state === 'NY') {
       const fire = extractNyFireDistrictNotice(notice.body);
@@ -976,6 +992,7 @@ export function processPortalNoticeBatch(
   return {
     officialExtractions,
     wisconsinTypeA,
+    mnTownshipFilings,
     nyFireDistricts,
     nyVillages,
     gaQualifyingFees,

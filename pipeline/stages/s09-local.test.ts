@@ -42,6 +42,7 @@ import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
+import { meCertifiedNov2026WinnersByOffice } from './local/maine.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
@@ -5218,6 +5219,125 @@ describe('live cloud drop and matching leak fixes', () => {
       ['me-york-da-1', 'me-mcca-county-officials', 'Morgan Vance'],
     ]);
 
+    // From January 1, 2027 onward, pre-2027 Maine MCCA and MPA directory rows cannot overwrite
+    // certified November 2026 winners until a 2027 directory edition is published, while re-elected
+    // incumbents and off-cycle county officers whose seats were not up in 2026 stay placed.
+    const yorkSheriff = rowOffice('me-york-sheriff', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'sheriff',
+      title: 'York County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const yorkRegProbate = rowOffice('me-york-reg-probate', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'county-row-other',
+      title: 'York County Register of Probate',
+      placeholder: false,
+      seats: 1,
+    });
+    const meHandoverRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mpa-district-attorneys',
+          unit: { state: 'ME', kind: null, name: 'Maine', county: null },
+          officeTitle: 'District Attorney, Prosecutorial District 1',
+          seat: 'Prosecutorial District 1',
+          holder: holder('Morgan Vance', 'Morgan', 'Vance'),
+          sourceUrl: 'https://www.maineprosecutorsassociation.org/districts',
+          quote: 'District 1 | Morgan Vance - District Attorney',
+          readOn: '2027-01-01',
+          asOf: '2026-01-30',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Sheriff',
+          holder: holder('Outgoing Sheriff', 'Outgoing', 'Sheriff'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Sheriff: Outgoing Sheriff',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Register of Probate',
+          holder: holder('Offcycle Officer', 'Offcycle', 'Officer'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Register of Probate: Offcycle Officer',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+    const meCertifiedNov2026Winners = meCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'me-york-da-1',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Vance, Morgan', party: 'democratic', votes: 85188, winner: true }],
+      },
+      {
+        office_key: 'me-york-sheriff',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Incoming, Winner', party: 'democratic', votes: 65805, winner: true },
+          { name: 'Sheriff, Outgoing', party: 'republican', votes: 39771, winner: false },
+        ],
+      },
+    ]);
+    const mePostTurnover = placeDirectoryRows({
+      rows: meHandoverRows,
+      units: [york],
+      offices: [bodyOfficeOf(yorkDa), bodyOfficeOf(yorkSheriff), bodyOfficeOf(yorkRegProbate)],
+      records: new Map([
+        [yorkDa.slug, yorkDa],
+        [yorkSheriff.slug, yorkSheriff],
+        [yorkRegProbate.slug, yorkRegProbate],
+      ]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-01-01T12:00:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(mePostTurnover.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-da-1', 'Morgan Vance'],
+      ['me-york-reg-probate', 'Offcycle Officer'],
+    ]);
+
+    // Once MCCA publishes a verified 2027 directory edition (asOf >= 2027-01-01), it is accepted.
+    const me2027Row = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+        officeTitle: 'Sheriff',
+        holder: holder('Appointed Sheriff', 'Appointed', 'Sheriff'),
+        sourceUrl: 'https://www.mainecounties.org/uploads/2027_directory_complete.pdf',
+        quote: 'York County — Sheriff: Appointed Sheriff',
+        readOn: '2027-03-15',
+        asOf: '2027-03-10',
+      }),
+    );
+    const me2027Placed = placeDirectoryRows({
+      rows: me2027Row ? [me2027Row] : [],
+      units: [york],
+      offices: [bodyOfficeOf(yorkSheriff)],
+      records: new Map([[yorkSheriff.slug, yorkSheriff]]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-03-15T12:00:00.000Z',
+      today: '2027-03-15',
+    });
+    expect(me2027Placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-sheriff', 'Appointed Sheriff'],
+    ]);
+
     // 3. Kentucky KACo places Magistrates onto placeholder Fiscal Court, Commonwealth's Attorney
     // onto state:KY judicial circuit, and Sheriff onto county Sheriff.
     const kyState = rowJurisdiction('state:KY', { state: 'KY', kind: 'state', name: 'Kentucky' });
@@ -9465,5 +9585,115 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(byOffice(officePageClash)).toContain('Zoe Other');
     // State report (5) + Comptroller (1 of the same 5) confirms the overlap and keeps all 5 right directors.
     expect(byOffice(officeComptrollerOverlap)).toEqual(fiveDirectors);
+  });
+
+  it('keeps all 5 names from a town own page when va-election-winners holds only a partial subset', () => {
+    const officeKey = 'va-town-council-5';
+    const ownPageUrl = 'https://www.exampletown.va.gov/council';
+    const winnersUrl = 'https://enr.elections.virginia.gov/cdn/results/winners-2026.csv';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: kind === 'body_page' ? ownPageUrl : winnersUrl,
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        // Town's own 5-member council page (read slightly earlier)
+        makeHolding('body_page', 'Alice', 'Adams', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Bob', 'Baker', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Carol', 'Clark', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'David', 'Davis', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Eve', 'Evans', '2026-12-20T12:00:00.000Z'),
+        // Partial va-election-winners subset (4 names, newer read, 3 matching + 1 older/different)
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+        makeHolding(
+          'directory',
+          'Carol',
+          'Clark',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding(
+          'directory',
+          'Frank',
+          'Foster',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    // All 5 names from the town's own page stay intact (never dropped to 4) and Frank Foster is held back.
+    expect(seatedNames).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+      'David Davis',
+      'Eve Evans',
+    ]);
+    // Matching names are corroborated to high confidence.
+    const highCount = merged.officeholders.filter(
+      (h) => h.field_meta['person']?.confidence === 'high',
+    ).length;
+    expect(highCount).toBe(3);
+
+    // When the office has no own page or prior holders, va-election-winners fills the empty seats.
+    const emptyOfficeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    expect(emptyOfficeMerged.officeholders).toHaveLength(2);
   });
 });

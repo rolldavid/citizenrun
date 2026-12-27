@@ -1,10 +1,12 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { AI_SHARE_USD } from '@citizenrun/ai';
 import type { BResult } from '@citizenrun/shared';
-import { RunRecordSchema } from '@citizenrun/shared';
+import { BOfficeholderSchema, BPersonSchema, RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
@@ -55,6 +57,9 @@ import { createMemoryBucket as newMemoryBucket } from './testing/memory-bucket.t
 import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
+import { holder, person } from './bundle/testing/rows.ts';
+import { StageMetaSchema } from './lib/runner.ts';
+import { holderBaselineKey } from './stages/derive/baseline.ts';
 import { rosterSnapshotKey, rosterStateKey } from './stages/local/state.ts';
 import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
@@ -459,10 +464,17 @@ describe('the command line', () => {
           { state: 'WA', mode: 'weekly' },
         ],
       });
-      // Another hour of the week: the states, and no mode.
-      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      // Before 06:00 local in WA on Tuesday (13:37 UTC = 05:37 PST): no mode is due.
+      vi.setSystemTime(new Date('2026-12-08T13:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'], modes: [] });
+      // At 07:37 local in WA (15:37 UTC), WA's uncertified 2026-11-03 election still needs today's canvass run.
+      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+        states: ['NC', 'WA'],
+        modes: [{ state: 'WA', mode: 'canvass' }],
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -4574,6 +4586,65 @@ describe('daily-plan and adapter-health commands', () => {
       'snapshot-rosters period=2026-12-23 states=2 copied=1 skipped=0',
     );
     expect(printed.join('\n')).toContain('refused=1');
+
+    // snapshot-rosters also persists holder baseline names for states with stage outputs.
+    const vaGov = person('openstates:ocd-person/va-gov-1', {
+      name: 'Abigail Outgoing',
+      first_name: 'Abigail',
+      last_name: 'Outgoing',
+    });
+    const vaPeopleBytes = gzipSync(Buffer.from(`${JSON.stringify(BPersonSchema.parse(vaGov))}\n`));
+    const vaHolderBytes = gzipSync(
+      Buffer.from(
+        `${JSON.stringify(BOfficeholderSchema.parse(holder('va-governor', vaGov.source_key, { until: null })))}\n`,
+      ),
+    );
+    await preset.putBytes(
+      bucketKeys.stageOut('s02-known', 'VA', 'people.ndjson.gz'),
+      vaPeopleBytes,
+      'application/gzip',
+    );
+    await preset.putBytes(
+      bucketKeys.stageOut('s02-known', 'VA', 'officeholders.ndjson.gz'),
+      vaHolderBytes,
+      'application/gzip',
+    );
+    await preset.putJson(
+      bucketKeys.stageMeta('s02-known', 'VA'),
+      {
+        stage: 's02-known',
+        state: 'VA',
+        run_id: 'fixture-run',
+        started_at: '2026-12-20T04:55:00.000Z',
+        finished_at: '2026-12-20T05:00:00.000Z',
+        git_sha: null,
+        files: [
+          {
+            name: 'people',
+            rows: 1,
+            sha256: createHash('sha256').update(vaPeopleBytes).digest('hex'),
+          },
+          {
+            name: 'officeholders',
+            rows: 1,
+            sha256: createHash('sha256').update(vaHolderBytes).digest('hex'),
+          },
+        ],
+        checks: [],
+        datasets: {},
+      },
+      StageMetaSchema,
+    );
+    expect(await main(['snapshot-rosters', '--period', '2026-12-22', '--state', 'VA'], deps)).toBe(
+      0,
+    );
+    const baselineBytes = await preset.getBytes(holderBaselineKey('2026-12-22', 'VA'));
+    if (baselineBytes === null) throw new Error('expected VA holder baseline');
+    expect(JSON.parse(new TextDecoder().decode(baselineBytes))).toMatchObject({
+      period: '2026-12-22',
+      state: 'VA',
+      holders: { 'va-governor': ['abigail outgoing'] },
+    });
   });
 
   it('mo-filing-notices validates arguments, parses Missouri Column notices, and writes fee_cents to bucket state', async () => {

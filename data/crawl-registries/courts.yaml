@@ -571,3 +571,13 @@
   read_on: '2026-12-05'
   terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
   notes: "Selection provision not read: the General Statutes of Connecticut and the Constitution of Connecticut on www.cga.ct.gov were unreachable (robots.txt network error, 2026-12-05); probate judges' selection is not known yet from a read source."
+- key: judicial-selection-nm
+  state: NM
+  name: 'New Mexico Judicial Nominating Commissions'
+  site: 'https://lawschool.unm.edu/judsel/index.html'
+  pages:
+    - { url: 'https://lawschool.unm.edu/judsel/index.html', page_kind: notice }
+  listed_by: { source: usagov-states, page: 'https://www.nm.gov/' }
+  read_on: '2026-12-27'
+  terms: { url: null, read_on: '2026-12-27', decision: no_terms_found }
+  notes: 'N.M. Const. art. VI, secs. 35-37 establish the judicial nominating commissions administered by the University of New Mexico School of Law, which post district and appellate judicial vacancy notices and application deadlines (including Las Cruces and Santa Fe district judge vacancies closing January 4 and January 11, 2027).'

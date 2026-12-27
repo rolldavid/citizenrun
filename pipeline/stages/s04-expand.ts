@@ -1211,7 +1211,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           state,
           matched: specials.matched,
           unmatched: specials.unmatched,
+          unmatchedIds: specials.unmatchedIds,
           added: specials.elections.length,
+          attachedToExisting: specials.attachedToExisting,
           skippedDuplicate: specials.skippedDuplicate,
         });
       }
@@ -1328,6 +1330,19 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             detail: CYCLE_SOURCES_COUNTS.map(
               (name) => `${name}=${String(sourceCounts[name] ?? 0)}`,
             ).join(' '),
+          },
+          {
+            name: 'special_elections',
+            passed: specials.unmatched === 0,
+            detail: [
+              `matched=${String(specials.matched)}`,
+              `unmatched=${String(specials.unmatched)}`,
+              `added=${String(specials.elections.length)}`,
+              `attached=${String(specials.attachedToExisting)}`,
+              ...(specials.unmatchedIds.length > 0
+                ? [`unmatched_ids=${specials.unmatchedIds.slice(0, 10).join(',')}`]
+                : []),
+            ].join(' '),
           },
         ],
         datasets: blockSums !== null && pl !== undefined ? { [PL_DATASET]: pl } : {},
