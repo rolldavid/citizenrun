@@ -778,6 +778,15 @@ export function resolveResultContest(
       return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
     }
   }
+  if (source?.id === 'ks-local-results' && SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    const specialElections = elections.filter((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: specialElections.length === 1 ? (specialElections[0]?.key ?? null) : null,
+    };
+  }
   const [only] = elections;
   const chosen =
     elections.length === 1 ? only : elections.find((election) => election.party === party);

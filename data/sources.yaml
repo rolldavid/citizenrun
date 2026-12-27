@@ -64073,3 +64073,24 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: ks-local-results
+  kind: adapter
+  name: Kansas local election results (2023 and 2025 university archive copy)
+  publisher: Insight Kansas Election Lab, Wichita State University
+  url: https://www.ike-lab.com/complete_elex_20251104_citycouncil.html
+  terms_url: https://www.ike-lab.com/about.html
+  terms_read_on: 2026-12-25
+  basis: Public Kansas local election results compiled by the Insight Kansas Election Lab at Wichita State University and published under Creative Commons Attribution 4.0 (CC BY 4.0). Loaded explicitly as a university archive copy and never as a state-certified canvass.
+  licence_spdx: CC-BY-4.0
+  attribution: Insight Kansas Election Lab, Wichita State University (CC BY 4.0)
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [www.ike-lab.com]
+  results_host: true
+  state: KS
+  notes: 'University archive copy (not certified) of November 2023, November 2024 even-year, and November 2025 Kansas local election returns covering mayors, city councils, unified school districts, community colleges, and special districts across category HTML pages. Every loaded row stays uncertified (certified: false, certifiedStated: false). Vote values of -2 denote suppressed small counts and fail closed; aggregate write-in lines are never seated as candidates.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Kansas local election results university archive copy', every_days: 365 }
