@@ -1,4 +1,4 @@
-import type { SlideBox, SlideRatio } from '@citizenrun/shared/slide';
+import type { SlideBox, SlideRatio, SlideSticker } from '@citizenrun/shared/slide';
 import { SLIDE } from '../canvas.ts';
 import { layoutSlide, slideSize } from './layout.ts';
 
@@ -24,12 +24,19 @@ const FULL_TURN = 360;
 export const STUDIO_FIT = 0.94;
 const FIT_STEP = 0.96;
 
-type Sized = Pick<SlideBox, 'text' | 'font' | 'scale' | 'wrap'>;
+type Sized =
+  | Pick<SlideBox, 'text' | 'font' | 'scale' | 'wrap'>
+  | Pick<SlideSticker, 'sticker' | 'text' | 'scale'>;
 
-/** The size of a box on the canvas, its plate's room included, before it is turned. In units. */
+/** The size of a text or a sticker on the canvas, a plate's room included, before it is turned. */
 export function slideBoxSize(box: Sized): { width: number; height: number } {
-  const look = { tone: 'white', plate: 'none', align: 'center', x: 0, y: 0, rotation: 0 } as const;
-  const boxes = [{ ...look, ...box }];
+  const place = { x: 0, y: 0, rotation: 0 };
+  const look = { tone: 'white', plate: 'none', align: 'center' } as const;
+  // Only what the layout reads: the item may carry more.
+  const boxes =
+    'sticker' in box
+      ? [{ sticker: box.sticker, text: box.text, scale: box.scale, ...place }]
+      : [{ text: box.text, font: box.font, scale: box.scale, wrap: box.wrap, ...look, ...place }];
   const [placed] = layoutSlide({ ratio: 'square', background: null, boxes }).boxes;
   if (placed === undefined) return { width: 0, height: 0 };
   return { width: placed.width * box.scale, height: placed.height * box.scale };

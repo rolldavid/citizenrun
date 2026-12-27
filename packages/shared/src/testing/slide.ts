@@ -1,4 +1,4 @@
-import type { SlideBox, SlideDesign } from '../schemas/slide.ts';
+import type { SlideBox, SlideDesign, SlideSticker } from '../schemas/slide.ts';
 import { repairBox } from '../slide/pairs.ts';
 
 /** The API's own check of a design, for tests of the app, whose entry has no validators. */
@@ -32,4 +32,9 @@ export function slideDesign(
       },
     ],
   };
+}
+
+/** A valid sticker that says `text`, in the middle of a slide. */
+export function slideSticker(text: string, overrides: Partial<SlideSticker> = {}): SlideSticker {
+  return { sticker: 'my-town', text, x: 0.5, y: 0.5, scale: 1, rotation: 0, ...overrides };
 }

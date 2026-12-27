@@ -23,6 +23,8 @@ export const LIMITS = {
   tagsPerPost: 5, // L-limits
   captionChars: 2_200, // L-limits
   slideBoxes: 8, // L-limits, D-1084
+  slideStickers: 10, // L-limits, D-1084
+  slideStickerChars: 80, // L-limits, D-1084
   slideBoxChars: 400, // L-limits, D-1084
   slideBoxLineBreaks: 10, // L-limits, D-1084
   slideChars: 800, // L-limits, D-1084

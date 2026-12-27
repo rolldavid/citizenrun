@@ -4,6 +4,7 @@ export * from './vocabulary.ts';
 export * from './words.ts';
 export * from './pairs.ts';
 // The types alone: the validator needs zod, which the app does not load. It is on the root entry.
-export type { SlideBox, SlideDesign } from '../schemas/slide.ts';
+export type { SlideBox, SlideDesign, SlideItem, SlideSticker } from '../schemas/slide.ts';
+export * from './items.ts';
 export * from '../design/slide.ts';
 export * from '../design/slide-fonts.ts';

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LIMITS } from '@citizenrun/shared';
 import { SLIDE_FONT_IDS, SLIDE_RATIOS } from '@citizenrun/shared/slide';
 import { fitBox, oneTurn, slideBoxSize, snapMove, snapTurn } from './geometry.ts';
-import { slideLines, slideSize } from './layout.ts';
+import { slideSize } from './layout.ts';
+import { slideLines } from './lines.ts';
 
 const BOX = { text: 'Vote', font: 'jakarta-bold', scale: 1, wrap: 948, rotation: 0 } as const;
 
@@ -29,6 +30,19 @@ describe('fitBox', () => {
         expect(slideLines(fitted).join(' ')).toBe(text.trim());
       }
     }
+  });
+});
+
+describe('a sticker', () => {
+  const STICKER = { sticker: 'vote', text: 'Vote', scale: 1 } as const;
+
+  it('has a size that grows with it, and is kept on its canvas as a text is', () => {
+    const { width, height } = slideBoxSize(STICKER);
+    expect(width).toBeGreaterThan(200);
+    const twice = slideBoxSize({ ...STICKER, scale: 2 });
+    expect(twice).toEqual({ width: width * 2, height: height * 2 });
+    const fitted = fitBox({ ...STICKER, scale: 4 }, 'square');
+    expect(slideBoxSize(fitted).height).toBeLessThanOrEqual(1080 * 0.94);
   });
 });
 

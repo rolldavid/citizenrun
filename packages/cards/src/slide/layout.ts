@@ -1,4 +1,5 @@
 import {
+  isSlideSticker,
   normalizeSlideText,
   SLIDE_FONTS,
   slideBackgrounds,
@@ -12,9 +13,13 @@ import type {
   SlideFill,
   SlideFontId,
   SlideRatio,
+  SlideSticker,
 } from '@citizenrun/shared/slide';
 import { round1, SLIDE } from '../canvas.ts';
-import { clustersOf, measureSlideText, slideCapHeight } from './measure.ts';
+import { slideLines, slideTypeSize } from './lines.ts';
+import { measureSlideText, slideCapHeight } from './measure.ts';
+import { stickerShapes } from './stickers.ts';
+import type { StickerPart } from './stickers.ts';
 
 // The one layout of a slide (D-1084): where every word, plate and background goes, in units of a
 // canvas 1080 wide. The preview and the posted image are both drawn from it, on every platform.
@@ -23,6 +28,7 @@ export type SlideLine = { text: string; x: number; baseline: number };
 
 /** One text box. Its lines and its plate are in the box's own units, around its centre. */
 export type SlideBoxLayout = {
+  kind: 'text';
   /** The centre, in canvas units. */
   cx: number;
   cy: number;
@@ -40,12 +46,29 @@ export type SlideBoxLayout = {
   lines: readonly SlideLine[];
 };
 
+/** One sticker: its shapes in units of its own, around its centre. */
+export type SlideStickerLayout = {
+  kind: 'sticker';
+  cx: number;
+  cy: number;
+  /** Degrees, clockwise. */
+  rotation: number;
+  scale: number;
+  /** The room its shapes take, before the scale. */
+  width: number;
+  height: number;
+  parts: readonly StickerPart[];
+};
+
+export type SlideItemLayout = SlideBoxLayout | SlideStickerLayout;
+
 export type SlideLayout = {
   width: number;
   height: number;
   /** Null when the words stand on a photo. */
   background: SlideFill | null;
-  boxes: readonly SlideBoxLayout[];
+  /** Words and stickers, back to front. */
+  boxes: readonly SlideItemLayout[];
 };
 
 /** The size of a slide's canvas in units, which is also its size in pixels when posted. */
@@ -53,62 +76,7 @@ export function slideSize(ratio: SlideRatio): { width: number; height: number } 
   return { width: SLIDE.width, height: SLIDE.heights[ratio] };
 }
 
-/** A word too long for a line, broken between characters. No character is ever left out. */
-function breakWord(word: string, fits: (line: string) => boolean): string[] {
-  const pieces: string[] = [];
-  let current = '';
-  for (const cluster of clustersOf(word)) {
-    if (current !== '' && !fits(current + cluster)) {
-      pieces.push(current);
-      current = cluster;
-    } else {
-      current += cluster;
-    }
-  }
-  return [...pieces, current];
-}
-
-function wrapParagraph(paragraph: string, fits: (line: string) => boolean): string[] {
-  const lines: string[] = [];
-  let current = '';
-  for (const word of paragraph.split(/\s+/u).filter((part) => part !== '')) {
-    const joined = current === '' ? word : `${current} ${word}`;
-    if (fits(joined)) {
-      current = joined;
-      continue;
-    }
-    if (current !== '') lines.push(current);
-    const pieces = breakWord(word, fits);
-    current = pieces.pop() ?? '';
-    lines.push(...pieces);
-  }
-  return [...lines, current];
-}
-
-/**
- * The lines a box's text is drawn in: at its own line breaks, and wherever a line at the box's scale
- * would pass `wrap`. A word wider than `wrap` is broken between characters, never shrunk or cut; a
- * single character wider than it stands alone. A function of these four values and nothing else.
- */
-export function slideLines({
-  text,
-  font,
-  scale,
-  wrap,
-}: Pick<SlideBox, 'text' | 'font' | 'scale' | 'wrap'>): string[] {
-  const fits = (line: string): boolean =>
-    measureSlideText(line, font, slideTypeSize(font) * scale) <= wrap;
-  return normalizeSlideText(text)
-    .split('\n')
-    .flatMap((paragraph) => wrapParagraph(paragraph, fits));
-}
-
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
-
-/** The type size of a face at scale 1, in units. */
-export function slideTypeSize(font: SlideFontId): number {
-  return SLIDE.type * SLIDE_FONTS[font].sizeFactor;
-}
 
 function plateOf(box: SlideBox): SlideBoxLayout['plate'] {
   switch (box.plate) {
@@ -132,6 +100,7 @@ function layoutBox(box: SlideBox, canvas: { width: number; height: number }): Sl
   const drop = step / 2 + (slideCapHeight(box.font) * size) / 2;
   const x = box.align === 'center' ? 0 : box.align === 'left' ? -inner / 2 : inner / 2;
   return {
+    kind: 'text',
     cx: round1(box.x * canvas.width),
     cy: round1(box.y * canvas.height),
     rotation: box.rotation,
@@ -151,6 +120,35 @@ function layoutBox(box: SlideBox, canvas: { width: number; height: number }): Sl
   };
 }
 
+function layoutSticker(
+  item: SlideSticker,
+  canvas: { width: number; height: number },
+): SlideStickerLayout {
+  const { width, height, parts } = stickerShapes(item.sticker, normalizeSlideText(item.text));
+  return {
+    kind: 'sticker',
+    cx: round1(item.x * canvas.width),
+    cy: round1(item.y * canvas.height),
+    rotation: item.rotation,
+    scale: item.scale,
+    width: round1(width),
+    height: round1(height),
+    parts,
+  };
+}
+
+/** The faces a slide is drawn in. */
+export function slideFonts(
+  design: Pick<SlideDesign, 'ratio' | 'background' | 'boxes'>,
+): SlideFontId[] {
+  const fonts = layoutSlide(design).boxes.flatMap((item) =>
+    item.kind === 'text'
+      ? [item.font]
+      : item.parts.flatMap((part) => (part.kind === 'text' ? [part.font] : [])),
+  );
+  return [...new Set(fonts)];
+}
+
 /** Lays a slide out. Pure: the same design gives the same numbers on every platform. */
 export function layoutSlide(
   design: Pick<SlideDesign, 'ratio' | 'background' | 'boxes'>,
@@ -159,6 +157,8 @@ export function layoutSlide(
   return {
     ...canvas,
     background: design.background === null ? null : slideBackgrounds[design.background],
-    boxes: design.boxes.map((box) => layoutBox(box, canvas)),
+    boxes: design.boxes.map((item) =>
+      isSlideSticker(item) ? layoutSticker(item, canvas) : layoutBox(item, canvas),
+    ),
   };
 }
