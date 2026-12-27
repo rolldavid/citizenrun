@@ -12,7 +12,8 @@ import { isKnownWord } from './known-words.ts';
 const PUBLISHERS: readonly string[] = `clarityelections.com enr-scvotes.org electionreporting.com
   enhancedvoting.com municode.com amlegal.com ecode360.com codepublishing.com generalcode.com
   qcode.us sterlingcodifiers.com legistar.com granicus.com boarddocs.com civicclerk.com civicweb.net
-  novusagenda.com iqm2.com primegov.com justia.com oyez.org gosbd.org voterfocus.com arcgis.com`
+  novusagenda.com iqm2.com primegov.com justia.com oyez.org gosbd.org voterfocus.com arcgis.com
+  wyoleg.gov`
   .trim()
   .split(/\s+/);
 

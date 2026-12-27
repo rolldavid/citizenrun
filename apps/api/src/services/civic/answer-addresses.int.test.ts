@@ -400,7 +400,8 @@ async function world(): Promise<World> {
         seat_label: null,
         seats: 1,
         reason: 'vacant',
-        as_of: '2026-12-01',
+        // Since the vote below, which ends what was said before it.
+        as_of: day(-9),
         since: null,
         other_office_key: null,
         source_url: `${SITE}/minutes`,

@@ -18,7 +18,7 @@ describe('the key of a seat', () => {
     ['Ward 1', 'the first ward'],
     ['District 3', 'Third District'],
     ['District 3', 'District 3 (North)'],
-    ['District 3', '3rd Dist.'],
+    ['District 3', '3rd Dist'],
     ['Place 10', 'Place X'],
     ['Position 1', 'Position I'],
     ['Precinct 12', 'XII Precinct'],

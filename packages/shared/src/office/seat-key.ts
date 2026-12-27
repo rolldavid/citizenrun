@@ -124,7 +124,7 @@ function seatPartOf(text: string): SeatPart | null {
     return plain === '' || SEAT_KINDS.has(plain) ? plain : null;
   };
   // The number before its word: "1st Ward", "Third District", "V Ward".
-  const front = /^(?:the\s+)?([0-9a-z]+)\s+([a-z-]+)\.?$/i.exec(text);
+  const front = /^(?:the\s+)?([0-9a-z]+)\s+([a-z-]+)$/i.exec(text);
   const isKindFirst = kindOf(front?.[1] ?? '') !== null;
   if (front !== null && !isKindFirst) {
     const kind = kindOf(front[2] ?? '');
@@ -139,7 +139,7 @@ function seatPartOf(text: string): SeatPart | null {
     const isNumeral = ROMAN_SEATS[id] !== undefined || ROMAN_LETTERS[id] !== undefined;
     return isNumeral && NUMERAL_KINDS.has(kind) ? { kind, id: ROMAN_SEATS[id] ?? id } : null;
   }
-  const parts = /^(?:([a-z-]+)\.?\s*(?:no\.?|number|#)?\s*)?([0-9a-z]{1,11})$/i.exec(text);
+  const parts = /^(?:([a-z-]+)\s*(?:no\.?|number|#)?\s*)?([0-9a-z]{1,11})$/i.exec(text);
   const kind = kindOf(parts?.[1] ?? '');
   if (parts === null || kind === null) {
     return null;

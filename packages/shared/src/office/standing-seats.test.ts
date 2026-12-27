@@ -59,11 +59,12 @@ describe('a vacancy', () => {
   it('ends after the next regular vote of its seat, with or without a result', () => {
     const old = answer('vacant', '2019-01-01');
     const votes = [{ electionDate: '2024-11-05', kind: 'general' as const }];
+    const primary = [{ electionDate: '2024-11-05', kind: 'primary' as const }];
     expect(reasonStands(old, ONE)).toBe(true);
     expect(reasonStands(old, { ...ONE, votes })).toBe(false);
     expect(reasonStands(old, { ...BOARD, votes })).toBe(false);
     expect(reasonStands(old, { ...ONE, votes, today: '2024-11-05' })).toBe(true);
-    expect(reasonStands(old, { ...ONE, votes: [{ ...votes[0]!, kind: 'primary' }] })).toBe(true);
+    expect(reasonStands(old, { ...ONE, votes: primary })).toBe(true);
     const nobody = result('2024-11-05', { winners: [], isWon: false });
     expect(reasonStands(old, { ...ONE, results: [nobody] })).toBe(false);
     // Its results say that the vote was for the other seats.

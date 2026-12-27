@@ -98,7 +98,7 @@ const PLAIN =
   accepted acceptance action actions decision discussion review reviewed next last late later early
   earlier new additional alternate failure fail fails failed alternates separate remaining several various created abolished
   abolish dissolved dissolution inactive active merged merger annexed
-  firm majority occupying occupied nominating deeds acclamation lack respective respectively whose upon
+  firm majority occupying occupied nominating acclamation lack respective respectively whose upon
   unanimous proper`);
 
 const KNOWN: ReadonlySet<string> = new Set([...DAYS, ...OFFICES, ...PAPERS, ...PLAIN]);
