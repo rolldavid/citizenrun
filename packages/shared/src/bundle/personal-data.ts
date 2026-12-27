@@ -6,8 +6,11 @@ export const PO_BOX = /\bp\.?\s?o\.?\s*box\s+\d+/i;
 /** Right after a letter, as in "Mobile919-555-0100", only with its signs: there a bare run is an id. */
 export const PHONE =
   /(?:(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}|(?<=[A-Za-z\u00C0-\u024F])[2-9]\d{2}[\s.-]\d{3}[\s.-]\d{4})\b/;
-/** Also one that a page's excerpt cuts off after the first letter of its end. */
-export const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]+/i;
+/**
+ * Also one that a page's excerpt cuts off after the first letter of its end, with the digits a page
+ * glues to it. Anywhere else a single letter ends no address: a meeting link holds `@thread.v2/`.
+ */
+export const EMAIL = /(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.(?:[a-z]{2,}|[a-z]\d{0,2}$)/i;
 
 /** True when the text holds a street address, a post office box, a phone number or an email address. */
 export function looksPersonal(s: string): boolean {

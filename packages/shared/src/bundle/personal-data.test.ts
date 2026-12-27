@@ -50,6 +50,20 @@ describe('personal-data patterns', () => {
       expect(looksPersonal(s), s).toBe(true);
     }
     expect(looksPersonal('Meeting @ 7.30 p.m.')).toBe(false);
+    for (const s of [
+      'https://teams.example.test/l/meetup-join/19:meeting_x@thread.v2/0',
+      'https://cdn.example.test/lib@3.x/map.js',
+      'Rally@7p.m. at the hall',
+      'Wreaths@T.H. on Saturday',
+    ]) {
+      expect(EMAIL.test(s), s).toBe(false);
+    }
+  });
+
+  it('reads a long text without an address quickly', () => {
+    const started = performance.now();
+    expect(EMAIL.test('a'.repeat(100_000))).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 
   it('leaves civic text alone', () => {
