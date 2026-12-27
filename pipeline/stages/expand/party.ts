@@ -23,9 +23,11 @@ import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
 import { alleghenyPrecincts, alleghenyQuota } from './pa-allegheny.ts';
 import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
+import { maCtLocalPartyCommittees } from './ma-ct-party.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
+import type { ExpandUnit } from './units.ts';
 import {
   PRECINCT_OFFICE_TYPE,
   countyVtds,
@@ -155,6 +157,7 @@ export async function partyCommittees(input: {
   readonly fallbackRow: FallbackRowFn;
   readonly vtd?: PrecinctInput | null | undefined;
   readonly rollout?: boolean | undefined;
+  readonly units?: readonly ExpandUnit[] | undefined;
 }): Promise<PartyCommittees> {
   const committee = input.template.party_committee;
   const out: {
@@ -351,6 +354,25 @@ export async function partyCommittees(input: {
         }
       });
     }
+  }
+  if ((state === 'MA' || state === 'CT') && input.units !== undefined && input.units.length > 0) {
+    const local = await maCtLocalPartyCommittees({
+      state,
+      template: input.template,
+      committee,
+      selection,
+      selectionMeta,
+      ctx: input.ctx,
+      units: input.units,
+      geometry: input.geometry,
+      countyZone: input.countyZone,
+      fallbackRow: input.fallbackRow,
+    });
+    out.jurisdictions.push(...local.jurisdictions);
+    out.districts.push(...local.districts);
+    out.fallbacks.push(...local.fallbacks);
+    out.geometry.push(...local.geometry);
+    out.drafts.push(...local.drafts);
   }
   return out;
 }

@@ -15,7 +15,13 @@ import type { BodyOffice } from './bodies.ts';
 
 type Input = Parameters<typeof philadelphiaSeats>[0] & { offices: readonly BodyOffice[] };
 type Seat = { slug: string; unit: string };
-const key = (unit: string, seat: string) => unit + '|' + words(seat).toUpperCase();
+const normalizeSeat = (seat: string) => words(seat.replace(/[–—‒―−]/gu, '-'));
+const key = (unit: string, seat: string) => unit + '|' + normalizeSeat(seat).toUpperCase();
+const numericSeatKey = (unit: string, seat: string): string | null => {
+  const cleaned = normalizeSeat(seat);
+  if (!/^\d+$/u.test(cleaned)) return null;
+  return unit + '|#' + cleaned.replace(/^0+(?=\d)/u, '');
+};
 const sources = new Map<string, (typeof waElectedSources)[number]>(
   waElectedSources.map((s) => [s.fips, s]),
 );
@@ -180,6 +186,7 @@ export function waElectedSeats(input: Input) {
   for (const office of input.offices)
     offices.set(office.slug, offices.has(office.slug) ? null : office);
   const targets = new Map<string, Seat | null>(),
+    numericTargets = new Map<string, Seat | null>(),
     districts = new Map<string, number>();
   for (const ref of input.refs) {
     if (ref.office_type_id !== 'party-precinct-committee' || !ref.county_geoid) continue;
@@ -199,9 +206,10 @@ export function waElectedSeats(input: Input) {
     const d = unit + '|' + ref.district_key;
     districts.set(d, (districts.get(d) ?? 0) + 1);
     if (!record?.title.startsWith(prefix)) continue;
-    const seat = words(record.title.slice(prefix.length));
+    const seat = normalizeSeat(record.title.slice(prefix.length));
     const gis = washingtonPrecinct(ref.district_key);
     const label = key(unit, seat);
+    const numKey = numericSeatKey(unit, seat);
     const code = ref.district_key.slice(('tiger:vtd:' + source.fips).length);
     const numeric = /^(?:\d{1,6}|\d{2}-\d{3})$/u.test(seat);
     const alternate = key(unit, (/^\d+$/u.test(seat) ? '' : seat) + '|' + code);
@@ -237,10 +245,14 @@ export function waElectedSeats(input: Input) {
       targets.has(label)
     ) {
       targets.set(label, null);
+      if (gis && numKey !== null) numericTargets.set(numKey, null);
       if (!gis) targets.set(alternate, null);
     } else {
       const target = { unit, slug: ref.slug };
       targets.set(label, target);
+      if (gis && numKey !== null) {
+        numericTargets.set(numKey, numericTargets.has(numKey) ? null : target);
+      }
       if (!gis) targets.set(alternate, targets.has(alternate) ? null : target);
     }
   }
@@ -250,10 +262,17 @@ export function waElectedSeats(input: Input) {
     const unit = 'party:WA:' + s.fips + ':' + r.roster_party;
     const direct = key(unit, r.seat);
     const alternate = ballotKey(s.county, unit, r.seat);
-    if (!alternate || !targets.has(alternate)) return targets.get(direct);
-    const target = targets.get(alternate);
-    if (!target || (targets.has(direct) && target !== targets.get(direct))) return null;
-    return target;
+    if (alternate && targets.has(alternate)) {
+      const target = targets.get(alternate);
+      if (!target || (targets.has(direct) && target !== targets.get(direct))) return null;
+      return target;
+    }
+    if (targets.has(direct)) return targets.get(direct);
+    const numKey = numericSeatKey(unit, r.seat);
+    if (numKey !== null && numericTargets.has(numKey)) {
+      return numericTargets.get(numKey);
+    }
+    return undefined;
   };
   const ambiguous = new Set<string>(),
     seen = new Set<string>();

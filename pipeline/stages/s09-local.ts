@@ -494,6 +494,10 @@ import {
   GA_FULTON_COMMISSION,
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
+import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
+import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import { NJ_SOMERSET_BOARD_SOURCES } from '../sources/state-local-rosters/nj-somerset-board.ts';
+import { PA_STATE_COMMITTEE_SOURCES } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
   officialPartyLabel,
@@ -4289,14 +4293,18 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     ID_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
     WA_PARTY_BATCH5_SOURCES.some((s) => s.key === row.directory) ||
     PA_PARTY_BATCH3_SOURCES.some((s) => s.key === row.directory) ||
+    row.directory === CT_TOWN_COMMITTEE_CERTIFICATES.key ||
+    MA_WARD_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_SOMERSET_BOARD_SOURCES.some((s) => s.key === row.directory) ||
+    PA_STATE_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
     oregonCommittee(row.directory) ||
     (row.unit.kind === null &&
       ((row.party === 'democratic' &&
-        /\bdemocratic\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+        /\bdemocratic\s+(?:party|(?:central|executive|county|town|ward|city|municipal)\s+committee|committee)$/iu.test(
           row.unit.name,
         )) ||
         (row.party === 'republican' &&
-          /\brepublican\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+          /\brepublican\s+(?:party|(?:central|executive|county|town|ward|city|municipal)\s+committee|committee)$/iu.test(
             row.unit.name,
           ))))
       ? row.party
@@ -4558,6 +4566,13 @@ export type RosterMergeInput = {
    * `placeholderBodies` when omitted.
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
+  /**
+   * Subset of `placeholderBodies` representing unsized party committee offices. Party committees
+   * from a single official directory/roster are exempt from `PLACEHOLDER_BODY_MAX_SEATS` so large
+   * ward/town/county party committees are seated without relaxing the 45-seat guard on public
+   * governing boards.
+   */
+  readonly placeholderPartyBodies?: ReadonlySet<string>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
   /** Old-to-new name-key transitions (e.g. from WA PDC name-order normalization) to keep person keys stable. */
@@ -5364,6 +5379,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const currentRows = currentOn(office);
     const totalCurrent = currentRows.length;
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
+    const isPartyPlaceholderBody =
+      isPlaceholderBody && input.placeholderPartyBodies?.has(office) === true;
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && !isPlaceholderBody) {
@@ -5458,7 +5475,11 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
-    if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
+    if (
+      rejected &&
+      isPlaceholderBody &&
+      (isPartyPlaceholderBody || totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS)
+    ) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
       // with no prior holder on the office, or (for general-purpose/school boards) when one
@@ -6443,6 +6464,7 @@ async function runRosters(
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
+  const placeholderPartyBodies = new Set<string>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
@@ -6461,6 +6483,9 @@ async function runRosters(
       placeholderBodies.add(office.slug);
       if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
         placeholderPageBodies.add(office.slug);
+      }
+      if (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId)) {
+        placeholderPartyBodies.add(office.slug);
       }
     }
   }
@@ -8446,6 +8471,7 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
+    placeholderPartyBodies,
     derived,
     vacancies: input.vacancies,
     ...(waPdcKeyChanges.length > 0 ? { personKeyChanges: waPdcKeyChanges } : {}),

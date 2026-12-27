@@ -21,8 +21,6 @@ import {
 import {
   PA_LANCASTER_REPUBLICAN_COMMITTEE,
   readLancasterRepublicanCommittee,
-  PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE,
-  readChesterDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/pa-party-batch2.ts';
 import {
   PA_BERKS_DEMOCRATIC_COMMITTEE,
@@ -69,8 +67,6 @@ import {
 import {
   PA_DAUPHIN_COUNTY_COMMITTEE,
   readPaDauphinCountyCommittee,
-  PA_CUMBERLAND_STATE_COMMITTEE,
-  readPaCumberlandStateCommittee,
 } from '../../../sources/state-local-rosters/county-primary-party-batch20.ts';
 import {
   PA_BUCKS_COUNTY_COMMITTEE,
@@ -85,9 +81,9 @@ import {
   readPaMonroeCountyCommittee,
 } from '../../../sources/state-local-rosters/county-primary-party-batch22-pa.ts';
 import {
-  PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE,
-  readLancasterDemocraticStateCommittee,
-} from '../../../sources/state-local-rosters/pa-party-batch3.ts';
+  PA_STATE_COMMITTEE,
+  readPaStateCommittee,
+} from '../../../sources/state-local-rosters/pa-state-committee.ts';
 import {
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS,
   readDelawareDemocraticLocalChairs,
@@ -172,7 +168,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_CTAP_TREASURERS.key, readPaCtapTreasurers],
   [PA_PACD_CONSERVATION_WEBSITES.key, readPaPacdConservationWebsites],
   [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
-  [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
+  [PA_STATE_COMMITTEE.key, readPaStateCommittee],
   [PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS.key, readAlleghenyRepublicanLocalChairs],
   [PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key, (ctx) => readDelawareDemocraticLocalChairs(ctx)],
   [PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key, (ctx) => readDelawareRepublicanLocalLeaders(ctx)],
@@ -181,7 +177,6 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_ERIE_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaErieDemocraticCommittee(ctx)],
   [PA_ERIE_REPUBLICAN_COMMITTEE.key, (ctx) => readPaErieRepublicanCommittee(ctx)],
   [PA_PRODA_RECORDERS.key, readPaProdaRecorders],
-  [PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE.key, readLancasterDemocraticStateCommittee],
   [
     PA_LANCASTER_DEMOCRATIC_COMMITTEE.key,
     (ctx) => readEvPartyBatch19(ctx, 'pa-lancaster-democratic-committee'),
@@ -199,7 +194,6 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_MERCER_COUNTY_COMMITTEE.key, (ctx) => readPaMercerCountyCommittee(ctx)],
   [PA_PACOURTS_CLERKS.key, readPaPacourtsClerks],
   [PA_DAUPHIN_COUNTY_COMMITTEE.key, (ctx) => readPaDauphinCountyCommittee(ctx)],
-  [PA_CUMBERLAND_STATE_COMMITTEE.key, (ctx) => readPaCumberlandStateCommittee(ctx)],
   [PA_BUCKS_COUNTY_COMMITTEE.key, (ctx) => readPaBucksCountyCommittee(ctx)],
   [PA_LYCOMING_COUNTY_COMMITTEE.key, (ctx) => readPaLycomingCountyCommittee(ctx)],
   [PA_BLAIR_COUNTY_COMMITTEE.key, (ctx) => readPaBlairCountyCommittee(ctx)],
@@ -218,13 +212,12 @@ export const GATED_READERS: readonly string[] = [
   PHILADELPHIA_COMMITTEE.key,
   PA_DCED_OFFICIALS.key,
   PA_LANCASTER_REPUBLICAN_COMMITTEE.key,
-  PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key,
+  PA_STATE_COMMITTEE.key,
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key,
   PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key,
   PA_ALLEGHENY_REPUBLICAN_COMMITTEE.key,
   PA_ERIE_DEMOCRATIC_COMMITTEE.key,
   PA_ERIE_REPUBLICAN_COMMITTEE.key,
-  PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE.key,
   PA_LANCASTER_DEMOCRATIC_COMMITTEE.key,
   PA_BERKS_DEMOCRATIC_COMMITTEE.key,
   PA_BERKS_REPUBLICAN_COMMITTEE.key,
@@ -238,7 +231,6 @@ export const GATED_READERS: readonly string[] = [
   PA_LAWRENCE_DEMOCRATIC_COMMITTEE.key,
   PA_MERCER_COUNTY_COMMITTEE.key,
   PA_DAUPHIN_COUNTY_COMMITTEE.key,
-  PA_CUMBERLAND_STATE_COMMITTEE.key,
   PA_BUCKS_COUNTY_COMMITTEE.key,
   PA_LYCOMING_COUNTY_COMMITTEE.key,
   PA_BLAIR_COUNTY_COMMITTEE.key,
