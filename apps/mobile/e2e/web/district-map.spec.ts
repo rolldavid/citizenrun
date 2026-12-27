@@ -51,9 +51,19 @@ test.describe('District maps', () => {
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
     await expect(card).toHaveAccessibleName(/ on the map$/);
+    // The live map waits until the card comes near the view.
+    await card.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId(office.miniMapPart.id('map'))).toHaveAttribute(
+      'data-map-state',
+      'ready',
+      { timeout: 20_000 },
+    );
+    await expect(page.getByTestId(office.miniMapPart.id('credit')).getByRole('link')).toHaveCount(
+      3,
+    );
     const label = await card.getAttribute('aria-label');
     const place = /Show (.+) on the map$/.exec(label ?? '')?.[1];
-    if (!place) throw new Error('The row must name its district');
+    if (!place) throw new Error('The card must name its district');
     await card.focus();
     await page.keyboard.press('Enter');
     await selected(page, officeSlug);
@@ -70,13 +80,14 @@ test.describe('District maps', () => {
     await page.keyboard.press('Escape');
     await cleared(page);
   });
-  test('the row of the place among an officeholder’s filings opens their current seat', async ({
-    page,
-  }) => {
+  test('the map of an officeholder’s place opens their current seat', async ({ page }) => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
-    await page.getByTestId(person.tab.id('filings')).click();
     const card = page.getByTestId(person.miniMap);
+    // Beside the page in a wide window, whichever tab is open; among the filings elsewhere.
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.getByTestId(person.tab.id('filings')).click();
+    }
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();
     await selected(page, districtHolder.office);

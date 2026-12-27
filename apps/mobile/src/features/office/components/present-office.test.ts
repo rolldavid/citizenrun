@@ -1322,7 +1322,7 @@ describe('the office in depth', () => {
       label: 'Pay',
       value: { text: '$12,000' },
       qualifier: 'upTo',
-      line: 'a year',
+      line: 'a year, the most the law allows',
     });
     expect(hero.source).not.toBeNull();
   });
@@ -2842,8 +2842,10 @@ describe('the office in depth', () => {
     expect(pay.figure.proof?.sources[0]?.checked).toBe(
       'Last confirmed Mar 2, 2026, not confirmed since',
     );
-    // Each value says its own age, so the one source row under them does not.
-    expect(pay.sources.map((source) => source.text)).toEqual(['View all 2 sources']);
+    // Each value says its own age, and the one source row under them that some are out of date.
+    expect(pay.sources.map((source) => source.text)).toEqual([
+      'Some facts are out of date · View all 2 sources',
+    ]);
     // Disputed and stale: "Sources differ." is the caption, and the sheet says both.
     const budget = budgetOf(data.office, t, ctx, page, data.depth);
     expect(budget.number.value.text).toBe('$84M');

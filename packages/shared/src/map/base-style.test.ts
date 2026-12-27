@@ -634,6 +634,7 @@ describe('base-style', () => {
       ['levelLine', 'mapLevelLine'],
       ['selection', 'mapSelection'],
       ['lineCasing', 'mapLineCasing'],
+      ['place', 'brand'],
       ['you', 'mapYou'],
       ['pinBg', 'pinBg'],
       ['pinGlyph', 'pinGlyph'],

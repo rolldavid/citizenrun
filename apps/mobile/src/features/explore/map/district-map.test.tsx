@@ -11,13 +11,15 @@ import { map } from '@/platform/map';
 import type { MapSurfaceProps } from '@/platform/map';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
-import { space } from '@/ui/tokens';
+import { color, space } from '@/ui/tokens';
 import { districtMapStyle } from '@/lib/view-models/district-map';
-import { FIXTURE_MAP_META } from './__fixtures__/office-map.fixtures';
+import { FIXTURE_MAP_META, FIXTURE_MAP_META_OLD } from './__fixtures__/office-map.fixtures';
 import { DistrictMap, districtOverlay, roomAround } from './district-map';
 import { DistrictMapCredit, DistrictMapCreditRoom } from './district-map-credit';
 import { boundsAtMaxZoom } from './home-bounds';
+import { LABEL_LAYERS } from './layer-ids';
 import { buildDistrictMapLayers } from './layers';
+import { mapLevelTokens } from './level-tokens';
 
 const outline = {
   svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
@@ -59,36 +61,68 @@ describe('District preview', () => {
     'fills the district with a light tint inside a clear edge, and covers nothing round it, in %s',
     (theme) => {
       const tokens = mapThemeTokens(theme);
-      const layers = buildDistrictMapLayers(tokens, 'the brand');
+      const layers = buildDistrictMapLayers(tokens, mapLevelTokens(theme), []);
       expect(layers.map((layer) => layer.id)).toEqual([
-        'cr-mask',
-        'cr-mask-edge',
+        'cr-dmap-states-casing',
+        'cr-dmap-states',
         'cr-dmap-fill',
         'cr-dmap-casing',
         'cr-dmap-line',
       ]);
-      expect(layers.slice(-3).map((l) => l.paint)).toEqual([
-        { 'fill-color': 'the brand', 'fill-opacity': 0.18 },
+      expect(layers.map((l) => l.paint)).toEqual([
+        // The lines of states are quieter than on the full map: the district's edge is the strong one.
+        { 'line-color': tokens.lineCasing, 'line-width': 3 },
+        { 'line-color': tokens.labelSecondary, 'line-width': 1 },
+        { 'fill-color': color[theme].brand, 'fill-opacity': 0.18 },
         { 'line-color': tokens.lineCasing, 'line-width': 7 },
-        { 'line-color': 'the brand', 'line-width': 3 },
+        { 'line-color': color[theme].brand, 'line-width': 3 },
       ]);
       const features = districtOverlay(outline)?.features;
       expect(features).toHaveLength(1);
       expect(features?.[0]?.geometry.type).toBe('MultiLineString');
     },
   );
+  it('names the places in it and round it, over its edge, where the tiles have their names', () => {
+    const levels = mapLevelTokens('light');
+    const layers = buildDistrictMapLayers(mapThemeTokens('light'), levels, ['cr-labels']);
+    expect(layers.slice(5).map((layer) => layer.id)).toEqual(
+      LABEL_LAYERS.map((name) => `cr-label-${name}`),
+    );
+    const drawn = layers.filter((each) => each.layout.visibility === 'visible');
+    // No name moves off its own place, onto a neighbor.
+    for (const each of drawn) {
+      expect(each.layout).toMatchObject({
+        'text-variable-anchor': ['center'],
+        'text-radial-offset': 0,
+      });
+    }
+    expect(drawn.map((layer) => layer.id)).toEqual([
+      'cr-label-place',
+      'cr-label-township',
+      'cr-label-county',
+      'cr-label-city',
+      'cr-label-state',
+    ]);
+  });
+  it('a tile version without names of its own keeps the names of its base map', () => {
+    const style = districtMapStyle(FIXTURE_MAP_META_OLD);
+    const { styles, tileVersion } = FIXTURE_MAP_META_OLD;
+    expect(style).toEqual({
+      styleUrl: `${styles.light}?v=${tileVersion}`,
+      styleUrlDark: `${styles.dark}?v=${tileVersion}`,
+      sources: [],
+    });
+  });
   it('fits once with no controls, interactions or district tile requests', () => {
     const style = districtMapStyle(FIXTURE_MAP_META);
     if (!style) throw new Error('missing style');
     expect(style.styleUrl).toBe(
-      FIXTURE_MAP_META.styles.light + '?v=' + FIXTURE_MAP_META.tileVersion,
+      'http://api.test/map/base-light.json?v=' + FIXTURE_MAP_META.tileVersion,
     );
     expect(style.styleUrlDark).toBe(
-      FIXTURE_MAP_META.styles.dark + '?v=' + FIXTURE_MAP_META.tileVersion,
+      'http://api.test/map/base-dark.json?v=' + FIXTURE_MAP_META.tileVersion,
     );
-    expect(style.sources.map((s) => s.id)).toEqual(
-      FIXTURE_MAP_META.sources.filter((s) => s.layer === 'mask').map((s) => s.id),
-    );
+    expect(style.sources.map((s) => s.id)).toEqual(['cr-labels']);
     const change = vi.fn();
     const view = renderWithProviders(
       <DistrictMap
@@ -101,8 +135,8 @@ describe('District preview', () => {
     );
     layOut(view.container, [360, 180]);
     // The district takes 58 percent of the picture at most, in its middle: the rest is its surroundings.
-    const padding = { top: 38, left: 76, right: 76, bottom: 38 };
-    expect(roomAround({ width: 360, height: 180 })).toEqual(padding);
+    const padding = { top: 37, left: 75, right: 75, bottom: 37 };
+    expect(roomAround({ width: 360, height: 180 }, outline.bbox)).toEqual(padding);
     const props = rendered.at(-1);
     expect(props).toMatchObject({
       focusable: false,
@@ -153,6 +187,20 @@ describe('District preview', () => {
       (512 * 2 ** props.minZoom * metres) / WEB_MERCATOR_WORLD_M;
     expect(wide(east - west)).toBeLessThan(card.width);
     expect(wide(north - south)).toBeLessThan(card.height);
+  });
+  it('brings a whole state as near as the lines and names of its neighbors, and no nearer', () => {
+    const size = { width: 340, height: 180 };
+    // As high as Texas: 1400 km on the map, about four fifths of the picture at the first zoom.
+    const state = roomAround(size, [-11870000, 2970000, -10410000, 4370000]);
+    expect(size.height - 2 * state.top).toBeGreaterThan(143);
+    expect(size.height - 2 * state.top).toBeLessThan(size.height * 0.84 + 2);
+    // As large as Alaska: it would not stand whole in the picture, so it keeps the usual room.
+    expect(roomAround(size, [-20000000, 6660000, -14450000, 11520000])).toEqual({
+      top: 37,
+      right: 71,
+      bottom: 37,
+      left: 71,
+    });
   });
   it('reports unusable geometry without mounting', () => {
     const change = vi.fn();

@@ -1,6 +1,7 @@
 import {
   MAP_WEB_CSS,
   OVERLAY_SOURCE_ID,
+  WEB_MERCATOR_WORLD_M,
   mapThemeTokens,
   mapWebCssVariables,
   mercatorBoundsToLngLat,
@@ -15,9 +16,11 @@ import { View } from 'react-native';
 import { map } from '@/platform/map';
 import type { MapFeatureCollection, MapHandle, MapPadding, MapVectorSource } from '@/platform/map';
 import { useTheme } from '@/ui/theme';
+import { TILE_SIZE } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
-import { AUTO_MAX_ZOOM, DISTRICT_MIN_ZOOM, MAX_ZOOM } from './map-constants';
+import { mapLevelTokens } from './level-tokens';
+import { AUTO_MAX_ZOOM, DISTRICT_MIN_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 
 type Status = 'loading' | 'ready' | 'error' | 'unsupported';
 export type DistrictMapProps = {
@@ -33,10 +36,25 @@ const noLayers: readonly string[] = [];
 /** The share of the picture the district may take each way: the rest is what lies round it. */
 const DISTRICT_SHARE = 0.58;
 
-/** The room round the district, equal on opposite sides, so that it stands in the middle. */
-export function roomAround({ width, height }: { width: number; height: number }): MapPadding {
-  const beside = Math.round((width * (1 - DISTRICT_SHARE)) / 2);
-  const over = Math.round((height * (1 - DISTRICT_SHARE)) / 2);
+/** A place as large as a state may take this much, when that brings the lines and names of states. */
+const STATE_SHARE = 0.84;
+/** Just inside the first zoom that has them. */
+const NAMED_ZOOM = MIN_ZOOM + 0.02;
+
+/**
+ * The room round the district, equal on opposite sides, so that it stands in the middle. Below the
+ * first zoom of the tiles a map has no lines and no names: a state comes as near as they need, if it
+ * then still stands whole in the picture.
+ */
+export function roomAround(
+  { width, height }: { width: number; height: number },
+  [west, south, east, north]: OutlineInput['bbox'],
+): MapPadding {
+  const scale = (TILE_SIZE * 2 ** NAMED_ZOOM) / WEB_MERCATOR_WORLD_M;
+  const named = Math.max(((east - west) * scale) / width, ((north - south) * scale) / height);
+  const share = named > STATE_SHARE ? DISTRICT_SHARE : Math.max(DISTRICT_SHARE, named);
+  const beside = Math.floor((width * (1 - share)) / 2);
+  const over = Math.floor((height * (1 - share)) / 2);
   return { top: over, right: beside, bottom: over, left: beside };
 }
 
@@ -65,10 +83,15 @@ export function DistrictMap({
   const data = useMemo(() => districtOverlay(outline), [outline]);
   const geojsonSources = useMemo(() => (data ? [{ id: OVERLAY_SOURCE_ID, data }] : []), [data]);
   const layers = useMemo(
-    () => buildDistrictMapLayers(mapThemeTokens(theme.name), theme.color.brand),
-    [theme.name, theme.color.brand],
+    () =>
+      buildDistrictMapLayers(
+        mapThemeTokens(theme.name),
+        mapLevelTokens(theme.name),
+        sources.map(({ id }) => id),
+      ),
+    [theme.name, sources],
   );
-  const padding = size === null ? null : roomAround(size);
+  const padding = size === null ? null : roomAround(size, outline.bbox);
   const attributionShort = t('explore:map.attributionShort');
   const webStyle = useMemo(
     () => ({
