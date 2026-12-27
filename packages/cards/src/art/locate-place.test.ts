@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
 import { HARD_OUTLINES } from '../__fixtures__/outline.fixtures.ts';
 import { officePlace } from '../model/office-place.ts';
-import { locatePlace } from './locate-place.ts';
+import { locatePlace, stateAlone } from './locate-place.ts';
 import type { LocatedPlace } from './locate-place.ts';
 import { STATE_BOXES } from './state-boxes.ts';
 import { STATE_PATHS } from './state-paths.ts';
@@ -184,10 +184,10 @@ describe('locatePlace', () => {
   it('tells nearly all of a state from the state', () => {
     // It leaves out a city that is a thirtieth of the land, no more than the simple shape of Alaska does.
     const hawaii = placeOf('HI', HARD_OUTLINES.hawaii2, 'Congressional District 2');
-    expect(hawaii).toMatchObject({ kind: 'area', islands: true });
+    expect(hawaii).toMatchObject({ kind: 'area', islands: 'small' });
     expect(placeOf('AK', HARD_OUTLINES.alaska, 'Congressional District (at Large)')).toMatchObject({
       kind: 'whole',
-      islands: false,
+      islands: null,
     });
     expect(placeOf('AK', HARD_OUTLINES.alaska, 'Alaska')?.kind).toBe('whole');
   });
@@ -204,6 +204,16 @@ describe('locatePlace', () => {
   ])('reads from the kind of seat whether it is one of several: %s', (name, type, kind) => {
     // 96.7 percent of the state.
     expect(placeOf('HI', HARD_OUTLINES.hawaii2, name, type)?.kind).toBe(kind);
+  });
+
+  it('knows the states whose islands are drawn small', () => {
+    const islands = Object.keys(STATE_BOXES).map((state) => [state, stateAlone(state)?.islands]);
+    expect(Object.fromEntries(islands.filter(([, size]) => size !== null))).toEqual({
+      AS: 'tiny',
+      HI: 'small',
+      MP: 'tiny',
+      VI: 'small',
+    });
   });
 
   it('leaves far islands out of a district as they are left out of its state', () => {
