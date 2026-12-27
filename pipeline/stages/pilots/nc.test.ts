@@ -580,4 +580,64 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
       expect(electionsOf(run, judge.slug), judge.slug).toEqual([]);
     }
   });
+
+  it('models Wake and Mecklenburg nine-seat boards, preserves Guilford placeholder, and splits sanitary districts from soil-water', () => {
+    const byKey = entries();
+
+    // Wake County: 2 staggered at-large seats (1 up 2028, 1 up 2030) + 7 single-member districts = 9 seats.
+    const wakeAtLarge = byKey.get('wake-county-board-of-commissioners-at-large');
+    expect(wakeAtLarge?.seats.count?.value).toBe(2);
+    expect(wakeAtLarge?.stagger).toEqual([
+      { group: 'A', seats: 1, every: 4, first: 2026 },
+      { group: 'B', seats: 1, every: 4, first: 2028 },
+    ]);
+    let wakeDistrictSeats = 0;
+    for (let n = 1; n <= 7; n += 1) {
+      const dist = byKey.get(`wake-county-board-of-commissioners-district-${String(n)}`);
+      expect(dist?.seats.district_count?.value, `Wake District ${String(n)}`).toBe(1);
+      expect(dist?.body_size?.value, `Wake District ${String(n)}`).toBe(9);
+      expect(dist?.term_years?.value, `Wake District ${String(n)}`).toBe(4);
+      wakeDistrictSeats += dist?.seats.district_count?.value ?? 0;
+    }
+    expect((wakeAtLarge?.seats.count?.value ?? 0) + wakeDistrictSeats).toBe(9);
+
+    // Mecklenburg County: 3 at-large seats + 6 district seats = 9 seats, two-year terms.
+    const meckAtLarge = byKey.get('mecklenburg-county-board-of-commissioners-at-large');
+    const meckDistrict = byKey.get('mecklenburg-county-board-of-commissioners-district');
+    expect(meckAtLarge?.seats.count?.value).toBe(3);
+    expect(meckDistrict?.seats.district_count?.value).toBe(6);
+    expect(
+      (meckAtLarge?.seats.count?.value ?? 0) + (meckDistrict?.seats.district_count?.value ?? 0),
+    ).toBe(9);
+    expect(meckAtLarge?.term_years?.value).toBe(2);
+    expect(meckDistrict?.term_years?.value).toBe(2);
+
+    // County commissioner placeholder carries the G.S. 153A-26 first Monday in December term start.
+    const countyPlaceholder = byKey.get('county-board-of-commissioners');
+    expect(countyPlaceholder?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+
+    // Sanitary districts use the dedicated odd-year schedule and July municipal filing while
+    // soil and water conservation districts keep nc_soil_water.
+    const sanitaryBlock = template.special_districts.find((b) => b.key === 'sanitary-district');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:110129');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:205088');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:110137');
+    const sanitaryOffice = byKey.get('sanitary-district-board');
+    expect(sanitaryOffice?.schedule).toBe('nc_sanitary_district');
+    expect(sanitaryOffice?.track_set).toBe('nc_municipal');
+    expect(sanitaryOffice?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+    const soilWaterOffice = byKey.get('soil-water-supervisor');
+    expect(soilWaterOffice?.schedule).toBe('nc_soil_water');
+    expect(soilWaterOffice?.track_set).toBe('nc_soil_water');
+  });
 });

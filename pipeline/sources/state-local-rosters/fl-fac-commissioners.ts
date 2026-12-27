@@ -31,6 +31,8 @@ export const FL_FAC_PDF_URL =
 export const FL_FAC_AS_OF = '2026-02-24';
 // Second Tuesday following the November 3, 2026 general election (Fla. Stat. § 100.041(2)(a)).
 export const FL_FAC_2026_TURNOVER = '2026-11-17';
+// Volusia County Council charter handover (first Tuesday in January 2027).
+export const FL_FAC_VOLUSIA_2026_TURNOVER = '2027-01-05';
 // Second Tuesday following the November 7, 2028 general election (Fla. Stat. § 100.041(2)(a)).
 const FL_FAC_2028_TURNOVER = '2028-11-21';
 // Charter counties whose odd-numbered single-member districts were on the November 2026 ballot
@@ -42,8 +44,9 @@ export const FL_COUNTY_COUNT = 67;
 // legally current on `day`. Under Fla. Stat. § 100.041(2)(a) and Miami-Dade Home Rule Charter
 // s. 3.01(A), even-numbered commission districts turned over on 2026-11-17 while odd-numbered
 // districts elected in 2024 serve until 2028-11-21. At-large, unnumbered, non-Miami-Dade mayor,
-// and inverted-charter seats fail closed on and after 2026-11-17. Duval County (consolidated
-// Jacksonville) elects on an odd-year municipal cycle (2023 -> July 1, 2027).
+// and inverted-charter seats fail closed on and after 2026-11-17. Volusia County Council turns
+// over on 2027-01-05, so its prior names remain current before that date. Duval County
+// (consolidated Jacksonville) elects on an odd-year municipal cycle (2023 -> July 1, 2027).
 export function flFacSeatCurrent(
   countyName: string,
   officeTitle: string | null,
@@ -51,6 +54,7 @@ export function flFacSeatCurrent(
   day: string,
 ): boolean {
   if (day < FL_FAC_2026_TURNOVER) return true;
+  if (countyName === 'Volusia County' && day < FL_FAC_VOLUSIA_2026_TURNOVER) return true;
   if (countyName === 'Duval County') return day < '2027-07-01';
   if (day >= FL_FAC_2028_TURNOVER) return false;
   if (FL_INVERTED_CHARTER_COUNTIES.has(countyName)) return false;

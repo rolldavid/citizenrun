@@ -1,0 +1,67 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  AZ_APPELLATE_JUDGES,
+  readAzAppellateJudges,
+} from '../../../sources/state-local-rosters/az-appellate-judges.ts';
+import {
+  AZ_MARICOPA_JUDGES,
+  readAzMaricopaJudges,
+} from '../../../sources/state-local-rosters/az-maricopa-judges.ts';
+import {
+  AZ_MARICOPA_SUPERVISORS,
+  readMaricopaSupervisors,
+} from '../../../sources/state-local-rosters/az-maricopa-supervisors.ts';
+import {
+  AZ_TUCSON_COUNCIL,
+  readTucsonCouncil,
+} from '../../../sources/state-local-rosters/az-tucson-council.ts';
+import {
+  AZ_CHANDLER_COUNCIL,
+  readChandlerCouncil,
+} from '../../../sources/state-local-rosters/az-chandler-council.ts';
+import {
+  AZ_SCOTTSDALE_COUNCIL,
+  readScottsdaleCouncil,
+} from '../../../sources/state-local-rosters/az-scottsdale-council.ts';
+import {
+  AZ_MARICOPA_REPUBLICAN_LD_CHAIRS,
+  readMaricopaRepublicanLdChairs,
+} from '../../../sources/state-local-rosters/az-party-batch14.ts';
+import {
+  AZ_ASA_SHERIFFS,
+  readAzAsaSheriffs,
+} from '../../../sources/state-local-rosters/az-asa-sheriffs.ts';
+import {
+  AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN,
+  readEvPartyBatch19,
+} from '../../../sources/state-local-rosters/ev-party-batch19.ts';
+import {
+  AZ_AZLEAGUE_MUNICIPAL,
+  readAzAzleagueMunicipal,
+} from '../../../sources/state-local-rosters/az-azleague-municipal.ts';
+import {
+  AZ_MESA_COUNCIL,
+  readAzMesaCouncil,
+} from '../../../sources/state-local-rosters/az-mesa-council.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
+  [AZ_TUCSON_COUNCIL.key, readTucsonCouncil],
+  [AZ_CHANDLER_COUNCIL.key, readChandlerCouncil],
+  [AZ_SCOTTSDALE_COUNCIL.key, readScottsdaleCouncil],
+  [AZ_APPELLATE_JUDGES.key, readAzAppellateJudges],
+  [AZ_MARICOPA_JUDGES.key, readAzMaricopaJudges],
+  [AZ_ASA_SHERIFFS.key, readAzAsaSheriffs],
+  [AZ_MESA_COUNCIL.key, readAzMesaCouncil],
+  [AZ_AZLEAGUE_MUNICIPAL.key, readAzAzleagueMunicipal],
+  [
+    AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
+    (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),
+  ],
+  [AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key, (ctx) => readMaricopaRepublicanLdChairs(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [
+  AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
+  AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key,
+];

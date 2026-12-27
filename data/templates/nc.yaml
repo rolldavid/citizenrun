@@ -360,6 +360,1053 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Wake County Board of Commissioners: S.L. 2023-30 (HB 99) expanded the board to nine
+      # members beginning in 2026 (seven single-member districts and two countywide at-large seats)
+      # serving staggered four-year terms.
+      - key: wake-county-board-of-commissioners-at-large
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Two members elected from the county at-large. The qualified voters of the entire county may vote for these Board members.'
+            citation: S.L. 2023-30, § 1(b)(2)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'Two members elected from the county at-large. The qualified voters of the entire county may vote for these Board members.'
+          citation: S.L. 2023-30, § 1(b)(2)
+        stagger:
+          - { group: A, seats: 1, every: 4, first: 2026 }
+          - { group: B, seats: 1, every: 4, first: 2028 }
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-1
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 1'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026, and every four years thereafter, the members elected from Districts 1, 2, 3, and 7 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(2)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-2
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 2'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026, and every four years thereafter, the members elected from Districts 1, 2, 3, and 7 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(2)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-3
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 3'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026, and every four years thereafter, the members elected from Districts 1, 2, 3, and 7 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(2)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-4
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 4'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2024, and every four years thereafter, the members elected from Districts 4, 5, and 6 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(1)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-5
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 5'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2024, and every four years thereafter, the members elected from Districts 4, 5, and 6 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(1)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-6
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 6'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2024, and every four years thereafter, the members elected from Districts 4, 5, and 6 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(1)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wake-county-board-of-commissioners-district-7
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Wake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+            quote: 'Seven members elected from seven single-member electoral districts.'
+            citation: S.L. 2023-30, § 1(b)(1)
+          label_pattern: 'District 7'
+        body_size:
+          value: 9
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026 and thereafter, the Wake County Board of Commissioners shall consist of nine members who shall serve four-year staggered terms.'
+          citation: S.L. 2023-30, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html
+          quote: 'In 2026, and every four years thereafter, the members elected from Districts 1, 2, 3, and 7 shall each serve a four-year term.'
+          citation: S.L. 2023-30, § 1(d)(2)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Mecklenburg County Board of County Commissioners: nine members (six single-member
+      # districts and three at-large seats) elected every even-numbered year for two-year terms.
+      - key: mecklenburg-county-board-of-commissioners-at-large
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Mecklenburg County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://bocc.mecknc.gov/
+            quote: 'The Board consists of nine commissioners - six representing districts and three elected at-large - that are elected in November of even-numbered years.'
+            citation: Mecklenburg Board of County Commissioners
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://bocc.mecknc.gov/
+          quote: 'The Board consists of nine commissioners - six representing districts and three elected at-large - that are elected in November of even-numbered years.'
+          citation: Mecklenburg Board of County Commissioners
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+          quote: 'Two years, from the first Monday in December next after election'
+          citation: G.S. 163-1(a)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mecklenburg-county-board-of-commissioners-district
+        office_type: county-commission
+        applies_to:
+          name_pattern: '^Mecklenburg County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://bocc.mecknc.gov/
+            quote: 'The Board consists of nine commissioners - six representing districts and three elected at-large - that are elected in November of even-numbered years.'
+            citation: Mecklenburg Board of County Commissioners
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: https://bocc.mecknc.gov/
+          quote: 'The Board consists of nine commissioners - six representing districts and three elected at-large - that are elected in November of even-numbered years.'
+          citation: Mecklenburg Board of County Commissioners
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+          quote: 'Two years, from the first Monday in December next after election'
+          citation: G.S. 163-1(a)
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
+        schedule: nc_state_general
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.2.html
+          quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the county board of elections no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: State Senators Members of the State House of Representatives All county offices.'
+          citation: G.S. 163-106.2(b)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-702.html
+            quote: 'A local government may adopt zoning regulations.'
+            citation: 'G.S. 160D-702(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_159/GS_159-13.html
+            quote: 'Not earlier than 10 days after the day the budget is presented to the board and not later than July 1, the governing board shall adopt a budget ordinance making appropriations and levying taxes for the budget year in such sums as the governing board may consider sufficient and proper, whether greater or less than the sums recommended in the budget.'
+            citation: 'G.S. 159-13(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-218.html
+            quote: 'A county may establish, acquire, erect, repair, maintain, and operate local confinement facilities and may for these purposes appropriate funds not otherwise limited as to use by law.'
+            citation: 'G.S. 153A-218'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-34.html
+            quote: 'A county shall provide public health services.'
+            citation: 'G.S. 130A-34(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
+            quote: 'Subject to the limitations set forth in subsection (b) of this section, the board of commissioners shall fix or approve the schedule of pay, expense allowances, and other compensation of all county officers and employees, whether elected or appointed, and may adopt position classification plans.'
+            citation: 'G.S. 153A-92(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_158/GS_158-7.1.html
+            quote: 'Each county and city in this State is authorized to make appropriations for economic development purposes.'
+            citation: 'G.S. 158-7.1(a)'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
       # Each county is governed by a board of commissioners whose size and election structure are
       # set by local act (G.S. 153A-34); counties without an explicit entry take this placeholder.
       - key: county-board-of-commissioners
@@ -375,6 +1422,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-26.html
+          quote: 'On the first Monday in December following each general election at which county officers are elected, the persons who have been elected to county office in that election shall assemble at the regular meeting place of the board of commissioners. At that time each such officer shall take and subscribe the oath of office.'
+          citation: 'G.S. 153A-26, 161-2'
         schedule: nc_state_general
         track_set: nc_partisan
         partisan:
@@ -14421,6 +15473,7 @@ special_districts:
         - 98 - SEWERAGE AND WATER SUPPLY
       name_patterns: []
       unit_keys:
+        - census:110129
         - census:110137
         - census:110140
         - census:110154
@@ -14459,8 +15512,13 @@ special_districts:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: nc_soil_water
-        track_set: nc_soil_water
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_130A/GS_130A-50.html
+          quote: 'The elected members of the board shall take the oath of office on the first Monday in December following their election and shall serve for the term elected and until their successors are elected and qualified.'
+          citation: N.C.G.S. 130A-50(e)
+        schedule: nc_sanitary_district
+        track_set: nc_municipal
         partisan: null
         powers: []
         pay: null

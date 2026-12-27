@@ -1702,6 +1702,20 @@ export function createRecordsOpenstatesStage(
       if (linkRate !== undefined && linkRate < LOW_LINK_RATE) {
         ctx.log.warn('records.link_rate_low', { state, linkRate });
       }
+      const tallyOverflow = built.counts['roll_calls_held_back_tally_overflow'] ?? 0;
+      if (tallyOverflow > 0) {
+        ctx.log.warn('records.roll_calls_held_back_tally_overflow', {
+          state,
+          heldBack: tallyOverflow,
+        });
+      }
+      const utcShifted = built.counts['vote_events_utc_date_shifted'] ?? 0;
+      if (utcShifted > 0) {
+        ctx.log.info('records.vote_events_utc_date_shifted', {
+          state,
+          shifted: utcShifted,
+        });
+      }
       const digest = outcome.aliasDigest;
       commits.set(state, {
         ...built.commit,
@@ -2952,6 +2966,10 @@ export async function runOpenstatesDaily(
       const eventId = row.source_key.startsWith('openstates:')
         ? row.source_key.slice('openstates:'.length)
         : '';
+      if (row.held_back === true) {
+        heldBackCount += 1;
+        return row;
+      }
       if (!run.heldBackIds.has(eventId)) return row;
       heldBackCount += 1;
       return { ...row, held_back: true, held_back_reason: 'tally_mismatch' as const };

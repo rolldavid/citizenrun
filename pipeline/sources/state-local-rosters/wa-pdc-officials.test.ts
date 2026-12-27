@@ -1,9 +1,20 @@
+import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  WA_PDC_SUMMARY_CONTACT_COLUMNS,
+  WA_PDC_SUMMARY_SOURCE_PAGE,
+  waPdcSummaryLocalCandidatesUrl,
+} from '../states/wa-pdc.ts';
+import {
   WA_PDC_F1_SOURCE_PAGE,
   WA_PDC_OFFICIALS,
+  WA_PDC_PAGE_ROWS,
+  canonicalWaSeatKey,
+  extractBallotName,
+  joinWaPdcPersonKeys,
+  normalizeWaPdcName,
   parseWaJurisdiction,
   parseWaPdcOfficials,
   parseWaSeat,
@@ -77,21 +88,53 @@ describe('parseWaJurisdiction & parseWaSeat', () => {
     });
   });
 
-  it('extracts concise seat labels from PDC position strings', () => {
+  it('extracts concise seat labels from PDC position strings and unifies equivalent seat keys', () => {
     expect(parseWaSeat('City Council Member Position 4')).toBe('Position 4');
     expect(parseWaSeat('City Council Member Position 04')).toBe('Position 4');
     expect(parseWaSeat('City Council Member Pos. 2')).toBe('Position 2');
+    expect(parseWaSeat('Pos 01')).toBe('Position 1');
     expect(parseWaSeat('Commissioner District No. 2')).toBe('District 2');
     expect(parseWaSeat('Commissioner Dist. 03')).toBe('District 3');
     expect(parseWaSeat('Subdistrict 2')).toBe('District 2');
     expect(parseWaSeat('Sub-District 03')).toBe('District 3');
     expect(parseWaSeat('Commissioner 2')).toBe('Position 2');
+    expect(parseWaSeat('Fire Commissioner 1')).toBe('Position 1');
     expect(parseWaSeat('School Director 4')).toBe('Position 4');
     expect(parseWaSeat('03')).toBe('Position 3');
     expect(parseWaSeat('0')).toBeNull();
     expect(parseWaSeat('Council Member Seat A')).toBe('Seat A');
     expect(parseWaSeat('Council Member At-Large')).toBe('At Large');
+    expect(parseWaSeat('City Council Member At-Large Position 1')).toBe('At Large Position 1');
+    expect(parseWaSeat('Commissioner Distict At-Large B')).toBe('At Large Position B');
+    expect(parseWaSeat('City Council Member At-Large 2-Year')).toBe('At Large');
+    expect(parseWaSeat('City Council Member District 1, Position 2')).toBe(
+      'District 1, Position 2',
+    );
+    expect(parseWaSeat('City Council Member Ward 2, Position 1')).toBe('Ward 2, Position 1');
     expect(parseWaSeat('')).toBeNull();
+
+    // Equivalent spellings of the same seat collapse to one canonical seat key.
+    for (const variant of [
+      'Position 1',
+      'Pos. 1',
+      'Pos 01',
+      '1',
+      'Seat 1',
+      'Fire Commissioner 1',
+      'FIRE COMMISSIONER Position 1',
+    ]) {
+      expect(canonicalWaSeatKey(parseWaSeat(variant)), variant).toBe('position:1');
+    }
+    // At-large numbered seats and compound district-position seats remain distinct.
+    expect(canonicalWaSeatKey(parseWaSeat('City Council Member At-Large Position 1'))).toBe(
+      'at-large:1',
+    );
+    expect(canonicalWaSeatKey(parseWaSeat('City Council Member District 1, Position 1'))).toBe(
+      'district:1|position:1',
+    );
+    expect(canonicalWaSeatKey(parseWaSeat('City Council Member District 1, Position 2'))).toBe(
+      'district:1|position:2',
+    );
   });
 
   it('maps Washington county row officers to canonical county office titles', () => {
@@ -372,15 +415,494 @@ describe('parseWaPdcOfficials', () => {
   });
 });
 
+describe('normalizeWaPdcName & person key joining', () => {
+  it('turns surname-first WA PDC names only when proven by the campaign register or explicit comma', () => {
+    expect(extractBallotName('ALDERMAN DOROTHY E "Dee" (Dee Alderman)')).toBe('Dee Alderman');
+    expect(extractBallotName('KITTY EXAMPLE (Kitty (M.) Example)')).toBe('Kitty Example');
+    expect(extractBallotName('Jordan (Jordy) Example')).toBeNull();
+
+    // Proven by campaign register ballot name in parentheses (3-token LAST FIRST M).
+    const turned3 = normalizeWaPdcName('ALDERMAN DOROTHY E', [
+      'ALDERMAN DOROTHY E "Dee" (Dee Alderman)',
+    ]);
+    expect(turned3).toEqual({
+      name: 'Dorothy E Alderman',
+      turned: true,
+      oldNameKey: 'alderman e',
+      newNameKey: 'dorothy alderman',
+    });
+
+    // Proven by campaign register ballot name (2-token LAST FIRST without middle initial).
+    const turned2 = normalizeWaPdcName('GARZA ELENA', ['GARZA ELENA (Elena Garza)']);
+    expect(turned2).toEqual({
+      name: 'Elena Garza',
+      turned: true,
+      oldNameKey: 'garza elena',
+      newNameKey: 'elena garza',
+    });
+
+    // Multi-word surname proven by ballot name.
+    const turnedMulti = normalizeWaPdcName('ST. CLAIR QUINN N', [
+      'ST. CLAIR QUINN N (Quinn St. Clair)',
+    ]);
+    expect(turnedMulti).toEqual({
+      name: 'Quinn N St. Clair',
+      turned: true,
+      oldNameKey: 'st n',
+      newNameKey: 'quinn st clair',
+    });
+
+    // Explicit non-suffix comma is always reordered, while suffix comma stays first-last.
+    expect(normalizeWaPdcName('BRENNER, ALBERT W.')).toEqual({
+      name: 'Albert W. Brenner',
+      turned: true,
+      oldNameKey: 'brenner w',
+      newNameKey: 'albert brenner',
+    });
+    expect(normalizeWaPdcName('Robert H. Sample, Jr. (Rob Sample)')).toEqual({
+      name: 'Robert H. Sample, Jr.',
+      turned: false,
+      oldNameKey: 'robert sample',
+      newNameKey: 'robert sample',
+    });
+
+    // Already first-last with nested parens is never flipped.
+    expect(normalizeWaPdcName('KITTY EXAMPLE (Kitty (M.) Example)')).toEqual({
+      name: 'Kitty Example',
+      turned: false,
+      oldNameKey: 'kitty example',
+      newNameKey: 'kitty example',
+    });
+
+    // Comma-less name without register proof is never guessed by shape alone.
+    expect(normalizeWaPdcName('WILSON MELANIE D')).toEqual({
+      name: 'WILSON MELANIE D',
+      turned: false,
+      oldNameKey: 'wilson d',
+      newNameKey: 'wilson d',
+    });
+
+    // Ambiguous identical first/last token is never flipped.
+    expect(normalizeWaPdcName('MORGAN MORGAN', ['MORGAN MORGAN (Morgan Morgan)'])).toEqual({
+      name: 'MORGAN MORGAN',
+      turned: false,
+      oldNameKey: 'morgan morgan',
+      newNameKey: 'morgan morgan',
+    });
+
+    // Old-to-new person key join preserves stable roster keys per office.
+    expect(
+      joinWaPdcPersonKeys('wa-fixtureville-city-council-position-2', [
+        {
+          personId: 'P-701',
+          oldName: 'ALDERMAN DOROTHY E',
+          newName: 'Dorothy E Alderman',
+          oldNameKey: 'alderman e',
+          newNameKey: 'dorothy alderman',
+        },
+      ]),
+    ).toEqual([
+      {
+        personId: 'P-701',
+        oldName: 'ALDERMAN DOROTHY E',
+        newName: 'Dorothy E Alderman',
+        oldNameKey: 'alderman e',
+        newNameKey: 'dorothy alderman',
+        oldPersonKey: 'roster:wa-fixtureville-city-council-position-2:alderman e',
+        newPersonKey: 'roster:wa-fixtureville-city-council-position-2:dorothy alderman',
+      },
+    ]);
+  });
+});
+
+describe('parseWaPdcOfficials with campaign summary winners and guards', () => {
+  it('joins F-1 with 3h9x-7bvm for name order, last elected year, 2021 6-year winners, resignation guards, position dedup and zero PII', () => {
+    const f1Rows = [
+      // 1. Sitting F-1 council member with reversed name & missing position, enriched by 3h9x-7bvm.
+      {
+        id: '500001',
+        person_id: 'P-501',
+        name: 'ALDERMAN DOROTHY E',
+        receipt_date: '2026-04-10T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        url: {
+          url: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+        },
+        offices: JSON.stringify([
+          {
+            office: 'CITY COUNCIL MEMBER',
+            jurisdiction: 'CITY OF FIXTUREVILLE',
+            position: '',
+            start_date: '2024-01-01',
+            end_date: '',
+          },
+        ]),
+      },
+      // 2. Resigned 2023 winner who filed a 2025 exit F-1 with end_date (out of active sitting window).
+      {
+        id: '500002',
+        person_id: 'P-502',
+        name: 'Jordan Resigned',
+        receipt_date: '2025-07-15T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-06-30T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'FIRE COMMISSIONER',
+            jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+            position: 'Fire Commissioner Position 2',
+            start_date: '2024-01-01',
+            end_date: '2025-06-30',
+          },
+        ]),
+      },
+      // 3. Sitting F-1 appointed replacement on Position 3 who supersedes older 2023 winner.
+      {
+        id: '500003',
+        person_id: 'P-503',
+        name: 'Casey Appointed',
+        receipt_date: '2026-04-12T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'CITY COUNCIL MEMBER',
+            jurisdiction: 'CITY OF FIXTUREVILLE',
+            position: 'City Council Member Pos. 03',
+            start_date: '2025-05-01',
+            end_date: '',
+          },
+        ]),
+      },
+      // 4. Outgoing mayor on F-1 (2025 period_end) superseded by unambiguous 2025 election handover.
+      {
+        id: '500004',
+        person_id: 'P-504',
+        name: 'Devon Outgoing',
+        receipt_date: '2026-04-01T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'MAYOR',
+            jurisdiction: 'CITY OF HANDOVER',
+            position: '',
+            start_date: '2022-01-01',
+            end_date: '',
+          },
+        ]),
+      },
+    ];
+
+    const summaryRows = [
+      // Matches P-501: proves reversed name AND enriches seat + last elected year + termEnd.
+      {
+        id: 'ca-2023-101',
+        person_id: 'P-501',
+        filer_name: 'ALDERMAN DOROTHY E "Dee" (Dee Alderman)',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: 'Pos. 02',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+        url: 'https://my.pdc.wa.gov/public/registrations/registration?registration_id=101',
+        updated_at: '2024-01-05T00:00:00.000',
+        committee_address: '999 Private Ave',
+        committee_email: 'secret@example.test',
+        candidate_committee_phone: '555-0100',
+      },
+      // 2021 winner of a 6-year Fire Commissioner seat (not in F-1) -> MUST be seated through 2027-12-31!
+      {
+        id: 'ca-2021-102',
+        person_id: 'P-601',
+        filer_name: 'GARZA ELENA (Elena Garza)',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won Unopposed',
+        candidate_committee_status: 'Candidate declared',
+        url: 'https://my.pdc.wa.gov/public/registrations/registration?registration_id=102',
+        updated_at: '2022-01-03T00:00:00.000',
+      },
+      // Duplicate older 2021 spelling vs newer 2025 winner for Position 4 -> only 2025 winner emitted!
+      {
+        id: 'ca-2021-103',
+        person_id: 'P-602',
+        filer_name: 'Older Winner',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_type: 'Local',
+        position: 'FIRE COMMISSIONER Position 4',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      {
+        id: 'ca-2025-104',
+        person_id: 'P-603',
+        filer_name: 'Newer Winner',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_type: 'Local',
+        position: '04',
+        election_year: '2025',
+        election_date: '2025-11-04T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Resigned winner P-502 (has exit F-1 with end_date 2025-06-30) -> MUST NOT be seated!
+      {
+        id: 'ca-2023-105',
+        person_id: 'P-502',
+        filer_name: 'Jordan Resigned',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_type: 'Local',
+        position: '2',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Older 2023 winner on Position 3 where Casey Appointed is sitting in F-1 -> Casey MUST win!
+      {
+        id: 'ca-2023-106',
+        person_id: 'P-604',
+        filer_name: 'Former Councilperson',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: 'Seat 3',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // 2025 Mayor handover strictly after Devon Outgoing's 2025-12-31 F-1 period_end -> Robin Incoming wins!
+      {
+        id: 'ca-2025-107',
+        person_id: 'P-605',
+        filer_name: 'Robin Incoming',
+        office: 'MAYOR',
+        jurisdiction: 'CITY OF HANDOVER',
+        jurisdiction_type: 'Local',
+        position: '',
+        election_year: '2025',
+        election_date: '2025-11-04T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // 2020 6-year PUD winner (term ends 2026-12-31) -> in term on 2026-12-21, expired on 2027-01-01!
+      {
+        id: 'ca-2020-108',
+        person_id: 'P-606',
+        filer_name: 'Pat Utility',
+        office: 'PUBLIC UTILITY COMMISSIONER',
+        jurisdiction: 'SAMPLE CO PUD 1',
+        jurisdiction_type: 'Local',
+        position: '3',
+        election_year: '2020',
+        election_date: '2020-11-03T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // 2021 4-year City Council winner (expired 2025-12-31) -> MUST NOT be seated!
+      {
+        id: 'ca-2021-109',
+        person_id: 'P-607',
+        filer_name: 'Expired Fouryear',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: '5',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // 2026 regular-term winner (starts 2027-01-01) -> held on 2026-12-21!
+      {
+        id: 'ca-2026-110',
+        person_id: 'P-608',
+        filer_name: 'Future Winner',
+        office: 'COUNTY SHERIFF',
+        jurisdiction: 'SAMPLE CO',
+        jurisdiction_type: 'Local',
+        position: '',
+        election_year: '2026',
+        election_date: '2026-11-03T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+    ];
+
+    const parsed = parseWaPdcOfficials(f1Rows, { readOn: TODAY, summaryRows });
+    expect(parsed).not.toBeNull();
+
+    // Zero PII leaks anywhere in output.
+    const serialized = JSON.stringify(parsed?.rows);
+    expect(looksPersonal(serialized)).toBe(false);
+    expect(serialized).not.toContain('999 Private Ave');
+    expect(serialized).not.toContain('secret@example.test');
+    expect(serialized).not.toContain('555-0100');
+
+    // Recorded key change for reversed F-1 person P-501.
+    expect(parsed?.keyChanges).toEqual([
+      {
+        personId: 'P-501',
+        oldName: 'ALDERMAN DOROTHY E',
+        newName: 'Dorothy E Alderman',
+        oldNameKey: 'alderman e',
+        newNameKey: 'dorothy alderman',
+      },
+    ]);
+
+    expect(
+      parsed?.rows.map((r) => ({
+        unit: r.unit.name,
+        office: r.officeTitle,
+        seat: r.seat,
+        holder: r.holder?.full,
+        termStart: r.termStart,
+        termEnd: r.termEnd,
+        termYears: r.termYears,
+        electionYears: r.electionYears,
+      })),
+    ).toEqual([
+      {
+        unit: 'Fixtureville',
+        office: 'City Council Member',
+        seat: 'Position 2',
+        holder: 'Dorothy E Alderman',
+        termStart: '2024-01-01',
+        termEnd: '2027-12-31',
+        termYears: 4,
+        electionYears: [2023],
+      },
+      {
+        unit: 'Fixtureville',
+        office: 'City Council Member',
+        seat: 'Position 3',
+        holder: 'Casey Appointed',
+        termStart: '2025-05-01',
+        termEnd: null,
+        termYears: null,
+        electionYears: [],
+      },
+      {
+        unit: 'Handover',
+        office: 'Mayor',
+        seat: null,
+        holder: 'Robin Incoming',
+        termStart: '2026-01-01',
+        termEnd: '2029-12-31',
+        termYears: 4,
+        electionYears: [2025],
+      },
+      {
+        unit: 'Sample Co PUD 1',
+        office: 'Public Utility Commissioner',
+        seat: 'Position 3',
+        holder: 'Pat Utility',
+        termStart: '2021-01-01',
+        termEnd: '2026-12-31',
+        termYears: 6,
+        electionYears: [2020],
+      },
+      {
+        unit: 'Sample Fire Prot Dist 01',
+        office: 'Fire Commissioner',
+        seat: 'Position 1',
+        holder: 'Elena Garza',
+        termStart: '2022-01-01',
+        termEnd: '2027-12-31',
+        termYears: 6,
+        electionYears: [2021],
+      },
+      {
+        unit: 'Sample Fire Prot Dist 01',
+        office: 'Fire Commissioner',
+        seat: 'Position 4',
+        holder: 'Newer Winner',
+        termStart: '2026-01-01',
+        termEnd: '2031-12-31',
+        termYears: 6,
+        electionYears: [2025],
+      },
+    ]);
+
+    // On 2027-01-01, the 2020 PUD winner expires while the 2026 Sheriff winner takes office.
+    const nextYear = parseWaPdcOfficials([], { readOn: '2027-01-01', summaryRows });
+    const nextNames = nextYear?.rows.map((r) => r.holder?.full);
+    expect(nextNames).not.toContain('Pat Utility');
+    expect(nextNames).toContain('Future Winner');
+    expect(nextNames).toContain('Elena Garza');
+  });
+
+  it('prevents re-seating a winner whose later active F-1 omits that office', () => {
+    const f1Rows = [
+      {
+        id: '600001',
+        person_id: 'P-610',
+        name: 'Taylor Movedup',
+        receipt_date: '2026-04-10T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'MAYOR',
+            jurisdiction: 'CITY OF FIXTUREVILLE',
+            position: '',
+            start_date: '2025-01-01',
+            end_date: '',
+          },
+        ]),
+      },
+    ];
+    const summaryRows = [
+      {
+        id: 'ca-2023-610',
+        person_id: 'P-610',
+        filer_name: 'Taylor Movedup',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+    ];
+    const parsed = parseWaPdcOfficials(f1Rows, { readOn: TODAY, summaryRows });
+    expect(parsed?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Mayor', 'Taylor Movedup'],
+    ]);
+  });
+});
+
 describe('readWaPdcOfficials', () => {
-  it('fetches via SoQL through the fetcher and returns clean sitting local official rows', async () => {
+  it('fetches both F-1 and 3h9x-7bvm via SoQL with zero contact columns and returns clean rows', async () => {
     const bucket = createMemoryBucket();
-    const url = waPdcOfficialsUrl(TODAY, 0);
-    const payload = JSON.stringify([
+    const f1Url = waPdcOfficialsUrl(TODAY, 0);
+    const summaryUrl = waPdcSummaryLocalCandidatesUrl(TODAY, 0, WA_PDC_PAGE_ROWS);
+    for (const forbidden of WA_PDC_SUMMARY_CONTACT_COLUMNS) {
+      expect(decodeURIComponent(summaryUrl)).not.toContain(forbidden);
+    }
+
+    const f1Payload = JSON.stringify([
       {
         id: '400001',
         person_id: 'P-301',
-        name: 'Sam Example',
+        name: 'EXAMPLE SAM A',
         receipt_date: '2026-04-14T00:00:00.000',
         period_start: '2025-01-01T00:00:00.000',
         period_end: '2025-12-31T00:00:00.000',
@@ -398,17 +920,54 @@ describe('readWaPdcOfficials', () => {
         ]),
       },
     ]);
+    const summaryPayload = JSON.stringify([
+      {
+        id: 'ca-2021-301',
+        person_id: 'P-301',
+        filer_name: 'EXAMPLE SAM A (Sam Example)',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      {
+        id: 'ca-2021-302',
+        person_id: 'P-302',
+        filer_name: 'Alex Portmember',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF CEDAR BAY',
+        jurisdiction_type: 'Local',
+        position: '2',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won Unopposed',
+        candidate_committee_status: 'Candidate declared',
+      },
+    ]);
     const fetcher = fakeFetcher(bucket, {
-      [url]: { body: Buffer.from(payload, 'utf8'), contentType: 'application/json' },
+      [f1Url]: { body: Buffer.from(f1Payload, 'utf8'), contentType: 'application/json' },
+      [summaryUrl]: { body: Buffer.from(summaryPayload, 'utf8'), contentType: 'application/json' },
     });
     const read = await readWaPdcOfficials(fixtureContext({ bucket, fetcher, now: NOW }));
     expect(fetcher.requests.map((req) => [req.url, req.class, req.state])).toEqual([
-      [url, 'api', 'WA'],
+      [f1Url, 'api', 'WA'],
+      [summaryUrl, 'api', 'WA'],
     ]);
     expect(read).toMatchObject({
       kind: 'ok',
       directory: WA_PDC_OFFICIALS.key,
-      counts: { documents: 1, rows: 1, holders: 1, droppedContact: 0, unread: 0 },
+      counts: { documents: 2, rows: 2, holders: 2, droppedContact: 0, unread: 0 },
     });
+    if (read.kind === 'ok') {
+      expect(read.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.electionYears])).toEqual([
+        ['Port of Cedar Bay', 'Position 2', 'Alex Portmember', [2021]],
+        ['Sample Fire Prot Dist 01', 'Position 1', 'Sam A Example', [2021]],
+      ]);
+      expect(read.rows[0]?.sourceUrl).toBe(WA_PDC_SUMMARY_SOURCE_PAGE);
+    }
   });
 });

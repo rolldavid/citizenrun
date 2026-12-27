@@ -11,7 +11,7 @@ import {
   ordinal,
   resolveOffice as resolveListOffice,
 } from '../../../filings/adapters/ks-sos/contest-map.ts';
-import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 /** A race: its office, then a number or `<district>-<seat>`, either zero-padded, the first one after a hyphen in 2018. */
@@ -32,6 +32,11 @@ const DIVISION_OFFICES: ReadonlySet<string> = new Set(['district court judge']);
 
 const DISTRICT_ATTORNEY = 'district attorney';
 const US_SENATE = 'united states senate';
+
+const KS_MUNICIPAL_MAYOR_RE =
+  /^(?:(?:(?<city1>[a-z0-9 .'-]+?)\s*(?:-|\u2013|\u2014|,)?\s+)mayor|mayor\s*(?:-|\u2013|\u2014|,|\bof\b)?\s*(?<city2>[a-z0-9 .'-]+))(?:\s*\([^)]*\))?$/iu;
+const KS_MUNICIPAL_COUNCIL_RE =
+  /^(?:(?<city1>[a-z0-9 .'-]+?)\s*(?:-|\u2013|\u2014|,)?\s+)?(?:city\s+council(?:\s+member)?|council\s*member|city\s+commission(?:er)?|governing\s+body)(?:\s*(?:-|\u2013|\u2014|,|\bof\b)?\s*(?<city2>[a-z0-9 .'-]+?))?(?:\s*,?\s*(?:ward|district)\s+0*(?<ward>\d{1,2}))?(?:\s*\([^)]*\))?$/iu;
 
 /** Canonical Office cell names for common Kansas export phrasing variants. */
 const OFFICE_ALIASES: Readonly<Record<string, string>> = {
@@ -140,8 +145,105 @@ function pickOne(
   return dated.length === 1 ? (dated[0]?.slug ?? null) : null;
 }
 
+/** Normalizes a Kansas city name while keeping literal `"City"` intact (`Park` != `Park City`). */
+function ksCityKey(raw: string): string {
+  return plain(raw)
+    .replace(/^(?:the\s+)?city\s+of\s+/u, '')
+    .replace(/\./gu, '')
+    .trim();
+}
+
+/** Strips only the Census trailing lowercase `" city"` suffix from a jurisdiction name (`Park City city` -> `park city`). */
+function ksUnitCityKey(unitName: string): string {
+  return plain(unitName)
+    .replace(/ city$/u, '')
+    .replace(/\./gu, '')
+    .trim();
+}
+
+function findKsCity(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const wanted = ksCityKey(named !== '' ? named : (row.jurisdiction_text ?? ''));
+  if (wanted === '') return null;
+  const matches = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && ksUnitCityKey(unit.name) === wanted,
+  );
+  return matches.length === 1 ? (matches[0] ?? null) : null;
+}
+
+function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string | null {
+  const cleaned = row.office_text
+    .replace(/\(\s*(?:vote\s+for|elect)\b[^)]*\)/giu, '')
+    .replace(/\b(?:unexpired(?:\s+term)?|at[- ]large)\b/giu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  const mayorMatch = KS_MUNICIPAL_MAYOR_RE.exec(cleaned);
+  if (mayorMatch !== null) {
+    const city =
+      (mayorMatch.groups?.['city1'] ? findKsCity(mayorMatch.groups['city1'], row, parse) : null) ??
+      (mayorMatch.groups?.['city2'] ? findKsCity(mayorMatch.groups['city2'], row, parse) : null) ??
+      findKsCity('', row, parse);
+    if (city !== null) {
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'mayor',
+        ),
+        row,
+        parse,
+      );
+    }
+  }
+
+  const councilMatch = KS_MUNICIPAL_COUNCIL_RE.exec(cleaned);
+  if (councilMatch !== null) {
+    const city =
+      (councilMatch.groups?.['city1']
+        ? findKsCity(councilMatch.groups['city1'], row, parse)
+        : null) ??
+      (councilMatch.groups?.['city2']
+        ? findKsCity(councilMatch.groups['city2'], row, parse)
+        : null) ??
+      findKsCity('', row, parse);
+    if (city !== null) {
+      const offices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
+      const wardRaw =
+        councilMatch.groups?.['ward'] ??
+        /\b(?:ward|district)\s+0*(\d{1,2})\b/iu.exec(row.district_text ?? '')?.[1];
+      if (wardRaw !== undefined) {
+        const wardNum = Number(wardRaw);
+        const byWard = offices.filter(
+          (office) =>
+            plain(office.title).endsWith(`, ward ${String(wardNum)}`) ||
+            plain(office.title).endsWith(`, district ${String(wardNum)}`) ||
+            office.districtKey.endsWith(`:ward-${String(wardNum)}`) ||
+            office.districtKey.endsWith(`:district-${String(wardNum)}`),
+        );
+        if (byWard.length > 0) return pickOne(byWard, row, parse);
+      }
+      return pickOne(offices, row, parse);
+    }
+  }
+
+  return null;
+}
+
 /** The slug of the one office a race places; null when it places none or several fit. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  const municipal = resolveKsMunicipal(row, parse);
+  if (municipal !== null) return municipal;
+
   const race = ksRace(row.office_text);
   if (plain(race.office) === DISTRICT_ATTORNEY) {
     if (race.district === null) return null;

@@ -43,6 +43,7 @@ import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import { validateTermLimitsDir } from './data-files-term-limits.ts';
 import {
   allSites,
   hostOf,
@@ -2532,6 +2533,28 @@ export async function loadWinnerHolds(
   return deepFreeze(rows);
 }
 
+export {
+  PARTIAL_TERM_RULES,
+  SessionStartEntrySchema,
+  TERM_LIMITS_DIR,
+  TermLimitMemberEntrySchema,
+  TermLimitPublicationSchema,
+  TermLimitRuleEntrySchema,
+  TermLimitsFileSchema,
+  loadTermLimitsDirSync,
+  loadTermLimitsFile,
+  loadTermLimitsFileSync,
+  validateTermLimitsDir,
+} from './data-files-term-limits.ts';
+export type {
+  PartialTermRule,
+  SessionStartEntry,
+  TermLimitMemberEntry,
+  TermLimitPublication,
+  TermLimitRuleEntry,
+  TermLimitsFile,
+} from './data-files-term-limits.ts';
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2578,6 +2601,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
+    termLimits: validateTermLimitsDir,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

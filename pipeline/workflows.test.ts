@@ -2922,12 +2922,19 @@ describe('pipeline-results.yml', () => {
     expect(inventory['if']).toBe("matrix.mode != 'election_night' && matrix.state != 'US'");
     expect(inventory.run).toBe('pnpm run pipeline contests --state "$STATE"');
     expect(resultsStep('Results')['if']).toBeUndefined();
+    const lean = resultsStep('Lean');
+    expect(lean['if']).toBe(
+      "matrix.mode != 'election_night' && matrix.state != 'US' && steps.results.outputs.certified_states != ''",
+    );
+    expect(lean.env).toEqual({ CERTIFIED_STATES: '${{ steps.results.outputs.certified_states }}' });
+    expect(lean.run).toBe('pnpm run pipeline lean --state "$CERTIFIED_STATES"');
     const second = resultsStep('Results 30 minutes later');
     expect(second['if']).toBe("matrix.mode == 'election_night'");
     expect(second.run).toContain('sleep 1800');
     const names = job(results, 'results').steps.map((step) => step['name']);
     expect(names.indexOf('Contest inventory')).toBeLessThan(names.indexOf('Results'));
-    expect(names.indexOf('Results')).toBeLessThan(names.indexOf('Results 30 minutes later'));
+    expect(names.indexOf('Results')).toBeLessThan(names.indexOf('Lean'));
+    expect(names.indexOf('Lean')).toBeLessThan(names.indexOf('Results 30 minutes later'));
     for (const step of job(results, 'results').steps) {
       expect(step.run ?? '').not.toContain('${{');
     }
@@ -2935,46 +2942,147 @@ describe('pipeline-results.yml', () => {
   });
 
   it('each mode runs its commands', () => {
-    const run = (mode: string): string[] => {
+    const run = (
+      mode: string,
+      opts: { state?: string; certifiedStates?: readonly string[] } = {},
+    ): { calls: string[]; certifiedStates: string } => {
+      const state = opts.state ?? 'NC';
       const dir = mkdtempSync(join(tmpdir(), 'results-mode-'));
       const calls = join(dir, 'calls.txt');
+      const outputFile = join(dir, 'github-output.txt');
       const bin = join(dir, 'bin');
       mkdirSync(bin);
       writeFileSync(
         join(bin, 'pnpm'),
-        ['#!/usr/bin/env bash', 'echo "$*" >> "$STUB_CALLS"', ''].join('\n'),
+        [
+          '#!/usr/bin/env bash',
+          'echo "$*" >> "$STUB_CALLS"',
+          'if [ "$1" = "run" ] && [ "$2" = "pipeline" ] && [ "$3" = "results" ]; then',
+          '  prev=""',
+          '  for arg in "$@"; do',
+          '    if [ "$prev" = "--certified-out" ]; then',
+          '      printf \'%s\\n\' "$STUB_CERTIFIED_JSON" > "$arg"',
+          '    fi',
+          '    prev="$arg"',
+          '  done',
+          'fi',
+          '',
+        ].join('\n'),
       );
       writeFileSync(
         join(bin, 'sleep'),
         ['#!/usr/bin/env bash', 'echo "sleep $*" >> "$STUB_CALLS"', ''].join('\n'),
       );
+      writeFileSync(
+        join(bin, 'jq'),
+        [
+          '#!/usr/bin/env bash',
+          'set -euo pipefail',
+          'test "$1" = "-r"',
+          'test "$2" = \'.states | join(",")\'',
+          `"${process.execPath}" -e 'const fs = require("node:fs"); console.log(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).states.join(","));' "$3"`,
+          '',
+        ].join('\n'),
+      );
       chmodSync(join(bin, 'pnpm'), 0o755);
       chmodSync(join(bin, 'sleep'), 0o755);
-      const steps = [
-        ...(mode === 'election_night' ? [] : [resultsStep('Contest inventory')]),
-        resultsStep('Results'),
-        ...(mode === 'election_night' ? [resultsStep('Results 30 minutes later')] : []),
-      ];
-      for (const step of steps) {
-        execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run ?? ''], {
-          env: { PATH: `${bin}:/usr/bin:/bin`, STATE: 'NC', MODE: mode, STUB_CALLS: calls },
-        });
+      chmodSync(join(bin, 'jq'), 0o755);
+      const env = {
+        PATH: `${bin}:/usr/bin:/bin`,
+        STATE: state,
+        MODE: mode,
+        RUNNER_TEMP: dir,
+        GITHUB_OUTPUT: outputFile,
+        STUB_CALLS: calls,
+        STUB_CERTIFIED_JSON: JSON.stringify({ states: opts.certifiedStates ?? [] }),
+      };
+      if (mode !== 'election_night' && state !== 'US') {
+        execFileSync(
+          'bash',
+          [
+            '--noprofile',
+            '--norc',
+            '-eo',
+            'pipefail',
+            '-c',
+            resultsStep('Contest inventory').run ?? '',
+          ],
+          { env },
+        );
       }
-      return readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+      execFileSync(
+        'bash',
+        ['--noprofile', '--norc', '-eo', 'pipefail', '-c', resultsStep('Results').run ?? ''],
+        { env },
+      );
+      const outText = existsSync(outputFile) ? readFileSync(outputFile, 'utf8') : '';
+      const certifiedStates = /^certified_states=(.*)$/m.exec(outText)?.[1] ?? '';
+      if (mode !== 'election_night' && state !== 'US' && certifiedStates !== '') {
+        execFileSync(
+          'bash',
+          ['--noprofile', '--norc', '-eo', 'pipefail', '-c', resultsStep('Lean').run ?? ''],
+          { env: { ...env, CERTIFIED_STATES: certifiedStates } },
+        );
+      }
+      if (mode === 'election_night') {
+        execFileSync(
+          'bash',
+          [
+            '--noprofile',
+            '--norc',
+            '-eo',
+            'pipefail',
+            '-c',
+            resultsStep('Results 30 minutes later').run ?? '',
+          ],
+          { env },
+        );
+      }
+      const recorded = readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+      rmSync(dir, { recursive: true, force: true });
+      return { calls: recorded, certifiedStates };
     };
-    expect(run('weekly')).toEqual([
+    // Weekly with no new certified edition: does not run lean.
+    const weeklyUnchanged = run('weekly');
+    expect(weeklyUnchanged.certifiedStates).toBe('');
+    expect(weeklyUnchanged.calls).toEqual([
       'run pipeline contests --state NC',
-      'run pipeline results --state NC --part all',
+      expect.stringMatching(
+        /^run pipeline results --state NC --part all --certified-out .+\/certified\.json$/,
+      ),
     ]);
-    expect(run('canvass')).toEqual([
+    // Weekly with a new certified edition: runs lean for that state.
+    const weeklyCertified = run('weekly', { certifiedStates: ['NC'] });
+    expect(weeklyCertified.certifiedStates).toBe('NC');
+    expect(weeklyCertified.calls).toEqual([
       'run pipeline contests --state NC',
-      'run pipeline results --state NC --part state',
+      expect.stringMatching(
+        /^run pipeline results --state NC --part all --certified-out .+\/certified\.json$/,
+      ),
+      'run pipeline lean --state NC',
     ]);
-    expect(run('election_night')).toEqual([
+    // Canvass with a new certified edition: runs lean for that state.
+    const canvassCertified = run('canvass', { certifiedStates: ['NC'] });
+    expect(canvassCertified.certifiedStates).toBe('NC');
+    expect(canvassCertified.calls).toEqual([
+      'run pipeline contests --state NC',
+      expect.stringMatching(
+        /^run pipeline results --state NC --part state --certified-out .+\/certified\.json$/,
+      ),
+      'run pipeline lean --state NC',
+    ]);
+    // Election night: never requests --certified-out and never starts lean.
+    const electionNight = run('election_night', { certifiedStates: ['NC'] });
+    expect(electionNight.certifiedStates).toBe('');
+    expect(electionNight.calls).toEqual([
       'run pipeline results --state NC --part state',
       'sleep 1800',
       'run pipeline results --state NC --part state',
     ]);
+    // US electoral results: never requests --certified-out and never starts lean.
+    const national = run('weekly', { state: 'US', certifiedStates: ['US'] });
+    expect(national.certifiedStates).toBe('');
+    expect(national.calls).toEqual(['run pipeline results --state US --part all']);
   });
 
   it('every job checks out, sets up, then runs its commands, with the data bucket and the run id', () => {
@@ -5331,5 +5439,91 @@ describe('pipeline-crawl-registered.yml', () => {
     expect(matrix.steps[2]?.run).toBe(
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered',
     );
+  });
+});
+
+describe('pipeline-crawl-daily.yml', () => {
+  const daily = workflow('pipeline-crawl-daily.yml');
+
+  it('orders planned shards longest first by estimated_minutes and keeps plan order on ties', () => {
+    const plan = job(daily, 'plan');
+    expect(plan.outputs).toEqual({ shards: '${{ steps.plan.outputs.shards }}' });
+    const step = plan.steps.find((entry) => entry.id === 'plan');
+    expect(step?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    const script = step?.run ?? '';
+    expect(script).not.toContain('${{');
+
+    const mixed = runStatesPlanScript(
+      script,
+      { STATES: 'all' },
+      JSON.stringify({
+        shards: [
+          { key: 'AK-0', estimated_minutes: 0 },
+          { key: 'AL-0', estimated_minutes: 15 },
+          { key: 'CA-0', estimated_minutes: 85 },
+          { key: 'FL-0', estimated_minutes: 45 },
+          { key: 'NC-0', estimated_minutes: 15 },
+          { key: 'TX-0', estimated_minutes: 134 },
+          { key: 'TX-1', estimated_minutes: 85 },
+          { key: 'WY-0', estimated_minutes: 5 },
+        ],
+      }),
+    );
+    try {
+      expect(mixed.args).toEqual([
+        'run',
+        'pipeline',
+        'crawl-daily',
+        '--plan-out',
+        join(mixed.dir, 'plan.json'),
+        '--states',
+        'all',
+      ]);
+      expect(mixed.output).toBe(
+        'shards=["TX-0","CA-0","TX-1","FL-0","AL-0","NC-0","WY-0","AK-0"]\n',
+      );
+    } finally {
+      rmSync(mixed.dir, { recursive: true, force: true });
+    }
+
+    const fallback = runStatesPlanScript(
+      script,
+      { STATES: 'AK,CA,TX' },
+      JSON.stringify({
+        shards: [{ key: 'AK-0' }, { key: 'CA-0', estimated_minutes: null }, { key: 'TX-0' }],
+      }),
+    );
+    try {
+      expect(fallback.output).toBe('shards=["AK-0","CA-0","TX-0"]\n');
+    } finally {
+      rmSync(fallback.dir, { recursive: true, force: true });
+    }
+
+    const empty = runStatesPlanScript(script, { STATES: 'all' }, JSON.stringify({ shards: [] }));
+    try {
+      expect(empty.output).toBe('shards=[]\n');
+    } finally {
+      rmSync(empty.dir, { recursive: true, force: true });
+    }
+
+    const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
+    const injected = runStatesPlanScript(
+      script,
+      { STATES: hostile },
+      JSON.stringify({ shards: [] }),
+    );
+    try {
+      expect(injected.args[6]).toBe(hostile);
+      expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+    } finally {
+      rmSync(injected.dir, { recursive: true, force: true });
+    }
+
+    expect(job(daily, 'crawl').strategy).toEqual({
+      matrix: { shard: '${{ fromJSON(needs.plan.outputs.shards) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(job(daily, 'crawl')['timeout-minutes']).toBe(150);
   });
 });

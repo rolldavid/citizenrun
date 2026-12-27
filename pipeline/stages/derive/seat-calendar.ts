@@ -5,7 +5,7 @@
 import type { BElection, BOffice } from '@citizenrun/shared';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { evaluateTermStart } from '../../templates/term-start.ts';
-import { addYears } from './output.ts';
+import { addDays, addYears } from './output.ts';
 
 export type SeatCalendarResult =
   | {
@@ -178,4 +178,186 @@ export function computeSeatTermEnd(input: SeatCalendarInput): SeatCalendarResult
     seatTermEndsOn: upcoming.start.date,
     nextElectionDate: upcoming.electionDate,
   };
+}
+
+export type SeatHandoverForYearInput = {
+  readonly office: Pick<BOffice, 'slug'>;
+  readonly rule: TermStartRule | null;
+  readonly elections: readonly Pick<
+    BElection,
+    'office_key' | 'election_date' | 'kind' | 'elects_outright'
+  >[];
+  readonly year: number;
+};
+
+export type SeatHandoverForYearResult =
+  | {
+      readonly kind: 'exact';
+      readonly handoverDate: string;
+      readonly electionDate: string;
+    }
+  | {
+      readonly kind: 'window';
+      readonly earliest: string;
+      readonly latest: string;
+      readonly electionDate: string;
+    }
+  | {
+      readonly kind: 'none';
+      readonly reason: 'no_rule' | 'no_schedule' | 'ambiguous';
+    };
+
+/**
+ * Resolves the statutory handover day (or window) for `office` that falls in `year`, even for
+ * staggered boards whose cohorts hand over on one shared statutory month/day in their election
+ * year. Used to decide when a bare printed term-end year (e.g. `"2027"`) has expired.
+ */
+export function resolveSeatHandoverForYear(
+  input: SeatHandoverForYearInput,
+): SeatHandoverForYearResult {
+  const { office, rule, year } = input;
+  if (rule === null) {
+    return { kind: 'none', reason: 'no_rule' };
+  }
+  const yearPrefix = `${String(year)}-`;
+  const regularDates = [
+    ...new Set(
+      input.elections
+        .filter(
+          (e) =>
+            e.office_key === office.slug && (e.kind === 'general' || e.elects_outright === true),
+        )
+        .map((e) => e.election_date),
+    ),
+  ].sort();
+
+  const exactHits: { readonly handoverDate: string; readonly electionDate: string }[] = [];
+  const windowHits: {
+    readonly earliest: string;
+    readonly latest: string;
+    readonly electionDate: string;
+  }[] = [];
+
+  for (const electionDate of regularDates) {
+    const start = safeEvalStart(rule, electionDate);
+    if (start === null) continue;
+    if (start.kind === 'exact') {
+      if (start.date.startsWith(yearPrefix)) {
+        exactHits.push({ handoverDate: start.date, electionDate });
+      }
+    } else if (start.earliest.startsWith(yearPrefix) || start.latest.startsWith(yearPrefix)) {
+      windowHits.push({ earliest: start.earliest, latest: start.latest, electionDate });
+    }
+  }
+
+  const uniqueExactDates = [...new Set(exactHits.map((h) => h.handoverDate))];
+  if (uniqueExactDates.length === 1 && windowHits.length === 0) {
+    const hit = exactHits[0];
+    if (hit !== undefined) {
+      return {
+        kind: 'exact',
+        handoverDate: hit.handoverDate,
+        electionDate: hit.electionDate,
+      };
+    }
+  }
+  if (exactHits.length === 0 && windowHits.length === 1) {
+    const hit = windowHits[0];
+    if (hit !== undefined) {
+      return {
+        kind: 'window',
+        earliest: hit.earliest,
+        latest: hit.latest,
+        electionDate: hit.electionDate,
+      };
+    }
+  }
+  if (exactHits.length === 0 && windowHits.length === 0) {
+    return { kind: 'none', reason: 'no_schedule' };
+  }
+  return { kind: 'none', reason: 'ambiguous' };
+}
+
+/** Default lookback window (days) for matching a recent regular election before `today`. */
+export const DEFAULT_RECENT_ELECTION_LOOKBACK_DAYS = 180;
+
+export type RecentTermStartInput = {
+  readonly office: Pick<BOffice, 'slug'>;
+  readonly rule: TermStartRule | null;
+  readonly elections: readonly Pick<
+    BElection,
+    'office_key' | 'election_date' | 'kind' | 'elects_outright'
+  >[];
+  readonly today: string;
+  /** Maximum days before `today` to treat a regular election as recent. Defaults to 180. */
+  readonly lookbackDays?: number;
+};
+
+export type RecentTermStartResult =
+  | {
+      readonly kind: 'started';
+      readonly electionDate: string;
+      readonly termStartsOn: string;
+      readonly enforcedOn: string;
+    }
+  | {
+      readonly kind: 'pending';
+      readonly electionDate: string;
+      readonly termStartsOn: string;
+      readonly enforcedOn: string;
+    }
+  | {
+      readonly kind: 'none';
+      readonly reason: 'no_recent_election' | 'no_rule' | 'no_schedule';
+    };
+
+/**
+ * Checks whether `office` had a recent regular election (within `lookbackDays` of `today`) and
+ * evaluates when its new term starts. Returns `{ kind: 'none', reason: 'no_recent_election' }`
+ * when the office had no recent vote so post-election undated-page guards never touch offices
+ * that were not on a recent ballot. Works for both single-end and staggered boards.
+ */
+export function computeRecentTermStart(input: RecentTermStartInput): RecentTermStartResult {
+  const { office, rule, today } = input;
+  const lookbackDays = input.lookbackDays ?? DEFAULT_RECENT_ELECTION_LOOKBACK_DAYS;
+  const cutoff = addDays(today, -lookbackDays);
+
+  const recentDates = [
+    ...new Set(
+      input.elections
+        .filter(
+          (e) =>
+            e.office_key === office.slug &&
+            (e.kind === 'general' || e.elects_outright === true) &&
+            e.election_date >= cutoff &&
+            e.election_date <= today,
+        )
+        .map((e) => e.election_date),
+    ),
+  ].sort();
+
+  if (recentDates.length === 0) {
+    return { kind: 'none', reason: 'no_recent_election' };
+  }
+  if (rule === null) {
+    return { kind: 'none', reason: 'no_rule' };
+  }
+
+  // Evaluate from the most recent election backwards so the latest valid contest governs.
+  for (let i = recentDates.length - 1; i >= 0; i--) {
+    const electionDate = recentDates[i];
+    if (electionDate === undefined) continue;
+    const start = safeEvalStart(rule, electionDate);
+    if (start === null) continue;
+    if (start.kind === 'exact') {
+      return today >= start.date
+        ? { kind: 'started', electionDate, termStartsOn: start.date, enforcedOn: start.date }
+        : { kind: 'pending', electionDate, termStartsOn: start.date, enforcedOn: start.date };
+    }
+    return today >= start.latest
+      ? { kind: 'started', electionDate, termStartsOn: start.earliest, enforcedOn: start.latest }
+      : { kind: 'pending', electionDate, termStartsOn: start.earliest, enforcedOn: start.latest };
+  }
+
+  return { kind: 'none', reason: 'no_schedule' };
 }

@@ -167,6 +167,13 @@ const SOIL_WATER = office({
   schedule: 'nc_soil_water',
   trackSet: 'nc_soil_water',
 });
+const SANITARY_DISTRICT = office({
+  templateKey: 'sanitary-district-board',
+  officeTypeId: 'water-district-board',
+  jurisdictionKind: 'special_district',
+  schedule: 'nc_sanitary_district',
+  trackSet: 'nc_municipal',
+});
 const DISTRICT_COURT_21 = office({
   templateKey: 'district-court-district-21',
   officeTypeId: 'trial-judge',
@@ -202,6 +209,7 @@ const SCHEDULE_OFFICES: Readonly<
   nc_municipal_runoff: { office: RUNOFF_COUNCIL, trackSets: ['nc_municipal'] },
   nc_school: { office: SCHOOL, trackSets: ['nc_nonpartisan'] },
   nc_soil_water: { office: SOIL_WATER, trackSets: ['nc_soil_water'] },
+  nc_sanitary_district: { office: SANITARY_DISTRICT, trackSets: ['nc_municipal'] },
   nc_trial_court: { office: DISTRICT_COURT_21, trackSets: ['nc_partisan'] },
   nc_no_public_election: { office: PRECINCT_OFFICER, trackSets: [] },
 };
@@ -940,5 +948,142 @@ describe('notice-of-candidacy tracks require no petition signatures', () => {
       }),
     );
     expect(soilWater.signatures?.value).toEqual({ kind: 'none' });
+  });
+});
+
+describe('NC sanitary districts, Wake districts, and quadrennial county boards', () => {
+  it('routes all 14 odd-year sanitary and regional water districts to odd years and July filing while keeping soil-water even', async () => {
+    await eachZone(() => {
+      const quad2021 = ['census:153583', 'census:153582', 'census:153581'];
+      const quad2023 = ['census:110179', 'census:198232'];
+      const biennialOdd = [
+        'census:110129',
+        'census:131849',
+        'census:131807',
+        'census:153479',
+        'census:192809',
+        'census:131852',
+        'census:153501',
+        'census:205088',
+        'census:110137',
+      ];
+      for (const unitKey of quad2021) {
+        const entry = { ...SANITARY_DISTRICT, jurisdictionKey: unitKey };
+        expect(generalYears(entry, 2021, 2030), unitKey).toEqual([2021, 2025, 2029]);
+        expect(ncRules.contests({ office: entry, year: 2026 }), unitKey).toEqual([]);
+      }
+      for (const unitKey of quad2023) {
+        const entry = { ...SANITARY_DISTRICT, jurisdictionKey: unitKey };
+        expect(generalYears(entry, 2021, 2031), unitKey).toEqual([2023, 2027, 2031]);
+        expect(ncRules.contests({ office: entry, year: 2026 }), unitKey).toEqual([]);
+      }
+      for (const unitKey of biennialOdd) {
+        const entry = { ...SANITARY_DISTRICT, jurisdictionKey: unitKey };
+        expect(generalYears(entry, 2021, 2029), unitKey).toEqual([2021, 2023, 2025, 2027, 2029]);
+        expect(ncRules.contests({ office: entry, year: 2026 }), unitKey).toEqual([]);
+      }
+
+      // Odd-year sanitary district filing opens on the first Friday in July 2027.
+      const sedgefield = { ...SANITARY_DISTRICT, jurisdictionKey: 'census:153479' };
+      const general2027 = only(ncRules.contests({ office: sedgefield, year: 2027 }));
+      expect(general2027.date).toBe('2027-11-02');
+      expect(general2027.dateCitation.citation).toBe('N.C.G.S. § 163-279(b)');
+      const track = only(ncRules.filingTracks({ office: sedgefield, contest: general2027 }));
+      expect(track.track).toBe('nonpartisan');
+      expect(track.opensOn?.value).toBe('2027-07-02');
+      expect(track.closesOn.value).toBe('2027-07-16');
+      expect(track.closesTime?.value).toBe('12:00');
+      expect(ncRules.certificationDate({ office: sedgefield, contest: general2027 })?.value).toBe(
+        '2027-11-12',
+      );
+
+      // An unkeyed sanitary district defaults to odd years and honors an even-year derived cycle.
+      expect(generalYears(SANITARY_DISTRICT, 2025, 2029)).toEqual([2025, 2027, 2029]);
+      const evenDerived = withDerivedCycle(SANITARY_DISTRICT, fixtureDerivedCycle(2024, 2));
+      expect(generalYears(evenDerived, 2024, 2028)).toEqual([2024, 2026, 2028]);
+      const evenContest = only(ncRules.contests({ office: evenDerived, year: 2026 }));
+      expect(evenContest.dateCitation.citation).toBe('N.C.G.S. § 130A-50(f)');
+
+      // Soil and water conservation districts stay on the even-year schedule with June-July filing.
+      expect(generalYears(SOIL_WATER, 2024, 2029)).toEqual([2024, 2026, 2028]);
+      const soilTrack = only(ncRules.filingTracks({ office: SOIL_WATER, contest: GENERAL_2026 }));
+      expect(soilTrack.opensOn?.value).toBe('2026-06-08');
+      expect(soilTrack.fee?.value).toEqual({ kind: 'fixed', cents: 500 });
+    });
+  });
+
+  it('sets Wake County Districts 1, 2, 3, and 7 to 2026/2030 and Districts 4, 5, and 6 to 2024/2028', async () => {
+    await eachZone(() => {
+      const wakeDistrict = (n: number): OfficeRef =>
+        office({
+          templateKey: `wake-county-board-of-commissioners-district-${String(n)}`,
+          officeTypeId: 'county-commission',
+          jurisdictionKind: 'county',
+          jurisdictionKey: 'census:194514',
+          countyGeoid: '37183',
+          partisan: true,
+          schedule: 'nc_state_general',
+          trackSet: 'nc_partisan',
+          termYears: 4,
+        });
+      for (const n of [1, 2, 3, 7]) {
+        expect(generalYears(wakeDistrict(n), 2024, 2034), `District ${String(n)}`).toEqual([
+          2026, 2030, 2034,
+        ]);
+        const general = ncRules
+          .contests({ office: wakeDistrict(n), year: 2030 })
+          .find((c) => c.kind === 'general');
+        expect(general?.date).toBe('2030-11-05');
+        expect(general?.dateCitation.citation).toBe('S.L. 2023-30, § 1(d)(2)');
+      }
+      for (const n of [4, 5, 6]) {
+        expect(generalYears(wakeDistrict(n), 2024, 2034), `District ${String(n)}`).toEqual([
+          2024, 2028, 2032,
+        ]);
+        const general = ncRules
+          .contests({ office: wakeDistrict(n), year: 2028 })
+          .find((c) => c.kind === 'general');
+        expect(general?.date).toBe('2028-11-07');
+        expect(general?.dateCitation.citation).toBe('S.L. 2023-30, § 1(d)(1)');
+      }
+
+      // Inventory-style district keys for Wake County resolve the same cycles.
+      const invWake1 = office({
+        templateKey: 'county-board-of-commissioners',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        jurisdictionKey: 'census:194514',
+        districtKey: 'parent_fallback:census:194514:001',
+        countyGeoid: '37183',
+        partisan: true,
+        schedule: 'nc_state_general',
+        trackSet: 'nc_partisan',
+      });
+      expect(generalYears(invWake1, 2024, 2034)).toEqual([2026, 2030, 2034]);
+    });
+  });
+
+  it('elects Craven, Jones, and Wilson county boards concurrently every four years (2018, 2022, 2026, 2030)', async () => {
+    await eachZone(() => {
+      const boards = [
+        ['Craven', 'census:205055', '37049'],
+        ['Jones', 'census:171102', '37103'],
+        ['Wilson', 'census:131691', '37195'],
+      ] as const;
+      for (const [name, unitKey, geoid] of boards) {
+        const byUnit = office({
+          templateKey: 'county-board-of-commissioners',
+          officeTypeId: 'county-commission',
+          jurisdictionKind: 'county',
+          jurisdictionKey: unitKey,
+          countyGeoid: geoid,
+          partisan: true,
+          schedule: 'nc_state_general',
+          trackSet: 'nc_partisan',
+        });
+        expect(generalYears(byUnit, 2018, 2034), name).toEqual([2018, 2022, 2026, 2030, 2034]);
+        expect(ncRules.contests({ office: byUnit, year: 2028 }), name).toEqual([]);
+      }
+    });
   });
 });
