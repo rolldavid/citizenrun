@@ -2210,6 +2210,7 @@ describe('ky-sbe-results', () => {
       kind: 'special',
       party: null,
       electionKey: null,
+      seatKey: 'short-term',
     });
 
     // Count placed seats across Allen (5) + Mercer (5 + 5) + Harlan (5 + 5) = 25 seats.
