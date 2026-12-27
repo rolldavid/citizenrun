@@ -1,6 +1,7 @@
-// Verified special-election expansion and filing-track builders backed by `data/special-elections.yaml`.
-// Emits backward-compatible `BElection` (kind `'special'`) and `BFilingTrack` rows without
-// modifying bundle schemas or duplicating regular elections or rules-generated tracks.
+// Verified special-election and dated-city-vote expansion and filing-track builders backed by
+// `data/special-elections.yaml`. Supports `special`, `general`, and `primary` contests (default
+// `'special'`) without duplicating rules-generated elections and attaches verified filing windows
+// onto matching contests by office, date, kind, and party.
 import { classifyTurnout } from '@citizenrun/rules';
 import { BElectionSchema, BFilingTrackSchema, kebab } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BOffice } from '@citizenrun/shared';
@@ -20,7 +21,9 @@ export type SpecialElectionsBuildResult = {
   readonly elections: readonly BElection[];
   readonly matched: number;
   readonly unmatched: number;
+  readonly unmatchedIds: readonly string[];
   readonly skippedDuplicate: number;
+  readonly attachedToExisting: number;
 };
 
 export type SpecialFilingTracksResult = {
@@ -68,9 +71,16 @@ function matchesSeatLabel(
   return false;
 }
 
+/** True when `ref` represents a whole board rather than an individual district/ward seat. */
+function isWholeBoardRef(ref: OfficeRefRow): boolean {
+  return seatKeyOf(ref) === null && !ref.district_key.startsWith('ward:');
+}
+
 /**
- * Resolves one verified special-election entry to its single matching `OfficeRefRow`.
- * Fails closed (returns `null`) when zero or multiple refs match.
+ * Resolves one verified special-election or dated-contest entry to its single matching
+ * `OfficeRefRow`. Allows a whole-board office to carry a seat-specific `seat_label` note when
+ * only that one board-level office exists for the unit, and fails closed (returns `null`) when
+ * zero or multiple refs match.
  */
 export function matchSpecialElectionRef(
   entry: SpecialElectionEntry,
@@ -87,7 +97,7 @@ export function matchSpecialElectionRef(
   const wantedUnit =
     target.jurisdiction_name !== undefined ? normalizeUnitName(target.jurisdiction_name) : null;
 
-  const matches = refs.filter((ref) => {
+  const unitMatches = refs.filter((ref) => {
     if (ref.office_type_id !== target.office_type_id) return false;
     if (target.template_key !== undefined && ref.template_key !== target.template_key) return false;
     if (target.district_key !== undefined && ref.district_key !== target.district_key) return false;
@@ -103,22 +113,41 @@ export function matchSpecialElectionRef(
         return false;
       }
     }
-    if (target.seat_label !== undefined) {
-      const office = officesBySlug.get(ref.slug);
-      if (!matchesSeatLabel(ref, office, target.seat_label)) {
-        return false;
-      }
-    }
     return true;
   });
 
-  return matches.length === 1 ? (matches[0] ?? null) : null;
+  if (target.seat_label === undefined) {
+    return unitMatches.length === 1 ? (unitMatches[0] ?? null) : null;
+  }
+
+  const seatMatches = unitMatches.filter((ref) => {
+    const office = officesBySlug.get(ref.slug);
+    return matchesSeatLabel(ref, office, target.seat_label ?? '');
+  });
+  if (seatMatches.length === 1) {
+    return seatMatches[0] ?? null;
+  }
+  if (seatMatches.length > 1) {
+    return null;
+  }
+
+  // An office stored as one board (not split into per-seat/ward refs) may carry a special or
+  // primary vote for a named seat with `seat_label` acting as the seat note.
+  if (unitMatches.length === 1) {
+    const only = unitMatches[0];
+    if (only !== undefined && isWholeBoardRef(only)) {
+      return only;
+    }
+  }
+  return null;
 }
 
 /**
- * Builds verified `BElection` rows (kind `'special'`) for one state from `data/special-elections.yaml`,
- * skipping any special election whose `source_key` already exists in `existingElections` and never
- * duplicating or colliding with regular elections.
+ * Builds verified `BElection` rows (`special`, `general`, or `primary`) for one state from
+ * `data/special-elections.yaml`. When a contest with the same `(office, date, kind, party)`
+ * `source_key` already exists in `existingElections` (for example from state rules), no duplicate
+ * `BElection` is emitted and the contest is counted in `attachedToExisting` so stage 5 can attach
+ * its verified filing window cleanly.
  */
 export function buildSpecialElections(input: {
   readonly state: string;
@@ -130,17 +159,27 @@ export function buildSpecialElections(input: {
 }): SpecialElectionsBuildResult {
   const stateEntries = input.entries.filter((entry) => entry.state === input.state);
   if (stateEntries.length === 0) {
-    return { elections: [], matched: 0, unmatched: 0, skippedDuplicate: 0 };
+    return {
+      elections: [],
+      matched: 0,
+      unmatched: 0,
+      unmatchedIds: [],
+      skippedDuplicate: 0,
+      attachedToExisting: 0,
+    };
   }
 
   const officesBySlug = new Map(input.offices.map((office) => [office.slug, office]));
   const unitsByKey = new Map(input.units.map((unit) => [unit.key, unit]));
-  const seenKeys = new Set(input.existingElections.map((election) => election.source_key));
+  const existingKeys = new Set(input.existingElections.map((election) => election.source_key));
+  const seenKeys = new Set(existingKeys);
 
   const elections: BElection[] = [];
+  const unmatchedIds: string[] = [];
   let matched = 0;
   let unmatched = 0;
   let skippedDuplicate = 0;
+  let attachedToExisting = 0;
 
   for (const entry of stateEntries) {
     if (entry.election_date === null) {
@@ -149,14 +188,18 @@ export function buildSpecialElections(input: {
     const ref = matchSpecialElectionRef(entry, input.refs, officesBySlug, unitsByKey);
     if (ref === null) {
       unmatched += 1;
+      unmatchedIds.push(entry.id);
       continue;
     }
     matched += 1;
 
-    const contest = { date: entry.election_date, kind: 'special' as const, party: entry.party };
+    const contest = { date: entry.election_date, kind: entry.kind, party: entry.party };
     const sourceKey = `${ref.slug}|${turnoutKey(contest)}`;
     if (seenKeys.has(sourceKey)) {
       skippedDuplicate += 1;
+      if (existingKeys.has(sourceKey)) {
+        attachedToExisting += 1;
+      }
       continue;
     }
     seenKeys.add(sourceKey);
@@ -164,7 +207,7 @@ export function buildSpecialElections(input: {
     const turnoutClass = classifyTurnout({
       date: entry.election_date,
       state: input.state,
-      kind: 'special',
+      kind: entry.kind,
       party: entry.party,
       concurrentTopOffice: null,
     });
@@ -181,7 +224,7 @@ export function buildSpecialElections(input: {
         source_key: sourceKey,
         office_key: ref.slug,
         election_date: entry.election_date,
-        kind: 'special',
+        kind: entry.kind,
         party: entry.party,
         turnout_class: turnoutClass,
         deadline_conflict: null,
@@ -191,54 +234,116 @@ export function buildSpecialElections(input: {
     );
   }
 
-  return { elections, matched, unmatched, skippedDuplicate };
+  return { elections, matched, unmatched, unmatchedIds, skippedDuplicate, attachedToExisting };
+}
+
+function refCompatibleWithTarget(ref: OfficeRefRow, entry: SpecialElectionEntry): boolean {
+  const { target } = entry;
+  if (target.office_slug !== undefined) {
+    return ref.slug === target.office_slug;
+  }
+  if (ref.office_type_id !== target.office_type_id) return false;
+  if (target.template_key !== undefined && ref.template_key !== target.template_key) return false;
+  if (target.district_key !== undefined && ref.district_key !== target.district_key) return false;
+  if (
+    target.jurisdiction_kind !== undefined &&
+    ref.jurisdiction_kind !== target.jurisdiction_kind
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**
- * Matches one emitted special `BElection` back to its `SpecialElectionEntry` via the verified
- * election date, party, source URL, and quote carried in `field_meta.election_date`.
+ * Matches one `BElection` (`special`, `general`, or `primary`) back to its verified
+ * `SpecialElectionEntry` by office, date, kind, and party. Supports both contests emitted directly
+ * by `buildSpecialElections` (via `field_meta.election_date`) and contests already emitted by
+ * state rules (via `target.office_slug === election.office_key` or `ref`).
  */
 export function findSpecialEntryForElection(
   election: BElection,
   entries: readonly SpecialElectionEntry[],
+  ref?: OfficeRefRow,
 ): SpecialElectionEntry | null {
-  if (election.kind !== 'special') return null;
-  const meta = election.field_meta['election_date'];
-  if (meta?.source_url === null || meta?.source_url === undefined || meta.quote === null) {
+  if (election.kind !== 'special' && election.kind !== 'general' && election.kind !== 'primary') {
     return null;
   }
-  const matches = entries.filter(
+  const sameContest = entries.filter(
     (entry) =>
+      entry.kind === election.kind &&
       entry.election_date === election.election_date &&
-      entry.party === election.party &&
-      entry.source_url === meta.source_url &&
-      entry.quote === meta.quote,
+      entry.party === election.party,
   );
-  return matches.length === 1 ? (matches[0] ?? null) : null;
+  if (sameContest.length === 0) return null;
+
+  // 1. Exact office slug match (works for both rules-generated and YAML-emitted contests).
+  const bySlug = sameContest.filter((entry) => entry.target.office_slug === election.office_key);
+  if (bySlug.length === 1) {
+    return bySlug[0] ?? null;
+  }
+  if (bySlug.length > 1) {
+    return null;
+  }
+
+  // 2. Exact source_url + quote match from field_meta.election_date (contests emitted by stage 4).
+  const meta = election.field_meta['election_date'];
+  if (meta?.source_url !== null && meta?.source_url !== undefined && meta.quote !== null) {
+    const byMeta = sameContest.filter(
+      (entry) =>
+        entry.source_url === meta.source_url &&
+        entry.quote === meta.quote &&
+        (ref === undefined || refCompatibleWithTarget(ref, entry)),
+    );
+    if (byMeta.length === 1) {
+      return byMeta[0] ?? null;
+    }
+  }
+
+  // 3. Structural ref match (for rules-generated contests matched by district_key/template_key).
+  if (ref !== undefined) {
+    const byRef = sameContest.filter(
+      (entry) =>
+        entry.target.office_slug === undefined &&
+        (entry.target.district_key !== undefined || entry.target.template_key !== undefined) &&
+        refCompatibleWithTarget(ref, entry),
+    );
+    if (byRef.length === 1) {
+      return byRef[0] ?? null;
+    }
+  }
+
+  return null;
 }
 
 /**
- * Builds verified `BFilingTrack` rows for special elections emitted from `data/special-elections.yaml`,
- * checking plausibility dates via `checkTrackDates` and skipping any track key already emitted.
+ * Builds verified `BFilingTrack` rows for elections matched to `data/special-elections.yaml`
+ * (`special`, `general`, or `primary`), checking plausibility dates via `checkTrackDates` and
+ * skipping any track key already emitted.
  */
 export function buildSpecialFilingTracks(input: {
   readonly state: string;
   readonly entries: readonly SpecialElectionEntry[];
   readonly elections: readonly BElection[];
   readonly existingTrackKeys: ReadonlySet<string>;
+  readonly refs?: readonly OfficeRefRow[];
 }): SpecialFilingTracksResult {
   const stateEntries = input.entries.filter((entry) => entry.state === input.state);
   if (stateEntries.length === 0) {
     return { tracks: [], implausible: [], matchedElections: 0 };
   }
 
+  const refsBySlug = new Map((input.refs ?? []).map((ref) => [ref.slug, ref]));
   const seen = new Set(input.existingTrackKeys);
   const tracks: BFilingTrack[] = [];
   const implausible: { sourceKey: string; check: string }[] = [];
   let matchedElections = 0;
 
   for (const election of input.elections) {
-    const entry = findSpecialEntryForElection(election, stateEntries);
+    const entry = findSpecialEntryForElection(
+      election,
+      stateEntries,
+      refsBySlug.get(election.office_key),
+    );
     if (entry === null) continue;
     matchedElections += 1;
 

@@ -3670,12 +3670,15 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(62);
+    expect(entries).toHaveLength(85);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(63);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
 
-  it('rejects duplicate ids, filing closes after election, http urls, and missing target keys', () => {
+  it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
     const valid = [
       '- id: zz-2027-sample-special',
       '  state: ZZ',
@@ -3693,6 +3696,24 @@ describe('data/special-elections.yaml', () => {
       "  verified_on: '2026-12-24'",
     ].join('\n');
     expect(problemsOf(valid, SpecialElectionsFileSchema)).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: general\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: primary\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: recall\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).not.toEqual([]);
     expect(problemsOf(`${valid}\n${valid}`, SpecialElectionsFileSchema)).not.toEqual([]);
     expect(
       problemsOf(valid.replace('2027-01-12', '2027-04-10'), SpecialElectionsFileSchema),

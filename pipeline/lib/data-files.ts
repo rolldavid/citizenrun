@@ -2392,6 +2392,7 @@ export const SpecialElectionEntrySchema = z
   .strictObject({
     id: RegisterIdSchema,
     state: StateCodeSchema,
+    kind: z.enum(['special', 'general', 'primary']).default('special'),
     election_date: CalendarDateSchema.nullable(),
     primary_date: CalendarDateSchema.nullable().default(null),
     party: PartySchema.nullable().default(null),

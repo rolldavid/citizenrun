@@ -11,14 +11,16 @@ import {
   matchSpecialElectionRef,
 } from './special-elections.ts';
 
-describe('verified 2027 special elections', () => {
-  it('loads all 62 verified 2027 special elections and vacancy notices from data/special-elections.yaml', async () => {
+describe('verified 2027 special elections and dated city votes', () => {
+  it('loads all 85 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(62);
+    expect(entries).toHaveLength(85);
 
     const byState = new Map<string, number>();
+    const byKind = new Map<string, number>();
     for (const entry of entries) {
       byState.set(entry.state, (byState.get(entry.state) ?? 0) + 1);
+      byKind.set(entry.kind, (byKind.get(entry.kind) ?? 0) + 1);
       expect(entry.source_url.startsWith('https://')).toBe(true);
       if (entry.election_date !== null) {
         expect(entry.election_date.startsWith('2027-')).toBe(true);
@@ -30,13 +32,15 @@ describe('verified 2027 special elections', () => {
       expect(entry.filing.length).toBeGreaterThanOrEqual(1);
     }
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
+      AK: 2,
       CA: 2,
+      CO: 19,
       DC: 2,
       FL: 5,
       LA: 7,
       ME: 1,
       MN: 1,
-      MO: 1,
+      MO: 3,
       MS: 1,
       ND: 1,
       RI: 1,
@@ -44,6 +48,11 @@ describe('verified 2027 special elections', () => {
       TX: 1,
       VA: 17,
       WI: 3,
+    });
+    expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
+      general: 20,
+      primary: 2,
+      special: 61,
     });
   });
 
@@ -429,6 +438,417 @@ describe('verified 2027 special elections', () => {
     });
     expect(ndTracks.tracks.map((t) => [t.closes_on, t.closes_time])).toEqual([
       ['2026-12-14', '16:00'],
+    ]);
+  });
+
+  it('places all 10 previously-unplaced SC and VA special elections (incl. Pageland Dec 28) with zero unmatched and supports board-level seat notes', async () => {
+    const entries = await loadSpecialElections();
+
+    const scTargetIds = [
+      'sc-2027-pageland-town-council-d5',
+      'sc-2027-hilltop-fire-district',
+      'sc-2027-school-board-district-3',
+      'sc-2027-saluda-county-council-d2',
+    ];
+    const scEntries = entries.filter((e) => scTargetIds.includes(e.id));
+    expect(scEntries).toHaveLength(4);
+
+    const scRefs = [
+      officeRef('sc-pageland-town-municipal-council', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:450001',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:4554025',
+      }),
+      officeRef('sc-hilltop-area-fire-district-board', {
+        office_type_id: 'fire-district-board',
+        jurisdiction_key: 'census:450002',
+        jurisdiction_kind: 'special_district',
+        district_key: 'tiger:county:45083',
+      }),
+      officeRef('sc-bamberg-county-school-district', {
+        office_type_id: 'school-board',
+        jurisdiction_key: 'census:450003',
+        jurisdiction_kind: 'school_district',
+        district_key: 'tiger:unsd:4500870',
+      }),
+      officeRef('sc-saluda-county-council', {
+        office_type_id: 'county-commission',
+        jurisdiction_key: 'census:450004',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:45081',
+      }),
+    ];
+    const scBuilt = buildSpecialElections({
+      state: 'SC',
+      entries: scEntries,
+      refs: scRefs,
+      offices: [
+        { slug: 'sc-pageland-town-municipal-council', title: 'Pageland town Municipal Council' },
+        { slug: 'sc-hilltop-area-fire-district-board', title: 'Hilltop Area Fire District Board' },
+        { slug: 'sc-bamberg-county-school-district', title: 'Bamberg County School District' },
+        { slug: 'sc-saluda-county-council', title: 'Saluda County Council' },
+      ],
+      units: [
+        { key: 'census:450001', name: 'Pageland town', kind: 'city' },
+        { key: 'census:450002', name: 'Hilltop Area Fire District', kind: 'special_district' },
+        { key: 'census:450003', name: 'Bamberg County School District', kind: 'school_district' },
+        { key: 'census:450004', name: 'Saluda County', kind: 'county' },
+      ],
+      existingElections: [],
+    });
+    expect(scBuilt.matched).toBe(4);
+    expect(scBuilt.unmatched).toBe(0);
+    expect(scBuilt.unmatchedIds).toEqual([]);
+    expect(scBuilt.elections.map((e) => e.office_key)).toEqual([
+      'sc-hilltop-area-fire-district-board',
+      'sc-bamberg-county-school-district',
+      'sc-pageland-town-municipal-council',
+      'sc-saluda-county-council',
+    ]);
+
+    // Verify Pageland SC Dec 28 filing track is emitted cleanly.
+    const scTracks = buildSpecialFilingTracks({
+      state: 'SC',
+      entries: scEntries,
+      elections: scBuilt.elections,
+      existingTrackKeys: new Set(),
+      refs: scRefs,
+    });
+    expect(scTracks.implausible).toEqual([]);
+    const pagelandTrack = scTracks.tracks.find((t) =>
+      t.election_key.startsWith('sc-pageland-town-municipal-council|'),
+    );
+    expect(pagelandTrack).toMatchObject({
+      opens_on: '2026-12-18',
+      closes_on: '2026-12-28',
+      closes_time: '12:00',
+    });
+
+    // Also verify board-level seat_label matching works even WITHOUT office_slug when one board ref exists.
+    const pagelandEntry = scEntries.find((e) => e.id === 'sc-2027-pageland-town-council-d5');
+    if (pagelandEntry === undefined) throw new Error('missing Pageland SC entry');
+    const pagelandNoSlug = {
+      ...pagelandEntry,
+      target: {
+        office_type_id: 'city-council',
+        jurisdiction_name: 'Pageland',
+        jurisdiction_kind: 'city' as const,
+        seat_label: 'District 5',
+      },
+    };
+    const boardMatch = matchSpecialElectionRef(
+      pagelandNoSlug,
+      scRefs,
+      new Map([
+        [
+          'sc-pageland-town-municipal-council',
+          { slug: 'sc-pageland-town-municipal-council', title: 'Pageland town Municipal Council' },
+        ],
+      ]),
+      new Map([['census:450001', { key: 'census:450001', name: 'Pageland town', kind: 'city' }]]),
+    );
+    expect(boardMatch?.slug).toBe('sc-pageland-town-municipal-council');
+
+    const vaTargetIds = [
+      'va-2027-spotsylvania-supervisor-chancellor',
+      'va-2027-franklin-supervisor-boone',
+      'va-2027-franklin-school-board-rocky-mount',
+      'va-2027-madison-town-mayor',
+      'va-2027-manassas-mayor',
+      'va-2027-grottoes-mayor',
+    ];
+    const vaEntries = entries.filter((e) => vaTargetIds.includes(e.id));
+    expect(vaEntries).toHaveLength(6);
+
+    const vaRefs = [
+      officeRef('va-spotsylvania-county-board-of-supervisors', {
+        office_type_id: 'county-commission',
+        jurisdiction_key: 'census:114530',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:51177',
+      }),
+      officeRef('va-franklin-county-board-of-supervisors', {
+        office_type_id: 'county-commission',
+        jurisdiction_key: 'census:136008',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:51067',
+      }),
+      officeRef('va-franklin-county-public-schools-school-board', {
+        office_type_id: 'school-board',
+        jurisdiction_key: 'census:136009',
+        jurisdiction_kind: 'school_district',
+        district_key: 'tiger:unsd:5101440',
+      }),
+      officeRef('va-madison-town-mayor', {
+        office_type_id: 'mayor',
+        template_key: 'town-mayor',
+        jurisdiction_key: 'census:510001',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:5148456',
+      }),
+      officeRef('va-manassas-city-mayor', {
+        office_type_id: 'mayor',
+        template_key: 'city-mayor-partisan',
+        jurisdiction_key: 'census:510002',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:5148952',
+      }),
+      officeRef('va-grottoes-town-mayor', {
+        office_type_id: 'mayor',
+        template_key: 'town-mayor',
+        jurisdiction_key: 'census:136045',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:5133520',
+      }),
+    ];
+    const vaBuilt = buildSpecialElections({
+      state: 'VA',
+      entries: vaEntries,
+      refs: vaRefs,
+      offices: vaRefs.map((r) => ({ slug: r.slug, title: r.slug })),
+      units: [
+        { key: 'census:114530', name: 'Spotsylvania County', kind: 'county' },
+        { key: 'census:136008', name: 'Franklin County', kind: 'county' },
+        { key: 'census:136009', name: 'Franklin County Public Schools', kind: 'school_district' },
+        { key: 'census:510001', name: 'Madison town', kind: 'city' },
+        { key: 'census:510002', name: 'Manassas city', kind: 'city' },
+        { key: 'census:136045', name: 'Grottoes town', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+    expect(vaBuilt.matched).toBe(6);
+    expect(vaBuilt.unmatched).toBe(0);
+    expect(vaBuilt.unmatchedIds).toEqual([]);
+    expect(vaBuilt.elections).toHaveLength(6);
+
+    const vaTracks = buildSpecialFilingTracks({
+      state: 'VA',
+      entries: vaEntries,
+      elections: vaBuilt.elections,
+      existingTrackKeys: new Set(),
+      refs: vaRefs,
+    });
+    expect(vaTracks.implausible).toEqual([]);
+    const chancellorTrack = vaTracks.tracks.find((t) =>
+      t.election_key.startsWith('va-spotsylvania-county-board-of-supervisors|'),
+    );
+    expect(chancellorTrack?.closes_on).toBe('2027-01-15');
+  });
+
+  it('attaches verified filing windows for kind: general contests onto already-dated rules elections (Denver, Colorado Springs, Aspen) and emits Cordova and Sikeston', async () => {
+    const entries = await loadSpecialElections();
+
+    const denverMayor = officeRef('co-denver-city-mayor', {
+      office_type_id: 'mayor',
+      template_key: 'denver-mayor',
+      jurisdiction_key: 'census:123770',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0820000',
+      schedule: null,
+      track_set: null,
+    });
+    const denverD1 = officeRef('co-denver-city-council-district-1', {
+      office_type_id: 'city-council',
+      template_key: 'denver-council-district',
+      jurisdiction_key: 'census:123770',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:0820000:district-1',
+      schedule: null,
+      track_set: null,
+    });
+    const csMayor = officeRef('co-colorado-springs-city-mayor', {
+      office_type_id: 'mayor',
+      template_key: 'colorado-springs-mayor',
+      jurisdiction_key: 'census:123771',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0816000',
+      schedule: null,
+      track_set: null,
+    });
+    const csD2 = officeRef('co-colorado-springs-city-council-district-2', {
+      office_type_id: 'city-council',
+      template_key: 'colorado-springs-council-district',
+      jurisdiction_key: 'census:123771',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:0816000:district-2',
+      schedule: null,
+      track_set: null,
+    });
+    const aspenCity = officeRef('co-aspen-city', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:123772',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0803620',
+      schedule: null,
+      track_set: null,
+    });
+
+    // Simulate rules-generated general elections already present from CO town table (CML directory source_url).
+    const existingRulesElections: BElection[] = [
+      BElectionSchema.parse({
+        source_key: 'co-denver-city-mayor|2027-04-06|general|',
+        office_key: 'co-denver-city-mayor',
+        election_date: '2027-04-06',
+        kind: 'general',
+        party: null,
+        turnout_class: 'standalone_local',
+        deadline_conflict: null,
+        elects_outright: false,
+        field_meta: {
+          election_date: {
+            source_url:
+              'https://www.cml.org/docs/default-source/municipal-directory/2026-municipal-directory.pdf',
+            quote: 'Regular municipal election dates reported by Colorado municipalities.',
+            confidence: 'high',
+            checked_at: '2026-12-27T00:00:00.000Z',
+          },
+        },
+      }),
+      BElectionSchema.parse({
+        source_key: 'co-colorado-springs-city-mayor|2027-04-06|general|',
+        office_key: 'co-colorado-springs-city-mayor',
+        election_date: '2027-04-06',
+        kind: 'general',
+        party: null,
+        turnout_class: 'standalone_local',
+        deadline_conflict: null,
+        elects_outright: false,
+        field_meta: {},
+      }),
+      BElectionSchema.parse({
+        source_key: 'co-aspen-city|2027-03-02|general|',
+        office_key: 'co-aspen-city',
+        election_date: '2027-03-02',
+        kind: 'general',
+        party: null,
+        turnout_class: 'standalone_local',
+        deadline_conflict: null,
+        elects_outright: false,
+        field_meta: {},
+      }),
+    ];
+
+    const coRefs = [denverMayor, denverD1, csMayor, csD2, aspenCity];
+    const coSubset = entries.filter((e) =>
+      [
+        'co-2027-denver-mayor',
+        'co-2027-denver-council-d1',
+        'co-2027-colorado-springs-mayor',
+        'co-2027-colorado-springs-council-d2',
+        'co-2027-aspen-municipal',
+      ].includes(e.id),
+    );
+    const coBuilt = buildSpecialElections({
+      state: 'CO',
+      entries: coSubset,
+      refs: coRefs,
+      offices: coRefs.map((r) => ({ slug: r.slug, title: r.slug })),
+      units: [
+        { key: 'census:123770', name: 'Denver city', kind: 'city' },
+        { key: 'census:123771', name: 'Colorado Springs city', kind: 'city' },
+        { key: 'census:123772', name: 'Aspen city', kind: 'city' },
+      ],
+      existingElections: existingRulesElections,
+    });
+    expect(coBuilt.matched).toBe(5);
+    expect(coBuilt.unmatched).toBe(0);
+    // 3 existing general contests are NOT duplicated (attachedToExisting = 3), 2 new contests emitted (Denver D1 general + CS D2 special).
+    expect(coBuilt.attachedToExisting).toBe(3);
+    expect(coBuilt.elections.map((e) => [e.source_key, e.kind])).toEqual([
+      ['co-denver-city-council-district-1|2027-04-06|general|', 'general'],
+      ['co-colorado-springs-city-council-district-2|2027-04-06|special|', 'special'],
+    ]);
+
+    // Stage 5 deadlines MUST attach the verified filing windows onto BOTH rules-generated and newly-emitted contests!
+    const stage5 = deadlinesState({
+      state: 'CO',
+      today: '2026-12-27',
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      elections: [...existingRulesElections, ...coBuilt.elections],
+      refs: coRefs,
+      placeholders: new Set(),
+      rules: ZZ_RULES,
+      newestRetrievedOn: '2026-12-27',
+      specialElections: coSubset,
+    });
+    expect(stage5.counts['rule_implausible']).toBe(0);
+    expect(stage5.tracks).toHaveLength(5);
+    expect(
+      stage5.tracks.map((t) => [t.election_key, t.opens_on, t.closes_on, t.signatures]),
+    ).toEqual([
+      ['co-aspen-city|2027-03-02|general|', '2026-12-01', '2026-12-21', null],
+      [
+        'co-colorado-springs-city-council-district-2|2027-04-06|special|',
+        '2027-01-05',
+        '2027-01-25',
+        null,
+      ],
+      ['co-colorado-springs-city-mayor|2027-04-06|general|', '2027-01-05', '2027-01-25', null],
+      ['co-denver-city-council-district-1|2027-04-06|general|', '2026-12-16', '2027-01-21', 100],
+      ['co-denver-city-mayor|2027-04-06|general|', '2026-12-16', '2027-01-21', 300],
+    ]);
+
+    // Cordova, AK (window open now: Dec 15, 2026 to Feb 1, 2027 for March 2, 2027 general).
+    const akRefs = [
+      officeRef('ak-cordova-city-governing-body', {
+        office_type_id: 'city-council',
+        template_key: 'city-governing-body',
+        jurisdiction_key: 'census:020001',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:0217410',
+      }),
+      officeRef('ak-cordova-city-school-district-school-board', {
+        office_type_id: 'school-board',
+        jurisdiction_key: 'census:020002',
+        jurisdiction_kind: 'school_district',
+        district_key: 'tiger:unsd:0200130',
+      }),
+    ];
+    const akBuilt = buildSpecialElections({
+      state: 'AK',
+      entries,
+      refs: akRefs,
+      offices: akRefs.map((r) => ({ slug: r.slug, title: r.slug })),
+      units: [
+        { key: 'census:020001', name: 'Cordova city', kind: 'city' },
+        { key: 'census:020002', name: 'Cordova City School District', kind: 'school_district' },
+      ],
+      existingElections: [],
+    });
+    expect(akBuilt.matched).toBe(2);
+    expect(akBuilt.unmatched).toBe(0);
+    expect(akBuilt.elections.map((e) => [e.source_key, e.kind])).toEqual([
+      ['ak-cordova-city-governing-body|2027-03-02|general|', 'general'],
+      ['ak-cordova-city-school-district-school-board|2027-03-02|general|', 'general'],
+    ]);
+    const akTracks = buildSpecialFilingTracks({
+      state: 'AK',
+      entries,
+      elections: akBuilt.elections,
+      existingTrackKeys: new Set(),
+      refs: akRefs,
+    });
+    expect(akTracks.tracks.map((t) => [t.opens_on, t.closes_on])).toEqual([
+      ['2026-12-15', '2027-02-01'],
+      ['2026-12-15', '2027-02-01'],
+    ]);
+  });
+
+  it('guard: reports unmatchedIds loudly when any entry fails to resolve an office', async () => {
+    const entries = await loadSpecialElections();
+    const res = buildSpecialElections({
+      state: 'AK',
+      entries,
+      refs: [],
+      offices: [],
+      units: [],
+      existingElections: [],
+    });
+    expect(res.unmatched).toBe(2);
+    expect(res.unmatchedIds).toEqual([
+      'ak-2027-cordova-city-council',
+      'ak-2027-cordova-school-board',
     ]);
   });
 });

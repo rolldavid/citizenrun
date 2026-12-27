@@ -309,8 +309,9 @@
   term_end: null
   seats: null
   target:
+    office_slug: sc-hilltop-area-fire-district-board
     office_type_id: fire-district-board
-    jurisdiction_name: 'Hilltop Fire District'
+    jurisdiction_name: 'Hilltop Area Fire District'
     jurisdiction_kind: special_district
   filing:
     - track: nonpartisan
@@ -399,8 +400,9 @@
   term_end: null
   seats: null
   target:
+    office_slug: sc-bamberg-county-school-district
     office_type_id: school-board
-    jurisdiction_name: 'School Board District 3'
+    jurisdiction_name: 'Bamberg County School District'
     jurisdiction_kind: school_district
     seat_label: 'District 3'
   filing:
@@ -641,6 +643,7 @@
   term_end: null
   seats: null
   target:
+    office_slug: sc-pageland-town-municipal-council
     office_type_id: city-council
     jurisdiction_name: 'Pageland'
     jurisdiction_kind: city
@@ -672,6 +675,7 @@
   term_end: null
   seats: null
   target:
+    office_slug: sc-saluda-county-council
     office_type_id: county-commission
     jurisdiction_name: 'Saluda County'
     jurisdiction_kind: county
@@ -883,6 +887,7 @@
   term_end: 2027-12-31
   seats: 1
   target:
+    office_slug: va-spotsylvania-county-board-of-supervisors
     office_type_id: county-commission
     jurisdiction_name: 'Spotsylvania County'
     jurisdiction_kind: county
@@ -945,6 +950,7 @@
   term_end: 2029-12-31
   seats: 1
   target:
+    office_slug: va-franklin-county-board-of-supervisors
     office_type_id: county-commission
     jurisdiction_name: 'Franklin County'
     jurisdiction_kind: county
@@ -976,8 +982,10 @@
   term_end: 2029-12-31
   seats: 1
   target:
+    office_slug: va-franklin-county-public-schools-school-board
     office_type_id: school-board
-    jurisdiction_name: 'Franklin County'
+    jurisdiction_name: 'Franklin County Public Schools'
+    jurisdiction_kind: school_district
     seat_label: 'Rocky Mount'
   filing:
     - track: nonpartisan
@@ -1126,7 +1134,9 @@
   term_end: 2028-12-31
   seats: 1
   target:
+    office_slug: va-madison-town-mayor
     office_type_id: mayor
+    template_key: town-mayor
     jurisdiction_name: 'Madison'
     jurisdiction_kind: city
   filing:
@@ -1156,7 +1166,9 @@
   term_end: 2028-12-31
   seats: 1
   target:
+    office_slug: va-manassas-city-mayor
     office_type_id: mayor
+    template_key: city-mayor-partisan
     jurisdiction_name: 'Manassas'
     jurisdiction_kind: city
   filing:
@@ -1216,7 +1228,9 @@
   term_end: 2028-12-31
   seats: 1
   target:
+    office_slug: va-grottoes-town-mayor
     office_type_id: mayor
+    template_key: town-mayor
     jurisdiction_name: 'Grottoes'
     jurisdiction_kind: city
   filing:
@@ -1358,7 +1372,7 @@
   verified_on: 2026-12-24
   notes: 'Virginia Department of Elections November 2027 Special Elections list.'
 
-# --- California (2 verified municipal vacancy / special election notices) ---
+# --- California (1 verified municipal special election) ---
 
 - id: ca-2027-san-diego-council-d5
   state: CA
@@ -1389,39 +1403,8 @@
   source_url: https://sandiego.gov/2027elections
   quote: 'San Diego City Council District 5 special election on March 30, 2027; nomination papers available January 5, 2027, filing opens January 11, 2027, and closes January 19, 2027.'
   rule_citation: null
-  verified_on: 2026-12-27
+  verified_on: 2026-12-24
   notes: 'Verified directly from City of San Diego 2027 elections page.'
-
-- id: ca-2027-bakersfield-council-w2
-  state: CA
-  election_date: null
-  primary_date: null
-  party: null
-  elects_outright: false
-  term_end: null
-  seats: 1
-  target:
-    office_type_id: city-council
-    jurisdiction_name: 'Bakersfield'
-    jurisdiction_kind: city
-    seat_label: 'Ward 2'
-  filing:
-    - track: nonpartisan
-      opens_on: 2026-12-07
-      closes_on: 2027-01-04
-      closes_time: null
-      petition_opens: 2026-12-07
-      petition_due: 2027-01-04
-      fee_cents: null
-      signatures: null
-      where_to_file: 'Bakersfield City Clerk'
-      basis: scraped
-      rule_citation: 'Bakersfield City Charter § 16'
-  source_url: https://www.bakersfieldcity.us/city-council
-  quote: 'City Council: Ward 2 seat now open; petition process begins with Jan. 4, 2027 deadline'
-  rule_citation: 'Bakersfield City Charter § 16'
-  verified_on: 2026-12-27
-  notes: 'Ward 2 seat became vacant December 7, 2026. Under Bakersfield City Charter § 16, Ward 2 electors have until January 4, 2027 to file a petition signed by 25% of votes cast in the last Ward 2 general election to require a special election; otherwise the Council appoints or calls a special election.'
 
 # --- Florida (4 verified special elections from Miami-Dade 2027 calendar & executive orders) ---
 
@@ -1871,7 +1854,815 @@
   verified_on: 2026-12-26
   notes: 'Passed October 20, 2026 per official Mandan CivicClerk packet timeline.'
 
-# --- Rhode Island (1 verified fire district annual board election with Dec 31, 2026 filing deadline) ---
+# --- Colorado (19 verified spring 2027 municipal elections & filing windows) ---
+# Denver (15 offices, general election April 6, 2027; runoff June 1, 2027 if no majority)
+
+- id: co-2027-denver-mayor
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-mayor
+    office_type_id: mayor
+    template_key: denver-mayor
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 300
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'In 2027, a Municipal General Election will be held on April 6, 2027, for the purpose of electing the Mayor, Auditor, Clerk and Recorder, and thirteen City Council members; petition sections are available beginning Wednesday, December 16, 2026, and Thursday, January 21, 2027, is the deadline to turn in petitions (300 signatures for citywide offices).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified directly from Denver Elections Division 2027 Municipal Candidate Information Packet (revised 11/16/2026); runoff June 1, 2027 if no candidate wins a majority.'
+
+- id: co-2027-denver-auditor
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-auditor
+    office_type_id: city-officer
+    template_key: denver-auditor
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 300
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver Auditor general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (300 registered voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-clerk-and-recorder
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-denver-clerk-and-recorder
+    office_type_id: county-clerk
+    template_key: denver-clerk-and-recorder
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 300
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver Clerk and Recorder general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (300 registered voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-at-large
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 2
+  target:
+    office_slug: co-denver-city-council-at-large
+    office_type_id: city-council
+    template_key: denver-council-at-large
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 300
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council At-Large (Seat A and Seat B) general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (300 registered voter signatures per seat).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Beginning 2027, At-Large is elected as two separate seats (Seat A and Seat B); both share this board-level office slug until split.'
+
+- id: co-2027-denver-council-d1
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-1
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 1 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d2
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-2
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 2 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d3
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-3
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 3'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 3 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d4
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-4
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 4'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 4 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d5
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-5
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 5'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 5 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d6
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-6
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 6'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 6 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d7
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-7
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 7'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 7 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d8
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-8
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 8'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 8 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d9
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-9
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 9'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 9 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d10
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-10
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 10'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 10 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+- id: co-2027-denver-council-d11
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-denver-city-council-district-11
+    office_type_id: city-council
+    template_key: denver-council-district
+    jurisdiction_name: 'Denver'
+    jurisdiction_kind: city
+    seat_label: 'District 11'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-16
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: 2026-12-16
+      petition_due: 2027-01-21
+      fee_cents: 0
+      signatures: 100
+      where_to_file: 'Denver Elections Division'
+      basis: scraped
+      rule_citation: 'Denver Charter § 8.2.7; C&R Rule 4.2.1'
+  source_url: https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/elections-division/2026/documents/27-municipal-election/2027-denver-municipal-candidate-information-packet-revised-11.16.26.pdf
+  quote: 'Denver City Council District 11 general election April 6, 2027; petition circulation opens December 16, 2026 and closes January 21, 2027 (100 district voter signatures).'
+  rule_citation: 'Denver Charter § 8.2.2; § 8.2.7'
+  verified_on: 2026-12-27
+  notes: 'Verified from Denver Elections Division 2027 Municipal Candidate Information Packet.'
+
+# Colorado Springs (3 offices on April 6, 2027: Mayor & 3 At-Large general + District 2 unexpired special)
+
+- id: co-2027-colorado-springs-mayor
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-colorado-springs-city-mayor
+    office_type_id: mayor
+    template_key: colorado-springs-mayor
+    jurisdiction_name: 'Colorado Springs'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-25
+      closes_time: null
+      petition_opens: 2027-01-05
+      petition_due: 2027-01-25
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Colorado Springs City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://coloradosprings.gov/CandidateInformation
+  quote: 'April 6, 2027 General Municipal Election: Candidate filing packets for Mayor, three At-Large City Council members and the unexpired term for District 2 council member will be available beginning on January 5, 2027 in the City Clerk Office; last day to file is January 25, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Verified directly on City of Colorado Springs official Candidate Information page.'
+
+- id: co-2027-colorado-springs-council-at-large
+  state: CO
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: co-colorado-springs-city-council-at-large
+    office_type_id: city-council
+    template_key: colorado-springs-council-at-large
+    jurisdiction_name: 'Colorado Springs'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-25
+      closes_time: null
+      petition_opens: 2027-01-05
+      petition_due: 2027-01-25
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Colorado Springs City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://coloradosprings.gov/CandidateInformation
+  quote: 'April 6, 2027 General Municipal Election: Candidate filing packets for three At-Large City Council members available beginning January 5, 2027; last day to file is January 25, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Three At-Large City Council seats on the April 6, 2027 ballot.'
+
+- id: co-2027-colorado-springs-council-d2
+  state: CO
+  kind: special
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-colorado-springs-city-council-district-2
+    office_type_id: city-council
+    template_key: colorado-springs-council-district
+    jurisdiction_name: 'Colorado Springs'
+    jurisdiction_kind: city
+    seat_label: 'District 2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-25
+      closes_time: null
+      petition_opens: 2027-01-05
+      petition_due: 2027-01-25
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Colorado Springs City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://coloradosprings.gov/CandidateInformation
+  quote: 'April 6, 2027 election for the unexpired term for District 2 council member: candidate filing packets available beginning January 5, 2027; last day to file is January 25, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Unexpired term special election held concurrently with the April 6, 2027 general municipal election.'
+
+# Aspen (general municipal election March 2, 2027: Mayor 2-year term + 2 City Council 4-year terms)
+
+- id: co-2027-aspen-municipal
+  state: CO
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: co-aspen-city
+    office_type_id: city-council
+    jurisdiction_name: 'Aspen'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-01
+      closes_on: 2026-12-21
+      closes_time: null
+      petition_opens: 2026-12-01
+      petition_due: 2026-12-21
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Aspen Clerk'
+      basis: scraped
+      rule_citation: 'C.R.S. § 31-10-302'
+  source_url: https://www.aspen.gov/1824/2027-Municipal-Election
+  quote: 'The 2027 City of Aspen Municipal Election will be held on March 2nd, 2027. Vacancies: Two City Council Seats (4-year terms) and Mayor Seat (2-year term). Nominating petitions available beginning December 1, 2026, and must be filed no later than December 21, 2026.'
+  rule_citation: 'C.R.S. § 31-10-302'
+  verified_on: 2026-12-27
+  notes: 'Matches the 91st-to-71st day statutory window; Aspen currently expands as one municipal placeholder office (co-aspen-city).'
+
+# --- Alaska (2 verified Cordova spring 2027 municipal elections; window open now) ---
+
+- id: ak-2027-cordova-city-council
+  state: AK
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ak-cordova-city-governing-body
+    office_type_id: city-council
+    template_key: city-governing-body
+    jurisdiction_name: 'Cordova'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-15
+      closes_on: 2027-02-01
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Cordova Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.cityofcordova.net/about-cordova/election-information/
+  quote: '2027 City Election, Tuesday March 2: Declaration of Candidacy open Tuesday December 15, 2026 through Monday February 1, 2027 with the city clerk; Two (2) City Council Members for regular three-year terms.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Verified live on City of Cordova official election information page; filing window open now.'
+
+- id: ak-2027-cordova-school-board
+  state: AK
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ak-cordova-city-school-district-school-board
+    office_type_id: school-board
+    jurisdiction_name: 'Cordova City School District'
+    jurisdiction_kind: school_district
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-15
+      closes_on: 2027-02-01
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Cordova Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.cityofcordova.net/about-cordova/election-information/
+  quote: '2027 City Election, Tuesday March 2: Declaration of Candidacy open Tuesday December 15, 2026 through Monday February 1, 2027 with the city clerk; Two (2) School Board Members for regular three-year terms.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Verified live on City of Cordova official election information page (notice also lists two Hospital Services Board seats).'
+
+# --- Missouri (2 verified Sikeston municipal primary contests on February 2, 2027) ---
+
+- id: mo-2027-sikeston-mayor-primary
+  state: MO
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: mo-sikeston-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Sikeston'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Sikeston Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.scottcountymo.com/cmsAdmin/uploads/2/february-2027-publication-ballot.pdf
+  quote: 'Primary Election Tuesday, February 2, 2027, Scott County, Missouri, City of Sikeston: For Mayor, Three Year Term (Vote For TWO — top two candidates advance to general election; one seat).'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ballot prints Vote For TWO because top two advance to the general election, NOT two seats. Sikeston spans Scott and New Madrid counties; read from Scott County notice once.'
+
+- id: mo-2027-sikeston-council-ward-3-primary
+  state: MO
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: mo-sikeston-city-council-or-board-of-aldermen
+    office_type_id: city-council
+    jurisdiction_name: 'Sikeston'
+    jurisdiction_kind: city
+    seat_label: 'Ward 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Sikeston Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.scottcountymo.com/cmsAdmin/uploads/2/february-2027-publication-ballot.pdf
+  quote: 'Primary Election Tuesday, February 2, 2027, Scott County, Missouri, City of Sikeston: For Councilman Ward 3, Three Year Term (Vote For TWO — top two candidates advance to general election; one ward seat).'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ballot prints Vote For TWO because top two advance to the general election, NOT two seats. Stored on board-level office with Ward 3 seat note.'
+
+- id: ca-2027-bakersfield-council-w2
+  state: CA
+  election_date: null
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Bakersfield'
+    jurisdiction_kind: city
+    seat_label: 'Ward 2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-07
+      closes_on: 2027-01-04
+      closes_time: null
+      petition_opens: 2026-12-07
+      petition_due: 2027-01-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Bakersfield City Clerk'
+      basis: scraped
+      rule_citation: 'Bakersfield City Charter § 16'
+  source_url: https://www.bakersfieldcity.us/city-council
+  quote: 'City Council: Ward 2 seat now open; petition process begins with Jan. 4, 2027 deadline'
+  rule_citation: 'Bakersfield City Charter § 16'
+  verified_on: 2026-12-27
+  notes: 'Ward 2 seat became vacant December 7, 2026. Under Bakersfield City Charter § 16, Ward 2 electors have until January 4, 2027 to file a petition signed by 25% of votes cast in the last Ward 2 general election to require a special election; otherwise the Council appoints or calls a special election.'
 
 - id: ri-2027-western-coventry-fire-board
   state: RI
