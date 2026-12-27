@@ -3412,11 +3412,19 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
+    const heldForTermEnd = (endDate: string): LocalTermHoldResult => {
+      // Give the end mark only to a name that was already read on or before the end day;
+      // a name newly printed on the directory after the end day is current.
+      const observedOn = row.first_seen_on ?? row.as_of ?? row.read_on;
+      if (observedOn > endDate) return { status: 'current' };
+      return evaluateLocalTermHold(endDate, input.today);
+    };
     if (row.directory === WI_CIRCUIT_CLERKS.key) {
-      const wiHold = evaluateLocalTermHold(WI_CIRCUIT_TERM_END, input.today);
+      const wiHold = heldForTermEnd(WI_CIRCUIT_TERM_END);
       const wiInScope =
         inWisconsinCircuitScope(row, input.today) ||
-        (wiHold.status === 'held' && inWisconsinCircuitScope(row, input.today, { held: true }));
+        (wiHold.status === 'held' && inWisconsinCircuitScope(row, input.today, { held: true })) ||
+        (row.first_seen_on ?? row.as_of ?? row.read_on) > WI_CIRCUIT_TERM_END;
       if (unit?.state !== 'WI' || unit.kind !== 'county' || !wiInScope) {
         noteDrop(row, 'directory_out_of_scope');
         continue;
@@ -3467,10 +3475,11 @@ export function placeDirectoryRows(input: {
     }
     const anc = row.directory === DC_ANC.key;
     if (anc) {
-      const ancHold = evaluateLocalTermHold('2027-01-01', input.today);
+      const ancHold = heldForTermEnd('2027-01-01');
       const ancInScope =
         inAncScope(row, input.today) ||
-        (ancHold.status === 'held' && inAncScope(row, input.today, { held: true }));
+        (ancHold.status === 'held' && inAncScope(row, input.today, { held: true })) ||
+        (row.first_seen_on ?? row.as_of ?? row.read_on) > '2027-01-01';
       if (
         unitKey !== 'census:124214' ||
         unit?.state !== 'DC' ||
@@ -3485,39 +3494,39 @@ export function placeDirectoryRows(input: {
       }
     }
     if (texasCourts?.has(row) === true) {
-      const txHold = evaluateLocalTermHold(TX_COURT_TERM_END, input.today);
+      const txHold = heldForTermEnd(TX_COURT_TERM_END);
       if (txHold.status === 'held') {
         periodHeldEndedOn = txHold.termEndedOn;
       }
     }
     if (arkansas?.has(row) === true) {
-      const arHold = evaluateLocalTermHold(AR_COUNTY_TERM_END, input.today);
+      const arHold = heldForTermEnd(AR_COUNTY_TERM_END);
       if (arHold.status === 'held') {
         periodHeldEndedOn = arHold.termEndedOn;
       }
     }
     if (kentucky?.has(row) === true) {
-      const kyHold = evaluateLocalTermHold(KY_COUNTY_TERM_END, input.today);
+      const kyHold = heldForTermEnd(KY_COUNTY_TERM_END);
       if (kyHold.status === 'held') {
         periodHeldEndedOn = kyHold.termEndedOn;
       }
     }
     const singleCountyTermEnd = singleCounty?.get(row)?.termEnd;
     if (singleCountyTermEnd !== undefined) {
-      const scOrCaHold = evaluateLocalTermHold(singleCountyTermEnd, input.today);
+      const scOrCaHold = heldForTermEnd(singleCountyTermEnd);
       if (scOrCaHold.status === 'held') {
         periodHeldEndedOn = scOrCaHold.termEndedOn;
       }
     }
     const kansasTermEnd = kansas?.get(row)?.termEnd;
     if (kansasTermEnd !== undefined) {
-      const ksHold = evaluateLocalTermHold(kansasTermEnd, input.today);
+      const ksHold = heldForTermEnd(kansasTermEnd);
       if (ksHold.status === 'held') {
         periodHeldEndedOn = ksHold.termEndedOn;
       }
     }
     if (row.directory === TWIN_FALLS.key) {
-      const tfHold = evaluateLocalTermHold(TWIN_FALLS_TERM_END, input.today);
+      const tfHold = heldForTermEnd(TWIN_FALLS_TERM_END);
       if (tfHold.status === 'held') {
         periodHeldEndedOn = tfHold.termEndedOn;
       }
@@ -7295,6 +7304,24 @@ async function runRosters(
         const start = rows.length;
         let readerPartyPrinted = 0;
         let readerPartyKept = 0;
+        const previousFirstSeen = new Map<string, string>();
+        const firstSeenKeyOf = (holder: DirectoryHolder): string =>
+          [
+            holder.unit_name.trim().toLowerCase(),
+            holder.unit_kind ?? '',
+            (holder.office_title ?? '').trim().toLowerCase(),
+            (holder.seat ?? '').trim().toLowerCase(),
+            (holder.name ?? '').trim().toLowerCase(),
+          ].join('|');
+        for (const prev of previous) {
+          if (prev.name === null) continue;
+          const seenKey = firstSeenKeyOf(prev);
+          const seenDate = prev.first_seen_on ?? prev.read_on;
+          const existing = previousFirstSeen.get(seenKey);
+          if (existing === undefined || seenDate < existing) {
+            previousFirstSeen.set(seenKey, seenDate);
+          }
+        }
         const freshHolders: DirectoryHolder[] = [];
         for (const [rowIndex, row] of cleanedRows.entries()) {
           if (blockedIndices.has(rowIndex)) {
@@ -7306,12 +7333,24 @@ async function runRosters(
           if (kept !== null && kept.roster_party !== undefined) readerPartyKept += 1;
           const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
-          else if (term)
-            freshHolders.push({
-              ...kept,
-              council_term: { termEnd: term.termEnd, sourceUrl: term.sourceUrl, quote: term.quote },
-            });
-          else freshHolders.push(kept);
+          else {
+            const firstSeenOn =
+              kept.name !== null
+                ? (previousFirstSeen.get(firstSeenKeyOf(kept)) ?? kept.read_on)
+                : undefined;
+            const stamped: DirectoryHolder =
+              firstSeenOn !== undefined ? { ...kept, first_seen_on: firstSeenOn } : kept;
+            if (term)
+              freshHolders.push({
+                ...stamped,
+                council_term: {
+                  termEnd: term.termEnd,
+                  sourceUrl: term.sourceUrl,
+                  quote: term.quote,
+                },
+              });
+            else freshHolders.push(stamped);
+          }
         }
         let mergedSucceeded: Set<string> | null = null;
         if (key === TX_TCEQ_WATER_REPORTS.key) {
