@@ -1332,16 +1332,16 @@ describe('a window that changes its width', () => {
       [EXPANDED, COMPACT, EXPANDED],
     ] as const) {
       await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, first);
-      const field = screen.getByTestId<HTMLTextAreaElement>('messages.composer');
-      fireEvent.change(field, { target: { value: 'Not sent yet' } });
+      const typed = await field();
+      fireEvent.change(typed, { target: { value: 'Not sent yet' } });
       act(() => {
-        field.focus();
+        typed.focus();
       });
       for (const [width, height] of rest) {
         setViewport(width, height);
-        expect(screen.getByTestId('messages.composer'), String(width)).toBe(field);
-        expect(field.value).toBe('Not sent yet');
-        expect(document.activeElement, String(width)).toBe(field);
+        expect(screen.getByTestId('messages.composer'), String(width)).toBe(typed);
+        expect(typed.value).toBe('Not sent yet');
+        expect(document.activeElement, String(width)).toBe(typed);
       }
     }
   });
