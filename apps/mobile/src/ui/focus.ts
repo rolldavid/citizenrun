@@ -19,6 +19,26 @@ export function focusRingStyle(theme: Theme, radius: number): ViewStyle {
   };
 }
 
+/** Matches the element that holds a focus the keyboard gave it (head.FocusSource). */
+export const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
+
+/**
+ * A field that has the focus (DS-focus): its own outline in the brand color, a little stronger, and
+ * nothing outside it. It lies over the field's border, so nothing moves as the focus comes and goes.
+ * It shows for every focus, since a field is typed in whoever put the focus there. A field that has
+ * something wrong keeps the color that says so.
+ */
+export function fieldFocusStyle(theme: Theme, radius: number, wrong = false): ViewStyle {
+  const width = wrong ? rule.focus : rule.fieldState;
+  return {
+    outlineStyle: 'solid',
+    outlineWidth: width,
+    outlineColor: wrong ? theme.color.danger : theme.color.brandText,
+    outlineOffset: -width,
+    borderRadius: radius,
+  };
+}
+
 /** The window's width a screen was last drawn at; null before it is drawn once. */
 type DrawnWidth = RefObject<number | null>;
 

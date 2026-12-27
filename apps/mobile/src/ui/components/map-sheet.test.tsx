@@ -511,7 +511,8 @@ describe('MapSheet', () => {
     if (!(area instanceof HTMLElement)) throw new Error('the list has no scroll area');
     expect(area.style.outlineStyle).toBe('');
     act(() => {
-      area.dispatchEvent(new FocusEvent('focus'));
+      area.setAttribute('tabindex', '0');
+      area.focus();
     });
     expect(area.style.outlineStyle).toBe('solid');
     expect(area.style.outlineWidth).toBe(`${String(rule.focus)}px`);
@@ -519,7 +520,7 @@ describe('MapSheet', () => {
     // Inside the edge of the box that clips it.
     expect(area.style.outlineOffset).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
     act(() => {
-      area.dispatchEvent(new FocusEvent('blur'));
+      area.blur();
     });
     expect(area.style.outlineStyle).toBe('');
 
@@ -530,7 +531,8 @@ describe('MapSheet', () => {
     expect(within(scroller).getAllByRole('progressbar')).toHaveLength(3);
     expect(scroller.style.outlineStyle).toBe('');
     act(() => {
-      scroller.dispatchEvent(new FocusEvent('focus'));
+      scroller.setAttribute('tabindex', '0');
+      scroller.focus();
     });
     expect(scroller.style.outlineStyle).toBe('solid');
   });

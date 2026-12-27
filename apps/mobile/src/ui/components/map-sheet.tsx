@@ -12,24 +12,16 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { isWorkletFunction, scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { elevationStyle } from '@/ui/elevation';
-import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useReducedMotion, useSettleValue } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import {
-  Content,
-  FILL,
-  Header,
-  MapPlacePanel,
-  RING_INSET,
-  dismissal,
-  useScrollAreaFocus,
-} from './map-place-panel';
+import { Content, FILL, Header, MapPlacePanel, dismissal } from './map-place-panel';
 import type { MapPlaceProps } from './map-place-panel';
 import { Pressable } from './pressable';
+import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 
 export type MapSheetProps = MapPlaceProps & {
   /** The points of the screen the sheet covers, each time it settles; 0 when it closes. Never called by the panel. */
@@ -124,7 +116,12 @@ function Sheet({
   const { t } = useTranslation('common');
   const { gutter } = useBreakpoint();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef);
+  const scrollNode = useCallback(
+    (): unknown => scrollRef.current?.getScrollableNode() ?? null,
+    [scrollRef],
+  );
+  // The browser alone makes the rows a stop: only while they hold no control of their own.
+  const scrollFocused = useScrollAreaFocus(scrollNode, true, null);
   const reduced = useReducedMotion();
   const { value: top, settle } = useSettleValue(height);
 
@@ -361,11 +358,7 @@ function Sheet({
         <View style={FILL} testID={`${testID}-list`}>
           <ScrollView
             ref={scrollRef}
-            style={
-              scrollFocused
-                ? [focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
-                : undefined
-            }
+            style={scrollAreaRing(theme, scrollFocused)}
             nestedScrollEnabled={true}
             scrollIndicatorInsets={{ bottom: hidden }}
             showsVerticalScrollIndicator={false}

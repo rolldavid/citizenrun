@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { typeRoles } from '@citizenrun/shared';
 
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
@@ -212,7 +212,7 @@ export function Composer({
             FRAME,
             PLAIN_CURSOR,
             { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
-            focused ? focusRingStyle(theme, radius.control) : null,
+            focused ? fieldFocusStyle(theme, radius.control) : null,
           ]}
           onPress={focus}
           // Focus given to the frame by code goes on to the input: the frame is never a stop.
