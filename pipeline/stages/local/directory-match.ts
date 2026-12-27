@@ -2796,3 +2796,6 @@ export function actionableDirectoryTelemetry(
     )
     .slice(0, limit);
 }
+
+export { buildWinnerSeatIndex, wardFromWinner } from './lost-office-remap.ts';
+export type { WinnerSeatIndex, WinnerWardCandidateOffice } from './lost-office-remap.ts';

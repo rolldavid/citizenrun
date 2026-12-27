@@ -63,7 +63,16 @@ import type { FetchRequest, Fetcher } from '../lib/fetch/types.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
+import { loadSlugRegistry } from '../lib/slug.ts';
+import type { SlugRegistry } from '../lib/slug.ts';
 import { stateByCode } from '../lib/states.ts';
+import {
+  buildSlugIdentityIndex,
+  buildWinnerSeatIndex,
+  remapLostOfficeRow,
+  wardFromWinner,
+} from './local/lost-office-remap.ts';
+import type { SlugIdentityIndex, WinnerSeatIndex } from './local/lost-office-remap.ts';
 import {
   ATTEMPTS_FILE,
   evidenceDigest,
@@ -2716,6 +2725,7 @@ export function placeDirectoryRows(input: {
   readonly offices: readonly BodyOffice[];
   readonly checkedAt: string;
   readonly today: string;
+  readonly winnerSeats?: WinnerSeatIndex;
 }): DirectoryPlacement {
   const counts: Record<string, number> = {};
   const bump = (name: string): void => {
@@ -3836,6 +3846,34 @@ export function placeDirectoryRows(input: {
         placement = byCountySeat;
       }
     }
+    // Unlabelled directory members of a districted/warded board recover their ward/district when
+    // the person uniquely won one office of that exact governing body in certified results.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      role === 'member' &&
+      effectiveSeat === null &&
+      input.winnerSeats !== undefined &&
+      input.winnerSeats.size > 0
+    ) {
+      const byWinner = wardFromWinner({
+        name: row.name,
+        offices: bodyOffices.map((o) => {
+          const rec = input.records?.get(o.slug);
+          return {
+            slug: o.slug,
+            jurisdictionKey: unitKey,
+            districtKey: rec?.district_key,
+            title: rec?.title ?? o.title,
+          };
+        }),
+        winnerSeats: input.winnerSeats,
+      });
+      if (byWinner !== null) {
+        placement = { slug: byWinner.slug, seat: byWinner.seatLabel };
+        bump('winner_ward_placed');
+      }
+    }
     // Consolidated city-boroughs (`Mayor of Juneau`, `Mayor of Anchorage`) model their mayor under
     // `county-executive`; general-law towns without a separate `mayor` office seat the mayor on
     // their undivided non-placeholder at-large council.
@@ -4383,15 +4421,25 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
   });
 }
 
+export type RosterPageHoldingsOptions = {
+  readonly slugRegistry?: SlugRegistry | undefined;
+  readonly slugIndex?: SlugIdentityIndex | undefined;
+  readonly winnerSeats?: WinnerSeatIndex | undefined;
+  readonly officeTitles?: ReadonlyMap<string, string> | undefined;
+};
+
 /**
  * The holdings of stage 6's roster pages for the state's local offices (B3, B4): the page's seat
  * and term end where it states them. Scanned rows, offices of a dataset and rosters longer than the
- * office's seats give none, as in stage 9.
+ * office's seats give none, as in stage 9. When a stored row references a retired office key, the
+ * office slug registry maps it to the current office of that exact body (using the printed seat
+ * label or the unique certified seat the person won).
  */
 export function rosterPageHoldings(
   rows: readonly HolderRow[],
   refs: ReadonlyMap<string, OfficeRefRow>,
   placeholderBodies?: ReadonlySet<string>,
+  options?: RosterPageHoldingsOptions,
 ): {
   readonly holdings: readonly RosterHolding[];
   readonly capacity: readonly CapacityCheck[];
@@ -4399,22 +4447,82 @@ export function rosterPageHoldings(
   readonly counts: Record<string, number>;
 } {
   const capacity: CapacityCheck[] = [];
-  const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
+  const counts: Record<string, number> = {
+    roster_page_ambiguous: 0,
+    roster_page_skipped: 0,
+    roster_page_skipped_office_gone: 0,
+    roster_page_skipped_other_origin: 0,
+    roster_page_skipped_scan: 0,
+    roster_page_remapped: 0,
+    roster_page_remapped_winner_ward: 0,
+  };
+  const slugIndex =
+    options?.slugIndex ??
+    (options?.slugRegistry !== undefined && options.slugRegistry.size > 0
+      ? buildSlugIdentityIndex(options.slugRegistry)
+      : undefined);
+  const refsByUnit = new Map<string, OfficeRefRow[]>();
+  if (slugIndex !== undefined && slugIndex.size > 0) {
+    for (const ref of refs.values()) {
+      if (ref.origin !== 's04-expand' || ref.jurisdiction_kind === 'state') continue;
+      const list = refsByUnit.get(ref.jurisdiction_key) ?? [];
+      list.push(ref);
+      refsByUnit.set(ref.jurisdiction_key, list);
+    }
+  }
   const byOffice = new Map<string, Map<string, HolderRow>>();
   const rowsByPage = new Map<string, Map<string, Map<string, HolderRow>>>();
+  const remappedSlotKeys = new Set<string>();
   const attemptedByOffice = new Map<string, { checked: string; urls: Set<string> }>();
   for (const row of [...rows].sort(
     (a, b) =>
       byteOrder(a.office_key, b.office_key) || byteOrder(a.name, b.name) || byteOrder(a.url, b.url),
   )) {
-    const ref = refs.get(row.office_key);
-    if (ref === undefined || ref.origin !== 's04-expand' || ref.jurisdiction_kind === 'state') {
+    let ref = refs.get(row.office_key);
+    let effectiveOfficeKey = row.office_key;
+    let effectiveSeatLabel: string | null = row.seat_label ?? null;
+    let remapped = false;
+    if (ref === undefined) {
+      if (row.evidence_kind === 'scanned' || looksPersonal(row.name)) {
+        counts['roster_page_skipped'] = (counts['roster_page_skipped'] ?? 0) + 1;
+        counts['roster_page_skipped_scan'] = (counts['roster_page_skipped_scan'] ?? 0) + 1;
+        continue;
+      }
+      const mapped =
+        slugIndex !== undefined && slugIndex.size > 0
+          ? remapLostOfficeRow({
+              row,
+              slugIndex,
+              refs,
+              refsByUnit,
+              officeTitles: options?.officeTitles,
+              winnerSeats: options?.winnerSeats,
+            })
+          : null;
+      if (mapped === null) {
+        counts['roster_page_skipped'] = (counts['roster_page_skipped'] ?? 0) + 1;
+        counts['roster_page_skipped_office_gone'] =
+          (counts['roster_page_skipped_office_gone'] ?? 0) + 1;
+        continue;
+      }
+      ref = mapped.ref;
+      effectiveOfficeKey = mapped.ref.slug;
+      effectiveSeatLabel = mapped.seatLabel;
+      remapped = true;
+      counts['roster_page_remapped'] = (counts['roster_page_remapped'] ?? 0) + 1;
+      if (mapped.viaWinnerWard) {
+        counts['roster_page_remapped_winner_ward'] =
+          (counts['roster_page_remapped_winner_ward'] ?? 0) + 1;
+      }
+    } else if (ref.origin !== 's04-expand' || ref.jurisdiction_kind === 'state') {
       counts['roster_page_skipped'] = (counts['roster_page_skipped'] ?? 0) + 1;
+      counts['roster_page_skipped_other_origin'] =
+        (counts['roster_page_skipped_other_origin'] ?? 0) + 1;
       continue;
     }
-    const existing = attemptedByOffice.get(row.office_key);
+    const existing = attemptedByOffice.get(effectiveOfficeKey);
     if (!existing) {
-      attemptedByOffice.set(row.office_key, {
+      attemptedByOffice.set(effectiveOfficeKey, {
         checked: row.checked_at,
         urls: new Set([row.url]),
       });
@@ -4424,18 +4532,30 @@ export function rosterPageHoldings(
     }
     if (row.evidence_kind === 'scanned' || looksPersonal(row.name)) {
       counts['roster_page_skipped'] = (counts['roster_page_skipped'] ?? 0) + 1;
+      counts['roster_page_skipped_scan'] = (counts['roster_page_skipped_scan'] ?? 0) + 1;
       continue;
     }
     const key = holderNameKey(null, null, row.name);
     if (key === null) continue;
-    const names = byOffice.get(row.office_key) ?? new Map<string, HolderRow>();
-    if (!names.has(key)) names.set(key, row);
-    byOffice.set(row.office_key, names);
-    const officePages = rowsByPage.get(row.office_key) ?? new Map<string, Map<string, HolderRow>>();
+    const slotKey = `${effectiveOfficeKey}\0${key}`;
+    const resolvedRow: HolderRow =
+      effectiveSeatLabel !== null && row.seat_label === undefined
+        ? { ...row, seat_label: effectiveSeatLabel }
+        : row;
+    const names = byOffice.get(effectiveOfficeKey) ?? new Map<string, HolderRow>();
+    const canReplace = !names.has(key) || (remappedSlotKeys.has(slotKey) && !remapped);
+    if (canReplace) {
+      names.set(key, resolvedRow);
+      if (remapped) remappedSlotKeys.add(slotKey);
+      else remappedSlotKeys.delete(slotKey);
+    }
+    byOffice.set(effectiveOfficeKey, names);
+    const officePages =
+      rowsByPage.get(effectiveOfficeKey) ?? new Map<string, Map<string, HolderRow>>();
     const pageRows = officePages.get(row.url) ?? new Map<string, HolderRow>();
-    if (!pageRows.has(key)) pageRows.set(key, row);
+    if (!pageRows.has(key) || !remapped) pageRows.set(key, resolvedRow);
     officePages.set(row.url, pageRows);
-    rowsByPage.set(row.office_key, officePages);
+    rowsByPage.set(effectiveOfficeKey, officePages);
   }
   const holdings: RosterHolding[] = [];
   const placedOffices = new Set<string>();
@@ -7478,6 +7598,12 @@ async function runRosters(
     },
     dryRun,
   );
+  const stateResults = await rowsOf(ctx, 's07-results', state, 'results', BResultSchema);
+  const officeSlugRegistry = await loadSlugRegistry(ctx.bucket, 'offices');
+  const slugIdentityIndex =
+    officeSlugRegistry.size > 0 ? buildSlugIdentityIndex(officeSlugRegistry) : undefined;
+  const winnerSeats = buildWinnerSeatIndex(stateResults, refBySlug, slugIdentityIndex);
+  const officeTitleBySlug = new Map([...titles].map(([slug, rec]) => [slug, rec.title]));
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
@@ -7485,9 +7611,7 @@ async function runRosters(
       state === 'KY' &&
       ctx.today >= KY_PVA_NEW_TERM_START &&
       directories.read.payload.rows.some((r) => r.directory === KY_KACO_OFFICIALS.key)
-        ? kyCertifiedNov2026WinnersByOffice(
-            await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
-          )
+        ? kyCertifiedNov2026WinnersByOffice(stateResults)
         : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
@@ -7501,6 +7625,7 @@ async function runRosters(
           }
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
+      ...(winnerSeats.size > 0 ? { winnerSeats } : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,
@@ -7649,7 +7774,6 @@ async function runRosters(
         bucketFor(k).winners.add(name);
       }
     }
-    const stateResults = await rowsOf(ctx, 's07-results', state, 'results', BResultSchema);
     for (const r of stateResults) {
       if (!r.certified || !r.candidates) continue;
       const ref = refBySlug.get(r.office_key);
@@ -7712,6 +7836,11 @@ async function runRosters(
     await rowsOf(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema),
     refBySlug,
     placeholderPageBodies,
+    {
+      slugIndex: slugIdentityIndex,
+      winnerSeats,
+      officeTitles: officeTitleBySlug,
+    },
   );
   add('', pages.counts);
   appendAll(

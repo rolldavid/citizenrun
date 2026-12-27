@@ -338,19 +338,108 @@ const DISQUALIFIED_SINGLE_SEAT_PRO_TEM =
   /\b(?:mayor\s+pro[- ]?tem(?:pore)?|vice[- ]mayor|deputy[- ]mayor|acting\s+mayor|interim\s+mayor)\b/iu;
 
 /**
- * True when the focused clause naming `name` in `quote` explicitly labels them as former/retired,
- * staff/subordinate/non-voting, or (on a mayor office) Mayor Pro Tem / Vice Mayor / Deputy Mayor.
- * Multi-member councils with an unsized placeholder (`seats: 1`, `officeTypeId: 'city-council'`)
- * keep Vice Mayors and Mayors Pro Tem because they hold a sitting council seat.
+ * Explicit civilian occupations that may follow `former` or `retired` in a sitting officeholder's
+ * biography (e.g., "retired teacher", "former small business owner", "retired Air Force colonel").
+ * Public/civic office titles (`mayor`, `commissioner`, `council member`, `superintendent`,
+ * `city attorney`, `district attorney`, `sheriff`, `judge`, `clerk`, etc.) are intentionally
+ * excluded so former officeholders stay disqualified.
  */
-export function isDisqualifiedHolderQuote(
+const PAST_OCCUPATION_PREFIX = String.raw`(?:(?:u\.?s\.?|united\s+states|army|navy|air\s+force|marine\s+corps|marines|coast\s+guard|national\s+guard|military|public|private|elementary|middle|high|secondary|special\s+education|music|art|math|science|english|history|band|school|college|university|registered|licensed|certified|commercial|airline|software|civil|electrical|mechanical|chemical|industrial|structural|small|local|state|federal|police|fire|corrections?|correctional|postal|railroad|factory|auto|steel|mill|longtime|career)\s+){0,3}`;
+
+const PAST_OCCUPATION_NOUN = String.raw`(?:teachers?|educators?|professors?|instructors?|principals?|coaches?|librarians?|counselors?|nurses?|rns?|doctors?|physicians?|dentists?|pharmacists?|paramedics?|emts?|therapists?|veterinarians?|surgeons?|optometrists?|psychologists?|social\s+workers?|healthcare\s+workers?|engineers?|architects?|accountants?|cpas?|bankers?|realtors?|real\s+estate\s+agents?|brokers?|lawyers?|paralegals?|farmers?|ranchers?|carpenters?|electricians?|plumbers?|mechanics?|machinists?|welders?|contractors?|builders?|pilots?|truck\s+drivers?|drivers?|chefs?|bakers?|barbers?|hairstylists?|scientists?|chemists?|biologists?|physicists?|analysts?|consultants?|economists?|journalists?|reporters?|editors?|writers?|authors?|pastors?|ministers?|clergy|priests?|rabbis?|chaplains?|business\s+owners?|business(?:wo)?m[ae]n|entrepreneurs?|restaurateurs?|grocers?|merchants?|sales(?:persons?|m[ae]n|wom[ae]n)|technicians?|programmers?|developers?|designers?|artists?|musicians?|photographers?|florists?|linem[ae]n|letter\s+carriers?|mail\s+carriers?|postal\s+workers?|railroad\s+workers?|factory\s+workers?|steelworkers?|autoworkers?|millworkers?|miners?|loggers?|fisherm[ae]n|homemakers?|firefighters?|firem[ae]n|police\s+officers?|policem[ae]n|policewom[ae]n|detectives?|troopers?|patrolm[ae]n|correction(?:s|al)\s+officers?|soldiers?|marines?|sailors?|airm[ae]n|veterans?|(?:army|navy|air\s+force|marine(?:\s+corps)?|coast\s+guard|national\s+guard|military)\s+officers?|colonels?|majors?|captains?|sergeants?|lieutenants?|commanders?|generals?|admirals?|chief\s+petty\s+officers?|master\s+sergeants?)`;
+
+const PAST_CIVILIAN_OCCUPATION = new RegExp(
+  String.raw`\b(?:former|retired)\s+${PAST_OCCUPATION_PREFIX}${PAST_OCCUPATION_NOUN}\b`,
+  'giu',
+);
+
+/**
+ * Private-practice `former attorney` / `retired attorney` (never `former city attorney`,
+ * `former district attorney`, `former prosecuting attorney`, `former attorney general`, etc.).
+ */
+const PAST_PRIVATE_ATTORNEY =
+  /\b(?:former|retired)\s+(?:(?:trial|defense|corporate|patent|tax|real\s+estate|family|criminal|civil|private|practicing|litigation)\s+)?attorneys?\b(?!\s+general\b)/giu;
+
+/** Explicit civilian career retirement phrases (never `retired from the board/council/office`). */
+const PAST_RETIRED_FROM_FIELD =
+  /\bretired\s+from\s+(?:teaching|nursing|farming|ranching|medicine|engineering|accounting|banking|business|private\s+practice|law\s+enforcement|the\s+(?:u\.?s\.?\s+)?(?:army|navy|air\s+force|marines|marine\s+corps|coast\s+guard|national\s+guard|military|postal\s+service|fire\s+department|police\s+department))\b/giu;
+
+/** Multi-member board office types where `superintendent` or `city attorney` is always staff. */
+const BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'school-board',
+  'city-council',
+  'county-commission',
+  'township-board',
+  'community-college-board',
+  'water-district-board',
+  'soil-water-conservation-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'fire-district-board',
+  'special-district-other',
+  'board-of-review',
+  'coop-board',
+  'pension-board',
+]);
+
+const SUBORDINATE_MODIFIER = /\b(?:deputy|assistant|associate|chief\s+deputy|acting|interim)\s+$/iu;
+
+function blankOwnTitlePhrase(text: string, phrasePattern: RegExp): string {
+  return text.replace(phrasePattern, (match, offset: number, full: string) => {
+    const before = full.slice(Math.max(0, offset - 25), offset);
+    return SUBORDINATE_MODIFIER.test(before) ? match : ' ';
+  });
+}
+
+function sanitizeFocusedQuote(
+  focused: string,
+  seats: number | null,
+  officeTypeId?: string | null,
+  officeTitle?: string | null,
+): string {
+  let cleaned = focused
+    .replace(PAST_CIVILIAN_OCCUPATION, ' ')
+    .replace(PAST_PRIVATE_ATTORNEY, ' ')
+    .replace(PAST_RETIRED_FROM_FIELD, ' ');
+  const isBoard = officeTypeId != null && BOARD_OFFICE_TYPES.has(officeTypeId);
+  const titleText = officeTitle ?? '';
+
+  if (
+    officeTypeId === 'school-superintendent' ||
+    (!isBoard && seats === 1 && /\bsuperintendent\b/iu.test(titleText))
+  ) {
+    cleaned = blankOwnTitlePhrase(cleaned, /\bsuperintendent\b/giu);
+  }
+  if (!isBoard && titleText !== '') {
+    if (/\bcity\s+attorney\b/iu.test(titleText)) {
+      cleaned = blankOwnTitlePhrase(cleaned, /\bcity\s+attorney\b/giu);
+    } else if (/\bvillage\s+attorney\b/iu.test(titleText)) {
+      cleaned = blankOwnTitlePhrase(cleaned, /\bvillage\s+attorney\b/giu);
+    } else if (/\btownship\s+attorney\b/iu.test(titleText)) {
+      cleaned = blankOwnTitlePhrase(cleaned, /\btownship\s+attorney\b/giu);
+    }
+  }
+  return cleaned;
+}
+
+/**
+ * Returns the disqualifying word/phrase (lowercased, spaces collapsed) when the focused clause
+ * naming `name` in `quote` explicitly labels them as former/retired, staff/subordinate/non-voting,
+ * or (on a mayor office) Mayor Pro Tem / Vice Mayor / Deputy Mayor; null when the quote is
+ * acceptable. Civilian past-occupation phrases (`retired teacher`, `former nurse`) and the office's
+ * own elected title (`superintendent` on a superintendent seat, `city attorney` on an elected city
+ * attorney seat) are blanked before running the disqualifier checks.
+ */
+export function disqualifiedHolderQuoteReason(
   quote: string,
   name: string,
   seats: number | null,
   officeTypeId?: string | null,
-): boolean {
+  officeTitle?: string | null,
+): string | null {
   const needle = tightKey(name);
-  if (needle === '') return false;
+  if (needle === '') return null;
   const segments = quote
     .split(/[\n;|]+/u)
     .map((s) => s.trim())
@@ -362,14 +451,39 @@ export function isDisqualifiedHolderQuote(
       : quote.length <= 160
         ? quote
         : '';
-  if (focused === '') return false;
-  if (DISQUALIFIED_QUOTE_NON_CURRENT.test(focused) || DISQUALIFIED_QUOTE_STAFF.test(focused)) {
-    return true;
+  if (focused === '') return null;
+  const sanitized = sanitizeFocusedQuote(focused, seats, officeTypeId, officeTitle);
+  const nonCurrent = DISQUALIFIED_QUOTE_NON_CURRENT.exec(sanitized);
+  if (nonCurrent !== null) {
+    return nonCurrent[0].toLowerCase().replace(/\s+/gu, ' ');
+  }
+  const staff = DISQUALIFIED_QUOTE_STAFF.exec(sanitized);
+  if (staff !== null) {
+    return staff[0].toLowerCase().replace(/\s+/gu, ' ');
   }
   const mayorOffice =
     officeTypeId === undefined || officeTypeId === null || officeTypeId === 'mayor';
-  if (seats === 1 && mayorOffice && DISQUALIFIED_SINGLE_SEAT_PRO_TEM.test(focused)) {
-    return true;
+  if (seats === 1 && mayorOffice) {
+    const proTem = DISQUALIFIED_SINGLE_SEAT_PRO_TEM.exec(sanitized);
+    if (proTem !== null) {
+      return proTem[0].toLowerCase().replace(/\s+/gu, ' ');
+    }
   }
-  return false;
+  return null;
+}
+
+/**
+ * True when the focused clause naming `name` in `quote` explicitly labels them as former/retired,
+ * staff/subordinate/non-voting, or (on a mayor office) Mayor Pro Tem / Vice Mayor / Deputy Mayor.
+ * Multi-member councils with an unsized placeholder (`seats: 1`, `officeTypeId: 'city-council'`)
+ * keep Vice Mayors and Mayors Pro Tem because they hold a sitting council seat.
+ */
+export function isDisqualifiedHolderQuote(
+  quote: string,
+  name: string,
+  seats: number | null,
+  officeTypeId?: string | null,
+  officeTitle?: string | null,
+): boolean {
+  return disqualifiedHolderQuoteReason(quote, name, seats, officeTypeId, officeTitle) !== null;
 }
