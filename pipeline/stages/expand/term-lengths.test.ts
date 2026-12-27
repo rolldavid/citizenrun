@@ -327,6 +327,7 @@ describe('verified local term lengths (NC)', () => {
       today: '2026-12-27',
       now: new Date(CHECKED_AT),
       newestRetrievedOn: '2026-12-27',
+      heldCycles: new Map(),
     });
 
     const datesFor = (slug: string) =>
