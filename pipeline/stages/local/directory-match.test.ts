@@ -29,6 +29,7 @@ import {
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isPartyChairTitle,
   isTownSupervisorTitle,
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
@@ -4279,5 +4280,237 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records: moRecords,
       }),
     ).toEqual({ slug: 'mo-bates-boone-clerk', seat: null });
+  });
+
+  it('allows only true chair titles onto county party chair offices and rejects other officers', () => {
+    const positiveTitles = [
+      'Chair',
+      'Chairman',
+      'Chairwoman',
+      'Chairperson',
+      'County Chair',
+      'County Chairman',
+      'County Chairperson',
+      'County Party Chair',
+      'Party Chair',
+      'County Central Committee Chair',
+      'County Executive Committee Chair',
+      'Democratic County Chair',
+      'Chair, County Central Committee',
+      'Chair of the County Democratic Party',
+    ];
+    for (const title of positiveTitles) {
+      expect(isPartyChairTitle(title), `expected true for ${title}`).toBe(true);
+    }
+
+    const negativeTitles = [
+      'Vice Chair',
+      'Vice-Chair',
+      '1st Vice Chair',
+      'County Party Vice Chair',
+      'Co-Chair',
+      'Co Chair',
+      'Cochair',
+      'County Co-Chair',
+      'Secretary',
+      'Recording Secretary',
+      'Treasurer',
+      'Assistant Treasurer',
+      'Finance Chair',
+      'Immediate Past Chair',
+      'Past Chair',
+      'Honorary Chair',
+      'Chair Emeritus',
+      'Deputy Chair',
+      'Associate Chair',
+      'Assistant Chair',
+      'Acting Chair',
+      'Interim Chair',
+      'Committee Chair',
+      'Chair of the Finance Committee',
+      'Chair, Hospitality Committee',
+    ];
+    for (const title of negativeTitles) {
+      expect(isPartyChairTitle(title), `expected false for ${title}`).toBe(false);
+    }
+
+    const ilAdamsUnit = {
+      source_key: 'party:IL:17001:democratic',
+      kind: 'party' as const,
+      name: 'Adams County Democratic Party',
+      state: 'IL',
+      county: 'Adams County',
+    };
+    const ilAdamsChairOffice = rowOffice('il-adams-county-democratic-party-county-chair', {
+      jurisdiction_key: ilAdamsUnit.source_key,
+      office_type_id: 'party-committee',
+      title: 'Adams County Democratic Party County Chair',
+      seats: 1,
+      partisan: true,
+      placeholder: false,
+      district_key: 'county_approx:party:IL:17001:democratic',
+    });
+    const ilAdamsPrecinctOffice = rowOffice(
+      'il-adams-county-democratic-party-precinct-committeeperson',
+      {
+        jurisdiction_key: ilAdamsUnit.source_key,
+        office_type_id: 'party-precinct-committee',
+        title: 'Adams County Democratic Party Precinct Committeeperson',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+        district_key: 'county_approx:party:IL:17001:democratic',
+      },
+    );
+    const idGenericOfficerUnit = {
+      source_key: 'party:ID:16001:democratic',
+      kind: 'party' as const,
+      name: 'Ada County Democratic Party',
+      state: 'ID',
+      county: 'Ada County',
+    };
+    const idGenericOfficerOffice = rowOffice('id-ada-democratic-party-officer', {
+      jurisdiction_key: idGenericOfficerUnit.source_key,
+      office_type_id: 'party-committee',
+      title: 'Ada County Democratic Party Officer',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+      district_key: 'county_approx:party:ID:16001:democratic',
+    });
+
+    const records = new Map([
+      [ilAdamsChairOffice.slug, ilAdamsChairOffice],
+      [ilAdamsPrecinctOffice.slug, ilAdamsPrecinctOffice],
+      [idGenericOfficerOffice.slug, idGenericOfficerOffice],
+    ]);
+    const ilUnitOffices = [ilAdamsChairOffice, ilAdamsPrecinctOffice].map(bodyOfficeOf);
+    const idUnitOffices = [idGenericOfficerOffice].map(bodyOfficeOf);
+
+    for (const title of ['Chair', 'County Chair', 'County Party Chair']) {
+      expect(
+        matchPartyOffice({
+          officeTitle: title,
+          seat: null,
+          unitName: ilAdamsUnit.name,
+          unitOffices: ilUnitOffices,
+          records,
+        }),
+        `expected chair placement for ${title}`,
+      ).toEqual({ slug: ilAdamsChairOffice.slug, seat: null });
+    }
+
+    for (const title of [
+      'Vice Chair',
+      'Co-Chair',
+      'Secretary',
+      'Treasurer',
+      'Finance Chair',
+      'Immediate Past Chair',
+      'County Central Committee Vice Chair',
+      'County Central Committee Finance Chair',
+      'County Central Committee Immediate Past Chair',
+    ]) {
+      const placed = matchPartyOffice({
+        officeTitle: title,
+        seat: null,
+        unitName: ilAdamsUnit.name,
+        unitOffices: ilUnitOffices,
+        records,
+      });
+      expect(placed === null || 'listed' in placed, `expected rejection for ${title}`).toBe(true);
+    }
+
+    // A non-chair county party committee office still accepts non-chair officers.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Vice Chair',
+        seat: null,
+        unitName: idGenericOfficerUnit.name,
+        unitOffices: idUnitOffices,
+        records,
+      }),
+    ).toEqual({ slug: idGenericOfficerOffice.slug, seat: null });
+
+    // End-to-end IL party book rows: only the chair lands on the single chair office (no 4-way clash).
+    const placedRows = placeDirectoryRows({
+      units: [ilAdamsUnit],
+      offices: ilUnitOffices,
+      records,
+      outcomes: { 'il-sbe-officials': 'ok' },
+      rows: [
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'County Party Chair',
+          holder: syntheticHolder('Laura Bennett', 'Laura', 'Bennett'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | County Party Chair | Laura Bennett',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Vice Chair',
+          holder: syntheticHolder('Marcus Vance', 'Marcus', 'Vance'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Vice Chair | Marcus Vance',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Secretary',
+          holder: syntheticHolder('Claire Dawson', 'Claire', 'Dawson'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Secretary | Claire Dawson',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Treasurer',
+          holder: syntheticHolder('Samuel Ortega', 'Samuel', 'Ortega'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Treasurer | Samuel Ortega',
+          readOn: TODAY,
+        }),
+      ],
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placedRows.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [ilAdamsChairOffice.slug, 'Laura Bennett'],
+    ]);
+    expect(placedRows.counts['no_office']).toBe(3);
   });
 });

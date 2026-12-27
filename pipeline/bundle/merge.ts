@@ -1170,10 +1170,13 @@ export function mergedValueOf(
 }
 
 export {
+  STATE_HOLDER_DROP_ALARM_PERCENT,
+  detectStateHolderDropAlarms,
   detectStateHolderDrops,
   emitBundleDirectoryFunnelLogs,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './directory-funnel.ts';
 export type {
@@ -1183,4 +1186,5 @@ export type {
   PreviousStateHolderCountsResult,
   PreviousStateHolderUnavailableReason,
   StateHolderDrop,
+  StateHolderDropAlarmCheck,
 } from './directory-funnel.ts';

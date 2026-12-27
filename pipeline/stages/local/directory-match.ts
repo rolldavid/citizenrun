@@ -2320,6 +2320,70 @@ export function matchCountySeatOffice(input: {
   return null;
 }
 
+const PARTY_CHAIR_WORD = /\bchair(?:man|woman|person)?\b/iu;
+const PARTY_CHAIR_DISQUALIFIERS =
+  /\b(?:vice|co|deputy|associate|assistant|past|former|immediate|honorary|emeritus|interim|acting|ex[-\s]?officio|pro\s+tem|secretary|treasurer|finance|fundraising|membership|communications?|rules|political|campaign|platform|audit|budget|credentials|bylaws|events?|outreach|legislative|precinct|ward|district|town|township|city|municipal|state|subcommittee|1st|2nd|3rd|4th|first|second|third|fourth)\b|\b(?:vice|co)[-\s]?chair/iu;
+const PARTY_CHAIR_ALLOWED_MODIFIERS: ReadonlySet<string> = new Set([
+  'county',
+  'parish',
+  'borough',
+  'party',
+  'central',
+  'executive',
+  'committee',
+  'democratic',
+  'republican',
+  'libertarian',
+  'green',
+  'the',
+]);
+
+/**
+ * True only when a directory row title names the county/party chair itself (e.g. `Chair`,
+ * `County Chair`, `County Party Chair`, `County Central Committee Chair`), rejecting deputy,
+ * vice, co-chair, past/honorary, functional subcommittee, and other officer titles.
+ */
+export function isPartyChairTitle(rawTitle: string): boolean {
+  const cleaned = rawTitle.trim().replace(/\s+/gu, ' ');
+  if (cleaned === '') return false;
+  if (!PARTY_CHAIR_WORD.test(cleaned)) return false;
+  if (PARTY_CHAIR_DISQUALIFIERS.test(cleaned)) return false;
+
+  // Separate an optional trailing committee/party qualifier (`Chair, County Central Committee` or
+  // `Chair of the County Democratic Party`) and validate every qualifier word against the allowlist.
+  const qualifierMatch = /^(.*?)(?:\s*,\s*|\s+of\s+(?:the\s+)?)(.+)$/iu.exec(cleaned);
+  let head = cleaned;
+  if (qualifierMatch?.[1] !== undefined && qualifierMatch[2] !== undefined) {
+    const tailTokens = qualifierMatch[2].trim().toLowerCase().split(' ');
+    const tailLast = tailTokens[tailTokens.length - 1];
+    if (
+      (tailLast !== 'committee' && tailLast !== 'party') ||
+      tailTokens.some((tok) => !PARTY_CHAIR_ALLOWED_MODIFIERS.has(tok))
+    ) {
+      return false;
+    }
+    head = qualifierMatch[1].trim();
+  }
+
+  const tokens = head.toLowerCase().split(' ');
+  const last = tokens.pop();
+  if (last === undefined || !/^chair(?:man|woman|person)?$/u.test(last)) {
+    return false;
+  }
+  if (tokens.some((tok) => !PARTY_CHAIR_ALLOWED_MODIFIERS.has(tok))) {
+    return false;
+  }
+  // Reject bare `Committee Chair` without county/party/central/executive scope.
+  if (tokens.length === 1 && tokens[0] === 'committee') {
+    return false;
+  }
+  return true;
+}
+
+function isPartyChairOfficeTitle(officeTitle: string): boolean {
+  return PARTY_CHAIR_WORD.test(officeTitle) && !/\bvice[-\s]?chair/iu.test(officeTitle);
+}
+
 const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?committee/iu;
 const PARTY_WARD_TOWNSHIP_TITLE =
   /^(?:(?:democratic|republican|libertarian|green)\s+)?(?:ward|township)\s+(?:or\s+(?:ward|township)\s+)?committee(?:man|woman|person|member|officer|chair(?:man|woman|person)?)\b/iu;
@@ -2871,6 +2935,13 @@ export function matchPartyOffice(input: {
       if (rec === undefined) return false;
       if (rec.placeholder && o.officeTypeId !== 'party-precinct-committee') return false;
       if (
+        o.officeTypeId === 'party-committee' &&
+        isPartyChairOfficeTitle(rec.title) &&
+        !isPartyChairTitle(rawTitle)
+      ) {
+        return false;
+      }
+      if (
         hasVtdPrecinctOffices &&
         o.officeTypeId === 'party-precinct-committee' &&
         !isPerPrecinctPartyOffice(rec)
@@ -2973,7 +3044,12 @@ export function matchPartyOffice(input: {
   });
   if (countyCommitteeOffices.length === 0) return { listed: 'no_office' };
   if (countyCommitteeOffices.length === 1 && countyCommitteeOffices[0] !== undefined) {
-    return { slug: countyCommitteeOffices[0].slug, seat: input.seat };
+    const only = countyCommitteeOffices[0];
+    const onlyTitle = input.records.get(only.slug)?.title ?? '';
+    if (isPartyChairOfficeTitle(onlyTitle) && !isPartyChairTitle(rawTitle)) {
+      return { listed: 'no_office' };
+    }
+    return { slug: only.slug, seat: input.seat };
   }
   return { listed: 'seat_unknown' };
 }
