@@ -1,12 +1,21 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
 import { renderWithProviders } from '@/test/render';
 import { Text } from '@/ui/components/text';
 
 import { FoldControl, useFold } from './fold';
+
+// react-native-svg names its CommonJS build as `main`, which loads the phone files; the module build is
+// the one that draws on the web, and it looks an asset up through a module only the bundler provides.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a button loads no asset');
+  },
+}));
 
 function List({ total }: { total: number }): JSX.Element {
   const fold = useFold(total, 3);
