@@ -716,6 +716,21 @@ function assembleState(
         term_end: fact.value,
         field_meta: { ...holder.field_meta, term_end: meta },
       };
+    } else if (
+      fact.field === 'until' &&
+      typeof fact.value === 'string' &&
+      IsoDateSchema.safeParse(fact.value).success &&
+      holder.until === null
+    ) {
+      const nextMeta = { ...holder.field_meta };
+      delete nextMeta['term_ended_on'];
+      const nextHolder: BOfficeholder = {
+        ...holder,
+        until: fact.value,
+        field_meta: nextMeta,
+      };
+      delete nextHolder.term_ended_on;
+      rows.officeholders[at] = nextHolder;
     }
   }
 
