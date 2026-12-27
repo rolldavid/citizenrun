@@ -531,6 +531,8 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
   /** The second finger came down: everything is measured from here. */
   const join = (one: TouchData, other: TouchData): void => {
     'worklet';
+    // Two fingers are no press, though they never move.
+    spreads.set(true);
     const { held, pivots } = takeTwo(one, other);
     if (held.kind !== 'move' && held.kind !== 'photo') return;
     if (hands.get() === 0) grab.set(held);
