@@ -1331,6 +1331,8 @@ import {
   OPEN_DATA_WORKS_OFFICIALS,
   readOpenDataWorksOfficials,
 } from '../sources/state-local-rosters/open-data-works.ts';
+import { MINUTES_ATTENDANCE_SOURCE_ID } from '../sources/minutes-attendance.ts';
+import { readMinutesAttendanceDirectory } from '../records/minutes.ts';
 import { isTxStateManagedSchoolDistrict } from '../sources/tx-state-managed-school-districts.ts';
 import {
   DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
@@ -5942,6 +5944,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_DALLAS_TAX_DISTRICTS.key,
     TX_MONTGOMERY_TAX_DISTRICTS.key,
     'va-election-winners',
+    MINUTES_ATTENDANCE_SOURCE_ID,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -6007,16 +6010,33 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current full-list holdings before carried ones, then partial/audit fallbacks, and
-  // surety-bond fallbacks (`in-gateway-bonds`) very last so newer directories and certified
-  // winners always take precedence while matching names still corroborate.
+  // Process current full-list holdings before carried ones, then partial/audit fallbacks, then
+  // surety-bond fallbacks (`in-gateway-bonds`), and minutes-attendance fallbacks very last so
+  // official directories, pages, and certified winners always take precedence while matching names
+  // still corroborate without causing conflicting-list wipes.
   const isBondFallback = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' && holding.directory === 'in-gateway-bonds';
+  const isMinutesAttendanceFallback = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' && holding.directory === MINUTES_ATTENDANCE_SOURCE_ID;
+  const minutesAttendanceCandidatesByOffice = new Map<string, Set<string>>();
+  for (const h of input.holdings) {
+    if (!isMinutesAttendanceFallback(h)) continue;
+    const clean = withoutContactData(h);
+    if (clean === null) continue;
+    const nameKey = holderNameKey(clean.first, clean.last, clean.name);
+    if (nameKey === null) continue;
+    const set = minutesAttendanceCandidatesByOffice.get(h.officeKey) ?? new Set<string>();
+    set.add(nameKey);
+    minutesAttendanceCandidatesByOffice.set(h.officeKey, set);
+  }
   const orderedHoldings = [
     ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
     ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
-    ...input.holdings.filter((h) => isFallbackHolding(h) && !isBondFallback(h)),
+    ...input.holdings.filter(
+      (h) => isFallbackHolding(h) && !isBondFallback(h) && !isMinutesAttendanceFallback(h),
+    ),
     ...input.holdings.filter((h) => isBondFallback(h)),
+    ...input.holdings.filter((h) => isMinutesAttendanceFallback(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -6129,6 +6149,19 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           0,
           officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
         );
+        if (isMinutesAttendanceFallback(holding)) {
+          const allAttendanceKeys =
+            minutesAttendanceCandidatesByOffice.get(holding.officeKey) ?? new Set<string>();
+          const existingKeys = new Set(existingRows.map((row) => keyOf(row.person_key)));
+          let distinctNewAttendance = 0;
+          for (const candidateKey of allAttendanceKeys) {
+            if (!existingKeys.has(candidateKey)) distinctNewAttendance += 1;
+          }
+          if (existingRows.length + distinctNewAttendance > maxNamedSeats) {
+            bump('roster_fallback_superseded');
+            continue;
+          }
+        }
         if (
           existingRows.length >= maxNamedSeats ||
           (seat !== null &&
@@ -10367,6 +10400,24 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
           errorClass: errorClassOf(error),
         });
         reads.push({ kind: 'failed', directory: OPEN_DATA_WORKS_OFFICIALS.key });
+      }
+    }
+    if (!skip.has(MINUTES_ATTENDANCE_SOURCE_ID)) {
+      try {
+        const minutesAttendanceRead = await readMinutesAttendanceDirectory(ctx, state);
+        if (
+          minutesAttendanceRead !== null &&
+          minutesAttendanceRead.kind === 'ok' &&
+          minutesAttendanceRead.rows.length > 0
+        ) {
+          reads.push(minutesAttendanceRead);
+        }
+      } catch (error) {
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory: MINUTES_ATTENDANCE_SOURCE_ID,
+          errorClass: errorClassOf(error),
+        });
       }
     }
     if (sitesFor(state).length && units.length) {
