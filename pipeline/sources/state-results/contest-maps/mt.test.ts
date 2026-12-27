@@ -28,6 +28,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:300001', kind: 'county', name: 'Missoula County', parentKey: null },
   { key: 'census:300003', kind: 'county', name: 'Cascade County', parentKey: null },
   { key: 'census:300002', kind: 'city', name: 'Butte-Silver Bow', parentKey: null },
+  { key: 'census:300004', kind: 'county', name: 'Beaverhead County', parentKey: null },
+  { key: 'census:300005', kind: 'city', name: 'Anaconda-Deer Lodge County', parentKey: null },
   { key: 'census:300100', kind: 'city', name: 'Missoula city', parentKey: null },
 ];
 
@@ -163,6 +165,60 @@ const OFFICES: readonly ContestOffice[] = [
     title: 'Montana District Court Judge, 4th Judicial District, Department 2',
     jurisdictionKey: 'state:MT',
     districtKey: 'county_union:MT:court-district-4',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-dc-20-dept2',
+    title: 'Montana District Court Judge, 20th Judicial District, Department 2',
+    jurisdictionKey: 'state:MT',
+    districtKey: 'county_union:MT:court-district-20',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-jp-1',
+    title: 'Missoula County Justice of the Peace, Department 1',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-jp-2',
+    title: 'Missoula County Justice of the Peace, Department 2',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-beav-jp',
+    title: 'Beaverhead County Justice of the Peace',
+    jurisdictionKey: 'census:300004',
+    districtKey: 'census:300004',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-bsb-jp-1',
+    title: 'Butte-Silver Bow Justice of the Peace, Court 1',
+    jurisdictionKey: 'census:300002',
+    districtKey: 'census:300002',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-adl-jp',
+    title: 'Anaconda-Deer Lodge Justice of the Peace',
+    jurisdictionKey: 'census:300005',
+    districtKey: 'census:300005',
     officeTypeId: 'trial-judge',
     seats: 1,
     placeholder: false,
@@ -378,7 +434,7 @@ describe('MT results contest map', () => {
         row('JUSTICE OF THE PEACE DEPT. 1', { jurisdiction_text: 'Missoula County' }),
         PARSE,
       ),
-    ).toBe('mt-miss-jp');
+    ).toBe('mt-miss-jp-1');
     // Conflicting title county vs page county must be rejected.
     expect(
       resolveOffice(row('Cascade County Sheriff', { jurisdiction_text: 'Missoula County' }), PARSE),

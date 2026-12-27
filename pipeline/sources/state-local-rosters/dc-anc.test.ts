@@ -201,14 +201,20 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     expect(readAncProfile(roster('3/4G', profile('34g').seats), p, today)).toBeNull();
   });
 
-  it('continues reading profiles past the January 2 term start while rejecting pre-period reads', () => {
+  it('continues reading profiles past the January 2 term start when turnover is verified while rejecting pre-period and unverified post-term reads', () => {
     const p = profile('1a');
     const html = roster('1A', p.seats);
     expect(readAncProfile(html, p, '2026-12-17')).toBeNull();
     expect(readAncProfile(html, p, '2026-12-31')).toHaveLength(10);
     expect(readAncProfile(html, p, '2027-01-01')).toHaveLength(10);
-    expect(readAncProfile(html, p, '2027-01-02')).toHaveLength(10);
-    expect(readAncProfile(html, p, '2027-01-10')).toHaveLength(10);
+    // Without verified 2027 turnover context, post-term reads stay gated.
+    expect(readAncProfile(html, p, '2027-01-02')).toBeNull();
+    const verifiedTurnover = {
+      certifiedWinners: new Map(p.seats.map((seat, i) => [seat, person(fixtureName(i))])),
+      priorHolders: new Map(),
+    };
+    expect(readAncProfile(html, p, '2027-01-02', verifiedTurnover)).toHaveLength(10);
+    expect(readAncProfile(html, p, '2027-01-10', verifiedTurnover)).toHaveLength(10);
   });
   it('requires an exact district, date, source, city and single-seat record even for cached rows', () => {
     const p = profile('1a');
@@ -303,22 +309,21 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       ...input,
       today: '2027-01-04',
       checkedAt: '2027-01-04T12:00:00.000Z',
+      dcAncTurnover: {
+        certifiedWinners: new Map([['1A01', person(row.name)]]),
+        priorHolders: new Map(),
+      },
       rows: [{ ...row, read_on: '2027-01-03' }],
     });
     expect(currentNewJan4.holdings).toHaveLength(1);
     expect(currentNewJan4.holdings[0]?.termEndedOn).toBeUndefined();
-    const freshJan4 = placeDirectoryRows({
+    const unverifiedJan4 = placeDirectoryRows({
       ...input,
       today: '2027-01-04',
       checkedAt: '2027-01-04T12:00:00.000Z',
       rows: [{ ...row, first_seen_on: '2026-12-20', read_on: '2027-01-03' }],
     });
-    expect(freshJan4.holdings).toHaveLength(1);
-    expect(freshJan4.holdings[0]).toMatchObject({
-      officeKey: 'anc-seat',
-      seatLabel: '1A01',
-      termEndedOn: '2027-01-01',
-    });
+    expect(unverifiedJan4.holdings).toEqual([]);
     expect(
       placeDirectoryRows({
         ...input,

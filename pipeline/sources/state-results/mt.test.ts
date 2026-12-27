@@ -7,6 +7,7 @@ import {
   MT_RESULT_CATEGORIES,
   SOURCE,
   SOURCE_IDS,
+  aggregateMtCountyDateExports,
   mtCategoryUrl,
   mtCountyNameFromStored,
   MT_JUDICIAL_DISTRICT_COUNTIES,
@@ -108,7 +109,7 @@ describe('mt-results', () => {
       resolver: 'inventory',
       certifiedLabel: null,
       severalPerDate: true,
-      parserVersion: 2,
+      parserVersion: 3,
     });
     expect(mtCountyResults).toMatchObject({
       id: 'mt-county-results',

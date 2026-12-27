@@ -125,7 +125,14 @@ export function caCountyFact(s: CaCountySource, parts: readonly string[], day: s
   const asOf = date.toISOString().slice(0, 10);
   if (asOf < s.earliest || asOf > day) return null;
   const county = sheriff ? area : area.replace(/^\d+\. /u, '');
-  if (!caCountyPeriod(s, day, county, asOf)) return null;
+  if (!caCountyPeriod(s, day)) return null;
+  if (
+    s.key === 'ca-cssa-sheriffs' &&
+    ((county === 'Los Angeles' && asOf < '2026-12-07' && day >= '2026-12-07') ||
+      (county === 'San Bernardino' && asOf < '2027-01-04' && day >= '2027-01-04'))
+  ) {
+    return null;
+  }
   const i = caCounties.indexOf(county);
   if (
     i < 0 ||

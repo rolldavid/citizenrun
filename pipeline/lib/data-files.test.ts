@@ -3708,7 +3708,7 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(75);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
   });
@@ -3772,10 +3772,18 @@ describe('campaign finance source register entries', () => {
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(10);
     expect(entries.map((entry) => entry.id)).toEqual([
       'ar-2026-boone-county-assessor',
       'tx-2026-house-93',
+      'in-2026-richland-township-monroe-trustee',
+      'in-2026-richland-township-monroe-board-thrasher',
+      'in-2026-richland-township-monroe-board-thomsen',
+      'in-2026-richland-township-monroe-board-willibey',
+      'nv-2026-assembly-3',
+      'nv-2026-assembly-37',
+      'nv-2024-senate-6',
+      'nv-2026-district-court-8-dept-6',
     ]);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);

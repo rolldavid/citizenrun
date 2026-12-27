@@ -18,7 +18,6 @@ import {
   unjoinedConnecticutTowns,
 } from './joins.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
-import { loadUnitOverrides } from '../../lib/data-files.ts';
 import { applyUnitOverrides, isUnitEndedOn, isUnitOverrideActive, unitKind } from './listing.ts';
 
 const JOINS = join(import.meta.dirname, '..', '..', '__fixtures__', 's01', 'joins');

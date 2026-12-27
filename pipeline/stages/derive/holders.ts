@@ -1372,7 +1372,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             if (office.seats === 1) break;
             continue;
           }
-          const candidateWinners = (candidateResult.candidates ?? []).filter((c) => c.winner);
+          const candidateWinners = resultWinners(candidateResult);
           if (candidateWinners.length === 0) {
             const cycleYear = cycleYearOf(candidateResult, electing);
             if (classifyZeroWinnerResult(candidateResult) === 'no_winner') {
