@@ -29,6 +29,10 @@ import {
   MT_DEMOCRATIC_COUNTY_OFFICERS,
   readMtDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/mt-party-batch1.ts';
+import {
+  MT_SILVER_BOW_PRECINCT_COMMITTEE,
+  readMtSilverBowPrecinctCommittee,
+} from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
@@ -39,6 +43,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_OPI_TRUSTEES.key, (ctx) => readMtOpiTrustees(ctx)],
   [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
   [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
+  [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [];
+export const GATED_READERS: readonly string[] = [MT_SILVER_BOW_PRECINCT_COMMITTEE.key];

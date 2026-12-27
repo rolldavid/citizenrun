@@ -1,6 +1,6 @@
 // Denton County Republican Party Precinct Chair roster.
-// Reads only Precinct Number and Precinct Chair from the public TablePress directory,
-// omitting City, ZIP, vacancies, and pending applications.
+// Reads only Precinct Number and Precinct Chair (including explicit Vacant rows)
+// from the public TablePress directory, omitting City, ZIP, and pending applications.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -34,7 +34,7 @@ export const TX_DENTON_REPUBLICAN_CHAIRS: DirectorySource = {
   },
   fields: ['holder', 'party', 'seat', 'officeTitle'],
   notes:
-    'Current Denton County Republican precinct chair table. Reads only precinct number and chair name; skips Vacant, Application In, City and ZIP columns.',
+    'Current Denton County Republican precinct chair table. Reads only precinct number and chair name plus explicit Vacant rows with dated quotes; skips Application In, City and ZIP columns.',
 };
 
 const EXPECTED_TITLE = 'Precinct Chairs - Denton County GOP';
@@ -79,6 +79,7 @@ export function parseDentonParty(html: string, today: string): DirectoryRead {
     bodyPage: null,
     pagesRead: 1,
     totalRecords: bodyRows.length,
+    keepPrintedVacancies: true,
   });
 }
 

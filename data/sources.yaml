@@ -8392,7 +8392,7 @@
   robots_checked_on: 2026-12-07
   ci_status: unknown
   state: WA
-  notes: 'The races scheduled for election for years 2026 through 2032, with the incumbent, term, and filing fee of each. Robots, voter.votewa.gov: /robots.txt answered 404 to the pipeline''s fetcher on 2026-12-07, so every path is allowed (RFC 9309, 4xx); ScheduledRaces.aspx answered 200. Terms: the Secretary of State''s web sites privacy policy, as for wa-sos. Loading ScheduledRaces.aspx?y=YEAR and posting back that page''s hidden ASP.NET fields with the Export to CSV control returns the CSV for that scheduled year. Columns: District, Lead County, County, Office, Term (e.g. "4-year Regular term, Partisan", "6-year Regular term, Nonpartisan", "2-year Unexpired term, Nonpartisan", "4-year Short & Full term, Nonpartisan"), Incumbent, Filing Fee. No personal data. The local directory reader (wa-race-list.ts) excludes federal, precinct committee, and charter review rows, joins districts to Census units via data/wa-list-district-to-census.csv by lead county, unit kind, and number, withholds incoming winners before their statutory first day of term, respects printed 6-year and 4-year port terms, preserves Vacant answers, requires county-list corroboration before marking appointed, and reconciles seat-by-seat against disclosure rows.'
+  notes: 'The races scheduled for election, with the incumbent and filing fee of each. Robots, voter.votewa.gov: /robots.txt answered 404 to the pipeline''s fetcher on 2026-12-07, so every path is allowed (RFC 9309, 4xx); ScheduledRaces.aspx answered 200. Terms: the Secretary of State''s web sites privacy policy, as for wa-sos. The page is a grid with a Year and a County select and an Export to CSV control; the export, pressed on the page as loaded, returns the whole list (16,803 rows on 2026-12-07, every county), and choosing a year changes neither the grid nor the export, so the list carries no year: on 2026-12-07 every row was a 2026 race. Columns: District, Lead County, County, Office, Term (for example "4-year Regular term, Partisan", "2-year Unexpired term, Nonpartisan", "2-year Short & Full term, Partisan"), Incumbent, Filing Fee ("$676.88"). No personal data. Lead County "State" marks the 155 races the Secretary of State files (federal, legislative, Supreme Court, Court of Appeals, superior court); every other row is a county auditor''s race (precinct committee officers at $0.00, county, city, port, fire, public utility and other district offices). The Incumbent of a race decided at the November 2026 general names, once the results are certified, the winner (Congressional District 4: Amanda McKinney, whose term begins January 2027), so it is not the holder of the day between certification and the start of the term. The Filing Fee is one percent of the salary in force in the filing week (RCW 29A.24.091): $676.88 for a legislator in 2026, 1% of the commission''s salary from July 1, 2025 ($67,688), not of the current $72,494. The snapshot archiver stores the export each day (data/snapshot-sources.yaml); no stage reads it yet.'
   cadence: daily
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
   recipe: wa-scheduled-races-export
@@ -66886,19 +66886,17 @@
   url: https://services3.arcgis.com/dxRQUfTDNtfqZ301/arcgis/rest/services/VotingPrecinct/FeatureServer/0
   terms_url: https://www.arcgis.com/home/item.html?id=b7df95c78668407280a7dead8e26aad0
   terms_read_on: 2026-12-27
-  basis: The Michigan GIS Open Data item terms state the dataset is a public record with no restrictions on use, reproduction, or distribution, provided as-is without warranty. Only precinct identifiers, labels, and polygon boundaries are used.
+  basis: 'The Michigan GIS Open Data item terms state the dataset is a public record with no restrictions on use, reproduction, or distribution, provided as-is without warranty. Only precinct identifiers, labels, and polygon boundaries are used.'
   licence_spdx: null
   attribution: Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts
   robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MI
-  notes: Official 2026 Voting Precincts ArcGIS FeatureServer (3,895 precincts across all 83 counties, last edited 2026-09-29, editingInfo.lastEditDate 1790715932261). Paginated GeoJSON query (maxRecordCount 2000). Replaces 2020 Census VTDs in Michigan. services3.arcgis.com/robots.txt returns 403 Invalid URL; public ArcGIS REST query endpoint serves open government boundaries.
+  notes: 'Official 2026 Voting Precincts ArcGIS FeatureServer (3,895 precincts across all 83 counties, last edited 2026-09-29, editingInfo.lastEditDate 1790715932261). Paginated GeoJSON query (maxRecordCount 2000). Replaces 2020 Census VTDs in Michigan. services3.arcgis.com/robots.txt returns 403 Invalid URL; public ArcGIS REST query endpoint serves open government boundaries.'
   cadence: yearly
   fetch_class: api
-  schedule:
-    workflow: pipeline-base.yml
-    job: base
-    cron: 23 6 20 10 *
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: in-gio-precincts
   kind: dataset
   name: Indiana 2026 voting district boundaries
@@ -66906,44 +66904,45 @@
   url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0
   terms_url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0?f=json
   terms_read_on: 2026-12-27
-  basis: The Indiana General Assembly and Indiana Geographic Information Office publish official annual voting district boundaries on IndianaMap ArcGIS REST services for public election and redistricting use. Only county FIPS, precinct identifiers, labels, and polygon boundaries are used.
+  basis: 'The Indiana General Assembly and Indiana Geographic Information Office publish official annual voting district boundaries on IndianaMap ArcGIS REST services for public election and redistricting use. Only county FIPS, precinct identifiers, labels, and polygon boundaries are used.'
   licence_spdx: null
   attribution: Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries
   robots_checked_on: 2026-12-27
   ci_status: unknown
   state: IN
-  notes: Official 2026 Voting District Boundaries ArcGIS FeatureServer (5,121 precincts across all 92 counties, last edited 2026-09-11, editingInfo.lastEditDate 1789143936101). Paginated GeoJSON query ordered by lowercase objectid (maxRecordCount 2000), keyed by county via p26_stfid because precinct names repeat across counties. Replaces 2020 Census VTDs in Indiana.
+  notes: 'Official 2026 Voting District Boundaries ArcGIS FeatureServer (5,121 precincts across all 92 counties, last edited 2026-09-11, editingInfo.lastEditDate 1789143936101). Paginated GeoJSON query ordered by lowercase objectid (maxRecordCount 2000), keyed by county via p26_stfid because precinct names repeat across counties. Replaces 2020 Census VTDs in Indiana.'
   cadence: yearly
   fetch_class: api
-  schedule:
-    workflow: pipeline-base.yml
-    job: base
-    cron: 23 6 20 10 *
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: in-precinct-committeemen
   kind: crawl_host
-  name: Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)
-  publisher: Indiana Election Division
+  name: 'Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)'
+  publisher: 'Indiana Election Division'
   url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: 2026-12-27
-  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.
+  basis: 'Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.'
   licence_spdx: null
-  attribution: Indiana Election Division
+  attribution: 'Indiana Election Division'
   robots_checked_on: 2026-12-27
   ci_status: unknown
   state: IN
-  hosts:
-    - enr.indianavoters.in.gov
-    - www.in.gov
+  hosts: [enr.indianavoters.in.gov, www.in.gov]
   certified_label: Certified=T
   fetch_class: adapter
   notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
   cadence: on_publication
   publication:
-    name: Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists
-    every_days: 730
+    {
+      name: 'Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists',
+      every_days: 730,
+    }
   schedule:
-    none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.'
+    {
+      none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.',
+    }
+
 - id: az-maricopa-precinct-committeemen
   kind: crawl_host
   name: Maricopa County Precinct Committeemen (2026-2028)
@@ -67550,3 +67549,665 @@
   notes: 'Live-checked 2026-12-27: docs.legis.wisconsin.gov/robots.txt (200) disallows only /frame, /scroll/, /feed/, /doc/feed/, /breadcrumbs/, /preferences, /search, and one LRB report PDF; /2027/legislators/* and /2027/related/journals/* are allowed. /2027/legislators/{assembly,senate} return 404 until the session opens on 2027-01-04; structure verified live against /2025/legislators/assembly (99 districts), /2025/legislators/senate (33 districts; 17 odd districts turn over in 2027 while 16 even districts hold over), and the 2025-01-06 opening journals (HTML + two-column PDF fallback).'
   cadence: daily
   schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+- id: id-nyt-2024-precincts
+  kind: dataset
+  name: Idaho 2024 precinct boundaries and labels
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-27
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: ID
+  notes: '971 precincts across all 44 Idaho counties (1-to-1 GEOID parity with ID-precincts-with-results.csv.gz). Replaces 2020 Census VTDs in Idaho so renumbered counties such as Ada match 2024/2026 precinct labels first.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: oh-nyt-2024-precincts
+  kind: dataset
+  name: Ohio 2024 precinct boundaries and labels
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-27
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation built from official Ohio county precinct boundaries. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: OH
+  notes: '8,876 polygon precincts across all 88 Ohio counties (1 upstream feature 39113-RIVERSIDE-C carries null geometry and is skipped). Replaces 2020 Census VTDs in Ohio; Franklin County keeps its county-level township/ward committee structure.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mt-msl-precincts
+  kind: dataset
+  name: Montana 2026 voting precinct boundaries and labels
+  publisher: Montana State Library (Administrative Boundaries Framework)
+  url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  terms_url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19?f=json
+  terms_read_on: 2026-12-27
+  basis: 'Official Montana State Library Administrative Boundaries Framework Voting Precincts ArcGIS FeatureServer layer (layer 19). Public state GIS framework dataset; reads only COUNTYFP20, NUMBER, NAME, OBJECTID, and polygon boundaries.'
+  licence_spdx: null
+  attribution: Montana State Library, Administrative Boundaries Framework (Voting Precincts)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  notes: '728 current voting precincts across all 56 Montana counties (last edited 2026-10-20), matched on COUNTYFP20 and NUMBER with leading zeros stripped. Replaces 2020 Census VTDs across Montana.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mt-silver-bow-precinct-committee
+  kind: crawl_host
+  name: 'Silver Bow County 2026 Primary Precinct Committee Filings'
+  publisher: 'Butte-Silver Bow Clerk and Recorder / Election Office'
+  url: https://www.bsbmt.gov/DocumentCenter/View/37163/Candidates-Filed-for-2026-Federal-Primary-Election
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official post-deadline 2026 primary candidate filing list published by Butte-Silver Bow Election Office (MCA 13-38-201). Seats unopposed sole filers elected by acclamation and marks non-filed precinct seats as No candidate filed without personal contact fields.'
+  licence_spdx: null
+  attribution: 'Butte-Silver Bow Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  hosts: [www.bsbmt.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (updated 3/5/26): 29 sole filers (18 Republican, 11 Democratic) across 17 precincts and 95 non-filed seats across all 31 Silver Bow precincts (124 seats total) with zero contact PII.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  publication:
+    { name: 'Butte-Silver Bow primary candidate filings', every_days: 730 }
+
+- id: mo-st-charles-republican-committee
+  kind: crawl_host
+  name: 'St. Charles County Republican Central Committee Roster'
+  publisher: 'St. Charles County Election Authority'
+  url: https://sccmo.org/DocumentCenter/View/20605/Republican-Party-Township-Committee-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official St. Charles County Election Authority Township Central Committee PDF (RSMo 115.607). Drops E-Mail column and footer phone number at parse time; preserves printed VACANT seats with the internal PDF as-of date.'
+  licence_spdx: null
+  attribution: 'St. Charles County Election Authority'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MO
+  hosts: [sccmo.org, www.sccmo.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (as of 10/31/2026): 27 filled township seats and 1 explicitly printed VACANT seat across 14 townships with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-st-charles-democratic-committee
+  kind: crawl_host
+  name: 'St. Charles County Democratic Central Committee Roster'
+  publisher: 'St. Charles County Election Authority'
+  url: https://www.sccmo.org/DocumentCenter/View/21574/Democratic-Party-Township-Committee-2022_9-6-23
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official St. Charles County Election Authority Township Central Committee PDF (RSMo 115.607). Reads the internal as-of date rather than the upload filename, drops E-Mail column and footer phone number at parse time, and preserves printed VACANT seats.'
+  licence_spdx: null
+  attribution: 'St. Charles County Election Authority'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MO
+  hosts: [sccmo.org, www.sccmo.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (as of 11/05/2026): 20 filled township seats and 8 explicitly printed VACANT seats across 14 townships with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-contra-costa-civera-central-committee
+  kind: crawl_host
+  name: 'Contra Costa County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Contra Costa County Elections'
+  url: https://pastresults.contracostavote.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Contra Costa County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Contra Costa County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [pastresults.contracostavote.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 23 deterministic central committee winners across 4 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-joaquin-civera-central-committee
+  kind: crawl_host
+  name: 'San Joaquin County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'San Joaquin County Elections'
+  url: https://electionstats.sjgov.org/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official San Joaquin County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'San Joaquin County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.sjgov.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 21 deterministic central committee winners across 5 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sonoma-civera-central-committee
+  kind: crawl_host
+  name: 'Sonoma County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Sonoma County Elections'
+  url: https://electionstats.sonomacounty.ca.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Sonoma County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Deduplicates Electionwide - Total against component vote channels and ranks by summed votes and number_seats.'
+  licence_spdx: null
+  attribution: 'Sonoma County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.sonomacounty.ca.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 11 deterministic central committee winners across 3 contests after deduplicating Electionwide - Total vs component channels, with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-marin-civera-central-committee
+  kind: crawl_host
+  name: 'Marin County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Marin County Elections'
+  url: https://pastelections.marincounty.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Marin County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Marin County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [pastelections.marincounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live Marin /search __NEXT_DATA__ (event 16, office 582 Party Central Committee); ranks by summed votes and number_seats with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-yolo-civera-central-committee
+  kind: crawl_host
+  name: 'Yolo County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Yolo County Elections'
+  url: https://electionstats.elections.yolocounty.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Yolo County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Yolo County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.elections.yolocounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 8 deterministic central committee winners across 2 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ikelab-precinct-committee
+  kind: crawl_host
+  name: 'Kansas 2026 Primary Precinct Committee Starred Winners (WSU IKE Lab)'
+  publisher: 'Wichita State University — Kansas Election Lab (IKE Lab)'
+  url: https://www.ike-lab.com/complete_elex_2026_pri_prec_list.html
+  terms_url: https://www.ike-lab.com/electionresults.html
+  terms_read_on: 2026-12-27
+  basis: 'Wichita State University Kansas Election Lab (IKE Lab) CC BY archive of August 4, 2026 Kansas Primary precinct committee results (K.S.A. 25-3801). Seats strictly starred winners (`<Name>: <votes>*`) and ignores unstarred candidate-only county pages.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Wichita State University Kansas Election Lab (IKE Lab)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live county pages: Allen 20, Butler 60, Lincoln 16, Johnson 669 starred winners; unstarred pages (Sedgwick, Saline, Osborne, Wyandotte) emit 0 holders. Zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-sedgwick-precincts
+  kind: dataset
+  name: Sedgwick County 2026 voting precinct boundaries and labels
+  publisher: Sedgwick County GIS
+  url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  terms_url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6?f=json
+  terms_read_on: 2026-12-27
+  basis: 'Official Sedgwick County GIS Election Precincts ArcGIS FeatureServer layer (layer 6). Public county GIS dataset; reads only OBJECTID, Precinct code, and polygon boundaries.'
+  licence_spdx: null
+  attribution: Sedgwick County GIS (Election Precincts)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  notes: '541 current voting precincts in Sedgwick County, KS (20173, last edited 2026-12-18). Replaces 2020 Census VTDs in Sedgwick County cleanly.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ks-douglas-precinct-committee
+  kind: crawl_host
+  name: 'Douglas County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Douglas County Clerk'
+  url: https://www.livevoterturnout.com/ENR/douglasksenr/21/summary_21.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Douglas County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Douglas County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-17): 118 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-leavenworth-precinct-committee
+  kind: crawl_host
+  name: 'Leavenworth County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Leavenworth County Clerk'
+  url: https://www.livevoterturnout.com/ENR/leavenworthksenr/2/summary_2.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Leavenworth County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Leavenworth County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-12): 78 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-butler-precinct-committee
+  kind: crawl_host
+  name: 'Butler County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Butler County Clerk'
+  url: https://www.livevoterturnout.com/ENR/butlerksenr/3/summary_3.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Butler County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Butler County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-11): 55 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-anderson-precinct-committee
+  kind: crawl_host
+  name: 'Anderson County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Anderson County Clerk'
+  url: https://www.livevoterturnout.com/ENR/andersonksenr/12/summary_12.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Anderson County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Anderson County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-19): 16 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-lyon-precinct-committee
+  kind: crawl_host
+  name: 'Lyon County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Lyon County Clerk'
+  url: https://www.lyoncountyks.gov/DocumentCenter/View/2359
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Final Precinct Committee Results PDF published by the Lyon County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Lyon County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.lyoncountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 63 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-pawnee-precinct-committee
+  kind: crawl_host
+  name: 'Pawnee County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Pawnee County Clerk'
+  url: https://www.pawneecountykansas.com/DocumentCenter/View/2124/2026-Primary-Official-Results-Summary
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Results Summary PDF published by the Pawnee County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Pawnee County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.pawneecountykansas.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 44 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-geary-precinct-committee
+  kind: crawl_host
+  name: 'Geary County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Geary County Clerk'
+  url: https://www.gearycounty.gov/DocumentCenter/View/3135
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Results Group Detail PDF published by the Geary County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Geary County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.gearycounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 23 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-seward-precinct-committee
+  kind: crawl_host
+  name: 'Seward County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Seward County Clerk'
+  url: https://sewardcountyks.org/DocumentCenter/View/6273
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Canvass Election Summary Report PDF published by the Seward County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Seward County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [sewardcountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live two-column PDF: 34 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-wabaunsee-precinct-committee
+  kind: crawl_host
+  name: 'Wabaunsee County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Wabaunsee County Clerk'
+  url: https://www.wbcounty.org/DocumentCenter/View/963
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Final Official August 4, 2026 Kansas Primary Election Summary Report PDF published by the Wabaunsee County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Wabaunsee County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.wbcounty.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live two-column PDF: 37 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-rice-precinct-committee
+  kind: crawl_host
+  name: 'Rice County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Rice County Clerk'
+  url: https://www.ricecounty.us/News/ElectionSummaryReportRPT-AugPrimary2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Summary Report PDF published by the Rice County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Rice County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ricecounty.us]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 29 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-cloud-precinct-committee
+  kind: crawl_host
+  name: 'Cloud County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Cloud County Clerk'
+  url: https://cloudcountyks.org/Document%20Center/Elected/Clerk/Election%20Office/2026%20Election%20Info/26%20Primary%20Info/2026%20Primary%20Results.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Results Summary Report PDF published by the Cloud County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Cloud County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [cloudcountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 5 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-shawnee-precinct-committee
+  kind: crawl_host
+  name: 'Shawnee County 2026-2028 Precinct Committee Members'
+  publisher: 'Shawnee County Election Office'
+  url: https://www.snco.gov/election/precinct_committee_list.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Shawnee County Election Office 2026-2028 Democratic and Republican precinct committee roster PDFs (K.S.A. 25-3801). Drops address, phone, and email columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Shawnee County Election Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.snco.gov, cdn.snco.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs: 270 sitting members (including 8 appointed) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-harvey-precinct-committee
+  kind: crawl_host
+  name: 'Harvey County 2026-2028 Precinct Committee Members'
+  publisher: 'Harvey County Election Office'
+  url: https://www.hvcoksvote.gov/forms-links
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Harvey County Election Office August 2026-August 2028 Democratic and Republican precinct committee PDFs (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Harvey County Election Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.hvcoksvote.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs: 84 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-sumner-precinct-committee
+  kind: crawl_host
+  name: 'Sumner County 2026-2028 Precinct Committee Members'
+  publisher: 'Sumner County Clerk'
+  url: https://webgen1files1.revize.com/sumnercountryks/Precinct%20Committees%20Aug%202026-Updated%2012.22.26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Sumner County Clerk August 2026 Precinct Committees roster PDF updated December 2026 (K.S.A. 25-3801). Drops address, city, state, and zip columns at parse time.'
+  licence_spdx: null
+  attribution: 'Sumner County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [webgen1files1.revize.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 45 sitting elected and appointed members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ford-precinct-committee
+  kind: crawl_host
+  name: 'Ford County 2026-2028 Precinct Committee Members'
+  publisher: 'Ford County Clerk'
+  url: https://www.fordcounty.net/227/Election-Officer
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Ford County Clerk 2026 Democratic and Republican precinct committee PDFs updated August 6, 2026 (K.S.A. 25-3801). Drops address, city, zip, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Ford County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.fordcounty.net]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live 4 district PDFs: 32 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-mcpherson-precinct-committee
+  kind: crawl_host
+  name: 'McPherson County 2026-2028 Precinct Committee Members'
+  publisher: 'McPherson County Clerk'
+  url: https://mcphersoncountyks.us/DocumentCenter/View/3012
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official McPherson County Clerk Democratic and Republican Precinct Committee List PDFs dated December 21, 2026 (K.S.A. 25-3801). Drops address, phone, and email lines at parse time.'
+  licence_spdx: null
+  attribution: 'McPherson County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [mcphersoncountyks.us]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/3012 Dem, View/2711 Rep): 48 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-riley-precinct-committee
+  kind: crawl_host
+  name: 'Riley County 2026-2028 Precinct Committee Members'
+  publisher: 'Riley County Clerk'
+  url: https://www.rileycountyks.gov/DocumentCenter/View/233
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Riley County Clerk Democratic and Republican Precinct Committeeperson List PDFs updated October-November 2026 (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Riley County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.rileycountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/233 Dem, View/232 Rep): 73 sitting elected and appointed members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-atchison-precinct-committee
+  kind: crawl_host
+  name: 'Atchison County 2026-2028 Precinct Committee Members'
+  publisher: 'Atchison County Clerk'
+  url: https://www.atchisoncountyks.org/DocumentCenter/View/3871
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Atchison County Clerk 2026 Democratic and Republican Precinct Committee People PDFs (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Atchison County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.atchisoncountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/3871 Dem, View/3872 Rep): 49 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-thomas-precinct-committee
+  kind: crawl_host
+  name: 'Thomas County 2026-2028 Precinct Committeepersons'
+  publisher: 'Thomas County Clerk'
+  url: https://www.thomascountyks.gov/1228/Precinct-Committeepersons
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Thomas County Clerk Precinct Committeepersons HTML directory with printed Aug 2028 term end (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Thomas County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.thomascountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live HTML: 27 sitting members with printed Aug 2028 term end and zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-chase-precinct-committee
+  kind: crawl_host
+  name: 'Chase County 2026-2028 Precinct Committee Leaders'
+  publisher: 'Chase County Clerk'
+  url: https://chasecountyks.com/index.php/elections
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Chase County Clerk August 2026 Two Year Term Precinct Committee Leaders PDF (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Chase County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [chasecountyks.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 11 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-stevens-precinct-committee
+  kind: crawl_host
+  name: 'Stevens County 2026-2028 Precinct Committee People'
+  publisher: 'Stevens County Clerk'
+  url: https://www.stevenscoks.org/2026%20Precinct%20Committee%20List%20-%20Stevens%20Co.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Stevens County Clerk 2026 Precinct Committee People PDF (K.S.A. 25-3801). Drops address, city, state, zip, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Stevens County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.stevenscoks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 2 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-democratic-county-chairs
+  kind: crawl_host
+  name: 'Kansas Democratic Party County Chairs'
+  publisher: 'Kansas Democratic Party'
+  url: https://kansasdems.org/counties
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Kansas Democratic Party statewide county chairs directory across all 105 Kansas counties (K.S.A. 25-3801(b)). Reads county name, chair name, or explicit vacant status only; drops email and phone elements.'
+  licence_spdx: null
+  attribution: 'Kansas Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [kansasdems.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live HTML: 66 named Democratic county chairs and 39 explicitly printed vacant county chairs (105 counties) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

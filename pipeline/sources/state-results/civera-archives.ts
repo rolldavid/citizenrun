@@ -621,23 +621,31 @@ export function buildCiveraV2SearchUrl(
 
 /**
  * Builds the v2 ElectionStats CSV download URL (`/api/download_search.csv?search=...`) for either
- * specific event IDs or an inclusive year range.
+ * specific event IDs or an inclusive year range, optionally filtered to specific office IDs.
  */
 export function buildCiveraV2DownloadUrl(
   archive: Pick<CiveraArchiveConfig, 'host' | 'tenant'>,
   query:
-    | { readonly eventIds: readonly number[] }
-    | { readonly yearFrom: number; readonly yearTo: number },
+    | { readonly eventIds: readonly number[]; readonly officeIds?: readonly number[] | undefined }
+    | {
+        readonly yearFrom: number;
+        readonly yearTo: number;
+        readonly officeIds?: readonly number[] | undefined;
+      },
 ): string {
   const host = assertPublicCiveraHost(archive.host, archive.tenant);
   const globalFilter =
     'eventIds' in query
       ? { events: [...query.eventIds].sort((a, b) => a - b) }
       : { years: { from: query.yearFrom, to: query.yearTo } };
+  const offices =
+    query.officeIds !== undefined
+      ? [...query.officeIds].sort((a, b) => a - b).map((id) => ({ id }))
+      : [];
   const search = {
     global: globalFilter,
     ballotQuestions: { text: '', types: [], number: '', divisions: [] },
-    contests: { candidates: [], divisions: [], offices: [] },
+    contests: { candidates: [], divisions: [], offices },
     specialElectionsOnly: false,
     voterStats: false,
     stages: [],
@@ -684,10 +692,31 @@ const NextDataSchema = z.object({
     pageProps: z.object({
       suggestions: z.object({
         events: z.array(z.object({ id: z.int().min(1), name: z.string() })),
+        offices: z.array(z.object({ id: z.int().min(1), name: z.string() })).optional(),
       }),
     }),
   }),
 });
+
+/** Extracts matching office suggestion IDs from a v2 ElectionStats `/search` page. */
+export function parseCiveraV2OfficeIds(
+  sourceId: string,
+  html: string,
+  pattern: RegExp,
+): readonly number[] {
+  const $ = load(html);
+  const json = $('script#__NEXT_DATA__').text();
+  let data: z.infer<typeof NextDataSchema>;
+  try {
+    data = NextDataSchema.parse(JSON.parse(json));
+  } catch {
+    throw new ResultsFormatError(sourceId, 'the search page carries no list of offices');
+  }
+  return (data.props.pageProps.suggestions.offices ?? [])
+    .filter((office) => pattern.test(office.name))
+    .map((office) => office.id)
+    .sort((a, b) => a - b);
+}
 
 /** Extracts election events (`id`, ISO `date`, `label`) from a v2 ElectionStats `/search` page. */
 export function parseCiveraV2Events(sourceId: string, html: string): readonly CiveraArchiveEvent[] {
@@ -797,6 +826,38 @@ function deduplicateV2Rows(sourceId: string, rows: readonly CsvRow[]): readonly 
   return out;
 }
 
+const ELECTIONWIDE_TOTAL_CHANNEL_RE = /^electionwide\s*[-–—]\s*total$/iu;
+const AGGREGATE_TOTAL_CHANNEL_RE = /(?:^|\s[-–—]\s)total$/iu;
+
+/**
+ * Prevents double-counting when a Civera v2 export includes an aggregate total vote channel
+ * (such as `Electionwide - Total` or `Cumulative - Total` in Sonoma County) alongside component
+ * channels (`Vote by Mail`, `Vote Center`). Prefers `Electionwide - Total` when it carries votes;
+ * otherwise keeps only non-total component channels when component channels are present.
+ */
+function selectVoteChannels(sourceId: string, rows: readonly CsvRow[]): readonly CsvRow[] {
+  const channels = new Set(rows.map((row) => csvCell(row, 'vote_channel')));
+  if (channels.size <= 1) return rows;
+
+  const electionwideRows = rows.filter((row) =>
+    ELECTIONWIDE_TOTAL_CHANNEL_RE.test(csvCell(row, 'vote_channel')),
+  );
+  if (electionwideRows.length > 0) {
+    const hasVotes = electionwideRows.some((row) => {
+      const votes = countCell(sourceId, row['votes']);
+      return votes !== null && votes > 0;
+    });
+    if (hasVotes) return electionwideRows;
+  }
+
+  const componentRows = rows.filter(
+    (row) => !AGGREGATE_TOTAL_CHANNEL_RE.test(csvCell(row, 'vote_channel')),
+  );
+  if (componentRows.length > 0) return componentRows;
+
+  return electionwideRows.length > 0 ? electionwideRows : rows;
+}
+
 /**
  * Parses a v2 ElectionStats CSV download into CitizenRun `ContestTally` records.
  * Supports both 26-column and 30-column schemas, deduplicates multi-parent division rows, drops
@@ -866,7 +927,10 @@ export function parseCiveraV2Csv(
     const first = contestRows[0];
     if (first === undefined) continue;
 
-    const summed = deduplicateV2Rows(sourceId, selectDivisionLevel(sourceId, contestRows));
+    const summed = selectVoteChannels(
+      sourceId,
+      deduplicateV2Rows(sourceId, selectDivisionLevel(sourceId, contestRows)),
+    );
     if (summed.some((row) => csvCell(row, 'votes') === '*')) continue;
 
     const districtType = csvCell(first, 'district_type');

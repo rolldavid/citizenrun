@@ -716,6 +716,34 @@ import {
   caPartyBatch17Period,
 } from '../sources/state-local-rosters/ca-party-batch17.ts';
 import {
+  CA_CIVERA_PARTY_SOURCES,
+  caCiveraPartyPeriod,
+} from '../sources/state-local-rosters/ca-civera-party.ts';
+import {
+  KS_IKELAB_PARTY_SOURCES,
+  ksIkeLabPeriod,
+} from '../sources/state-local-rosters/ks-ikelab-party.ts';
+import {
+  KS_LVT_PARTY_SOURCES,
+  ksLvtPartyPeriod,
+} from '../sources/state-local-rosters/ks-party-lvt.ts';
+import {
+  KS_RESULTS_BATCH24_SOURCES,
+  ksResultsBatch24Period,
+} from '../sources/state-local-rosters/ks-party-results-batch24.ts';
+import {
+  KS_PARTY_ROSTER_SOURCES,
+  ksPartyRosterPeriod,
+} from '../sources/state-local-rosters/ks-party-rosters.ts';
+import {
+  MO_ST_CHARLES_PARTY_SOURCES,
+  moStCharlesPeriod,
+} from '../sources/state-local-rosters/mo-st-charles-party.ts';
+import {
+  MT_SILVER_BOW_PARTY_SOURCES,
+  mtSilverBowPeriod,
+} from '../sources/state-local-rosters/mt-silver-bow-party.ts';
+import {
   MI_PARTY_BATCH16_SOURCES,
   miPartyBatch16Period,
 } from '../sources/state-local-rosters/mi-party-batch16.ts';
@@ -1446,10 +1474,14 @@ import type { CountyCombinedOfficeIndex } from '../lib/county-combined-offices.t
 import {
   DirectoryTelemetryCollector,
   actionableDirectoryTelemetry,
+  buildMunicipalPlaceClasses,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
   matchCanonicalRowOfficers,
+  isNumberedPrecinctBatch,
+  learnPrecinctPlaceAliases,
+  matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
@@ -1458,6 +1490,7 @@ import {
   normalizeExactTitle,
   townshipBodyOfficeTypes,
   unsizedMultiSeatOfficerLimit,
+  precinctLabelKey,
 } from './local/directory-match.ts';
 import type {
   DirectoryMatchTelemetry,
@@ -2991,6 +3024,93 @@ export function placeDirectoryRows(input: {
     list.push(office);
     officesByUnit.set(office.jurisdictionKey, list);
   }
+  const placeClasses = buildMunicipalPlaceClasses(directoryUnits);
+  const rowsByUnitName = new Map<string, DirectoryHolder[]>();
+  for (const row of input.rows) {
+    const key = row.unit_name.trim().toLowerCase();
+    const list = rowsByUnitName.get(key) ?? [];
+    list.push(row);
+    rowsByUnitName.set(key, list);
+  }
+  const partyPass2Cache = new Map<
+    string,
+    {
+      readonly allowTrailingNumericMatch: boolean;
+      readonly learnedPlaceAliases: ReadonlyMap<string, string>;
+    }
+  >();
+  const getPartyPass2 = (
+    unitKey: string,
+    unitName: string | undefined,
+    rowUnitName: string,
+    unitOffices: readonly BodyOffice[],
+  ) => {
+    const cached = partyPass2Cache.get(unitKey);
+    if (cached !== undefined) return cached;
+    const batch = new Set<DirectoryHolder>();
+    for (const r of rowsByUnitName.get(rowUnitName.trim().toLowerCase()) ?? []) batch.add(r);
+    if (unitName !== undefined) {
+      for (const r of rowsByUnitName.get(unitName.trim().toLowerCase()) ?? []) batch.add(r);
+    }
+    const officeLabels: string[] = [];
+    const officeT1Counts = new Map<string, number>();
+    for (const office of unitOffices) {
+      if (office.officeTypeId !== 'party-precinct-committee') continue;
+      const title = input.records?.get(office.slug)?.title ?? '';
+      const m = /,\s*precinct\s+(.+)$/iu.exec(title.trim());
+      if (m?.[1] !== undefined && m[1].trim() !== '') {
+        const label = m[1].trim();
+        officeLabels.push(label);
+        const k = precinctLabelKey(label);
+        if (k !== '') officeT1Counts.set(k, (officeT1Counts.get(k) ?? 0) + 1);
+      }
+    }
+    const allLabels: string[] = [];
+    const primaryMissed: DirectoryHolder[] = [];
+    for (const r of batch) {
+      if (r.name === null || r.office_title === null) continue;
+      const seat = r.seat?.trim() ?? '';
+      if (seat !== '') allLabels.push(seat);
+      if (seat !== '' && officeT1Counts.get(precinctLabelKey(seat)) === 1) continue;
+      const firstTry = matchPartyOffice({
+        officeTitle: r.office_title,
+        seat: r.seat,
+        unitName: unitName ?? r.unit_name,
+        unitOffices,
+        records: input.records,
+        placeClasses,
+      });
+      if (firstTry !== null && 'listed' in firstTry && firstTry.listed === 'seat_unknown') {
+        primaryMissed.push(r);
+      }
+    }
+    const allowTrailingNumericMatch = isNumberedPrecinctBatch(allLabels);
+    const stillMissedLabels: string[] = [];
+    for (const r of primaryMissed) {
+      if (allowTrailingNumericMatch) {
+        const retry = matchPartyOffice({
+          officeTitle: r.office_title,
+          seat: r.seat,
+          unitName: unitName ?? r.unit_name,
+          unitOffices,
+          records: input.records,
+          placeClasses,
+          allowTrailingNumericMatch: true,
+        });
+        if (retry !== null && !('listed' in retry)) continue;
+      }
+      const label = r.seat?.trim() || r.office_title?.trim() || '';
+      if (label !== '') stillMissedLabels.push(label);
+    }
+    // Strictly last: learn county abbreviations ONLY from labels the primary matcher missed.
+    const learnedPlaceAliases =
+      stillMissedLabels.length > 0 && officeLabels.length > 0
+        ? learnPrecinctPlaceAliases(stillMissedLabels, officeLabels)
+        : new Map<string, string>();
+    const result = { allowTrailingNumericMatch, learnedPlaceAliases };
+    partyPass2Cache.set(unitKey, result);
+    return result;
+  };
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
   const listed: ListedHolderRow[] = [];
@@ -3893,7 +4013,7 @@ export function placeDirectoryRows(input: {
             holderName: row.name,
           })
         : null;
-    const partyPlacement =
+    let partyPlacement: PartyOfficePlacement =
       !exact &&
       role === null &&
       !fallbackExactMatched &&
@@ -3905,8 +4025,28 @@ export function placeDirectoryRows(input: {
             unitName: unit?.name ?? row.unit_name,
             unitOffices,
             records: input.records,
+            placeClasses,
           })
         : null;
+    if (
+      partyPlacement !== null &&
+      'listed' in partyPlacement &&
+      partyPlacement.listed === 'seat_unknown'
+    ) {
+      const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, unitOffices);
+      if (pass2.allowTrailingNumericMatch || pass2.learnedPlaceAliases.size > 0) {
+        partyPlacement = matchPartyOffice({
+          officeTitle: row.office_title,
+          seat: row.seat,
+          unitName: unit?.name ?? row.unit_name,
+          unitOffices,
+          records: input.records,
+          placeClasses,
+          allowTrailingNumericMatch: pass2.allowTrailingNumericMatch,
+          learnedPlaceAliases: pass2.learnedPlaceAliases,
+        });
+      }
+    }
     if (
       role === null &&
       !exact &&
@@ -4122,6 +4262,46 @@ export function placeDirectoryRows(input: {
                     : bodyOffices,
                   unitOffices,
                 );
+    // When a county party has migrated from 2020 VTDs to a current `precinct:<ST>:` map, let
+    // legacy exact-title precinct readers fall back through the precinct matcher cleanly.
+    if (
+      'listed' in placement &&
+      kind === 'party' &&
+      exact &&
+      precinctCounty &&
+      !texasPrecinct &&
+      exactCandidates.length === 0 &&
+      unitOffices.some(
+        (o) =>
+          o.officeTypeId === 'party-precinct-committee' &&
+          input.records?.get(o.slug)?.district_key?.startsWith('precinct:') === true,
+      )
+    ) {
+      let migrated = matchPartyOffice({
+        officeTitle: row.office_title,
+        seat: row.seat,
+        unitName: unit?.name ?? row.unit_name,
+        unitOffices,
+        records: input.records,
+        placeClasses,
+      });
+      if (migrated !== null && 'listed' in migrated && migrated.listed === 'seat_unknown') {
+        const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, unitOffices);
+        if (pass2.allowTrailingNumericMatch || pass2.learnedPlaceAliases.size > 0) {
+          migrated = matchPartyOffice({
+            officeTitle: row.office_title,
+            seat: row.seat,
+            unitName: unit?.name ?? row.unit_name,
+            unitOffices,
+            records: input.records,
+            placeClasses,
+            allowTrailingNumericMatch: pass2.allowTrailingNumericMatch,
+            learnedPlaceAliases: pass2.learnedPlaceAliases,
+          });
+        }
+      }
+      if (migrated !== null) placement = migrated;
+    }
     // County/parish-labeled seats in multi-county or single-county conservation districts
     // (`Appling County`, `Catoosa County`, `Cobb County`).
     if (
@@ -4258,6 +4438,14 @@ export function placeDirectoryRows(input: {
     }
     if ('listed' in placement) {
       noteDrop(row, placement.listed);
+      if (
+        placement.listed === 'seat_unknown' &&
+        kind === 'party' &&
+        unitOffices.some((o) => o.officeTypeId === 'party-precinct-committee')
+      ) {
+        bump('precinct_label_failed');
+        telemetry.noteFailedPrecinctLabel(row.directory);
+      }
       if (placement.listed !== 'precinct_vtd_unverified') {
         const zeroTargets =
           role === null
@@ -4280,6 +4468,11 @@ export function placeDirectoryRows(input: {
     }
     if (
       row.directory === TWIN_FALLS.key &&
+      unitOffices.some(
+        (o) =>
+          o.officeTypeId === 'party-precinct-committee' &&
+          input.records?.get(o.slug)?.district_key?.startsWith('tiger:vtd:16083') === true,
+      ) &&
       twinFallsOffice(input.refs, districtKey) !== placement.slug
     ) {
       noteDrop(row, 'directory_out_of_scope');
@@ -4422,6 +4615,13 @@ export function placeDirectoryRows(input: {
       MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      CA_CIVERA_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      KS_IKELAB_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      KS_LVT_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      KS_RESULTS_BATCH24_SOURCES.some((s) => s.key === row.directory) ||
+      KS_PARTY_ROSTER_SOURCES.some((s) => s.key === row.directory) ||
+      MO_ST_CHARLES_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      MT_SILVER_BOW_PARTY_SOURCES.some((s) => s.key === row.directory) ||
       AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -4633,6 +4833,13 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    CA_CIVERA_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    KS_IKELAB_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    KS_LVT_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    KS_RESULTS_BATCH24_SOURCES.some((s) => s.key === row.directory) ||
+    KS_PARTY_ROSTER_SOURCES.some((s) => s.key === row.directory) ||
+    MO_ST_CHARLES_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    MT_SILVER_BOW_PARTY_SOURCES.some((s) => s.key === row.directory) ||
     AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -8160,6 +8367,37 @@ async function runRosters(
         (state === 'CA' &&
           caPartyBatch17Period(ctx.today) &&
           CA_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          ((state === 'CA' &&
+            caCiveraPartyPeriod(ctx.today) &&
+            CA_CIVERA_PARTY_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+            (state === 'KS' &&
+              ((ksIkeLabPeriod(ctx.today) &&
+                KS_IKELAB_PARTY_SOURCES.some(
+                  (s) => stored?.payload.outcomes[s.key] === undefined,
+                )) ||
+                (ksLvtPartyPeriod(ctx.today) &&
+                  KS_LVT_PARTY_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )) ||
+                (ksResultsBatch24Period(ctx.today) &&
+                  KS_RESULTS_BATCH24_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )) ||
+                (ksPartyRosterPeriod(ctx.today) &&
+                  KS_PARTY_ROSTER_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )))) ||
+            (state === 'MO' &&
+              moStCharlesPeriod(ctx.today) &&
+              MO_ST_CHARLES_PARTY_SOURCES.some(
+                (s) => stored?.payload.outcomes[s.key] === undefined,
+              )) ||
+            (state === 'MT' &&
+              mtSilverBowPeriod(ctx.today) &&
+              MT_SILVER_BOW_PARTY_SOURCES.some(
+                (s) => stored?.payload.outcomes[s.key] === undefined,
+              )))) ||
         (state === 'PA' &&
           paBatch3Period(ctx.today) &&
           PA_PARTY_BATCH3_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
