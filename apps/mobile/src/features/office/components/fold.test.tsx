@@ -1,3 +1,4 @@
+import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +30,7 @@ function List({ total }: { total: number }): JSX.Element {
       <FoldControl
         fold={fold}
         total={String(total)}
-        t={getI18n().getFixedT('en')}
+        t={getI18n().getFixedT('en') as unknown as TFunction}
         testID="list-show-all"
       />
     </>
