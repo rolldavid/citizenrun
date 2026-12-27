@@ -1,0 +1,10 @@
+{
+  "url": "https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "e57e992c8ba52b3a7a63194cb830e9a1074e409765c105b06d35797875c051cd",
+  "contentType": "text/html",
+  "originalSha256": "17b9fd793b0cab4a4f5bfd32ea6e2e752e7f12fff0b32eebcc283972f5fc8e88",
+  "transformations": [
+    "excerpted report header, State Committee, and two county committee result blocks from official Greene County Final Results HTML"
+  ]
+}

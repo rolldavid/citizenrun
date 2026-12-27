@@ -696,6 +696,10 @@ import {
   paPartyBatch21Period,
 } from '../sources/state-local-rosters/pa-party-batch21.ts';
 import {
+  PA_COUNTY_COMMITTEES_SOURCES,
+  paCountyCommitteesPeriod,
+} from '../sources/state-local-rosters/pa-county-committees.ts';
+import {
   OH_PARTY_BATCH21_SOURCES,
   ohPartyBatch21Period,
 } from '../sources/state-local-rosters/oh-party-batch21.ts';
@@ -4535,6 +4539,7 @@ export function placeDirectoryRows(input: {
       PA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       EV_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
       PA_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
+      PA_COUNTY_COMMITTEES_SOURCES.some((s) => s.key === row.directory) ||
       OH_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
       COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
       WV_SOS_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
@@ -4747,6 +4752,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     PA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     EV_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
     PA_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
+    PA_COUNTY_COMMITTEES_SOURCES.some((s) => s.key === row.directory) ||
     OH_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
     COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
     WV_SOS_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
@@ -8269,6 +8275,12 @@ async function runRosters(
         (state === 'PA' &&
           paPartyBatch21Period(ctx.today) &&
           PA_PARTY_BATCH21_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          state === 'PA' &&
+          paCountyCommitteesPeriod(ctx.today) &&
+          PA_COUNTY_COMMITTEES_SOURCES.some(
+            (s) => stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'OH' &&
           ohPartyBatch21Period(ctx.today) &&
           OH_PARTY_BATCH21_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||

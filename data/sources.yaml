@@ -72195,3 +72195,601 @@
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-delaware-democratic-committee
+  kind: crawl_host
+  name: 'Delaware County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Delaware County Bureau of Elections'
+  url: https://results.enr.clarityelections.com/PA/Delaware/126192/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Delaware County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126192, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Delaware County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Delaware/126192/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic County Committee winners strictly outvoting cutoff ties and unassigned write-ins; excludes State Committee contests and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-york-county-committee
+  kind: crawl_host
+  name: 'York County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'York County Office of Elections and Voter Registration'
+  url: https://results.enr.clarityelections.com/PA/York/126283/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified York County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126283, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'York County Office of Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/York/126283/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican Committeeperson winners strictly outvoting cutoff ties and write-in totals; excludes State Committee contests and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-fayette-county-committee
+  kind: crawl_host
+  name: 'Fayette County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Fayette County Election Bureau'
+  url: https://results.enr.clarityelections.com/PA/Fayette/126353/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Fayette County May 19, 2026 Primary Election Clarity ENR detailxml.zip (EID 126353, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Fayette County Election Bureau'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Fayette/126353/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic Committeeman/Committeewoman and Republican Committee Member winners strictly outvoting cutoff ties and write-ins; excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pike-county-committee
+  kind: crawl_host
+  name: 'Pike County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Pike County Office of Elections and Voter Registration'
+  url: https://results.enr.clarityelections.com/PA/Pike/126373/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Pike County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126373, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Pike County Office of Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Pike/126373/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican Committeeperson winners strictly outvoting cutoff ties and Write-In (Total); excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-crawford-county-committee
+  kind: crawl_host
+  name: 'Crawford County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Crawford County Voter Services'
+  url: https://results.enr.clarityelections.com/PA/Crawford/126362/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Crawford County May 19, 2026 General Municipal Primary Clarity ENR detailxml.zip (EID 126362, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Crawford County Voter Services'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Crawford/126362/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed local Democratic and Republican committee winners strictly outvoting cutoff ties and write-in ceilings; excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lehigh-county-committee
+  kind: crawl_host
+  name: 'Lehigh County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Lehigh County Voter Registration and Elections'
+  url: https://www.livevoterturnout.com/ENR/lehighpaenr/12/summary_12.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Lehigh County May 19, 2026 Primary LiveVoterTurnout summary XML (158 of 158 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Lehigh County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.livevoterturnout.com]
+  robots_decisions:
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/lehighpaenr/12/summary_12.xml',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Computes winners strictly from TotalVotes and VoteFor (holding ties open), ignoring ContestantWinner="N" on every row.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-franklin-county-committee
+  kind: crawl_host
+  name: 'Franklin County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Franklin County Voter Registration and Elections'
+  url: https://www.livevoterturnout.com/ENR/franklinpaenr/14/summary_14.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Franklin County May 19, 2026 Primary LiveVoterTurnout summary XML (73 of 73 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Franklin County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.livevoterturnout.com]
+  robots_decisions:
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/franklinpaenr/14/summary_14.xml',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Computes winners strictly from TotalVotes and VoteFor (holding ties open), ignoring ContestantWinner="N" and filtering Write-in rows by both flag and label.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lackawanna-county-committee
+  kind: crawl_host
+  name: 'Lackawanna County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Lackawanna County Department of Elections'
+  url: https://www.lackawannacounty.org/Document_center/Department/Elections/P26.SUM.Certified.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Lackawanna County May 19, 2026 General Primary Summary Results Report PDF (CERTIFIED RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Lackawanna County Department of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.lackawannacounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.lackawannacounty.org/Document_center/Department/Elections/P26.SUM.Certified.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican District Committeeman and Committeewoman winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-washington-county-committee
+  kind: crawl_host
+  name: 'Washington County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Washington County Elections Office'
+  url: https://cms.washingtoncopa.gov/uploads/2026_Primary_Election_Summary_Official_84fb840688.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Washington County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Washington County Elections Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [cms.washingtoncopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://cms.washingtoncopa.gov/uploads/2026_Primary_Election_Summary_Official_84fb840688.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: RFC 9309 robots evaluation allows / (Allow: / wins over equal-length Disallow: /). Emits deterministic ballot-listed Democratic and Republican Precinct Committeeman and Committeewoman winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-indiana-county-committee
+  kind: crawl_host
+  name: 'Indiana County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Indiana County Bureau of Elections'
+  url: https://www.indianacountypa.gov/wp-content/uploads/May-19-2026-Summary-Report-Second-Signing.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Indiana County May 19, 2026 General Primary Election Summary Report Second Signing PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Indiana County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.indianacountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.indianacountypa.gov/wp-content/uploads/May-19-2026-Summary-Report-Second-Signing.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /wp-admin/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northumberland-county-committee
+  kind: crawl_host
+  name: 'Northumberland County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Northumberland County Board of Elections'
+  url: https://www.northumberlandcountypa.gov/htdocs/wp-content/uploads/documents/elections/2026_0519_official/overall.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Northumberland County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL REPORTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Northumberland County Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.northumberlandcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.northumberlandcountypa.gov/htdocs/wp-content/uploads/documents/elections/2026_0519_official/overall.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /wp-admin/ for User-agent *. Emits deterministic ballot-listed Democratic and Republican County Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-mifflin-county-committee
+  kind: crawl_host
+  name: 'Mifflin County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Mifflin County Elections and Voter Registration'
+  url: https://mifflincountypa.gov/getmedia/1c448b72-97ad-43ff-8e51-973cc96ef3bf/2026-Primary-Election-Official-Results
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Mifflin County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Mifflin County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [mifflincountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://mifflincountypa.gov/getmedia/1c448b72-97ad-43ff-8e51-973cc96ef3bf/2026-Primary-Election-Official-Results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt sets no Disallow rules. Emits deterministic ballot-listed Democratic and Republican Precinct Committee Representative winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-venango-democratic-committee
+  kind: crawl_host
+  name: 'Venango County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Venango County Voter Registration and Elections'
+  url: https://www.venangocountypa.gov/Documents/Government/Voters%20and%20Elections/Election%20Results%20Archive/2026%20General%20Primary%20Election%20Summary%20with%20Writeins%20OFFICIAL.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Venango County May 19, 2026 General Primary Election Summary Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Venango County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.venangocountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.venangocountypa.gov/Documents/Government/Voters%20and%20Elections/Election%20Results%20Archive/2026%20General%20Primary%20Election%20Summary%20with%20Writeins%20OFFICIAL.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic Committeeman and Committeewoman winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-juniata-republican-committee
+  kind: crawl_host
+  name: 'Juniata County Republican County Committee Elected May 19, 2026'
+  publisher: 'Juniata County Voter Registration and Elections'
+  url: https://www.juniatacountypa.gov/DocumentCenter/View/418/2026-Primary-Summary-Report-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Juniata County May 19, 2026 General Primary Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Juniata County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.juniatacountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.juniatacountypa.gov/DocumentCenter/View/418/2026-Primary-Summary-Report-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Republican Committeeperson winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-montour-county-committee
+  kind: crawl_host
+  name: 'Montour County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Montour County Voter Registration and Elections'
+  url: https://www.montourcounty.gov/getmedia/95249aa6-64cd-4f46-b216-4e94692e4604/19-May-2026-Official-Election-Summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Montour County May 19, 2026 General Primary Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Montour County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.montourcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.montourcounty.gov/getmedia/95249aa6-64cd-4f46-b216-4e94692e4604/19-May-2026-Official-Election-Summary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt sets no Disallow rules. Emits deterministic ballot-listed Democratic Committeeman/Committeewoman and Republican Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-warren-county-committee
+  kind: crawl_host
+  name: 'Warren County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Warren County Voter Registration and Elections'
+  url: https://warrencountypa.gov/DocumentCenter/View/3832/Official-Results-2026-General-Primary
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Warren County May 19, 2026 Closed Primary Election Summary Report PDF (Official Results, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Warren County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [warrencountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://warrencountypa.gov/DocumentCenter/View/3832/Official-Results-2026-General-Primary',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-bedford-democratic-committee
+  kind: crawl_host
+  name: 'Bedford County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Bedford County Elections Office'
+  url: https://www.bedfordcountypa.org/Certified%20Summary%20Report%202026%20Primary%2006.08.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Certified Bedford County May 19, 2026 Closed Primary Election Summary Report PDF (Official Canvass, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Bedford County Elections Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.bedfordcountypa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.bedfordcountypa.org/Certified%20Summary%20Report%202026%20Primary%2006.08.2026.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-columbia-county-committee
+  kind: crawl_host
+  name: 'Columbia County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Columbia County Voter Registration and Elections'
+  url: https://www.columbiapa.org/voter/2026/2026GeneralPrimaryCertifiedResults.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Columbia County May 19, 2026 General Primary Election Summary Report PDF (42 of 42 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Columbia County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.columbiapa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.columbiapa.org/voter/2026/2026GeneralPrimaryCertifiedResults.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Splits two-column certified PDF and emits deterministic ballot-listed Democratic and Republican Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-bradford-democratic-committee
+  kind: crawl_host
+  name: 'Bradford County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Bradford County Elections and Voter Registration'
+  url: https://www.bradfordcountypa.gov/DocumentCenter/View/1559/2026-Primary----Final-Results
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Final Bradford County May 19, 2026 General Primary Election Summary Report PDF (FINAL RESULTS, 61 of 61 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Bradford County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.bradfordcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bradfordcountypa.gov/DocumentCenter/View/1559/2026-Primary----Final-Results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Splits two-column final PDF and emits deterministic ballot-listed Democratic County Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-wayne-democratic-committee
+  kind: crawl_host
+  name: 'Wayne County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Wayne County Bureau of Elections'
+  url: https://www.waynecountypa.gov/DocumentCenter/View/8327/Statement-of-Votes-Cast-by-Precincts-for-MAY_19_2026_GENERAL_PRIMARY-ZERO1
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wayne County May 19, 2026 General Primary Statement of Votes Cast PDF (35 of 35 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Wayne County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.waynecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.waynecountypa.gov/DocumentCenter/View/8327/Statement-of-Votes-Cast-by-Precincts-for-MAY_19_2026_GENERAL_PRIMARY-ZERO1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Democratic County Committee Male and Female winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-perry-democratic-committee
+  kind: crawl_host
+  name: 'Perry County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Perry County Elections and Voter Registration'
+  url: https://perryco.org/wp-content/uploads/2026/06/Titled-05.19.2026-Preliminary-Certification-Results-for-the-General-Primary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Perry County May 19, 2026 General Primary Statement of Votes Cast PDF (31 of 31 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Perry County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [perryco.org]
+  robots_decisions:
+    - {
+        url: 'https://perryco.org/wp-content/uploads/2026/06/Titled-05.19.2026-Preliminary-Certification-Results-for-the-General-Primary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /wp-content/uploads/ (no query string). Emits deterministic ballot-listed Democratic County Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-greene-county-committee
+  kind: crawl_host
+  name: 'Greene County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Greene County Elections and Voter Registration'
+  url: https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Greene County May 19, 2026 Primary Election Final Results HTML portal (42 of 42 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Greene County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [greenecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /manager/ and /files/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly exceeding cutoff ties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-clearfield-democratic-committee
+  kind: crawl_host
+  name: 'Clearfield County Democratic Committee Precinct Committee Members'
+  publisher: 'Clearfield County Democratic Committee'
+  url: https://www.clearfieldcountydemocrats.org/precinctchairs
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Clearfield County Democratic Committee public roster of sitting Precinct Committee Members (25 P.S. § 2837); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Clearfield County Democratic Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.clearfieldcountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.clearfieldcountydemocrats.org/precinctchairs',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt explicitly sets Allow: / for User-agent *. Pairs sitting precinct labels with Democratic committee member names and drops any personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
