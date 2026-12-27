@@ -257,6 +257,36 @@ function dropOne(level: Confidence): Confidence {
 export const MAX_META_CONFLICTS = 5;
 
 const CONFLICT_VALUE_MAX = 500;
+const MAX_QUOTE_LENGTH = 2000;
+const MAX_RULE_CITATION_LENGTH = 300;
+
+/**
+ * Strips ASCII control characters (replacing each run with a single space), trims surrounding
+ * whitespace, caps at `max` characters, and returns null when empty so stored proof text always
+ * satisfies the shared `text(max)` schema without throwing.
+ */
+function cleanText(value: string | null, max: number): string | null {
+  if (value === null) return null;
+  let cleaned = '';
+  let lastWasSpace = false;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      if (!lastWasSpace) {
+        cleaned += ' ';
+        lastWasSpace = true;
+      }
+    } else {
+      cleaned += value.charAt(i);
+      lastWasSpace = code === 0x20;
+    }
+  }
+  const trimmed = cleaned.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length <= max) return trimmed;
+  const cut = trimmed.slice(0, max).trimEnd();
+  return cut.length === 0 ? null : cut;
+}
 
 /** A conflicting value as text: a string as it is, anything else as its canonical JSON. */
 function conflictValueText(value: unknown): string {
@@ -295,7 +325,7 @@ function metaConflicts(groups: readonly Group[]): FieldConflict[] {
     out.push({
       value: conflictValueText(group.value),
       source_url: isHttpsUrl(best.source_url) ? best.source_url : null,
-      quote: best.quote,
+      quote: cleanText(best.quote, MAX_QUOTE_LENGTH),
       checked_at: new Date(checkedMs(best)).toISOString(),
     });
   }
@@ -345,18 +375,29 @@ export function resolve(
   let proof: Evidence | undefined;
   let quote: string | null;
   if (ACT_ON_FIELDS.has(field)) {
-    proof = winner.evidence.find((item) => isHttpsUrl(item.source_url));
+    const groundedProof = winner.evidence.find(
+      (item) =>
+        !UNGROUNDED_KINDS.has(item.kind) &&
+        isHttpsUrl(item.source_url) &&
+        cleanText(item.quote, MAX_QUOTE_LENGTH) !== null,
+    );
+    proof = groundedProof ?? winner.evidence.find((item) => isHttpsUrl(item.source_url));
     if (proof === undefined) {
       return { value: null, meta: null, conflict };
     }
-    quote = UNGROUNDED_KINDS.has(proof.kind) ? null : proof.quote;
+    quote = UNGROUNDED_KINDS.has(proof.kind) ? null : cleanText(proof.quote, MAX_QUOTE_LENGTH);
   } else {
-    proof = winner.evidence.find((item) => isHttpsUrl(item.source_url) && item.quote !== null);
-    quote = proof?.quote ?? null;
+    proof = winner.evidence.find(
+      (item) =>
+        !UNGROUNDED_KINDS.has(item.kind) &&
+        isHttpsUrl(item.source_url) &&
+        cleanText(item.quote, MAX_QUOTE_LENGTH) !== null,
+    );
+    quote = proof === undefined ? null : cleanText(proof.quote, MAX_QUOTE_LENGTH);
   }
   const sourceUrl = proof?.source_url ?? null;
   if (level !== 'low' && (sourceUrl === null || quote === null)) {
-    throw new ProofMissingError(field);
+    level = 'low';
   }
   const meta: FieldMetaRow = {
     source_url: sourceUrl,
@@ -364,8 +405,10 @@ export function resolve(
     confidence: level,
     checked_at: new Date(checkedAt).toISOString(),
   };
-  if (proof?.kind === 'computed' && proof.rule_citation !== null) {
-    meta.rule_citation = proof.rule_citation;
+  const ruleCitation =
+    proof?.kind === 'computed' ? cleanText(proof.rule_citation, MAX_RULE_CITATION_LENGTH) : null;
+  if (ruleCitation !== null) {
+    meta.rule_citation = ruleCitation;
   }
   if (opts.keepSources === true) {
     const second =

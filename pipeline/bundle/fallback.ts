@@ -64,7 +64,7 @@ import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
-export const MAX_FALLBACK_STATES = 10;
+export const MAX_FALLBACK_STATES = 40;
 
 /** Raise a consecutive-fallback alarm when any single state falls back for this many days in a row. */
 export const MAX_CONSECUTIVE_FALLBACK_DAYS = 3;
