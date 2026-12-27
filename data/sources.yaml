@@ -64073,3 +64073,107 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: la-sos-rscc
+  kind: crawl_host
+  name: 'Louisiana Republican State Central Committee (RSCC)'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=062_1
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Republican State Central Committee seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=062_1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=062_1). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-rpec-district
+  kind: crawl_host
+  name: 'Louisiana Republican parish executive committee district members'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=066_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Republican Parish Executive Committee district seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=066_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=066_0). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-dpec-district
+  kind: crawl_host
+  name: 'Louisiana Democratic parish executive committee district members'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=056_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Democratic Parish Executive Committee district seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=056_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=056_0). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-dem-delegates
+  kind: crawl_host
+  name: 'California Democratic Party — ADEM Delegates and Executive Board'
+  publisher: California Democratic Party
+  url: https://cadem.org/wp-content/uploads/2025/03/2025-ADEM-Results_Tie-Breaker-Results.pdf
+  terms_url: https://cadem.org/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official California Democratic Party Assembly District Election Meetings (ADEM) results PDF naming 14 delegates and 1 Executive Board member per Assembly District (party posts, not public seats); privacy policy imposes no restriction on reading published election results.'
+  licence_spdx: null
+  attribution: California Democratic Party
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [cadem.org]
+  robots_decisions:
+    - {
+        url: 'https://cadem.org/wp-content/uploads/2025/03/2025-ADEM-Results_Tie-Breaker-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads filled green background boxes behind candidate text from the PDF graphics operator list (columns 1-2 for delegates, column 3 for Executive Board), preserves dual Delegate + Executive Board winners, excludes yellow losing ties, and expires after the February 2027 vote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

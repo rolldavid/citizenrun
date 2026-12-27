@@ -154,6 +154,10 @@ import {
   CA_SANDIEGO_COUNCIL,
   readCaSanDiegoCouncil,
 } from '../../../sources/state-local-rosters/ca-sandiego-council.ts';
+import {
+  CA_DEM_DELEGATES,
+  readCaDemDelegates,
+} from '../../../sources/state-local-rosters/ca-dem-delegates.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -211,6 +215,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
   ],
   [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
+  [CA_DEM_DELEGATES.key, (ctx) => readCaDemDelegates(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
@@ -221,4 +226,5 @@ export const GATED_READERS: readonly string[] = [
   CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_DEM_DELEGATES.key,
 ];

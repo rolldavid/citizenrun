@@ -125,7 +125,11 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== PA_DCED_OFFICIALS.key &&
     trimmed !== 'va-vsa-sheriffs' &&
     trimmed !== 'la-sos-dpec' &&
-    trimmed !== 'la-sos-rpec'
+    trimmed !== 'la-sos-rpec' &&
+    trimmed !== 'la-sos-rscc' &&
+    trimmed !== 'la-sos-rpec-district' &&
+    trimmed !== 'la-sos-dpec-district' &&
+    trimmed !== 'ca-dem-delegates'
   );
 }
 
