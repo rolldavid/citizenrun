@@ -62383,7 +62383,7 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the My School Info district index and per-district detail pages strictly in memory (`transientStream: true`), keeping sitting public school board members and zoned status while enforcing A.C.A. 6-13-634 board-size bounds (5, 7, or 9) and excluding charters, administrative staff, state-controlled districts, and contact details.'
+  notes: 'Streams Arkansas My School Info per-district detail pages by the 233 NCES-grounded public school district LEA codes strictly in memory (`transientStream: true`), trying the current fiscal year first and falling back to the prior fiscal year when unpublished, recording statutory 5- or 7-member board sizes under A.C.A. 6-13-608 while excluding charters, administrative staff, state-controlled districts, and contact details.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
