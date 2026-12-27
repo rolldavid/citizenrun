@@ -1,6 +1,7 @@
 import type { OfficeSummary, Outline } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
+import { HARD_OUTLINES } from '../__fixtures__/outline.fixtures.ts';
 import { officePlace } from '../model/office-place.ts';
 import { locatePlace } from './locate-place.ts';
 import type { LocatedPlace } from './locate-place.ts';
@@ -71,9 +72,18 @@ function inState(state: string, [x, y]: Point): boolean {
   return inside;
 }
 
+/** Where an outline lies, as the district's own lines. */
+function placeOf(
+  state: string,
+  outline: Outline | null,
+  name = 'Fixture District',
+): LocatedPlace | null {
+  return locatePlace({ state, outline, district: { name, geometryQuality: 'exact' } });
+}
+
 function located(state: string, district: keyof typeof DISTRICTS): LocatedPlace {
   const { svg, bbox } = DISTRICTS[district];
-  const place = locatePlace(state, { svg, bbox: [...bbox] });
+  const place = placeOf(state, { svg, bbox: [...bbox] });
   if (place === null) throw new Error(`${district} has no place`);
   return place;
 }
@@ -141,7 +151,7 @@ describe('locatePlace', () => {
 
   it('stands the pin in a bent district, not in the bay it bends round', () => {
     const [west, south] = [-11000000, 4600000];
-    const place = locatePlace('KS', {
+    const place = placeOf('KS', {
       svg: 'M0 0L1000 0L1000 1000L0 1000L0 900L900 900L900 100L0 100Z',
       bbox: [west, south, west + 60000, south + 60000],
     });
@@ -152,34 +162,75 @@ describe('locatePlace', () => {
     expect(inside * unit).toBeLessThan(60000);
   });
 
+  it('stands the pin beside a hole in the district, not in it', () => {
+    // A town whose middle is another town's: 40 kilometres square, with a hole of 24.
+    const [west, south] = [-11000000, 4600000];
+    const place = placeOf('KS', {
+      svg: 'M0 0L1000 0L1000 1000L0 1000ZM200 200L200 800L800 800L800 200Z',
+      bbox: [west, south, west + 40000, south + 40000],
+    });
+    if (place?.kind !== 'point') throw new Error('it is a point');
+    const unit = (10529534 - 11360348) / -1000;
+    const inside = (place.x - (west + 11360348) / unit) * unit;
+    expect(inside < 8000 || inside > 32000, String(inside)).toBe(true);
+  });
+
+  it('tells nearly all of a state from the state', () => {
+    // It leaves out a city that is a thirtieth of the land, no more than the simple shape of Alaska does.
+    const hawaii = placeOf('HI', HARD_OUTLINES.hawaii2, 'Congressional District 2');
+    expect(hawaii).toMatchObject({ kind: 'area', islands: true });
+    expect(placeOf('AK', HARD_OUTLINES.alaska, 'Congressional District (at Large)')).toMatchObject({
+      kind: 'whole',
+      islands: false,
+    });
+    expect(placeOf('AK', HARD_OUTLINES.alaska, 'Alaska')?.kind).toBe('whole');
+  });
+
+  it('leaves far islands out of a district as they are left out of its state', () => {
+    const oahu = placeOf('HI', HARD_OUTLINES.hawaiiSenate25, 'State Senate District 25');
+    if (oahu?.kind !== 'point') throw new Error('it is a point');
+    expect(inState('HI', [oahu.x, oahu.y])).toBe(true);
+    expect(placeOf('AS', HARD_OUTLINES.americanSamoa, 'American Samoa')?.kind).toBe('whole');
+    expect(placeOf('MP', HARD_OUTLINES.northernMarianas, 'At Large')?.kind).toBe('whole');
+    // What is drawn is what is kept: the same district with a speck far in the east.
+    const { bbox, svg } = DISTRICTS.newYork21;
+    const [west, south, , north] = bbox;
+    const far = placeOf('NY', {
+      svg: `${svg.replace(/\d+/gu, (each) => String(Math.round(Number(each) / 2)))}M900 0L1000 0L1000 9Z`,
+      bbox: [west, south - (north - south), west + 2 * (north - south), north],
+    });
+    if (far?.kind !== 'area') throw new Error('it is an area');
+    expect(far.svg.match(/M/gu)).toHaveLength(1);
+  });
+
   it('takes a district that is all of its state for the state', () => {
     // The simple shape of the thin Northern Mariana Islands is a fifth smaller than the islands are.
     for (const state of Object.keys(STATE_BOXES).filter((code) => code !== 'MP')) {
-      expect(locatePlace(state, wholeOf(state))?.kind, state).toBe('whole');
+      expect(placeOf(state, wholeOf(state))?.kind, state).toBe('whole');
     }
   });
 
   it('places nothing it is not sure of', () => {
     const { svg, bbox } = DISTRICTS.newYork21;
     const outline: Outline = { svg, bbox: [...bbox] };
-    expect(locatePlace('NY', null)).toBeNull();
-    expect(locatePlace('ZZ', outline)).toBeNull();
-    expect(locatePlace('US', outline)).toBeNull();
-    expect(locatePlace('constructor', outline)).toBeNull();
-    expect(locatePlace('NY', { ...outline, svg: 'M0 0C1 1 2 2 3 3Z' })).toBeNull();
+    expect(placeOf('NY', null)).toBeNull();
+    expect(placeOf('ZZ', outline)).toBeNull();
+    expect(placeOf('US', outline)).toBeNull();
+    expect(placeOf('constructor', outline)).toBeNull();
+    expect(placeOf('NY', { ...outline, svg: 'M0 0C1 1 2 2 3 3Z' })).toBeNull();
     // A district of another state, and one that is half out of its own.
     for (const state of ['CA', 'TX', 'VT', 'NJ']) {
-      expect(locatePlace(state, outline), state).toBeNull();
+      expect(placeOf(state, outline), state).toBeNull();
     }
     const [west, south, east, north] = bbox;
     const over = (east - west) * 0.7;
-    expect(locatePlace('NY', { svg, bbox: [west + over, south, east + over, north] })).toBeNull();
+    expect(placeOf('NY', { svg, bbox: [west + over, south, east + over, north] })).toBeNull();
   });
 
   it('forgives the little that a simpler shore takes off', () => {
     const { svg, bbox } = DISTRICTS.newYork21;
     const [west, south, east, north] = bbox;
-    const over = locatePlace('NY', {
+    const over = placeOf('NY', {
       svg,
       bbox: [west + 5000, south + 5000, east + 5000, north + 5000],
     });

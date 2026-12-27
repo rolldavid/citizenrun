@@ -17,7 +17,5 @@ function hasOwnDrawing(officeTypeId: string): boolean {
 export function officePlace(
   office: Pick<OfficeSummary, 'officeTypeId' | 'state' | 'outline' | 'district'>,
 ): LocatedPlace | null {
-  return hasOwnDrawing(office.officeTypeId) || office.district.geometryQuality !== 'exact'
-    ? null
-    : locatePlace(office.state, office.outline);
+  return hasOwnDrawing(office.officeTypeId) ? null : locatePlace(office);
 }

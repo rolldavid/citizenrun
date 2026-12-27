@@ -1,5 +1,5 @@
 import { outlineViewBox, parseOutline } from '@citizenrun/shared';
-import type { Outline } from '@citizenrun/shared';
+import type { OfficeSummary, Outline, OutlineInput } from '@citizenrun/shared';
 import { validOutline } from './district-shape.tsx';
 import { STATE_BOXES } from './state-boxes.ts';
 
@@ -8,10 +8,18 @@ import { STATE_BOXES } from './state-boxes.ts';
 // cannot be placed for certain is not placed.
 
 /** A place in its state, in the state's own units: its longer side is 1,000. */
-export type LocatedPlace = { state: string; width: number; height: number } & (
+export type LocatedPlace = {
+  state: string;
+  width: number;
+  height: number;
+  /** The state is a chain of small islands, which are lost on a pale ground without a line round them. */
+  islands: boolean;
+} & (
   | /** The whole state. */
     { kind: 'whole' }
-    /** A part of it large enough to be seen: its path, with where its box starts and its scale. */
+    /** Some part of it, and which is not known. */
+  | { kind: 'state' }
+  /** A part of it large enough to be seen: its path, with where its box starts and its scale. */
   | { kind: 'area'; svg: string; x: number; y: number; scale: number }
   /** A part too small to be seen: a point in its largest piece. */
   | { kind: 'point'; x: number; y: number }
@@ -19,8 +27,14 @@ export type LocatedPlace = { state: string; width: number; height: number } & (
 
 /** The longer side of an outline's box, in its own units. */
 const BOX = 1000;
-/** A district that covers this share of its state is the state: islands and bends are lost in both. */
-const WHOLE_SHARE = 0.95;
+/**
+ * A district that covers this share of its state is the state: islands and bends are lost in both.
+ * One of several has a number in its name, and the last of two may cover nearly all of a state, as
+ * the second of Hawaii does, so it is the state only when it lacks nothing.
+ */
+const WHOLE_SHARE = { alone: 0.95, numbered: 0.99 } as const;
+/** The land of a state of small islands is under this share of the box they lie in. */
+const ISLANDS_SHARE = 0.15;
 /**
  * A district is marked, not drawn, when a square as large as its largest piece has a side under this
  * share of the state's longer side: in the smallest picture, 64 points, it would be a speck.
@@ -32,23 +46,33 @@ const EDGE = 0.03;
 const SQUARE_KM = 1e6;
 
 type Point = readonly [x: number, y: number];
-type Measured = {
-  area: number;
-  /** The area of the largest piece, and a point in it: its middle, or as near as a bent piece has one. */
-  largest: number;
-  x: number;
-  y: number;
-};
+type Ring = readonly Point[];
 
-/** The middle of the widest stretch of a piece at the height of `y`; `x` when that is in one. */
-function insideAt(ring: readonly Point[], x: number, y: number): number {
-  const edges: number[] = [];
+/** Twice the area inside a ring, signed by the way it turns, and its middle. */
+function centered(ring: Ring): { twice: number; x: number; y: number } {
+  let [twice, x, y] = [0, 0, 0];
   let from = ring.at(-1) ?? [0, 0];
   for (const to of ring) {
-    if (from[1] > y !== to[1] > y) {
-      edges.push(from[0] + ((y - from[1]) * (to[0] - from[0])) / (to[1] - from[1]));
-    }
+    const cross = from[0] * to[1] - to[0] * from[1];
+    twice += cross;
+    x += (from[0] + to[0]) * cross;
+    y += (from[1] + to[1]) * cross;
     from = to;
+  }
+  return { twice, x: x / (3 * twice), y: y / (3 * twice) };
+}
+
+/** A point of the land at the height of `y`: `x` when that is on it, else the middle of its widest stretch. */
+function onLand(rings: readonly Ring[], x: number, y: number): number {
+  const edges: number[] = [];
+  for (const ring of rings) {
+    let from = ring.at(-1) ?? [0, 0];
+    for (const to of ring) {
+      if (from[1] > y !== to[1] > y) {
+        edges.push(from[0] + ((y - from[1]) * (to[0] - from[0])) / (to[1] - from[1]));
+      }
+      from = to;
+    }
   }
   edges.sort((a, b) => a - b);
   let widest = 0;
@@ -64,66 +88,86 @@ function insideAt(ring: readonly Point[], x: number, y: number): number {
   return middle;
 }
 
-/** What an outline's pieces measure, in its own units; null when it cannot be read. */
-function measure(svg: string): Measured | null {
-  let area = 0;
-  let largest = 0;
-  let middle: { x: number; y: number } | null = null;
-  for (const ring of parseOutline(svg) ?? []) {
-    let [twice, x, y] = [0, 0, 0];
-    let from = ring.at(-1) ?? [0, 0];
-    for (const to of ring) {
-      const cross = from[0] * to[1] - to[0] * from[1];
-      twice += cross;
-      x += (from[0] + to[0]) * cross;
-      y += (from[1] + to[1]) * cross;
-      from = to;
-    }
-    area += twice;
-    if (Math.abs(twice) > largest) {
-      largest = Math.abs(twice);
-      const height = y / (3 * twice);
-      middle = { x: insideAt(ring, x / (3 * twice), height), y: height };
-    }
-  }
-  return middle === null ? null : { area: Math.abs(area) / 2, largest: largest / 2, ...middle };
+type Home = (typeof STATE_BOXES)[string];
+
+function frameOf(
+  state: string,
+  { bbox, area }: Home,
+): Pick<LocatedPlace, 'state' | 'width' | 'height' | 'islands'> {
+  const [west, south, east, north] = bbox;
+  const box = ((east - west) * (north - south)) / SQUARE_KM;
+  return { state, ...outlineViewBox(bbox), islands: area < box * ISLANDS_SHARE };
 }
 
 const longerSide = ([minX, minY, maxX, maxY]: Outline['bbox']): number =>
   Math.max(maxX - minX, maxY - minY);
 
-/**
- * Where a district lies in its state. Null when it has no outline that can be read, when the state
- * is not one of the table's, or when the district does not lie in that state's box: across its edge,
- * or somewhere else.
- */
-export function locatePlace(state: string, outline: Outline | null): LocatedPlace | null {
+const pathOf = (rings: readonly Ring[]): string =>
+  rings.map((ring) => `M${ring.map(([x, y]) => `${String(x)} ${String(y)}`).join('L')}Z`).join('');
+
+/** A state on its own, for a district whose place in it is not known; null for a code that is none. */
+export function stateAlone(state: string): LocatedPlace | null {
   const home = Object.hasOwn(STATE_BOXES, state) ? STATE_BOXES[state] : undefined;
-  if (home === undefined || outline === null || !validOutline(outline.svg)) return null;
-  const measured = measure(outline.svg);
-  const [west, south, east, north] = home.bbox;
-  const [minX, minY, maxX, maxY] = outline.bbox;
+  return home === undefined ? null : { ...frameOf(state, home), kind: 'state' };
+}
+
+/**
+ * Where an office's district lies in its state. Null when its own lines are not known or cannot be
+ * read, when the state is not one of the table's, or when the largest piece of the district does not
+ * lie in that state's box: across its edge, or somewhere else. Far islands that the table leaves out
+ * are left out of the district too.
+ */
+export function locatePlace({
+  state,
+  district,
+  outline,
+}: {
+  state: string;
+  outline: OutlineInput | null;
+  district: Pick<OfficeSummary['district'], 'name' | 'geometryQuality'>;
+}): LocatedPlace | null {
+  const home = Object.hasOwn(STATE_BOXES, state) ? STATE_BOXES[state] : undefined;
+  if (home === undefined || outline === null || district.geometryQuality !== 'exact') return null;
+  const rings = validOutline(outline.svg) ? (parseOutline(outline.svg) ?? []) : [];
+  const [west, , , north] = home.bbox;
+  const [minX, , , maxY] = outline.bbox;
   const side = longerSide(home.bbox);
-  const slack = side * EDGE;
-  if (
-    measured === null ||
-    minX < west - slack ||
-    minY < south - slack ||
-    maxX > east + slack ||
-    maxY > north + slack
-  ) {
-    return null;
-  }
   const unit = side / BOX;
-  const own = longerSide(outline.bbox) / BOX;
-  const frame = { state, ...outlineViewBox(home.bbox) };
-  if ((measured.area * own * own) / SQUARE_KM >= home.area * WHOLE_SHARE) {
+  const scale = longerSide(outline.bbox) / side;
+  const left = (minX - west) / unit;
+  const top = (north - maxY) / unit;
+  const { width, height } = outlineViewBox(home.bbox);
+  const slack = BOX * EDGE;
+  const inState = (ring: Ring): boolean =>
+    ring.every(([px, py]) => {
+      const [x, y] = [left + px * scale, top + py * scale];
+      return x >= -slack && y >= -slack && x <= width + slack && y <= height + slack;
+    });
+  const pieces = rings.map((ring) => ({ ring, ...centered(ring) }));
+  const [largest] = [...pieces].sort((a, b) => Math.abs(b.twice) - Math.abs(a.twice));
+  if (largest === undefined || largest.twice === 0 || !inState(largest.ring)) return null;
+  const kept = pieces.filter(({ ring }) => inState(ring));
+  const land = kept.map(({ ring }) => ring);
+  const metres = scale * unit;
+  const area = (Math.abs(kept.reduce((sum, { twice }) => sum + twice, 0)) / 2) * metres * metres;
+  const frame = frameOf(state, home);
+  const share = area / SQUARE_KM / home.area;
+  if (share >= (/\d/u.test(district.name) ? WHOLE_SHARE.numbered : WHOLE_SHARE.alone)) {
     return { ...frame, kind: 'whole' };
   }
-  const x = (minX - west) / unit;
-  const y = (north - maxY) / unit;
-  const scale = own / unit;
-  return Math.sqrt(measured.largest) * scale < BOX * SMALL_SHARE
-    ? { ...frame, kind: 'point', x: x + measured.x * scale, y: y + measured.y * scale }
-    : { ...frame, kind: 'area', svg: outline.svg, x, y, scale };
+  return Math.sqrt(Math.abs(largest.twice) / 2) * scale < BOX * SMALL_SHARE
+    ? {
+        ...frame,
+        kind: 'point',
+        x: left + onLand(land, largest.x, largest.y) * scale,
+        y: top + largest.y * scale,
+      }
+    : {
+        ...frame,
+        kind: 'area',
+        svg: land.length === rings.length ? outline.svg : pathOf(land),
+        x: left,
+        y: top,
+        scale,
+      };
 }

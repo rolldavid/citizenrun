@@ -315,7 +315,8 @@ describe('buildOfficeThumb', () => {
     });
     expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).picture).toEqual({
       kind: 'place',
-      place: locatePlace(state, outline),
+      place: locatePlace(THUMBNAIL_FIXTURES.farDeadline.office),
+      illustrationId: 'legislature',
     });
     // With no outline, with one the canvas would not draw, or out of its state, the drawing it is lent.
     const lent = { officeTypeId: 'state-house', level: 'state', state } as const;

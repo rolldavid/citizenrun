@@ -18,7 +18,7 @@ import {
   TILE_WORDS,
 } from '../model/thumbnail.ts';
 import type { OfficeThumbModel, ThumbFigure, ThumbModel } from '../model/thumbnail.ts';
-import { useCanvasId } from '../primitives/gradients.tsx';
+import { twoStops, useCanvasId } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 
 // CARD-thumbnail: a card in a grid cell, on the same 4:5 box as the card with nothing smaller than
@@ -35,10 +35,10 @@ const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 const PICTURE = { height: 756, inset: 54 } as const;
 /** The drawing's square, centered, with the room under it, and the box of a place under the corners' tiles. */
 const DRAWING = { size: 540, foot: 22 } as const;
-const PLACE = { x: 54, y: 200, width: 972, height: 536 } as const;
+const PLACE = { x: 54, y: 224, width: 972, height: 510 } as const;
 /** The same above the pill of an open seat, which has the picture's foot. */
 const DRAWING_OPEN = { size: 400, foot: 172 } as const;
-const PLACE_OPEN = { ...PLACE, height: 380 } as const;
+const PLACE_OPEN = { ...PLACE, height: 356 } as const;
 /** The issue's tile and the icon on it. */
 const ISSUE = { size: 130, icon: 82 } as const;
 /** The pill at the picture's top right: its height, and the room inside its ends. */
@@ -197,19 +197,18 @@ function Picture(props: {
   gradientId: string;
 }): JSX.Element {
   const { picture, open, ground, colors, gradientId } = props;
-  if (picture.kind === 'drawing') {
-    const { size, foot } = open ? DRAWING_OPEN : DRAWING;
-    return (
-      <OfficeArt
-        id={picture.illustrationId}
-        x={(CANVAS.width - size) / 2}
-        y={PICTURE.height - foot - size}
-        size={size}
-        roles={artRoles(colors, ground)}
-        gradientId={gradientId}
-      />
-    );
-  }
+  const { size, foot } = open ? DRAWING_OPEN : DRAWING;
+  const drawing = (
+    <OfficeArt
+      id={picture.illustrationId}
+      x={(CANVAS.width - size) / 2}
+      y={PICTURE.height - foot - size}
+      size={size}
+      roles={artRoles(colors, ground)}
+      gradientId={gradientId}
+    />
+  );
+  if (picture.kind === 'drawing') return drawing;
   return (
     <PlaceLocator
       place={picture.place}
@@ -217,9 +216,13 @@ function Picture(props: {
       colors={{
         state: colors.placeTint,
         place: colors.onTintBlue,
+        whole: twoStops(colors.artStart, colors.artEnd),
+        line: colors.rule,
         pin: colors.accent,
         edge: colors.onHero,
       }}
+      gradientId={gradientId}
+      fallback={drawing}
     />
   );
 }

@@ -6,8 +6,19 @@ import type { LocatedPlace } from '../art/locate-place.ts';
 import { STATE_BOXES } from '../art/state-boxes.ts';
 import { STATE_PATHS } from '../art/state-paths.ts';
 
-const COLORS = { state: 'state', place: 'place', pin: 'pin', edge: 'edge' };
-const frame = { state: 'CO', width: 1000, height: 755 };
+const COLORS = {
+  state: 'state',
+  place: 'place',
+  whole: [
+    ['from', 0],
+    ['to', 1],
+  ],
+  line: 'line',
+  pin: 'pin',
+  edge: 'edge',
+} as const;
+const FILLS = /(?:fill|stroke)="(?:state|place|line|pin|edge|url[^"]*)"/gu;
+const frame = { state: 'CO', width: 1000, height: 755, islands: false };
 const WHOLE: LocatedPlace = { ...frame, kind: 'whole' };
 const AREA: LocatedPlace = {
   ...frame,
@@ -32,31 +43,62 @@ beforeEach(async () => {
 function markup(place: LocatedPlace): string {
   const { PlaceLocatorSvg } = art;
   return renderToStaticMarkup(
-    <PlaceLocatorSvg place={place} width={100} height={100} colors={COLORS} />,
+    <PlaceLocatorSvg
+      place={place}
+      width={100}
+      height={100}
+      colors={COLORS}
+      fallback={<b>fallback</b>}
+    />,
   );
 }
 
 describe('the picture of a place in its state', () => {
-  it('draws nothing until the shapes of the states are here', () => {
-    expect(markup(WHOLE)).not.toContain('<path');
+  it('draws what stands in its place until the shapes of the states are here', () => {
+    expect(markup(WHOLE)).toBe('<b>fallback</b>');
     art.provideStatePaths(STATE_PATHS);
     expect(markup(WHOLE)).toContain(STATE_PATHS['CO']);
+    expect(markup(WHOLE)).not.toContain('fallback');
   });
 
   it('fills the state for all of it, and parts the district from it otherwise', () => {
     art.provideStatePaths(STATE_PATHS);
-    expect(markup(WHOLE).match(/fill="(state|place|pin|edge)"/gu)).toEqual(['fill="place"']);
+    // All of the state is a drawing's gradient, corner to corner in its own units, and a little smaller.
+    const whole = markup(WHOLE);
+    const id = /<linearGradient id="([^"]+)"/u.exec(whole)?.[1] ?? 'none';
+    expect(whole.match(FILLS)).toEqual([`fill="url(#${id})"`]);
+    expect(whole).toContain('x2="1000" y2="755"');
+    expect(whole).toContain('<g transform="translate(7 17.5) scale(0.086)">');
     const area = markup(AREA);
-    expect(area.match(/fill="(state|place|pin|edge)"/gu)).toEqual(['fill="state"', 'fill="place"']);
+    expect(area.match(FILLS)).toEqual(['fill="state"', 'fill="place"']);
     // 100 by 75.5 in the middle of the box, and the district a tenth in and 50 units down.
     expect(area).toContain('<g transform="translate(0 12.3) scale(0.1)">');
     expect(area).toContain('<g transform="translate(10 17.3) scale(0.03)">');
-    expect(
-      markup({ ...frame, kind: 'point', x: 500, y: 400 }).match(/fill="(state|place|pin|edge)"/gu),
-    ).toEqual(['fill="state"', 'fill="edge"', 'fill="pin"', 'fill="edge"']);
+    expect(markup({ ...frame, kind: 'point', x: 500, y: 400 }).match(FILLS)).toEqual([
+      'fill="state"',
+      'fill="edge"',
+      'fill="pin"',
+      'fill="edge"',
+    ]);
+  });
+
+  it('draws the state alone, in its pale color, where the place in it is not known', () => {
+    art.provideStatePaths(STATE_PATHS);
+    expect(markup({ ...frame, kind: 'state' }).match(FILLS)).toEqual(['fill="state"']);
+  });
+
+  it('draws a line round small islands, as wide in every state, and none round a whole state', () => {
+    art.provideStatePaths(STATE_PATHS);
+    const islands = markup({ ...AREA, islands: true });
+    expect(islands.match(FILLS)).toEqual(['fill="state"', 'stroke="line"', 'fill="place"']);
+    // A hundredth of the box, and the state is that much smaller, so that the line is whole in it.
+    expect(islands).toContain('stroke-width="12.1"');
+    expect(islands).toContain('scale(0.0988)');
+    expect(markup({ ...WHOLE, islands: true })).not.toContain('stroke="line"');
   });
 
   it('is hidden from a screen reader', () => {
+    art.provideStatePaths(STATE_PATHS);
     expect(markup(WHOLE)).toContain('aria-hidden="true"');
   });
 
@@ -84,6 +126,7 @@ describe('the picture of a place in its state', () => {
           state: 'CO',
           width,
           height,
+          islands: false,
           kind: 'point',
           x: dx * width,
           y: dy * height,

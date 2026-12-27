@@ -44,6 +44,16 @@ export function PlatePicture(props: PlatePictureProps): JSX.Element {
   const { place, illustrationId, x, y, size, radius, inset, colors, gradientId } = props;
   const room = size * PLACE_INSET;
   const inner = size - 2 * room;
+  const drawing = (
+    <OfficeArt
+      id={illustrationId}
+      x={x + inset}
+      y={y + inset}
+      size={size - 2 * inset}
+      roles={plateRoles(colors)}
+      gradientId={gradientId}
+    />
+  );
   return (
     <>
       <Rect
@@ -55,14 +65,7 @@ export function PlatePicture(props: PlatePictureProps): JSX.Element {
         rx={radius}
       />
       {place === null ? (
-        <OfficeArt
-          id={illustrationId}
-          x={x + inset}
-          y={y + inset}
-          size={size - 2 * inset}
-          roles={plateRoles(colors)}
-          gradientId={gradientId}
-        />
+        drawing
       ) : (
         <PlaceLocator
           place={place}
@@ -70,9 +73,13 @@ export function PlatePicture(props: PlatePictureProps): JSX.Element {
           colors={{
             state: colors.plateTint,
             place: colors.posterBg,
+            whole: colors.posterStops,
+            line: colors.lightTextSecondary,
             pin: colors.accent,
             edge: colors.onHero,
           }}
+          gradientId={gradientId}
+          fallback={drawing}
         />
       )}
     </>

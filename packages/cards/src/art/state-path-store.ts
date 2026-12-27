@@ -23,7 +23,8 @@ async function load(): Promise<void> {
     const { STATE_PATHS } = await import('./state-paths.ts');
     provideStatePaths(STATE_PATHS);
   } catch {
-    // The next card that needs them asks again.
+    // Offline, or an old file after a new release: what asked keeps what it shows in their place, and
+    // the next picture that needs them asks again.
   } finally {
     loading = false;
   }
@@ -37,7 +38,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** The shape of a state by its postal code; null until the shapes are here. */
+/** The shape of a state by its postal code; null until the shapes are here, and when they could not be loaded. */
 export function useStatePath(state: string): string | null {
   const read = (): string | null => paths?.[state] ?? null;
   return useSyncExternalStore(subscribe, read, read);

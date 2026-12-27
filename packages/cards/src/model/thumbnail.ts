@@ -53,7 +53,9 @@ export type ThumbModel =
       kind: 'office';
       /** The lead issue, whose tile stands on the picture; null for none. */
       issueId: string | null;
-      picture: { kind: 'drawing'; illustrationId: string } | { kind: 'place'; place: LocatedPlace };
+      picture:
+        | { kind: 'drawing'; illustrationId: string }
+        | { kind: 'place'; place: LocatedPlace; illustrationId: string };
       tint: ThumbTint;
       /**
        * When filing closes, or in a list of the votes to come the day of the vote; null when filing has
@@ -410,9 +412,10 @@ function voteDateOf(
 /** The office's own drawing; else its place in its state; else the drawing its type is lent. */
 function pictureOf(office: OfficeSummary): OfficeThumbModel['picture'] {
   const place = officePlace(office);
+  const illustrationId = illustrationFor(office.officeTypeId);
   return place === null
-    ? { kind: 'drawing', illustrationId: illustrationFor(office.officeTypeId) }
-    : { kind: 'place', place };
+    ? { kind: 'drawing', illustrationId }
+    : { kind: 'place', place, illustrationId };
 }
 
 /** The tint of the family an office's drawing belongs to, as C-OfficeTile takes it. */
