@@ -1866,4 +1866,127 @@ describe('results stage winner guard and shared-district guard', () => {
       ['mn-hennepin-county-sheriff|2026-11-03|general|', 320000, 120000],
     ]);
   });
+
+  it('drops void MN 2026 township elections via BallotQuestions.txt while seating valid clerks, school boards, and city councils', async () => {
+    const bucket = createMemoryBucket();
+    const localText = [
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9001;YES;;;NP;1;1;43;75.44;57',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9002;NO;;;NP;1;1;14;24.56;57',
+      'MN;;;4021;Town Clerk (Amo Township);01441;9001;Karla Nelson;;;NP;1;1;54;100.00;54',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9001;YES;;;NP;1;1;84;64.62;130',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9002;NO;;;NP;1;1;46;35.38;130',
+      'MN;;;4021;Town Clerk (Danielson Township);14698;9001;Russ Peterson;;;NP;1;1;120;100.00;120',
+      'MN;;;1010;Council Member (Ada) (Elect 4);00172;9001;Adam Sip;;;NP;2;2;533;52.46;1016',
+      'MN;;;1010;Council Member (Ada) (Elect 4);00172;9002;Alex Tuttle;;;NP;2;2;483;47.54;1016',
+    ].join('\n');
+    const bqText = [
+      '17;4031;01441;;TOWNSHIP QUESTION 1 (Amo Twp);APPOINTING TOWN CLERK;Should Amo Township Board be allowed to make the town clerk an appointed position?',
+      '47;4031;14698;;TOWNSHIP QUESTION 1 (Danielson Twp);Danielson Township Clerk and/or Treasurer Appointment Process;In the event that no one files for and/or no one accepts an appointment from within the Township, allow supervisors to appoint an individual from outside the Township.',
+    ].join('\n');
+    const sdText = [
+      'MN;;;5000;School Board Member (ISD #319) (Elect 3);0319;9001;Hannah Solberg;;;NP;10;10;800;100.00;800',
+    ].join('\n');
+
+    const putMn = async (fileName: string, body: string) => {
+      const k = exportKey(mnSosResults, NOV_2026, '2026-12-26', fileName);
+      const written = await bucket.putBytes(k, Buffer.from(body, 'utf8'), 'text/plain');
+      await bucket.putJson(
+        `${k}.json`,
+        {
+          url: `https://electionresultsfiles.sos.mn.gov/20261103/${fileName}`,
+          fetched_at: '2026-12-26T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    await putMn('local.txt', localText);
+    await putMn('BallotQuestions.txt', bqText);
+    await putMn('SDRace.txt', sdText);
+
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: '2026-12-26',
+      checkedAt: NOW,
+      jurisdictions: [
+        { key: 'census:128857', kind: 'township', name: 'Amo township', parentKey: null },
+        { key: 'census:208549', kind: 'township', name: 'Danielson township', parentKey: null },
+        { key: 'census:138623', kind: 'city', name: 'Ada city', parentKey: null },
+        {
+          key: 'census:2723640',
+          kind: 'school_district',
+          name: 'Nashwauk-Keewatin School District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mn-amo-township-clerk',
+          title: 'Amo township Clerk',
+          jurisdictionKey: 'census:128857',
+          districtKey: 'census:128857',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-danielson-township-clerk',
+          title: 'Danielson township Clerk',
+          jurisdictionKey: 'census:208549',
+          districtKey: 'census:208549',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-ada-city-council',
+          title: 'Ada city Council',
+          jurisdictionKey: 'census:138623',
+          districtKey: 'census:138623',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-nashwauk-keewatin-school-board',
+          title: 'Nashwauk-Keewatin School District School Board',
+          jurisdictionKey: 'census:2723640',
+          districtKey: 'census:2723640',
+          officeTypeId: 'school-board',
+          seats: 6,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map(),
+      inventory: emptyInventory,
+      sources: [
+        {
+          ...mnSosResults,
+          listDates: () => Promise.resolve([]),
+          fetchDate: () => Promise.resolve(null),
+        },
+      ],
+    });
+
+    expect(outcome.rows.map((r) => r.office_key)).toEqual([
+      'mn-ada-city-council',
+      'mn-danielson-township-clerk',
+      'mn-nashwauk-keewatin-school-board',
+    ]);
+    expect(outcome.rows.find((r) => r.office_key === 'mn-amo-township-clerk')).toBeUndefined();
+  });
 });

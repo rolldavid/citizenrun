@@ -31,6 +31,8 @@ export type ContestTally = {
   readonly certifiedWinners?: readonly string[] | undefined;
   /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
   readonly holdWinner?: boolean | undefined;
+  /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
+  readonly unitCode?: string | null | undefined;
 };
 
 export type StoredExport = {
