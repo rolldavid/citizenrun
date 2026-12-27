@@ -35,8 +35,9 @@ export function arcgisPrecinctQueryUrl(
   offset: number,
   pageSize: number = entry.max_record_count ?? 2000,
 ): string {
+  const objectIdField = entry.object_id_field ?? 'OBJECTID';
   const outFields = [
-    'OBJECTID',
+    objectIdField,
     entry.key_field,
     entry.county_field,
     entry.label_field,
@@ -49,7 +50,7 @@ export function arcgisPrecinctQueryUrl(
   const params = new URLSearchParams({
     where: '1=1',
     outFields: uniqueFields,
-    orderByFields: 'OBJECTID',
+    orderByFields: objectIdField,
     resultOffset: String(offset),
     resultRecordCount: String(pageSize),
     returnGeometry: 'true',

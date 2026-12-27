@@ -2163,6 +2163,36 @@ function precinctLabelWardPrefix(label: string): string | null {
   return match?.[1] ?? null;
 }
 
+const ROMAN_MULTI_PRECINCT: Readonly<Record<string, string>> = {
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  xi: '11',
+  xii: '12',
+};
+
+/**
+ * Replaces a trailing multi-letter Roman numeral (`II..XII`) with its Arabic digit (`2..12`), and
+ * replaces trailing `I` with `1` only when `romanPrefixes` proves a sibling `II` exists for that
+ * exact prefix (preventing alphabetical suffixes like `Aboite I` from collapsing onto `1`).
+ */
+function precinctLabelRomanToArabic(label: string, romanPrefixes: ReadonlySet<string>): string {
+  const multi = /^(.+?)\s+(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/u.exec(label);
+  if (multi?.[1] !== undefined && multi[2] !== undefined) {
+    const mapped = ROMAN_MULTI_PRECINCT[multi[2]];
+    if (mapped !== undefined) return `${multi[1]} ${mapped}`;
+  }
+  const singleI = /^(.+?)\s+i$/u.exec(label);
+  if (singleI?.[1] !== undefined && romanPrefixes.has(singleI[1])) {
+    return `${singleI[1]} 1`;
+  }
+  return label;
+}
+
 function uniqueOneSidedWardMatch<T>(
   rowLabel: string,
   candidates: readonly T[],
@@ -2228,6 +2258,7 @@ function matchPrecinctVtdOffice(input: {
   const allCandidates: VtdCandidate[] = [];
   const vtdClassesByBase = new Map<string, Set<MunicipalPlaceClass>>();
   const classlessStylesByBase = new Map<string, { ward: boolean; district: boolean }>();
+  const romanPrefixes = new Set<string>();
 
   for (const office of input.vtdOffices) {
     const rec = input.records.get(office.slug);
@@ -2237,6 +2268,12 @@ function matchPrecinctVtdOffice(input: {
     const t1 = precinctLabelTier1(vtdLabel);
     if (t1 === '') continue;
     const t2 = precinctLabelTier2(t1);
+    const romanPair = /^(.+?)\s+ii$/u.exec(t2);
+    if (romanPair?.[1] !== undefined) {
+      romanPrefixes.add(romanPair[1]);
+      const strippedPrefix = precinctLabelStripClass(romanPair[1]);
+      if (strippedPrefix !== '') romanPrefixes.add(strippedPrefix);
+    }
     const placeClass = extractMunicipalClass(t2);
     const base = municipalBasePlaceName(vtdLabel);
     const hasWard = /\bward\b/u.test(t1);
@@ -2370,6 +2407,16 @@ function matchPrecinctVtdOffice(input: {
       if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
         return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
       }
+    }
+
+    // Safe Roman numeral fallback (`Bloomfield 1..4` <-> `BLOOMFIELD I..IV`, `Salem 3` <-> `SALEM III`):
+    // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II` exists.
+    const rowRoman = precinctLabelRomanToArabic(rowT3, romanPrefixes);
+    const romanMatches = tier3Compatible.filter(
+      (c) => precinctLabelRomanToArabic(precinctLabelStripClass(c.t2), romanPrefixes) === rowRoman,
+    );
+    if (romanMatches.length === 1 && romanMatches[0] !== undefined) {
+      return precinctVtdResult(romanMatches[0].office, romanMatches[0].rec, input.seat);
     }
   }
 

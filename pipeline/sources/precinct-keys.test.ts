@@ -3,6 +3,7 @@ import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
   completeStatePrecinctMap,
+  indianaPrecinct,
   michiganPrecinct,
   parseStatePrecinctKey,
   precinctDistrictKey,
@@ -55,9 +56,50 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(statePrecinctKey('MI', '53063', 'WP-063-65440-02004')).toBeNull();
   });
 
-  it('supports Indiana, Idaho, Ohio, and Florida on the same precinct:<ST>:<COUNTY>:<CODE> scheme', () => {
+  it('builds and parses Indiana 2026 precinct keys and rejects invalid ones', () => {
+    const wells = statePrecinctKey('IN', '18179', '1817900010');
+    expect(wells).toBe('precinct:IN:18179:1817900010');
+    expect(indianaPrecinct(wells ?? '')).toEqual({
+      state: 'IN',
+      county: '18179',
+      code: '1817900010',
+    });
+    expect(parseStatePrecinctKey(wells ?? '')).toEqual({
+      state: 'IN',
+      county: '18179',
+      code: '1817900010',
+    });
+    expect(precinctDistrictKey(wells ?? '')).toBe(true);
+    expect(vtdCounty(wells ?? '')).toBe('18179');
+
+    // Nine-digit p26_stfid present in Wayne County (181770050) is accepted.
+    const wayne = statePrecinctKey('IN', '18177', '181770050');
+    expect(wayne).toBe('precinct:IN:18177:181770050');
+    expect(indianaPrecinct(wayne ?? '')).toEqual({
+      state: 'IN',
+      county: '18177',
+      code: '181770050',
+    });
+
+    // Rejects mismatched county FIPS, even county numbers, out-of-range county, wrong state, and legacy VTD keys.
+    for (const bad of [
+      'tiger:vtd:18097000001',
+      'precinct:IN:18098:1809800010',
+      'precinct:IN:18185:1818500010',
+      'precinct:IN:18097:1817900010',
+      'precinct:IN:26125:2612500010',
+      'precinct:IN:18097:CENTER-01',
+      'precinct:IN:18097:1809700010:extra',
+    ]) {
+      expect(indianaPrecinct(bad)).toBeNull();
+      expect(parseStatePrecinctKey(bad)).toBeNull();
+    }
+    expect(statePrecinctKey('IN', '18097', '1817900010')).toBeNull();
+    expect(statePrecinctKey('IN', '26001', '1800100010')).toBeNull();
+  });
+
+  it('supports Idaho, Ohio, and Florida on the same precinct:<ST>:<COUNTY>:<CODE> scheme', () => {
     const cases: readonly (readonly [string, string, string])[] = [
-      ['IN', '18097', '18097-CENTER-01'],
       ['ID', '16001', 'ADA-1401'],
       ['OH', '39049', 'COLUMBUS-01-A'],
       ['FL', '12011', 'A003'],

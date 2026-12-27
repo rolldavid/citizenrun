@@ -41,6 +41,7 @@ export const PrecinctMapEntrySchema = z
     county_fips_mode: z.enum(COUNTY_FIPS_MODES),
     label_field: FieldNameSchema,
     short_label_field: FieldNameSchema.optional(),
+    object_id_field: FieldNameSchema.optional(),
     ward_field: FieldNameSchema.optional(),
     precinct_field: FieldNameSchema.optional(),
     expected_count: z.int().min(1).max(50_000),

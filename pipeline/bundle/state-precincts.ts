@@ -4,6 +4,7 @@
 import type { PrecinctMapEntry } from '../lib/data-files-precinct-maps.ts';
 import {
   completeStatePrecinctMap,
+  IN_MAP,
   MI_MAP,
   parseStatePrecinctKey,
   precinctMapLabel,
@@ -12,7 +13,7 @@ import {
 import { vtdCounty } from '../stages/expand/precincts.ts';
 import type { Assembled } from './assemble.ts';
 
-/** Built-in default spec for Michigan when callers omit an explicit precinct-maps register. */
+/** Built-in default specs for Michigan and Indiana when callers omit an explicit precinct-maps register. */
 export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
   PrecinctMapEntry,
   | 'state'
@@ -28,6 +29,13 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
     state_fips: MI_MAP.stateFips,
     expected_count: MI_MAP.count,
     expected_counties: MI_MAP.counties,
+    replaces_2020_vtd: true,
+  },
+  {
+    state: IN_MAP.state,
+    state_fips: IN_MAP.stateFips,
+    expected_count: IN_MAP.count,
+    expected_counties: IN_MAP.counties,
     replaces_2020_vtd: true,
   },
 ];

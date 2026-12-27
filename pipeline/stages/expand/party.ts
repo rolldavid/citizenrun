@@ -15,6 +15,7 @@ import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts'
 import { manhattanQuota } from './nyc-precincts.ts';
 import {
   completeStatePrecinctMap,
+  IN_MAP,
   MI_MAP,
   parseStatePrecinctKey,
 } from '../../sources/precinct-keys.ts';
@@ -211,6 +212,18 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== MI_MAP.counties)
   )
     throw Error('Unverified Michigan precinct map');
+  if (
+    state === 'IN' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(IN_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${IN_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: IN_MAP.state, expectedCount: IN_MAP.count, expectedCounties: IN_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== IN_MAP.counties)
+  )
+    throw Error('Unverified Indiana precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

@@ -37,6 +37,21 @@ export const MI_MAP = {
   counties: 83,
 } as const;
 
+/** Indiana official 2026 ArcGIS `p26_stfid` format: `18<county3><4-5 digits>`. */
+const IN_PRECINCT_ID = /^18(\d{3})\d{4,5}$/u;
+
+/** Indiana has 92 counties with odd 3-digit county FIPS codes `001` through `183`. */
+export const IN_MAP = {
+  state: 'IN',
+  stateFips: '18',
+  prefix: 'precinct:IN:',
+  dataset: 'in-gio-precincts',
+  edition: '2026-09-11',
+  mapYear: 2026,
+  count: 5121,
+  counties: 92,
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -56,6 +71,19 @@ export function michiganPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'MI', county, code };
 }
 
+/** Validates an Indiana 2026 precinct key `precinct:IN:18<county3>:18<county3><4-5 digits>`. */
+export function indianaPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:IN:(18(\d{3})):(18\d{3}\d{4,5})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 183 || num % 2 !== 1) return null;
+  const idParts = IN_PRECINCT_ID.exec(code);
+  if (!idParts || idParts[1] !== county3) return null;
+  return { state: 'IN', county, code };
+}
+
 /**
  * Builds a canonical `precinct:<STATE>:<COUNTY_GEOID>:<CODE>` district key after validating the
  * state code, five-digit county GEOID prefix, and safe code segment. Returns null when invalid.
@@ -69,6 +97,9 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   const key = `${STATE_PRECINCT_PREFIX}${state}:${countyGeoid}:${trimmedCode}`;
   if (state === 'MI') {
     return michiganPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'IN') {
+    return indianaPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -104,6 +135,9 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'MI') {
     return michiganPrecinct(key);
+  }
+  if (state === 'IN') {
+    return indianaPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

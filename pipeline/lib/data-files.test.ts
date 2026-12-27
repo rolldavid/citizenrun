@@ -3119,6 +3119,14 @@ describe('data/precinct-maps.yaml', () => {
     expect(mi?.expected_count).toBe(3895);
     expect(mi?.expected_counties).toBe(83);
     expect(mi?.replaces_2020_vtd).toBe(true);
+    const indiana = precinctMapForState(maps, 'IN');
+    expect(indiana).not.toBeNull();
+    expect(indiana?.state_fips).toBe('18');
+    expect(indiana?.dataset).toBe('in-gio-precincts');
+    expect(indiana?.object_id_field).toBe('objectid');
+    expect(indiana?.expected_count).toBe(5121);
+    expect(indiana?.expected_counties).toBe(92);
+    expect(indiana?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 

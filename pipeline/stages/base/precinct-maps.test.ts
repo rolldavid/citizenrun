@@ -33,6 +33,30 @@ const MI_ENTRY: PrecinctMapEntry = {
   checked_on: '2026-12-27',
 };
 
+const IN_ENTRY: PrecinctMapEntry = {
+  state: 'IN',
+  state_fips: '18',
+  dataset: 'in-gio-precincts',
+  edition: '2026-09-11',
+  map_year: 2026,
+  format: 'arcgis_geojson',
+  url: 'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
+  source_url:
+    'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
+  key_field: 'p26_stfid',
+  county_field: 'county',
+  county_fips_mode: '3digit',
+  label_field: 'p26',
+  short_label_field: 'p26county',
+  object_id_field: 'objectid',
+  expected_count: 5121,
+  expected_counties: 92,
+  replaces_2020_vtd: true,
+  max_record_count: 2000,
+  last_edit_ms: 1789143936101,
+  checked_on: '2026-12-27',
+};
+
 const FL_BROWARD_ENTRY: PrecinctMapEntry = {
   state: 'FL',
   state_fips: '12',
@@ -73,6 +97,52 @@ describe('precinct-maps base reader helpers', () => {
     ]);
     expect(fields).not.toContain('RegisteredVoters');
     expect(fields).not.toContain('ActiveVoters');
+
+    // Indiana uses lowercase `objectid` in ArcGIS FeatureServer queries.
+    const inUrl = new URL(arcgisPrecinctQueryUrl(IN_ENTRY, 0, 2000));
+    expect(inUrl.searchParams.get('orderByFields')).toBe('objectid');
+    expect((inUrl.searchParams.get('outFields') ?? '').split(',')).toEqual([
+      'objectid',
+      'p26_stfid',
+      'county',
+      'p26',
+      'p26county',
+    ]);
+  });
+
+  it('keys Indiana 2026 precincts by county so repeated precinct names never collide across counties', () => {
+    const adamsCenter = extractPrecinctIdentifier(IN_ENTRY, {
+      p26_stfid: '1800100040',
+      county: '001',
+      p26: 'CENTER 1',
+    });
+    const booneCenter = extractPrecinctIdentifier(IN_ENTRY, {
+      p26_stfid: '1801100040',
+      county: '011',
+      p26: 'CENTER 1',
+    });
+    expect(adamsCenter).toEqual({
+      key: 'precinct:IN:18001:1800100040',
+      county: '18001',
+      code: '1800100040',
+      label: 'CENTER 1',
+    });
+    expect(booneCenter).toEqual({
+      key: 'precinct:IN:18011:1801100040',
+      county: '18011',
+      code: '1801100040',
+      label: 'CENTER 1',
+    });
+    expect(adamsCenter?.key).not.toBe(booneCenter?.key);
+
+    // Rejects mismatched county FIPS vs p26_stfid county prefix.
+    expect(
+      extractPrecinctIdentifier(IN_ENTRY, {
+        p26_stfid: '1801100040',
+        county: '001',
+        p26: 'CENTER 1',
+      }),
+    ).toBeNull();
   });
 
   it('extracts Michigan and county-scoped Florida precinct identifiers and rejects mismatched counties', () => {

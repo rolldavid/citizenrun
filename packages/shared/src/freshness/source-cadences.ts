@@ -2033,6 +2033,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://gis.cityofbowie.org/arcgis/rest/services/City_Elections/City_Elections/MapServer/1',
     'https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0',
     'https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0',
+    'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
     'https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer',
     'https://lcgispubags.lanecountyor.gov/arcgis/rest/services/CommishSearch/Boundaries/MapServer/4',
     'https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0',

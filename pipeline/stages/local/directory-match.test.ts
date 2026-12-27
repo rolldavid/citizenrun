@@ -4355,4 +4355,119 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ['mi-oakland-pontiac-4', 'Jordan Vance'],
     ]);
   });
+
+  it('matches Indiana 2026 Roman numeral precincts without misclassifying alphabetical letter I precincts', () => {
+    const lagrangeRep: DirectoryUnitRef = {
+      source_key: 'party:IN:18087:republican',
+      kind: 'party',
+      name: 'LaGrange County Republican Party',
+      state: 'IN',
+    };
+    const allenDem: DirectoryUnitRef = {
+      source_key: 'party:IN:18003:democratic',
+      kind: 'party',
+      name: 'Allen County Democratic Party',
+      state: 'IN',
+    };
+    const rawOffices = [
+      rowOffice('in-lagrange-bloomfield-1', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700010',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-lagrange-bloomfield-2', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700020',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD II',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-lagrange-bloomfield-3', {
+        jurisdiction_key: lagrangeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18087:1808700030',
+        title: 'LaGrange County Republican Party Precinct Committeeman, Precinct BLOOMFIELD III',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-allen-aboite-i', {
+        jurisdiction_key: allenDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18003:1800300090',
+        title: 'Allen County Democratic Party Precinct Committeeman, Precinct ABOITE I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-allen-aboite-j', {
+        jurisdiction_key: allenDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18003:1800300100',
+        title: 'Allen County Democratic Party Precinct Committeeman, Precinct ABOITE J',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const forUnit = (uk: string) =>
+      rawOffices.filter((o) => o.jurisdiction_key === uk).map(bodyOfficeOf);
+
+    // Roman numeral sibling set (I, II, III) matches Arabic 1, 2, 3.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Bloomfield 1',
+        unitName: lagrangeRep.name,
+        unitOffices: forUnit(lagrangeRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-lagrange-bloomfield-1', seat: 'Bloomfield 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Bloomfield 3',
+        unitName: lagrangeRep.name,
+        unitOffices: forUnit(lagrangeRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-lagrange-bloomfield-3', seat: 'Bloomfield 3' });
+
+    // Alphabetical letter precinct (`ABOITE I`, `ABOITE J` with no `ABOITE II`) must NOT match `Aboite 1`.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aboite 1',
+        unitName: allenDem.name,
+        unitOffices: forUnit(allenDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aboite I',
+        unitName: allenDem.name,
+        unitOffices: forUnit(allenDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'in-allen-aboite-i', seat: 'Aboite I' });
+  });
 });

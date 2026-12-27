@@ -29,3 +29,29 @@
     Michigan Department of State Bureau of Elections and Center for Shared Solutions 2026 Voting
     Precincts layer (3,895 precincts across all 83 counties). Replaces all 2020 Census VTDs in
     Michigan in the same run.
+
+- state: IN
+  state_fips: '18'
+  dataset: in-gio-precincts
+  edition: '2026-09-11'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0
+  source_url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0
+  key_field: p26_stfid
+  county_field: county
+  county_fips_mode: 3digit
+  label_field: p26
+  short_label_field: p26county
+  object_id_field: objectid
+  expected_count: 5121
+  expected_counties: 92
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1789143936101
+  checked_on: '2026-12-27'
+  notes: >-
+    Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office
+    2026 Voting District Boundaries layer (5,121 precincts across all 92 counties, keyed by county
+    via p26_stfid because precinct names repeat across counties). Replaces all 2020 Census VTDs in
+    Indiana in the same run.

@@ -197,4 +197,61 @@ describe('state-precincts bundle cutover guard', () => {
     bundle.states[0]?.rows.districts.push(district('tiger:vtd:12011000001'));
     expect(() => checkStatePrecinctMap(bundle, flSpec, false)).toThrow(/Mixed 2020 VTD/);
   });
+
+  it('validates Indiana 2026 precinct cutover and blocks mixed 2020 VTDs', () => {
+    const inKey = 'precinct:IN:18179:1817900010';
+    const inSpec: StatePrecinctMapCheckSpec = {
+      state: 'IN',
+      state_fips: '18',
+      expected_count: 1,
+      expected_counties: 1,
+      replaces_2020_vtd: true,
+    };
+    const rows = emptyRows();
+    rows.districts = [
+      district(inKey, {
+        name: precinctMapDistrictName('BLUFFTON 2', 2026),
+        jurisdiction_key: 'state:IN',
+        level: 'special',
+      }),
+    ];
+    const refs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:IN:18179:${party}`;
+        const slug = county ? `in-${party}-county` : `in-${party}-bluffton-2`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : inKey,
+          seats: 1,
+          partisan: true,
+          placeholder: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        rows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Wells County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committeeman`
+              : `Wells County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committeeman, Precinct BLUFFTON 2`,
+          }),
+        );
+        refs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const bundle: Assembled = {
+      states: [{ state: 'IN', rows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: refs,
+      geometry: new Map([['IN', [geometry(inKey)]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(bundle, inSpec, false)).toBe(true);
+    bundle.states[0]?.rows.districts.push(district('tiger:vtd:18179000001'));
+    expect(() => checkStatePrecinctMap(bundle, inSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
 });
