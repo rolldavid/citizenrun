@@ -5767,4 +5767,75 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       }),
     ).toEqual({ slug: cityRevenue.slug, seat: null });
   });
+
+  it('matches Connecticut elected town board families and routes selectmen vs council on dual-body towns', () => {
+    const townUnit = 'census:161508';
+    const boards = [
+      rowOffice('ct-pz', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Planning and zoning commission member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-zba', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Zoning board of appeals member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-lib', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Library board member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-pf', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Police and fire commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-sw', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Sewer and water commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      boards.map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const unitOffices = boards.map(bodyOfficeOf);
+
+    for (const [officeTitle, expectedSlug] of [
+      ['Planning and Zoning Commission Member', 'ct-pz'],
+      ['Zoning Board of Appeals Member', 'ct-zba'],
+      ['Library Board Member', 'ct-lib'],
+      ['Police and Fire Commission Member', 'ct-pf'],
+      ['Sewer and Water Commission Member', 'ct-sw'],
+    ] as const) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle,
+          seat: null,
+          unitName: 'Andover town',
+          unitOffices,
+          records,
+        }),
+        officeTitle,
+      ).toEqual({ slug: expectedSlug, seat: null });
+    }
+
+    // Dual-body CT towns (e.g., New Canaan, East Hartford) route Selectman / First Selectman to
+    // township-board and Council Member to city-council.
+    const dualOffices = [{ officeTypeId: 'township-board' }, { officeTypeId: 'city-council' }];
+    expect(townshipBodyOfficeTypes(dualOffices, 'Council Member')).toEqual(['city-council']);
+    expect(townshipBodyOfficeTypes(dualOffices, 'First Selectman')).toEqual(['township-board']);
+    expect(townshipBodyOfficeTypes(dualOffices, 'Selectman')).toEqual(['township-board']);
+  });
 });

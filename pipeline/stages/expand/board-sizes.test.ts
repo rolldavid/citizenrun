@@ -2084,4 +2084,139 @@ describe('verified board sizes', () => {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
   });
+
+  it('loads 90 Connecticut school board sizes and 47 town board template-key overrides cleanly with zero conflicts', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ct = verifiedBoardSizesForState(file, 'CT');
+    const ctSchools = file.sizes.filter(
+      (r) =>
+        r.state === 'CT' && r.office_type_id === 'school-board' && r.template_key === undefined,
+    );
+    const ctTemplateOverrides = file.sizes.filter(
+      (r) => r.state === 'CT' && r.template_key !== undefined,
+    );
+
+    // 90 newly verified school boards (plus 14 previously in verified-board-sizes.yaml = 104 total),
+    // leaving the 37 unconfirmed CT school boards untouched.
+    expect(ctSchools.length).toBe(104);
+    expect(ctTemplateOverrides.length).toBe(47);
+    expect(ct.sizesByTemplateKey?.size).toBe(47);
+    expect(
+      ctTemplateOverrides.filter((r) => r.template_key === 'town-board-of-finance'),
+    ).toHaveLength(22);
+    expect(
+      ctTemplateOverrides.filter((r) => r.template_key === 'town-board-of-assessment-appeals'),
+    ).toHaveLength(13);
+    expect(ctTemplateOverrides.filter((r) => r.template_key === 'town-selectmen')).toHaveLength(12);
+    expect(ctTemplateOverrides.every((r) => r.replaces_default === true)).toBe(true);
+
+    // Spot-check verified CT school boards from SOTS Register + 1992 Census agreement.
+    expect(ct.sizes.get('census:116062|school-board')?.seats).toBe(7); // Ansonia
+    expect(ct.sizes.get('census:116059|school-board')?.seats).toBe(11); // Danbury
+    expect(ct.sizes.get('census:101698|school-board')?.seats).toBe(10); // Milford
+    expect(ct.sizes.get('census:101711|school-board')?.seats).toBe(6); // Wilton
+
+    // Spot-check template-key overrides: Haddam finance verified at 7 regular members on town page,
+    // Andover selectmen at 4 (excluding separate First Selectman), Avon assessment appeals at 5.
+    expect(
+      ct.sizesByTemplateKey?.get('census:193137|township-officer|town-board-of-finance')?.seats,
+    ).toBe(7);
+    expect(
+      ct.sizesByTemplateKey?.get('census:193137|township-officer|town-board-of-finance')?.sourceUrl,
+    ).toBe('https://www.haddam.org/board-of-finance');
+    expect(ct.sizesByTemplateKey?.get('census:161508|township-board|town-selectmen')?.seats).toBe(
+      4,
+    );
+    expect(
+      ct.sizesByTemplateKey?.get('census:161463|township-officer|town-board-of-assessment-appeals')
+        ?.seats,
+    ).toBe(5);
+
+    // Apply overrides onto a CT town carrying multiple township-officer and township-board offices:
+    // only the targeted template_key offices change, leaving First Selectman and Town Clerk untouched.
+    const andoverFirst = sampleOffice({
+      source_key: 'ct-andover-first-selectman',
+      slug: 'ct-andover-first-selectman',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-board',
+      title: 'First selectman, Andover town',
+      placeholder: false,
+      seats: 1,
+      body_size: 1,
+    });
+    const andoverSel = sampleOffice({
+      source_key: 'ct-andover-selectmen',
+      slug: 'ct-andover-selectmen',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-board',
+      title: 'Selectman, Andover town',
+      placeholder: false,
+      seats: 2,
+      body_size: 2,
+    });
+    const andoverBof = sampleOffice({
+      source_key: 'ct-andover-finance',
+      slug: 'ct-andover-finance',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-officer',
+      title: 'Board of finance member, Andover town',
+      placeholder: false,
+      seats: 6,
+      body_size: 6,
+    });
+    const andoverClerk = sampleOffice({
+      source_key: 'ct-andover-clerk',
+      slug: 'ct-andover-clerk',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-officer',
+      title: 'Town clerk, Andover town',
+      placeholder: false,
+      seats: 1,
+      body_size: 1,
+    });
+    const refs = [
+      sampleRef({
+        slug: andoverFirst.slug,
+        template_key: 'town-first-selectman',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:161508',
+        seats: 1,
+      }),
+      sampleRef({
+        slug: andoverSel.slug,
+        template_key: 'town-selectmen',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:161508',
+        seats: 2,
+      }),
+      sampleRef({
+        slug: andoverBof.slug,
+        template_key: 'town-board-of-finance',
+        office_type_id: 'township-officer',
+        jurisdiction_key: 'census:161508',
+        seats: 6,
+      }),
+      sampleRef({
+        slug: andoverClerk.slug,
+        template_key: 'town-clerk',
+        office_type_id: 'township-officer',
+        jurisdiction_key: 'census:161508',
+        seats: 1,
+      }),
+    ];
+    const applied = applyVerifiedBoardSizes({
+      data: ct,
+      offices: [andoverFirst, andoverSel, andoverBof, andoverClerk],
+      officeRefs: refs,
+      officePowers: [],
+      checkedAt: '2026-12-27T00:00:00.000Z',
+    });
+    expect(applied.sized).toBe(2);
+    expect(applied.offices.map((o) => [o.slug, o.seats])).toEqual([
+      ['ct-andover-first-selectman', 1],
+      ['ct-andover-selectmen', 4],
+      ['ct-andover-finance', 7],
+      ['ct-andover-clerk', 1],
+    ]);
+  });
 });
