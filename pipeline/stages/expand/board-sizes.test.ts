@@ -99,6 +99,34 @@ describe('verified board sizes', () => {
           r.office_type_id === 'county-commission',
       )?.seats,
     ).toBe(5);
+    // South Dakota has all 66 county boards verified (322 seats total), including Todd and Oglala Lakota.
+    const sdCountyBoards = file.sizes.filter(
+      (r) => r.state === 'SD' && r.office_type_id === 'county-commission',
+    );
+    expect(sdCountyBoards).toHaveLength(66);
+    expect(sdCountyBoards.reduce((sum, r) => sum + r.seats, 0)).toBe(322);
+    // Nebraska expanded commissioner boards and verified at-large boards.
+    for (const [unitKey, expectedSeats] of [
+      ['census:108352', 7], // Adams
+      ['census:169502', 7], // Hall
+      ['census:130181', 7], // Kearney
+      ['census:169509', 5], // Otoe
+      ['census:139090', 5], // Antelope
+      ['census:169515', 5], // Sarpy
+      ['census:169521', 5], // Webster
+      ['census:190788', 5], // York
+      ['census:169491', 5], // Dakota (at large)
+      ['census:130179', 3], // Hooker (at large)
+      ['census:169519', 3], // Thayer (at large)
+    ] as const) {
+      expect(
+        file.sizes.find(
+          (r) =>
+            r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'county-commission',
+        )?.seats,
+        unitKey,
+      ).toBe(expectedSeats);
+    }
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
     // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
     for (const [unitKey, expectedSeats] of [
