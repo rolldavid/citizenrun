@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { WA_COURTS, readWaCourts } from '../../../sources/state-local-rosters/wa-courts.ts';
 import { WA_RACE_LIST, readWaRaceList } from '../../../sources/state-local-rosters/wa-race-list.ts';
@@ -118,6 +119,7 @@ export const READERS: readonly DirectoryReader[] = [
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WA')],
   ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ...countyLocalDirectoryReaders('WA'),
+  civicPatchVerifiedReader('WA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

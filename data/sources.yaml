@@ -66604,6 +66604,55 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: civicpatch
+  kind: dataset
+  credit: false
+  name: CivicPatch open-data local officeholder lead archive
+  publisher: CivicPatch
+  url: https://codeload.github.com/CivicPatch/open-data/tar.gz/refs/heads/main
+  terms_url: https://github.com/CivicPatch/open-data/blob/main/LICENSE
+  terms_read_on: 2026-12-27
+  basis: The repository is published under CC0-1.0. Used strictly as a lead index (name, office title, official source URL, candidate term-end year, and single-person non-social contact page URL); no person or term end is published without live verification on the government's own official website.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: codeload.github.com has no robots.txt (404). Tarball is streamed strictly in memory (transientStream) with conditional caching (ETag/Last-Modified) and parsed only on allowlisted public fields; emails, phones, images, and addresses are dropped at parse.
+  hosts: [codeload.github.com, github.com]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: id'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: name'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: geoid'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: url'
+    - 'data/<st>/local/*.yml: name'
+    - 'data/<st>/local/*.yml: roles[].name'
+    - 'data/<st>/local/*.yml: roles[].role_id'
+    - 'data/<st>/local/*.yml: roles[].jurisdiction_ocdid'
+    - 'data/<st>/local/*.yml: roles[].division_ocdid'
+    - 'data/<st>/local/*.yml: roles[].end_date'
+    - 'data/<st>/local/*.yml: source_urls'
+    - 'data/<st>/local/*.yml: urls'
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicpatch-verified-towns
+  kind: crawl_host
+  name: Municipal Official Websites Verified via CivicPatch Leads
+  publisher: U.S. Municipalities and Counties
+  url: https://github.com/CivicPatch/open-data
+  terms_url: null
+  terms_read_on: null
+  basis: Public official roster pages published on municipal and county websites across states covered by the CivicPatch CC0 lead index. Candidate official pages are streamed strictly in memory respecting robots.txt and denied hosts; names and term ends are published only when proven beside a matching office title on the official page itself.
+  licence_spdx: null
+  attribution: U.S. Municipalities and Counties
+  robots_checked_on: null
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'URL pattern: per municipality or county, official council, select board, or officer roster pages discovered from the CivicPatch CC0 lead index. Streams official HTML pages strictly in memory (`transientStream: true`), verifies each name beside a matching title in the same block, attaches termEnd only when printed beside the name on the official page, keeps single-person non-social contact URLs, and strips all contact PII.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: la-sos-rscc
   kind: crawl_host
   name: 'Louisiana Republican State Central Committee (RSCC)'

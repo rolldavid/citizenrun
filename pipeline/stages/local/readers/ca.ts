@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   CA_LA_COUNTY_ELECTIONS,
   readCaLaCountyElections,
@@ -291,6 +292,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),
+  civicPatchVerifiedReader('CA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

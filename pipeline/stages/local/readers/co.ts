@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   CO_OSA_EXEMPTIONS,
   readCoOsaExemptions,
@@ -66,6 +67,7 @@ export const READERS: readonly DirectoryReader[] = [
     CO_OSA_EXEMPTIONS.key,
     (ctx, _browser, units) => readCoOsaExemptions(ctx, units !== undefined ? { units } : {}),
   ],
+  civicPatchVerifiedReader('CO'),
 ];
 
 export const GATED_READERS: readonly string[] = [

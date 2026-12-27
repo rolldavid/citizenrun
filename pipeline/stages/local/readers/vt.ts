@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   VT_CLERKS_TREASURERS,
   readVtClerksTreasurers,
@@ -38,6 +39,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
   [VT_TOWN_MEETINGS.key, readVtTownMeetings],
+  civicPatchVerifiedReader('VT'),
 ];
 
 export const GATED_READERS: readonly string[] = [
