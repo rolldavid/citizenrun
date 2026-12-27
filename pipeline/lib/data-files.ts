@@ -3179,7 +3179,6 @@ export function loadCountyDirectoryUnitAliasesSync(
   return deepFreeze(rows);
 }
 
-
 // --- data/vote-desk.yaml ---
 
 export {

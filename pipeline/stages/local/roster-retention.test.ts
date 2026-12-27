@@ -3,22 +3,6 @@ import {
   CARRIED_DIRECTORY_OUTCOMES,
   DEFERRED_EDITION_EFFECTIVE_DATES,
   ROSTER_UNCONFIRMED_DAYS,
-  compareDirectoryEditionsByBody,
-  evaluateCountyDirectoryRefreshSchedule,
-  evaluateLocalTermHold,
-  evaluateRosterTurnover,
-  isDirectoryEditionCurrent,
-  isTermCurrentForElection,
-  normalizeTermEndIso,
-  normalizeTermEndWritten,
-  resolveBareYearTermEndIso,
-  evaluateSpecialDistrictSeatRetention,
-  isDeferredNyCountyEdition,
-  isRosterAgeUnconfirmed,
-  isRosterReadKept,
-  isSourceDeferredByEditionDate,
-  isStaleRosterHeading,
-  parseRosterHeadingEndYear,
   WV_CHARLESTON_SEAT_COUNT,
   WV_CHARLESTON_TERM_END,
   WV_CHARLESTON_TERM_STOP,
@@ -29,6 +13,7 @@ import {
   californiaTermEndBoundary,
   compareDirectoryEditionsByBody,
   evaluateCaliforniaTermGuard,
+  evaluateCountyDirectoryRefreshSchedule,
   evaluateCountyListSeatGuard,
   evaluateLocalTermHold,
   evaluateRosterTurnover,
@@ -49,6 +34,7 @@ import {
   nthWeekdayOfMonth,
   parseRosterHeadingEndYear,
   partitionAuditRosterRowsByTerm,
+  resolveBareYearTermEndIso,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
   resolveSpecialDistrictChangeDay,
@@ -1182,6 +1168,8 @@ describe('roster retention helpers', () => {
       reason: 'december_january_weekly',
       nextScheduledReadOn: '2027-12-08',
     });
+  });
+
   it('ends Charleston WV municipal seats cleanly on 2027-01-04 without dropping running sibling terms', () => {
     expect(WV_CHARLESTON_UNIT_KEY).toBe('census:176983');
     expect(WV_CHARLESTON_TERM_END).toBe('2027-01-03');

@@ -107,7 +107,6 @@ import {
   CountyDirectoryUnitAliasesFileSchema,
   loadCountyDirectoryUnitAliases,
   loadCountyDirectoryUnitAliasesSync,
-
   VOTE_DESK_FILE,
   loadVoteDesk,
   loadVoteDeskSync,
