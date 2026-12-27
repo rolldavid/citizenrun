@@ -64,6 +64,7 @@ export function unnamedSeatsOf(input: UnnamedSeatsInput, onInvalid: () => void):
   let room = office.seatsKnown
     ? office.seats - new Set(holders.map(({ person }) => person.id)).size
     : Number.POSITIVE_INFINITY;
+  const labels = holders.map((holder) => holder.seatLabel);
   const answers: NonNullable<UnnamedSeats> = [];
   let invalid = false;
   for (const item of stored as unknown[]) {
@@ -76,7 +77,7 @@ export function unnamedSeatsOf(input: UnnamedSeatsInput, onInvalid: () => void):
     if (
       !isUnnamedSeatReason(reason) ||
       seats > room ||
-      holders.some((holder) => compareSeats(seatLabel, holder.seatLabel) === 'same') ||
+      holders.some((holder) => compareSeats(seatLabel, holder.seatLabel, labels) === 'same') ||
       !reasonStands(parsed.data, known)
     ) {
       continue;

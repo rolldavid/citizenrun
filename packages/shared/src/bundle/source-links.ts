@@ -1,11 +1,12 @@
-import { OFFICIAL_HOST, isWithin, sharedHostOf, sourceOf } from './contact-hosts.ts';
+import { OFFICIAL_HOST, SHARED_HOSTS, isWithin, sharedHostOf, sourceOf } from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
 import { plainText } from './contact-text.ts';
 import { isKnownWord } from './known-words.ts';
 
 // The page an answer for a seat without a name stands on (B-offices `unnamed_seats`). It is linked only
 // where neither the site nor the address can be a person's: a page of a government or of a publisher of
-// laws and results, whose path holds no word that is not known.
+// laws and results, whose host and path hold no word that is not known. A host that can hold a name is
+// not shown either.
 
 /** The publishers of laws, minutes and results that governments use. */
 const PUBLISHERS: readonly string[] = `clarityelections.com enr-scvotes.org electionreporting.com
@@ -88,6 +89,51 @@ function isNamedForPlace(host: string, own: ReadonlySet<string>, state: string |
   return isMadeOf(name.replaceAll('-', ''), { place: false, end: false });
 }
 
+/** The words the hosts of governments are joined from. None is short enough to make a name with another. */
+const HOST_WORDS: ReadonlySet<string> = new Set([
+  ...HOST_ENDS,
+  ...`leg legis legislature legislation leginfo legmt law laws code codes statutes revisor statehouse
+  senate assembly gencourt sos state elections election electionresults results vote votes votescount
+  voter voters voting clerk recorder registrar council board commission commissioners courts records
+  record docs content data assets uploads files media images portal public local online agencies agency
+  services info library minutes agenda agendas meetings departments archives`
+    .trim()
+    .split(/\s+/),
+]);
+/** Short names of bodies and machines, which stand alone in a host. */
+const HOST_PARTS: ReadonlySet<string> = new Set(
+  `www web cms app apps pub cga gc iga ilga le lis enr rov sec vr tcss lfweb archive home site admin`.split(
+    ' ',
+  ),
+);
+
+/** Whether a part of a host is made of nothing but known words: "electionresults", "wrencountypa". */
+function isNamelessLabel(label: string, own: ReadonlySet<string>, state: string | null): boolean {
+  const code = state?.toLowerCase() ?? null;
+  const isKnown = (word: string): boolean =>
+    HOST_WORDS.has(word) || word === code || (word.length > 1 && own.has(word));
+  const isMadeOf = (rest: string): boolean =>
+    rest === '' ||
+    Array.from({ length: rest.length }, (_, at) => at + 1).some(
+      (end) => isKnown(rest.slice(0, end)) && isMadeOf(rest.slice(end)),
+    );
+  return label
+    .split(/[-\d]+/)
+    .every((word) => HOST_PARTS.has(word) || isKnownWord(word) || isMadeOf(word));
+}
+
+const HOST_TOPS = /\.(?:gov|mil|com|org|net|edu|info|us|example)$/;
+
+/** Whether no part of a host can name a person: "whitcomb.wrencounty.gov" can. */
+function isNamelessHost(host: string, own: ReadonlySet<string>, state: string | null): boolean {
+  const known = [...PUBLISHERS, ...SHARED_HOSTS].find((name) => isWithin(host, name));
+  const said = known === undefined ? host.replace(HOST_TOPS, '') : host.slice(0, -known.length);
+  return (
+    (known !== undefined || said !== host) &&
+    said.split('.').every((label) => isNamelessLabel(label, own, state))
+  );
+}
+
 export type NamelessSource = {
   /** The address, or null where it can be a person's page or can name one. */
   url: string | null;
@@ -103,6 +149,9 @@ export function namelessSource(
 ): NamelessSource {
   const url = new URL(address);
   const host = url.hostname.toLowerCase();
+  if (url.username !== '' || url.password !== '' || !isNamelessHost(host, own, unit.state)) {
+    return { url: null, publisher: null };
+  }
   const shared = sharedHostOf(host);
   if (shared !== null) {
     return { url: null, publisher: shared };

@@ -22,6 +22,15 @@ describe('saysNoName', () => {
     'Vacant. See https://www.dalewhitcomb.example',
     'Vacant, ask d.whitcomb@wren.example',
     'Место вакантно',
+    'The seat held by whitcomb is vacant.',
+    'The seat held by the late whitcomb is vacant.',
+    'The seat of whitcomb is vacant.',
+    'Vacated by dale whitcomb in March.',
+    'Vacated by j whitcomb in March.',
+    'The Clerk said that mr. whitcomb resigned.',
+    'The Clerk said that councilman whitcomb resigned.',
+    'The resignation of trustee whitcomb was accepted.',
+    'Vacated by ward whitcomb in March.',
   ])('withholds %s', (text) => {
     expect(saysNoName(text, own)).toBe(false);
   });
@@ -34,6 +43,9 @@ describe('saysNoName', () => {
     'Ward II: Vacant',
     'Appointed under Section 5(a) of the Charter; not elected.',
     "The Mayor's seat is open.",
+    'The seat held by the mayor is vacant.',
+    'The vacancy will be filled by appointment of the board.',
+    'The office of clerk is filled by the voters of the township.',
     'vacant',
   ])('keeps %s', (text) => {
     expect(saysNoName(text, own)).toBe(true);

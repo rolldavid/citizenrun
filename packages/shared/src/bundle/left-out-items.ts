@@ -63,11 +63,14 @@ function withSoundSeats(row: Row): { row: Row; leftOut: LeftOut } {
   if (!Array.isArray(listed) || listed.length === 0) {
     return { row: { ...row, unnamed_seats: null }, leftOut: { not_valid: 1 } };
   }
+  const labelOf = (item: unknown): string | null =>
+    isRecord(item) && typeof item.seat_label === 'string' ? item.seat_label : null;
+  const written = (listed as unknown[]).map(labelOf);
   const labels = new Set<string>();
   let taken = 0;
   const kept = (listed as unknown[]).filter((item) => {
-    const label =
-      isRecord(item) && typeof item.seat_label === 'string' ? seatIdentity(item.seat_label) : null;
+    const said = labelOf(item);
+    const label = said === null ? null : seatIdentity(said, written);
     const problem =
       problemOf(item) ??
       (label !== null && labels.has(label) ? ('repeated' as const) : null) ??

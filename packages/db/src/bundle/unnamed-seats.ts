@@ -313,13 +313,15 @@ export function fittingAnswers(office: OfficeAnswers): {
   // Of an office whose number of seats is not known nothing can be counted.
   let room = office.seats_known ? office.seats - office.holders : Number.POSITIVE_INFINITY;
   const leftOut: LeftOut = {};
+  const labels = office.facts.holders.map(({ seatLabel }) => seatLabel);
   const kept = office.answers.flatMap((answer) => {
     if (answer.quote !== null && namesOneOf(answer.quote, office.names)) {
       addLeftOut(leftOut, { names_a_person: 1 });
       return [];
     }
     const isHeld = office.facts.holders.some(
-      ({ open, seatLabel }) => open && compareSeats(answer.seat_label, seatLabel) === 'same',
+      ({ open, seatLabel }) =>
+        open && compareSeats(answer.seat_label, seatLabel, labels) === 'same',
     );
     if (isHeld || answer.seats > room) {
       addLeftOut(leftOut, { no_room: 1 });

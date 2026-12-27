@@ -170,6 +170,49 @@ describe('unnamedSeats', () => {
     expect(await said(left.id)).toBeUndefined();
   });
 
+  it('names the winner of the same vote, and no reason beside, before the first day of the term', async () => {
+    const { db } = testApp.deps;
+    for (const reason of ['tie', 'elected_not_named', 'too_few_filed'] as const) {
+      const office = await insertOffice(db, {
+        seats: 1,
+        termYears: '4',
+        unnamedSeats: [answer({ reason, as_of: '2026-11-17' })],
+      });
+      const said = async () => (await read(office.id)).unnamedSeats?.map((each) => each.reason);
+      expect(await said()).toEqual([reason]);
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2026-11-03',
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        candidates: [{ name: 'Fern Okafor', party: null, votes: 90, winner: true }],
+        certified: true,
+        takesOfficeOn: '2099-01-04',
+        takesOfficeBasis: 'cited_term_start',
+      });
+      expect(await read(office.id)).toMatchObject({
+        unnamedSeats: null,
+        incomingWinners: { names: ['Fern Okafor'], takesOfficeOn: '2099-01-04' },
+      });
+    }
+  });
+
+  it('a vacancy ends with a regular vote on file whose result is not', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, {
+      seats: 1,
+      unnamedSeats: [answer({ as_of: '2019-01-01' })],
+    });
+    expect((await read(office.id)).unnamedSeats).toHaveLength(1);
+    await insertElection(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      kind: 'general',
+      turnoutClass: 'presidential_general',
+    });
+    expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 1 });
+  });
+
   it('tells the seats of a board apart by one key, and names none empty that a new holder may have', async () => {
     const { db } = testApp.deps;
     const office = await insertOffice(db, {
@@ -182,7 +225,7 @@ describe('unnamedSeats', () => {
       await insertOfficeholder(db, { officeId: office.id, personId: person.id, seatLabel, since });
     };
     const said = async () => (await read(office.id)).unnamedSeats?.map((each) => each.seatLabel);
-    await holds('Ada One', 'Ward Two', '2024-01-02');
+    await holds('Ada One', 'Second Ward', '2024-01-02');
     expect(await said()).toEqual(['WARD 4']);
     await holds('Bea Two', null, '2024-01-02');
     expect(await said()).toEqual(['WARD 4']);

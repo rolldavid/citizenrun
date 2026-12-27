@@ -52,8 +52,27 @@ describe('a vacancy', () => {
     expect(reasonStands(answer(), { ...ONE, results: [later] })).toBe(false);
     const coming = result('2026-11-03', { takesOfficeOn: '2027-01-04' });
     expect(reasonStands(answer(), { ...ONE, results: [coming] })).toBe(false);
-    const nobody = result('2026-11-03', { winners: [], isWon: false });
+    const nobody = result('2026-06-02', { kind: 'special', winners: [], isWon: false });
     expect(reasonStands(answer(), { ...ONE, results: [nobody] })).toBe(true);
+  });
+
+  it('ends after the next regular vote of its seat, with or without a result', () => {
+    const old = answer('vacant', '2019-01-01');
+    const votes = [{ electionDate: '2024-11-05', kind: 'general' as const }];
+    expect(reasonStands(old, ONE)).toBe(true);
+    expect(reasonStands(old, { ...ONE, votes })).toBe(false);
+    expect(reasonStands(old, { ...BOARD, votes })).toBe(false);
+    expect(reasonStands(old, { ...ONE, votes, today: '2024-11-05' })).toBe(true);
+    expect(reasonStands(old, { ...ONE, votes: [{ ...votes[0]!, kind: 'primary' }] })).toBe(true);
+    const nobody = result('2024-11-05', { winners: [], isWon: false });
+    expect(reasonStands(old, { ...ONE, results: [nobody] })).toBe(false);
+    // Its results say that the vote was for the other seats.
+    const ward2 = answer('vacant', '2019-01-01', 'Ward 2');
+    const others = [result('2024-11-05', { seat: 'ward-1' })];
+    expect(reasonStands(ward2, { ...BOARD, votes, results: others })).toBe(true);
+    expect(reasonStands(ward2, { ...BOARD, votes })).toBe(false);
+    // What a law says is true of no day.
+    expect(reasonStands(answer('state_runs_it', '2019-01-01'), { ...ONE, votes })).toBe(true);
   });
 
   it('ends on the first day of a winner elected before its proof, or when no day is known', () => {
@@ -94,6 +113,21 @@ describe('a named seat of a board', () => {
     const held = (seatLabel: string) => ({ ...BOARD, holders: [holder({ seatLabel })] });
     expect(reasonStands(ward2, held('Ward Two'))).toBe(false);
     expect(reasonStands(ward2, held('Ward 1'))).toBe(true);
+  });
+
+  it('is told from the others however the numbers are written', () => {
+    const vacant = (label: string) => answer('vacant', '2026-06-01', label);
+    const held = (...seats: string[]) => ({
+      ...BOARD,
+      holders: seats.map((seatLabel) => holder({ seatLabel, since: '2024-01-02' })),
+    });
+    expect(reasonStands(vacant('Ward 5'), held('Ward V'))).toBe(false);
+    expect(reasonStands(vacant('Ward 1'), held('First Ward'))).toBe(false);
+    expect(reasonStands(vacant('District 3'), held('District 3 (North)'))).toBe(false);
+    expect(reasonStands(vacant('Seat 1'), held('Seat H', 'Seat I'))).toBe(true);
+    // A label nobody can read, of somebody who came later.
+    const north = [holder({ seatLabel: 'North side', since: '2026-07-01' })];
+    expect(reasonStands(vacant('Ward 5'), { ...BOARD, holders: north })).toBe(false);
   });
 
   it('is not said empty once somebody without a label may have taken it', () => {
@@ -148,6 +182,49 @@ describe('a reason about one election', () => {
     const tie = answer('tie', '2024-11-12');
     expect(reasonStands(tie, { ...BOARD, results, holders: sits(1) })).toBe(true);
     expect(reasonStands(tie, { ...ONE, results })).toBe(false);
+  });
+
+  it('ends with the named winner of its own vote, whose first day is still ahead', () => {
+    const named = [result('2026-11-03', { takesOfficeOn: '2027-01-04' })];
+    const today = '2026-11-20';
+    const reasons = ['tie', 'elected_not_named', 'too_few_filed'] as const;
+    for (const reason of reasons) {
+      const own = answer(reason, '2026-11-17');
+      expect(reasonStands(own, { ...ONE, today, results: named })).toBe(false);
+      const ward2 = answer(reason, '2026-11-17', 'Ward 2');
+      const at = (seat: string | null) => ({
+        ...BOARD,
+        today,
+        results: named.map((each) => ({ ...each, seat })),
+      });
+      expect(reasonStands(ward2, at('ward-2'))).toBe(false);
+      expect(reasonStands(ward2, at('ward-3'))).toBe(true);
+      // The named winner may be of this very seat.
+      expect(reasonStands(ward2, at(null))).toBe(false);
+      // Of a board it says how many have no name, beside the winners who have one.
+      expect(reasonStands(own, at(null))).toBe(true);
+      const writeIns = [result('2026-11-03', { winners: ['WRITE-IN'] })];
+      expect(reasonStands(own, { ...ONE, today, results: writeIns })).toBe(true);
+      expect(reasonStands(own, { ...ONE, today, results: [result('2024-11-05')] })).toBe(true);
+    }
+  });
+
+  it('is not ended by the votes for the other seats of a staggered board', () => {
+    const few = answer('too_few_filed', '2022-11-08');
+    const votes = [{ electionDate: '2024-11-05', kind: 'general' as const }];
+    const board = { ...BOARD, today: '2025-03-01', votes };
+    expect(reasonStands(few, board)).toBe(true);
+    const results = [result('2024-11-05', { takesOfficeOn: '2025-01-06' })];
+    const sits = [holder({ since: '2025-01-06' })];
+    expect(reasonStands(few, { ...board, results, holders: sits })).toBe(true);
+    expect(reasonStands(few, { ...board, holders: sits })).toBe(false);
+    // A special vote fills an empty seat, and in the last year of the term it is this seat's turn.
+    const special = [result('2024-11-05', { kind: 'special' })];
+    expect(reasonStands(few, { ...board, results: special })).toBe(false);
+    const turn = [{ electionDate: '2026-11-03', kind: 'general' as const }];
+    expect(reasonStands(few, { ...board, votes: turn, today: '2026-11-04' })).toBe(false);
+    expect(reasonStands(few, { ...board, termYears: 2 })).toBe(false);
+    expect(reasonStands(few, { ...board, oneSeat: true })).toBe(false);
   });
 
   it('is not ended by a vote for the other seats alone', () => {

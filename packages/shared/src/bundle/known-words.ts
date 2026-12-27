@@ -97,7 +97,9 @@ const PLAIN =
   anyone everyone was were discuss discussed discussion consider considered consideration accept
   accepted acceptance action actions decision discussion review reviewed next last late later early
   earlier new additional alternate failure fail fails failed alternates separate remaining several various created abolished
-  abolish dissolved dissolution inactive active merged merger annexed`);
+  abolish dissolved dissolution inactive active merged merger annexed
+  firm majority occupying occupied nominating deeds acclamation lack respective respectively whose upon
+  unanimous proper`);
 
 const KNOWN: ReadonlySet<string> = new Set([...DAYS, ...OFFICES, ...PAPERS, ...PLAIN]);
 
@@ -107,6 +109,23 @@ const BEFORE_LETTER: ReadonlySet<string> = new Set(
   subsection subdivision paragraph article chapter title class item number no exhibit appendix form
   attachment part lot page`),
 );
+/** The titles a name stands after, written in small letters too: "councilman whitcomb". */
+const TITLES: ReadonlySet<string> = new Set(
+  list(`mr mrs ms miss mx dr rev hon sir
+  chair chairman chairwoman chairperson president secretary treasurer clerk auditor assessor collector
+  recorder registrar comptroller controller mayor councilman councilwoman councilmember councilperson
+  councilor councillor alderman alderwoman alderperson selectman selectwoman supervisor commissioner
+  trustee director member governor senator representative delegate assemblyman assemblymember legislator
+  judge justice magistrate sheriff constable coroner surveyor attorney prosecutor solicitor
+  superintendent administrator manager moderator inspector officer incumbent candidate nominee`),
+);
+/** The words between "held by" or a title and the name: "held by the late whitcomb". */
+const BEFORE_NAME: ReadonlySet<string> = new Set(
+  list(`the a an late former formerly then acting interim deputy vice current previous outgoing retiring
+  and of`),
+);
+/** How many words after such a phrase may be a name: a first and a last one. */
+const NAME_WORDS = 2;
 const ROMAN = /^(?:i{1,3}|iv|vi{0,3}|ix|xi{0,3}|xiv|xvi{0,3}|xix|xx)$/;
 /** An address of the web can hold any name in small letters. */
 const WEB_ADDRESS = /@|:\/\/|\bwww\.|[a-z]{2,}\.[a-z]{2,}/i;
@@ -128,9 +147,10 @@ export function namedWords(names: readonly (string | null)[]): ReadonlySet<strin
 
 /**
  * Whether no word of a text can be a person's name: each word with a capital letter is on the list
- * above or in `own`, also the first of a sentence and each of a text in capitals. `every` judges the
- * words in small letters too, for a label, and so is a text without any capital letter. A text with a
- * web address or in another script is never known.
+ * above or in `own`, also the first of a sentence and each of a text in capitals. After "by", "seat of"
+ * and a title the next words are judged in small letters too. `every` judges all of them, for a label,
+ * and so is a text without any capital letter. A text with a web address or in another script is never
+ * known.
  */
 export function saysNoName(
   text: string,
@@ -142,14 +162,22 @@ export function saysNoName(
   }
   const found = text.match(/[\p{L}\p{M}'’]+|\d+/gu) ?? [];
   const isEvery = words === 'every' || !/\p{Lu}/u.test(text);
+  let nameWords = 0; // how many of the next words may be a name in small letters
   return found.every((written, at) => {
-    if (/^\d/.test(written) || (!isEvery && !/\p{Lu}/u.test(written))) {
-      return true;
-    }
     const word = plainText(written)
       .replace(/^'+|'+$/g, '')
       .replace(/'s$/, '')
       .replaceAll("'", '');
+    const isJudged = isEvery || nameWords > 0 || /\p{Lu}/u.test(written);
+    const isAfterSeat = word === 'of' && /^seats?$/i.test(found[at - 1] ?? '');
+    if (word === 'by' || isAfterSeat || TITLES.has(word)) {
+      nameWords = NAME_WORDS;
+    } else if (!BEFORE_NAME.has(word)) {
+      nameWords = Math.max(0, nameWords - 1);
+    }
+    if (/^\d/.test(written) || !isJudged) {
+      return true;
+    }
     if (word === '') {
       return true;
     }

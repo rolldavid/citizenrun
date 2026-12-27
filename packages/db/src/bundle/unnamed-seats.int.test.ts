@@ -18,7 +18,7 @@ import { fittingAnswers } from './unnamed-seats.ts';
 
 const NOW = new Date('2027-01-15T06:00:00Z');
 const LATER = new Date('2027-01-16T06:00:00Z');
-const PAGE = 'https://zz.example.gov/minutes';
+const PAGE = 'https://www.zz.gov/minutes';
 
 type Row = Record<string, unknown>;
 
@@ -305,7 +305,34 @@ describe('fittingAnswers', () => {
     expect(fit({ answers: of(answer({ seat_label: 'Ward 2' })) }).kept).toHaveLength(1);
   });
 
+  it('tells the numeral of a seat from its letter by the other labels of the office', () => {
+    const left = (seat_label: string, ...held: string[]) =>
+      fit({
+        facts: { ...FACTS, holders: held.map((label) => holder(label)) },
+        answers: of(answer({ seat_label })),
+      }).leftOut;
+    expect(left('Ward 5', 'Ward V', 'Ward II')).toEqual({ no_room: 1 });
+    expect(left('Ward 1', 'First Ward', '2nd Ward')).toEqual({ no_room: 1 });
+    expect(left('Seat 1', 'Seat I', 'Seat H')).toEqual({});
+  });
+
   it('an answer that something newer outlived is left out', () => {
+    // The result names the winner after all, who takes the seat next month.
+    const named: Office['facts']['results'][number] = {
+      electionDate: '2026-12-29',
+      takesOfficeOn: '2027-02-01',
+      kind: 'general',
+      seat: null,
+      winners: ['Fern Okafor'],
+      isWon: true,
+    };
+    const one = { ...FACTS, oneSeat: true, holders: [], results: [named] };
+    for (const reason of ['tie', 'elected_not_named', 'too_few_filed']) {
+      expect(fit({ facts: one, holders: 0, seats: 1, answers: of(answer({ reason })) })).toEqual({
+        kept: [],
+        leftOut: { outlived: 1 },
+      });
+    }
     const facts = { ...FACTS, holders: [holder('Ward 1'), holder(null, '2027-01-10')] };
     expect(fit({ facts, answers: of(answer({ seat_label: 'Ward 2' })) })).toEqual({
       kept: [],
@@ -327,17 +354,19 @@ describe('fittingAnswers', () => {
     const answers = of(
       answer({ seat_label: "Dale Whitcomb's seat" }),
       answer({ source_url: 'https://www.facebook.com/dale.whitcomb/posts/12345' }),
-      answer({ source_url: 'https://zz.example.gov/docs/Dale-Whitcomb-letter.pdf' }),
+      answer({ source_url: 'https://www.zz.gov/docs/Dale-Whitcomb-letter.pdf' }),
       answer({ source_url: 'https://www.dalewhitcomb.example/news' }),
+      answer({ source_url: 'https://whitcomb.legistar.com/Calendar.aspx' }),
     );
     expect(fit({ answers, seats: 9 })).toEqual({
       kept: [
         answer(),
         answer({ source_url: null, publisher: 'facebook.com' }),
-        answer({ source_url: null, publisher: 'zz.example.gov' }),
+        answer({ source_url: null, publisher: 'zz.gov' }),
+        answer({ source_url: null, publisher: null }),
         answer({ source_url: null, publisher: null }),
       ],
-      leftOut: { label_withheld: 1, link_withheld: 3 },
+      leftOut: { label_withheld: 1, link_withheld: 4 },
     });
   });
 

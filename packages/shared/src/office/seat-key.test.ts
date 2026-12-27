@@ -11,6 +11,45 @@ describe('the key of a seat', () => {
     expect(compareSeats('Ward 2', 'Ward 3')).toBe('other');
   });
 
+  it.each([
+    ['Ward 5', 'Ward V'],
+    ['Ward 1', '1st Ward'],
+    ['Ward 1', 'First Ward'],
+    ['Ward 1', 'the first ward'],
+    ['District 3', 'Third District'],
+    ['District 3', 'District 3 (North)'],
+    ['District 3', '3rd Dist.'],
+    ['Place 10', 'Place X'],
+    ['Position 1', 'Position I'],
+    ['Precinct 12', 'XII Precinct'],
+    ['Ward 5', 'V Ward'],
+    ['Seat 12', 'Twelfth Seat'],
+    ['Position 1', 'At-Large Position 1 (at large)'],
+  ])('reads %s and %s as one seat', (a, b) => {
+    expect(compareSeats(a, b)).toBe('same');
+    expect(compareSeats(b, a)).toBe('same');
+  });
+
+  it('takes a lone letter for a letter where the office letters its seats', () => {
+    expect(compareSeats('Seat I', 'Seat 1')).toBe('same');
+    expect(compareSeats('Seat I', 'Seat 1', ['Seat H'])).toBe('other');
+    expect(compareSeats('Seat I', 'Seat H')).toBe('other');
+    expect(seatKey('Seat V', ['Seat J', 'Seat V'])).toBe('v');
+    expect(seatKey('Seat V', ['Seat IV', 'Seat V'])).toBe('5');
+    expect(seatKey('Ward V', ['Seat J', 'Ward V'])).toBe('5');
+    expect(seatKey('Seat V')).toBe('v');
+    // A post is not numbered so: a letter or a numeral, and nobody can tell.
+    expect(compareSeats('Post V', 'Post 5')).toBe('unknown');
+    expect(compareSeats('Post V', 'Post 4')).toBe('other');
+  });
+
+  it('drops an addition in brackets only where the rest says the seat', () => {
+    expect(seatKey('Ward 1 (Seat B)')).toBeNull();
+    expect(seatKey('North (District 3)')).toBeNull();
+    expect(seatKey('Council (North)')).toBeNull();
+    expect(compareSeats('Ward 1 (Seat A)', 'Ward 1 (Seat B)')).toBe('unknown');
+  });
+
   it('says nothing of a seat without a label, without a key or at large', () => {
     expect(compareSeats(null, 'Ward 2')).toBe('unknown');
     expect(compareSeats('Ward 2', 'The north side')).toBe('unknown');

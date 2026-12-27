@@ -22,13 +22,23 @@ describe('namelessSource', () => {
     'https://www.wrenlocal.example/council/minutes?id=12',
     'https://www.legis.state.pa.us/statutes/Title25/Chapter7/Section-702.html',
     'https://results.enr.clarityelections.com/PA/Wren/115000/',
+    'https://wrencounty.legistar.com/Calendar.aspx',
+    'https://electionresults.wrencountypa.gov/2023/summary.pdf',
   ])('links %s', (address) => {
     expect(source(address)).toEqual({ url: address, publisher: null });
   });
 
   it.each([
     ['https://www.facebook.com/dale.whitcomb/posts/12345', 'facebook.com'],
-    ['https://dalewhitcomb.blogspot.com/2026/03/news.html', 'blogspot.com'],
+    ['https://dalewhitcomb.blogspot.com/2026/03/news.html', null],
+    ['https://whitcomb.legistar.com/Calendar.aspx', null],
+    ['https://whitcomb.wrencounty.gov/minutes', null],
+    ['https://dale-whitcomb.municode.com/', null],
+    ['https://www.whitcomb.gov/minutes', null],
+    ['https://cole.wrencounty.gov/minutes', null],
+    ['https://newhouse.wrencounty.gov/minutes', null],
+    ['https://whitcombcounty.gov/minutes', null],
+    ['https://whitcomb@www.wrencounty.gov/minutes', null],
     ['https://www.dalewhitcomb.example/news', null],
     ['https://www.wrencounty.gov/staff/dale-whitcomb', 'wrencounty.gov'],
     ['https://www.wrencounty.gov/docs/Dale-Whitcomb-resignation-letter.pdf', 'wrencounty.gov'],
