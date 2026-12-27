@@ -669,6 +669,77 @@ export const StatewideWikidataFileSchema = z.strictObject({
 });
 export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
 
+const WIKIDATA_QID = /^Q\d+$/u;
+
+export const GovernorTermEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    position_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata position Q-id'),
+    person_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata person Q-id'),
+    since: IsoDateSchema,
+    until: IsoDateSchema.nullable(),
+    until_as_printed: IsoDateSchema.nullable().optional(),
+    agrees_with_openstates: z.enum(['yes', 'not in that file', 'start not found']),
+  })
+  .refine((entry) => entry.until === null || entry.since < entry.until, {
+    message: 'since must precede until',
+    path: ['until'],
+  });
+export type GovernorTermEntry = z.infer<typeof GovernorTermEntrySchema>;
+
+export const GovernorTermsFileSchema = z
+  .strictObject({
+    schema_version: z.literal(1),
+    entries: z.array(GovernorTermEntrySchema).min(1).max(2000),
+  })
+  .superRefine((file, ctx) => {
+    const byState = new Map<string, { index: number; entry: GovernorTermEntry }[]>();
+    const seen = new Set<string>();
+    file.entries.forEach((entry, index) => {
+      const key = `${entry.state}|${entry.person_id}|${entry.since}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['entries', index, 'since'],
+          message: 'duplicate governor term entry',
+        });
+      }
+      seen.add(key);
+      const list = byState.get(entry.state) ?? [];
+      list.push({ index, entry });
+      byState.set(entry.state, list);
+    });
+    for (const items of byState.values()) {
+      const openEnded = items.filter(({ entry }) => entry.until === null);
+      if (openEnded.length > 1) {
+        const extra = openEnded[1];
+        if (extra !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', extra.index, 'until'],
+            message: 'a state may have at most one open-ended governor term',
+          });
+        }
+      }
+      const ordered = [...items].sort((a, b) =>
+        a.entry.since < b.entry.since ? -1 : a.entry.since > b.entry.since ? 1 : 0,
+      );
+      for (let i = 1; i < ordered.length; i += 1) {
+        const prev = ordered[i - 1];
+        const curr = ordered[i];
+        if (prev === undefined || curr === undefined) continue;
+        if (prev.entry.until === null || prev.entry.until > curr.entry.since) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', curr.index, 'since'],
+            message: 'governor terms in one state must not overlap',
+          });
+        }
+      }
+    }
+  });
+export type GovernorTermsFile = z.infer<typeof GovernorTermsFileSchema>;
+
 export const BoundarySourceSchema = z
   .strictObject({
     key: RegisterIdSchema,
@@ -1319,6 +1390,7 @@ export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
   statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
+  governorTerms: { file: 'governor-terms.yaml', schema: GovernorTermsFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1432,6 +1504,10 @@ export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoT
 
 export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
   return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
+}
+
+export function loadGovernorTerms(dir: string = dataDir()): Promise<GovernorTermsFile> {
+  return load(dir, REGISTER_FILES.governorTerms.file, REGISTER_FILES.governorTerms.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2633,6 +2709,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     sources: loadSources,
     photoTerms: loadPhotoTerms,
     statewideWikidata: loadStatewideWikidata,
+    governorTerms: loadGovernorTerms,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,

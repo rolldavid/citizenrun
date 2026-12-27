@@ -78,7 +78,7 @@ const COLUSA_OFFICES = [
   ['county-row-other', 'Colusa County Public Administrator', 1, false],
   ['county-row-other', 'Colusa County Recorder', 1, false],
   ['sheriff', 'Colusa County Sheriff', 1, false],
-  ['school-superintendent', 'Colusa County Superintendent of Schools', 1, true],
+  ['school-superintendent', 'Colusa County Superintendent of Schools', 1, false],
   ['trial-judge', 'Colusa County Superior Court Judge', 2, false],
   ...SUPERVISORS('Colusa County'),
   ['county-row-other', 'Colusa County Tax Collector', 1, false],

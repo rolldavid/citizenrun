@@ -264,4 +264,99 @@ describe('New Mexico statewide contest IDs', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('places 2026-11-03 contested and unopposed NM House seats plus Senate District 33 while refusing off-cycle Senate districts', () => {
+    const general2026: ContestElection = {
+      officeSlug: house.slug,
+      key: 'nm-house-8|2026-11-03|general|',
+      kind: 'general',
+      date: '2026-11-03',
+      party: null,
+    };
+    const senate33: ContestOffice = {
+      ...house,
+      slug: 'nm-new-mexico-state-senate-district-33',
+      officeTypeId: 'state-senate',
+      districtKey: 'tiger:sldu:35033',
+      title: 'New Mexico State Senator, District 33',
+    };
+    const senate8: ContestOffice = {
+      ...house,
+      slug: 'nm-new-mexico-state-senate-district-8',
+      officeTypeId: 'state-senate',
+      districtKey: 'tiger:sldu:35008',
+      title: 'New Mexico State Senator, District 8',
+    };
+    const ctx2026: ParseContext = {
+      ...ctx,
+      today: '2026-12-26',
+      offices: [house, senate33, senate8],
+      districts: [
+        district,
+        {
+          key: senate33.districtKey,
+          jurisdictionKey: 'state:NM',
+          name: 'State Senate District 33',
+        },
+        {
+          key: senate8.districtKey,
+          jurisdictionKey: 'state:NM',
+          name: 'State Senate District 8',
+        },
+      ],
+      elections: [general2026],
+    };
+
+    // Unopposed single-name House seat on 2026-11-03.
+    expect(
+      place(
+        {
+          electionLabel: 'General',
+          partyText: null,
+          jurisdictionText: null,
+          candidates: [{ name: 'Unopposed Rep', partyText: 'REP', votes: 9200, writeIn: false }],
+        },
+        ctx2026,
+        '2026-11-03',
+      ),
+    ).toEqual({
+      officeSlug: 'house',
+      kind: 'general',
+      party: null,
+      electionKey: 'nm-house-8|2026-11-03|general|',
+    });
+
+    // Senate District 33 vacancy election on 2026-11-03 resolves cleanly; off-cycle District 8 stays null.
+    expect(
+      place(
+        {
+          contestName: 'State Senator',
+          districtText: '33',
+          electionLabel: 'General',
+          partyText: null,
+          jurisdictionText: null,
+        },
+        ctx2026,
+        '2026-11-03',
+      ),
+    ).toEqual({
+      officeSlug: 'nm-new-mexico-state-senate-district-33',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      place(
+        {
+          contestName: 'State Senator',
+          districtText: '8',
+          electionLabel: 'General',
+          partyText: null,
+          jurisdictionText: null,
+        },
+        ctx2026,
+        '2026-11-03',
+      ),
+    ).toBeNull();
+  });
 });

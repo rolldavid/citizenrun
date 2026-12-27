@@ -1,9 +1,9 @@
 // The people of a minutes body (PIPE-records-minutes rule P1, D-942 O-Q): a printed name links to a
 // person through a reviewed alias of the state's alias table, or automatically when its family
-// name is that of exactly one current holder of the body's offices whose holding had begun by the
-// meeting, and any printed given name or initial agrees with that holder's. Anything else writes no
-// row and goes to the person-match queue (OI-records-person-matches). The model never sees a
-// roster: matching is code (INV-72). Pure: no clock, network or bucket.
+// name is that of exactly one current or former holder of the body's offices whose holding covered
+// the meeting, and any printed given name or initial agrees with that holder's. Anything else
+// writes no row and goes to the person-match queue (OI-records-person-matches). The model never
+// sees a roster: matching is code (INV-72). Pure: no clock, network or bucket.
 import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { RecordsAliasesFile } from '../lib/data-files.ts';
 
@@ -14,16 +14,18 @@ export type MinutesLinkBasis = 'alias' | 'minutes_unique_surname';
 export type MinutesQueueReason =
   'title_only' | 'no_holder' | 'shared_family_name' | 'given_name_disagrees' | 'alias_not_in_body';
 
-/** A current holder of one of the body's offices, as the people facts give them. */
+/** A current or former holder of one of the body's offices, as the people facts give them. */
 export type MinutesHolder = {
   readonly person: string;
-  readonly office: string;
+  readonly office: string | null;
   /** The person's whole name; null when unknown. */
   readonly name: string | null;
   /** B-people `last_name`; null when unknown (the whole name's last word is used). */
   readonly lastName: string | null;
   /** The day the holding began; null when unknown. */
   readonly since: string | null;
+  /** The last day of the holding; null or omitted when the person still holds the office. */
+  readonly until?: string | null;
 };
 
 export type MinutesNameLink =
@@ -128,17 +130,24 @@ function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** A holding had begun by the meeting: its start on or before it, or, with none known, a meeting within a year of the run. */
+/**
+ * A holding covered the meeting: it had not ended before the meeting (`until` null or on/after
+ * `meetingDate`), and it had begun on or before the meeting (or, with no start known, the meeting
+ * falls within a year of the holding's end or the run date).
+ */
 function heldAt(holder: MinutesHolder, meetingDate: string, today: string): boolean {
+  const until = holder.until ?? null;
+  if (until !== null && meetingDate > until) return false;
   if (holder.since !== null) return holder.since <= meetingDate;
-  return meetingDate >= addDays(today, -365) && meetingDate <= today;
+  const end = until !== null && until < today ? until : today;
+  return meetingDate >= addDays(end, -365) && meetingDate <= end;
 }
 
 /**
  * Rule P1 for one printed name at one meeting: a reviewed alias of the state's table first (its
  * person must be a holder of the body, `alias_not_in_body` otherwise); then the unique family name
- * among the holders whose holding had begun by the meeting, with every printed given name or
- * initial agreeing.
+ * among the holders whose holding covered the meeting, with every printed given name or initial
+ * agreeing.
  */
 export function linkMinutesName(input: {
   readonly name: string;

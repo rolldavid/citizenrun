@@ -1,18 +1,30 @@
 // Rhode Island's results (`ri-boe-results`, PIPE-results-state): the Board of Elections' results
-// pages on the state portal. Its index lists each election by year and kind (general, statewide
-// primary, presidential preference primary, special); each election's `statewide.json` names its
-// date, and its data page links the "long" results file, a zip holding one fixed-width text file
-// with a line per candidate and precinct, every contest of the election in it: federal, state,
-// General Assembly and the town and city offices on the ballot (council, school committee, ward and
-// district seats). The layout is the Board's data description: contest number 1-4, candidate
-// number 5-7, precinct code 8-11, the precinct's total votes 12-17, party 102-104, district type
-// 105-107, district code 108-111, contest title 112-167, candidate name 168-205, precinct name
-// 206-235, district name 236-260, votes allowed 261-262 and the referendum flag 263.
+// portals. Elections from 2024 specials onward are published on the Enhanced Voting portal
+// (`electionresults.ri.gov`), whose jurisdiction endpoint lists each election and whose `/data`
+// JSON returns all federal, statewide, General Assembly, and municipal contests with official
+// certification state (`isOfficialResults`). Historical 2018-2024 elections remain on the state
+// portal (`www.ri.gov/election/results/`), where each election's `statewide.json` names its date
+// and its data page links a fixed-width zip (`<kind><year>l.zip`: contest 1-4, candidate 5-7,
+// precinct 8-11, votes 12-17, party 102-104, district type 105-107, district code 108-111,
+// contest title 112-167, candidate name 168-205, precinct name 206-235, district name 236-260,
+// votes allowed 261-262, referendum flag 263).
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  DATA_MAX_BYTES,
+  parseEnhancedVotingElection,
+  parseEnhancedVotingSeatCount,
+} from '../enhanced-voting.ts';
 import { downloadExport } from './store.ts';
-import { ContestAccumulator, cleanCell, fetchPage, sortTallies, withZip } from './read.ts';
+import {
+  ContestAccumulator,
+  cleanCell,
+  decodeText,
+  fetchPage,
+  sortTallies,
+  withZip,
+} from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
@@ -23,6 +35,16 @@ export const RI_INDEX_URL = 'https://www.ri.gov/election/results/';
 /** The Board of Elections portal heading once an election's results are certified. */
 export const RI_CERTIFIED_LABEL = 'Official results';
 const JSON_BASE = 'https://rigov.s3.amazonaws.com/election/results/';
+
+const ENHANCED_HOST = 'https://electionresults.ri.gov';
+const ENHANCED_CLIENT = 'RhodeIsland';
+/** The Board of Elections Enhanced Voting jurisdiction endpoint listing recent and current elections. */
+export const RI_JURISDICTION_URL = `${ENHANCED_HOST}/results/public/api/jurisdictions/${ENHANCED_CLIENT}`;
+
+/** The `/data` JSON URL for a Rhode Island Enhanced Voting election slug. */
+export function riElectionDataUrl(publicElectionId: string): string {
+  return `${ENHANCED_HOST}/results/public/api/elections/${ENHANCED_CLIENT}/${encodeURIComponent(publicElectionId)}/data`;
+}
 
 /** The election page that carries the official/unofficial label for a stored RI data zip URL. */
 export function riElectionPageUrl(storedUrl: string): string | null {
@@ -245,6 +267,318 @@ export function parseRiText(text: string, entry: string): readonly ContestTally[
   return sortTallies(tallies);
 }
 
+const TextsSchema = z
+  .array(z.object({ languageId: z.string().nullable(), text: z.string().nullable() }))
+  .nullable();
+
+const FlexibleVoteForSchema = z
+  .union([z.number().int().min(0), z.string(), TextsSchema])
+  .nullable()
+  .optional();
+
+const RiJurisdictionSchema = z.object({
+  elections: z
+    .array(
+      z.object({
+        publicElectionId: z.string().min(1),
+        electionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/u),
+        name: TextsSchema.optional(),
+      }),
+    )
+    .nullable(),
+});
+
+const RiEnhancedOptionSchema = z.object({
+  name: TextsSchema,
+  voteCount: z.number().int().min(0).nullable(),
+  party: z.object({ abbreviation: z.string().nullable() }).nullable().optional(),
+  isWriteIn: z.boolean().nullable().optional(),
+  isQualifiedWriteIn: z.boolean().nullable().optional(),
+});
+
+const RiEnhancedBallotItemSchema = z.object({
+  name: TextsSchema,
+  voteFor: FlexibleVoteForSchema,
+  contestType: z.string().nullable().optional(),
+  partyName: z.string().nullable().optional(),
+  summaryResults: z
+    .object({ ballotOptions: z.array(RiEnhancedOptionSchema).nullable() })
+    .nullable(),
+});
+
+const RiEnhancedDataSchema = z.object({
+  jurisdiction: z.object({ name: TextsSchema }),
+  election: z.object({
+    name: TextsSchema,
+    electionDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}/u)
+      .nullable(),
+    isOfficialResults: z.boolean().nullable(),
+    isPrimary: z.boolean().nullable().optional(),
+  }),
+  ballotItems: z.array(RiEnhancedBallotItemSchema),
+});
+
+/** One election listed on Rhode Island's Enhanced Voting jurisdiction endpoint. */
+export type RiEnhancedElection = {
+  readonly id: string;
+  readonly date: string;
+  readonly name: string;
+};
+
+function englishText(texts: z.infer<typeof TextsSchema> | undefined): string {
+  const list = (texts ?? []).filter((entry) => (entry.text ?? '').trim() !== '');
+  const chosen = list.find((entry) => entry.languageId === 'en') ?? list[0];
+  return chosen?.text?.trim().replace(/\s+/gu, ' ') ?? '';
+}
+
+function cleanElectionLabel(raw: string): string | null {
+  const cleaned = cleanCell(raw.replace(/<[^>]*>/gu, ' '))
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return cleaned === '' ? null : cleaned.slice(0, 200);
+}
+
+/** True when `raw` begins with a JSON object (`{`), after an optional UTF-8 BOM and whitespace. */
+function isJsonBytes(raw: Uint8Array): boolean {
+  let i = 0;
+  if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) {
+    i = 3;
+  }
+  while (
+    i < raw.length &&
+    (raw[i] === 0x20 || raw[i] === 0x09 || raw[i] === 0x0a || raw[i] === 0x0d)
+  ) {
+    i += 1;
+  }
+  return raw[i] === 0x7b;
+}
+
+/** Parses Rhode Island's Enhanced Voting jurisdiction JSON into its listed elections. */
+export function parseRiJurisdiction(raw: Uint8Array): readonly RiEnhancedElection[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(decodeText(raw)) as unknown;
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the jurisdiction listing is not JSON');
+  }
+  const parsed = RiJurisdictionSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new ResultsFormatError(SOURCE_ID, 'the jurisdiction listing has an unexpected shape');
+  }
+  return (parsed.data.elections ?? []).map((election) => ({
+    id: election.publicElectionId,
+    date: election.electionDate.slice(0, 10),
+    name: cleanElectionLabel(englishText(election.name)) ?? '',
+  }));
+}
+
+/**
+ * Picks the main Enhanced Voting election when multiple entries share a date: skips recount-only
+ * entries when a regular election exists and prefers statewide general/primary elections over
+ * single-race specials.
+ */
+export function selectRiEnhancedElection(
+  elections: readonly RiEnhancedElection[],
+  date: string,
+): RiEnhancedElection | null {
+  const onDate = elections.filter((election) => election.date === date);
+  if (onDate.length === 0) return null;
+  if (onDate.length === 1) return onDate[0] ?? null;
+  const nonRecount = onDate.filter((election) => !/\brecount\b/iu.test(election.name));
+  const pool = nonRecount.length > 0 ? nonRecount : onDate;
+  const score = (election: RiEnhancedElection): number => {
+    const name = election.name;
+    if (/\bgeneral\s+election\b/iu.test(name)) return 4;
+    if (/\bstatewide\s+primary\b/iu.test(name)) return 3;
+    if (/\bpresidential\s+preference\s+primary\b/iu.test(name)) return 3;
+    if (/\bgeneral\b|\bprimary\b/iu.test(name)) return 2;
+    return 1;
+  };
+  return (
+    [...pool].sort((a, b) => score(b) - score(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0] ??
+    null
+  );
+}
+
+const ENHANCED_PARTY_PREFIX = /^(?<party>DEM|REP|LIB|GRN|MOD)\s+(?<rest>.+)$/u;
+const NON_PARTISAN_PREFIX = /^Non[- ]?Partisan\s+/iu;
+const QUESTION_CONTEST_TYPE =
+  /\b(?:ballot\s*measure|question|measure|referendum|proposition|amendment)\b/iu;
+const YES_NO_CHOICE = /^(?:yes|no|for|against|approve|reject|retain|do not retain)$/iu;
+const PRIMARY_LABEL = /\bprimary\b/iu;
+const RI_DISTRICT_TITLE =
+  /^(?:Senator in General Assembly|Representative in General Assembly|Representative in Congress)\s+District\s+0*([1-9]\d?)$/iu;
+
+/**
+ * Splits a Rhode Island Enhanced Voting contest title: removes an optional leading party prefix
+ * (`DEM `, `REP `), moves a leading `"Town: "` prefix into `jurisdictionText`, and strips
+ * `"Non-Partisan"` from the office title (e.g. `"Central Falls: Non-Partisan City Council Ward 1"`
+ * -> `{ contestName: "City Council Ward 1", jurisdictionText: "Central Falls" }`).
+ */
+export function normalizeRiContestTitle(rawTitle: string): {
+  readonly contestName: string;
+  readonly jurisdictionText: string | null;
+  readonly partyPrefix: string | null;
+} {
+  let rest = cleanCell(rawTitle).replace(/\s+/gu, ' ');
+  let partyPrefix: string | null = null;
+  const prefixed = ENHANCED_PARTY_PREFIX.exec(rest);
+  if (prefixed?.groups?.['party'] !== undefined && prefixed.groups['rest'] !== undefined) {
+    partyPrefix = prefixed.groups['party'];
+    rest = prefixed.groups['rest'].trim();
+  }
+  const colonIdx = rest.indexOf(':');
+  if (colonIdx > 0) {
+    const place = rest.slice(0, colonIdx).trim();
+    const office = rest
+      .slice(colonIdx + 1)
+      .trim()
+      .replace(NON_PARTISAN_PREFIX, '')
+      .trim();
+    if (place !== '' && office !== '') {
+      return { contestName: office, jurisdictionText: place, partyPrefix };
+    }
+  }
+  return {
+    contestName: rest.replace(NON_PARTISAN_PREFIX, '').trim(),
+    jurisdictionText: null,
+    partyPrefix,
+  };
+}
+
+function normalizeRiContestParty(raw: string | null | undefined): string | null {
+  const cleaned = cleanCell(raw ?? undefined);
+  if (cleaned === '') return null;
+  const upper = cleaned.toUpperCase();
+  if (upper === 'NON' || upper === 'NONPARTISAN' || upper === 'NON-PARTISAN') return null;
+  if (upper === 'DEMOCRAT' || upper === 'DEMOCRATIC' || upper === 'DEM') return 'DEM';
+  if (upper === 'REPUBLICAN' || upper === 'REP') return 'REP';
+  return cleaned;
+}
+
+function normalizeRiCandidateParty(raw: string | null | undefined): string | null {
+  const cleaned = cleanCell(raw ?? undefined);
+  if (cleaned === '') return null;
+  const upper = cleaned.toUpperCase();
+  if (upper === 'NON' || upper === 'NONPARTISAN' || upper === 'NON-PARTISAN') return null;
+  return cleaned;
+}
+
+function cleanEnhancedCandidateName(rawName: string, partyAbbr: string | null): string {
+  let name = cleanCell(rawName).replace(/\s+/gu, ' ');
+  if (partyAbbr !== null && partyAbbr !== '') {
+    const paren = /\s*\(([^()]+)\)\s*$/u.exec(name);
+    if (paren?.[1] !== undefined && paren[1].trim().toLowerCase() === partyAbbr.toLowerCase()) {
+      name = name.slice(0, paren.index).trim();
+    }
+  }
+  return name.replace(/\s*\*$/u, '').trim();
+}
+
+function parseEnhancedMagnitude(
+  voteFor: z.infer<typeof FlexibleVoteForSchema>,
+  contestName: string,
+): number | null {
+  if (typeof voteFor === 'number') {
+    return voteFor >= 1 && voteFor <= 500 ? voteFor : null;
+  }
+  if (typeof voteFor === 'string') {
+    return parseEnhancedVotingSeatCount([{ languageId: 'en', text: voteFor }], contestName);
+  }
+  return parseEnhancedVotingSeatCount(voteFor ?? null, contestName);
+}
+
+/**
+ * Parses one Rhode Island Enhanced Voting `/data` JSON payload into contest tallies: drops ballot
+ * measures and Yes/No referenda, splits `"Town: Office"` titles into `jurisdictionText` +
+ * `contestName`, strips `"Non-Partisan"` and candidate trailing party tags, preserves multi-seat
+ * `voteFor` magnitudes and write-in totals, and maps primary party labels.
+ */
+export function parseRiEnhancedData(raw: Uint8Array): readonly ContestTally[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(decodeText(raw)) as unknown;
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the answer is not JSON');
+  }
+  const parsed = RiEnhancedDataSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new ResultsFormatError(SOURCE_ID, 'the answer is not an Enhanced Voting election data');
+  }
+  const { election, ballotItems } = parsed.data;
+  const electionLabel = cleanElectionLabel(englishText(election.name));
+  const isPrimary =
+    election.isPrimary === true || (electionLabel !== null && PRIMARY_LABEL.test(electionLabel));
+
+  const tallies: ContestTally[] = [];
+  for (const item of ballotItems) {
+    if (item.contestType && QUESTION_CONTEST_TYPE.test(item.contestType)) continue;
+    const rawTitle = englishText(item.name);
+    if (rawTitle === '') {
+      throw new ResultsFormatError(SOURCE_ID, 'a contest has no name');
+    }
+    const options = item.summaryResults?.ballotOptions ?? [];
+    if (options.length === 0) continue;
+    const nonWriteInNames = options
+      .filter((opt) => opt.isWriteIn !== true || opt.isQualifiedWriteIn === true)
+      .map((opt) => englishText(opt.name))
+      .filter((name) => name !== '');
+    if (nonWriteInNames.length > 0 && nonWriteInNames.every((name) => YES_NO_CHOICE.test(name))) {
+      continue;
+    }
+
+    const { contestName, jurisdictionText, partyPrefix } = normalizeRiContestTitle(rawTitle);
+    if (contestName === '') continue;
+
+    const optionParties = new Set(
+      options
+        .map((opt) => normalizeRiCandidateParty(opt.party?.abbreviation))
+        .filter((p): p is string => p !== null),
+    );
+    let partyText = normalizeRiContestParty(item.partyName);
+    if (partyText === null && partyPrefix !== null) {
+      partyText = partyPrefix;
+    } else if (partyText === null && isPrimary && optionParties.size === 1) {
+      partyText = [...optionParties][0] ?? null;
+    }
+
+    const districtMatch = RI_DISTRICT_TITLE.exec(contestName);
+    const districtText =
+      districtMatch?.[1] !== undefined ? `District ${String(Number(districtMatch[1]))}` : null;
+
+    const contest = new ContestAccumulator(contestName, {
+      districtText,
+      partyText,
+      electionLabel,
+    });
+    const magnitude = parseEnhancedMagnitude(item.voteFor, contestName);
+
+    for (const option of options) {
+      if (option.voteCount === null) {
+        throw new ResultsFormatError(SOURCE_ID, 'a choice has no total');
+      }
+      const rawOptionName = englishText(option.name);
+      const rawPartyAbbr = cleanCell(option.party?.abbreviation ?? undefined) || null;
+      const party = normalizeRiCandidateParty(rawPartyAbbr);
+      const qualified = option.isQualifiedWriteIn === true;
+      const isUnnamedWriteIn = option.isWriteIn === true && !qualified;
+      const cleanedName = cleanEnhancedCandidateName(rawOptionName, rawPartyAbbr);
+      contest.add({
+        choice: isUnnamedWriteIn ? 'Write-in' : cleanedName,
+        namedWriteIn: qualified ? cleanedName : null,
+        partyText: party,
+        votes: option.voteCount,
+        place: null,
+        magnitude,
+      });
+    }
+    tallies.push(contest.tally(SOURCE_ID, jurisdictionText));
+  }
+  return sortTallies(tallies);
+}
+
 /** The archive's long results file: the one text file at the zip's top level. */
 async function readZip(raw: Uint8Array): Promise<readonly ContestTally[]> {
   return withZip(SOURCE_ID, raw, async (zip) => {
@@ -262,6 +596,10 @@ async function readZip(raw: Uint8Array): Promise<readonly ContestTally[]> {
 }
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly RiElection[] | null>>();
+const enhancedElectionsByRun = new WeakMap<
+  RunContext,
+  Promise<readonly RiEnhancedElection[] | null>
+>();
 
 /** The index's elections from 2018 on with their dates, read once per run. */
 function runElections(ctx: RunContext): Promise<readonly RiElection[] | null> {
@@ -285,6 +623,18 @@ function runElections(ctx: RunContext): Promise<readonly RiElection[] | null> {
   return elections;
 }
 
+/** Elections listed on Rhode Island's Enhanced Voting portal, read once per run. */
+function runEnhancedElections(ctx: RunContext): Promise<readonly RiEnhancedElection[] | null> {
+  let elections = enhancedElectionsByRun.get(ctx);
+  if (elections === undefined) {
+    elections = fetchPage(ctx, SOURCE, RI_JURISDICTION_URL).then((page) =>
+      page === null ? null : parseRiJurisdiction(page.bytes),
+    );
+    enhancedElectionsByRun.set(ctx, elections);
+  }
+  return elections;
+}
+
 export const SOURCE: StateResultsSource = {
   // The id joins ResultsSourceId when the reader is registered.
   id: SOURCE_ID as ResultsSourceId,
@@ -292,12 +642,17 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: RI_CERTIFIED_LABEL,
-  parserVersion: 3,
+  parserVersion: 4,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
-    const elections = await runElections(ctx);
-    if (elections === null) return null;
-    return [...new Set(elections.map((e) => e.date))].filter((d) => d >= HISTORY_FROM).sort();
+    const legacy = await runElections(ctx);
+    const enhanced = await runEnhancedElections(ctx);
+    if (legacy === null && enhanced === null) return null;
+    return [
+      ...new Set([...(legacy ?? []).map((e) => e.date), ...(enhanced ?? []).map((e) => e.date)]),
+    ]
+      .filter((d) => d >= HISTORY_FROM)
+      .sort();
   },
 
   async fetchDate(
@@ -305,8 +660,22 @@ export const SOURCE: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
+    const enhanced = await runEnhancedElections(ctx);
+    const enhancedElection = enhanced === null ? null : selectRiEnhancedElection(enhanced, date);
+    if (enhancedElection !== null) {
+      return downloadExport(ctx, SOURCE, {
+        date,
+        url: riElectionDataUrl(enhancedElection.id),
+        fileName: `${enhancedElection.id}.json`,
+        previous,
+        maxBytes: DATA_MAX_BYTES,
+      });
+    }
     const elections = await runElections(ctx);
-    if (elections === null) throw new ResultsFetchError(SOURCE_ID, 'index_not_found');
+    if (elections === null) {
+      if (enhanced === null) throw new ResultsFetchError(SOURCE_ID, 'index_not_found');
+      return null;
+    }
     const onDate = elections.filter((e) => e.date === date);
     const [election] = onDate;
     if (election === undefined) return null;
@@ -320,7 +689,26 @@ export const SOURCE: StateResultsSource = {
   },
 
   parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    if (isJsonBytes(raw)) {
+      return Promise.resolve().then(() => parseRiEnhancedData(raw));
+    }
     return readZip(raw);
+  },
+
+  certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    if (!isJsonBytes(raw)) return Promise.resolve(false);
+    return Promise.resolve().then(() => {
+      try {
+        const json = JSON.parse(decodeText(raw)) as { election?: unknown };
+        if (json.election === undefined) return false;
+        return parseEnhancedVotingElection(
+          Buffer.from(JSON.stringify(json.election), 'utf8'),
+          SOURCE_ID,
+        ).certified;
+      } catch {
+        return false;
+      }
+    });
   },
 
   certifiedLabelUrl(stored: StoredExport): string | null {

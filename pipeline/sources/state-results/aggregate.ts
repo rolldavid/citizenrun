@@ -54,7 +54,7 @@ const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runo
 
 /** Contest headings that identify one specific seat on a multi-member board (never board-wide). */
 const SINGLE_SEAT_CONTEST_TITLE =
-  /\b(?:term\s+commencing|unexpired\s+term|full\s+term\s+commencing)\b/iu;
+  /\b(?:term\s+commencing|full\s+term\s+commencing|unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|partial\s+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
 
 export type ParsedContestTerm = {
   readonly kind: 'full' | 'short';
@@ -138,34 +138,50 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
 }
 
 /**
- * Resolves how many seats a contest fills, without guessing on multi-seat boards:
+ * Resolves how many seats a contest fills, capping the result at `officeSeats` whenever the
+ * office size is known so no contest can ever seat more winners than the office has:
  * 1. Positive `tally.magnitude` read from the export's vote-for field
  * 2. Seat count embedded in the contest title
- * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
+ * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`,
+ *    `Partial Term`, `To Fill a Vacancy`)
  * 4. `seatsUpNext` from expanded schedule metadata
- * 5. Full office seat count ONLY when the office has exactly 1 seat
+ * 5. Full office seat count when the office has 1 seat, or when `allowOfficeSizeFallback` is set
+ *    for exports that print no vote-for count
  * Otherwise returns `null` so no candidate is falsely marked as a winner.
  */
 export function resolveContestMagnitude(input: {
   readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
+  readonly allowOfficeSizeFallback?: boolean | undefined;
 }): number | null {
+  const officeCap =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const clamp = (n: number): number => (officeCap !== null ? Math.min(n, officeCap) : n);
+
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
-    return input.tally.magnitude;
+    return clamp(input.tally.magnitude);
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
   if (fromTitle !== null && fromTitle >= 1) {
-    return fromTitle;
+    return clamp(fromTitle);
   }
   if (SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName)) {
     return 1;
   }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
-    return input.seatsUpNext;
+    return clamp(input.seatsUpNext);
   }
-  if (input.officeSeats === 1) {
+  if (officeCap === 1) {
     return 1;
+  }
+  if (input.allowOfficeSizeFallback === true && officeCap !== null) {
+    return officeCap;
   }
   return null;
 }
@@ -224,6 +240,7 @@ export function tallyToResult(input: {
   readonly kind: ElectionKind;
   readonly party: string | null;
   readonly magnitude: number | null;
+  readonly officeSeats?: number | null | undefined;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
   readonly certified: boolean;
@@ -247,7 +264,20 @@ export function tallyToResult(input: {
       }
     }
   }
-  const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const rawMagnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const maxSeats =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const magnitude =
+    rawMagnitude === null
+      ? null
+      : maxSeats !== null
+        ? Math.min(rawMagnitude, maxSeats)
+        : rawMagnitude;
   const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,
@@ -361,8 +391,8 @@ export function tallyToResult(input: {
     index,
     name: candidate.name,
   }));
-  if (input.tally.writeInTotal > 0) {
-    ranked.push({ kind: 'aggregate_writein', votes: input.tally.writeInTotal });
+  if (effectiveTally.writeInTotal > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: effectiveTally.writeInTotal });
   }
   ranked.sort((a, b) => {
     if (b.votes !== a.votes) return b.votes - a.votes;

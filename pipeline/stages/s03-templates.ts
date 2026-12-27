@@ -3,6 +3,7 @@
 import { join, resolve, sep } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { BDistrictSchema, BJurisdictionSchema } from '@citizenrun/shared';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { HI_SALARY_REPORT } from '../pay/appropriations.ts';
 import { HI_DATASET, HI_EDITION, isHawaiiReport } from '../pay/hawaii-salaries.ts';
@@ -40,11 +41,13 @@ import {
 } from '../templates/load.ts';
 import { S03_FILES, TemplateOutputSchema, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
+import { checkTemplateNameRules } from '../templates/name-rules.ts';
+import type { NameRuleCheckResult } from '../templates/name-rules.ts';
 import { validateTemplateText } from '../templates/validate.ts';
 import type { ValidateResult } from '../templates/validate.ts';
 import { repoRoot } from './shared/repo.ts';
 import { loadReferenceIds } from './shared/reference.ts';
-import { StageFileInvalid } from './shared/stage-io.ts';
+import { StageFileInvalid, loadStageRows } from './shared/stage-io.ts';
 
 export { S03_FILES } from '../templates/output.ts';
 
@@ -64,7 +67,8 @@ export type TemplateCheckLine = {
 };
 
 const TEMPLATE_VALID = 'template_valid';
-/** The paths a failed `template_valid` check names in its detail. */
+export const NAME_RULES_MATCHED = 'name_rules_matched';
+/** The paths a failed `template_valid` or `name_rules_matched` check names in its detail. */
 const DETAIL_PATHS = 5;
 
 function fixturesDir(): string {
@@ -183,6 +187,27 @@ export function makeS03Templates(deps: S03Deps): StageModule {
         return failedCheck(validated.errors);
       }
       const template = validated.template;
+      const jurisdictions = await loadStageRows(
+        ctx,
+        's01-base',
+        state,
+        'jurisdictions',
+        BJurisdictionSchema,
+      );
+      let nameRules: NameRuleCheckResult | null = null;
+      if (jurisdictions !== null) {
+        const districts =
+          (await loadStageRows(ctx, 's01-base', state, 'districts', BDistrictSchema)) ?? [];
+        nameRules = checkTemplateNameRules(template, jurisdictions, districts);
+        if (nameRules.unmatched.length > 0) {
+          ctx.log.warn('templates.name_rules_unmatched', {
+            state,
+            unmatched: nameRules.unmatched.length,
+            checked: nameRules.checked,
+            paths: nameRules.unmatched.slice(0, DETAIL_PATHS).map((rule) => rule.path),
+          });
+        }
+      }
       const nodes = citedNodes(template);
       const previous = await previousMarks(ctx, state);
       // PIPE-templates, re-grounding on change: the daily crawl's later re-checks (PIPE-confidence).
@@ -267,6 +292,19 @@ export function makeS03Templates(deps: S03Deps): StageModule {
         files,
         checks: [
           { name: TEMPLATE_VALID, passed: true, detail: 'errors=0' },
+          {
+            name: NAME_RULES_MATCHED,
+            passed: nameRules === null || nameRules.unmatched.length === 0,
+            detail:
+              nameRules === null
+                ? 'units_absent'
+                : nameRules.unmatched.length === 0
+                  ? `unmatched=0 checked=${String(nameRules.checked)}`
+                  : `unmatched=${String(nameRules.unmatched.length)} checked=${String(nameRules.checked)} paths=${nameRules.unmatched
+                      .slice(0, DETAIL_PATHS)
+                      .map((rule) => rule.path)
+                      .join(',')}`,
+          },
           {
             name: 'quotes',
             passed: true,

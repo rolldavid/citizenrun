@@ -2,7 +2,8 @@
 // in local-government website discovery and directory ingestion.
 import { load } from 'cheerio';
 
-export type SuspiciousReason = 'gambling_spam' | 'parked_domain' | 'foreign_spam' | 'non_us_tld';
+export type SuspiciousReason =
+  'gambling_spam' | 'adult_content' | 'parked_domain' | 'foreign_spam' | 'non_us_tld';
 
 export type SuspiciousVerdict = {
   readonly suspicious: true;
@@ -128,6 +129,10 @@ const PARKED_PAGE_RE =
 /** Online gambling, slot, and sportsbook spam markers in HTML content. */
 const GAMBLING_PAGE_RE =
   /\b(?:slot\s+gacor|judi\s+online|situs\s+slot|situs\s+judi|togel\s+online|bandar\s+togel|daftar\s+slot|link\s+alternatif|pragmatic\s+play|bonus\s+new\s+member|deposit\s+pulsa|online\s+casino|live\s+casino|sports\s+betting|rtp\s+live\s+slot|betpipo|sbobet|maxwin)\b/iu;
+
+/** Adult-content markers seen on expired municipal domains hijacked for pornography or escort spam. */
+const ADULT_PAGE_RE =
+  /\b(?:free\s+porn|porn\s+videos?|pornhub|xvideos|xnxx|xxx\s+videos?|adult\s+videos?|live\s+sex\s+cams?|sex\s+cams?|cam\s+girls?|escort\s+services?|hardcore\s+porn|amateur\s+porn|hentai\s+videos?|onlyfans\s+leaks?|nude\s+girls?)\b/iu;
 
 /** Foreign non-English language codes that indicate hijacked spam when civic terms are absent. */
 const FOREIGN_SPAM_LANGS: ReadonlySet<string> = new Set([
@@ -298,6 +303,14 @@ export function classifySuspiciousPage(html: string): SuspiciousVerdict | null {
 
   if (GAMBLING_PAGE_RE.test(combined)) {
     return { suspicious: true, reason: 'gambling_spam', detail: 'gambling or slot spam content' };
+  }
+
+  if (ADULT_PAGE_RE.test(combined) && !CIVIC_MARKER_RE.test(combined)) {
+    return {
+      suspicious: true,
+      reason: 'adult_content',
+      detail: 'adult content on hijacked domain',
+    };
   }
 
   if (headText !== '') {

@@ -400,6 +400,36 @@ describe('NM school and education rules', () => {
     expect(party2022?.signatures).toBeNull();
   });
 
+  it('certifies Public Education Commission contests on the third Tuesday after the election', () => {
+    const general2026 = rules.certificationDate({
+      office: PEC_2,
+      contest: { date: '2026-11-03', kind: 'general', party: null },
+    });
+    expect(general2026?.value).toBe('2026-11-24');
+    expect(general2026?.citation.citation).toBe('NMSA 1978, § 1-13-15(A)');
+
+    const primary2026 = rules.certificationDate({
+      office: PEC_2,
+      contest: { date: '2026-06-02', kind: 'primary', party: 'democratic' },
+    });
+    expect(primary2026?.value).toBe('2026-06-23');
+    expect(primary2026?.citation.citation).toBe('NMSA 1978, § 1-13-15(A)');
+
+    const general2024 = rules.certificationDate({
+      office: PEC_1,
+      contest: { date: '2024-11-05', kind: 'general', party: null },
+    });
+    expect(general2024?.value).toBe('2024-11-26');
+    expect(general2024?.citation.citation).toBe('NMSA 1978, § 1-13-15(A)');
+
+    expect(
+      rules.certificationDate({
+        office: PEC_2,
+        contest: { date: '2026-11-03', kind: 'special', party: null },
+      }),
+    ).toBeNull();
+  });
+
   it('no computed 2028 date in a fixture', () => {
     for (const fixture of NM_SCHOOLS_FIXTURES) {
       expect(JSON.stringify(fixture).includes(COMPUTED_2028_WINDOW), fixture.source.url).toBe(

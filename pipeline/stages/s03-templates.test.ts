@@ -3,12 +3,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { StateRules } from '@citizenrun/rules';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { zzStage1 } from '../__fixtures__/s04/zz-units.ts';
+import { runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
+import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
 import { citedNodes } from '../templates/cited.ts';
 import { readTemplateFile } from '../templates/load.ts';
 import { copyFragmentFixture } from '../templates/testing.ts';
 import { validateTemplateText } from '../templates/validate.ts';
-import { checkTemplates } from './s03-templates.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { checkTemplates, makeS03Templates } from './s03-templates.ts';
 import type { S03Deps } from './s03-templates.ts';
 import { loadReferenceIds } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
@@ -34,7 +39,10 @@ function deps(
 async function edit(path: string, from: string, to: string): Promise<void> {
   const text = await readFile(path, 'utf8');
   expect(text).toContain(from);
-  await writeFile(path, text.replace(from, to));
+  await writeFile(
+    path,
+    text.replace(from, () => to),
+  );
 }
 
 describe('checkTemplates with template folders', () => {
@@ -170,5 +178,99 @@ describe('checkTemplates with template folders', () => {
         ],
       },
     ]);
+  });
+});
+
+describe('s03-templates name-rule matching check', () => {
+  const CODE_URL = 'https://example.test/zz/code';
+
+  async function writeStage1(bucket: ReturnType<typeof createMemoryBucket>) {
+    const stage1 = zzStage1();
+    const writer: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      async run(_ctx, _state, opts) {
+        return {
+          files: [
+            await opts.out.writeRows('jurisdictions', stage1.jurisdictions),
+            await opts.out.writeRows('districts', stage1.districts),
+          ],
+          checks: [],
+          datasets: {},
+        };
+      },
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date('2026-11-21T20:00:00.000Z'),
+      runId: 's01-seed',
+    });
+    const res = await runStage(writer, ctx, ['ZZ'], { dryRun: false });
+    expect(res.exitCode).toBe(0);
+  }
+
+  it('warns via name_rules_matched without blocking the stage when a name pattern matches no unit in stage 1', async () => {
+    await copyFile(join(FIXTURES, 'zz-template.yaml'), join(dir, 'zz.yaml'));
+    await edit(
+      join(dir, 'zz.yaml'),
+      "name_patterns: ['\\bwater\\b']",
+      "name_patterns: ['^No Such Water$']",
+    );
+    const statutes = await readFile(join(FIXTURES, 'zz-statutes.html'), 'utf8');
+    const bucket = createMemoryBucket();
+    await writeStage1(bucket);
+    const fetcher = fakeFetcher(bucket, {
+      [CODE_URL]: { body: statutes, contentType: 'text/html; charset=utf-8' },
+    });
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-11-21T20:00:00.000Z'),
+      runId: 's03-warn',
+    });
+    const result = await runStage(makeS03Templates(deps()), ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    expect(result.summaries[0]?.failedChecks).toEqual([]);
+    expect(fetcher.requests.length).toBeGreaterThan(0);
+  });
+
+  it('passes name_rules_matched when every name pattern matches an active stage 1 unit', async () => {
+    await copyFile(join(FIXTURES, 'zz-template.yaml'), join(dir, 'zz.yaml'));
+    const statutes = await readFile(join(FIXTURES, 'zz-statutes.html'), 'utf8');
+    const bucket = createMemoryBucket();
+    await writeStage1(bucket);
+    const fetcher = fakeFetcher(bucket, {
+      [CODE_URL]: { body: statutes, contentType: 'text/html; charset=utf-8' },
+    });
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-11-21T20:00:00.000Z'),
+      runId: 's03-pass',
+    });
+    const result = await runStage(makeS03Templates(deps()), ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    expect(result.summaries[0]?.failedChecks).toEqual([]);
+  });
+
+  it('passes name_rules_matched with units_absent when stage 1 has not run', async () => {
+    await copyFile(join(FIXTURES, 'zz-template.yaml'), join(dir, 'zz.yaml'));
+    const statutes = await readFile(join(FIXTURES, 'zz-statutes.html'), 'utf8');
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [CODE_URL]: { body: statutes, contentType: 'text/html; charset=utf-8' },
+    });
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-11-21T20:00:00.000Z'),
+      runId: 's03-absent',
+    });
+    const result = await runStage(makeS03Templates(deps()), ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    expect(result.summaries[0]?.failedChecks).toEqual([]);
   });
 });
