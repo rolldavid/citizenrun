@@ -7,6 +7,7 @@ import { createWorkerAi } from './ai.ts';
 import { workerUserAgent } from './outbound-fetch.ts';
 
 const FIXTURE_KEY = 'sk-ant-fixture-000000000000000000';
+const SECOND_KEY = 'sk-ant-fixture-000000000000000002';
 
 function capturingLogger(): { logger: ReturnType<typeof createLogger>; lines: string[] } {
   const lines: string[] = [];
@@ -58,6 +59,41 @@ describe('the worker AI client', () => {
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
       expect(line).not.toContain(FIXTURE_KEY);
+    }
+  });
+
+  it('a second key is passed on with its order, and a resting key is logged as 1 or 2', () => {
+    const { logger, lines } = capturingLogger();
+    const recording = recordingCreate();
+    const env = testWorkerEnv({
+      ANTHROPIC_API_KEY: FIXTURE_KEY,
+      ANTHROPIC_API_KEY_2: SECOND_KEY,
+      AI_KEY_ORDER: '2,1',
+      AI_BUDGET_USD: '8',
+    });
+    expect(createWorkerAi(env, logger, { create: recording.create })).toBeInstanceOf(FakeAi);
+    expect(recording.calls).toHaveLength(1);
+    expect(recording.calls[0]).toMatchObject({
+      apiKey: FIXTURE_KEY,
+      secondApiKey: SECOND_KEY,
+      keyOrder: [2, 1],
+      timeoutMs: 10_000,
+    });
+    expect(aiClientLines(lines)).toEqual([
+      expect.objectContaining({ mode: 'anthropic', keys: 2, first: 2 }),
+    ]);
+
+    recording.calls[0]?.onKeyRest?.({ key: 2, reason: 'credit_balance' });
+    const resting = lines
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .filter((line) => line.event === 'ai.key_resting');
+    expect(resting).toEqual([
+      expect.objectContaining({ level: 'warn', key: 2, reason: 'credit_balance' }),
+    ]);
+    for (const line of lines) {
+      expect(line).not.toContain(FIXTURE_KEY);
+      expect(line).not.toContain(SECOND_KEY);
+      expect(line).not.toContain('sk-ant');
     }
   });
 

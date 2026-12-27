@@ -213,7 +213,9 @@ export default defineRailway((ctx) => {
       ...(env === 'staging' ? { GEO_DAILY_CAP: '200', GEO_MONTHLY_CAP: '5000' } : {}), // PC9-41, D-444: staging's share of the shared Geoapify account
       EXPO_ACCESS_TOKEN: preserve(), // sealed (D-247)
       ANTHROPIC_API_KEY: preserve(), // sealed: the screening workspace key (D-283)
-      AI_BUDGET_USD: env === 'staging' ? '1' : '8', // D-283, PC9-41: staging's share of the screening workspace
+      ANTHROPIC_API_KEY_2: preserve(), // sealed; optional second key (D-1155)
+      AI_KEY_ORDER: preserve(), // which key is asked first; absent until there is a second one
+      AI_BUDGET_USD: preserve(), // D-283, PC9-41; the bootstrap sets it where it is absent
       ...bucketVars('LEGAL', legal), // worker only (D-025)
     },
     deploy: {

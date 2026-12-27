@@ -10,7 +10,10 @@ import { z } from 'zod';
 import { costMicroUsd, reservationMicroUsd, type AiUsage } from '../pricing.ts';
 import { AI_EFFORT, AI_MODEL, CACHE_CONTROL } from './config.ts';
 import { classifyProviderError, UsageLimitError } from './errors.ts';
+import type { AiKeySlot } from './ledger.ts';
 import { parseJsonOutput, toOutcome } from './messages.ts';
+import { restReasonFromScope } from './pool.ts';
+import type { KeyRestReason } from './pool.ts';
 import {
   buildTextUserTurn,
   MODERATION_SYSTEM_PROMPT,
@@ -23,6 +26,8 @@ export const SCREEN_TIMEOUT_MS = 10_000; // D-288, CTL-37
 /** At most one retry inside the call. */
 export const SCREEN_MAX_RETRIES = 1; // D-288
 export const SCREEN_RETRY_DELAY_MS = 1_000; // D-288
+/** How long a key refused for money is not asked again, in this process (D-1155). */
+export const SCREEN_KEY_REST_MS = 3_600_000;
 /** The verdict's reason is cut to this many code points. */
 export const SCREEN_REASON_MAX = 200; // D-288
 /** The long edge of the second look's copy, in pixels. */
@@ -95,8 +100,20 @@ export type ScreeningClient = {
   screenPhoto(input: ScreenPhotoInput, options: { signal: AbortSignal }): Promise<ScreenResult>;
 };
 
+/** A key was refused for money and rests; it names the key as 1 or 2, never a value. */
+export type ScreenKeyRest = { readonly key: AiKeySlot; readonly reason: KeyRestReason };
+
 export type ScreeningClientOptions = {
+  /** Key 1. */
   apiKey: string;
+  /** Key 2, optional. Without it the client works with key 1 alone and no key ever rests. */
+  secondApiKey?: string;
+  /** Which key is asked first; read only with a second key. Default 1, then 2. */
+  keyOrder?: readonly AiKeySlot[];
+  /** Called each time a key starts to rest; only with a second key. */
+  onKeyRest?: (rest: ScreenKeyRest) => void;
+  /** The clock of the rest, in milliseconds; tests inject one. */
+  now?: () => number;
   userAgent: string;
   fetch?: typeof globalThis.fetch;
   timeoutMs?: number;
@@ -266,22 +283,54 @@ function isAborted(signal: AbortSignal): boolean {
 
 type UserContent = Anthropic.Messages.ContentBlockParam[];
 
+type ScreenKey = { readonly slot: AiKeySlot; readonly sdk: Anthropic };
+
 /**
  * The screening client. The SDK makes no retry of its own (maxRetries 0): it would retry a tier
  * 429; this client makes D-288's one retry for what classifyProviderError marks retryable.
+ *
+ * With a second key (D-1155), a key refused for money rests for an hour and the other one is asked
+ * once, in the same call and within what is left of the attempt's time. Nothing else changes the
+ * key: not a timeout, a rate limit, a server error or a rejected key. With no key left the answer
+ * is the one of a reached workspace limit.
  */
 export function createScreeningClient(options: ScreeningClientOptions): ScreeningClient {
   if (options.apiKey === '') {
     throw new RangeError('The screening client needs an API key');
   }
-  const sdk = new Anthropic({
-    apiKey: options.apiKey,
-    timeout: options.timeoutMs ?? SCREEN_TIMEOUT_MS,
-    maxRetries: 0,
-    defaultHeaders: { 'User-Agent': options.userAgent },
-    ...(options.fetch ? { fetch: options.fetch } : {}),
+  if (options.secondApiKey === '') {
+    throw new RangeError('The second API key of the screening client is empty');
+  }
+  const timeoutMs = options.timeoutMs ?? SCREEN_TIMEOUT_MS;
+  const keyOf = (slot: AiKeySlot, apiKey: string): ScreenKey => ({
+    slot,
+    sdk: new Anthropic({
+      apiKey,
+      timeout: timeoutMs,
+      maxRetries: 0,
+      defaultHeaders: { 'User-Agent': options.userAgent },
+      ...(options.fetch ? { fetch: options.fetch } : {}),
+    }),
   });
+  const first = keyOf(1, options.apiKey);
+  const second = options.secondApiKey === undefined ? null : keyOf(2, options.secondApiKey);
+  // The keys in the order they are asked; key 1 alone without a second one.
+  const keys: readonly ScreenKey[] =
+    second === null ? [first] : options.keyOrder?.[0] === 2 ? [second, first] : [first, second];
   const sleep = options.sleep ?? realSleep;
+  const now = options.now ?? Date.now;
+  // Until when each key rests; kept by this client, so by one process.
+  const restsUntil = new Map<AiKeySlot, number>();
+
+  /** The first key in the order that does not rest, or null. */
+  function awakeKey(): ScreenKey | null {
+    return keys.find((key) => (restsUntil.get(key.slot) ?? 0) <= now()) ?? null;
+  }
+
+  function rest(key: ScreenKey, limit: UsageLimitError): void {
+    restsUntil.set(key.slot, now() + SCREEN_KEY_REST_MS);
+    options.onKeyRest?.({ key: key.slot, reason: restReasonFromScope(limit.scope) });
+  }
 
   function params(content: UserContent): Anthropic.Messages.MessageCreateParamsNonStreaming {
     // No sampling parameter, reasoning switch, identifying field, tool, stop sequence or
@@ -315,19 +364,41 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
       }
       throw err;
     }
+    let key = awakeKey();
+    if (key === null) {
+      return noAnswer('budget', 'workspace_limit', null);
+    }
     const request = params(content());
+    // Set once the call has gone over to the other key: when the refused attempt began.
+    let refusedAttemptAt: number | null = null;
     for (let attempt = 0; ; attempt += 1) {
       if (isAborted(signal)) {
         throw new ScreenAbortedError();
       }
+      const attemptAt: number = refusedAttemptAt ?? performance.now();
+      const left = Math.max(1, Math.ceil(timeoutMs - (performance.now() - attemptAt)));
       let message: Anthropic.Messages.Message;
       try {
-        message = await sdk.messages.create(request, { signal });
+        message = await key.sdk.messages.create(
+          request,
+          refusedAttemptAt === null ? { signal } : { signal, timeout: left },
+        );
       } catch (err) {
         if (isAborted(signal) || err instanceof APIUserAbortError) {
           throw new ScreenAbortedError();
         }
         const classified = classifyProviderError(err);
+        if (classified instanceof UsageLimitError && keys.length > 1) {
+          // Refused for money: nothing was answered or billed, so the other key takes the call.
+          rest(key, classified);
+          const other = refusedAttemptAt === null ? awakeKey() : null;
+          if (other === null) {
+            return noAnswer('budget', 'workspace_limit', null);
+          }
+          key = other;
+          refusedAttemptAt = attemptAt;
+          continue;
+        }
         if (classified instanceof UsageLimitError) {
           // The workspace limit is a normal state (D-283); an organization or tier limit is any
           // other 4xx. Neither is retried.
@@ -335,7 +406,8 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
             ? noAnswer('budget', 'workspace_limit', null)
             : noAnswer('error', 'http_4xx', null);
         }
-        if (classified.retryable && attempt < SCREEN_MAX_RETRIES) {
+        // The other key is asked once: its own failure is final.
+        if (classified.retryable && attempt < SCREEN_MAX_RETRIES && refusedAttemptAt === null) {
           await sleep(SCREEN_RETRY_DELAY_MS);
           continue;
         }

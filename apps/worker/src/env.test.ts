@@ -733,6 +733,56 @@ describe('loadEnv', () => {
     ).toBe(shortest);
   });
 
+  it('the second key and the order are optional', () => {
+    const second = 'k'.repeat(24);
+    for (const env of [
+      loadEnv(infra('ci')),
+      loadEnv(deployed('staging')),
+      loadEnv(deployed('production')),
+    ]) {
+      expect(env.ANTHROPIC_API_KEY_2).toBeNull();
+      expect(env.AI_KEY_ORDER).toEqual([1, 2]);
+      // Nobody waits for the second key, so no line names it.
+      expect(missingOwnerInputs(env).map((row) => row.variable)).not.toContain(
+        'ANTHROPIC_API_KEY_2',
+      );
+    }
+    for (const appEnv of ['staging', 'production'] as const) {
+      const env = loadEnv(deployed(appEnv, { ANTHROPIC_API_KEY_2: second, AI_KEY_ORDER: '2,1' }));
+      expect(env.ANTHROPIC_API_KEY).toBe(FIXTURE_AI_KEY);
+      expect(env.ANTHROPIC_API_KEY_2).toBe(second);
+      expect(env.AI_KEY_ORDER).toEqual([2, 1]);
+      // The second key never stands in for the first.
+      expect(
+        refusal(deployed(appEnv, { ANTHROPIC_API_KEY: undefined, ANTHROPIC_API_KEY_2: second }))
+          .variables,
+      ).toEqual(['ANTHROPIC_API_KEY']);
+    }
+    for (const order of ['1', '2', '1,1', '2,1,1', '1, 2', 'first']) {
+      expect(refusal(infra('ci', { AI_KEY_ORDER: order })).variables, order).toEqual([
+        'AI_KEY_ORDER',
+      ]);
+    }
+  });
+
+  it('a malformed second key is reported in local and stops a deployed worker', () => {
+    const value = marker();
+    const bad = `sk-ant-fixture has a space ${value}`;
+    const env = loadEnv(infra('local', { ANTHROPIC_API_KEY_2: bad }));
+    expect(env.ANTHROPIC_API_KEY_2).toBeNull();
+    expect(env.ownerInputReport.invalid).toEqual([
+      { variable: 'ANTHROPIC_API_KEY_2', ownerInput: 'OI-anthropic-workspaces' },
+    ]);
+    const log = captured();
+    logMissingOwnerInputs(env, log.logger);
+    expect(log.raw.join('\n')).not.toContain(value);
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { ANTHROPIC_API_KEY_2: bad }));
+      expect(error.variables).toEqual(['ANTHROPIC_API_KEY_2']);
+      expect(String(error)).not.toContain(value);
+    }
+  });
+
   it('a malformed key stops a deployed worker', () => {
     const value = marker();
     const bad = `sk-ant-fixture has a space ${value}`;
