@@ -52,7 +52,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
       general: 20,
       primary: 2,
-      special: 61,
+      special: 63,
     });
   });
 
