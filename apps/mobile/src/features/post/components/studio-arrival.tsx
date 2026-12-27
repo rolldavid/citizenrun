@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { PostStudioViewModel } from '@/features/post/view-models/create.types';
 import { EmptyState } from '@/ui/components/empty-state';
+import { isElement } from '@/ui/components/focus-rest';
 import { IconButton } from '@/ui/components/icon-button';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -14,7 +15,6 @@ import { size, space } from '@/ui/tokens';
 
 import { dialogHeight } from './dialog-height';
 import { errorSentence, usePostT } from './use-post-t';
-import { FOCUS_REST, useStageFocus } from './use-stage-focus';
 
 /** What the frame reads of Create: its form, its stage, the way back and the way out. */
 export type ArrivalModel = Pick<PostStudioViewModel, 'presentation' | 'onBack' | 'onLeave'> & {
@@ -42,6 +42,8 @@ const BODY: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x2, gap: spac
 const CENTERED: ViewStyle = { justifyContent: 'center' };
 const TILES: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 const FILL: ViewStyle = { flex: 1 };
+// It holds the focus and draws no ring.
+const RESTS: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // As the studio's: the pane is first in the tree and stands at the right.
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row-reverse' };
 const PANE: ViewStyle = { width: size.messagesList };
@@ -77,7 +79,14 @@ function Arrival({
   const beside = inDialog && window.breakpoint === 'expanded';
   const { stage: at } = vm.studio;
   const root = useRef<ViewInstance>(null);
-  const rest = useStageFocus(at, root, inDialog);
+  // The frame has the focus, as the studio will: a dialog would give it to a button, and open its
+  // tooltip, and the way back takes its own button with it.
+  const first = useRef(at);
+  useLayoutEffect(() => {
+    const host: unknown = root.current;
+    if (!isElement(host) || (!inDialog && first.current === at)) return;
+    if (!host.contains(host.ownerDocument.activeElement)) host.focus();
+  }, [at, inDialog]);
   const title = (
     <Text role="bodyStrong" heading={inDialog ? 2 : 1} numberOfLines={1}>
       {t('post:create.title')}
@@ -127,11 +136,11 @@ function Arrival({
       ref={root}
       style={[
         inDialog ? { height: tall, maxHeight: '100%' } : FILL,
-        FOCUS_REST,
+        RESTS,
         { backgroundColor: theme.color.bg },
       ]}
+      tabIndex={-1}
       testID={testID}
-      {...rest}
     >
       {beside ? (
         <View style={PANES}>
