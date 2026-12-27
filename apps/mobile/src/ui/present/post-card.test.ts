@@ -174,6 +174,10 @@ describe('presentPostCard', () => {
     const people = card(fixturePost({ tags: [fixtureTag('user'), fixtureTag('person')] }), 'feed');
     expect(people.taggedOffice).toBeNull();
     expect(people.moreTagsLabel).toBeNull();
+    // The post's page lists every tag under the card, so the card there names none.
+    const page = card(post, 'page');
+    expect(page.taggedOffice).toBeNull();
+    expect(page.moreTagsLabel).toBeNull();
   });
 
   it('repost stays disabled', () => {
