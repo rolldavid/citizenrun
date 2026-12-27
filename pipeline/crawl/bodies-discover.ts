@@ -9,9 +9,11 @@
 // the run's fetcher; nothing passes a challenge or a sign-in page. Rows hold no person's name,
 // email address, phone number or street address; logs hold counts only.
 import {
-  activeDirectoryPaths,
+  activeDirectoryEntries,
   directoryPathForKind,
+  directorySiteKey,
   directorySiteRoot,
+  matchesProofWords,
 } from '../lib/body-paths.ts';
 import { load } from 'cheerio';
 import { BJurisdictionSchema, IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
@@ -174,6 +176,10 @@ export type SiteCandidate = {
   readonly found_via: BodyFoundVia;
   /** Optional navigation hint for a verified, unique unit website. Never a named page. */
   readonly directory?: string;
+  /** ISO date when `directory` was checked against the live site. */
+  readonly directoryCheckedOn?: string;
+  /** Checked proof phrase required on the live site to confirm `directory` without `namesUnit`. */
+  readonly directoryProofWords?: string;
   /** Pages the source names for the body; each joins a kept site's body when its host may. */
   readonly pages?: readonly CandidatePage[];
 };
@@ -355,7 +361,7 @@ export function planBodyUnits(
   extra: ReadonlyMap<string, readonly SiteCandidate[]>,
   registered: ReadonlyMap<string, string> = new Map(),
 ): readonly BodyUnit[] {
-  const paths = activeDirectoryPaths(state, jurisdictions);
+  const paths = activeDirectoryEntries(state, jurisdictions);
   const clients = new Map<string, string>();
   for (const client of legistar) {
     if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
@@ -369,7 +375,15 @@ export function planBodyUnits(
     if (!BodyUnitKeySchema.safeParse(unit.source_key).success) continue;
     const facts = listing.get(unit.source_key.slice('census:'.length)) ?? null;
     const raw: SiteCandidate[] = [];
-    const directory = paths.get(unit.source_key);
+    const directoryEntry = paths.get(unit.source_key);
+    const directory = directoryEntry?.url;
+    const proofMeta =
+      directoryEntry?.checkedOn !== undefined && directoryEntry.proofWords !== undefined
+        ? {
+            directoryCheckedOn: directoryEntry.checkedOn,
+            directoryProofWords: directoryEntry.proofWords,
+          }
+        : undefined;
     if (unit.website !== null) {
       const sameHostDirectory =
         directory !== undefined && hostOf(directory) === hostOf(unit.website)
@@ -378,18 +392,21 @@ export function planBodyUnits(
       raw.push({
         url: unit.website,
         found_via: 'unit_website',
-        ...(sameHostDirectory ? { directory: sameHostDirectory } : {}),
+        ...(sameHostDirectory ? { directory: sameHostDirectory, ...proofMeta } : {}),
       });
     }
     if (
-      unit.kind === 'school_district' &&
       directory !== undefined &&
+      (unit.kind === 'school_district' ||
+        unit.kind === 'special_district' ||
+        proofMeta !== undefined) &&
       (unit.website === null || hostOf(directory) !== hostOf(unit.website))
     ) {
       raw.push({
         url: directorySiteRoot(directory),
         found_via: 'registry',
         directory,
+        ...proofMeta,
       });
     }
     const listed = facts?.web_address == null ? null : websiteRequestUrl(facts.web_address);
@@ -438,16 +455,33 @@ export function planBodyUnits(
       const existingIdx = byIdentity.get(identity);
       if (existingIdx !== undefined) {
         const existing = candidates[existingIdx];
-        if (existing !== undefined && safePages.length > 0) {
-          const merged = [...(existing.pages ?? [])];
-          const existingIds = new Set(merged.map((p) => urlIdentity(p.url)));
-          for (const page of safePages) {
-            const pageId = urlIdentity(page.url);
-            if (existingIds.has(pageId)) continue;
-            existingIds.add(pageId);
-            merged.push(page);
+        if (existing !== undefined) {
+          let updated = existing;
+          if (safePages.length > 0) {
+            const merged = [...(updated.pages ?? [])];
+            const existingIds = new Set(merged.map((p) => urlIdentity(p.url)));
+            for (const page of safePages) {
+              const pageId = urlIdentity(page.url);
+              if (existingIds.has(pageId)) continue;
+              existingIds.add(pageId);
+              merged.push(page);
+            }
+            updated = { ...updated, pages: merged };
           }
-          candidates[existingIdx] = { ...existing, pages: merged };
+          if (updated.directory === undefined && candidate.directory !== undefined) {
+            updated = {
+              ...updated,
+              directory: candidate.directory,
+              ...(candidate.directoryCheckedOn !== undefined &&
+              candidate.directoryProofWords !== undefined
+                ? {
+                    directoryCheckedOn: candidate.directoryCheckedOn,
+                    directoryProofWords: candidate.directoryProofWords,
+                  }
+                : {}),
+            };
+          }
+          candidates[existingIdx] = updated;
         }
         continue;
       }
@@ -761,19 +795,19 @@ export function pageLinks(html: string, pageUrl: string): readonly Link[] {
 }
 
 const STRONG_BODY =
-  /\b(?:board\s+of\s+(?:(?:county|city|town|village|township|borough|municipal|district|school|fire|water|park|chosen)\s+)?(?:supervisors|commissioners|education|directors|trustees|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|school\s+(?:directors|trustees|commissioners|committee)|legislators|representatives|burgesses|governors)|board\s+of\s+mayor\s+(?:and|&)\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|commissioners|council|burgesses|trustees)|(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|parish|tribal|district|consolidated)\s+council|(?:county|town|township|village|city|parish|borough|municipal|district)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly|alder(?:m[ae]n|wom[ae]n|persons?)|council(?:l)?ors|select(?:m[ae]n|wom[ae]n|persons?))|township\s+committee|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+(?:board|body)|county\s+legislature|warden\s+(?:and|&)\s+burgesses|mayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board(?:\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|burgesses))?|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses))\b/i;
+  /\b(?:board\s+of\s+(?:(?:county|city|town|village|township|borough|municipal|district|school|fire|water|park|chosen)\s+)?(?:supervisors|commissioners|education|directors|trustees|regents|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|school\s+(?:directors|trustees|commissioners|committee)|legislators|representatives|burgesses|governors)|board\s+of\s+mayor\s+(?:and|&)\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|commissioners|council|burgesses|trustees)|(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|parish|tribal|district|consolidated)\s+council|(?:county|town|township|village|city|parish|borough|municipal|district)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly|alder(?:m[ae]n|wom[ae]n|persons?)|council(?:l)?ors|select(?:m[ae]n|wom[ae]n|persons?))|township\s+committee|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+(?:board|body)|county\s+legislature|warden\s+(?:and|&)\s+burgesses|mayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board(?:\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|burgesses))?|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses))\b/i;
 const WEAK_BODY =
-  /\b(?:council(?:l)?ors?|councilmembers?|council|commissioners?|supervisors?|trustees?|directors|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?|burgesses?|police\s+jurors?|board)\b/i;
+  /\b(?:council(?:l)?ors?|councilmembers?|council|commissioners?|supervisors?|trustees?|regents?|directors|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?|burgesses?|police\s+jurors?|board)\b/i;
 /** A word that names a body, not one of its members. */
 const BODY_NOUN = /\b(?:council|board|commission)\b/i;
 const NOT_THE_BODY =
   /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
 const MEMBERSHIP =
-  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const BODY_DIRECTORY =
-  /\b(?:board|council|commission|trustee|supervisor|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?|board)|governing\s+body)\s+(?:directory|bios|biographies|profiles)\b/i;
+  /\b(?:board|council|commission|trustee|regent|supervisor|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?|board)|governing\s+body)\s+(?:directory|bios|biographies|profiles)\b/i;
 const TITLE_PLURALS =
-  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
   /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
 const NOT_CURRENT_OFFICIALS =
@@ -1281,6 +1315,7 @@ async function walkSite(
   directory?: string,
   directoryOnly = false,
   unitKind?: BodyUnitKind,
+  prefetchedDirectory?: { readonly url: string; readonly html: string },
 ): Promise<{
   readonly directoryReviewed: boolean;
   readonly pages: readonly FoundPage[];
@@ -1291,6 +1326,9 @@ async function walkSite(
   const platformLinks: FoundPage[] = [];
   const linkHosts = new Set<string>();
   const seen = new Set<string>([home.url]);
+  if (prefetchedDirectory !== undefined) {
+    seen.add(prefetchedDirectory.url);
+  }
   const follow = (url: string): boolean =>
     inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
   const queue = (links: readonly Link[], depth: number, hubs: boolean) => {
@@ -1357,6 +1395,48 @@ async function walkSite(
     if (budget.remaining < 1 || walk.stopped) break;
     await open(link);
   }
+  const evaluateDirectoryHtml = (pageUrl: string, html: string) => {
+    const header = load(html)('h1')
+      .first()
+      .text()
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .slice(0, ANCHOR_MAX);
+    const title = pageTitle(html);
+    const words = header + ' ' + (title ?? '');
+    // Establish the page role from live, visible publishing context alone.
+    const visible = classifyPage(
+      { title, anchor: header, url: new URL('/', pageUrl).href },
+      unitKind,
+    );
+    if (
+      !NOT_THE_BODY.test(words) &&
+      !/\b(?:archive|former|history|past|candidate|sign in|not found|login|error|404)\b/iu.test(
+        words,
+      ) &&
+      (visible?.role === 'members' || visible?.role === 'home')
+    ) {
+      const page = {
+        url: pageUrl,
+        title,
+        anchor: header,
+        headings: pageHeadings(html),
+        html,
+        depth: 2,
+      };
+      if (classifyPage(page, unitKind)?.role === visible.role) pages.push(page);
+    }
+  };
+  if (
+    prefetchedDirectory !== undefined &&
+    directory &&
+    !pages.some(
+      (p) => p.url === prefetchedDirectory.url || classifyPage(p, unitKind)?.role === 'members',
+    )
+  ) {
+    attempted.add(directory);
+    evaluateDirectoryHtml(prefetchedDirectory.url, prefetchedDirectory.html);
+  }
   // A validated home sometimes hides its roster behind script navigation. Only use
   // spare requests, never repeat a failed visit or trust a suggested path as a role.
   if (
@@ -1364,10 +1444,12 @@ async function walkSite(
     !walk.stopped &&
     budget.remaining >= 1 &&
     !attempted.has(directory) &&
-    !pages.some((p) => p.url === directory || classifyPage(p)?.role === 'members') &&
+    !pages.some((p) => p.url === directory || classifyPage(p, unitKind)?.role === 'members') &&
     directoryPathForKind(directory, unitKind) &&
     follow(directory) &&
-    new URL(directory).origin === new URL(home.url).origin
+    (new URL(directory).origin === new URL(home.url).origin ||
+      (prefetchedDirectory !== undefined &&
+        directorySiteKey(directory) === directorySiteKey(home.url)))
   ) {
     budget.remaining--;
     attempted.add(directory);
@@ -1378,33 +1460,7 @@ async function walkSite(
       found.finalUrl === directory &&
       found.html
     ) {
-      const header = load(found.html)('h1')
-        .first()
-        .text()
-        .replace(/\s+/gu, ' ')
-        .trim()
-        .slice(0, ANCHOR_MAX);
-      const title = pageTitle(found.html);
-      const words = header + ' ' + (title ?? '');
-      // Establish the page role from live, visible publishing context alone.
-      const visible = classifyPage({ title, anchor: header, url: new URL('/', directory).href });
-      if (
-        !NOT_THE_BODY.test(words) &&
-        !/\b(?:archive|former|history|past|candidate|sign in|not found|login|error|404)\b/iu.test(
-          words,
-        ) &&
-        (visible?.role === 'members' || visible?.role === 'home')
-      ) {
-        const page = {
-          url: directory,
-          title,
-          anchor: header,
-          headings: pageHeadings(found.html),
-          html: found.html,
-          depth: 2,
-        };
-        if (classifyPage(page)?.role === visible.role) pages.push(page);
-      }
+      evaluateDirectoryHtml(directory, found.html);
     }
   }
   return {
@@ -1512,7 +1568,12 @@ function nameTexts(
   return texts.filter((text) => text.trim() !== '');
 }
 
-export type UnitResult = { readonly body: GoverningBodyRow | null; readonly unit: BodyUnitRow };
+export type UnitResult = {
+  readonly body: GoverningBodyRow | null;
+  readonly unit: BodyUnitRow;
+  /** Set when a checked page-table row's proof words were absent on both home and board pages. */
+  readonly proofWordsMissing?: true;
+};
 
 /** The unit's outcome when no site was kept, from what its tries came to. */
 function outcomeOfTries(tried: readonly BodyTry[]): UnitOutcome {
@@ -1551,6 +1612,7 @@ export async function discoverUnit(
       });
   };
   let forbiddenSeen: BodyPlatform | null = null;
+  let proofWordsMissing = false;
   for (const candidate of unit.candidates) {
     if (budget.remaining < 1) break;
     const host = hostOf(candidate.url);
@@ -1641,7 +1703,24 @@ export async function discoverUnit(
       schoolHost(finalUrl) === schoolSite.host
         ? schoolSite.name
         : undefined;
-    if ((fromDirectory && !agency) || !namesUnit(answer.html, unit, agency, fromDirectory)) {
+    const proofTarget =
+      candidate.directory !== undefined &&
+      candidate.directoryCheckedOn !== undefined &&
+      candidate.directoryProofWords !== undefined &&
+      directoryPathForKind(candidate.directory, unit.kind) &&
+      directorySiteKey(finalUrl) !== '' &&
+      directorySiteKey(finalUrl) === directorySiteKey(candidate.directory)
+        ? {
+            directory: candidate.directory,
+            checkedOn: candidate.directoryCheckedOn,
+            proofWords: candidate.directoryProofWords,
+          }
+        : null;
+    const homeNamed =
+      !(fromDirectory && !agency) && namesUnit(answer.html, unit, agency, fromDirectory);
+    const homeProved =
+      !homeNamed && proofTarget !== null && matchesProofWords(answer.html, proofTarget.proofWords);
+    if (!homeNamed && !homeProved && proofTarget === null) {
       note(candidate, 'not_unit');
       continue;
     }
@@ -1667,7 +1746,58 @@ export async function discoverUnit(
       note(candidate, terms.result);
       continue;
     }
+    let prefetchedDirectory: { readonly url: string; readonly html: string } | undefined;
+    if (!homeNamed && !homeProved && proofTarget !== null) {
+      const targetDirectory = proofTarget.directory;
+      const targetSiteKey = directorySiteKey(targetDirectory);
+      if (budget.remaining < 1 || !follow(targetDirectory)) {
+        proofWordsMissing = true;
+        ctx.log.warn('bodies.proof_words_missing', {
+          state,
+          unit_key: unit.key,
+          checked_on: proofTarget.checkedOn,
+        });
+        note(candidate, 'not_unit');
+        continue;
+      }
+      budget.remaining -= 1;
+      const boardAnswer = await request(
+        ctx,
+        state,
+        targetDirectory,
+        (u) => follow(u) && directorySiteKey(u) === targetSiteKey,
+      );
+      const boardUrl =
+        boardAnswer.kind === 'page'
+          ? (safeHttpsUrl(boardAnswer.finalUrl) ?? targetDirectory)
+          : null;
+      if (
+        boardAnswer.kind !== 'page' ||
+        boardAnswer.status !== 200 ||
+        boardAnswer.html === null ||
+        boardUrl === null ||
+        directorySiteKey(boardUrl) !== targetSiteKey ||
+        !matchesProofWords(boardAnswer.html, proofTarget.proofWords)
+      ) {
+        proofWordsMissing = true;
+        ctx.log.warn('bodies.proof_words_missing', {
+          state,
+          unit_key: unit.key,
+          checked_on: proofTarget.checkedOn,
+        });
+        note(candidate, 'not_unit');
+        continue;
+      }
+      prefetchedDirectory = { url: boardUrl, html: boardAnswer.html };
+    }
     note(candidate, 'kept');
+    const verifiedDirectory =
+      candidate.directory !== undefined &&
+      (candidate.found_via === 'unit_website' ||
+        candidate.found_via === 'registry' ||
+        proofTarget !== null)
+        ? candidate.directory
+        : undefined;
     // A Legistar client's own site has no body pages to walk: its people and calendar pages are the body's.
     const walked =
       candidate.found_via === 'legistar'
@@ -1683,12 +1813,10 @@ export async function discoverUnit(
             home,
             bounds,
             budget,
-            candidate.found_via === 'unit_website' ||
-              (unit.kind === 'school_district' && candidate.found_via === 'registry')
-              ? candidate.directory
-              : undefined,
+            verifiedDirectory,
             directoryOnly,
             unit.kind,
+            prefetchedDirectory,
           );
     const sameSiteDirectoryPages = (unit.directoryPages ?? []).filter((page) => {
       const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
@@ -1775,6 +1903,7 @@ export async function discoverUnit(
       tried,
       read_on: ctx.today,
     },
+    ...(proofWordsMissing ? { proofWordsMissing: true as const } : {}),
   };
 }
 
@@ -2184,6 +2313,10 @@ export async function discoverBodies(
     // home page answered but its terms did not, retain no_site and record
     // terms_unread, so the already requested site cannot re-enter as new.
     const termsUnread = earlier && result.unit.tried.some((t) => t.result === 'terms_unread');
+    if (result.proofWordsMissing && previousBody.has(unit.key)) {
+      keep(unit, 'no_site');
+      return;
+    }
     if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key) && !termsUnread) {
       keep(unit, 'deferred');
       return;
