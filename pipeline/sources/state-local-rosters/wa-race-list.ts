@@ -590,18 +590,18 @@ export function parseWaRaceListCsv(
         : null;
 
     const nextElectionDate = waGeneralElectionDate(options.scheduledYear);
-    const readYear = Number(options.readOn.slice(0, 4));
     const startCategory = termStartCategoryFor(kind, district, office);
 
-    // Compute the last general election year for this seat.
-    // Note: For ports, NEVER assume a 4-year term when `term.termYears` is null.
+    // Compute the last general election year for this seat by comparing the election date
+    // against `readOn` (never by calendar year alone, so Jan 1 of an election year does not
+    // treat a November election as already voted).
     let lastElectionYear: number | null = null;
-    if (options.scheduledYear <= readYear) {
-      // A 2026 race already voted in November 2026: its Incumbent column holds the Nov 2026 winner.
+    if (nextElectionDate <= options.readOn) {
+      // A race already voted in November: its Incumbent column holds that election's winner.
       lastElectionYear = options.scheduledYear;
     } else if (term.kind === 'regular' && term.termYears !== null) {
       let candidate = options.scheduledYear - term.termYears;
-      while (candidate > readYear) {
+      while (waGeneralElectionDate(candidate) > options.readOn) {
         candidate -= term.termYears;
       }
       lastElectionYear = candidate;
@@ -1002,7 +1002,6 @@ export async function readWaRaceList(ctx: RunContext): Promise<DirectoryRead> {
         purpose: `directory:${directory}:${String(year)}`,
         log: ctx.log,
       });
-      if (result.kind === 'deferred') return { kind: 'deferred', directory };
       if (result.kind === 'challenge' || result.kind === 'disallowed') {
         refused.push(pageUrl);
         continue;

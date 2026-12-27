@@ -5098,10 +5098,19 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   }
   /**
    * Directories whose rows lag behind current-year rosters or certified results (such as annual
-   * surety bond filings): they corroborate matching sitting holders and fill otherwise empty seats,
-   * but always yield when a newer directory entry or certified election winner occupies the seat.
+   * surety bond filings and prior-year audit schedules), or partial election-winner/vacancy lists
+   * that name only a subset of seats: they corroborate matching sitting holders and fill otherwise
+   * empty seats, but always yield when a full current roster or certified winner fills the board
+   * and never evict sitting members through whole-board list competition.
    */
-  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set(['in-gateway-bonds']);
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
+    'in-gateway-bonds',
+    'in-audit-officials',
+    'vt-sos-town-meetings',
+    'ca-ceda-2024-winners',
+    'mn-town-results',
+    'sd-vacancy-notices',
+  ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
     holding.directory !== undefined &&
@@ -5141,7 +5150,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isFallbackHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5152,12 +5161,16 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones, and fallback-only directories last so any newer
-  // directory entry or certified election winner always wins while matching names still corroborate.
+  // Process current full-list holdings before carried ones, then partial/audit fallbacks, and
+  // surety-bond fallbacks (`in-gateway-bonds`) very last so newer directories and certified
+  // winners always take precedence while matching names still corroborate.
+  const isBondFallback = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' && holding.directory === 'in-gateway-bonds';
   const orderedHoldings = [
     ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
     ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
-    ...input.holdings.filter((h) => isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h) && !isBondFallback(h)),
+    ...input.holdings.filter((h) => isBondFallback(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5230,21 +5243,26 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isFallbackHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
     }
-    if (
-      isFallbackHolding(holding) &&
-      currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1)
-    ) {
-      bump('roster_fallback_superseded');
-      continue;
+    if (isFallbackHolding(holding)) {
+      const seat = normSeat(holding.seatLabel);
+      if (
+        currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1) ||
+        (seat !== null && nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true)
+      ) {
+        bump('roster_fallback_superseded');
+        continue;
+      }
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
     if (!people.has(personKey)) {
@@ -5304,11 +5322,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isFallbackHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??

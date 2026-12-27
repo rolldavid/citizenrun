@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { jurisdiction, officeRef } from '../../bundle/testing/rows.ts';
+import type { BodyOffice } from '../../stages/local/bodies.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { CedaWinner } from '../state-results/ca-ceda.ts';
@@ -372,103 +374,84 @@ describe('ca-ceda-2024-winners directory reader', () => {
 
   it('places CEDA school, county BOE (isolated from supervisors), CSD, and enriched ca-roster city seats via placeDirectoryRows', () => {
     const units: BJurisdiction[] = [
-      {
-        source_key: 'census:060001',
+      jurisdiction('census:060001', {
         state: 'CA',
         kind: 'county',
         name: 'Alameda County',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:060029',
+      }),
+      jurisdiction('census:060029', {
         state: 'CA',
         kind: 'county',
         name: 'Kern County',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:060095',
+      }),
+      jurisdiction('census:060095', {
         state: 'CA',
         kind: 'county',
         name: 'Solano County',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:060002',
+      }),
+      jurisdiction('census:060002', {
         state: 'CA',
         kind: 'school_district',
         name: 'Fixture Unified School District',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:060003',
+      }),
+      jurisdiction('census:060003', {
         state: 'CA',
         kind: 'special_district',
         name: 'Arvin Community Services District',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:060004',
+      }),
+      jurisdiction('census:060004', {
         state: 'CA',
         kind: 'city',
         name: 'Dixon city',
         parent_key: 'state:CA',
-        website: null,
-      },
+      }),
     ];
 
     const refs = [
-      {
-        office_slug: 'ca-alameda-county-supervisor-1',
+      officeRef('ca-alameda-county-supervisor-1', {
         jurisdiction_key: 'census:060001',
         county_geoid: '06001',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-kern-county-ref',
+      }),
+      officeRef('ca-kern-county-ref', {
         jurisdiction_key: 'census:060029',
         county_geoid: '06029',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-solano-county-ref',
+      }),
+      officeRef('ca-solano-county-ref', {
         jurisdiction_key: 'census:060095',
         county_geoid: '06095',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-fixture-unified-school-district-board',
+      }),
+      officeRef('ca-fixture-unified-school-district-board', {
         jurisdiction_key: 'census:060002',
         county_geoid: '06001',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-arvin-csd-director',
+      }),
+      officeRef('ca-arvin-csd-director', {
         jurisdiction_key: 'census:060003',
         county_geoid: '06029',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-dixon-city-city-council-1',
+      }),
+      officeRef('ca-dixon-city-city-council-1', {
         jurisdiction_key: 'census:060004',
         county_geoid: '06095',
         district_key: null,
-      },
+      }),
     ];
 
-    const offices = [
+    const offices: BodyOffice[] = [
       {
         slug: 'ca-alameda-county-supervisor-1',
         jurisdictionKey: 'census:060001',
         officeTypeId: 'county-commission',
         label: 'District 1',
         seats: 1,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'ca-alameda-county-board-of-education-member',
@@ -476,7 +459,6 @@ describe('ca-ceda-2024-winners directory reader', () => {
         officeTypeId: 'school-board',
         label: null,
         seats: 5,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'ca-fixture-unified-school-district-board',
@@ -484,7 +466,6 @@ describe('ca-ceda-2024-winners directory reader', () => {
         officeTypeId: 'school-board',
         label: null,
         seats: 5,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'ca-arvin-csd-director',
@@ -492,7 +473,6 @@ describe('ca-ceda-2024-winners directory reader', () => {
         officeTypeId: 'special-district-board',
         label: null,
         seats: 5,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'ca-dixon-city-city-council-1',
@@ -500,7 +480,6 @@ describe('ca-ceda-2024-winners directory reader', () => {
         officeTypeId: 'city-council',
         label: 'District 1',
         seats: 1,
-        jurisdictionDistrictLabel: false,
       },
     ];
 

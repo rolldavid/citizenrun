@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { jurisdiction, officeRef } from '../../bundle/testing/rows.ts';
+import type { BodyOffice } from '../../stages/local/bodies.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
@@ -295,59 +297,49 @@ describe('ca-cfmr009-unopposed directory reader', () => {
     );
 
     const units: BJurisdiction[] = [
-      {
-        source_key: 'census:067700',
+      jurisdiction('census:067700', {
         state: 'CA',
         kind: 'county',
         name: 'San Joaquin County',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:067701',
+      }),
+      jurisdiction('census:067701', {
         state: 'CA',
         kind: 'special_district',
         name: 'Lockeford Community Services District',
         parent_key: 'state:CA',
-        website: null,
-      },
-      {
-        source_key: 'census:067901',
+      }),
+      jurisdiction('census:067901', {
         state: 'CA',
         kind: 'county',
         name: 'San Luis Obispo County',
         parent_key: 'state:CA',
-        website: null,
-      },
+      }),
     ];
     const refs = [
-      {
-        office_slug: 'ca-sj-county-ref',
+      officeRef('ca-sj-county-ref', {
         jurisdiction_key: 'census:067700',
         county_geoid: '06077',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-lockeford-csd-director',
+      }),
+      officeRef('ca-lockeford-csd-director', {
         jurisdiction_key: 'census:067701',
         county_geoid: '06077',
         district_key: null,
-      },
-      {
-        office_slug: 'ca-slo-county-board-of-education-member',
+      }),
+      officeRef('ca-slo-county-board-of-education-member', {
         jurisdiction_key: 'census:067901',
         county_geoid: '06079',
         district_key: null,
-      },
+      }),
     ];
-    const offices = [
+    const offices: BodyOffice[] = [
       {
         slug: 'ca-lockeford-csd-director',
         jurisdictionKey: 'census:067701',
         officeTypeId: 'special-district-board',
         label: null,
         seats: 1,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'ca-slo-county-board-of-education-member',
@@ -355,7 +347,6 @@ describe('ca-cfmr009-unopposed directory reader', () => {
         officeTypeId: 'school-board',
         label: null,
         seats: 5,
-        jurisdictionDistrictLabel: false,
       },
     ];
     const records = new Map([

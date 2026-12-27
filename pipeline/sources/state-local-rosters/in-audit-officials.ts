@@ -48,7 +48,7 @@ export const IN_AUDIT_OFFICIALS: DirectorySource = {
   url: IN_AUDIT_SEARCH_URL,
   hosts: ['audit.sboa.in.gov'],
   form: 'pdf',
-  cadence: 'daily',
+  cadence: 'weekly',
   terms: {
     decision: 'allow',
     url: 'https://audit.sboa.in.gov/',
@@ -511,6 +511,7 @@ export function parseInAuditScheduleOfOfficials(
         termEnd: null,
         selection: 'elected',
         sourceUrl: opts.sourceUrl,
+        asOf: entry.periodEnd,
         quote: `Indiana SBOA Audit ${opts.reportNumber} (${opts.reportDate}) Schedule of Officials | ${opts.unitName} (${county} County) | ${entry.office} | ${holder.full} (${entry.periodStart} to ${entry.periodEnd})`,
         readOn: opts.readOn,
       }),

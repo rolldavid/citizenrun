@@ -781,6 +781,18 @@ function matchSchoolByCodeOrCommon(
   const codeMatch = SCHOOL_STATE_CODE_TAIL.exec(expandedRow);
   if (codeMatch?.[1] !== undefined) {
     const stemKey = schoolDistrictKey(codeMatch[1]);
+    const fallbackStem = schoolDistrictFallbackKey(codeMatch[1]);
+    if (
+      fallbackStem !== '' &&
+      schools.filter(
+        (u) =>
+          schoolDistrictFallbackKey(
+            stripSchoolCommonWord(stripParenthetical(expandTxSchoolCodes(u.name, state))),
+          ) === fallbackStem,
+      ).length > 1
+    ) {
+      return null;
+    }
     if (stemKey !== '') {
       const exactStem = schools.filter(
         (u) =>

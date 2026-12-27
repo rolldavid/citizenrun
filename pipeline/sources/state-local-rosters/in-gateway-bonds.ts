@@ -232,7 +232,8 @@ export function parseInGatewayBondsCsv(
 ): InGatewayBondsParseResult | null {
   if (!IsoDateSchema.safeParse(opts.readOn).success) return null;
 
-  const parsed = parseCsvSync<string[]>(csvText, {
+  const parsed: string[][] = parseCsvSync(csvText, {
+    columns: false,
     bom: true,
     relax_column_count: true,
     skip_empty_lines: false,

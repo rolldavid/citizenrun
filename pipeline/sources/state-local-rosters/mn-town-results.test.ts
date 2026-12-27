@@ -133,6 +133,7 @@ describe('mn-town-results', () => {
   it('places emitted rows cleanly through placeMember and matchCanonicalRowOfficer without a chair', () => {
     const board = {
       slug: 'mn-cannon-city-board',
+      jurisdictionKey: 'census:270001',
       officeTypeId: 'township-board',
       title: 'Cannon City township Board of Supervisors',
       seats: 3,
@@ -140,6 +141,7 @@ describe('mn-town-results', () => {
     };
     const clerk = {
       slug: 'mn-cannon-city-clerk',
+      jurisdictionKey: 'census:270001',
       officeTypeId: 'township-officer',
       title: 'Cannon City township Clerk',
       seats: 1,

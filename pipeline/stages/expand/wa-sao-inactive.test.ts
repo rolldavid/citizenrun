@@ -20,7 +20,6 @@ function sampleUnit(key: string, name: string, countyGeoid: string | null = '530
     countyGeoid,
     population: null,
     censusActive: true,
-    specialDistrictFunction: '24 - LOCAL FIRE PROTECTION',
   };
 }
 

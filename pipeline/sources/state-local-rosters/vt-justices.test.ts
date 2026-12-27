@@ -3,6 +3,7 @@ import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
 import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
 import { vtBooks } from './vt-towns.ts';
+import { VT_TOWN_MEETINGS } from './vt-town-meetings-2026.ts';
 import { VT_MUNICIPAL_WEBSITES } from './vt-websites.ts';
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
@@ -262,6 +263,7 @@ describe('Vermont justice register', () => {
         VT_MUNICIPAL_WEBSITES.key,
         VT_SAS_STATES_ATTORNEYS.key,
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
+        VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
       ]),
     );

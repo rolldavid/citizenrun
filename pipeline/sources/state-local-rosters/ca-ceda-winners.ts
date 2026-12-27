@@ -125,13 +125,24 @@ export function cedaSchoolWinnerRows(
     const seat = formatSchoolSeat(winner.seat);
 
     if (winner.isCountyBoardOfEducation) {
-      const dedupeKey = `boe|${county.toLowerCase()}|${(seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
+      // Multi-county reporting files repeat a neighbor county's board of education under the
+      // reporting county's column (e.g. "Lassen County Office of Education" reported by Modoc).
+      // Extract the county named by the office itself so winners land on their own county once.
+      const officeCountyMatch =
+        /^(?:the\s+)?([A-Za-z][A-Za-z\s.'-]+?)\s+County\s+(?:Office\s+of\s+Education|Board\s+of\s+Education|Superintendent\s+of\s+Schools)\b/iu.exec(
+          winner.office.trim(),
+        );
+      const boeCounty =
+        officeCountyMatch?.[1] !== undefined
+          ? titleCaseCounty(officeCountyMatch[1].trim())
+          : county;
+      const dedupeKey = `boe|${boeCounty.toLowerCase()}|${(seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
       rows.push(
         directoryRow({
           directory: CA_CEDA_2024_WINNERS.key,
-          unit: { state: 'CA', name: county, kind: 'county', county },
+          unit: { state: 'CA', name: boeCounty, kind: 'county', county: boeCounty },
           officeTitle: 'County Board of Education Member',
           bodyName: 'County Board of Education',
           seat,
@@ -141,7 +152,7 @@ export function cedaSchoolWinnerRows(
           sourceUrl,
           asOf: winner.electionDate,
           quote: words(
-            `${county} County | ${winner.office}${seat ? ` | ${seat}` : ''} | Full | ${holder.full} | Elected: Yes (${winner.electionDate})`,
+            `${boeCounty} County | ${winner.office}${seat ? ` | ${seat}` : ''} | Full | ${holder.full} | Elected: Yes (${winner.electionDate})`,
           ),
           readOn,
         }),
