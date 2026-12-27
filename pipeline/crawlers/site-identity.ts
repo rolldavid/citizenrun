@@ -305,7 +305,7 @@ function stripHtmlToPlainText(html: string): string {
   const withoutNoise = html
     .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/></g, '> <');
+    .replace(/</g, ' <');
   return load(`<div>${withoutNoise}</div>`)('div').text().replace(/\s+/g, ' ').trim();
 }
 

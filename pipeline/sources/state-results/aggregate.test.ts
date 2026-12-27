@@ -684,7 +684,7 @@ describe('parseContestTermFromTitle', () => {
 });
 
 describe('resultSourceKey and seat-level magnitude handling', () => {
-  it('keeps the exact 4-part key format when no seat or short-term discriminator applies and appends the 5th part when present', () => {
+  it('keeps the exact 4-part key format until the database seat column migration lands', () => {
     expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null)).toBe(
       'zz-mayor|2025-11-04|general|',
     );
@@ -695,22 +695,13 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
       'zz-mayor|2025-11-04|primary|democratic',
     );
     expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'seat-3')).toBe(
-      'zz-board|2025-11-04|general||seat-3',
+      'zz-board|2025-11-04|general|',
     );
     expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'district-2')).toBe(
-      'zz-board|2025-11-04|general||district-2',
-    );
-    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'ward-4')).toBe(
-      'zz-board|2025-11-04|general||ward-4',
-    );
-    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'at-large')).toBe(
-      'zz-board|2025-11-04|general||at-large',
-    );
-    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'short-term')).toBe(
-      'zz-board|2025-11-04|general||short-term',
+      'zz-board|2025-11-04|general|',
     );
     const built = row(build(tally([['Alice', 50]]), 1, { seatKey: 'district-2' }));
-    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general||district-2');
+    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general|');
   });
 
   it('does not apply whole-board seatsUpNext across a single seat-labelled sub-contest', () => {

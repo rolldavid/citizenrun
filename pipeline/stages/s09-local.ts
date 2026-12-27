@@ -177,6 +177,7 @@ import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { txTmlFallback } from '../sources/state-local-rosters/tx-tml.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
   leagueFallback,
@@ -8237,7 +8238,7 @@ async function runRosters(
       : state === 'WA'
         ? waElectionFallback(holdings, officeholders, input.vacancies)
         : txResolved !== null
-          ? txResolved.holdings
+          ? txTmlFallback(txResolved.holdings, officeholders, input.vacancies)
           : holdings;
 
   if (state === 'CA') {

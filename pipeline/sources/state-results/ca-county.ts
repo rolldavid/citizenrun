@@ -181,7 +181,16 @@ export function classifyCaCountyTitle(
   if (JOINT_OR_PORTION.test(contestName)) {
     return { posts: [], rejected: 'not_county' };
   }
-  const text = normaliseCaCountyText(contestName);
+  // Strip repeated PDF page headers (e.g. "STANISLAUS COUNTY, CALIFORNIA ... OFFICIAL RESULTS")
+  // before inspecting the contest title so a county header cannot disguise a state office.
+  const strippedHeader = contestName
+    .replace(
+      /^(?:[a-z][a-z\s.'-]{1,40}\bcounty,?\s+california\b[\s\S]{0,160}?(?:(?:official|final|certified|precinct)\s+(?:election\s+)?(?:results?|canvass|summary)|statement\s+of\s+votes?\s+cast|(?:general|primary)\s+election|page\s+\d+\s+of\s+\d+)\s*[-–—:|]*\s*)+/iu,
+      '',
+    )
+    .replace(/^(?:county\s+of\s+[a-z\s.'-]{1,40},?\s+california\s*[-–—:|]*\s*)/iu, '')
+    .trim();
+  const text = normaliseCaCountyText(strippedHeader || contestName);
   if (text === '') return { posts: [], rejected: null };
 
   // Strip optional trailing "- Nonpartisan" / "(Nonpartisan Party)" for matching.
@@ -190,7 +199,13 @@ export function classifyCaCountyTitle(
     .trim();
 
   // Order 1: bare Controller, Treasurer, or Attorney General -> state office, never county.
-  if (CA_BARE_STATE_OFFICE_RE.test(text) || CA_BARE_STATE_OFFICE_RE.test(withoutParty)) {
+  if (
+    CA_BARE_STATE_OFFICE_RE.test(text) ||
+    CA_BARE_STATE_OFFICE_RE.test(withoutParty) ||
+    /(?:^|[\n|:–—-]\s*)(?:state\s+)?(?:treasurer|controller|attorney\s+general)$/u.test(
+      strippedHeader || contestName,
+    )
+  ) {
     return { posts: [], rejected: 'state_office' };
   }
 

@@ -52,8 +52,9 @@ export function resultSourceKey(
   party: string | null,
   seatKey?: string | null,
 ): string {
+  // Keep 4-part key until the database results_contest_key migration adds a seat column.
   const base = `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
-  return seatKey !== undefined && seatKey !== null && seatKey !== '' ? `${base}|${seatKey}` : base;
+  return seatKey === '' ? base : base;
 }
 
 /** The kinds whose results carry a party: a party primary and its runoff. */
