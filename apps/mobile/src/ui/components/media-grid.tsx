@@ -90,6 +90,8 @@ const CELL_RATIO = 4 / 5;
 const RING_ROOM = rule.focus + rule.focusGap;
 
 const ROOT: ViewStyle = { flex: 1, alignSelf: 'stretch' };
+// The line of a cell under a pointer or with the focus. Where the focus ring is drawn inside the
+// cell it lies on that ring, over what the cell shows, and is drawn as the ring.
 const OUTLINE: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -214,7 +216,15 @@ function CanvasCellView({
                 <HoverReport id={cell.id} onHover={onHover} />
               ) : null}
               {hovered || focused || marked ? (
-                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.text }]} />
+                <View
+                  style={[
+                    OUTLINE,
+                    shape.corners,
+                    focused && shape.ringInside
+                      ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
+                      : { borderColor: theme.color.text },
+                  ]}
+                />
               ) : null}
             </View>
           )}
@@ -319,7 +329,15 @@ function PhotoCellView({
               </View>
             )}
             {hovered || focused ? (
-              <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
+              <View
+                style={[
+                  OUTLINE,
+                  shape.corners,
+                  focused && shape.ringInside
+                    ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
+                    : { borderColor: theme.color.rule },
+                ]}
+              />
             ) : null}
           </View>
         </HeroSourceView>
