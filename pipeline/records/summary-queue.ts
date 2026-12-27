@@ -33,13 +33,13 @@ import {
   labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
-  readStopped,
   readSummariesStopped,
   writeLedgerObject,
   writeMonthTotal,
   writeStopped,
   writeSummariesStopped,
 } from '../extract/ledger.ts';
+import { PipelinePoolContext } from '../extract/pool-state.ts';
 import { groupBatches } from '../extract/submit.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -281,10 +281,22 @@ export async function runSummarySubmit(
 ): Promise<SummarySubmitReport> {
   const { bucket, log } = ctx;
   const month = ledgerMonth(ctx.now);
-  const pipelineStopped = await readStopped(bucket, month);
+  const runId = summaryRunId(ctx.runId);
+  const objects = await readLedgerObjects(bucket, month);
+  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  const poolCtx = await PipelinePoolContext.open({
+    ctx,
+    ai: deps.ai,
+    month,
+    totalCapMicroUsd: capMicroUsd,
+    ledgerObjects: objects,
+    workflow: 'ai-submit',
+    runIdPrefix: runId,
+  });
+  const pipelineStopped = await poolCtx.checkStoppedOnStart();
   if (pipelineStopped !== null) {
-    log.info('summary_submit.stopped', { reason: pipelineStopped.reason });
-    return { reserved: 0, batches: [], dropped: 0, stopped: pipelineStopped.reason, exitCode: 0 };
+    log.info('summary_submit.stopped', { reason: pipelineStopped });
+    return { reserved: 0, batches: [], dropped: 0, stopped: pipelineStopped, exitCode: 0 };
   }
   const summariesStopped = await readSummariesStopped(bucket, month);
   if (summariesStopped !== null) {
@@ -299,14 +311,12 @@ export async function runSummarySubmit(
 
   const source = await deps.source(ctx);
   const byHash = new Map(currentPairs(source).map((pair) => [pair.hash, pair]));
-  const runId = summaryRunId(ctx.runId);
-  const objects = await readLedgerObjects(bucket, month);
   const summariesCap = shareMicroUsd(deps.summariesBudgetUsd);
   const session = new LedgerSession({
     runId,
     workflow: 'ai-submit',
     now: ctx.now,
-    capMicroUsd: shareMicroUsd(deps.budgetUsd),
+    capMicroUsd,
     state: monthState(objects),
     labelsCapMicroUsd: labelsCapOf(ctx.env),
     labelsState: monthState(objects, 'labels'),
@@ -371,21 +381,39 @@ export async function runSummarySubmit(
       reservationId: reservation.reservationId,
     });
   }
-  const groups = groupBatches(reserved);
+  const rawGroups = groupBatches(reserved);
+  let groups = rawGroups;
+  let unplacedMinMicroUsd = 1;
+  if (poolCtx.isTwoKeyMode) {
+    groups = [];
+    for (const rawGroup of rawGroups) {
+      const split = poolCtx.splitGroupForKeys(rawGroup);
+      appendAll(groups, split.groups);
+      if (split.exhausted) {
+        const placed = split.groups.reduce((n, g) => n + g.length, 0);
+        const unplaced = rawGroup[placed];
+        if (unplaced !== undefined)
+          unplacedMinMicroUsd = Math.max(unplacedMinMicroUsd, unplaced.microUsd);
+        stopped = poolCtx.exhaustedReason();
+        break;
+      }
+    }
+  }
   const dropped = stale + tierOff + tooLarge;
 
   if (bucket.dryRun) {
+    const dryReserved = groups.flat();
     log.info('summary_submit.dry_run', {
       entries: queueEntries.length,
-      reserved: reserved.length,
+      reserved: dryReserved.length,
       batches: groups.length,
-      reservedMicroUsd: sum(reserved),
+      reservedMicroUsd: sum(dryReserved),
       stale,
       tierOff,
       tooLarge,
       stopped,
     });
-    return { reserved: reserved.length, batches: [], dropped, stopped, exitCode: 0 };
+    return { reserved: dryReserved.length, batches: [], dropped, stopped, exitCode: 0 };
   }
 
   if (removed.length > 0) {
@@ -427,6 +455,65 @@ export async function runSummarySubmit(
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(runId, index + 1);
+    if (poolCtx.isTwoKeyMode) {
+      const result = await poolCtx.submitBatch({
+        items,
+        entries: group.map((item) => ({
+          customId: item.customId,
+          microUsd: item.microUsd,
+          line: 'summaries',
+        })),
+        writePending: () => bucket.putJson(pendingKey, manifest, SummaryManifestSchema),
+        deletePending: () => bucket.delete([pendingKey]),
+      });
+      if (!result.ok) {
+        if (result.kind === 'exhausted') {
+          stopped = result.reason;
+          if (result.reason === 'workspace_limit') {
+            log.warn('summary_submit.workspace_limit', { scope: 'all_keys' });
+          }
+          break;
+        }
+        if (result.kind === 'rejected') {
+          log.error('summary_submit.batch_rejected', {
+            status: result.error.status,
+            errorType: result.error.errorType,
+            key: result.key,
+          });
+          exitCode = 1;
+          break;
+        }
+        log.error('summary_submit.batch_unknown', {
+          status: result.error.status,
+          errorType: result.error.errorType,
+          key: result.key,
+        });
+        exitCode = 1;
+        break;
+      }
+      const { batchId } = result;
+      await bucket.putJson(
+        bucketKeys.aiBatchManifest(batchId),
+        { ...manifest, batch_id: batchId },
+        SummaryManifestSchema,
+      );
+      await bucket.putJson(
+        bucketKeys.aiBatchOpen(batchId),
+        {
+          batch_id: batchId,
+          created_at: ctx.now.toISOString(),
+          purpose: 'summaries',
+          items: group.length,
+        },
+        SummaryOpenMarkerSchema,
+      );
+      await bucket.delete([pendingKey]);
+      for (const item of group) queue.delete(item.entry.input_hash);
+      await writeSummaryQueue(bucket, [...queue.values()]);
+      batches.push(batchId);
+      appendAll(kept, group);
+      continue;
+    }
     // D-284: the manifest exists before the batch does.
     await bucket.putJson(pendingKey, manifest, SummaryManifestSchema);
     let batchId: string;
@@ -495,14 +582,18 @@ export async function runSummarySubmit(
     stopped = null;
   }
   if (stopped === 'share_exhausted') {
-    await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    if (poolCtx.isTwoKeyMode) {
+      await poolCtx.recordStoppedIfNoRoom('share_exhausted', unplacedMinMicroUsd);
+    } else {
+      await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    }
   } else if (stopped === 'summaries_exhausted') {
     // D-943: summary submissions stop for the month; pages, labels and the rest go on.
     await writeSummariesStopped(bucket, month, ctx.now);
   }
-  const object = session.toObject();
+  const object = poolCtx.isTwoKeyMode ? null : session.toObject();
   if (object !== null) await writeLedgerObject(bucket, month, object);
-  if (object !== null || stopped !== null) {
+  if (object !== null || batches.length > 0 || stopped !== null) {
     await writeMonthTotal(
       bucket,
       month,

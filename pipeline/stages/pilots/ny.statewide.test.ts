@@ -508,7 +508,12 @@ describe('New York statute pass, statewide', () => {
     expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-01');
     expect(mergedEntry('governor').roster_url).toBe('https://www.governor.ny.gov/');
     for (const key of ['lieutenant-governor', 'attorney-general', 'comptroller']) {
-      expect(mergedEntry(key).term_start ?? null, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
     }
   });
 

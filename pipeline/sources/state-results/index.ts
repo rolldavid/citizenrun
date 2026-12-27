@@ -35,13 +35,20 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
+import {
+  requiresMajorityWinner,
+  resolveContestMagnitude,
+  resultSourceKey,
+  tallyToResult,
+} from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
+import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
 import { SOURCE as deSosResults } from './de.ts';
@@ -69,10 +76,11 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { ilCountyPdfResults } from './il-county-pdfs.ts';
 import { ilElectionStatsResults } from './il-electionstats.ts';
-import { ilPlatinumResults } from './il-regional-enr.ts';
+import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
+import { ksOpenElectionsCountyResults } from './openelections-county-officers.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
@@ -113,6 +121,7 @@ import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txSosUnopposedResults } from './tx-sos-unopposed.ts';
 import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -121,6 +130,7 @@ import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { wiCountyCanvassResults } from './wi-county-canvass.ts';
 import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
@@ -155,6 +165,8 @@ export const ENHANCED_VOTING_STATES = [
   'WA',
 ] as const satisfies readonly StateCode[];
 
+export { COUNTY_ARCHIVE_STATES } from './county-archive-loader.ts';
+
 /** The states with county results adapters under data/results/table-adapters/ (`<st>-county-results`). */
 export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[];
 
@@ -166,7 +178,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AZ: [azSosResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
-  CT: [ctSotsResults],
+  CT: [ctSotsResults, ctCtemsResults],
   DC: [dcBoeResults],
   DE: [deSosResults],
   FL: [flDosResults],
@@ -174,9 +186,15 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
-  IL: [ilSbeResults, ilElectionStatsResults, ilCountyPdfResults, ilPlatinumResults],
+  IL: [
+    ilSbeResults,
+    ilRegionalEnrResults,
+    ilElectionStatsResults,
+    ilCountyPdfResults,
+    ilPlatinumResults,
+  ],
   IN: [inResults],
-  KS: [ksSosResults],
+  KS: [ksSosResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
@@ -202,18 +220,18 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   SC: [scResults],
   SD: SD_SOURCES,
   TN: [tnSosResults],
-  TX: [txSosResults, txTlcResults],
+  TX: [txSosResults, txTlcResults, txSosUnopposedResults],
   UT: [utLtgovResults],
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
-  WI: [wiWecResults, wiDaneCountyResults],
+  WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
   WY: [wySosResults],
 };
 
-function listed(states: readonly StateCode[], state: StateCode): boolean {
-  return states.includes(state);
+function listed<T extends StateCode>(states: readonly T[], state: StateCode): state is T {
+  return (states as readonly StateCode[]).includes(state);
 }
 
 /** The November general election of `today`'s year when the year is even, else null. */
@@ -257,13 +275,14 @@ function registered(source: StateResultsSource): StateResultsSource {
   };
 }
 
-/** A state's statewide sources, then its county adapters, county Clarity sites and Enhanced Voting sites. */
+/** A state's statewide sources, then its county adapters, county Clarity sites, Enhanced Voting sites, and public county archives. */
 function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
+  if (listed(COUNTY_ARCHIVE_STATES, state)) list.push(countyArchiveOfficialSource(state));
   return Object.freeze(list.map(registered));
 }
 
@@ -933,6 +952,7 @@ function rowsOfDate(input: {
       certified,
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
+      requireMajority: requiresMajorityWinner(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
@@ -1525,7 +1545,15 @@ export async function runStateResults(
     {};
   for (const run of runs) {
     for (const row of run.rows) {
-      if (!rows.has(row.source_key)) rows.set(row.source_key, row);
+      const existing = rows.get(row.source_key);
+      if (
+        existing === undefined ||
+        (existing.total_votes === null &&
+          row.total_votes !== null &&
+          (row.certified || !existing.certified))
+      ) {
+        rows.set(row.source_key, row);
+      }
     }
     Object.assign(datasets, run.datasets);
   }

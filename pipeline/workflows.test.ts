@@ -1513,6 +1513,9 @@ const DATA_ENV = {
 const AI_ENV = {
   ...DATA_ENV,
   ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}',
+  ANTHROPIC_API_KEY_2: '${{ secrets.ANTHROPIC_API_KEY_2 }}',
+  AI_KEY_1_BUDGET_USD: '${{ vars.AI_KEY_1_BUDGET_USD }}',
+  AI_KEY_2_BUDGET_USD: '${{ vars.AI_KEY_2_BUDGET_USD }}',
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
   AI_LABELS_BUDGET_USD: '${{ vars.AI_LABELS_BUDGET_USD }}',
 };
@@ -2220,7 +2223,9 @@ describe('the stage 6 workflows', () => {
         .filter((row) => !row.trim().startsWith('#') && /secret|token|password|key/i.test(row));
       expect(lines.length, file).toBeGreaterThan(0);
       for (const line of lines) {
-        expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}/);
+        expect(line, file).toMatch(
+          /\$\{\{ (?:secrets\.[A-Z0-9_]+|vars\.AI_KEY_[12]_BUDGET_USD) \}\}/,
+        );
       }
     }
   });
@@ -3167,7 +3172,7 @@ describe('pipeline-results.yml', () => {
     ]);
     expect(monday.filters).toEqual([
       '[.modes[] | {state, mode}]',
-      '[.[] | select(.state == "ND")]',
+      '[.[] | select(.state == "ND" or .state == "AR")]',
     ]);
     expect(monday.output).toBe(
       `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
@@ -3198,7 +3203,7 @@ describe('pipeline-results.yml', () => {
     const all = runResultsPlan('workflow_dispatch', 'all', 'NC', '3-04');
     expect(all.filters).toEqual([
       '[.states[] | {state: ., mode: "weekly"}]',
-      '[.[] | select(.state == "ND")]',
+      '[.[] | select(.state == "ND" or .state == "AR")]',
     ]);
     expect(all.output).toBe(
       'run_results=true\nrun_money=true\nrun_history=false\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',
@@ -3387,11 +3392,12 @@ describe('the browser-exports job of pipeline-results.yml (D-1005)', () => {
   });
 
   it('the plan hands the browser states of its matrix to the job', () => {
-    const nd = '[{"state":"ND","mode":"weekly"}]';
+    const browserStates = '[{"state":"AR","mode":"weekly"},{"state":"ND","mode":"weekly"}]';
     expect(
-      runResultsPlan('workflow_dispatch', 'history', 'ND', '3-04', '[]', '2018', nd).output,
+      runResultsPlan('workflow_dispatch', 'history', 'AR,ND', '3-04', '[]', '2018', browserStates)
+        .output,
     ).toBe(
-      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[{"state":"ND","mode":"weekly"}]\nmoney_due=false\n',
+      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[{"state":"AR","mode":"weekly"},{"state":"ND","mode":"weekly"}]\nmoney_due=false\n',
     );
   });
 });
@@ -3556,7 +3562,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(planned.args.slice(0, 5)).toEqual(['run', 'pipeline', 'results', '--state', 'NC']);
     expect(planned.filters).toEqual([
       '[.states[] | {state: ., mode: "weekly"}]',
-      '[.[] | select(.state == "ND")]',
+      '[.[] | select(.state == "ND" or .state == "AR")]',
     ]);
     expect(planned.output).toBe(
       'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',

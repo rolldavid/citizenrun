@@ -1,0 +1,716 @@
+# Verified elected board sizes for Texas hospital, groundwater, water, utility, and
+# port districts from the Texas Special District Local Laws Code.
+schema_version: 1
+sources:
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1024.htm
+    quote: (a) The district is governed by a board of seven directors elected from single-member districts
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8814.htm
+    quote: (a) The board is composed of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1105.htm
+    quote:
+      (a) The district is governed by a board of seven directors elected from the district at large in the manner provided
+      by Section 1105
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8850.htm
+    quote: (a) The district is governed by a board of nine directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.9092.htm
+    quote:
+      'The board consists of five directors elected as follows: (1) one director represents and is elected from each county
+      commissioners precinct in Franklin County by the vote'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1051.htm
+    quote: (a) The board consists of seven directors elected from the district at large by place
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8893.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1063.htm
+    quote:
+      '(a) The board consists of seven directors elected as follows: (1) one director elected from each county commissioners
+      precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1071.htm
+    quote: (a) The board consists of five directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8886.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1103.htm
+    quote:
+      '(a) The district is governed by a board of five directors elected as follows: (1) one director elected from each
+      county commissioners precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1004.htm
+    quote: The district is governed by a board of seven directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1108.htm
+    quote: (a) The board consists of nine directors elected by place
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1005.htm
+    quote: The district is governed by a board of seven directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1002.htm
+    quote: (a) The board consists of nine persons elected as provided by this section
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1007.htm
+    quote: (a) The board consists of five directors elected from single-member voting subdistricts established by the board
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.5003.htm
+    quote: The port authority is governed by a board of seven commissioners
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1074.htm
+    quote: (a) The board consists of six directors elected from the district in accordance with former Section 3
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1017.htm
+    quote: (a) The district is governed by a board of five directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1020.htm
+    quote: (a) The district is governed by a board of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1021.htm
+    quote: (a) The board consists of seven directors elected from the district by position
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1027.htm
+    quote:
+      (a) The board consists of five directors elected from the district at large unless the board changes the method for
+      electing directors under Section 1027
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1052.htm
+    quote: (a) The board consists of five directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1015.htm
+    quote: (a) The district is governed by a board of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8844.htm
+    quote: (a) The board is composed of five directors, unless the board is expanded under Subsection (b)
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8274.htm
+    quote: The board consists of five directors elected by position
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1039.htm
+    quote: the board consists of five directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1046.htm
+    quote:
+      '(a) The board consists of nine directors elected from the district by position as follows: (1) two directors from
+      each commissioners precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1049.htm
+    quote: (a) The board consists of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1096.htm
+    quote: (a) The district is governed by a board of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1054.htm
+    quote: (a) The board consists of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8874.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.9007.htm
+    quote: (a) The district is governed by a board of seven directors elected to staggered four-year terms
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1062.htm
+    quote: (a) The board consists of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8883.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1092.htm
+    quote: (a) The board consists of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1087.htm
+    quote: (a) The board consists of five directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1083.htm
+    quote:
+      '(a) The district is governed by a board of five directors elected as follows: (1) two directors are elected from
+      each commissioners precinct included in the district'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1114.htm
+    quote:
+      '(a) The district is governed by a board of nine directors elected as follows: (1) two directors elected from each
+      commissioners precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1115.htm
+    quote:
+      '(a) The board consists of nine directors elected as follows: (1) two directors elected from each county commissioners
+      precinct of Wilson County'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1116.htm
+    quote:
+      (a) The board consists of seven directors elected from the district at large unless the boundaries of the district
+      are expanded under Subchapter G or H
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8885.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8838.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8888.htm
+    quote: The authority is governed by a board of five elected directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8877.htm
+    quote: (a) The district is governed by a board of five elected directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1025.htm
+    quote: The district is governed by a board of seven directors elected at large by place for staggered three-year terms
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1044.htm
+    quote:
+      '(a) The board consists of nine directors elected as follows: (1) two directors elected from each county commissioners
+      precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1081.htm
+    quote: (a) The board consists of seven directors elected from the district at large
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1101.htm
+    quote:
+      '(a) The district is governed by a board of seven directors elected as follows: (1) one director elected from each
+      commissioners precinct'
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.1068.htm
+    quote: (a) The district is governed by a board of five directors elected by place
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8812.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8829.htm
+    quote: the district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8836.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8862.htm
+    quote: the district is governed by a board of six directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8870.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8810.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8361.htm
+    quote:
+      The temporary directors shall hold an election to confirm the creation of the district and to elect five permanent
+      directors as provided by Section 49
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8824.htm
+    quote: (a) The district is governed by a board of seven directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8864.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8808.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8861.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8848.htm
+    quote: (a) The district is governed by a board of five directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8817.htm
+    quote: (a) The district is governed by a board of seven directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8860.htm
+    quote: (a) The district is governed by a board of five elected directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.9016.htm
+    quote:
+      The temporary directors shall hold an election to confirm the creation of the district and to elect five permanent
+      directors as provided by Section 49
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8819.htm
+    quote: (a) The district is governed by a board of nine directors
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.7982.htm
+    quote:
+      The temporary directors shall hold an election to confirm the creation of the district and to elect five permanent
+      directors as provided by Section 49
+  - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8871.htm
+    quote: (a) The district is governed by a board of seven directors
+sizes:
+  - state: TX
+    unit_key: census:113828
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 0
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1024.051
+    grade: A
+  - state: TX
+    unit_key: census:114105
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8814.051, 8814.052
+    grade: A
+  - state: TX
+    unit_key: census:114115
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 2
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1105.051
+    grade: A
+  - state: TX
+    unit_key: census:135310
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 3
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8850.0201, 8850.0202
+    grade: A
+  - state: TX
+    unit_key: census:135439
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 4
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 9092.0201
+    grade: A
+  - state: TX
+    unit_key: census:135616
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 5
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1051.051
+    grade: A
+  - state: TX
+    unit_key: census:135624
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 6
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8893.0051, 8893.0052
+    grade: A
+  - state: TX
+    unit_key: census:135658
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 7
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1063.051
+    grade: A
+  - state: TX
+    unit_key: census:135678
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 8
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1071.051
+    grade: A
+  - state: TX
+    unit_key: census:135715
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 9
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8886.101, 8886.102
+    grade: A
+  - state: TX
+    unit_key: census:135716
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 10
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1103.051
+    grade: A
+  - state: TX
+    unit_key: census:140514
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 11
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 1004.051, 1004.052
+    grade: A
+  - state: TX
+    unit_key: census:140548
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 12
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1108.051
+    grade: A
+  - state: TX
+    unit_key: census:157137
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 13
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 1005.051, 1005.052
+    grade: A
+  - state: TX
+    unit_key: census:157191
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 14
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1002.051
+    grade: A
+  - state: TX
+    unit_key: census:157200
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 15
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1007.051
+    grade: A
+  - state: TX
+    unit_key: census:157220
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 16
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 5003.051, 5003.053
+    grade: A
+  - state: TX
+    unit_key: census:157292
+    office_type_id: special-district-other
+    seats: 6
+    basis: statute_fixed
+    source: 17
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1074.051
+    grade: A
+  - state: TX
+    unit_key: census:157312
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 18
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1017.051
+    grade: A
+  - state: TX
+    unit_key: census:157333
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 19
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1020.051
+    grade: A
+  - state: TX
+    unit_key: census:157357
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 20
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1021.051
+    grade: A
+  - state: TX
+    unit_key: census:157407
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 21
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1027.051
+    grade: A
+  - state: TX
+    unit_key: census:157410
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 22
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1052.051
+    grade: A
+  - state: TX
+    unit_key: census:157488
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 23
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1015.051
+    grade: A
+  - state: TX
+    unit_key: census:157515
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 24
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8844.101, 8844.104
+    grade: A
+  - state: TX
+    unit_key: census:157825
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 25
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 8274.051
+    grade: A
+  - state: TX
+    unit_key: census:157885
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 26
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1039.051
+    grade: A
+  - state: TX
+    unit_key: census:157950
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 27
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1046.051
+    grade: A
+  - state: TX
+    unit_key: census:158003
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 28
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1049.051
+    grade: A
+  - state: TX
+    unit_key: census:158041
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 29
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1096.051
+    grade: A
+  - state: TX
+    unit_key: census:158054
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 30
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1054.051
+    grade: A
+  - state: TX
+    unit_key: census:158062
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 31
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8874.051, 8874.052
+    grade: A
+  - state: TX
+    unit_key: census:158080
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 32
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 9007.051
+    grade: A
+  - state: TX
+    unit_key: census:158101
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 33
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1062.051
+    grade: A
+  - state: TX
+    unit_key: census:158223
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 34
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8883.051, 8883.052
+    grade: A
+  - state: TX
+    unit_key: census:158253
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 35
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1092.051
+    grade: A
+  - state: TX
+    unit_key: census:158361
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 36
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1087.051
+    grade: A
+  - state: TX
+    unit_key: census:158393
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 37
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1083.051
+    grade: A
+  - state: TX
+    unit_key: census:158402
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 38
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1114.051
+    grade: A
+  - state: TX
+    unit_key: census:158416
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 39
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1115.051
+    grade: A
+  - state: TX
+    unit_key: census:158428
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 40
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1116.051
+    grade: A
+  - state: TX
+    unit_key: census:187768
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 41
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8885.051, 8885.052
+    grade: A
+  - state: TX
+    unit_key: census:195967
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 42
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8838.051, 8838.052
+    grade: A
+  - state: TX
+    unit_key: census:198992
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 43
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8888.101, 8888.102
+    grade: A
+  - state: TX
+    unit_key: census:200906
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 44
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8877.051, 8877.052
+    grade: A
+  - state: TX
+    unit_key: census:205518
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 45
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1025.051
+    grade: A
+  - state: TX
+    unit_key: census:207242
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 46
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1044.051
+    grade: A
+  - state: TX
+    unit_key: census:207255
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 47
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1081.051
+    grade: A
+  - state: TX
+    unit_key: census:207262
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 48
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1101.051
+    grade: A
+  - state: TX
+    unit_key: census:211872
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 49
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 1068.051
+    grade: A
+  - state: TX
+    unit_key: census:215960
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 50
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8812.051, 8812.052
+    grade: A
+  - state: TX
+    unit_key: census:218592
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 51
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8829.051, 8829.052
+    grade: A
+  - state: TX
+    unit_key: census:221332
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 52
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8836.051, 8836.052
+    grade: A
+  - state: TX
+    unit_key: census:221334
+    office_type_id: special-district-other
+    seats: 6
+    basis: statute_fixed
+    source: 53
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 8862.051
+    grade: A
+  - state: TX
+    unit_key: census:236829
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 54
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8870.051, 8870.052
+    grade: A
+  - state: TX
+    unit_key: census:236850
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 55
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8810.051, 8810.052
+    grade: A
+  - state: TX
+    unit_key: census:236856
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 56
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 8361.003
+    grade: A
+  - state: TX
+    unit_key: census:236865
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 57
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8824.051, 8824.052
+    grade: A
+  - state: TX
+    unit_key: census:236882
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 58
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8864.051, 8864.052
+    grade: A
+  - state: TX
+    unit_key: census:236883
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 59
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8808.051, 8808.052
+    grade: A
+  - state: TX
+    unit_key: census:237017
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 60
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8861.051, 8861.052
+    grade: A
+  - state: TX
+    unit_key: census:237020
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 61
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8848.051, 8848.052
+    grade: A
+  - state: TX
+    unit_key: census:237054
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 62
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8817.051, 8817.053
+    grade: A
+  - state: TX
+    unit_key: census:237197
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 63
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8860.051, 8860.052
+    grade: A
+  - state: TX
+    unit_key: census:237344
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 64
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 9016.003
+    grade: A
+  - state: TX
+    unit_key: census:237365
+    office_type_id: special-district-other
+    seats: 9
+    basis: statute_fixed
+    source: 65
+    derived_from: Tex. Spec. Dist. Loc. Laws Code §§ 8819.051, 8819.052
+    grade: A
+  - state: TX
+    unit_key: census:249239
+    office_type_id: special-district-other
+    seats: 5
+    basis: statute_fixed
+    source: 66
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 7982.003
+    grade: A
+  - state: TX
+    unit_key: census:250918
+    office_type_id: special-district-other
+    seats: 7
+    basis: statute_fixed
+    source: 67
+    derived_from: Tex. Spec. Dist. Loc. Laws Code § 8871.051
+    grade: A
+removals: []

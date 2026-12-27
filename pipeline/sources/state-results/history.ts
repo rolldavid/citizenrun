@@ -22,7 +22,7 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
-import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
+import { requiresMajorityWinner, resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
@@ -306,6 +306,7 @@ function historyRows(input: {
       certified,
       sourceUrl,
       checkedAt: input.ctx.now.toISOString(),
+      requireMajority: requiresMajorityWinner(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;

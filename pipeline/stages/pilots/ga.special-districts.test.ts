@@ -387,7 +387,12 @@ describe('Georgia statute pass, special-district', () => {
       });
     }
     for (const entry of unknownSeatBoardEntries()) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
     }
     const rule = entries[0]?.term_start?.value;
     expect(rule).toBeDefined();

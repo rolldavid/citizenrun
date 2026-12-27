@@ -345,6 +345,8 @@ export const bucketKeys = Object.freeze({
   aiBatchOpen: (id: string) => `ai-batches/open/${batchId(id)}.json`,
   aiLedgerRun: (m: string, run: string) => `ai-ledger/${month(m)}/pipeline/${runId(run)}.json`,
   aiLedgerStopped: (m: string) => `ai-ledger/${month(m)}/pipeline-stopped.json`,
+  aiKeyResting: (m: string, key: 1 | 2) => `ai-ledger/${month(m)}/key-${String(key)}-resting.json`,
+  aiPoolAlerts: (m: string) => `ai-ledger/${month(m)}/pool-alerts.json`,
   aiLedgerWorker: (m: string) => `ai-ledger/${month(m)}/worker.json`,
   aiLedgerTotal: (m: string) => `ai-ledger/${month(m)}/pipeline-total.json`,
   rawFilings: (

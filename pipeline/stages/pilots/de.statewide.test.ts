@@ -636,10 +636,12 @@ describe('Delaware statute pass, statewide', () => {
       '2026-11-11',
       '2028-11-08',
     ]);
-    expect([chamber('state-senate').term_start, chamber('state-house').term_start]).toEqual([
-      null,
-      null,
-    ]);
+    // Del. Const. art. II, sec. 3(e): legislative terms begin on the day next after election.
+    const nextDay = { kind: 'days_after_election', days: 1, nth_weekday: null };
+    expect([
+      chamber('state-senate').term_start?.value,
+      chamber('state-house').term_start?.value,
+    ]).toEqual([nextDay, nextDay]);
     // Art. III, § 5: the Governor serves from "the third Tuesday in January next ensuing" the
     // election (21 January 2025); art. III, § 24: the officers the Constitution makes elective
     // begin "on the first Tuesday in January next after their election" (5 January 2027 for the

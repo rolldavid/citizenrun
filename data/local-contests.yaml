@@ -2816,6 +2816,125 @@
   district_from: none
   title: 'Treasurer'
 
+# --- IL (il-regional-enr: 80 county results feeds across pollresults.net, GBS, Platinum, Hart, EL45A, county pages) ---
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:[a-z.'' -]+? )?county clerk(?: (?:and|&) (?:ex[- ]officio )?recorder)?(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'County Clerk'
+  note: 'County Clerk (and combined County Clerk & Recorder) across Illinois county ENR feeds.'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:[a-z.'' -]+? )?county treasurer(?: (?:and|&) (?:ex[- ]officio )?(?:tax )?collector)?(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+  note: 'Demands COUNTY before TREASURER so State Treasurer contests never map to County Treasurer.'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:(?:[a-z.'' -]+? )?county )?sheriff(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?,? (?:-\s*)?(?:district|dist\.?|no\.?)\s*(?<seat>\d{1,2})(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board'
+  note: 'Districted Illinois county board seats (single-member and multi-member via VoteFor).'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?\s+(?<seat>\d{1,2})(?:st|nd|rd|th)\s+district(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board'
+  note: 'Ordinal-districted Illinois county board seats (e.g. County Board 1st District).'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?(?: at[- ]large)?(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board'
+  note: 'At-large or separate-district-column Illinois county board seats (multi-seat magnitude from Stats.VoteFor).'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:county )?(?:circuit clerk|clerk of the circuit court)(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Circuit Court'
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:county )?state'?s attorney(?: \\(?(?:\\d+[- ]year|full) term\\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: "State's Attorney"
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:county )?coroner(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:county )?recorder(?: of deeds)?(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder'
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:county )?auditor(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Auditor'
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:county assessor|supervisor of assessments)(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Assessor'
+
 # --- NJ (clarity-enr: a county site names its county's offices alone and a municipality's with its unit; a primary's contest may start with its party) ---
 - state: NJ
   source: clarity-enr
@@ -4788,6 +4907,58 @@
   strip_words: [school district, unified school district, public schools]
   district_from: district
   title: 'School Board'
+
+# --- WI (wi-county-canvass: county Board of Canvassers constitutional officer returns) ---
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?sheriff(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of Circuit Court'
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?coroner(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+
+# --- WI (wi-dane-results: Dane County API county constitutional officers) ---
+- state: WI
+  source: wi-dane-results
+  office_pattern: '^(?i:(?:(?:dane )?county )?sheriff(?:(?:,| -)? dane county)?)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: WI
+  source: wi-dane-results
+  office_pattern: '^(?i:(?:(?:dane )?county )?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| -)? dane county)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of Circuit Court'
+  match_title: true
 
 # --- NC (nc-enrs: state board local municipal, school, county, and special district contests) ---
 - state: NC

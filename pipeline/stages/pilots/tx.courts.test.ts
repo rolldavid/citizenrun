@@ -721,8 +721,17 @@ describe('Texas statute pass, court', () => {
     const rule = only(appellate.filter((e) => e.key === 'supreme-court-chief-justice')).term_start;
     // The Chief Justice elected on 3 November 2026 takes office on 1 January 2027.
     expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-01');
-    // The milestone 2 trial courts keep no rule (their values are not this pass's).
-    expect(entriesOf('trial-judge').every((e) => e.term_start === null)).toBe(true);
+    // Tex. Gov. Code 601.003(a): district judges begin on January 1 following election.
+    expect(
+      entriesOf('trial-judge').every(
+        (e) =>
+          e.term_start !== null &&
+          !('kind' in e.term_start.value) &&
+          e.term_start.value.month === 1 &&
+          e.term_start.value.day === 1 &&
+          e.term_start.value.year_offset === 1,
+      ),
+    ).toBe(true);
   });
 
   it('no court has a retention election', () => {

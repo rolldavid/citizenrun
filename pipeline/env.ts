@@ -82,6 +82,21 @@ const PipelineEnvFields = z.object({
   PIPELINE_SCRATCH_URL: postgresUrl.optional(),
   // D-562: the `pipeline` workspace key; without it the AI commands skip.
   ANTHROPIC_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional second Anthropic API key for automatic failover when key 1 is exhausted.
+  ANTHROPIC_API_KEY_2: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional per-key monthly budget caps in dollars; 0 is allowed for failover testing.
+  AI_KEY_1_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= AI_SHARE_USD.pipeline)
+    .optional(),
+  AI_KEY_2_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= AI_SHARE_USD.pipeline)
+    .optional(),
+  // Optional key preference order (`1,2` default, or `2,1`).
+  AI_KEY_ORDER: z.enum(['1,2', '2,1']).optional(),
   // D-283: the pipeline's monthly AI budget in dollars, never above its share.
   AI_BUDGET_USD: z
     .string()
@@ -221,6 +236,14 @@ export type PipelineEnv = Readonly<{
   PIPELINE_SCRATCH_URL: string | null;
   /** The `pipeline` workspace key (OI-anthropic-workspaces); null skips the AI commands (D-562). */
   ANTHROPIC_API_KEY: string | null;
+  /** Optional second Anthropic API key for automatic failover; unset/null keeps single-key mode. */
+  ANTHROPIC_API_KEY_2?: string | null;
+  /** Optional monthly budget cap for key 1 in dollars; 0 is valid. */
+  AI_KEY_1_BUDGET_USD?: number | null;
+  /** Optional monthly budget cap for key 2 in dollars; 0 is valid. */
+  AI_KEY_2_BUDGET_USD?: number | null;
+  /** Optional key preference order (`[1, 2]` when unset, or `[2, 1]`). */
+  AI_KEY_ORDER?: readonly (1 | 2)[] | undefined;
   /** The month's AI budget in dollars, at most AI_SHARE_USD.pipeline; only the AI commands need it. */
   AI_BUDGET_USD: number | null;
   /** The month's `labels` sub-cap in dollars, at most LABELS_BUDGET_MAX_USD; only the label call kinds need it. */
@@ -312,6 +335,17 @@ export function loadEnv(
     FEC_API_KEY: parsed.FEC_API_KEY ?? null,
     PIPELINE_SCRATCH_URL: parsed.PIPELINE_SCRATCH_URL ?? null,
     ANTHROPIC_API_KEY: parsed.ANTHROPIC_API_KEY ?? null,
+    ANTHROPIC_API_KEY_2: parsed.ANTHROPIC_API_KEY_2 ?? null,
+    AI_KEY_1_BUDGET_USD:
+      parsed.AI_KEY_1_BUDGET_USD === undefined ? null : Number(parsed.AI_KEY_1_BUDGET_USD),
+    AI_KEY_2_BUDGET_USD:
+      parsed.AI_KEY_2_BUDGET_USD === undefined ? null : Number(parsed.AI_KEY_2_BUDGET_USD),
+    AI_KEY_ORDER:
+      parsed.AI_KEY_ORDER === undefined
+        ? undefined
+        : parsed.AI_KEY_ORDER === '2,1'
+          ? ([2, 1] as const)
+          : ([1, 2] as const),
     AI_BUDGET_USD: parsed.AI_BUDGET_USD === undefined ? null : Number(parsed.AI_BUDGET_USD),
     AI_LABELS_BUDGET_USD:
       parsed.AI_LABELS_BUDGET_USD === undefined ? null : Number(parsed.AI_LABELS_BUDGET_USD),

@@ -739,16 +739,59 @@ describe('Florida statute pass, county', () => {
       weekday: 'tue' as const,
       year_offset: 1,
     };
-    expect(own).toHaveLength(70);
+    const charterCommissioners = new Set([
+      'county-commissioner-charter-district-1',
+      'county-commissioner-charter-district-2',
+      'county-commissioner-charter-district-3',
+      'county-commissioner-charter-district-4',
+      'county-commissioner-charter-district-5',
+      'miami-dade-mayor',
+      ...Array.from({ length: 13 }, (_, i) => `miami-dade-commissioner-district-${String(i + 1)}`),
+    ]);
+    const volusiaCommissioners = new Set([
+      'volusia-county-commissioner-district-1',
+      'volusia-county-commissioner-district-2',
+      'volusia-county-commissioner-district-3',
+      'volusia-county-commissioner-district-4',
+      'volusia-county-commissioner-district-5',
+    ]);
+    const orangeCommissioners = new Set([
+      'orange-county-commissioner-district-1',
+      'orange-county-commissioner-district-2',
+      'orange-county-commissioner-district-3',
+      'orange-county-commissioner-district-4',
+      'orange-county-commissioner-district-5',
+    ]);
+    expect(own).toHaveLength(80);
     for (const entry of own) {
-      if (nonCharterCommissioners.has(entry.key)) {
+      if (nonCharterCommissioners.has(entry.key) || charterCommissioners.has(entry.key)) {
         expect(entry.term_start?.value, entry.key).toEqual(secondTuesdayAfter);
-        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(2)(a), F.S.');
         if (entry.term_start) {
           expect(
             termStartDate(entry.term_start.value, 2026, { electionDate: '2026-11-03' }),
             entry.key,
           ).toBe('2026-11-17');
+        }
+      } else if (volusiaCommissioners.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          month: 1,
+          day: 1,
+          nth_weekday: null,
+          year_offset: 1,
+        });
+        if (entry.term_start) {
+          expect(termStartDate(entry.term_start.value, 2026), entry.key).toBe('2027-01-01');
+        }
+      } else if (orangeCommissioners.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          kind: 'on_or_after',
+          month: 12,
+          from_day: 2,
+          weekday: 'tue',
+          year_offset: 0,
+        });
+        if (entry.term_start) {
+          expect(termStartDate(entry.term_start.value, 2026), entry.key).toBe('2026-12-08');
         }
       } else if (rowOfficers.has(entry.key)) {
         expect(entry.term_start?.value, entry.key).toEqual(firstTueAfterFirstMonJan);
@@ -766,7 +809,9 @@ describe('Florida statute pass, county', () => {
     expect(mergedEntry('county-commissioner-district-2').term_start?.value).toEqual(
       secondTuesdayAfter,
     );
-    expect(mergedEntry('county-commissioner-charter-district-2').term_start).toBeNull();
-    expect(mergedEntry('miami-dade-mayor').term_start).toBeNull();
+    expect(mergedEntry('county-commissioner-charter-district-2').term_start?.value).toEqual(
+      secondTuesdayAfter,
+    );
+    expect(mergedEntry('miami-dade-mayor').term_start?.value).toEqual(secondTuesdayAfter);
   });
 });

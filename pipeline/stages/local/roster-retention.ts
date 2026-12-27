@@ -16,6 +16,11 @@ export type LocalTermHoldResult =
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
 
+export type RosterTurnoverDecision =
+  | { readonly status: 'current'; readonly reason: 'in_term' | 'dated_after_term_end' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
 /**
  * Parses a slash-delimited or ISO term-end string into normalized written precision
  * (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`). Recognizes `MM/YYYY` (e.g. `11/2024` -> `2024-11`)
@@ -132,6 +137,32 @@ export function evaluateLocalTermHold(
     return { status: 'held', termEndedOn: endedOn };
   }
   return { status: 'expired' };
+}
+
+/**
+ * Evaluates a local directory row across a statutory term boundary:
+ * - In term (`today <= termEnd`): current.
+ * - Explicitly dated after `termEnd` (`asOf > termEnd` and `asOf <= today`): current.
+ * - Otherwise within the 60-day post-term hold: held with `termEndedOn`.
+ * - Past the hold window without post-term dating: expired.
+ */
+export function evaluateRosterTurnover(input: {
+  readonly termEnd: string | null;
+  readonly today: string;
+  readonly asOf?: string | null;
+  readonly holdDays?: number;
+}): RosterTurnoverDecision {
+  const { termEnd, today, asOf = null, holdDays = LOCAL_TERM_END_HOLD_DAYS } = input;
+  if (termEnd === null) return { status: 'current', reason: 'in_term' };
+  const hold = evaluateLocalTermHold(termEnd, today, holdDays);
+  if (hold.status === 'current') return { status: 'current', reason: 'in_term' };
+  if (asOf !== null && /^\d{4}-\d{2}-\d{2}$/u.test(asOf) && asOf <= today) {
+    const endedOn = normalizeTermEndIso(termEnd);
+    if (endedOn !== null && asOf > endedOn) {
+      return { status: 'current', reason: 'dated_after_term_end' };
+    }
+  }
+  return hold;
 }
 
 /**
