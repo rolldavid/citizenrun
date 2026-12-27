@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { FilingFormatError } from '../../types.ts';
 import {
@@ -24,6 +25,7 @@ describe('Denver 2027 municipal candidate tracking adapter', () => {
     const result = parseCoDenverCandidates(bytes);
     expect(result.errors).toBe(0);
     expect(result.rows).toHaveLength(69);
+    expectNoPersonalData(result.rows);
 
     const byStatus = new Map<string, number>();
     const byOfficeHint = new Map<string, number>();

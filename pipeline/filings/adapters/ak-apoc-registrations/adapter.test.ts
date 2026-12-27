@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { AllowedFilingRowSchema, looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { ParseContext } from '../../types.ts';
@@ -102,6 +103,7 @@ describe('Alaska APOC open campaign registrations adapter', () => {
     const parsed = parseAkApocRegistrations(strippedBytes, makeContext());
     expect(parsed.errors).toBe(0);
     expect(parsed.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [r.row.name, r.officeHint, r.row.election_date, r.row.status]),
     ).toEqual([

@@ -85,7 +85,7 @@
   office_types:
     - city-officer
   jurisdiction_key: 'census:183701'
-  ballot_line: nonpartisan
+  ballot_line: null
   source_url: https://www.honolulu.gov/nco/wp-content/uploads/sites/53/2026/12/2027-Candidate-Registration-Fillable-1.pdf
   reviewed_sha256: e5a22bac570a8076b584d0ff3f5834772eb36aaca11cf96fcce754f1c3d2968a
   field_map: null

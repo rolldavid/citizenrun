@@ -66174,7 +66174,7 @@
   notes: 'Reads candidate_registration.csv from the latest GitHub release and strips all 29 remaining columns in memory before persistence so zero PII is ever stored. Emits committee_registered status (registered to raise money, not ballot access).'
   fetch_class: dataset
   cadence: weekly
-  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '17 11 * * 1' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ar-county-unopposed-notices
   kind: crawl_host
