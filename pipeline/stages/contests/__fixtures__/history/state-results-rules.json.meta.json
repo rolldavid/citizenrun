@@ -1,8 +1,8 @@
 {
   "kind": "derived",
-  "sha256": "66f495b957bbf91178da6799e185d7ab920e9664966eb227bc6e9dd7efccf96e",
+  "sha256": "73e6fd31d0470c3987637eec1d150532093db45f617653c82b8a024c26eb79e8",
   "contentType": "application/json",
-  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
+  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, and VT) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
     {
       "dataset": "nc-enrs",
@@ -47,6 +47,10 @@
     {
       "dataset": "nm-sos-results",
       "edition": "2025"
+    },
+    {
+      "dataset": "vt-sos-open-results",
+      "edition": "2026"
     },
     {
       "dataset": "census-gus",

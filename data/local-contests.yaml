@@ -3604,6 +3604,65 @@
   district_from: none
   title: 'Probate Judge'
   match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: "^State's Attorney$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: "State's Attorney"
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^High Bailiff$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'High Bailiff'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^(?:Probate Judge|Judge of Probate)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [probate district, county, district]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Assistant Judges?$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Assistant Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Justice of the Peace(?: - 2 Years)?$'
+  office_type_id: trial-judge
+  unit_kind: township
+  unit_from: district
+  strip_words: [town]
+  district_from: none
+  title: 'Justice of the peace'
 
 # --- AL (MEDSL: county commissions named in the office string; district holds the seat) ---
 - state: AL

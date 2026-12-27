@@ -1,5 +1,5 @@
 {
-  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) exercising the state-results local contest title rules.",
+  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, and VT) exercising the state-results local contest title rules.",
   "groups": [
     {"state":"NC","source":"nc-enrs","year":2025,"office_text":"CITY OF ASHEVILLE MAYOR","district_text":null,"jurisdiction_text":"Buncombe","county_fips":"37021","key":"NC|census:940001|mayor|all"},
     {"state":"NC","source":"nc-enrs","year":2025,"office_text":"TOWN OF APEX TOWN COUNCIL AT-LARGE","district_text":"AT-LARGE","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940002|city-council|all"},
@@ -81,7 +81,14 @@
 
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"}
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"},
+
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"Sheriff","district_text":"Addison","jurisdiction_text":"Addison","county_fips":"50001","key":"VT|census:940120|sheriff|all"},
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"State's Attorney","district_text":"Addison","jurisdiction_text":"Addison","county_fips":"50001","key":"VT|census:940120|district-attorney|all"},
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"High Bailiff","district_text":"Addison","jurisdiction_text":"Addison","county_fips":"50001","key":"VT|census:940120|county-row-other|all"},
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"Probate Judge","district_text":"Addison","jurisdiction_text":"Addison","county_fips":"50001","key":"VT|census:940120|trial-judge|all"},
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"Assistant Judge","district_text":"Addison","jurisdiction_text":"Addison","county_fips":"50001","key":"VT|census:940120|trial-judge|all"},
+    {"state":"VT","source":"vt-sos-open-results","year":2026,"office_text":"Justice of the Peace","district_text":"Orwell town","jurisdiction_text":"Orwell town","county_fips":"50001","key":"VT|census:940121|trial-judge|all"}
   ],
   "unplaced": [
     {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"}
@@ -133,6 +140,9 @@
     {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
 
     {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
-    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true}
+    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true},
+
+    {"key":"census:940120","kind":"county","name":"Addison County","county_geoids":["50001"],"active":true},
+    {"key":"census:940121","kind":"township","name":"Orwell town","county_geoids":["50001"],"active":true}
   ]
 }

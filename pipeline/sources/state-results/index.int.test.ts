@@ -557,6 +557,7 @@ describe('runStateResults', () => {
       'tx-tlc-results',
       'ut-ltgov-results',
       'va-results',
+      'vt-sos-open-results',
       'vt-sos-results',
       'wa-results',
       'wi-dane-results',

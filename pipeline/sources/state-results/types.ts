@@ -102,6 +102,7 @@ export type ResultsSourceId =
   | 'tx-sos-results'
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
+  | 'vt-sos-open-results'
   | 'vt-sos-results'
   | 'wi-dane-results'
   | 'wv-sos-results'
