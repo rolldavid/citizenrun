@@ -13,7 +13,6 @@ import type {
 import { sql } from 'drizzle-orm';
 import { loadOfficeSummaries, loadResultViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
-import { primaryDecidesSql } from '../feed/sources/stage-result.ts';
 import { periodKeyOf } from '../funding/disputed.ts';
 import { shareMoneyFacts } from '../funding/share-facts.ts';
 import type { ShareMoneyFact } from '../funding/share-facts.ts';
@@ -92,8 +91,8 @@ function stateOf(ref: ShareRef, digest: string): 'ok' | 'changed' {
   return ref.digest === null || sameFact(ref.digest, digest) ? 'ok' : 'changed';
 }
 
-/** A result with the office it is of, while the office's page lists it; `ofPrimary` when it only chose who runs. */
-type ListedResult = { view: ResultView; officeId: string; ofPrimary: boolean };
+/** A result with the office it is of, while the office's page lists it. */
+type ListedResult = { view: ResultView; officeId: string };
 
 async function loadListedResults(
   tx: Db | Tx,
@@ -103,14 +102,10 @@ async function loadListedResults(
   if (asked.length === 0) {
     return new Map();
   }
-  // index: results_pkey, results_contest_key, offices_pkey, districts_pkey
-  const rows = await tx.execute<{ id: string; officeId: string; ofPrimary: boolean }>(
-    sql`select r.id, r.office_id as "officeId",
-               r.kind in ('primary', 'primary_runoff')
-                 and (${primaryDecidesSql('r', 'o', 'd')}) is not true as "ofPrimary"
+  // index: results_pkey, results_contest_key
+  const rows = await tx.execute<{ id: string; officeId: string }>(
+    sql`select r.id, r.office_id as "officeId"
         from results r
-        join offices o on o.id = r.office_id
-        join districts d on d.id = o.district_id
         where r.id = any(${sql.param(asked)}::uuid[])
           and exists (select 1 from (${listedResultsSql(sql`r.office_id`)}) listed
                       where listed.id = r.id)`,
@@ -316,11 +311,12 @@ function resultRead(ref: ShareRef, facts: Facts): SharedRead {
   if (listed === undefined || office === undefined) {
     return gone(ref);
   }
-  if (listed.ofPrimary) {
-    // Its card would say that the winner of a primary won the office.
+  const result = listed.view;
+  if (result.kind === 'primary' || result.kind === 'primary_runoff') {
+    // Its card would say that its winner won the office. That an office is decided in the primary is an
+    // estimate (`decided_in`), and the general election may still be ahead.
     return { ...gone(ref), refusal: 'not_shareable' };
   }
-  const result = listed.view;
   const statement: ShareStatement = resultStatement(office, result);
   const digest = resultDigest(result);
   const source: ShareSource | null = shareSourceOf(result);

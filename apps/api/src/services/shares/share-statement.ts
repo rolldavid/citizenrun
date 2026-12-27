@@ -124,8 +124,9 @@ export function resultStatement(office: OfficeSummary, result: ResultView): Shar
     : { template: 'share.result_won', values: { ...values, winner, count: result.marginVotes } };
 }
 
-// A digest is four parts of 16 hexadecimal digits: the fact, a count, a surname (or an outcome that
-// names no one winner) and a first initial.
+// A digest is 64 hexadecimal digits: 32 of the fact, 16 of a count and 16 of a surname, or of an outcome
+// that names no one winner.
+const FACT = 32;
 const PART = 16;
 /** The part of a value the record does not give. */
 const NOT_GIVEN = '0'.repeat(PART);
@@ -133,37 +134,34 @@ const NOT_GIVEN = '0'.repeat(PART);
 type Fact = {
   /** What is said at all: a difference here is a correction. */
   what: readonly unknown[];
-  count?: number | null;
+  /** The margin or the share; a word where there was no opponent. */
+  count?: number | 'unopposed' | null;
   /** Null where it is not given; a word for an outcome that names no one winner. */
   outcome?: { name: string } | 'nobody' | 'several' | 'retained' | 'removed' | null;
 };
 
-function part(...values: unknown[]): string {
-  return createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, PART);
+function part(length: number, ...values: unknown[]): string {
+  return createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, length);
 }
 
-/** The last word of a winner's surname and their first initial: `ROE, J. ANN` and `Jane Roe Jr.` are one. */
-function outcomeParts(outcome: Fact['outcome']): string[] {
+/** Of a winner the last word of the surname: `ROE, J. ANN`, `Jane Roe Jr.` and `Janie Roe` are one. */
+function outcomePart(outcome: Fact['outcome']): string {
   if (outcome === undefined || outcome === null) {
-    return [NOT_GIVEN, NOT_GIVEN];
+    return NOT_GIVEN;
   }
   if (typeof outcome === 'string') {
-    return [part('outcome', outcome), NOT_GIVEN];
+    return part(PART, 'outcome', outcome);
   }
-  const { first, last } = parseName(outcome.name);
+  const { last } = parseName(outcome.name);
   const surname = (nameKey(null, last) ?? nameKey(outcome.name, null))?.split(' ').at(-1);
-  const initial = nameKey(first, null)?.at(0);
-  return [
-    part('surname', surname ?? outcome.name),
-    initial === undefined ? NOT_GIVEN : part('initial', surname, initial),
-  ];
+  return part(PART, 'surname', surname ?? outcome.name);
 }
 
 function digestOf({ what, count = null, outcome }: Fact): string {
   return [
-    part(what),
-    count === null ? NOT_GIVEN : part('count', count),
-    ...outcomeParts(outcome),
+    part(FACT, what),
+    count === null ? NOT_GIVEN : part(PART, 'count', count),
+    outcomePart(outcome),
   ].join('');
 }
 
@@ -196,22 +194,23 @@ export function resultDigest(result: ResultView): string {
     outcome = 'nobody';
   }
   return digestOf({
-    what: [unopposed ? 'unopposed' : 'contest', electionDate],
-    count: unopposed ? null : result.marginVotes,
+    what: ['contest', electionDate],
+    // A margin that becomes "no opponent" is a correction; learning that there was none is not.
+    count: unopposed ? 'unopposed' : result.marginVotes,
     outcome,
   });
 }
 
 /**
  * Whether two digests are of the same fact. What one of them was not given is filled in, not
- * corrected: the names, the margin, or a first name where a source gave the surname alone.
+ * corrected: the names, the margin, or that there was no opponent.
  */
 export function sameFact(one: string, other: string): boolean {
-  for (let at = 0; at < one.length; at += PART) {
-    const [a, b] = [one.slice(at, at + PART), other.slice(at, at + PART)];
-    if (a !== b && (at === 0 || (a !== NOT_GIVEN && b !== NOT_GIVEN))) {
-      return false;
-    }
+  if (one.slice(0, FACT) !== other.slice(0, FACT)) {
+    return false;
   }
-  return true;
+  return [FACT, FACT + PART].every((at) => {
+    const [a, b] = [one.slice(at, at + PART), other.slice(at, at + PART)];
+    return a === b || a === NOT_GIVEN || b === NOT_GIVEN;
+  });
 }
