@@ -170,6 +170,7 @@ describe('Missouri special districts', () => {
       ['watershed-district', false],
       ['nursing-home-district', true],
       ['fire-protection-district', true],
+      ['kansas-city-main-street-rail-tdd', true],
     ]);
   });
 
