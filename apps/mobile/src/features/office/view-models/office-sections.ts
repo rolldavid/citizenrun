@@ -110,11 +110,7 @@ function paySection(office: OfficeDetail): OfficeSection {
     // Worked out from the hours and the meeting times, which are named themselves.
     entry(office.fitsDayJob !== null, 'fitsDayJob', null),
     entry((office.meetingTimes?.length ?? 0) > 0, 'meetingTimes', 'meetingTimes'),
-    entry(
-      office.payKind !== 'none' && office.termPayCents !== null,
-      'termPayCents',
-      null,
-    ),
+    entry(office.payKind !== 'none' && office.termPayCents !== null, 'termPayCents', null),
     entry(office.effectiveHourlyCents !== null, 'effectiveHourlyCents', null),
     // Most offices have no pending change, so its absence is not a gap.
     entry(office.payChangeNote !== null, 'payChangeNote', null),

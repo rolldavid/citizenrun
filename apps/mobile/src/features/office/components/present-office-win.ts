@@ -96,9 +96,7 @@ export function presentWin(
   const { parts } = presentWinPath(withoutCommittees(win), t, ctx, bind);
   return {
     ...card,
-    parts: parts
-      .filter(drawn)
-      .filter((part) => part.key !== 'money' || part.summary !== null),
+    parts: parts.filter(drawn).filter((part) => part.key !== 'money' || part.summary !== null),
     partTestIDs,
   };
 }
