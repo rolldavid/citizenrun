@@ -1,0 +1,805 @@
+{
+  "id" : "gg3c-fpf3",
+  "name" : "School Board Nominating Districts",
+  "assetType" : "dataset",
+  "averageRating" : 0,
+  "createdAt" : 1708705906,
+  "description" : "",
+  "diciBackend" : false,
+  "displayType" : "table",
+  "downloadCount" : 69,
+  "hideFromCatalog" : false,
+  "hideFromDataJson" : false,
+  "locked" : false,
+  "newBackend" : true,
+  "numberOfComments" : 0,
+  "oid" : 40438678,
+  "provenance" : "official",
+  "publicationAppendEnabled" : false,
+  "publicationDate" : 1708705907,
+  "publicationGroup" : 19463184,
+  "publicationStage" : "published",
+  "rowsUpdatedAt" : 1777648157,
+  "rowsUpdatedBy" : "ft46-kupe",
+  "tableId" : 19463184,
+  "totalTimesRated" : 0,
+  "viewCount" : 565,
+  "viewLastModified" : 1708705907,
+  "viewType" : "tabular",
+  "approvals" : [ {
+    "reviewedAt" : 1708705907,
+    "reviewedAutomatically" : true,
+    "state" : "approved",
+    "submissionId" : 6187043,
+    "submissionObject" : "public_audience_request",
+    "submissionOutcome" : "change_audience",
+    "submittedAt" : 1708705907,
+    "targetAudience" : "public",
+    "workflowId" : 627,
+    "submissionDetails" : {
+      "permissionType" : "READ"
+    },
+    "submissionOutcomeApplication" : {
+      "endedAt" : 1708705907,
+      "failureCount" : 0,
+      "startedAt" : 1708705907,
+      "status" : "success"
+    },
+    "submitter" : {
+      "id" : "2cg8-ezyw",
+      "displayName" : "Delaware FirstMap"
+    }
+  } ],
+  "clientContext" : {
+    "clientContextVariables" : [ ],
+    "inheritedVariables" : { }
+  },
+  "columns" : [ {
+    "id" : 589833365,
+    "name" : "the_geom",
+    "dataTypeName" : "multipolygon",
+    "fieldName" : "the_geom",
+    "position" : 1,
+    "renderTypeName" : "multipolygon",
+    "tableColumnId" : 151525734,
+    "format" : { }
+  }, {
+    "id" : 589833366,
+    "name" : "OBJECTID",
+    "dataTypeName" : "number",
+    "fieldName" : "objectid",
+    "position" : 2,
+    "renderTypeName" : "number",
+    "tableColumnId" : 151525735,
+    "cachedContents" : {
+      "non_null" : "50",
+      "largest" : "50",
+      "null" : "0",
+      "top" : [ {
+        "item" : "25",
+        "count" : "1"
+      }, {
+        "item" : "5",
+        "count" : "1"
+      }, {
+        "item" : "6",
+        "count" : "1"
+      }, {
+        "item" : "28",
+        "count" : "1"
+      }, {
+        "item" : "2",
+        "count" : "1"
+      }, {
+        "item" : "11",
+        "count" : "1"
+      }, {
+        "item" : "41",
+        "count" : "1"
+      }, {
+        "item" : "21",
+        "count" : "1"
+      }, {
+        "item" : "31",
+        "count" : "1"
+      }, {
+        "item" : "23",
+        "count" : "1"
+      }, {
+        "item" : "44",
+        "count" : "1"
+      }, {
+        "item" : "26",
+        "count" : "1"
+      }, {
+        "item" : "50",
+        "count" : "1"
+      }, {
+        "item" : "24",
+        "count" : "1"
+      }, {
+        "item" : "32",
+        "count" : "1"
+      }, {
+        "item" : "38",
+        "count" : "1"
+      }, {
+        "item" : "46",
+        "count" : "1"
+      }, {
+        "item" : "30",
+        "count" : "1"
+      }, {
+        "item" : "47",
+        "count" : "1"
+      }, {
+        "item" : "20",
+        "count" : "1"
+      } ],
+      "smallest" : "1",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833367,
+    "name" : "NAME",
+    "dataTypeName" : "text",
+    "fieldName" : "name",
+    "position" : 3,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525736,
+    "cachedContents" : {
+      "non_null" : "50",
+      "largest" : "Woodbridge",
+      "null" : "0",
+      "top" : [ {
+        "item" : "Red Clay",
+        "count" : "7"
+      }, {
+        "item" : "Colonial",
+        "count" : "7"
+      }, {
+        "item" : "Brandywine",
+        "count" : "7"
+      }, {
+        "item" : "Christina",
+        "count" : "7"
+      }, {
+        "item" : "Indian River",
+        "count" : "5"
+      }, {
+        "item" : "Cape Henlopen",
+        "count" : "4"
+      }, {
+        "item" : "Milford",
+        "count" : "4"
+      }, {
+        "item" : "Laurel",
+        "count" : "1"
+      }, {
+        "item" : "Appoquinimink",
+        "count" : "1"
+      }, {
+        "item" : "Smyrna",
+        "count" : "1"
+      }, {
+        "item" : "Capital",
+        "count" : "1"
+      }, {
+        "item" : "Lake Forest",
+        "count" : "1"
+      }, {
+        "item" : "Caesar Rodney",
+        "count" : "1"
+      }, {
+        "item" : "Woodbridge",
+        "count" : "1"
+      }, {
+        "item" : "Delmar",
+        "count" : "1"
+      }, {
+        "item" : "Seaford",
+        "count" : "1"
+      } ],
+      "smallest" : "Appoquinimink",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833368,
+    "name" : "NOM_DIST",
+    "dataTypeName" : "text",
+    "fieldName" : "nom_dist",
+    "position" : 4,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525737,
+    "cachedContents" : {
+      "non_null" : "50",
+      "largest" : "G",
+      "null" : "0",
+      "top" : [ {
+        "item" : "At-Large",
+        "count" : "9"
+      }, {
+        "item" : "D",
+        "count" : "6"
+      }, {
+        "item" : "A",
+        "count" : "6"
+      }, {
+        "item" : "B",
+        "count" : "6"
+      }, {
+        "item" : "C",
+        "count" : "6"
+      }, {
+        "item" : "F",
+        "count" : "4"
+      }, {
+        "item" : "G",
+        "count" : "4"
+      }, {
+        "item" : "E",
+        "count" : "4"
+      }, {
+        "item" : "2",
+        "count" : "1"
+      }, {
+        "item" : "4",
+        "count" : "1"
+      }, {
+        "item" : "3",
+        "count" : "1"
+      }, {
+        "item" : "1",
+        "count" : "1"
+      }, {
+        "item" : "5",
+        "count" : "1"
+      } ],
+      "smallest" : "1",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833369,
+    "name" : "SHAPE.AREA",
+    "dataTypeName" : "number",
+    "fieldName" : "shape_area",
+    "position" : 5,
+    "renderTypeName" : "number",
+    "tableColumnId" : 151525738,
+    "cachedContents" : {
+      "non_null" : "50",
+      "largest" : "755301555.51813996",
+      "null" : "0",
+      "top" : [ {
+        "item" : "21320631.188906901",
+        "count" : "1"
+      }, {
+        "item" : "307283165.02294803",
+        "count" : "1"
+      }, {
+        "item" : "68679031.507491097",
+        "count" : "1"
+      }, {
+        "item" : "563349843.21302199",
+        "count" : "1"
+      }, {
+        "item" : "39464998.874676198",
+        "count" : "1"
+      }, {
+        "item" : "285856734.99306703",
+        "count" : "1"
+      }, {
+        "item" : "13676184.1702186",
+        "count" : "1"
+      }, {
+        "item" : "41772730.786807001",
+        "count" : "1"
+      }, {
+        "item" : "189991166.40009701",
+        "count" : "1"
+      }, {
+        "item" : "36688969.305986702",
+        "count" : "1"
+      }, {
+        "item" : "194638551.290324",
+        "count" : "1"
+      }, {
+        "item" : "21714738.225860301",
+        "count" : "1"
+      }, {
+        "item" : "27905670.562488802",
+        "count" : "1"
+      }, {
+        "item" : "319258018.86620098",
+        "count" : "1"
+      }, {
+        "item" : "113971650.487582",
+        "count" : "1"
+      }, {
+        "item" : "611098959.61755896",
+        "count" : "1"
+      }, {
+        "item" : "219930330.75797099",
+        "count" : "1"
+      }, {
+        "item" : "28008401.065619599",
+        "count" : "1"
+      }, {
+        "item" : "256128054.896786",
+        "count" : "1"
+      }, {
+        "item" : "468893810.60496402",
+        "count" : "1"
+      } ],
+      "smallest" : "8817328.6384228803",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833370,
+    "name" : "SHAPE.LEN",
+    "dataTypeName" : "number",
+    "fieldName" : "shape_length",
+    "position" : 6,
+    "renderTypeName" : "number",
+    "tableColumnId" : 151525739,
+    "cachedContents" : {
+      "non_null" : "50",
+      "largest" : "182156.91533009801",
+      "null" : "0",
+      "top" : [ {
+        "item" : "36784.8049995744",
+        "count" : "1"
+      }, {
+        "item" : "102901.306984789",
+        "count" : "1"
+      }, {
+        "item" : "32903.288047605201",
+        "count" : "1"
+      }, {
+        "item" : "27227.139614588403",
+        "count" : "1"
+      }, {
+        "item" : "101214.77332448101",
+        "count" : "1"
+      }, {
+        "item" : "85837.476869701495",
+        "count" : "1"
+      }, {
+        "item" : "31681.971935655802",
+        "count" : "1"
+      }, {
+        "item" : "79107.434058668805",
+        "count" : "1"
+      }, {
+        "item" : "74981.520674833402",
+        "count" : "1"
+      }, {
+        "item" : "25641.844463412399",
+        "count" : "1"
+      }, {
+        "item" : "18794.555081796898",
+        "count" : "1"
+      }, {
+        "item" : "22492.823763835899",
+        "count" : "1"
+      }, {
+        "item" : "75734.399274505296",
+        "count" : "1"
+      }, {
+        "item" : "18825.9932759654",
+        "count" : "1"
+      }, {
+        "item" : "31293.456460882902",
+        "count" : "1"
+      }, {
+        "item" : "31093.389079887602",
+        "count" : "1"
+      }, {
+        "item" : "34526.382830237599",
+        "count" : "1"
+      }, {
+        "item" : "35059.648643969798",
+        "count" : "1"
+      }, {
+        "item" : "24872.7004214318",
+        "count" : "1"
+      }, {
+        "item" : "37587.872109760705",
+        "count" : "1"
+      } ],
+      "smallest" : "18001.039131849899",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833371,
+    "name" : "District_Board_Member_1",
+    "dataTypeName" : "text",
+    "fieldName" : "district_board_member_1",
+    "position" : 7,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525740,
+    "cachedContents" : {
+      "non_null" : "41",
+      "largest" : "Y.F. Lou",
+      "null" : "9",
+      "top" : [ {
+        "item" : "Devon Hynson",
+        "count" : "1"
+      }, {
+        "item" : "Stephanie Ingram",
+        "count" : "1"
+      }, {
+        "item" : "Joseph T. Laws",
+        "count" : "1"
+      }, {
+        "item" : "Phila Breeding",
+        "count" : "1"
+      }, {
+        "item" : "Donald Patton",
+        "count" : "1"
+      }, {
+        "item" : "Cynthia McKenzie",
+        "count" : "1"
+      }, {
+        "item" : "Susan Sander",
+        "count" : "1"
+      }, {
+        "item" : "Lisa Hudson Briggs",
+        "count" : "1"
+      }, {
+        "item" : "Monica Moriak",
+        "count" : "1"
+      }, {
+        "item" : "Jason Heller",
+        "count" : "1"
+      }, {
+        "item" : "Jason Bradley",
+        "count" : "1"
+      }, {
+        "item" : "Celita Cherry",
+        "count" : "1"
+      }, {
+        "item" : "Victor Elzey",
+        "count" : "1"
+      }, {
+        "item" : "Alexander Najemy",
+        "count" : "1"
+      }, {
+        "item" : "Frank Livoy",
+        "count" : "1"
+      }, {
+        "item" : "Michelle F. Parsons",
+        "count" : "1"
+      }, {
+        "item" : "Derek E. Cathell",
+        "count" : "1"
+      }, {
+        "item" : "Carlos Dipres",
+        "count" : "1"
+      }, {
+        "item" : "Jose Matthews",
+        "count" : "1"
+      }, {
+        "item" : "Y.F. Lou",
+        "count" : "1"
+      } ],
+      "smallest" : "Aje' English",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833372,
+    "name" : "District_Board_Member_2",
+    "dataTypeName" : "text",
+    "fieldName" : "district_board_member_2",
+    "position" : 8,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525741,
+    "cachedContents" : {
+      "non_null" : "5",
+      "largest" : "Mark L. Steele",
+      "null" : "45",
+      "top" : [ {
+        "item" : "Anita West-Werner",
+        "count" : "1"
+      }, {
+        "item" : "Ivan D. Neal",
+        "count" : "1"
+      }, {
+        "item" : "Kelly E. Kline",
+        "count" : "1"
+      }, {
+        "item" : "Kimberly L. Taylor",
+        "count" : "1"
+      }, {
+        "item" : "Mark L. Steele",
+        "count" : "1"
+      } ],
+      "smallest" : "Anita West-Werner",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833373,
+    "name" : "At_Large_Board_Member_1",
+    "dataTypeName" : "text",
+    "fieldName" : "at_large_board_member_1",
+    "position" : 9,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525742,
+    "cachedContents" : {
+      "non_null" : "17",
+      "largest" : "Rita Hovermale",
+      "null" : "33",
+      "top" : [ {
+        "item" : "Ashlee Connell",
+        "count" : "4"
+      }, {
+        "item" : "Alison J. Myers",
+        "count" : "4"
+      }, {
+        "item" : "Felecia R. Duggins",
+        "count" : "1"
+      }, {
+        "item" : "Jessica Marelli",
+        "count" : "1"
+      }, {
+        "item" : "Kimberly Hopkins",
+        "count" : "1"
+      }, {
+        "item" : "Linda Hitchens",
+        "count" : "1"
+      }, {
+        "item" : "Norm Abrams",
+        "count" : "1"
+      }, {
+        "item" : "Raymond T. Vincent",
+        "count" : "1"
+      }, {
+        "item" : "Aaron Weisenberger",
+        "count" : "1"
+      }, {
+        "item" : "Rita Hovermale",
+        "count" : "1"
+      }, {
+        "item" : "Amber Rash",
+        "count" : "1"
+      } ],
+      "smallest" : "Aaron Weisenberger",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833374,
+    "name" : "At_Large_Board_Member_2",
+    "dataTypeName" : "text",
+    "fieldName" : "at_large_board_member_2",
+    "position" : 10,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525743,
+    "cachedContents" : {
+      "non_null" : "17",
+      "largest" : "Shane T. Bowden",
+      "null" : "33",
+      "top" : [ {
+        "item" : "Matt Bucher",
+        "count" : "4"
+      }, {
+        "item" : "Janis Hanwell",
+        "count" : "4"
+      }, {
+        "item" : "Jeffrey Benson, Jr.",
+        "count" : "1"
+      }, {
+        "item" : "Jeffrey W. Allen",
+        "count" : "1"
+      }, {
+        "item" : "Nichelle DeWitt",
+        "count" : "1"
+      }, {
+        "item" : "Sabrina Isler",
+        "count" : "1"
+      }, {
+        "item" : "Sarah Starkey",
+        "count" : "1"
+      }, {
+        "item" : "Sean P.M. Christiansen",
+        "count" : "1"
+      }, {
+        "item" : "Christopher Scuse",
+        "count" : "1"
+      }, {
+        "item" : "Shane T. Bowden",
+        "count" : "1"
+      }, {
+        "item" : "David Failing",
+        "count" : "1"
+      } ],
+      "smallest" : "Christopher Scuse",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833375,
+    "name" : "At_Large_Board_Member_3",
+    "dataTypeName" : "text",
+    "fieldName" : "at_large_board_member_3",
+    "position" : 11,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525744,
+    "cachedContents" : {
+      "non_null" : "17",
+      "largest" : "Yanelle Powell",
+      "null" : "33",
+      "top" : [ {
+        "item" : "Bill Collick",
+        "count" : "4"
+      }, {
+        "item" : "Yanelle Powell",
+        "count" : "4"
+      }, {
+        "item" : "James L. Rau",
+        "count" : "1"
+      }, {
+        "item" : "Johnathan Snow",
+        "count" : "1"
+      }, {
+        "item" : "Kim Ralph",
+        "count" : "1"
+      }, {
+        "item" : "Mike Marasco",
+        "count" : "1"
+      }, {
+        "item" : "Richard Forsten",
+        "count" : "1"
+      }, {
+        "item" : "Timothy Banks",
+        "count" : "1"
+      }, {
+        "item" : "Vickie L. Pendleton",
+        "count" : "1"
+      }, {
+        "item" : "W. Armore Rice, Jr.",
+        "count" : "1"
+      }, {
+        "item" : "Farrah D. Morelli",
+        "count" : "1"
+      } ],
+      "smallest" : "Bill Collick",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833376,
+    "name" : "At_Large_Board_Member_4",
+    "dataTypeName" : "text",
+    "fieldName" : "at_large_board_member_4",
+    "position" : 12,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525745,
+    "cachedContents" : {
+      "non_null" : "9",
+      "largest" : "Tashiba Graham",
+      "null" : "41",
+      "top" : [ {
+        "item" : "Bobbi Jo Webber",
+        "count" : "1"
+      }, {
+        "item" : "Brent Nichols",
+        "count" : "1"
+      }, {
+        "item" : "Chanda Jackson",
+        "count" : "1"
+      }, {
+        "item" : "Dara Laws Savage",
+        "count" : "1"
+      }, {
+        "item" : "Dawn A. Litchford",
+        "count" : "1"
+      }, {
+        "item" : "John Campbell",
+        "count" : "1"
+      }, {
+        "item" : "Jordan McCloskey",
+        "count" : "1"
+      }, {
+        "item" : "Joyce Denman",
+        "count" : "1"
+      }, {
+        "item" : "Tashiba Graham",
+        "count" : "1"
+      } ],
+      "smallest" : "Bobbi Jo Webber",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  }, {
+    "id" : 589833377,
+    "name" : "At_Large_Board_Member_5",
+    "dataTypeName" : "text",
+    "fieldName" : "at_large_board_member_5",
+    "position" : 13,
+    "renderTypeName" : "text",
+    "tableColumnId" : 151525746,
+    "cachedContents" : {
+      "non_null" : "9",
+      "largest" : "Tim Higgins",
+      "null" : "41",
+      "top" : [ {
+        "item" : "Betty A. Wyatt",
+        "count" : "1"
+      }, {
+        "item" : "Charlie Wilson",
+        "count" : "1"
+      }, {
+        "item" : "Donna Johnson Geist",
+        "count" : "1"
+      }, {
+        "item" : "Jana Pugh",
+        "count" : "1"
+      }, {
+        "item" : "Marcus Wright",
+        "count" : "1"
+      }, {
+        "item" : "Moirama Reardon",
+        "count" : "1"
+      }, {
+        "item" : "Nicole Hill",
+        "count" : "1"
+      }, {
+        "item" : "Russell R. Smart",
+        "count" : "1"
+      }, {
+        "item" : "Tim Higgins",
+        "count" : "1"
+      } ],
+      "smallest" : "Betty A. Wyatt",
+      "count" : "50",
+      "cardinality" : "50"
+    },
+    "format" : { }
+  } ],
+  "grants" : [ {
+    "inherited" : false,
+    "type" : "viewer",
+    "flags" : [ "public" ]
+  } ],
+  "metadata" : {
+    "arcgis_connection" : {
+      "url" : "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Boundaries/DE_Political_Boundaries/FeatureServer/4"
+    }
+  },
+  "owner" : {
+    "id" : "2cg8-ezyw",
+    "displayName" : "Delaware FirstMap",
+    "screenName" : "Delaware FirstMap",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "query" : { },
+  "rights" : [ "read" ],
+  "tableAuthor" : {
+    "id" : "2cg8-ezyw",
+    "displayName" : "Delaware FirstMap",
+    "screenName" : "Delaware FirstMap",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "flags" : [ "default", "ownerMayBeContacted", "restorable", "restorePossibleForType" ]
+}

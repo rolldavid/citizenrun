@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/milford/board/2026/2026_milford_official_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "b2bfa6350a6abb6aa7644b4103f397fdab3f4da2775404fa95441379de21a590",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

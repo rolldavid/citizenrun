@@ -405,3 +405,45 @@
   source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
   verified_on: '2026-12-25'
   note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: DE
+  jurisdiction_key: census:101857
+  office_type: school-board
+  unit_name: Brandywine School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating districts A-G require district residency, but all qualified voters of the entire school district elect each member (14 Del. C. § 1066A(a)(5)).
+- state: DE
+  jurisdiction_key: census:178596
+  office_type: school-board
+  unit_name: Christina School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating districts A-G require district residency, but all qualified voters of the entire school district elect each member (14 Del. C. § 1066A(a)(5)).
+- state: DE
+  jurisdiction_key: census:101858
+  office_type: school-board
+  unit_name: Colonial School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating districts A-G require district residency, but all qualified voters of the entire school district elect each member (14 Del. C. § 1066A(a)(5)).
+- state: DE
+  jurisdiction_key: census:213001
+  office_type: school-board
+  unit_name: Red Clay Consolidated School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating districts A-G require district residency, but all qualified voters of the entire school district elect each member (14 Del. C. § 1066A(a)(5)).
+- state: DE
+  jurisdiction_key: census:184700
+  office_type: school-board
+  unit_name: Cape Henlopen School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating areas A-D require area residency, but all qualified voters of the entire school district elect every board member (14 Del. C. § 1069(c)(9)).
+- state: DE
+  jurisdiction_key: census:178599
+  office_type: school-board
+  unit_name: Milford School District
+  source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+  verified_on: '2026-12-27'
+  note: Nominating areas A-D require area residency, but all qualified voters of the entire school district elect every board member (14 Del. C. § 1070(5)).

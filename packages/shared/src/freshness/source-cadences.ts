@@ -1045,6 +1045,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://elections.claytoncountyia.gov/elected_officials/county/',
     'https://elections.claytoncountyia.gov/elected_officials/school_board/',
     'https://elections.dauphincounty.gov/Precinct?key=41',
+    'https://elections.delaware.gov/school/schedule.html',
     'https://elections.franklincountyia.gov/elected_officials/city/',
     'https://elections.franklincountyia.gov/elected_officials/county/',
     'https://elections.franklincountyia.gov/elected_officials/school_board/',

@@ -65160,3 +65160,35 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-school-schedule
+  kind: crawl_host
+  name: 'Delaware Department of Elections — School Board Election Office Schedule and Results Archive'
+  publisher: 'Delaware Department of Elections'
+  url: https://elections.delaware.gov/school/schedule.html
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official Delaware Department of Elections school board election office schedule (97 seats across all 16 reorganized school districts) and certified school board election results archive with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Delaware Department of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: DE
+  hosts: [elections.delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/school/schedule.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://elections.delaware.gov/school/results.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt on elections.delaware.gov disallows only /Z_TEST_Z/. Provides the 97-seat statutory election schedule and official school board election certificates reconciled against the open-data board roster with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
