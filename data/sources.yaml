@@ -62282,7 +62282,26 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), seating current-year municipal Personal Financial Disclosure Statement filers while holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, and discarding any address or contact columns.'
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the title line and reading `Local Filing Office Name` as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, normalizes known clerk city aliases, never opens individual disclosure PDFs, and discards all address or contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-gma-cities
+  kind: crawl_host
+  name: 'Georgia Municipal Association Member City Directories'
+  publisher: 'Georgia Municipal Association'
+  url: https://www.gacities.com/gma-cities-districts/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. No terms of use limit found on the public city pages; streams strictly in memory, reads only elected mayor and council titles and names between Elected Officials and Appointed Officials, stamps asOf null as league fallback so official city pages and certified results always win, and discards all contact details.'
+  licence_spdx: null
+  attribution: 'Georgia Municipal Association'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: GA
+  hosts: [www.gacities.com]
+  fetch_class: adapter
+  notes: 'Reads Georgia Municipal Association member city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of cities per daily run (Atlanta and Savannah prioritized first in shard 0) so every city refreshes weekly. Skips repeated first entries, maps Mayor Pro Tem as council member, blocks combined Clerk and Council titles, holds oversized or multi-mayor rosters, and acts strictly as undated league fallback.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
