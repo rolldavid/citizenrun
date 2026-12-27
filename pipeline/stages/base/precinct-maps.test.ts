@@ -368,4 +368,44 @@ describe('precinct-maps base reader helpers', () => {
     // Rejects invalid even county FIPS in Montana.
     expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '094', NUMBER: '000001' })).toBeNull();
   });
+
+  it('supports fixed single-county maps such as Sedgwick County, Kansas', () => {
+    const ksEntry: PrecinctMapEntry = {
+      state: 'KS',
+      state_fips: '20',
+      dataset: 'ks-sedgwick-precincts',
+      edition: '2026-12-18',
+      map_year: 2026,
+      format: 'arcgis_geojson',
+      url: 'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      source_url:
+        'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      key_field: 'Precinct',
+      county_field: 'Precinct',
+      county_fips_mode: 'fixed',
+      label_field: 'Precinct',
+      object_id_field: 'OBJECTID',
+      expected_count: 541,
+      expected_counties: 1,
+      counties: ['20173'],
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+
+    expect(resolvePrecinctCountyGeoid(ksEntry, 'DB346')).toBe('20173');
+    expect(extractPrecinctIdentifier(ksEntry, { Precinct: 'DB346' })).toEqual({
+      key: 'precinct:KS:20173:DB346',
+      county: '20173',
+      code: 'DB346',
+      label: 'DB346',
+    });
+    expect(extractPrecinctIdentifier(ksEntry, { Precinct: '101' })).toEqual({
+      key: 'precinct:KS:20173:101',
+      county: '20173',
+      code: '101',
+      label: '101',
+    });
+    expect(extractPrecinctIdentifier(ksEntry, { Precinct: '   ' })).toBeNull();
+  });
 });

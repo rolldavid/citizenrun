@@ -2185,6 +2185,9 @@ export function precinctLabelKey(raw: string): string {
 function precinctLabelTier2(tier1: string): string {
   if (tier1 === '') return '';
   let s = tier1;
+  // Drop placeholder `ward 0` (e.g. Johnson County KS `Aubry Township 0-06` -> `aubry township ward 0 6`
+  // <-> `Aubry Township Precinct 06`, and NJ `Ward 00` labels).
+  s = s.replace(/\bward\s+0\s+(\d+[a-z]?)\b/gu, '$1');
   // Strip a leading numeric precinct/municipality code only when followed by a locality word
   // (`14 birmingham 1` -> `birmingham 1`, `21 e bradford n 2` -> `e bradford n 2`).
   s = s.replace(/^\d+\s+(?=[a-z](?:\s+[a-z]{2,}|[a-z]+))/u, '');
@@ -2360,6 +2363,66 @@ function latahCanonicalCode(t1: string): string | null {
   const spaced = /^0*(\d+)\s+([a-z]+)$/u.exec(t1);
   if (spaced?.[1] !== undefined && spaced[2] !== undefined) {
     return `${String(Number(spaced[1]))} ${spaced[2]}`;
+  }
+  return null;
+}
+
+/**
+ * Wyandotte County, KS (20209) compact code (`BS01-01`, `ED02-01`, `DW01-01`, `LQ01-01`, `KC14-16`)
+ * <-> full Ward/Precinct name (`Bonner Springs Ward 1 Precinct 01`, `Edwardsville Precinct 2`,
+ * `Delaware Township 1`, `Lake Quivira City 1`, `Kansas City Ward 14 Precinct 16`).
+ */
+function wyandotteCanonicalCode(t1: string): string | null {
+  const clean = t1
+    .replace(/\b(?:voting\s+)?district\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  const compact = /^(bs|kc|ed|dw|lq)0*(\d+)\s+0*(\d+)$/u.exec(clean);
+  if (compact?.[1] !== undefined && compact[2] !== undefined && compact[3] !== undefined) {
+    const prefix = compact[1];
+    const w = String(Number(compact[2]));
+    const p = String(Number(compact[3]));
+    if (prefix === 'kc') return `kansas city ${w} ${p}`;
+    if (prefix === 'bs') return `bonner springs ${w} ${p}`;
+    if (prefix === 'ed') return p === '1' ? `edwardsville ${w}` : `edwardsville ${w} ${p}`;
+    if (prefix === 'dw') return `delaware ${w}`;
+    if (prefix === 'lq') return `lake quivira ${w}`;
+  }
+  const kcFull = /^kansas city ward 0*(\d+)(?:\s+precinct)?\s+0*(\d+)$/u.exec(clean);
+  if (kcFull?.[1] !== undefined && kcFull[2] !== undefined) {
+    return `kansas city ${String(Number(kcFull[1]))} ${String(Number(kcFull[2]))}`;
+  }
+  const bsFull = /^bonner springs ward 0*(\d+)(?:\s+precinct)?\s+0*(\d+)$/u.exec(clean);
+  if (bsFull?.[1] !== undefined && bsFull[2] !== undefined) {
+    return `bonner springs ${String(Number(bsFull[1]))} ${String(Number(bsFull[2]))}`;
+  }
+  const edFull = /^edwardsville(?:\s+ward\s+0*(\d+))?(?:\s+precinct)?\s+0*(\d+)$/u.exec(clean);
+  if (edFull?.[2] !== undefined) {
+    if (edFull[1] !== undefined) {
+      const w = String(Number(edFull[1]));
+      const p = String(Number(edFull[2]));
+      return p === '1' ? `edwardsville ${w}` : `edwardsville ${w} ${p}`;
+    }
+    return `edwardsville ${String(Number(edFull[2]))}`;
+  }
+  const dwFull = /^delaware(?:\s+township)?\s+0*(\d+)$/u.exec(clean);
+  if (dwFull?.[1] !== undefined) return `delaware ${String(Number(dwFull[1]))}`;
+  const lqFull = /^lake quivira(?:\s+city)?\s+0*(\d+)$/u.exec(clean);
+  if (lqFull?.[1] !== undefined) return `lake quivira ${String(Number(lqFull[1]))}`;
+  return null;
+}
+
+/**
+ * Sedgwick County, KS (20173) ELVIS/2024 code (`KS173000DB346`, `KS173000439`) <-> Sedgwick
+ * Electionware/ArcGIS precinct code (`DB346`, `439`, `AT01`).
+ */
+function sedgwickCanonicalCode(t1: string): string | null {
+  const stripped = t1
+    .replace(/^ks1730+/u, '')
+    .replace(/\bprecinct\b/gu, '')
+    .trim();
+  if (/^[a-z]{0,2}\d{1,4}[a-z]?$/u.test(stripped)) {
+    return stripped.replace(/^([a-z]+)0+(\d)/u, '$1$2');
   }
   return null;
 }
@@ -2700,6 +2763,24 @@ function matchPrecinctVtdOffice(input: {
           return precinctVtdResult(latahMatches[0].office, latahMatches[0].rec, input.seat);
         }
         if (latahMatches.length > 1) return 'ambiguous';
+      }
+    } else if (firstCounty === '20209') {
+      const rowCode = wyandotteCanonicalCode(rowT1);
+      if (rowCode !== null) {
+        const wyMatches = candidates.filter((c) => wyandotteCanonicalCode(c.t1) === rowCode);
+        if (wyMatches.length === 1 && wyMatches[0] !== undefined) {
+          return precinctVtdResult(wyMatches[0].office, wyMatches[0].rec, input.seat);
+        }
+        if (wyMatches.length > 1) return 'ambiguous';
+      }
+    } else if (firstCounty === '20173') {
+      const rowCode = sedgwickCanonicalCode(rowT1);
+      if (rowCode !== null) {
+        const sgMatches = candidates.filter((c) => sedgwickCanonicalCode(c.t1) === rowCode);
+        if (sgMatches.length === 1 && sgMatches[0] !== undefined) {
+          return precinctVtdResult(sgMatches[0].office, sgMatches[0].rec, input.seat);
+        }
+        if (sgMatches.length > 1) return 'ambiguous';
       }
     }
 

@@ -127,3 +127,29 @@
     Montana State Library Administrative Boundaries Framework Voting Precincts layer (728 precincts
     across all 56 counties, matched on COUNTYFP20 and NUMBER with leading zeros stripped). Replaces
     all 2020 Census VTDs in Montana in the same run.
+
+- state: KS
+  state_fips: '20'
+  dataset: ks-sedgwick-precincts
+  edition: '2026-12-18'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  source_url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  key_field: Precinct
+  county_field: Precinct
+  county_fips_mode: fixed
+  label_field: Precinct
+  object_id_field: OBJECTID
+  expected_count: 541
+  expected_counties: 1
+  counties:
+    - '20173'
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1797605431400
+  checked_on: '2026-12-27'
+  notes: >-
+    Sedgwick County GIS Election Precincts layer (541 precincts in Sedgwick County, edited December
+    18, 2026). Replaces 2020 Census VTDs in Sedgwick County (20173) cleanly while the remaining 104
+    Kansas counties retain their 2020 Census VTD boundaries.

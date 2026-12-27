@@ -8,7 +8,8 @@
 # Michigan, Indiana, and Montana use official 2026 state precinct layers configured in
 # data/precinct-maps.yaml, replacing 2020 Census VTDs cleanly with precinct:MI:, precinct:IN:, and
 # precinct:MT: keys. Idaho and Ohio use their 2024 precinct compilations in data/precinct-maps.yaml
-# with precinct:ID: and precinct:OH: keys.
+# with precinct:ID: and precinct:OH: keys. Kansas uses Sedgwick County's official 2026 precinct layer
+# (precinct:KS:20173:) in data/precinct-maps.yaml alongside 2020 Census VTDs for the other counties.
 - state: OR
 - state: SD
 - state: MT
@@ -16,6 +17,7 @@
 - state: MI
 - state: NJ
 - state: AZ
+- state: KS
 - state: WA
 - state: FL
 - state: IL

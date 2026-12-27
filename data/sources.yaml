@@ -64364,3 +64364,439 @@
   notes: 'Verified 2026-12-27 on live county pages: Allen 20, Butler 60, Lincoln 16, Johnson 669 starred winners; unstarred pages (Sedgwick, Saline, Osborne, Wyandotte) emit 0 holders. Zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-sedgwick-precincts
+  kind: dataset
+  name: Sedgwick County 2026 voting precinct boundaries and labels
+  publisher: Sedgwick County GIS
+  url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  terms_url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6?f=json
+  terms_read_on: 2026-12-27
+  basis: 'Official Sedgwick County GIS Election Precincts ArcGIS FeatureServer layer (layer 6). Public county GIS dataset; reads only OBJECTID, Precinct code, and polygon boundaries.'
+  licence_spdx: null
+  attribution: Sedgwick County GIS (Election Precincts)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  notes: '541 current voting precincts in Sedgwick County, KS (20173, last edited 2026-12-18). Replaces 2020 Census VTDs in Sedgwick County cleanly.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ks-douglas-precinct-committee
+  kind: crawl_host
+  name: 'Douglas County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Douglas County Clerk'
+  url: https://www.livevoterturnout.com/ENR/douglasksenr/21/summary_21.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Douglas County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Douglas County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-17): 118 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-leavenworth-precinct-committee
+  kind: crawl_host
+  name: 'Leavenworth County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Leavenworth County Clerk'
+  url: https://www.livevoterturnout.com/ENR/leavenworthksenr/2/summary_2.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Leavenworth County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Leavenworth County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-12): 78 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-butler-precinct-committee
+  kind: crawl_host
+  name: 'Butler County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Butler County Clerk'
+  url: https://www.livevoterturnout.com/ENR/butlerksenr/3/summary_3.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Butler County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Butler County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-11): 55 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-anderson-precinct-committee
+  kind: crawl_host
+  name: 'Anderson County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Anderson County Clerk'
+  url: https://www.livevoterturnout.com/ENR/andersonksenr/12/summary_12.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary SmartResults XML export for Anderson County (K.S.A. 25-3801, 2026-2028 term). Emits deterministic ballot winners with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Anderson County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live XML (GeneratedDate 2026-08-19): 16 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-lyon-precinct-committee
+  kind: crawl_host
+  name: 'Lyon County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Lyon County Clerk'
+  url: https://www.lyoncountyks.gov/DocumentCenter/View/2359
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Final Precinct Committee Results PDF published by the Lyon County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Lyon County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.lyoncountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 63 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-pawnee-precinct-committee
+  kind: crawl_host
+  name: 'Pawnee County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Pawnee County Clerk'
+  url: https://www.pawneecountykansas.com/DocumentCenter/View/2124/2026-Primary-Official-Results-Summary
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Results Summary PDF published by the Pawnee County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Pawnee County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.pawneecountykansas.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 44 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-geary-precinct-committee
+  kind: crawl_host
+  name: 'Geary County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Geary County Clerk'
+  url: https://www.gearycounty.gov/DocumentCenter/View/3135
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Results Group Detail PDF published by the Geary County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Geary County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.gearycounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 23 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-seward-precinct-committee
+  kind: crawl_host
+  name: 'Seward County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Seward County Clerk'
+  url: https://sewardcountyks.org/DocumentCenter/View/6273
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Canvass Election Summary Report PDF published by the Seward County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Seward County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [sewardcountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live two-column PDF: 34 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-wabaunsee-precinct-committee
+  kind: crawl_host
+  name: 'Wabaunsee County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Wabaunsee County Clerk'
+  url: https://www.wbcounty.org/DocumentCenter/View/963
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Final Official August 4, 2026 Kansas Primary Election Summary Report PDF published by the Wabaunsee County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Wabaunsee County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.wbcounty.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live two-column PDF: 37 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-rice-precinct-committee
+  kind: crawl_host
+  name: 'Rice County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Rice County Clerk'
+  url: https://www.ricecounty.us/News/ElectionSummaryReportRPT-AugPrimary2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Summary Report PDF published by the Rice County Clerk (K.S.A. 25-3801, 2026-2028 term).'
+  licence_spdx: null
+  attribution: 'Rice County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ricecounty.us]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 29 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-cloud-precinct-committee
+  kind: crawl_host
+  name: 'Cloud County Precinct Committee Members Elected August 4, 2026'
+  publisher: 'Cloud County Clerk'
+  url: https://cloudcountyks.org/Document%20Center/Elected/Clerk/Election%20Office/2026%20Election%20Info/26%20Primary%20Info/2026%20Primary%20Results.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official August 4, 2026 Kansas Primary Election Results Summary Report PDF published by the Cloud County Clerk (K.S.A. 25-3801, K.S.A. 25-213(d)).'
+  licence_spdx: null
+  attribution: 'Cloud County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [cloudcountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 5 deterministic precinct committee winners with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-shawnee-precinct-committee
+  kind: crawl_host
+  name: 'Shawnee County 2026-2028 Precinct Committee Members'
+  publisher: 'Shawnee County Election Office'
+  url: https://www.snco.gov/election/precinct_committee_list.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Shawnee County Election Office 2026-2028 Democratic and Republican precinct committee roster PDFs (K.S.A. 25-3801). Drops address, phone, and email columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Shawnee County Election Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.snco.gov, cdn.snco.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs: 270 sitting members (including 8 appointed) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-harvey-precinct-committee
+  kind: crawl_host
+  name: 'Harvey County 2026-2028 Precinct Committee Members'
+  publisher: 'Harvey County Election Office'
+  url: https://www.hvcoksvote.gov/forms-links
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Harvey County Election Office August 2026-August 2028 Democratic and Republican precinct committee PDFs (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Harvey County Election Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.hvcoksvote.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs: 84 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-sumner-precinct-committee
+  kind: crawl_host
+  name: 'Sumner County 2026-2028 Precinct Committee Members'
+  publisher: 'Sumner County Clerk'
+  url: https://webgen1files1.revize.com/sumnercountryks/Precinct%20Committees%20Aug%202026-Updated%2012.22.26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Sumner County Clerk August 2026 Precinct Committees roster PDF updated December 2026 (K.S.A. 25-3801). Drops address, city, state, and zip columns at parse time.'
+  licence_spdx: null
+  attribution: 'Sumner County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [webgen1files1.revize.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 45 sitting elected and appointed members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ford-precinct-committee
+  kind: crawl_host
+  name: 'Ford County 2026-2028 Precinct Committee Members'
+  publisher: 'Ford County Clerk'
+  url: https://www.fordcounty.net/227/Election-Officer
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Ford County Clerk 2026 Democratic and Republican precinct committee PDFs updated August 6, 2026 (K.S.A. 25-3801). Drops address, city, zip, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Ford County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.fordcounty.net]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live 4 district PDFs: 32 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-mcpherson-precinct-committee
+  kind: crawl_host
+  name: 'McPherson County 2026-2028 Precinct Committee Members'
+  publisher: 'McPherson County Clerk'
+  url: https://mcphersoncountyks.us/DocumentCenter/View/3012
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official McPherson County Clerk Democratic and Republican Precinct Committee List PDFs dated December 21, 2026 (K.S.A. 25-3801). Drops address, phone, and email lines at parse time.'
+  licence_spdx: null
+  attribution: 'McPherson County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [mcphersoncountyks.us]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/3012 Dem, View/2711 Rep): 48 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-riley-precinct-committee
+  kind: crawl_host
+  name: 'Riley County 2026-2028 Precinct Committee Members'
+  publisher: 'Riley County Clerk'
+  url: https://www.rileycountyks.gov/DocumentCenter/View/233
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Riley County Clerk Democratic and Republican Precinct Committeeperson List PDFs updated October-November 2026 (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Riley County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.rileycountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/233 Dem, View/232 Rep): 73 sitting elected and appointed members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-atchison-precinct-committee
+  kind: crawl_host
+  name: 'Atchison County 2026-2028 Precinct Committee Members'
+  publisher: 'Atchison County Clerk'
+  url: https://www.atchisoncountyks.org/DocumentCenter/View/3871
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Atchison County Clerk 2026 Democratic and Republican Precinct Committee People PDFs (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Atchison County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.atchisoncountyks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDFs (View/3871 Dem, View/3872 Rep): 49 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-thomas-precinct-committee
+  kind: crawl_host
+  name: 'Thomas County 2026-2028 Precinct Committeepersons'
+  publisher: 'Thomas County Clerk'
+  url: https://www.thomascountyks.gov/1228/Precinct-Committeepersons
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Thomas County Clerk Precinct Committeepersons HTML directory with printed Aug 2028 term end (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Thomas County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.thomascountyks.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live HTML: 27 sitting members with printed Aug 2028 term end and zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-chase-precinct-committee
+  kind: crawl_host
+  name: 'Chase County 2026-2028 Precinct Committee Leaders'
+  publisher: 'Chase County Clerk'
+  url: https://chasecountyks.com/index.php/elections
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Chase County Clerk August 2026 Two Year Term Precinct Committee Leaders PDF (K.S.A. 25-3801). Drops address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Chase County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [chasecountyks.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 11 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-stevens-precinct-committee
+  kind: crawl_host
+  name: 'Stevens County 2026-2028 Precinct Committee People'
+  publisher: 'Stevens County Clerk'
+  url: https://www.stevenscoks.org/2026%20Precinct%20Committee%20List%20-%20Stevens%20Co.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Stevens County Clerk 2026 Precinct Committee People PDF (K.S.A. 25-3801). Drops address, city, state, zip, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Stevens County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.stevenscoks.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF: 2 sitting members with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-democratic-county-chairs
+  kind: crawl_host
+  name: 'Kansas Democratic Party County Chairs'
+  publisher: 'Kansas Democratic Party'
+  url: https://kansasdems.org/counties
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Kansas Democratic Party statewide county chairs directory across all 105 Kansas counties (K.S.A. 25-3801(b)). Reads county name, chair name, or explicit vacant status only; drops email and phone elements.'
+  licence_spdx: null
+  attribution: 'Kansas Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [kansasdems.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live HTML: 66 named Democratic county chairs and 39 explicitly printed vacant county chairs (105 counties) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

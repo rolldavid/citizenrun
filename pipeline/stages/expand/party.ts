@@ -17,6 +17,7 @@ import {
   completeStatePrecinctMap,
   ID_MAP,
   IN_MAP,
+  KS_SEDGWICK_MAP,
   MI_MAP,
   MT_MAP,
   OH_MAP,
@@ -263,6 +264,22 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== MT_MAP.counties)
   )
     throw Error('Unverified Montana precinct map');
+  if (
+    state === 'KS' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(KS_SEDGWICK_MAP.prefix)) &&
+    (!precinctState ||
+      !completeStatePrecinctMap(
+        {
+          state: KS_SEDGWICK_MAP.state,
+          expectedCount: KS_SEDGWICK_MAP.count,
+          expectedCounties: KS_SEDGWICK_MAP.expectedCounties,
+          counties: KS_SEDGWICK_MAP.counties,
+        },
+        vtd.districts.filter((d) => d.source_key.startsWith(KS_SEDGWICK_MAP.prefix)),
+      ) ||
+      KS_SEDGWICK_MAP.counties.some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified Kansas precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

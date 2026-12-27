@@ -23,7 +23,7 @@ const FieldNameSchema = text(80).regex(/^[A-Za-z0-9_.-]+$/, 'not a field name');
 export const PRECINCT_MAP_FORMATS = ['arcgis_geojson', 'geojson_gz', 'csv_gz'] as const;
 export type PrecinctMapFormat = (typeof PRECINCT_MAP_FORMATS)[number];
 
-export const COUNTY_FIPS_MODES = ['3digit', '5digit', 'prefix5', 'name'] as const;
+export const COUNTY_FIPS_MODES = ['3digit', '5digit', 'prefix5', 'name', 'fixed'] as const;
 export type CountyFipsMode = (typeof COUNTY_FIPS_MODES)[number];
 
 export const PrecinctMapEntrySchema = z
@@ -99,6 +99,13 @@ export const PrecinctMapEntrySchema = z
         code: 'custom',
         path: ['max_record_count'],
         message: 'arcgis_geojson entries must specify max_record_count for pagination',
+      });
+    }
+    if (entry.county_fips_mode === 'fixed' && entry.counties?.length !== 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['counties'],
+        message: 'county_fips_mode fixed requires exactly one county GEOID in counties',
       });
     }
   });

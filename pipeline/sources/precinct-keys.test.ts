@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
+  KS_SEDGWICK_MAP,
   MT_MAP,
   completeStatePrecinctMap,
   encodePrecinctCode,
   idahoPrecinct,
   indianaPrecinct,
+  kansasPrecinct,
   michiganPrecinct,
   montanaPrecinct,
   ohioPrecinct,
@@ -161,6 +163,25 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(montanaPrecinct('precinct:MT:30002:7')).toBeNull();
     expect(montanaPrecinct('precinct:MT:30113:7')).toBeNull();
     expect(statePrecinctKey('MT', '30094', '1.1')).toBeNull();
+
+    // Validates Kansas 2026 Sedgwick precinct keys (105 odd county FIPS 20001..20209).
+    expect(KS_SEDGWICK_MAP.count).toBe(541);
+    expect(KS_SEDGWICK_MAP.expectedCounties).toBe(1);
+    expect(KS_SEDGWICK_MAP.counties).toEqual(['20173']);
+    expect(statePrecinctKey('KS', '20173', 'DB346')).toBe('precinct:KS:20173:DB346');
+    expect(kansasPrecinct('precinct:KS:20173:101')).toEqual({
+      state: 'KS',
+      county: '20173',
+      code: '101',
+    });
+    expect(parseStatePrecinctKey('precinct:KS:20173:AT01')).toEqual({
+      state: 'KS',
+      county: '20173',
+      code: 'AT01',
+    });
+    expect(kansasPrecinct('precinct:KS:20174:101')).toBeNull();
+    expect(kansasPrecinct('precinct:KS:20211:101')).toBeNull();
+    expect(statePrecinctKey('KS', '20174', '101')).toBeNull();
   });
 
   it('formats and extracts precinct map labels across map years', () => {

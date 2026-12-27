@@ -91,6 +91,19 @@ export const MT_MAP = {
   officesPerPrecinct: 2,
 } as const;
 
+/** Kansas Sedgwick County (`20173`) official 2026 ArcGIS precinct layer (541 precincts). */
+export const KS_SEDGWICK_MAP = {
+  state: 'KS',
+  stateFips: '20',
+  prefix: 'precinct:KS:',
+  dataset: 'ks-sedgwick-precincts',
+  edition: '2026-12-18',
+  mapYear: 2026,
+  count: 541,
+  expectedCounties: 1,
+  counties: ['20173'] as const,
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -156,6 +169,17 @@ export function montanaPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'MT', county, code };
 }
 
+/** Validates a Kansas precinct key `precinct:KS:20<county3>:<safeCode>` (105 counties, odd FIPS `001`–`209`). */
+export function kansasPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:KS:(20(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 209 || num % 2 !== 1) return null;
+  return { state: 'KS', county, code };
+}
+
 /**
  * Normalizes a raw precinct label or identifier into a safe key code segment matching
  * `SAFE_PRECINCT_CODE` (replacing whitespace and punctuation with `_`), returning null if empty.
@@ -194,6 +218,9 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   }
   if (state === 'MT') {
     return montanaPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'KS') {
+    return kansasPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -241,6 +268,9 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'MT') {
     return montanaPrecinct(key);
+  }
+  if (state === 'KS') {
+    return kansasPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

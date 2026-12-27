@@ -450,4 +450,64 @@ describe('state-precincts bundle cutover guard', () => {
     mtBundle.states[0]?.rows.offices.pop();
     expect(() => checkStatePrecinctMap(mtBundle, mtSpec, false)).toThrow(/Missing MT/);
   });
+
+  it('enforces county-scoped replacement for Sedgwick County KS while leaving other KS counties on 2020 VTDs', () => {
+    const ksKey = 'precinct:KS:20173:DB346';
+    const ksSpec: StatePrecinctMapCheckSpec = {
+      state: 'KS',
+      state_fips: '20',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['20173'],
+      replaces_2020_vtd: true,
+    };
+    const rows = emptyRows();
+    // Sedgwick (20173) uses precinct:KS:20173:DB346 while Wyandotte (20209) keeps its 2020 VTD.
+    rows.districts = [
+      district(ksKey, {
+        name: precinctMapDistrictName('DB346', 2026),
+        jurisdiction_key: 'state:KS',
+        level: 'special',
+      }),
+      district('tiger:vtd:20209000001'),
+    ];
+    const refs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:KS:20173:${party}`;
+        const slug = county ? `ks-${party}-county` : `ks-${party}-db346`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : ksKey,
+          seats: 2,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        rows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Sedgwick County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committee Member`
+              : `Sedgwick County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committee Member, Precinct DB346`,
+          }),
+        );
+        refs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const bundle: Assembled = {
+      states: [{ state: 'KS', rows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: refs,
+      geometry: new Map([['KS', [geometry(ksKey), geometry('tiger:vtd:20209000001')]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(bundle, ksSpec, false)).toBe(true);
+    // Adding a Sedgwick 2020 VTD collides with Sedgwick's replacement and throws.
+    bundle.states[0]?.rows.districts.push(district('tiger:vtd:20173000001'));
+    expect(() => checkStatePrecinctMap(bundle, ksSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
 });

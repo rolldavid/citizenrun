@@ -6,6 +6,7 @@ import {
   completeStatePrecinctMap,
   ID_MAP,
   IN_MAP,
+  KS_SEDGWICK_MAP,
   MI_MAP,
   MT_MAP,
   OH_MAP,
@@ -73,6 +74,14 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] =
     expected_counties: MT_MAP.counties,
     replaces_2020_vtd: true,
     officesPerPrecinct: MT_MAP.officesPerPrecinct,
+  },
+  {
+    state: KS_SEDGWICK_MAP.state,
+    state_fips: KS_SEDGWICK_MAP.stateFips,
+    expected_count: KS_SEDGWICK_MAP.count,
+    expected_counties: KS_SEDGWICK_MAP.expectedCounties,
+    counties: KS_SEDGWICK_MAP.counties,
+    replaces_2020_vtd: true,
   },
 ];
 

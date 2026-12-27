@@ -5130,4 +5130,291 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(trumbullTel?.failedPrecinctLabels).toBe(1);
     expect(trumbullTel?.topUnmatchedSeats).toEqual([{ value: 'BAZ Z', count: 1 }]);
   });
+
+  it('matches Kansas Wyandotte short codes, Sedgwick ELVIS codes, and Johnson ward-0 VTD labels', () => {
+    const wyandotteDem: BJurisdiction = {
+      source_key: 'party:KS:20209:democratic',
+      kind: 'party',
+      name: 'Wyandotte County Democratic Party',
+      state: 'KS',
+      census_id: null,
+      parent_key: 'county:20209',
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const sedgwickRep: BJurisdiction = {
+      ...wyandotteDem,
+      source_key: 'party:KS:20173:republican',
+      name: 'Sedgwick County Republican Party',
+      parent_key: 'county:20173',
+    };
+    const johnsonRep: BJurisdiction = {
+      ...wyandotteDem,
+      source_key: 'party:KS:20091:republican',
+      name: 'Johnson County Republican Party',
+      parent_key: 'county:20091',
+    };
+
+    const rawOffices = [
+      rowOffice('ks-wy-bs01-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000010',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Bonner Springs Ward 1 Precinct 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-ed02-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000020',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Edwardsville Precinct 2',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-dw01-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000030',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Delaware Township 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-kc14-16', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000040',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Kansas City Ward 14 Precinct 16',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-sg-db346', {
+        jurisdiction_key: sedgwickRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:KS:20173:DB346',
+        title: 'Sedgwick County Republican Party Precinct Committee Member, Precinct DB346',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-sg-101', {
+        jurisdiction_key: sedgwickRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:KS:20173:101',
+        title: 'Sedgwick County Republican Party Precinct Committee Member, Precinct 101',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-jo-aubry-06', {
+        jurisdiction_key: johnsonRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20091000010',
+        title:
+          'Johnson County Republican Party Precinct Committee Member, Precinct Aubry Township 0-06 Voting District',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+
+    const placed = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'BS01-01',
+          holder: syntheticHolder('Avery Bonner', 'Avery', 'Bonner'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'BS01-01 … Avery Bonner',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'ED02-01',
+          holder: syntheticHolder('Morgan Edwards', 'Morgan', 'Edwards'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'ED02-01 … Morgan Edwards',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'DW01-01',
+          holder: syntheticHolder('Casey Delaware', 'Casey', 'Delaware'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'DW01-01 … Casey Delaware',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'KC14-16',
+          holder: syntheticHolder('Jordan Kansas', 'Jordan', 'Kansas'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'KC14-16 … Jordan Kansas',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'KC14-17',
+          holder: syntheticHolder('Quinn Split', 'Quinn', 'Split'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'KC14-17 … Quinn Split',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-sedgwick-precinct-committee',
+          unit: { state: 'KS', kind: null, name: sedgwickRep.name, county: 'Sedgwick County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'KS173000DB346',
+          holder: syntheticHolder('Taylor Derby', 'Taylor', 'Derby'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://www.sedgwickcounty.org/test.pdf',
+          quote: 'KS173000DB346 … Taylor Derby',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-sedgwick-precinct-committee',
+          unit: { state: 'KS', kind: null, name: sedgwickRep.name, county: 'Sedgwick County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'Precinct 101',
+          holder: syntheticHolder('Riley Wichita', 'Riley', 'Wichita'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://www.sedgwickcounty.org/test.pdf',
+          quote: 'Precinct 101 … Riley Wichita',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-johnson-precinct-committee',
+          unit: { state: 'KS', kind: null, name: johnsonRep.name, county: 'Johnson County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'Aubry Township Precinct 06',
+          holder: syntheticHolder('Parker Aubry', 'Parker', 'Aubry'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://results.jocoelection.org/test',
+          quote: 'Aubry Township Precinct 06 … Parker Aubry',
+          readOn: TODAY,
+        }),
+      ],
+      units: [wyandotteDem, sedgwickRep, johnsonRep],
+      offices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    // Wyandotte short codes and Johnson ward-0 labels match their exact 2020 VTD offices
+    // (held as precinct_vtd_unverified on 2020 boundaries), while post-2020 split KC14-17 fails closed.
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeewoman',
+        seat: 'BS01-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-bs01-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'ED02-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-ed02-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'DW01-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-dw01-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeewoman',
+        seat: 'KC14-16',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-kc14-16' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'KC14-17',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aubry Township Precinct 06',
+        unitName: johnsonRep.name,
+        unitOffices: forUnit(johnsonRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-jo-aubry-06' });
+
+    // Sedgwick uses its current 2026 official precinct map (precinct:KS:20173:*) so rows seat directly.
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ks-sg-db346', 'Taylor Derby'],
+      ['ks-sg-101', 'Riley Wichita'],
+    ]);
+    expect(placed.counts['precinct_vtd_unverified']).toBe(5);
+    expect(placed.counts['precinct_label_failed']).toBe(1);
+  });
 });

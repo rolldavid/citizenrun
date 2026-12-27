@@ -659,6 +659,18 @@ import {
   ksIkeLabPeriod,
 } from '../sources/state-local-rosters/ks-ikelab-party.ts';
 import {
+  KS_LVT_PARTY_SOURCES,
+  ksLvtPartyPeriod,
+} from '../sources/state-local-rosters/ks-party-lvt.ts';
+import {
+  KS_RESULTS_BATCH24_SOURCES,
+  ksResultsBatch24Period,
+} from '../sources/state-local-rosters/ks-party-results-batch24.ts';
+import {
+  KS_PARTY_ROSTER_SOURCES,
+  ksPartyRosterPeriod,
+} from '../sources/state-local-rosters/ks-party-rosters.ts';
+import {
   MO_ST_CHARLES_PARTY_SOURCES,
   moStCharlesPeriod,
 } from '../sources/state-local-rosters/mo-st-charles-party.ts';
@@ -4238,6 +4250,9 @@ export function placeDirectoryRows(input: {
       CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       CA_CIVERA_PARTY_SOURCES.some((s) => s.key === row.directory) ||
       KS_IKELAB_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      KS_LVT_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+      KS_RESULTS_BATCH24_SOURCES.some((s) => s.key === row.directory) ||
+      KS_PARTY_ROSTER_SOURCES.some((s) => s.key === row.directory) ||
       MO_ST_CHARLES_PARTY_SOURCES.some((s) => s.key === row.directory) ||
       MT_SILVER_BOW_PARTY_SOURCES.some((s) => s.key === row.directory) ||
       AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -4441,6 +4456,9 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     CA_CIVERA_PARTY_SOURCES.some((s) => s.key === row.directory) ||
     KS_IKELAB_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    KS_LVT_PARTY_SOURCES.some((s) => s.key === row.directory) ||
+    KS_RESULTS_BATCH24_SOURCES.some((s) => s.key === row.directory) ||
+    KS_PARTY_ROSTER_SOURCES.some((s) => s.key === row.directory) ||
     MO_ST_CHARLES_PARTY_SOURCES.some((s) => s.key === row.directory) ||
     MT_SILVER_BOW_PARTY_SOURCES.some((s) => s.key === row.directory) ||
     AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -7217,8 +7235,22 @@ async function runRosters(
             caCiveraPartyPeriod(ctx.today) &&
             CA_CIVERA_PARTY_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
             (state === 'KS' &&
-              ksIkeLabPeriod(ctx.today) &&
-              KS_IKELAB_PARTY_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+              ((ksIkeLabPeriod(ctx.today) &&
+                KS_IKELAB_PARTY_SOURCES.some(
+                  (s) => stored?.payload.outcomes[s.key] === undefined,
+                )) ||
+                (ksLvtPartyPeriod(ctx.today) &&
+                  KS_LVT_PARTY_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )) ||
+                (ksResultsBatch24Period(ctx.today) &&
+                  KS_RESULTS_BATCH24_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )) ||
+                (ksPartyRosterPeriod(ctx.today) &&
+                  KS_PARTY_ROSTER_SOURCES.some(
+                    (s) => stored?.payload.outcomes[s.key] === undefined,
+                  )))) ||
             (state === 'MO' &&
               moStCharlesPeriod(ctx.today) &&
               MO_ST_CHARLES_PARTY_SOURCES.some(

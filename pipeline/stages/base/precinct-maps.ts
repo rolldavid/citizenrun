@@ -71,6 +71,13 @@ export function resolvePrecinctCountyGeoid(
   entry: PrecinctMapEntry,
   rawCounty: string | number | null | undefined,
 ): string | null {
+  if (entry.county_fips_mode === 'fixed') {
+    const only = entry.counties?.[0];
+    if (only === undefined || !only.startsWith(entry.state_fips) || only.endsWith('000')) {
+      return null;
+    }
+    return only;
+  }
   if (rawCounty === null || rawCounty === undefined) return null;
   const text = String(rawCounty).trim();
   if (text === '') return null;

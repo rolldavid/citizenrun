@@ -115,7 +115,7 @@ function publicPartyRule(directory: string): PartyLabelMap | null {
 }
 
 const PARTY_COMMITTEE_DIRECTORY_RE =
-  /(?:^la-sos-[dr]pec$|-precinct-chairs$|-precinct-committee$|-central-committee$|-elected-pcos$|-(?:dem|rep|republican|democratic)-pcos$|-pcos$|-pcp$|-(?:republican|democratic)-committee$|-county-committee$|-state-committee$|-executive-committee$|-party-committee$|-precinct-committeemen$|^mt-democratic-county-officers$|^wa-republican-county-officers$|^tx-democratic-chairs$|-precinct-delegates$|-committeepersons?$)/u;
+  /(?:^la-sos-[dr]pec$|-precinct-chairs$|-county-chairs$|-precinct-committee$|-central-committee$|-elected-pcos$|-(?:dem|rep|republican|democratic)-pcos$|-pcos$|-pcp$|-(?:republican|democratic)-committee$|-county-committee$|-state-committee$|-executive-committee$|-party-committee$|-precinct-committeemen$|^mt-democratic-county-officers$|^wa-republican-county-officers$|^tx-democratic-chairs$|-precinct-delegates$|-committeepersons?$)/u;
 
 /** True when `directory` is a political party committee reader whose rows belong on party posts only. */
 export function isPartyCommitteeDirectory(directory: string): boolean {
