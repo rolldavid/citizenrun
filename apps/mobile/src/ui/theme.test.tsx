@@ -11,7 +11,7 @@ import { renderWithProviders } from '@/test/render';
 
 import { useFontsReady } from './fonts';
 import { useReducedMotion } from './motion';
-import { ThemeProvider, useTheme } from './theme';
+import { DarkScope, ThemeProvider, useTheme } from './theme';
 import { color } from './tokens';
 import type { Theme, ThemeChoice } from './theme';
 
@@ -173,5 +173,27 @@ describe('ThemeProvider', () => {
     first.unmount();
     renderWithProviders(<DesignProbe />, { theme: 'dark', textScale: 1.3, reducedMotion: true });
     expect(screen.getByTestId('fixture.design').textContent).toBe('dark 1.3 reduced fonts');
+  });
+});
+
+describe('DarkScope', () => {
+  function Probe({ id }: { id: string }): JSX.Element {
+    const { name, textScale } = useTheme();
+    return <Text testID={id}>{`${name} ${String(textScale)}`}</Text>;
+  }
+
+  it('is dark in a light app, keeps its text size and leaves the window alone', () => {
+    render(
+      <ThemeProvider choice="light" textScale={1.3}>
+        <Probe id="fixture.around" />
+        <DarkScope>
+          <Probe id="fixture.inside" />
+        </DarkScope>
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('fixture.around').textContent).toBe('light 1.3');
+    expect(screen.getByTestId('fixture.inside').textContent).toBe('dark 1.3');
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    expect(Array.from(metas, (meta) => meta.getAttribute('content'))).toEqual([color.light.bg]);
   });
 });
