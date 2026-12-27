@@ -63,14 +63,14 @@ function useCardWidth(): number {
   return Math.round(Math.min(width - gutter * 2, room, size.actionCard));
 }
 
-/** The one sentence between the words and the button, or none: why not now, shared before, or what failed. */
+/** The one sentence over the words and the button, or none: why not now, shared before, or what failed. */
 function Said({ vm, t, locale }: Words): JSX.Element | null {
   const now = useNow();
   const { problem, refusal, earlier } = vm;
   if (problem !== null) {
     return (
       <Notice
-        kind={problem === 'offline' ? 'info' : 'error'}
+        kind={problem === 'offline' || problem === 'unknown' ? 'info' : 'error'}
         text={problemWords(problem, t)}
         testID={SHARE_TEST_IDS.notice}
       />
@@ -221,6 +221,8 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
       <Account vm={vm} t={t} />
     ) : (
       <View style={FOOTER}>
+        {/* Beside the button, so it is read before the press however low the window is. */}
+        <Said vm={vm} t={t} locale={locale} />
         {canWrite ? (
           <NoteField
             value={vm.note}
@@ -288,7 +290,6 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
               />
             </View>
           )}
-          {vm.step === 'share' ? <Said vm={vm} t={t} locale={locale} /> : null}
           {low ? footer : null}
         </View>
       </SheetScroll>

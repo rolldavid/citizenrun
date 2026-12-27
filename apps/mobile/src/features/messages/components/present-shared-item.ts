@@ -78,12 +78,14 @@ function sharedPost(
   post: PostView,
   words: SharedWords,
   t: TFunction,
-): Pick<SharedItemCardProps, 'leading' | 'title' | 'lines'> | null {
+): Pick<SharedItemCardProps, 'kind' | 'leading' | 'title' | 'lines'> | null {
   const thing = sharedOf(post);
   if (thing === null) return null;
   const { title, lines, leading } = words.row(thing);
   const by = t('share:by', { handle: post.author.handle });
   return {
+    // Its lines are facts, which are never cut as a caption is.
+    kind: thing.type === 'office' || thing.type === 'result' ? 'office' : 'person',
     title,
     lines: lines.length < LINES ? [...lines, by] : lines,
     leading,

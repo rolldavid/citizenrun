@@ -122,7 +122,7 @@ describe('presentSharedItem', () => {
     const present = (known: SharedWords | null) =>
       presentSharedItem({ type: 'post', post }, `/p/${post.id}`, t, ctx, known);
     expect(present(words(['Fixture Holder', 'Candidate for Mayor']))).toMatchObject({
-      kind: 'post',
+      kind: 'person',
       title: 'Voted yes on SB 12',
       lines: ['Fixture Holder', 'Candidate for Mayor', 'Shared by @test_bell'],
       leading,
