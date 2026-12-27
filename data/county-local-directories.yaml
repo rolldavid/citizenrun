@@ -2099,6 +2099,8 @@
   format: html
   shape: table
   term_date_order: after_name
+  term_end_day:
+    town: '12-31'
   skip_words:
     - federal
     - state
@@ -2123,12 +2125,10 @@
   effective_from: null
   expected_kinds:
     - town
-    - village
-    - city
   county_board: null
   column_split: false
   name_order: first_last
-  notes: Jefferson County Board of Elections HTML table covering town, village, and city offices with printed term dates.
+  notes: Jefferson County Board of Elections HTML table scoped strictly to town offices; city and village councils are read separately from ny-jefferson-councils-directory without duplication.
 
 - directory: ny-lewis-local-directory
   state: NY
@@ -2856,6 +2856,396 @@
   column_split: false
   name_order: first_last
   notes: Tioga County Board of Elections February 2026 elected officials PDF covering towns and villages.
+
+- directory: ny-cortland-local-directory
+  state: NY
+  county: Cortland
+  county_geoid: '36023'
+  publisher: Cortland County
+  landing_url: https://www.cortlandcountyny.gov/DocumentCenter/View/5680/Elected-Officials-2019
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cortlandcountyny.gov/DocumentCenter/View/5680/Elected-Officials-2019
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cortland County 2026 Elected Officials PDF (hosted at the legacy 2019 document URL) printing office heading followed by name, party, first-elected year, and term end year; drops home address lines.
+
+- directory: ny-seneca-local-directory
+  state: NY
+  county: Seneca
+  county_geoid: '36099'
+  publisher: Seneca County
+  landing_url: https://www.senecacountyny.gov/DocumentCenter/View/143/2026-County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.senecacountyny.gov/DocumentCenter/View/143/2026-County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: inline
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Seneca County 2026 County Directory PDF using per-municipality blocks with dotted leader lines and multi-line council listings; prints no term ends and overlays certified winners.
+
+- directory: ny-otsego-local-directory
+  state: NY
+  county: Otsego
+  county_geoid: '36077'
+  publisher: Otsego County
+  landing_url: https://www.otsegocountyny.gov/departments/n-r/planning_department/municipal_information.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.otsegocountyny.gov/departments/n-r/planning_department/municipal_information.php
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - health officer
+    - dog warden
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Otsego County municipal information HTML directory covering towns, villages, and Oneonta city including town justices; strips street addresses and phone lines, closes sections at health officer and appointed headings, and overlays certified winners.
+
+- directory: ny-franklin-local-directory
+  state: NY
+  county: Franklin
+  county_geoid: '36033'
+  publisher: Franklin County
+  landing_url: https://cms8.revize.com/revize/franklincountyny/Document_Center/Administrative/Board%20Of%20Legislators/2021-2030/2026%20County%20Directory.pdf?t=202603261021070
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms8.revize.com/revize/franklincountyny/Document_Center/Administrative/Board%20Of%20Legislators/2021-2030/2026%20County%20Directory.pdf?t=202603261021070
+    pick: direct
+  format: pdf
+  shape: inline
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    town: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - health officer
+    - dog warden
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02-24'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Franklin County February 2026 County Directory PDF covering towns and villages including town justices with bracketed party letters; strips street addresses and overlays certified winners.
+
+- directory: ny-fulton-local-directory
+  state: NY
+  county: Fulton
+  county_geoid: '36035'
+  publisher: Fulton County
+  landing_url: https://www.fultoncountyny.gov/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fultoncountyny.gov/elected-officials
+    pick: direct
+  format: html
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Fulton County Elected Officials HTML table (municipality, title, name, party, term, term up) distinguishing same-name town, city, and village units (Johnstown, Broadalbin, Mayfield).
+
+- directory: ny-wayne-local-directory
+  state: NY
+  county: Wayne
+  county_geoid: '36117'
+  publisher: Wayne County
+  landing_url: https://www.waynecountyny.gov/DocumentCenter/View/22709/Wayne_County_Elected_Officials_Directory_2027_1215-UA
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.waynecountyny.gov/DocumentCenter/View/22709/Wayne_County_Elected_Officials_Directory_2027_1215-UA
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    town: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-12-15'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Wayne County 2027 Elected Officials Directory PDF (dated December 15, 2026) covering towns and villages; held until 2027-01-01 before activating.
+
+- directory: ny-jefferson-councils-directory
+  state: NY
+  county: Jefferson
+  county_geoid: '36045'
+  publisher: Jefferson County
+  landing_url: https://www.jeffersoncountyny.gov/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jeffersoncountyny.gov/elected-officials
+    pick: direct
+  format: html
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Jefferson County Elected Officials HTML table scoped strictly to city and village councils; town offices are read separately from ny-jefferson-local-directory without duplication.
+
+- directory: ny-cattaraugus-local-directory
+  state: NY
+  county: Cattaraugus
+  county_geoid: '36009'
+  publisher: Cattaraugus County
+  landing_url: https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - dog warden
+    - health officer
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-04-15'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cattaraugus County April 15, 2026 native-text County Directory PDF covering towns, villages, cities, and 37 town justices without OCR; strips inline home addresses and mailboxes, skips dog wardens and vacancies, and overlays certified winners.
 
 - directory: ca-ventura-local-directory
   state: CA

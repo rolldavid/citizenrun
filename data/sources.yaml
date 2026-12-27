@@ -65031,7 +65031,7 @@
   url: https://www.jeffersoncountyny.gov/departments/elections/elected-officials
   terms_url: null
   terms_read_on: 2026-12-26
-  basis: 'Official New York county board of elections HTML table of sitting town, village, and city elected officials; public record facts only.'
+  basis: 'Official New York county board of elections HTML table of sitting town elected officials; public record facts only.'
   licence_spdx: null
   attribution: 'Jefferson County Board of Elections'
   robots_checked_on: 2026-12-26
@@ -65040,7 +65040,7 @@
   county_geoid: '36045'
   hosts: [www.jeffersoncountyny.gov]
   fetch_class: adapter
-  notes: 'Table-driven county local directory reader; parses HTML table cells cleanly and drops expired printed terms and contact text.'
+  notes: 'Table-driven county local directory reader; scoped strictly to town offices to avoid duplicating city and village councils read from ny-jefferson-councils-directory, and drops expired printed terms and contact text.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -65361,6 +65361,166 @@
   hosts: [www.tiogacountyny.gov]
   fetch_class: adapter
   notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-cortland-local-directory
+  kind: crawl_host
+  name: 'Cortland County Elected Officials Directory'
+  publisher: 'Cortland County'
+  url: https://www.cortlandcountyny.gov/DocumentCenter/View/5680/Elected-Officials-2019
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cortland County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36023'
+  hosts: [www.cortlandcountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; reads the 2026 edition hosted at the county document path, streamed transiently in memory, filters expired terms, and strips all home addresses and contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-seneca-local-directory
+  kind: crawl_host
+  name: 'Seneca County Directory'
+  publisher: 'Seneca County'
+  url: https://www.senecacountyny.gov/DocumentCenter/View/143/2026-County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Seneca County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36099'
+  hosts: [www.senecacountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, parses dotted leader rows and multi-line council listings, overlays certified winners, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-otsego-local-directory
+  kind: crawl_host
+  name: 'Otsego County Municipal Information Directory'
+  publisher: 'Otsego County'
+  url: https://www.otsegocountyny.gov/departments/n-r/planning_department/municipal_information.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county HTML directory of sitting town, village, and city elected officials and town justices; public record facts only.'
+  licence_spdx: null
+  attribution: 'Otsego County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36077'
+  hosts: [www.otsegocountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, closes sections at appointed headings, overlays certified winners, and strips all street addresses and phone numbers.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-franklin-local-directory
+  kind: crawl_host
+  name: 'Franklin County Directory'
+  publisher: 'Franklin County'
+  url: https://cms8.revize.com/revize/franklincountyny/Document_Center/Administrative/Board%20Of%20Legislators/2021-2030/2026%20County%20Directory.pdf?t=202603261021070
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and village elected officials and town justices; public record facts only.'
+  licence_spdx: null
+  attribution: 'Franklin County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36033'
+  hosts: [cms8.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, parses bracketed party letters and town justice blocks, overlays certified winners, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-fulton-local-directory
+  kind: crawl_host
+  name: 'Fulton County Elected Officials and Terms of Office'
+  publisher: 'Fulton County'
+  url: https://www.fultoncountyny.gov/elected-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county HTML table of sitting town, village, and city elected officials with party and term end dates; public record facts only.'
+  licence_spdx: null
+  attribution: 'Fulton County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36035'
+  hosts: [www.fultoncountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; parses six-column municipality table with party and term end dates, distinguishes same-name towns, villages, and cities, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-wayne-local-directory
+  kind: crawl_host
+  name: 'Wayne County Elected Officials Directory'
+  publisher: 'Wayne County'
+  url: https://www.waynecountyny.gov/DocumentCenter/View/22709/Wayne_County_Elected_Officials_Directory_2027_1215-UA
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of 2027 town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Wayne County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36117'
+  hosts: [www.waynecountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; 2027 edition held until 2027-01-01 before activating, streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-jefferson-councils-directory
+  kind: crawl_host
+  name: 'Jefferson County Municipal Councils Directory'
+  publisher: 'Jefferson County'
+  url: https://www.jeffersoncountyny.gov/elected-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county HTML table of sitting city and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Jefferson County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36045'
+  hosts: [www.jeffersoncountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; scoped strictly to city and village councils to avoid duplicating town offices read from ny-jefferson-local-directory, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-cattaraugus-local-directory
+  kind: crawl_host
+  name: 'Cattaraugus County Directory'
+  publisher: 'Cattaraugus County'
+  url: https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county native-text directory PDF of sitting town, village, and city elected officials including town justices; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cattaraugus County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36009'
+  hosts: [www.cattco.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; reads the April 15, 2026 text PDF directly without OCR, captures town justices while skipping vacancies and dog wardens, overlays certified winners, and strips inline private addresses and mailboxes.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

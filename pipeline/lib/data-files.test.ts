@@ -3577,7 +3577,7 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 92 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 100 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -3585,10 +3585,10 @@ describe('data/county-local-directories.yaml', () => {
     const ny = byState('NY');
     const wa = byState('WA');
     const tx = byState('TX');
-    expect(entries).toHaveLength(92);
+    expect(entries).toHaveLength(100);
     expect(ca).toHaveLength(10);
     expect(wi).toHaveLength(31);
-    expect(ny).toHaveLength(25);
+    expect(ny).toHaveLength(33);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(2);
@@ -3599,7 +3599,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(92);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(100);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('or-umatilla-local-directory');
@@ -3609,12 +3609,20 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-niagara-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-tioga-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-warren-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cortland-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-seneca-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-otsego-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-franklin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-fulton-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-wayne-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
-    ).toEqual(['Clinton', 'Warren']);
+    ).toEqual(['Clinton', 'Warren', 'Wayne']);
     expect(ny.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
       'Broome',
       'Delaware',
@@ -3623,6 +3631,19 @@ describe('data/county-local-directories.yaml', () => {
     ]);
     expect(ny.find((entry) => entry.county === 'Cayuga')?.edition_date).toBe('2026-04-15');
     expect(ny.find((entry) => entry.county === 'Erie')?.format).toBe('xlsx');
+    expect(ny.find((entry) => entry.directory === 'ny-cattaraugus-local-directory')).toMatchObject({
+      edition_date: '2026-04-15',
+      format: 'pdf',
+      landing_url:
+        'https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf',
+      column_split: false,
+    });
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-local-directory')?.expected_kinds,
+    ).toEqual(['town']);
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-councils-directory')?.expected_kinds,
+    ).toEqual(['city', 'village']);
     expect(
       entries.find((e) => e.directory === 'or-umatilla-local-directory')?.voter_report_kind,
     ).toBe('or_dp012a');
