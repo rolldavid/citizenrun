@@ -43,7 +43,9 @@ const TILE: ViewStyle = {
   padding: space.x3 + space.pip,
   borderRadius: radius.row,
 };
-// The action card's: its stacked actions, its date and its meters.
+// Beside the page: the action card and the map under it.
+const RAIL: ViewStyle = { gap: space.x4 };
+// The action card's: its stacked actions and its date.
 const CARD: ViewStyle = { gap: space.x3, padding: space.cardPadding, borderRadius: radius.card };
 
 /** Out of a screen reader's way: every block after the first, which says nothing new. */
@@ -62,7 +64,7 @@ export type OfficeLoadingProps = {
 /**
  * The office page while it loads, in the page's own frame: the hero with bars for its words, two
  * tiles over its edge, lines of text, and the actions as a bar under the page or as the card beside
- * it. The hero is where a card's transition lands and waits for the office (MO-card-to-page).
+ * it, with the map's block under that. The hero is where a card's transition lands and waits for the office (MO-card-to-page).
  */
 export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Element {
   const theme = useTheme();
@@ -87,7 +89,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
       testID={OFFICE_TEST_IDS.loading}
     >
       <View style={[FILL, frame.area, frame.inside]}>
-        <View style={frame.hero}>
+        <View style={frame.hero} onLayout={frame.onHeroLayout}>
           <HeroTarget
             kind="cardToPage"
             heroKey={heroKey}
@@ -111,10 +113,12 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
         </View>
         {frame.wide ? (
           <View {...QUIET} style={frame.rail}>
-            <View style={[frame.card, CARD, ...surface]}>
-              <Skeleton shape="block" height={size.actionRow} />
-              <Skeleton shape="block" height={size.target} />
-              <Skeleton shape="line" lines={2} />
+            <View style={[...frame.card, RAIL]}>
+              <View style={[CARD, ...surface]}>
+                <Skeleton shape="block" height={size.actionRow} />
+                <Skeleton shape="block" height={size.target} />
+              </View>
+              <Skeleton shape="block" height={size.mapCardWide + size.target} />
             </View>
           </View>
         ) : null}

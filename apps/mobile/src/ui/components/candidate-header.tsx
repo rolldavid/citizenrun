@@ -29,9 +29,9 @@ export type CandidateHeaderProps = {
   photoCredit: string | null;
   /** The one or two solid buttons: Follow, then "I'll help". */
   actions: readonly ReactElement[];
-  /** The buttons that are words alone, in a row of their own under the solid ones. */
+  /** The buttons that are words alone: after the solid ones, or on a phone in a row under them. */
   quiet: readonly ReactElement[];
-  /** The way to the page's menu, after them all. */
+  /** The way to the page's menu, right after the solid buttons. */
   more?: ReactElement | null;
   linkTestID: string;
   testID: string;
@@ -51,15 +51,20 @@ const NAME_ROW: ViewStyle = {
   rowGap: space.x1,
 };
 const NAME: ViewStyle = { flexShrink: 1, maxWidth: '100%' };
+const ALONE: ViewStyle = { marginLeft: 'auto' };
+// Beside the photo two quiet buttons fit the row of the solid ones; more of them take a row of their own.
+const QUIET_IN_ROW = 2;
 const BUTTONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: space.x2,
 };
-const QUIET: ViewStyle = { ...BUTTONS, columnGap: space.x1 };
+// The words of a quiet button stand in from its edge: the row starts them on the header's own.
+const QUIET: ViewStyle = { ...BUTTONS, columnGap: space.x1, marginLeft: -space.x2 };
 const ROWS: ViewStyle = { gap: space.x2 };
-// Beside the photo the buttons keep the step from the words that the header keeps on a phone.
+// Beside the photo the buttons keep a step from the words, as on a phone.
+const ROW_WIDE: ViewStyle = { ...BUTTONS, paddingTop: space.x1 };
 const ROWS_WIDE: ViewStyle = { ...ROWS, paddingTop: space.x1 };
 
 function row(items: readonly ReactElement[]): JSX.Element[] {
@@ -69,7 +74,8 @@ function row(items: readonly ReactElement[]): JSX.Element[] {
 /**
  * C-CandidateHeader: the top of the page of a candidate or an officeholder. The round photo or the
  * initials, the name with one tag, one line that says what the person runs for or holds, then the
- * buttons: the solid ones in one row, and the quiet ones in the next.
+ * buttons: the solid ones and then the quiet ones, in one row beside the photo where they fit it and in
+ * two on a phone.
  * Every person gets the same header, and nothing in it takes a party's color.
  */
 export function CandidateHeader({
@@ -100,22 +106,23 @@ export function CandidateHeader({
         {photoCredit === null || image === null ? null : <PhotoCredit text={photoCredit} />}
       </View>
     );
-  // The page's menu ends the last row, beside the solid buttons where there is no quiet one.
+  const alone = actions.length === 0 && quiet.length === 0;
   const buttons =
-    actions.length === 0 && quiet.length === 0 && more === null ? null : (
+    alone && (more === null || !compact) ? null : compact || quiet.length > QUIET_IN_ROW ? (
       <View style={compact ? ROWS : ROWS_WIDE}>
-        {actions.length === 0 ? null : (
+        {actions.length === 0 && more === null ? null : (
           <View style={BUTTONS}>
             {row(actions)}
-            {quiet.length === 0 ? more : null}
-          </View>
-        )}
-        {quiet.length === 0 && actions.length > 0 ? null : (
-          <View style={QUIET}>
-            {row(quiet)}
             {more}
           </View>
         )}
+        {quiet.length === 0 ? null : <View style={QUIET}>{row(quiet)}</View>}
+      </View>
+    ) : (
+      <View style={ROW_WIDE}>
+        {row(actions)}
+        {row(quiet)}
+        {more}
       </View>
     );
   return (
@@ -131,6 +138,8 @@ export function CandidateHeader({
               </Text>
             </View>
             {tag}
+            {/* With no button to stand after, the menu ends the name's own line. */}
+            {compact || !alone ? null : <View style={ALONE}>{more}</View>}
           </View>
           {line}
           {meta === null ? null : (

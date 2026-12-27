@@ -197,7 +197,7 @@ describe('poster checks', () => {
     }
   });
 
-  it('the district is whole, inside the margin, and stands on the base line', () => {
+  it('the picture is whole, inside the margin, and stands on the base line', () => {
     for (const name of FIXTURE_NAMES) {
       const { district, column } = layoutPoster(modelOf(POSTER_FIXTURES[name]));
       expect(district.x + district.size, name).toBe(RIGHT);
@@ -213,10 +213,6 @@ describe('poster checks', () => {
       y: 482,
       size: 420,
     });
-    const markup = markupOf('sleeperUncontested', 'light');
-    expect(markup).toContain(
-      `<g transform="translate(594 482) scale(0.42)"><path d="M150 90 L610 0 L1000 250 L900 700 L540 1000 L170 870 L0 430 Z" fill="${CARD_COLORS.light.posterText}" fill-rule="evenodd"></path></g>`,
-    );
   });
 
   it('a longer statement leaves a smaller district, never under its least size', () => {
@@ -319,10 +315,10 @@ describe('poster checks', () => {
     });
   });
 
-  it("with no outline the drawing stands in the district's place on a white plate", () => {
+  it('the drawing stands on a white plate, or the place of a seat in its state', () => {
     const colors = CARD_COLORS.light;
     const model = modelOf(POSTER_FIXTURES.noOutline);
-    expect(model.outline).toBeNull();
+    expect(model.place).toBeNull();
     const markup = markupOf('noOutline', 'light');
     expect(markup).toContain(
       `<rect x="594" y="482" width="420" height="420" fill="${colors.onHero}" rx="28"></rect>`,
@@ -333,9 +329,18 @@ describe('poster checks', () => {
     // Its roles are the poster's own, the same in both themes: a flat body in the poster blue.
     // The one linear gradient is the ground's.
     expect(markup.split('<linearGradient').length - 1).toBe(1);
-    // The other posters draw the outline and no plate.
-    expect(markupOf('sleeperUncontested', 'light')).toContain('M150 90 L610 0');
-    expect(markupOf('sleeperUncontested', 'light')).not.toContain('scale(3.792)');
+    // A seat that is lent its drawing: the state in its tint and the district on it, once.
+    for (const theme of THEMES) {
+      const seat = markupOf('inItsState', theme);
+      expect(seat).toContain(`<rect x="594" y="482" width="420" height="420"`);
+      expect(seat).toContain(`fill="${CARD_COLORS.light.placeTint}"`);
+      expect(seat.split('M150 90 L610 0').length - 1).toBe(1);
+      expect(seat).not.toContain('scale(3.792)');
+      // A small one has a pin and no shape.
+      const small = markupOf('pinInItsState', theme);
+      expect(small).not.toContain('M150 90 L610 0');
+      expect(small).toContain(`fill="${colors.accent}"`);
+    }
   });
 
   it('the results posters say whether the result is final', () => {

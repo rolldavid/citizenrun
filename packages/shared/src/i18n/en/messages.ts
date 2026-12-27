@@ -45,7 +45,7 @@ export const messages = {
     remove: 'Remove message',
     report: 'Report message',
   },
-  composer: { placeholder: 'Message' },
+  composer: { placeholder: 'Message', placeholderTo: 'Message {{name}}' },
   request: {
     question: 'Accept this message request?',
     accept: 'Accept',

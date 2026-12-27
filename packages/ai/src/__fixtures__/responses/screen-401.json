@@ -1,0 +1,20 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 401,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_23"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "authentication_error",
+      "message": "invalid x-api-key"
+    },
+    "request_id": "req_fixture_screen_23"
+  }
+}

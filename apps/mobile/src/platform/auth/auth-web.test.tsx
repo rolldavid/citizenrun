@@ -153,6 +153,25 @@ describe('prepare', () => {
   });
 });
 
+describe('room', () => {
+  it('is kept for every provider the build may offer, and after the answer for those that came', async () => {
+    const none = await load();
+    expect(none.room(44)).toEqual({ apple: 0, google: 0 });
+
+    env.appleServicesId = 'svc.example.test';
+    env.googleWebClientId = 'fixture-web.apps.googleusercontent.com';
+    const auth = await load();
+    expect(auth.room(44)).toEqual({ apple: 44, google: 44 });
+    expect(document.querySelectorAll('script')).toHaveLength(0);
+    const result = auth.prepare();
+    expect(auth.room(44)).toEqual({ apple: 44, google: 44 });
+    scriptsFor(APPLE_SCRIPT)[0]?.dispatchEvent(new Event('error'));
+    scriptsFor(GOOGLE_SCRIPT)[0]?.dispatchEvent(new Event('load'));
+    await result;
+    expect(auth.room(44)).toEqual({ apple: 0, google: 44 });
+  });
+});
+
 describe('the Apple button', () => {
   it('draws the container Apple JS reads', async () => {
     env.appleServicesId = 'svc.example.test';

@@ -407,7 +407,8 @@ describe('presentCommittee', () => {
     expect(made.changes.rows).toEqual([
       {
         date: 'Wednesday, November 18, 2026',
-        subject: { label: NAME, href: `/committees/${FEC_ID}` },
+        // The page is not linked to itself.
+        subject: null,
         line: 'Corrected on Wednesday, November 18, 2026 after a report. The next data update will carry the correction.',
       },
     ]);

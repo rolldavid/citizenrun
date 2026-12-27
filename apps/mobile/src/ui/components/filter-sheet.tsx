@@ -38,6 +38,8 @@ const DETENTS = ['content'] as const;
 // A section starts a step below the one before it.
 const SECTION_AFTER: ViewStyle = { marginTop: space.x6 };
 const SECTION_AFTER_CLOSE: ViewStyle = { marginTop: space.x4 };
+// The first section stands a step below the sheet's title.
+const SHEET_BODY: ViewStyle = { paddingTop: space.x2 };
 // The popover keeps a small margin round what it holds; the sections take the rest of theirs.
 const POPOVER_BODY: ViewStyle = { padding: space.x2 };
 // The foot runs to the popover's edges and stays while the sections scroll over it.
@@ -184,7 +186,7 @@ export function FilterSheet({
         </SheetFoot>
       }
     >
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={SHEET_BODY}>
         <Sections sections={sections} />
       </ScrollView>
     </Sheet>

@@ -2,7 +2,11 @@ import type { ErrorCode } from '@citizenrun/shared';
 import type { ComponentType } from 'react';
 
 import type { SignUpMethod } from '@/lib/view-models/sign-up.types';
-import type { AppleSignInButtonProps, GoogleSignInButtonProps } from '@/platform/auth'; // PC6C-18
+import type {
+  AppleSignInButtonProps,
+  GoogleSignInButtonProps,
+  ProviderRoom,
+} from '@/platform/auth'; // PC6C-18
 
 export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'agreements' | 'finishing';
 
@@ -21,6 +25,8 @@ export type SignInViewModel = {
   googleButton: Bound<GoogleSignInButtonProps> | null;
   /** Whether the buttons offered are drawn: each draws nothing until the server's first answer. */
   providersDrawn: boolean;
+  /** The height kept for each button from the first drawing on, so nothing moves when one comes late or never. */
+  providersRoom: ProviderRoom;
   /** True once it is known that no provider is offered: the address is then all the first stage asks. */
   onlyEmail: boolean;
   notice: {

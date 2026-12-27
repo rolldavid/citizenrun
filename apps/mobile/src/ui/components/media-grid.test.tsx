@@ -245,10 +245,10 @@ function frameOf(cell: HTMLElement): HTMLElement {
 }
 
 /** The outline drawn over a cell under a pointer or with focus: a 2-point rule inside its box. */
-function outlinesIn(part: HTMLElement): HTMLElement[] {
+function outlinesIn(part: HTMLElement, width: number = rule.tab): HTMLElement[] {
   return [...part.querySelectorAll<HTMLElement>('*')].filter(
     (each) =>
-      each.style.position === 'absolute' && each.style.borderTopWidth === `${String(rule.tab)}px`,
+      each.style.position === 'absolute' && each.style.borderTopWidth === `${String(width)}px`,
   );
 }
 
@@ -670,6 +670,27 @@ describe('MediaGrid', () => {
     expect(inset()).toBeUndefined();
     // The window the cases after this one draw in.
     setViewport(1024, 768);
+  });
+
+  it('the focus ring stands inside a cell where the grid touches the edges of the window', () => {
+    const offsetOf = (state: Parameters<typeof draw>[0], width: number): string => {
+      const [cell] = cellsOf(draw(state, width, {}, { focused: true }), state);
+      const ringed = [cell, ...(cell?.querySelectorAll<HTMLElement>('*') ?? [])].find(
+        (part) => part?.style.outlineOffset !== undefined && part.style.outlineOffset !== '',
+      );
+      return ringed?.style.outlineOffset ?? 'none';
+    };
+    setViewport(390, 844);
+    expect(offsetOf(STATES.explore, 390)).toBe(`-${String(rule.focus)}px`);
+    // What the cell shows would hide the ring under it, so the cell's own line is drawn as the ring.
+    for (const cell of cellsOf(screen.getByTestId(STATES.explore.testID), STATES.explore)) {
+      expect(outlinesIn(cell)).toHaveLength(0);
+      const [outline] = outlinesIn(cell, rule.focus);
+      expect(outline?.style.borderTopColor).toBe(written(color.light.focusRing));
+    }
+    expect(offsetOf(STATES.explore, 358)).toBe(`${String(rule.focusGap)}px`);
+    setViewport(1024, 768);
+    expect(offsetOf(STATES.explore, 390)).toBe(`${String(rule.focusGap)}px`);
   });
 
   it('the hover outline', () => {

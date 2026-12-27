@@ -26,7 +26,7 @@ import { FollowListSheet } from './follow-list-sheet';
 import { HelpNotice } from './help-button';
 import { MoreButton } from './more-button';
 import { PostGrid } from './post-grid';
-import { CenteredTabs } from './profile-tabs';
+import { ProfileTabsRow } from './profile-tabs';
 import { useUserT } from './use-user-t';
 import { UserHeader } from './user-header';
 import { USER_TEST_IDS } from './user-test-ids';
@@ -143,7 +143,8 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
       data={data}
       stale={stale}
       more={
-        items.length === 0 ? null : (
+        // On a phone the bar over the header holds the menu.
+        items.length === 0 || compact ? null : (
           <MoreButton anchor={anchor} onPress={openMenu} t={t} testID="profile.more" />
         )
       }
@@ -180,7 +181,7 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
       {running.length === 0 ? (
         <View style={NO_TABS} />
       ) : (
-        <CenteredTabs>
+        <ProfileTabsRow>
           <Tabs
             tabs={[
               { id: 'posts', label: t('profile:tabs.posts') },
@@ -193,7 +194,7 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
             label={t('profile:tabs.sections')}
             testID="profile.tab"
           />
-        </CenteredTabs>
+        </ProfileTabsRow>
       )}
     </View>
   );

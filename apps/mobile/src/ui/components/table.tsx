@@ -116,6 +116,15 @@ const RING_ROOM: ViewStyle = { paddingBottom: rule.focus + rule.focusGap };
 const START: ViewStyle = { alignItems: 'flex-start' };
 const END: ViewStyle = { alignItems: 'flex-end' };
 const CARDS: ViewStyle = { gap: space.x3 };
+// A card that opens something keeps room for the mark at its right edge.
+const CARD_OPENS: ViewStyle = { ...CARDS, paddingRight: space.x8 };
+const INDICATOR: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: space.cardPadding,
+  justifyContent: 'center',
+};
 const FIELD: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -429,7 +438,7 @@ export function Table({
           const opensRow = row.onPress !== undefined || row.href !== undefined;
           const content = (
             <GroupCard>
-              <View style={CARDS}>
+              <View style={opensRow ? CARD_OPENS : CARDS}>
                 {columnsOf(row).map((column, index) => (
                   <View key={column.id} style={FIELD}>
                     <View style={FIELD_NAME}>
@@ -438,10 +447,13 @@ export function Table({
                       </Text>
                     </View>
                     <View style={FIELD_VALUE}>{valueOf(row, column)}</View>
-                    {index === 0 && opensRow ? reflowIndicator : null}
                   </View>
                 ))}
               </View>
+              {opensRow && reflowIndicator !== undefined ? (
+                // It belongs to the card, not to one of its lines: the whole card opens.
+                <View style={INDICATOR}>{reflowIndicator}</View>
+              ) : null}
             </GroupCard>
           );
           if (!opensRow)

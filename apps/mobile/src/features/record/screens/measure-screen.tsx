@@ -13,6 +13,7 @@ import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
+import { RowsCard } from '@/ui/components/rows-card';
 import { Rule } from '@/ui/components/rule';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -86,7 +87,8 @@ const CONFIDENCE: ViewStyle = {
   marginTop: space.x2,
 };
 const GIVES_WAY: ViewStyle = { flexShrink: 1 };
-const CONTROL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x3 };
+const CONTROL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x3, marginLeft: -space.x2 };
+const CARDS: ViewStyle = { gap: space.x2 };
 const NOTE: ViewStyle = { marginTop: space.x4 };
 // The versions table's columns: together as wide as the page's column, so the table fits where the
 // column has its full width and stacks its fields where it has not. A date and
@@ -456,12 +458,13 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
               />
             }
           />
-          {p.labels.map((label, index) => (
-            <View key={label.id}>
-              {index === 0 ? null : <Rule variant="soft" />}
-              <LabelItem label={label} />
-            </View>
-          ))}
+          <View style={CARDS}>
+            {p.labels.map((label) => (
+              <RowsCard key={label.id}>
+                <LabelItem label={label} />
+              </RowsCard>
+            ))}
+          </View>
           {labelReport === null ? null : (
             <View style={CONTROL}>
               <ReportButton control={labelReport} testID={MEASURE_TEST_IDS.report} />
@@ -478,15 +481,16 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
               </Text>
             </View>
           ) : (
-            p.rollCalls.map((roll, index) => (
-              <View key={roll.id}>
-                {index === 0 ? null : <Rule variant="soft" />}
-                <MeasureRollCall
-                  {...roll}
-                  testID={`${MEASURE_TEST_IDS.rollCall}-${String(index)}`}
-                />
-              </View>
-            ))
+            <View style={CARDS}>
+              {p.rollCalls.map((roll, index) => (
+                <RowsCard key={roll.id}>
+                  <MeasureRollCall
+                    {...roll}
+                    testID={`${MEASURE_TEST_IDS.rollCall}-${String(index)}`}
+                  />
+                </RowsCard>
+              ))}
+            </View>
           )}
         </View>
 
@@ -499,15 +503,15 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
               </Text>
             </View>
           ) : (
-            p.changes.map((change, index) => (
-              <View key={index}>
-                {index === 0 ? null : <Rule variant="soft" />}
+            <RowsCard>
+              {p.changes.map((change, index) => (
                 <LabelChangeRow
+                  key={index}
                   {...change}
                   testID={`${MEASURE_TEST_IDS.change}-${String(index)}`}
                 />
-              </View>
-            ))
+              ))}
+            </RowsCard>
           )}
         </View>
 

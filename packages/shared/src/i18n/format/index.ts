@@ -3,7 +3,7 @@ export { formatDate } from './date.ts';
 export { formatInstant } from './format-instant.ts';
 export type { DateStyle } from './date.ts';
 export { formatLocalTime, US_ZONE_NAMES } from './local-time.ts';
-export { formatMoney } from './money.ts';
+export { formatMoney, formatWholeMoney } from './money.ts';
 export { formatNumber } from './number.ts';
 export { formatPercent, formatShare } from './percent.ts';
 export { RELATIVE_AGE_LIMITS, relativeAge } from './relative-age.ts';

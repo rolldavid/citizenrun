@@ -17,7 +17,6 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 // The steps C-ProfileHeader keeps round its words from medium up.
 const WIDE: ViewStyle = {
   paddingTop: space.x2,
-  paddingHorizontal: space.x4,
   paddingBottom: space.x6,
 };
 const LINES: ViewStyle = { flex: 1, minWidth: 0 };

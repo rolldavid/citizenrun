@@ -30,6 +30,11 @@ export type OfficeCardContext = {
   viewerIssueIds: readonly string[];
   onOpenSources: () => void;
   onOpenEffort: () => void;
+  /**
+   * What the canvas over the rows says of the closing: its date, or its date and its hour. The card
+   * does not say it a second time.
+   */
+  canvasCloses?: 'date' | 'dateAndTime' | null;
   testID: string;
 };
 
@@ -88,8 +93,8 @@ function impactPhrase(office: OfficeSummary, t: TFunction): string | null {
     : t('office:meter.impact.low', { issue });
 }
 
-/** The closing line under the card, from the office's headline deadline at `ctx.now`. */
-function closingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+/** The office's headline deadline at `ctx.now`, as the closing line takes it. */
+function closingInput(office: OfficeSummary, t: TFunction, ctx: CardContext): ClosingInput {
   const deadline = office.filingDeadline;
   const zone = deadline?.timezone ?? office.jurisdiction.timezone;
   let state: ClosingInput['state'];
@@ -106,18 +111,40 @@ function closingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): str
       ctx.now,
     ).state;
   }
-  return closingLineText(
-    {
-      state,
-      date: deadline === null ? null : deadlineDate(deadline.date, zone, ctx),
-      // A closing hour only where a source states one, in its own zone.
-      time:
-        deadline === null || deadline.time === null
-          ? null
-          : formatLocalTime(deadline.time, zone, t),
-    },
-    t,
-  );
+  return {
+    state,
+    date: deadline === null ? null : deadlineDate(deadline.date, zone, ctx),
+    // A closing hour only where a source states one, in its own zone.
+    time:
+      deadline === null || deadline.time === null ? null : formatLocalTime(deadline.time, zone, t),
+  };
+}
+
+/**
+ * The closing line and the cost line. Under a canvas that states the closing date no line repeats
+ * it: what is left, the hour where the canvas has none, and the caution, ends the cost line.
+ */
+function closingAndCost(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+  canvasCloses: OfficeCardContext['canvasCloses'],
+): Pick<OfficeCardProps, 'closingLine' | 'costLine'> {
+  const closing = closingInput(office, t, ctx);
+  const cost = costLine(office, t, ctx);
+  if (closing.state !== 'open' || canvasCloses === undefined || canvasCloses === null) {
+    return { closingLine: closingLineText(closing, t), costLine: cost };
+  }
+  const hour =
+    closing.time === null || canvasCloses === 'dateAndTime'
+      ? null
+      : t('feed:card.closesAtHour', { time: closing.time });
+  return {
+    closingLine: null,
+    costLine: [cost, hour, t('common:confirmBeforeFiling')]
+      .filter((part): part is string => part !== null)
+      .join(' '),
+  };
 }
 
 /** The pay of an office known only as its maximum, as a sentence; null when the pay is known or no maximum is. */
@@ -266,9 +293,8 @@ export function presentOfficeCard(
     impact: scored
       ? meter(t('office:meter.impactName'), office.impact, impactPhrase(office, t))
       : null,
-    closingLine: closingLine(office, t, ctx),
+    ...closingAndCost(office, t, ctx, card.canvasCloses),
     winLine: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.card),
-    costLine: costLine(office, t, ctx),
     source: {
       confidence,
       text: sourceText(confidence, t),

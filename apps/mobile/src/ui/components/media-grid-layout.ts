@@ -1,3 +1,4 @@
+import type { Layout } from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
 
 /**
@@ -10,6 +11,14 @@ export function mediaGridLayout(input: { width: number; columns: number; gap: nu
 } {
   const cellWidth = (input.width - input.gap * (input.columns - 1)) / input.columns;
   return { cellWidth, narrow: cellWidth < size.canvasMinCell };
+}
+
+/** Whether a grid of this width runs across a phone's whole window, where a corner is square. */
+export function atWindowEdges(
+  layout: Pick<Layout, 'breakpoint' | 'mainWidth'>,
+  width: number,
+): boolean {
+  return layout.breakpoint === 'compact' && width >= layout.mainWidth;
 }
 
 export type CellCorners = {

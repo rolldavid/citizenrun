@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { breakpoints, color, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { FollowButton } from './follow-button';
@@ -358,7 +358,10 @@ describe('ProfileHeader', () => {
         expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe(
           'Renee Castillo',
         );
-        expect(within(header).getByText('@renee.castillo')).toBeDefined();
+        // On a phone the bar over the page holds the handle.
+        expect(within(header).queryAllByText('@renee.castillo'), theme).toHaveLength(
+          viewport[0] < breakpoints.medium ? 0 : 1,
+        );
         // No bio, no link and no counts.
         expect(header.textContent, theme).not.toMatch(/Riverbend|example\.test|followers/);
         expect(reached(header), theme).toEqual([`${STATES.userBlocked.testID}-unblock`]);
@@ -391,7 +394,9 @@ describe('ProfileHeader', () => {
       setViewport(viewport[0], viewport[1]);
       const header = draw(STATES.ownProfile);
       expect(avatarOf(header).textContent).toBe('JM');
-      expect(within(header).getByText('@jomarsh')).toBeDefined();
+      expect(within(header).queryAllByText('@jomarsh')).toHaveLength(
+        viewport[0] < breakpoints.medium ? 0 : 1,
+      );
       expect(within(header).getByText('Alder. Night shift, day questions.')).toBeDefined();
       expect(
         within(header)

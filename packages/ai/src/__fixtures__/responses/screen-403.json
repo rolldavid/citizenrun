@@ -1,0 +1,20 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 403,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_24"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "permission_error",
+      "message": "Your API key does not have permission to use the specified resource."
+    },
+    "request_id": "req_fixture_screen_24"
+  }
+}

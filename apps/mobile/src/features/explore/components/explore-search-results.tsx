@@ -1,17 +1,18 @@
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
 import { useMemo } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { hasFinePointer } from '@/lib/pointer';
 import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { ChipRow } from '@/ui/components/chip-row';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { FollowButton } from '@/ui/components/follow-button';
-import { Icon } from '@/ui/components/icon';
+import { keepTogether } from '@/ui/components/keep-together';
 import { List } from '@/ui/components/list';
-import { ListRow, RowNameContext } from '@/ui/components/list-row';
+import { ListRow, RowNameContext, RowTintContext } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { PersonRow } from '@/ui/components/person-row';
@@ -26,6 +27,8 @@ import type { ExploreSearch } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import type { ExploreFieldState } from './explore-search-row';
+import { firstResult, keyOfRow, shownRows } from './search-rows';
+import type { SearchHead, SearchRow } from './search-rows';
 import { errorSentence, useExploreT } from './use-explore-t';
 
 export type ExploreSearchResultsProps = {
@@ -34,21 +37,6 @@ export type ExploreSearchResultsProps = {
   ctx: CardContext;
 };
 
-type Head = 'places' | 'offices' | 'people' | 'accounts';
-
-type Row =
-  | { kind: 'head'; id: Head }
-  | { kind: 'place'; id: string; label: string }
-  | { kind: 'office'; entry: OfficeEntry }
-  | { kind: 'person'; entry: PersonEntry }
-  | { kind: 'account'; entry: UserEntry };
-
-const RESULT_KIND = {
-  places: 'place',
-  offices: 'office',
-  people: 'person',
-  accounts: 'account',
-} as const;
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const EXAMPLES: ViewStyle = { paddingVertical: space.x4, gap: space.x2 };
 const FILTERS: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x1 };
@@ -59,51 +47,28 @@ const STATE: ViewStyle = { paddingTop: space.x4 };
 /** A handle as it is written. */
 const AT = '@';
 
-/** The rows in their order: each section's head, then its rows; a section with no rows has no head. */
-function rowsOf(search: ExploreSearch): Row[] {
-  const rows: Row[] = [];
-  if (search.places.length > 0) {
-    rows.push({ kind: 'head', id: 'places' });
-    for (const place of search.places) {
-      rows.push({ kind: 'place', id: place.id, label: place.label });
-    }
-  }
-  if (search.offices.length > 0) {
-    rows.push({ kind: 'head', id: 'offices' });
-    for (const entry of search.offices) {
-      rows.push({ kind: 'office', entry });
-    }
-  }
-  if (search.people.length > 0) {
-    rows.push({ kind: 'head', id: 'people' });
-    for (const entry of search.people) {
-      rows.push({ kind: 'person', entry });
-    }
-  }
-  if (search.users.length > 0) {
-    rows.push({ kind: 'head', id: 'accounts' });
-    for (const entry of search.users) {
-      rows.push({ kind: 'account', entry });
-    }
-  }
-  return rows;
+/** The room a result stands in; `next` marks the one that Enter in the search field opens. */
+function Result({ next, children }: { next: boolean; children: ReactNode }): JSX.Element {
+  return (
+    <View style={RESULT}>
+      <RowTintContext.Provider value={next}>{children}</RowTintContext.Provider>
+    </View>
+  );
 }
 
-function keyOf(row: Row): string {
-  switch (row.kind) {
-    case 'head':
-      return `head:${row.id}`;
-    case 'place':
-      return `place:${row.id}`;
-    case 'office':
-      return `office:${row.entry.office.id}`;
-    case 'person':
-      return `person:${row.entry.person.id}`;
-    case 'account':
-      return `account:${row.entry.user.id}`;
-    default:
-      return assertNever(row);
-  }
+/** A place among the results: a press shows its offices. */
+function PlaceResult({ label, onOpen }: { label: string; onOpen: () => void }): JSX.Element {
+  return (
+    <ListRow
+      size="regular"
+      form="floating"
+      leading={<OfficeTile illustration={null} icon="pin" size="md" decorative={true} />}
+      title={label}
+      trailing={{ kind: 'chevron' }}
+      onPress={onOpen}
+      testID={EXPLORE_TEST_IDS.searchPlace}
+    />
+  );
 }
 
 /**
@@ -138,7 +103,7 @@ function OfficeResult({
           <View>
             <WordSpace />
             <Text role="caption" tone="secondary">
-              {row.line}
+              {keepTogether(row.line)}
             </Text>
             {row.deadline === null ? null : (
               <>
@@ -270,14 +235,16 @@ export function ExploreSearchResults({
 }: ExploreSearchResultsProps): JSX.Element {
   const { t } = useExploreT();
   const { breakpoint, gutter } = useBreakpoint();
-  const rows = useMemo(() => rowsOf(search), [search]);
-
   const { kind: choice, onKind: setChoice } = field;
-  const kinds = rows.flatMap((row) => (row.kind === 'head' ? [row.id] : []));
+  const {
+    all: rows,
+    kinds,
+    selected,
+    shown,
+  } = useMemo(() => shownRows(search, choice), [search, choice]);
   const mixed = search.status === 'ready' && kinds.length > 1;
-  const selected = mixed ? (kinds.find((kind) => kind === choice) ?? 'all') : 'all';
-  const shown =
-    selected === 'all' ? rows : rows.filter((row) => row.kind === RESULT_KIND[selected]);
+  const first = hasFinePointer() ? firstResult(search, choice, field.text) : null;
+  const next = first === null ? null : keyOfRow(first);
 
   if (search.status === 'error') {
     return (
@@ -306,7 +273,7 @@ export function ExploreSearchResults({
     );
   }
 
-  const head = (id: Head): string => {
+  const head = (id: SearchHead): string => {
     switch (id) {
       case 'places':
         return t('explore:search.places');
@@ -338,10 +305,10 @@ export function ExploreSearchResults({
           />
         </View>
       ) : null}
-      <List<Row>
+      <List<SearchRow>
         key={selected}
         items={shown}
-        keyOf={keyOf}
+        keyOf={keyOfRow}
         typeOf={(row) => row.kind}
         status={search.status === 'loading' ? 'loading' : 'ready'}
         loadingShape="row"
@@ -357,33 +324,32 @@ export function ExploreSearchResults({
               );
             case 'place':
               return (
-                <ListRow
-                  size="compact"
-                  leading={<Icon name="pin" size="medium" tone="secondary" />}
-                  title={row.label}
-                  onPress={() => {
-                    search.onSelectPlace(row.id);
-                  }}
-                  testID={EXPLORE_TEST_IDS.searchPlace}
-                />
+                <Result next={keyOfRow(row) === next}>
+                  <PlaceResult
+                    label={row.label}
+                    onOpen={() => {
+                      search.onSelectPlace(row.id);
+                    }}
+                  />
+                </Result>
               );
             case 'office':
               return (
-                <View style={RESULT}>
+                <Result next={keyOfRow(row) === next}>
                   <OfficeResult entry={row.entry} ctx={ctx} onOpen={search.onOpenOffice} />
-                </View>
+                </Result>
               );
             case 'person':
               return (
-                <View style={RESULT}>
+                <Result next={keyOfRow(row) === next}>
                   <PersonResult entry={row.entry} ctx={ctx} />
-                </View>
+                </Result>
               );
             case 'account':
               return (
-                <View style={RESULT}>
+                <Result next={keyOfRow(row) === next}>
                   <AccountResult entry={row.entry} ctx={ctx} />
-                </View>
+                </Result>
               );
             default:
               return assertNever(row);

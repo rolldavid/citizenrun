@@ -4,7 +4,6 @@ import type { ViewStyle } from 'react-native';
 
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
-import { Rule } from '@/ui/components/rule';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
@@ -23,8 +22,7 @@ type ReadyVotes = Extract<RecordVotesViewModel, { status: 'ready' }>;
 /** The report sheet has one id on every screen that draws it. */
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
-// A vote's receipt row reaches a step past the column at each side, and a list clips at its own
-// edge. So the list stands that step wider than the column, and each of its parts keeps the
+// A card's shadow reaches past its edge, and a list clips at its own. So the list stands that step wider than the column, and each of its parts keeps the
 // column's edge with the same step inside.
 const REACH = space.x2;
 const LIST_REACH: ViewStyle = { flex: 1, marginHorizontal: -REACH };
@@ -37,8 +35,8 @@ const HEADER: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: spa
 const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const LINK_LINE = { role: 'caption', tone: 'secondary' } as const;
 const PART: ViewStyle = { marginTop: space.x3 };
-// The rule between two rows: the list leaves its row gap above it, and it keeps as much below.
-const ROW_RULE: ViewStyle = { marginBottom: space.x2 };
+// Each vote stands on a card of its own: space keeps two apart.
+const ROW: ViewStyle = { ...IN_LIST, paddingBottom: space.x3 };
 const END: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.x12 };
 
 /**
@@ -54,6 +52,7 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
     report,
     offline: vm.stale,
     onOpenLink,
+    cards: true,
     testIDs: VOTES_TEST_IDS,
   });
   const none = votes.items.length === 0 && (votes.status === 'end' || votes.status === 'ready');
@@ -100,19 +99,9 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
       <View style={LIST_REACH}>
         <List
           items={votes.items}
-          renderItem={(_row, index) => (
-            <View style={IN_LIST}>
-              {index === 0 ? null : (
-                <View style={ROW_RULE}>
-                  <Rule variant="soft" />
-                </View>
-              )}
-              {listed.row(index)}
-            </View>
-          )}
+          renderItem={(_row, index) => <View style={ROW}>{listed.row(index)}</View>}
           keyOf={(row) => row.rollCallKey}
           header={header}
-          separator="soft"
           // The person is already in view: more rows load below them.
           status={votes.status === 'loading' ? 'loadingMore' : votes.status}
           loadingShape="plainRow"

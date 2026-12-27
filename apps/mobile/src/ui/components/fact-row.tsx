@@ -73,7 +73,10 @@ export function FactRow({ label, value, onPress, testID }: FactRowProps): JSX.El
       <WordSpace />
       <View style={stacked ? VALUE_START : VALUE_END}>
         {drawn === null ? (
-          <Tag variant="unknown" />
+          // In a box of its own the tag stands where the value would, at the row's end.
+          <View>
+            <Tag variant="unknown" />
+          </View>
         ) : (
           <Text role="bodyStrong" align={stacked ? 'start' : 'end'}>
             {drawn}

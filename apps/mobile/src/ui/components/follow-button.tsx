@@ -12,6 +12,8 @@ export type FollowButtonProps = {
   onToggle: () => void;
   /** The standard height (default) or the small one, for a row. */
   size?: 'md' | 'sm';
+  /** Default true. False: "Following" stands without its check, where the room beside it is scarce. */
+  checked?: boolean;
   /**
    * Default 'quiet': an outline button that turns solid once following. 'lead': the main button of a
    * page's header, solid until it is pressed and an outline button once following.
@@ -34,6 +36,7 @@ function FollowControl({
   following,
   onToggle,
   size = 'md',
+  checked = true,
   emphasis = 'quiet',
   fullWidth = false,
   subject,
@@ -51,14 +54,14 @@ function FollowControl({
     <View style={fullWidth ? FILLS : HUGS}>
       <WidthLock
         size={size}
-        twin={following ? { label: follow, done: false } : { label: done, done: true }}
+        twin={following ? { label: follow, done: false } : { label: done, done: checked }}
       >
         <Animated.View style={stamp}>
           <Button
             variant={following === (emphasis === 'lead') ? 'secondary' : 'primary'}
             size={size}
             label={following ? done : follow}
-            done={following}
+            done={following && checked}
             accessibilityLabel={
               following
                 ? t('ui.actions.followingSubject', { name: subject })

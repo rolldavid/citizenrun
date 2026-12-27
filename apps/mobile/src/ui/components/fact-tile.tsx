@@ -115,6 +115,7 @@ export function DaysLeftBlock({
           {count}
         </Text>
       )}
+      {count === null ? null : <WordSpace />}
       <Text role="caption" tone="onTintCoral" align="center">
         {words}
       </Text>
@@ -236,6 +237,7 @@ export function FactTile({
     form === 'split' && daysLeft !== null ? (
       <View style={SPLIT}>
         <View style={SPLIT_WORDS}>{facts}</View>
+        <WordSpace />
         <DaysLeftBlock {...daysLeft} />
       </View>
     ) : (
@@ -265,7 +267,12 @@ export function FactTile({
   }
   const named = t('ui.factRow.label', { label, value: drawn ?? t('notKnownYet') });
   // A tile that is pressed is read whole, as it is drawn: the value, then the caption under it.
-  const said = caption === null ? named : t('ui.factTile.withCaption', { name: named, caption });
+  const captioned =
+    caption === null ? named : t('ui.factTile.withCaption', { name: named, caption });
+  const said =
+    form === 'split' && daysLeft !== null
+      ? [captioned, daysLeft.count, daysLeft.words].filter((part) => part !== null).join(' ')
+      : captioned;
   // The screen's own sheet where it gives a press; else the tile's.
   const ownsSheet = proof !== null && onPress === undefined;
   const open =

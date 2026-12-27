@@ -33,6 +33,8 @@ export type PostCardProps = {
   context: string | null;
   /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
   media: ReactElement;
+  /** The media's width over its height, where it is not the shared 4:5. */
+  mediaRatio?: number;
   /** How many photos a carousel in `media` holds; without it no dots are drawn. */
   pages?: number;
   /** The post page; null on the post page itself. */
@@ -96,7 +98,7 @@ export function PostCaption({
   return (
     <LinkifiedText
       role="body"
-      prefix={<Text role="meta">{AT + handle}</Text>}
+      prefix={<Text role="bodyStrong">{AT + handle}</Text>}
       text={text}
       {...(lines === undefined ? {} : { numberOfLines: lines })}
       moreLabel={t('ui.post.more')}
@@ -119,6 +121,7 @@ export function PostCard({
   author,
   context,
   media,
+  mediaRatio,
   pages = 1,
   href,
   onOpen,
@@ -190,7 +193,12 @@ export function PostCard({
         subtitle,
         onOpenMenu,
       }}
-      box={{ kind: 'media', media, onPage }}
+      box={{
+        kind: 'media',
+        media,
+        ...(mediaRatio === undefined ? {} : { ratio: mediaRatio }),
+        onPage,
+      }}
       {...(href === null ? {} : { href })}
       {...(onOpen === undefined ? {} : { onOpen })}
       {...(actions === null

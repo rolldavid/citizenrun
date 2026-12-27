@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import type { SignUpStep } from '@/features/auth/components/auth-layout';
@@ -24,11 +24,22 @@ const STEP_AT: Readonly<Record<string, SignUpStep>> = {
  */
 export function AuthHalves({ children }: { children: ReactNode }): JSX.Element {
   const { waiting, look } = useWaitingAction();
-  const offices = useHeroOffices(useBreakpoint().breakpoint === 'expanded');
+  // A band over the form asks for them once it has the room to show them.
+  const [asked, setAsked] = useState(false);
+  const onHeroRoom = useCallback(() => {
+    setAsked(true);
+  }, []);
+  const offices = useHeroOffices(useBreakpoint().breakpoint === 'expanded' || asked);
   const step = STEP_AT[usePathname()] ?? 1;
   const row = useMemo(() => (waiting === null ? null : <WaitingAction vm={waiting} />), [waiting]);
   return (
-    <AuthHalvesFrame step={step} offices={offices} waiting={row} onStep={look}>
+    <AuthHalvesFrame
+      step={step}
+      offices={offices}
+      waiting={row}
+      onStep={look}
+      onHeroRoom={onHeroRoom}
+    >
       {children}
     </AuthHalvesFrame>
   );

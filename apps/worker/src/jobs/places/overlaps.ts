@@ -6,7 +6,8 @@ import type { JobDefinition } from '../types.ts';
 
 // J-places.overlaps (D-1087): keeps, for every county, city and township, the districts its
 // residents can be in. A load that changes no boundary leaves nothing due. It reads and writes
-// geometry tables only, one district per transaction, so a stop loses at most one district's work.
+// geometry tables only, one district per transaction, so a stop loses at most one district's work. When
+// the last of the work is done it has the map's tiles built again, whose numbers count by it.
 
 export type OverlapsOptions = {
   /** Districts read as due at a time. */
@@ -64,6 +65,11 @@ export function createPlacesOverlapsJob(
       const { done, more } = await work(ctx, settings);
       if (more) {
         await ctx.enqueue('places.overlaps', {});
+      } else if (done > 0) {
+        // The numbers of the map count by the overlaps, and its tiles were built before these. The run
+        // this queues after the tiles finds nothing due. The queue holds one job beside a running one,
+        // and a null id is a job still waiting to start: either way the tiles are built after this.
+        await ctx.enqueue('tiles.prewarm', { reason: 'manual' });
       }
       ctx.log.info('places.overlaps.done', {
         districts: done,

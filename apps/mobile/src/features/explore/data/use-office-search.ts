@@ -12,6 +12,8 @@ import { attempt } from '@/lib/view-models/query';
 export function useOfficeSearch(q: string | null): {
   status: 'idle' | 'loading' | 'ready' | 'error';
   result: SearchResult | null;
+  /** True once `q` itself has its answer or has failed, and not the question before it. */
+  answersQ: boolean;
   /** Asks the same question again after a failure. */
   retry: () => void;
 } {
@@ -30,17 +32,17 @@ export function useOfficeSearch(q: string | null): {
     void refetch();
   }, [refetch]);
   if (q === null) {
-    return { status: 'idle', result: null, retry };
+    return { status: 'idle', result: null, answersQ: false, retry };
   }
   // The last answer stands in for the next one only where it has rows: "nothing found" would be said
   // of a question that is still being asked.
   if (query.isPending || (query.isPlaceholderData && query.data.items.length === 0)) {
-    return { status: 'loading', result: null, retry };
+    return { status: 'loading', result: null, answersQ: false, retry };
   }
   if (query.isError) {
-    return { status: 'error', result: null, retry };
+    return { status: 'error', result: null, answersQ: true, retry };
   }
-  return { status: 'ready', result: query.data, retry };
+  return { status: 'ready', result: query.data, answersQ: !query.isPlaceholderData, retry };
 }
 
 /** E-EXP-05 (D-406): sent without waiting; the outcome is ignored and nothing is logged. */

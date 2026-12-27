@@ -431,6 +431,7 @@ export const links: Links = {
     window.location.replace(path);
     return true;
   },
+  hasFinePointer: () => window.matchMedia('(hover: hover) and (pointer: fine)').matches,
   keysSupported: true,
   subscribeKeyDown: (listener) => {
     const handler = (event: KeyboardEvent): void => {

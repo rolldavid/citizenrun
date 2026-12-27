@@ -30,6 +30,7 @@ export { isAbout } from './text/about.ts';
 export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
+export { licenseInCredit } from './text/license-in-credit.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
