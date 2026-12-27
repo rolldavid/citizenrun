@@ -189,11 +189,9 @@ export type LaterVoteRow = z.infer<typeof LaterVoteRowSchema>;
 
 export type LaterVoteInput = {
   readonly state: string;
-  readonly today: string;
   readonly offices: readonly BOffice[];
-  readonly results: readonly BResult[];
-  readonly elections: readonly BElection[];
-  readonly termStarts: ReadonlyMap<string, TermStartRule>;
+  /** The certified votes whose winners have taken their seats, newest first. */
+  readonly votesOf: (officeKey: string) => readonly StartedVote[];
   readonly officeholders: readonly BOfficeholder[];
   readonly people: readonly BPerson[];
   /** The days of the lists behind a holder row; empty when nothing is known. */
@@ -209,7 +207,8 @@ export type LaterVoteOutput = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
-function partsOf(person: BPerson): NameParts {
+/** A person's name in its parts, as the record or else the written name gives them. */
+export function partsOf(person: BPerson): NameParts {
   const written = nameParts(person.name);
   const suffix = person.suffix ?? null;
   const parsed =
@@ -249,7 +248,7 @@ type Replaced = {
 };
 
 /** The one vote that fills an office's only seat today. */
-function lastVoteOfSeat(votes: readonly StartedVote[]): StartedVote | undefined {
+export function lastVoteOfSeat(votes: readonly StartedVote[]): StartedVote | undefined {
   // Who won the rest of a term leaves when the next full term begins, also when both were voted
   // on together.
   return votes.find(
@@ -336,19 +335,15 @@ function replacedBy(
   return { ...base, gone, lacksWinner, undecided };
 }
 
-/**
- * Holds back the names of lists that a later certified vote has replaced.
- *
- * On an office of one seat that is the whole list. On a board only the members the vote can have
- * replaced go: who stood and lost; when the winners need the room, whose term is over; and when no
- * seat is left beside them, everybody else. When only some of the others can have left and nothing
- * says who, all of them stay and the office is counted.
- */
-export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
-  const counts: Record<string, number> = {};
-  const bump = (name: string, by: number): void => {
-    if (by > 0) counts[name] = (counts[name] ?? 0) + by;
-  };
+/** The started votes of each office (`startedVotes`), worked out once and only when asked for. */
+export function startedVotesByOffice(input: {
+  readonly state: string;
+  readonly today: string;
+  readonly offices: readonly BOffice[];
+  readonly results: readonly BResult[];
+  readonly elections: readonly BElection[];
+  readonly termStarts: ReadonlyMap<string, TermStartRule>;
+}): (officeKey: string) => readonly StartedVote[] {
   const resultsByOffice = new Map<string, BResult[]>();
   for (const result of input.results) {
     const list = resultsByOffice.get(result.office_key) ?? [];
@@ -360,7 +355,7 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
     input.elections.map((election) => [election.source_key, election]),
   );
   const votesByOffice = new Map<string, readonly StartedVote[]>();
-  const votesOf = (officeKey: string): readonly StartedVote[] => {
+  return (officeKey) => {
     const known = votesByOffice.get(officeKey);
     if (known !== undefined) return known;
     const office = offices.get(officeKey);
@@ -379,6 +374,23 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
     votesByOffice.set(officeKey, votes);
     return votes;
   };
+}
+
+/**
+ * Holds back the names of lists that a later certified vote has replaced.
+ *
+ * On an office of one seat that is the whole list. On a board only the members the vote can have
+ * replaced go: who stood and lost; when the winners need the room, whose term is over; and when no
+ * seat is left beside them, everybody else. When only some of the others can have left and nothing
+ * says who, all of them stay and the office is counted.
+ */
+export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
+  const counts: Record<string, number> = {};
+  const bump = (name: string, by: number): void => {
+    if (by > 0) counts[name] = (counts[name] ?? 0) + by;
+  };
+  const offices = new Map(input.offices.map((office) => [office.slug, office]));
+  const { votesOf } = input;
   const movedTo = movedSeats(input.offices, (officeKey) => votesOf(officeKey).map(seatWinOf));
 
   const people = new Map(input.people.map((person) => [person.source_key, person]));

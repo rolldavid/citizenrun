@@ -10,6 +10,7 @@ import {
   ListNamesRowSchema,
   holdListsOlderThanVote,
   listDays,
+  startedVotesByOffice,
   trackListNames,
 } from './later-vote.ts';
 import type { ListDay, ListNamesRow, ListReading } from './later-vote.ts';
@@ -99,11 +100,15 @@ function run(input: {
   const state = input.state ?? 'ZZ';
   const after = holdListsOlderThanVote({
     state,
-    today: input.today,
     offices: input.offices,
-    results: input.results,
-    elections: [],
-    termStarts,
+    votesOf: startedVotesByOffice({
+      state,
+      today: input.today,
+      offices: input.offices,
+      results: input.results,
+      elections: [],
+      termStarts,
+    }),
     officeholders: holders,
     people,
     daysOf: (row) => days.get(row.source_key) ?? [],

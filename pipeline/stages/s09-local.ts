@@ -1451,6 +1451,7 @@ import type { TemplateOutput } from '../templates/output.ts';
 import {
   ListNamesRowSchema,
   holdListsOlderThanVote,
+  startedVotesByOffice,
   listDays,
   trackListNames,
 } from './local/later-vote.ts';
@@ -1461,6 +1462,7 @@ import type {
   ListNamesRow,
   ListReading,
 } from './local/later-vote.ts';
+import { keepWinnerFirstDays } from './local/winner-first-day.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -7190,6 +7192,7 @@ type RosterInputs = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly previousPeople?: readonly BPerson[];
+  readonly previousOfficeholders?: readonly BOfficeholder[];
   readonly previousHolderNames?: ReadonlyMap<string, string>;
   /** Since when each list gave its names, as the run before wrote it. */
   readonly listNames: readonly ListNamesRow[];
@@ -9752,7 +9755,8 @@ async function runRosters(
     ]),
   );
   const derived: DerivedHolder[] = [];
-  for (const row of await rowsOf(ctx, 's10-derive', state, 'officeholders', BOfficeholderSchema)) {
+  const derivedRows = await rowsOf(ctx, 's10-derive', state, 'officeholders', BOfficeholderSchema);
+  for (const row of derivedRows) {
     const person = derivedPeople.get(row.person_key);
     const url = row.field_meta['person']?.source_url ?? null;
     if (person === undefined || row.until !== null || url === null) continue;
@@ -10035,13 +10039,14 @@ async function runRosters(
     return found ?? (readOn === undefined ? [] : [{ day: readOn, kind: 'read' }]);
   };
   const winnerHolds = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
-  const afterVote = holdListsOlderThanVote({
+  const voteOffices = input.officeRows.map((office) => ({
+    ...office,
+    seats: seats.get(office.slug) ?? office.seats,
+  }));
+  const votesOf = startedVotesByOffice({
     state,
     today: ctx.today,
-    offices: input.officeRows.map((office) => ({
-      ...office,
-      seats: seats.get(office.slug) ?? office.seats,
-    })),
+    offices: voteOffices,
     results: applyWinnerHolds({
       state,
       today: ctx.today,
@@ -10051,8 +10056,29 @@ async function runRosters(
     }).results,
     elections: stateResults.length === 0 ? [] : await loadStateElections(ctx, state),
     termStarts: resolveTermStarts(input.officeRows, input.refs, stateTemplate),
+  });
+  // A list that begins to name a winner the app already shows changes neither the person nor the day.
+  const kept = keepWinnerFirstDays({
     officeholders: merged.officeholders,
     people: merged.people,
+    offices: voteOffices,
+    votesOf,
+    daysOf,
+    listed: {
+      officeholders: input.previousOfficeholders ?? [],
+      people: input.previousPeople ?? [],
+    },
+    voted: { officeholders: derivedRows, people: [...derivedPeople.values()] },
+    checkedAt: ctx.now.toISOString(),
+  });
+  add('', kept.counts);
+  for (const person of kept.people) mergedPeople.set(person.source_key, person);
+  const afterVote = holdListsOlderThanVote({
+    state,
+    offices: voteOffices,
+    votesOf,
+    officeholders: kept.officeholders,
+    people: kept.people,
     daysOf,
   });
   add('', afterVote.counts);
@@ -10074,7 +10100,7 @@ async function runRosters(
   const gone = new Set(
     afterVote.held.flatMap((row) => (named.has(row.person_key) ? [] : [row.person_key])),
   );
-  const shownPeople = merged.people.filter((person) => !gone.has(person.source_key));
+  const shownPeople = kept.people.filter((person) => !gone.has(person.source_key));
 
   // Charters (paced: the pass reads only the charters due, within its call budget).
   const charters = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {
@@ -10963,6 +10989,7 @@ async function runState(
         people: [...people.values()],
         officeholders: [...officeholders.values()],
         previousPeople,
+        previousOfficeholders,
         previousHolderNames,
         listNames: await rowsOf(
           ctx,

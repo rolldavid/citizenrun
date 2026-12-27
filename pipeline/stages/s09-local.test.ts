@@ -10057,7 +10057,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
 });
 
 describe('a directory older than the last certified vote', () => {
-  const seed = async () => {
+  const seed = async (ref: Parameters<typeof officeRef>[1] = {}) => {
     const bucket = createMemoryBucket();
     const county = rowJurisdiction('census:42001', {
       state: 'PA',
@@ -10080,6 +10080,7 @@ describe('a directory older than the last certified vote', () => {
           office_type_id: 'county-row-other',
           seats: 1,
           body_size: 1,
+          ...ref,
         }),
       ],
     });
@@ -10145,7 +10146,20 @@ describe('a directory older than the last certified vote', () => {
       for await (const row of readStageRows(bucket, 's10-derive', 'PA', 'people', BPersonSchema)) {
         derived.push(row.name);
       }
+      const holders: string[] = [];
+      for (const stage of ['s09-local', 's10-derive'] as const) {
+        for await (const row of readStageRows(
+          bucket,
+          stage,
+          'PA',
+          'officeholders',
+          BOfficeholderSchema,
+        )) {
+          holders.push(`${row.source_key} ${row.since ?? 'no day'}`);
+        }
+      }
       return {
+        holders,
         listed: (await rows(bucket, 'people', BPersonSchema, 'PA')).map((row) => row.name),
         reasons: (await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'PA')).map(
           (row) => row.reason,
@@ -10197,5 +10211,32 @@ describe('a directory older than the last certified vote', () => {
       listed: ['New Nut'],
       derived: [],
     });
+  });
+
+  it('shows the same holder from the same day when a new list names the winner', async () => {
+    const night = await seed({
+      term_start: {
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      },
+    });
+    await night('2027-01-03', null);
+    const vote = await night('2027-01-04', null);
+    const holder =
+      'pa-adams-county-recorder-of-deeds|result:pa-adams-county-recorder-of-deeds:dana winner|';
+    expect(vote).toMatchObject({ derived: ['Dana Q. Winner'], holders: [`${holder} 2027-01-04`] });
+    for (const today of ['2027-01-12', '2027-01-13', '2027-02-20']) {
+      expect(await night(today, null, 'Dana Winner')).toMatchObject({
+        listed: ['Dana Winner'],
+        derived: [],
+        holders: [`${holder} 2027-01-04`],
+      });
+    }
+    // Somebody else on the list is another holder, from a day nobody states.
+    expect((await night('2027-02-21', null, 'New Nut')).holders).toEqual([
+      'pa-adams-county-recorder-of-deeds|roster:pa-adams-county-recorder-of-deeds:new nut| no day',
+    ]);
   });
 });
