@@ -72214,3 +72214,613 @@
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sacramento-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Sacramento County Republican Party'
+  publisher: 'Sacramento County Republican Party'
+  url: https://www.saccountygop.com/central-committee/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review. Only district headings and member names are parsed; any contact strings are discarded.'
+  licence_spdx: null
+  attribution: 'Sacramento County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.saccountygop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.saccountygop.com/central-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.saccountygop.com/robots.txt allows /central-committee/ under User-agent *. Emits sitting elected members only and omits ex-officio officials and alternates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santa-clara-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Santa Clara County Republican Party'
+  publisher: 'Santa Clara County Republican Party'
+  url: https://svgop.com/the-team
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review. Only district headings and member names are retained.'
+  licence_spdx: null
+  attribution: 'Santa Clara County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [svgop.com]
+  robots_decisions:
+    - {
+        url: 'https://svgop.com/the-team',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: svgop.com/robots.txt allows /the-team under User-agent *. Excludes ex-officio officials and any contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-francisco-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Delegates — San Francisco Republican Party'
+  publisher: 'San Francisco Republican Party'
+  url: https://sfgop.org/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected delegates across Assembly Districts 17 and 19 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Francisco Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [sfgop.org]
+  robots_decisions:
+    - {
+        url: 'https://sfgop.org/about',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: sfgop.org/robots.txt disallows only /404 under User-agent *. Reads AD-17 and AD-19 delegate cards and stops before Ex Officio Delegates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-stanislaus-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of Stanislaus County'
+  publisher: 'Republican Party of Stanislaus County'
+  url: https://stangop.org/about-us/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee membership table across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of Stanislaus County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [stangop.org]
+  robots_decisions:
+    - {
+        url: 'https://stangop.org/about-us/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: stangop.org/robots.txt returns 200 with no disallow rules. Reads only numbered District 1-5 rows and drops Vacant, Ex-Officio, Associate, and Alternate columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-el-dorado-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — El Dorado County Republican Party'
+  publisher: 'El Dorado County Republican Party'
+  url: https://www.edcgop.com/central-committee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts I-V (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'El Dorado County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.edcgop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.edcgop.com/central-committee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.edcgop.com/robots.txt allows / under User-agent *. Emits sitting elected district members and excludes ex-officio and alternate entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-tehama-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Tehama County Republican Party'
+  publisher: 'Tehama County Republican Central Committee'
+  url: https://www.tehamagop.org/centralcommittee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts One-Five (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Tehama County Republican Central Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.tehamagop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.tehamagop.org/centralcommittee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.tehamagop.org/robots.txt allows / under User-agent *. Omits open seats, ex-officio officials, and alternates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-humboldt-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Humboldt County Republican Party'
+  publisher: 'Humboldt County Republican Party'
+  url: https://humboldtrepublicanparty.com/about-us/committee-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members by Supervisorial District (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Humboldt County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [humboldtrepublicanparty.com]
+  robots_decisions:
+    - {
+        url: 'https://humboldtrepublicanparty.com/about-us/committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: humboldtrepublicanparty.com/robots.txt allows / under User-agent *. Omits open seats and ex-officio officials.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-el-dorado-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — El Dorado County Democratic Party'
+  publisher: 'El Dorado County Democratic Party'
+  url: https://edcdems.org/about/leadership/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'El Dorado County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [edcdems.org]
+  robots_decisions:
+    - {
+        url: 'https://edcdems.org/about/leadership/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: edcdems.org/robots.txt allows / under User-agent *. Reads Member lines inside District 1-5 accordions and drops Alternate entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-imperial-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Imperial County Democratic Party'
+  publisher: 'Imperial County Democratic Party'
+  url: https://www.imperialcountydems.com/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Imperial County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.imperialcountydems.com]
+  robots_decisions:
+    - {
+        url: 'https://www.imperialcountydems.com/about',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.imperialcountydems.com/robots.txt allows / under User-agent *. Drops ex-officio officials and contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-benito-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Benito County Democratic Party'
+  publisher: 'San Benito County Democratic Central Committee'
+  url: https://sanbenitodemocrats.org/about-us/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Benito County Democratic Central Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [sanbenitodemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://sanbenitodemocrats.org/about-us/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: sanbenitodemocrats.org/robots.txt allows / under User-agent *. Drops ex-officio officials and contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-marin-democratic-central-committee
+  kind: crawl_host
+  name: 'Roster of Members — Marin County Democratic Central Committee'
+  publisher: 'Marin County Democratic Party'
+  url: https://marindemocrats.org/roster-of-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts One-Five (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Marin County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [marindemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://marindemocrats.org/roster-of-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: marindemocrats.org/robots.txt allows / under User-agent *. Omits vacant seats and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-lake-democratic-central-committee
+  kind: crawl_host
+  name: 'Voting Members — Lake County Democratic Central Committee'
+  publisher: 'Lake County Democratic Party'
+  url: https://lakecountydemocrats.org/about-us/dcc-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of regular voting members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Lake County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [lakecountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://lakecountydemocrats.org/about-us/dcc-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: lakecountydemocrats.org/robots.txt disallows only /wp-admin/. Parses Regular Member Seats lines only and excludes County Supervisor headings, alternates, open seats, and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-joaquin-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Joaquin County Republican Party'
+  publisher: 'San Joaquin County Republican Party'
+  url: https://www.sjgop.org/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding March 2024 ballot winners where former members no longer serve. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Joaquin County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sjgop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sjgop.org/about',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.sjgop.org/robots.txt allows / under User-agent *. Used in place of March 2024 ballot results so resigned members are not shown.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Mateo County Republican Party'
+  publisher: 'San Mateo County Republican Party'
+  url: https://smgop.org/about-us
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding March 2024 ballot results. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Mateo County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [smgop.org]
+  robots_decisions:
+    - {
+        url: 'https://smgop.org/about-us',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: smgop.org/robots.txt allows /about-us under User-agent *. Omits vacant seats and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-kern-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Kern County Republican Party'
+  publisher: 'Kern County Republican Party'
+  url: https://thekerngop.org/?page_id=52
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding the Republican contests of March 2024. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Kern County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [thekerngop.org]
+  robots_decisions:
+    - {
+        url: 'https://thekerngop.org/?page_id=52',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: thekerngop.org/robots.txt returns 404 (absent). Replaces the Republican contests of the Kern March 2024 primary results so only one authoritative roster feeds Kern Republicans.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-orange-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of Orange County Central Committee'
+  publisher: 'Republican Party of Orange County'
+  url: https://ocgop.org/leadership/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Orange County Assembly Districts 59, 64, 67, 68, 70, 71, 72, 73, and 74 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of Orange County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [ocgop.org]
+  robots_decisions:
+    - {
+        url: 'https://ocgop.org/leadership/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: ocgop.org/robots.txt allows / under User-agent *. Strictly stops at Ex-Officio Members so only elected members are emitted.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-orange-democratic-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Democratic Party of Orange County Central Committee'
+  publisher: 'Democratic Party of Orange County'
+  url: https://www.orangecountydemocrats.com/governance
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members linked from orangecountydemocrats.com/governance as a public spreadsheet CSV export (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Orange County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.orangecountydemocrats.com, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://www.orangecountydemocrats.com/governance',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/d/1skAMAfkkLoyHux01buajijsFAajwZ7_DP5YS3W_97ns/export?format=csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.orangecountydemocrats.com/robots.txt allows /governance under User-agent *. Reads elected AD rows and stops strictly at Ex-Officio Members, omitting all ex-officio and associate rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-riverside-central-committee
+  kind: crawl_host
+  name: 'Riverside County March 5, 2024 Certified Canvass — County Central Committees'
+  publisher: 'Riverside County Board of Supervisors and Registrar of Voters'
+  url: https://media.rivcocob.org/proceeds/2024/p2024_04_09_files/02.03001.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: certified March 5, 2024 presidential primary Statement of Votes Cast received by the Riverside County Board of Supervisors on April 9, 2024 (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Riverside County Board of Supervisors and Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [media.rivcocob.org]
+  robots_decisions:
+    - {
+        url: 'https://media.rivcocob.org/proceeds/2024/p2024_04_09_files/02.03001.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: media.rivcocob.org/robots.txt returns 404 (absent). Extracts deterministic top-6 winners for contested Democratic and Republican County Central Committee districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-alameda-central-committee
+  kind: crawl_host
+  name: 'Alameda County March 5, 2024 Certified Results — County Central Committees'
+  publisher: 'Alameda County Registrar of Voters'
+  url: https://alamedacountyca.gov/rovresults/251/
+  terms_url: https://www.alamedacountyca.gov/government/legal.htm
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: certified March 5, 2024 presidential primary election results published by the Alameda County Registrar of Voters (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Alameda County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [alamedacountyca.gov]
+  robots_decisions:
+    - {
+        url: 'https://alamedacountyca.gov/rovresults/251/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: alamedacountyca.gov/robots.txt allows /rovresults/251/ under User-agent *. Reads certified top-N winners across Democratic, Republican, Green Party County Council, and Peace and Freedom contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-bernardino-central-committee
+  kind: crawl_host
+  name: 'San Bernardino County March 5, 2024 Certified Results — County Central Committees'
+  publisher: 'San Bernardino County Registrar of Voters'
+  url: https://results.rov.sbcounty.gov/Results/20240305
+  terms_url: https://main.sbcounty.gov/policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: final certified March 5, 2024 presidential primary results published by the San Bernardino County Registrar of Voters (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'San Bernardino County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [results.rov.sbcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://results.rov.sbcounty.gov/Results/20240305',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: results.rov.sbcounty.gov/robots.txt returns 404 (absent). Verifies voting-channel sums match totals and extracts deterministic top-N winners for Democratic and Republican contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-diego-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of San Diego County Central Committee'
+  publisher: 'Republican Party of San Diego County'
+  url: https://www.sandiegorepublicans.org/leadership
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 cross-checked against the San Diego Registrar March 2024 CandidateList.pdf (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of San Diego County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sandiegorepublicans.org, www.sdvote.com]
+  robots_decisions:
+    - {
+        url: 'https://www.sandiegorepublicans.org/leadership',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.sdvote.com/content/dam/rov/en/election/2024March/CandidateList.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.sandiegorepublicans.org/robots.txt returns 200 with no disallow rules and www.sdvote.com/robots.txt disallows only /voters/. Caps each district at 9 seats and retains only filing-verified members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-ventura-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Ventura County Republican Central Committee'
+  publisher: 'Ventura County Republican Party'
+  url: https://www.venturagop.org/our-committee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Ventura County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.venturagop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.venturagop.org/our-committee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.venturagop.org/robots.txt allows / under User-agent *. Reads five Supervisorial District lines and stops strictly before Ex Officio Members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-kern-democratic-central-committee
+  kind: crawl_host
+  name: 'Kern County March 5, 2024 Official Final Results — Democratic Central Committee'
+  publisher: 'Kern County Elections Division'
+  url: https://electionsapps.kerncounty.com/ElectionInformation/Results?ID=119
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: official final March 5, 2024 presidential primary results published by the Kern County Elections Division (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Kern County Elections Division'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionsapps.kerncounty.com]
+  robots_decisions:
+    - {
+        url: 'https://electionsapps.kerncounty.com/ElectionInformation/Results?ID=119',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: electionsapps.kerncounty.com/robots.txt returns HTTP 403 (treated as absent without challenge); results page returns 200 Official Final Results. Reads Democratic Central Committee contests only so Kern Republicans come exclusively from the current party roster.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

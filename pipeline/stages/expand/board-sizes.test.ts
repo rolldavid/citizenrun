@@ -2201,4 +2201,159 @@ describe('verified board sizes', () => {
       ['ct-andover-selectmen', 4, 4],
     ]);
   });
+
+  it('loads California county central committee sizes above 100 and seats exact rosters while rejecting over-capacity lists', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    const expected: readonly (readonly [string, number])[] = [
+      ['party:CA:06037:democratic', 168],
+      ['party:CA:06037:republican', 168],
+      ['party:CA:06059:democratic', 54],
+      ['party:CA:06059:republican', 54],
+      ['party:CA:06073:democratic', 42],
+      ['party:CA:06073:republican', 45],
+    ];
+    for (const [unitKey, seats] of expected) {
+      expect(ca.sizes.get(`${unitKey}|party-committee`)?.seats, unitKey).toBe(seats);
+    }
+
+    const laDemSlug = 'ca-los-angeles-county-democratic-party-county-central-committee-member';
+    const ocDemSlug = 'ca-orange-county-democratic-party-county-central-committee-member';
+    const ocRepSlug = 'ca-orange-county-republican-party-county-central-committee-member';
+
+    const applied = applyVerifiedBoardSizes({
+      data: ca,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: laDemSlug,
+          slug: laDemSlug,
+          jurisdiction_key: 'party:CA:06037:democratic',
+          district_key: 'tiger:county:06037',
+          office_type_id: 'party-committee',
+          title: 'Los Angeles County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocDemSlug,
+          slug: ocDemSlug,
+          jurisdiction_key: 'party:CA:06059:democratic',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocRepSlug,
+          slug: ocRepSlug,
+          jurisdiction_key: 'party:CA:06059:republican',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Republican Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: laDemSlug,
+          identity: 'party:CA:06037:democratic|county-central-committee|tiger:county:06037',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06037:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06037',
+          county_geoid: '06037',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocDemSlug,
+          identity: 'party:CA:06059:democratic|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocRepSlug,
+          identity: 'party:CA:06059:republican|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:republican',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'republican',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(3);
+    expect(applied.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      [laDemSlug, false, 168, 168],
+      [ocDemSlug, false, 54, 54],
+      [ocRepSlug, false, 54, 54],
+    ]);
+
+    const makeHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, i) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(i + 1)} Sample${String(i + 1)}`,
+        first: `Member${String(i + 1)}`,
+        middle: null,
+        last: `Sample${String(i + 1)}`,
+        suffix: null,
+        seatLabel: `Assembly District ${String(59 + (i % 9))}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(i + 1)} Sample${String(i + 1)}`,
+          confidence: 'medium',
+          checked_at: '2026-12-27T00:00:00.000Z',
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    // 166 LA Democrats fit inside 168; 54 OC Democrats fit inside 54; 55 OC Republicans exceed 54 -> 0 seated.
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...makeHoldings(laDemSlug, 'ca-los-angeles-democratic-central-committee', 166),
+        ...makeHoldings(ocDemSlug, 'ca-orange-democratic-central-committee', 54),
+        ...makeHoldings(ocRepSlug, 'ca-orange-republican-central-committee', 55),
+      ],
+      seats: new Map([
+        [laDemSlug, 168],
+        [ocDemSlug, 54],
+        [ocRepSlug, 54],
+      ]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
+    expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
+    expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
+  });
 });
