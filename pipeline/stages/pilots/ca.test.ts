@@ -277,10 +277,22 @@ describe('CA expansion', () => {
       '2030-06-04 primary',
       '2030-11-05 general',
     ]);
-    // The sheriff and district attorney elected in 2022 serve until the 2028 presidential primary (§ 1300(d)).
-    expect(dates(office('Los Angeles County Sheriff').slug)).toEqual([
+    // General-law sheriffs and district attorneys and the Los Angeles County District Attorney
+    // serve until the 2028 presidential primary (§ 1300(a), (d); Charter art. IV, § 13), while
+    // Los Angeles County Sheriff follows the gubernatorial cycle (Charter art. IV, § 13).
+    expect(dates(office('Colusa County Sheriff').slug)).toEqual([
       '2028-03-07 primary',
       '2028-11-07 general',
+    ]);
+    expect(dates(office('Los Angeles County District Attorney').slug)).toEqual([
+      '2028-03-07 primary',
+      '2028-11-07 general',
+    ]);
+    expect(dates(office('Los Angeles County Sheriff').slug)).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     // A county officer's primary elects a majority winner (§ 8140); the voter-nominated one does not.
     const assessor = electionsOf(run, office('Colusa County Assessor').slug);

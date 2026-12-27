@@ -1,7 +1,10 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import type { ParsedListingRow } from './census-gus.ts';
+import { parseColumnSearchResponse } from './notice-portals.ts';
 import {
   COLUMN_TEXT_LIMIT,
   MO_FILING_NOTICES_STATE_KEY,
@@ -15,6 +18,7 @@ import {
   parseMoBallotContests,
   parseMoColumnSearchJson,
   parseMoCountyHints,
+  portalNoticeToMoRaw,
   runMoFilingNoticesDaily,
   selectMoNoticeForUnit,
 } from './mo-public-notices.ts';
@@ -782,5 +786,348 @@ describe('mo-public-notices daily caller and Census listing mapper', () => {
     expect(censusListingRowToMoUnit({ ...base, state: 'KS', fips_state: '20' })).toBeNull();
     expect(censusListingRowToMoUnit({ ...base, unit_type: '1 - COUNTY' })).toBeNull();
     expect(censusListingRowToMoUnit({ ...base, active: false })).toBeNull();
+  });
+});
+
+describe('mo-public-notices live saved sample and real-notice edge-case guards', () => {
+  it('parses the saved official Missouri Column API excerpt with exact dates, caps, fees, and omnibus rejection', async () => {
+    const fixturePath = join(
+      import.meta.dirname,
+      '__fixtures__',
+      'mo-public-notices',
+      'mo-column-2027-excerpt.json',
+    );
+    const { bytes } = await readSavedSample(fixturePath);
+    const payload: unknown = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    const parsed = parseColumnSearchResponse(payload);
+    expect(parsed.notices).toHaveLength(11);
+
+    const units: readonly MoCensusUnit[] = [
+      ...SAMPLE_MO_UNITS,
+      { censusId: '290020', kind: 'twp', name: 'YELLOW CREEK TOWNSHIP', county: 'LINN' },
+      {
+        censusId: '290021',
+        kind: 'fire',
+        name: 'PACIFIC FIRE PROTECTION DISTRICT',
+        county: 'FRANKLIN',
+      },
+      { censusId: '290022', kind: 'muni', name: 'IRONTON', county: 'IRON' },
+      {
+        censusId: '290023',
+        kind: 'ambulance',
+        name: 'STE GENEVIEVE COUNTY AMBULANCE DISTRICT',
+        county: 'STE GENEVIEVE',
+      },
+    ];
+
+    const byId = new Map(
+      parsed.notices.map((n) => [
+        n.noticeId,
+        extractMoFilingNotice(portalNoticeToMoRaw(n), {
+          censusUnits: units,
+          targetElectionYear: 2027,
+        }),
+      ]),
+    );
+
+    const unity = byId.get('6dXRwh8nGYz6EJkXaEoW-0');
+    expect(unity?.accepted).toBe(true);
+    if (unity?.accepted) {
+      expect(unity.fact.unitName).toBe('UNITY VILLAGE');
+      expect(unity.fact.filingOpenDate).toBe('2026-12-10');
+      expect(unity.fact.filingCloseDate).toBe('2027-01-07');
+      expect(unity.fact.customClosingDate).toBe(true);
+    }
+
+    const leadington = byId.get('h3g0j5TZDxv0zwwYbDgB-0');
+    expect(leadington?.accepted).toBe(true);
+    if (leadington?.accepted) {
+      expect(leadington.fact.unitName).toBe('LEADINGTON');
+      expect(leadington.fact.filingOpenDate).toBe('2026-12-15');
+      expect(leadington.fact.filingCloseDate).toBe('2027-01-06');
+      expect(leadington.fact.customClosingDate).toBe(true);
+    }
+
+    const andrew = byId.get('7P2D6StXsAof6jzG55Sa-0');
+    expect(andrew?.accepted).toBe(true);
+    if (andrew?.accepted) {
+      expect(andrew.fact.unitName).toBe('ANDREW COUNTY AMBULANCE DISTRICT');
+      expect(andrew.fact.filingCloseDate).toBe('2027-01-06');
+      expect(andrew.fact.customClosingDate).toBe(true);
+    }
+
+    const fairview = byId.get('iTw5K76javUOXKq9lijY-0');
+    expect(fairview?.accepted).toBe(true);
+    if (fairview?.accepted) {
+      expect(fairview.fact.unitName).toBe('FAIRVIEW TOWNSHIP');
+      expect(fairview.fact.filingCloseDate).toBe('2027-01-05');
+      expect(fairview.fact.noticeClosingDate).toBe('2027-01-26');
+      expect(fairview.fact.closingDateCappedToStatute).toBe(true);
+    }
+
+    const yellowCreek = byId.get('cNYrcvJOpOmDfGpmmCtf-0');
+    expect(yellowCreek?.accepted).toBe(true);
+    if (yellowCreek?.accepted) {
+      expect(yellowCreek.fact.unitName).toBe('YELLOW CREEK TOWNSHIP');
+      // Newspaper typo "December 15, 2027" is after the April 2027 election and must be nulled.
+      expect(yellowCreek.fact.filingOpenDate).toBeNull();
+      expect(yellowCreek.fact.filingCloseDate).toBe('2027-01-05');
+      expect(yellowCreek.fact.noticeClosingDate).toBe('2027-01-26');
+      expect(yellowCreek.fact.closingDateCappedToStatute).toBe(true);
+    }
+
+    const tdd = byId.get('IpYjv952GJk00M42PhO4-0');
+    expect(tdd?.accepted).toBe(true);
+    if (tdd?.accepted) {
+      expect(tdd.fact.unitKind).toBe('transportation');
+      expect(tdd.fact.filingCloseDate).toBe('2027-01-19');
+      expect(tdd.fact.feeCents).toBe(500);
+    }
+
+    const grainValley = byId.get('33uvsSGTYENJOJtwhLGN-0');
+    expect(grainValley?.accepted).toBe(true);
+    if (grainValley?.accepted) {
+      expect(grainValley.fact.unitName).toBe('GRAIN VALLEY');
+      expect(grainValley.fact.filingCloseDate).toBe('2027-01-05');
+      expect(grainValley.fact.feeCents).toBe(500);
+    }
+
+    const steGen = byId.get('UUnHq8pHKBVsww7OaWKc-0');
+    expect(steGen?.accepted).toBe(true);
+    if (steGen?.accepted) {
+      expect(steGen.fact.unitName).toBe('STE. GENEVIEVE');
+      expect(steGen.fact.filingCloseDate).toBe('2027-01-05');
+      expect(steGen.fact.feeCents).toBe(2500);
+    }
+
+    const pacificFire = byId.get('DeT5X74wgcOCQ2AgM56h-0');
+    expect(pacificFire?.accepted).toBe(true);
+    if (pacificFire?.accepted) {
+      expect(pacificFire.fact.unitName).toBe('PACIFIC FIRE PROTECTION DISTRICT');
+      expect(pacificFire.fact.filingCloseDate).toBe('2027-01-05');
+      expect(pacificFire.fact.feeCents).toBe(10000);
+    }
+
+    // Ironton prints a January 26 withdrawal deadline; filing close must stay January 5.
+    const ironton = byId.get('VVh11txdA7MplVC1eong-0');
+    expect(ironton?.accepted).toBe(true);
+    if (ironton?.accepted) {
+      expect(ironton.fact.unitName).toBe('IRONTON');
+      expect(ironton.fact.filingOpenDate).toBe('2026-12-15');
+      expect(ironton.fact.filingCloseDate).toBe('2027-01-05');
+      expect(ironton.fact.customClosingDate).toBe(false);
+    }
+
+    // Ste. Genevieve multi-district omnibus notice must not attach to a single ambulance district.
+    const steGenOmnibus = byId.get('HfWc6wTvPFWxOJ2m9ms7-0');
+    expect(steGenOmnibus?.accepted).toBe(false);
+    if (steGenOmnibus && !steGenOmnibus.accepted) {
+      expect(steGenOmnibus.reason).toBe('multi_unit_omnibus_notice');
+    }
+  });
+
+  it('ignores holiday closures, voter registration closes, and handles two-column headers, split schedules, and boilerplate headings', () => {
+    const extraUnits: readonly MoCensusUnit[] = [
+      { censusId: '290101', kind: 'muni', name: 'TROY', county: 'LINCOLN' },
+      { censusId: '290102', kind: 'muni', name: 'WASHINGTON', county: 'FRANKLIN' },
+      { censusId: '290103', kind: 'muni', name: 'ST. CLAIR', county: 'FRANKLIN' },
+      { censusId: '290104', kind: 'school', name: 'CARROLLTON R-VII', county: 'CARROLL' },
+      {
+        censusId: '290105',
+        kind: 'fire',
+        name: 'SOUTHERN JACKSON COUNTY FIRE PROTECTION DISTRICT',
+        county: 'JACKSON',
+      },
+      {
+        censusId: '290106',
+        kind: 'fire',
+        name: 'KEARNEY FIRE AND RESCUE PROTECTION DISTRICT',
+        county: 'CLAY',
+      },
+      { censusId: '290107', kind: 'school', name: 'GRAIN VALLEY R-5', county: 'JACKSON' },
+      { censusId: '290108', kind: 'school', name: 'WASHINGTON', county: 'FRANKLIN' },
+      {
+        censusId: '290109',
+        kind: 'special',
+        name: 'LABADIE CREEK WATERSHED SEWER DISTRICT',
+        county: 'FRANKLIN',
+      },
+    ];
+
+    // Holiday closure range must not override labeled Opening/Closing dates.
+    const troy = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'Troy Free Press',
+        countyHint: 'Lincoln',
+        publishedDate: '2026-12-09',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'NOTICE OF CANDIDATE FILING City of Troy, Missouri General Municipal Election April 06, 2027. ' +
+          'Opening Date for Filing: Tuesday, December 15, 2026, at 8:00 am\n' +
+          'Closing Date for Filing: Tuesday, January 05, 2027, at 5:00 pm\n' +
+          'City Hall will be closed from December 24, 2026 through January 1, 2027.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(troy.accepted).toBe(true);
+    if (troy.accepted) {
+      expect(troy.fact.filingOpenDate).toBe('2026-12-15');
+      expect(troy.fact.filingCloseDate).toBe('2027-01-05');
+      expect(troy.fact.customClosingDate).toBe(false);
+    }
+
+    // Two-column header ("OPENING DATE FOR FILING: CLOSING DATE FOR FILING:")
+    const washington = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'The Missourian',
+        countyHint: 'Franklin',
+        publishedDate: '2026-12-10',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'DECLARATION OF CANDIDACY FOR APRIL 6, 2027 ELECTION CITY OF WASHINGTON, MISSOURI\n' +
+          'OPENING DATE FOR FILING: CLOSING DATE FOR FILING:\n' +
+          'TUESDAY, DECEMBER 15, 2026 TUESDAY, JANUARY 5, 2027',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(washington.accepted).toBe(true);
+    if (washington.accepted) {
+      expect(washington.fact.filingOpenDate).toBe('2026-12-15');
+      expect(washington.fact.filingCloseDate).toBe('2027-01-05');
+    }
+
+    // Voter registration closing date (March 10) must not override filing close (January 5).
+    const stClair = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'The Missourian',
+        countyHint: 'Franklin',
+        publishedDate: '2026-11-26',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'Public Notice City of St. Clair Candidate Filing for April 6, 2027 Election. ' +
+          'Said filing will be open from and after Tuesday, December 15th, 2026, at 8:00 a.m. and continue to be open until Tuesday, January 5th, 2027, at which time filing for office will close at 4:30 p.m. ' +
+          'Voter registration for said election will close at 4:30 p.m. on March 10, 2027.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(stClair.accepted).toBe(true);
+    if (stClair.accepted) {
+      expect(stClair.fact.filingOpenDate).toBe('2026-12-15');
+      expect(stClair.fact.filingCloseDate).toBe('2027-01-05');
+    }
+
+    // Split-holiday schedule extends December close to the resumed January 5 closing date.
+    const carrollton = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'Carrollton Democrat',
+        countyHint: 'Carroll',
+        publishedDate: '2026-11-25',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'NOTICE OF ELECTION Carrollton R-VII School District will accept declarations of candidacy for the April 6, 2027 election. ' +
+          'The District offices will be open for filing beginning December 15, 2026 through December 18, 2026. ' +
+          'The District offices will also be open for filing on January 4, 2027 from 8:00 a.m. to 4:00 p.m. and January 5, 2027 from 8:00 a.m. to 5:00 p.m.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(carrollton.accepted).toBe(true);
+    if (carrollton.accepted) {
+      expect(carrollton.fact.filingOpenDate).toBe('2026-12-15');
+      expect(carrollton.fact.filingCloseDate).toBe('2027-01-05');
+    }
+
+    // Boilerplate-prefixed fire & school district names match their Census units cleanly.
+    const sjFire = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'Examiner',
+        countyHint: 'Jackson',
+        publishedDate: '2026-12-03',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'PUBLIC NOTICE FOR ELECTION OF ONE DIRECTOR OF THE SOUTHERN JACKSON COUNTY FIRE PROTECTION DISTRICT ' +
+          'election on April 6, 2027. Candidates must file a Declaration of Candidacy together with a filing fee of one hundred dollars ($100.00).',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(sjFire.accepted).toBe(true);
+    if (sjFire.accepted) {
+      expect(sjFire.fact.censusId).toBe('290105');
+      expect(sjFire.fact.feeCents).toBe(10000);
+    }
+
+    const kearneyFire = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'Courier Tribune (MO)',
+        countyHint: 'Clay',
+        publishedDate: '2026-12-03',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'Notice of Filing for Board of Director positions for the Kearney Fire and Rescue Protection District ' +
+          'for the April 6, 2027 election. A fifty dollar filing fee is required.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(kearneyFire.accepted).toBe(true);
+    if (kearneyFire.accepted) {
+      expect(kearneyFire.fact.censusId).toBe('290106');
+      expect(kearneyFire.fact.feeCents).toBe(5000);
+    }
+
+    const gvSchool = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'Examiner',
+        countyHint: 'Jackson',
+        publishedDate: '2026-12-03',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'Public Notice of Filing: Persons wishing to file as a candidate for election to the Board of Education for the Grain Valley R-5 School District ' +
+          'for the April 6, 2027 election.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(gvSchool.accepted).toBe(true);
+    if (gvSchool.accepted) expect(gvSchool.fact.censusId).toBe('290107');
+
+    const washSchool = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'The Missourian',
+        countyHint: 'Franklin',
+        publishedDate: '2026-12-03',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text: 'NOTICE OF DECLARATION OF CANDIDACY Filing dates for candidates for the Board of Education of the School District of Washington for the April 6, 2027, election.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(washSchool.accepted).toBe(true);
+    if (washSchool.accepted) expect(washSchool.fact.censusId).toBe('290108');
+
+    // Chronologically impossible typo closing year (2025) is nulled instead of stored.
+    const labadie = extractMoFilingNotice(
+      {
+        source: 'column_api',
+        newspaper: 'The Missourian',
+        countyHint: 'Franklin',
+        publishedDate: '2026-12-10',
+        sourceUrl: 'https://api.column.us/v1/column/default/search/public-notices',
+        text:
+          'NOTICE OF CANDIDATE FILING Notice is hereby given that the Labadie Creek Watershed Sewer District of Franklin County will hold an election on Tuesday, April 6, 2027. ' +
+          'Filing from December 15, 2026 through January 5, 2025.',
+      },
+      { censusUnits: extraUnits, targetElectionYear: 2027 },
+    );
+    expect(labadie.accepted).toBe(true);
+    if (labadie.accepted) {
+      expect(labadie.fact.censusId).toBe('290109');
+      expect(labadie.fact.filingOpenDate).toBe('2026-12-15');
+      expect(labadie.fact.filingCloseDate).toBeNull();
+    }
   });
 });

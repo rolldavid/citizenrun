@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
@@ -10,8 +12,10 @@ import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixture
 import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
 import {
+  KY_WKYT_RESULTS_URL,
   SOURCE,
   SOURCE_IDS,
+  UNOFFICIAL_SOURCE,
   aggregateKyDateExports,
   extractKyRecapDate,
   kyPrimaryDay,
@@ -22,8 +26,10 @@ import {
   parseKyRecapLines,
   parseKyRecapPdf,
   parseKyRecapPdfLinks,
+  parseKyWkytHtml,
   parseKyYearPageLinks,
   selectKyCityWinners,
+  shouldHoldUnofficialKyContest,
 } from './ky.ts';
 import { ExportSidecarSchema, exportKey, listStoredExports } from './store.ts';
 import { ResultsFormatError } from './types.ts';
@@ -52,7 +58,7 @@ const SYNTHETIC_2024_HTML = `<!doctype html>
 
 describe('ky-sbe-results', () => {
   it('registers as an active export source backed by data/sources.yaml', async () => {
-    expect(SOURCE_IDS).toEqual(['ky-sbe-results']);
+    expect(SOURCE_IDS).toEqual(['ky-sbe-results', 'ky-wkyt-results']);
     expect(SOURCE).toMatchObject({
       id: 'ky-sbe-results',
       state: 'KY',
@@ -1717,5 +1723,487 @@ describe('ky-sbe-results', () => {
       ['ky-campbell-county-clerk', 'Campbell Clerk Winner'],
       ['ky-campbell-county-sheriff', 'Campbell Sheriff Winner'],
     ]);
+  });
+});
+
+describe('ky-wkyt-results', () => {
+  const FIXTURE_HTML = readFileSync(
+    join(import.meta.dirname, '../__fixtures__/state-results-1/ky/wkyt-election-results.html'),
+    'utf8',
+  );
+
+  it('registers as an unofficial export source backed by data/sources.yaml', async () => {
+    expect(UNOFFICIAL_SOURCE).toMatchObject({
+      id: 'ky-wkyt-results',
+      state: 'KY',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      unofficial: true,
+    });
+    const entry = (await loadSources()).find((s) => s.id === 'ky-wkyt-results');
+    expect(entry).toMatchObject({ state: 'KY', results_host: true });
+    expect(entry?.hosts).toContain('www.wkyt.com');
+  });
+
+  it('parses the downloaded WKYT 2026 fixture for Breathitt, Rowan, and Magoffin, omits Morehead council size, and holds close recounts', () => {
+    const parsed = parseKyWkytHtml(FIXTURE_HTML, { date: '2026-11-03' });
+    expect(parsed.electionDate).toBe('2026-11-03');
+    expect(parsed.electionLabel).toBe('2026 General Election');
+    // Excludes statewide U.S. Senate and Jackson County; keeps all 14 Breathitt/Rowan/Magoffin contests.
+    expect(parsed.tallies).toHaveLength(14);
+    expect(parsed.tallies.some((t) => /U\.S\. Senate/iu.test(t.contestName))).toBe(false);
+    expect(parsed.tallies.some((t) => /Jackson County/iu.test(t.contestName))).toBe(false);
+
+    const byName = new Map(parsed.tallies.map((t) => [t.contestName, t]));
+
+    // Jackson City Council prints `Open Seats: 6`
+    expect(byName.get('City Council - Jackson')).toMatchObject({
+      jurisdictionText: 'Breathitt',
+      magnitude: 6,
+    });
+    expect(byName.get('City Council - Jackson')?.holdWinner).toBeUndefined();
+    expect(byName.get('City Council - Jackson')?.candidates).toHaveLength(9);
+
+    // Morehead City Council does NOT print Open Seats on the page -> magnitude stays null (never guessed)
+    expect(byName.get('City Council - Morehead')).toMatchObject({
+      jurisdictionText: 'Rowan',
+      magnitude: null,
+    });
+    expect(byName.get('City Council - Morehead')?.holdWinner).toBeUndefined();
+    expect(byName.get('City Council - Morehead')?.candidates).toHaveLength(7);
+
+    // Razor-thin recount races MUST be held until certified
+    expect(byName.get('Mayor - Morehead')).toMatchObject({
+      jurisdictionText: 'Rowan',
+      magnitude: 1,
+      holdWinner: true,
+    });
+    expect(byName.get('Magoffin County Coroner')).toMatchObject({
+      jurisdictionText: 'Magoffin',
+      magnitude: 1,
+      holdWinner: true,
+    });
+
+    // Clear races remain unheld with normalized party labels
+    expect(byName.get('Breathitt County Judge-Executive')).toMatchObject({
+      jurisdictionText: 'Breathitt',
+      magnitude: 1,
+      candidates: [
+        { name: 'Hargis Epperson', partyText: 'DEM', votes: 2356, writeIn: false },
+        { name: 'Tim Spencer', partyText: 'REP', votes: 1287, writeIn: false },
+      ],
+    });
+    expect(byName.get('Breathitt County Judge-Executive')?.holdWinner).toBeUndefined();
+    expect(byName.get('Rowan County Clerk')).toMatchObject({
+      jurisdictionText: 'Rowan',
+      magnitude: 1,
+      candidates: [
+        { name: 'Brian Mason', partyText: 'DEM', votes: 3998, writeIn: false },
+        { name: 'Kristi Smith Bailey', partyText: 'REP', votes: 2555, writeIn: false },
+      ],
+    });
+    expect(byName.get('Rowan County Clerk')?.holdWinner).toBeUndefined();
+
+    // Wrong election date returns no tallies; incomplete reporting holds winners
+    expect(parseKyWkytHtml(FIXTURE_HTML, { date: '2024-11-05' }).tallies).toEqual([]);
+    expect(
+      shouldHoldUnofficialKyContest({
+        candidates: [
+          { votes: 500, writeIn: false },
+          { votes: 100, writeIn: false },
+        ],
+        magnitude: 1,
+        reportingPct: 85,
+      }),
+    ).toBe(true);
+  });
+
+  it('fetches, stores, marks rows uncertified, uses verified council size for Morehead, holds recounts, and lets official state recaps replace unofficial rows', async () => {
+    const electionDate = '2026-11-03';
+    const fixtureBytes = new TextEncoder().encode(FIXTURE_HTML);
+
+    // Verify listDates and fetchDate against mocked tableContext
+    const { ctx: fetchCtx } = tableContext({
+      [KY_WKYT_RESULTS_URL]: fixtureBytes,
+    });
+    expect(await UNOFFICIAL_SOURCE.listDates(fetchCtx)).toEqual([electionDate]);
+    const fetched = await UNOFFICIAL_SOURCE.fetchDate(fetchCtx, electionDate, null);
+    expect(fetched).toMatchObject({ date: electionDate, url: KY_WKYT_RESULTS_URL });
+    expect(await UNOFFICIAL_SOURCE.fetchDate(fetchCtx, '2024-11-05', null)).toBeNull();
+    if (fetched === null) throw new Error('expected stored WKYT export');
+    await expect(UNOFFICIAL_SOURCE.certifiedStored?.(fetched, fixtureBytes)).resolves.toBe(false);
+    await expect(
+      UNOFFICIAL_SOURCE.parse(new TextEncoder().encode('not html'), electionDate),
+    ).rejects.toThrow(ResultsFormatError);
+
+    // End-to-end runStateResults with both KY sources
+    const bucket = createMemoryBucket();
+    const wkytKey = exportKey(
+      UNOFFICIAL_SOURCE,
+      electionDate,
+      '2026-12-27',
+      `wkyt-${electionDate}.html`,
+    );
+    const writtenWkyt = await bucket.putBytes(wkytKey, fixtureBytes, 'text/html');
+    await bucket.putJson(
+      `${wkytKey}.json`,
+      {
+        url: KY_WKYT_RESULTS_URL,
+        fetched_at: '2026-12-27T06:50:43.000Z',
+        sha256: writtenWkyt.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: writtenWkyt.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const offices = [
+      {
+        slug: 'ky-breathitt-county-judge-executive',
+        title: 'Breathitt County Judge/Executive',
+        officeTypeId: 'county-executive',
+        jurisdictionKey: 'census:21025',
+        districtKey: 'census:21025',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-breathitt-county-coroner',
+        title: 'Breathitt County Coroner',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21025',
+        districtKey: 'census:21025',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-jackson-city-mayor',
+        title: 'Jackson city Mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: 'census:165805',
+        districtKey: 'census:165805',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-jackson-city-city-legislative-body',
+        title: 'Jackson city City Legislative Body',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:165805',
+        districtKey: 'census:165805',
+        seats: 6,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-rowan-county-clerk',
+        title: 'Rowan County Clerk',
+        officeTypeId: 'county-clerk',
+        jurisdictionKey: 'census:21205',
+        districtKey: 'census:21205',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-morehead-city-mayor',
+        title: 'Morehead city Mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: 'census:208179',
+        districtKey: 'census:208179',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-morehead-city-city-legislative-body',
+        title: 'Morehead city City Legislative Body',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:208179',
+        districtKey: 'census:208179',
+        seats: 6,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-magoffin-county-judge-executive',
+        title: 'Magoffin County Judge/Executive',
+        officeTypeId: 'county-executive',
+        jurisdictionKey: 'census:21153',
+        districtKey: 'census:21153',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-magoffin-county-clerk',
+        title: 'Magoffin County Clerk',
+        officeTypeId: 'county-clerk',
+        jurisdictionKey: 'census:21153',
+        districtKey: 'census:21153',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-magoffin-county-sheriff',
+        title: 'Magoffin County Sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKey: 'census:21153',
+        districtKey: 'census:21153',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-magoffin-county-jailer',
+        title: 'Magoffin County Jailer',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21153',
+        districtKey: 'census:21153',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-magoffin-county-coroner',
+        title: 'Magoffin County Coroner',
+        officeTypeId: 'county-row-other',
+        jurisdictionKey: 'census:21153',
+        districtKey: 'census:21153',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-salyersville-city-mayor',
+        title: 'Salyersville city Mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: 'census:165938',
+        districtKey: 'census:165938',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ky-salyersville-city-city-legislative-body',
+        title: 'Salyersville city City Legislative Body',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:165938',
+        districtKey: 'census:165938',
+        seats: 6,
+        placeholder: false,
+      },
+    ] as const;
+
+    const parseContext: ParseContext = {
+      state: 'KY',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00Z',
+      jurisdictions: [
+        { key: 'census:21025', kind: 'county', name: 'Breathitt County', parentKey: 'state:KY' },
+        { key: 'census:21205', kind: 'county', name: 'Rowan County', parentKey: 'state:KY' },
+        { key: 'census:21153', kind: 'county', name: 'Magoffin County', parentKey: 'state:KY' },
+        { key: 'census:165805', kind: 'city', name: 'Jackson city', parentKey: 'state:KY' },
+        { key: 'census:208179', kind: 'city', name: 'Morehead city', parentKey: 'state:KY' },
+        { key: 'census:165938', kind: 'city', name: 'Salyersville city', parentKey: 'state:KY' },
+      ],
+      districts: [],
+      offices,
+      elections: offices.map((o) => ({
+        key: `${o.slug}|${electionDate}|general|`,
+        officeSlug: o.slug,
+        date: electionDate,
+        kind: 'general' as const,
+        party: null,
+      })),
+      tracks: [],
+      officeholders: [],
+    };
+    const certificationByElectionKey = new Map(
+      parseContext.elections.map((e) => [e.key, '2026-11-20'] as const),
+    );
+    const inventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'census:21025',
+          kind: 'county',
+          name: 'Breathitt County',
+          folded: 'breathitt county',
+          active: true,
+          countyGeoids: ['21025'],
+        },
+        {
+          key: 'census:21205',
+          kind: 'county',
+          name: 'Rowan County',
+          folded: 'rowan county',
+          active: true,
+          countyGeoids: ['21205'],
+        },
+        {
+          key: 'census:21153',
+          kind: 'county',
+          name: 'Magoffin County',
+          folded: 'magoffin county',
+          active: true,
+          countyGeoids: ['21153'],
+        },
+        {
+          key: 'census:165805',
+          kind: 'city',
+          name: 'Jackson city',
+          folded: 'jackson city',
+          active: true,
+          countyGeoids: ['21025'],
+        },
+        {
+          key: 'census:208179',
+          kind: 'city',
+          name: 'Morehead city',
+          folded: 'morehead city',
+          active: true,
+          countyGeoids: ['21205'],
+        },
+        {
+          key: 'census:165938',
+          kind: 'city',
+          name: 'Salyersville city',
+          folded: 'salyersville city',
+          active: true,
+          countyGeoids: ['21153'],
+        },
+      ],
+      offices: [],
+    };
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const makeCtx = () =>
+      createRunContext({
+        env,
+        now: new Date('2026-12-27T12:00:00.000Z'),
+        bucket,
+        fetcher: NO_FETCHER,
+        log: captureLogger().log,
+      });
+
+    // 1. Before official county recaps arrive: all 14 rows emit with certified: false,
+    //    27 winners seated, and Morehead Mayor + Magoffin Coroner held (no winners).
+    const unofficialRun = await runStateResults(makeCtx(), 'KY', {
+      parseContext,
+      inventory,
+      certificationByElectionKey,
+    });
+    expect(unofficialRun.rows).toHaveLength(14);
+    expect(unofficialRun.rows.every((r) => !r.certified)).toBe(true);
+
+    const byOffice = new Map(unofficialRun.rows.map((r) => [r.office_key, r]));
+    const totalWinners = unofficialRun.rows.reduce(
+      (sum, row) => sum + (row.candidates?.filter((c) => c.winner).length ?? 0),
+      0,
+    );
+    expect(totalWinners).toBe(27);
+
+    // Held recount races: zero winners, winner_votes null
+    for (const heldSlug of ['ky-morehead-city-mayor', 'ky-magoffin-county-coroner']) {
+      const held = byOffice.get(heldSlug);
+      expect(held?.certified).toBe(false);
+      expect(held?.winner_votes).toBeNull();
+      expect(held?.candidates?.some((c) => c.winner)).toBe(false);
+    }
+
+    // Jackson Mayor & Council (6 winners)
+    expect(
+      byOffice
+        .get('ky-jackson-city-mayor')
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name),
+    ).toEqual(['Ken Spicer']);
+    expect(
+      byOffice
+        .get('ky-jackson-city-city-legislative-body')
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name),
+    ).toEqual([
+      'Debra Henson Miller',
+      'Tommy Noble',
+      'Jarrod Morgan',
+      'Steve McIntosh',
+      'Kenneth Patrick',
+      'Jeff Clair',
+    ]);
+
+    // Morehead City Council (6 winners via verified office seat count fallback)
+    expect(
+      byOffice
+        .get('ky-morehead-city-city-legislative-body')
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name),
+    ).toEqual([
+      'Michael Kash',
+      'Dean Hardin',
+      'Mickey Reffitt',
+      'Rodney Hitch',
+      'Darrell Littleton',
+      'Billy "BG" Poe',
+    ]);
+
+    // 2. When the official certified Rowan County recap arrives in ky-sbe-results, its certified
+    //    rows automatically replace the unofficial rows (including certifying Morehead Mayor)
+    //    while Breathitt and Magoffin remain unofficial until their state recaps publish.
+    const rowanRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'OFFICIAL RECAPITULATION - ROWAN COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 3, 2026' },
+        { x: 36, y: 510, text: 'COUNTY CLERK (Vote for 1)' },
+        { x: 36, y: 492, text: 'Brian Mason DEM 3,998' },
+        { x: 36, y: 478, text: 'Kristi Smith Bailey REP 2,555' },
+        { x: 36, y: 450, text: 'MAYOR City of Morehead (Vote for 1)' },
+        { x: 36, y: 432, text: 'Jim Tom Trent 571' },
+        { x: 36, y: 418, text: 'Write-In: Edna Schack 570' },
+        { x: 36, y: 404, text: 'Tony Netherly 25' },
+      ],
+    ]);
+    const rowanKey = exportKey(SOURCE, electionDate, '2026-12-27', 'recap-rowan.pdf');
+    const writtenRowan = await bucket.putBytes(rowanKey, rowanRecapPdf, 'application/pdf');
+    await bucket.putJson(
+      `${rowanKey}.json`,
+      {
+        url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Rowan.pdf',
+        fetched_at: '2026-12-27T11:00:00.000Z',
+        sha256: writtenRowan.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: writtenRowan.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const replacedRun = await runStateResults(makeCtx(), 'KY', {
+      parseContext,
+      inventory,
+      certificationByElectionKey,
+    });
+    const replacedByOffice = new Map(replacedRun.rows.map((r) => [r.office_key, r]));
+
+    // Certified Rowan County recap replaced unofficial Rowan Clerk and certified Morehead Mayor
+    const moreheadMayor = replacedByOffice.get('ky-morehead-city-mayor');
+    expect(moreheadMayor?.certified).toBe(true);
+    expect(moreheadMayor?.source_url).toContain('elect.ky.gov');
+    expect(moreheadMayor?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Jim Tom Trent',
+    ]);
+    expect(replacedByOffice.get('ky-rowan-county-clerk')?.certified).toBe(true);
+
+    // Uncertified Breathitt & Magoffin rows remain unofficial (and Magoffin Coroner stays held)
+    expect(replacedByOffice.get('ky-jackson-city-mayor')?.certified).toBe(false);
+    expect(replacedByOffice.get('ky-magoffin-county-coroner')?.winner_votes).toBeNull();
   });
 });

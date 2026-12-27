@@ -142,7 +142,7 @@ describe('West Virginia judiciary county directory', () => {
     });
     expect(result.kind).toBe('refused');
   });
-  it('reads explicit office headings only, withholding an invalid court independently', () => {
+  it('reads explicit office headings only, dropping an odd or invalid row instead of the whole court', () => {
     const rows = parse();
     expect(rows).toHaveLength(5);
     expect(JSON.stringify(rows)).not.toMatch(/@|Clerk|Outside|Probation/);
@@ -154,17 +154,95 @@ describe('West Virginia judiciary county directory', () => {
       'Judge Alex Deputy, Clerk',
       'Judge test@example.org',
     ];
-    for (const label of changed)
-      expect(
-        parse(sample().replace('Judge Casey Sample', label)).filter(
-          (r) => r.body_name === 'Circuit Court',
-        ),
-      ).toHaveLength(0);
+    for (const label of changed) {
+      const parsed = parse(sample().replace('Judge Casey Sample', label)).filter(
+        (r) => r.body_name === 'Circuit Court',
+      );
+      expect(parsed.map((r) => r.name)).toEqual(['Sky Example']);
+      expect(JSON.stringify(parsed)).not.toContain('@');
+    }
     expect(
       parse(sample().replace('Judge Casey Sample', 'Judge Casey Sample, V')).find(
         (r) => r.body_name === 'Circuit Court' && r.suffix === 'v',
       )?.name,
     ).toBe('Casey Sample, V');
+    expect(
+      parse(sample().replace('Judge Casey Sample', 'Judge Casey Sample,III')).find(
+        (r) => r.body_name === 'Circuit Court' && r.suffix === 'iii',
+      )?.name,
+    ).toBe('Casey Sample, III');
+    expect(
+      parse(sample().replace('Judge Casey Sample', 'Judge Casey "Cal" Sample')).find(
+        (r) => r.body_name === 'Circuit Court' && r.name === 'Casey "Cal" Sample',
+      )?.name,
+    ).toBe('Casey "Cal" Sample');
+  });
+  it('keeps Wood County magistrates when the accordion repeats or contains one odd name', () => {
+    const woodPage = wvPages.find((p) => p.county === 'Wood');
+    if (!woodPage) throw Error('missing Wood page');
+    const woodUnit = jurisdiction('census:990154', {
+      kind: 'county',
+      state: 'WV',
+      name: 'Wood County',
+      census_active: true,
+    });
+    const woodBench = office('wv-wood-magistrate', {
+      office_type_id: 'trial-judge',
+      title: 'Wood County Magistrate',
+      jurisdiction_key: woodUnit.source_key,
+      district_key: 'tiger:county:' + woodPage.fips,
+      seats: 5,
+      term_years: 4,
+      partisan: false,
+    });
+    const woodMagRef = officeRef(woodBench.slug, {
+      ...mag,
+      slug: woodBench.slug,
+      template_key: 'magistrate-wood',
+      district_key: woodBench.district_key,
+      jurisdiction_key: woodBench.jurisdiction_key,
+      county_geoid: woodPage.fips,
+      seats: 5,
+      template_seats: 5,
+    });
+    const magBlock = card('Magistrate Court', [
+      'Magistrate Avery Example',
+      'Magistrate Jordan "Jo" Sample',
+      'Magistrate Reese Test, Jr.',
+      'Magistrate VACANT',
+      'Magistrate Odd 123 Entry',
+      'Magistrate Morgan Fixture',
+      'Alex Other, Clerk',
+    ]);
+    const woodHtml = '<main><div><h3>WOOD COUNTY</h3></div>' + magBlock + magBlock + '</main>';
+    const rows = parse(woodHtml, 'Wood');
+    expect(rows.map((r) => r.name)).toEqual([
+      'Avery Example',
+      'Jordan "Jo" Sample',
+      'Reese Test, Jr.',
+      'Morgan Fixture',
+    ]);
+    const woodInput = {
+      ...fixture(rows),
+      areas: [],
+      units: [woodUnit],
+      refs: [woodMagRef],
+      records: new Map([[woodBench.slug, woodBench]]),
+    };
+    const seated = wvSeats(woodInput);
+    expect(seated.map((h) => h.name)).toEqual([
+      'Avery Example',
+      'Jordan "Jo" Sample',
+      'Reese Test, Jr.',
+      'Morgan Fixture',
+    ]);
+    // Conflicting duplicate court accordions still fail closed.
+    const conflictingWood =
+      '<main><div><h3>WOOD COUNTY</h3></div>' +
+      magBlock +
+      card('Magistrate Court', ['Magistrate Different Person']) +
+      '</main>';
+    expect(parse(conflictingWood, 'Wood')).toEqual([]);
   });
   it('requires the district number, circuit membership and exact county office', () => {
     const input = fixture();

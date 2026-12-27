@@ -11,21 +11,36 @@ import {
   COUNTY_BOARD_MIN_COVERAGE,
   COUNTY_LOCAL_DIRECTORY_KEYS,
   SOURCE_IDS,
+  areUnitKindsCompatibleForMatch,
   classifyOfficeHeading,
   classifyUnitHeading,
   compareCountyDirectoryEditions,
+  countyDirectoryUnitAliases,
   countyLocalDirectories,
   countyLocalDirectoryReaders,
   discoverEditionUrl,
+  evaluateCountyDirectoryRefreshSchedule,
+  excelSerialToIso,
+  extractCsvLines,
   extractHtmlLines,
+  extractPdfTextLines,
+  matchCountyBodyToCensusUnit,
+  normalizePrintedBodyName,
   nthWeekdayOfMonth,
+  overlayCertifiedWinners,
+  parseCaOimr011Lines,
+  parseCaOimr011Pages,
   parseCountyBoardDistricts,
   parseCountyLocalDirectory,
   parseCountyTermEnd,
+  parseOrDp012aLines,
+  parseOrDp012aPages,
   readCountyLocalDirectory,
+  resolveCountyBodyAlias,
 } from './county-local-directories.ts';
+import type { PdfLine } from './batch23-shared.ts';
 import { CountyLocalDirectoriesFileSchema } from '../../lib/data-files.ts';
-import { directoryRow, holderName } from './types.ts';
+import { directoryRow, holderName, rowCarriesContact } from './types.ts';
 
 function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLocalDirectoryEntry {
   return {
@@ -43,7 +58,9 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     },
     format: 'pdf',
     shape: 'block',
+    voter_report_kind: null,
     term_date_order: 'after_name',
+    term_end_day: null,
     skip_words: ['planning commission', 'zoning', 'appointed', 'superintendent', 'general manager'],
     expected_refresh_by: '2027-01-31',
     turnover_hold_on: null,
@@ -54,6 +71,7 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     county_board: null,
     column_split: false,
     name_order: 'first_last',
+    max_bytes: null,
     notes: null,
     ...overrides,
   };
@@ -93,18 +111,45 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all CA, WI, PA, and NJ county lists with unique keys and 1-line reader export', () => {
+  it('loads all 300 county lists across 21 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
+    const nyEntries = countyLocalDirectories('NY');
+    const waEntries = countyLocalDirectories('WA');
+    const txEntries = countyLocalDirectories('TX');
+    const orEntries = countyLocalDirectories('OR');
+    const miEntries = countyLocalDirectories('MI');
+    const ilEntries = countyLocalDirectories('IL');
+    const mnEntries = countyLocalDirectories('MN');
+    const ndEntries = countyLocalDirectories('ND');
+    const sdEntries = countyLocalDirectories('SD');
+    const ksEntries = countyLocalDirectories('KS');
     const paEntries = countyLocalDirectories('PA');
     const njEntries = countyLocalDirectories('NJ');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(62);
-    expect(caEntries).toHaveLength(9);
-    expect(wiEntries).toHaveLength(31);
+    expect(allEntries).toHaveLength(300);
+    expect(caEntries).toHaveLength(10);
+    expect(wiEntries).toHaveLength(39);
+    expect(nyEntries).toHaveLength(33);
+    expect(miEntries).toHaveLength(28);
+    expect(ilEntries).toHaveLength(43);
+    expect(mnEntries).toHaveLength(47);
+    expect(ndEntries).toHaveLength(19);
+    expect(sdEntries).toHaveLength(8);
+    expect(ksEntries).toHaveLength(25);
     expect(paEntries).toHaveLength(14);
     expect(njEntries).toHaveLength(8);
+    expect(waEntries).toHaveLength(6);
+    expect(txEntries).toHaveLength(6);
+    expect(orEntries).toHaveLength(2);
+    expect(countyLocalDirectories('GA')).toHaveLength(2);
+    expect(countyLocalDirectories('MT')).toHaveLength(2);
+    expect(countyLocalDirectories('SC')).toHaveLength(2);
+    expect(countyLocalDirectories('VA')).toHaveLength(2);
+    expect(countyLocalDirectories('WY')).toHaveLength(2);
+    expect(countyLocalDirectories('AZ')).toHaveLength(1);
+    expect(countyLocalDirectories('ID')).toHaveLength(1);
     expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
     expect(caEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('ca-')),
@@ -112,24 +157,42 @@ describe('county-local-directories register and reader wiring', () => {
     expect(wiEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('wi-')),
     );
+    expect(nyEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('ny-')),
+    );
+    expect(miEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('mi-')),
+    );
+    expect(ilEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('il-')),
+    );
+    expect(mnEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('mn-')),
+    );
     expect(paEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('pa-')),
     );
     expect(njEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('nj-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(62);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(62);
+    expect(waEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('wa-')),
+    );
+    expect(txEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('tx-')),
+    );
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(300);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(300);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
 
     const caReaders = countyLocalDirectoryReaders('CA');
-    expect(caReaders).toHaveLength(9);
+    expect(caReaders).toHaveLength(10);
     expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
 
     const wiReaders = countyLocalDirectoryReaders('WI');
-    expect(wiReaders).toHaveLength(31);
+    expect(wiReaders).toHaveLength(39);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
 
     const paReaders = countyLocalDirectoryReaders('PA');
@@ -141,7 +204,40 @@ describe('county-local-directories register and reader wiring', () => {
     expect(njReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('nj-')));
     expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(22);
+    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(27);
+
+    const miReaders = countyLocalDirectoryReaders('MI');
+    expect(miReaders).toHaveLength(28);
+    expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
+
+    const ilReaders = countyLocalDirectoryReaders('IL');
+    expect(ilReaders).toHaveLength(43);
+    expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
+
+    const mnReaders = countyLocalDirectoryReaders('MN');
+    expect(mnReaders).toHaveLength(47);
+    expect(mnReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mn-')));
+
+    const nyReaders = countyLocalDirectoryReaders('NY');
+    expect(nyReaders).toHaveLength(33);
+    expect(nyReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ny-')));
+    expect(nyEntries.every((e) => e.county_geoid.startsWith('36'))).toBe(true);
+    expect(nyEntries.filter((e) => e.directory === 'ny-warren-local-directory')).toHaveLength(1);
+    expect(nyEntries.filter((e) => e.effective_from === '2027-01-01').map((e) => e.county)).toEqual(
+      ['Clinton', 'Warren', 'Wayne'],
+    );
+    expect(nyEntries.filter((e) => e.column_split).map((e) => e.county)).toEqual([
+      'Broome',
+      'Delaware',
+      'Essex',
+      'Oswego',
+    ]);
+    expect(countyLocalDirectoryReaders('WA')).toHaveLength(6);
+    expect(countyLocalDirectoryReaders('TX')).toHaveLength(6);
+    expect(countyLocalDirectoryReaders('OR')).toHaveLength(2);
+    expect(countyLocalDirectoryReaders('ND')).toHaveLength(19);
+    expect(countyLocalDirectoryReaders('SD')).toHaveLength(8);
+    expect(countyLocalDirectoryReaders('KS')).toHaveLength(25);
     expect(countyLocalDirectoryReaders('ZZ')).toEqual([]);
   });
 });
@@ -1178,5 +1274,2299 @@ describe('Wisconsin 31 county directories, town board guards, turnover hold, and
     expect(partialBoardWithMuni.diagnostics.countyBoard?.capturedDistricts).toBe(8);
     expect(partialBoardWithMuni.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(0);
     expect(partialBoardWithMuni.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(3);
+  });
+});
+
+describe('New York 22 county directories: two-column PDF split, 2027 holds, Cayuga expiry, and zero PII', () => {
+  it('splits two-column PDFs cleanly left-then-right without interleaving (Broome, Essex, Delaware)', () => {
+    const broome = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-broome-local-directory',
+    );
+    const delaware = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-delaware-local-directory',
+    );
+    const essex = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-essex-local-directory',
+    );
+    if (!broome || !delaware || !essex) throw new Error('missing Broome/Delaware/Essex NY entries');
+
+    // Broome-style two-column page with full-width header, asymmetric label/value pairs in each
+    // column, plus a single-column trailing page that must NOT be split in half.
+    const broomePage1: PdfLine[] = [
+      [{ str: 'Broome County 2026 Municipal Officials Directory', x: 140, y: 740, width: 340 }],
+      [
+        { str: 'Town of Chenango', x: 36, y: 700, width: 120 },
+        { str: 'Town of Conklin', x: 320, y: 700, width: 110 },
+      ],
+      [
+        { str: 'Supervisor:', x: 36, y: 680, width: 65 },
+        { str: 'Alice Brooks', x: 140, y: 680, width: 85 },
+        { str: 'Supervisor:', x: 320, y: 680, width: 65 },
+        { str: 'Daniel Carter', x: 425, y: 680, width: 90 },
+      ],
+      [
+        { str: 'Councilman:', x: 36, y: 660, width: 70 },
+        { str: 'Brian Ellis', x: 140, y: 660, width: 75 },
+        { str: 'Town Clerk:', x: 320, y: 660, width: 65 },
+        { str: 'Elena Foster', x: 425, y: 660, width: 85 },
+      ],
+      [
+        { str: 'Highway Superintendent:', x: 36, y: 640, width: 120 },
+        { str: 'Clara Grant', x: 165, y: 640, width: 80 },
+        { str: 'Town Justice:', x: 320, y: 640, width: 75 },
+        { str: 'Frank Hayes', x: 425, y: 640, width: 80 },
+      ],
+    ];
+    const broomePage2: PdfLine[] = [
+      [{ str: 'Village of Endicott', x: 36, y: 700, width: 120 }],
+      [
+        { str: 'Mayor:', x: 36, y: 680, width: 45 },
+        { str: 'Grace Howard', x: 110, y: 680, width: 90 },
+      ],
+    ];
+
+    const broomeLines = extractPdfTextLines([broomePage1, broomePage2], broome.column_split);
+    expect(broomeLines).toEqual([
+      'Broome County 2026 Municipal Officials Directory',
+      'Town of Chenango',
+      'Supervisor: Alice Brooks',
+      'Councilman: Brian Ellis',
+      'Highway Superintendent: Clara Grant',
+      'Town of Conklin',
+      'Supervisor: Daniel Carter',
+      'Town Clerk: Elena Foster',
+      'Town Justice: Frank Hayes',
+      'Village of Endicott',
+      'Mayor: Grace Howard',
+    ]);
+
+    const broomeParsed = parseCountyLocalDirectory({
+      entry: broome,
+      lines: broomeLines,
+      sourceUrl: broome.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(broomeParsed.diagnostics.guardFailed).toBe(false);
+    expect(broomeParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Chenango', 'Supervisor', 'Alice Brooks'],
+      ['Chenango', 'Councilmember', 'Brian Ellis'],
+      ['Chenango', 'Highway Superintendent', 'Clara Grant'],
+      ['Conklin', 'Supervisor', 'Daniel Carter'],
+      ['Conklin', 'Clerk', 'Elena Foster'],
+      ['Conklin', 'Town Justice', 'Frank Hayes'],
+      ['Endicott', 'Mayor', 'Grace Howard'],
+    ]);
+
+    // Delaware-style two-column PDF with (H) home and (B) business phone markers stripped cleanly.
+    const delawarePage: PdfLine[] = [
+      [
+        { str: 'Town of Andes', x: 40, y: 700, width: 95 },
+        { str: 'Town of Bovina', x: 320, y: 700, width: 100 },
+      ],
+      [
+        { str: 'Supervisor: Henry Irving (H) 845-555-0101', x: 40, y: 680, width: 220 },
+        { str: 'Supervisor: Irene Jacobs (B) 607-555-0102', x: 320, y: 680, width: 220 },
+      ],
+      [
+        { str: 'Town Clerk: Jacob Kelly (H) 845-555-0103', x: 40, y: 660, width: 220 },
+        { str: 'Supt. of Highways: Karen Lewis', x: 320, y: 660, width: 200 },
+      ],
+    ];
+    const delawareLines = extractPdfTextLines([delawarePage], delaware.column_split);
+    const delawareParsed = parseCountyLocalDirectory({
+      entry: delaware,
+      lines: delawareLines,
+      sourceUrl: delaware.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(delawareParsed.diagnostics.guardFailed).toBe(false);
+    expect(delawareParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Andes', 'Supervisor', 'Henry Irving'],
+      ['Andes', 'Clerk', 'Jacob Kelly'],
+      ['Bovina', 'Supervisor', 'Irene Jacobs'],
+      ['Bovina', 'Highway Superintendent', 'Karen Lewis'],
+    ]);
+    expect(JSON.stringify(delawareParsed.rows)).not.toContain('555-010');
+    expect(JSON.stringify(delawareParsed.rows)).not.toContain('(H)');
+    expect(JSON.stringify(delawareParsed.rows)).not.toContain('(B)');
+
+    // Essex-style two-column PDF (minimal width=0 items across two columns).
+    const essexPage: PdfLine[] = [
+      [
+        { str: 'Town of Jay', x: 40, y: 700, width: 0 },
+        { str: 'Town of Keene', x: 330, y: 700, width: 0 },
+      ],
+      [
+        { str: 'Supervisor: Liam Morris', x: 40, y: 680, width: 0 },
+        { str: 'Supervisor: Maya Nolan', x: 330, y: 680, width: 0 },
+      ],
+      [
+        { str: 'Town Board: Nora Owens', x: 40, y: 660, width: 0 },
+        { str: 'Village Justice: Owen Parker', x: 330, y: 660, width: 0 },
+      ],
+    ];
+    const essexLines = extractPdfTextLines([essexPage], essex.column_split);
+    const essexParsed = parseCountyLocalDirectory({
+      entry: essex,
+      lines: essexLines,
+      sourceUrl: essex.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(essexParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Jay', 'Supervisor', 'Liam Morris'],
+      ['Jay', 'Councilmember', 'Nora Owens'],
+      ['Keene', 'Supervisor', 'Maya Nolan'],
+      ['Keene', 'Village Justice', 'Owen Parker'],
+    ]);
+  });
+
+  it('holds Clinton and Warren 2027 editions until 2027-01-01 and activates them on/after 2027-01-01', async () => {
+    const clinton = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-clinton-local-directory',
+    );
+    const warren = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-warren-local-directory',
+    );
+    if (!clinton || !warren) throw new Error('missing Clinton/Warren NY entries');
+
+    expect(clinton.effective_from).toBe('2027-01-01');
+    expect(warren.effective_from).toBe('2027-01-01');
+
+    const clintonLines = [
+      'Town of Beekmantown | Supervisor | Paula Quinn | 2029 | R',
+      'Town of Beekmantown | Town Clerk | Robert Shaw | 2029 | D',
+    ];
+    const warrenLines = [
+      'Town of Bolton | Supervisor | Sarah Taylor | 2029 | R',
+      'Town of Bolton | Town Justice | Thomas Upton | 2030 | R',
+    ];
+
+    // Before 2027-01-01: both emit 0 rows with heldFutureEdition=true.
+    for (const day of ['2026-12-27', '2026-12-31']) {
+      const heldClinton = parseCountyLocalDirectory({
+        entry: clinton,
+        lines: clintonLines,
+        sourceUrl: clinton.edition_link.direct_url,
+        readOn: day,
+      });
+      expect(heldClinton.diagnostics.heldFutureEdition).toBe(true);
+      expect(heldClinton.rows).toHaveLength(0);
+
+      const heldWarren = parseCountyLocalDirectory({
+        entry: warren,
+        lines: warrenLines,
+        sourceUrl: warren.edition_link.direct_url,
+        readOn: day,
+      });
+      expect(heldWarren.diagnostics.heldFutureEdition).toBe(true);
+      expect(heldWarren.rows).toHaveLength(0);
+    }
+
+    // On 2027-01-01 and after: both activate cleanly!
+    const activeClinton = parseCountyLocalDirectory({
+      entry: clinton,
+      lines: clintonLines,
+      sourceUrl: clinton.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(activeClinton.diagnostics.heldFutureEdition).toBe(false);
+    expect(activeClinton.diagnostics.guardFailed).toBe(false);
+    expect(
+      activeClinton.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Beekmantown', 'Supervisor', 'Paula Quinn', '2029'],
+      ['Beekmantown', 'Clerk', 'Robert Shaw', '2029'],
+    ]);
+
+    const activeWarren = parseCountyLocalDirectory({
+      entry: warren,
+      lines: warrenLines,
+      sourceUrl: warren.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(activeWarren.diagnostics.heldFutureEdition).toBe(false);
+    expect(activeWarren.diagnostics.guardFailed).toBe(false);
+    expect(
+      activeWarren.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Bolton', 'Supervisor', 'Sarah Taylor', '2029'],
+      ['Bolton', 'Town Justice', 'Thomas Upton', '2030'],
+    ]);
+
+    // Networked readCountyLocalDirectory short-circuits with `deferred` and 0 network calls before 2027-01-01,
+    // and reads HTML cleanly on 2027-01-01.
+    let fetchCount = 0;
+    const html = Buffer.from(`
+      <html><body><table>
+        <tr><td>Town of Beekmantown</td><td>Supervisor</td><td>Paula Quinn</td><td>2029</td><td>R</td></tr>
+        <tr><td>Town of Beekmantown</td><td>Town Clerk</td><td>Robert Shaw</td><td>2029</td><td>D</td></tr>
+      </table></body></html>
+    `);
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        fetchCount += 1;
+        await consume(Readable.from([html]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: html.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: html.length,
+          finalUrl: req.url,
+          status: 200,
+          aborted: false,
+        };
+      },
+    };
+
+    const preCtx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-31T23:00:00.000Z') });
+    const deferredClinton = await readCountyLocalDirectory(preCtx, clinton);
+    const deferredWarren = await readCountyLocalDirectory(preCtx, warren);
+    expect(deferredClinton).toEqual({ kind: 'deferred', directory: 'ny-clinton-local-directory' });
+    expect(deferredWarren).toEqual({ kind: 'deferred', directory: 'ny-warren-local-directory' });
+    expect(fetchCount).toBe(0);
+
+    const postCtx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-01T12:00:00.000Z') });
+    const liveClinton = await readCountyLocalDirectory(postCtx, clinton);
+    expect(liveClinton.kind).toBe('ok');
+    expect(fetchCount).toBe(1);
+    if (liveClinton.kind === 'ok') {
+      expect(liveClinton.rows).toHaveLength(2);
+    }
+  });
+
+  it('Cayuga County April 2026 book seats 2026 terms through Dec 31, drops <= 2026-12-31 on 2027-01-01, and keeps post-New-Year terms', () => {
+    const cayuga = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-cayuga-local-directory',
+    );
+    if (!cayuga) throw new Error('missing Cayuga NY entry');
+    expect(cayuga.edition_date).toBe('2026-04-15');
+
+    const lines = [
+      'Cayuga County 2026 Directory of Officials',
+      'Revised: April 15, 2026',
+      'Town of Aurelius',
+      'Supervisor: Alan Expiring 2026 | 1241 West Genesee Rd, Auburn NY 13021 | 315-555-0100',
+      'Town Clerk: Betty Expiring 2026 | clerk@aurelius.example',
+      'Councilman',
+      'Charles Running 2027',
+      'Diane Running 2028',
+      'Town Justice: Edward Longterm 2029',
+      'Highway Superintendent: Frank Expiring 2026',
+      'Town of Brutus',
+      'Supervisor: Grace Continuing 2028',
+      'Town Clerk: Hannah Hired (Appt)',
+      'Councilperson',
+      'Ivan Continuing 2027',
+      'Vacant 2027',
+      'Highway Superintendent: Jack Hired (Appt)',
+      'Town of Ledyard',
+      'Tax Collector: Kelly Expiring 12/31/2026',
+      'Town of Venice',
+      'Supervisor: Liam Expiring 2026',
+      'Town Clerk: Mona Typo 20256',
+      'Councilman: Nora Continuing 2028',
+    ];
+
+    // On 2026-12-27 (before New Year): all 11 valid elected non-vacant seats (including 2026 terms)
+    // seat; appointed heads, Vacant, and malformed year typo `20256` are excluded, and zero PII appears.
+    const dec27 = parseCountyLocalDirectory({
+      entry: cayuga,
+      lines,
+      sourceUrl: cayuga.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(dec27.diagnostics.guardFailed).toBe(false);
+    expect(dec27.diagnostics.expiredTermRows).toBe(0);
+    expect(dec27.rows).toHaveLength(11);
+    expect(dec27.unreadLines).toContain('Venice | Clerk | Mona Typo 20256');
+    expect(dec27.rows.map((r) => r.holder?.full)).not.toContain('Hannah Hired');
+    expect(dec27.rows.map((r) => r.holder?.full)).not.toContain('Jack Hired');
+    expect(JSON.stringify(dec27.rows)).not.toContain('1241 West Genesee');
+    expect(JSON.stringify(dec27.rows)).not.toContain('315-555-0100');
+    expect(JSON.stringify(dec27.rows)).not.toContain('clerk@aurelius.example');
+
+    // On 2027-01-01 (New Year turnover): ALL 5 seats with printed termEnd <= 2026-12-31 are NOT seated,
+    // while ALL 6 seats running past New Year (2027/2028/2029) seat cleanly!
+    const jan01 = parseCountyLocalDirectory({
+      entry: cayuga,
+      lines,
+      sourceUrl: cayuga.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(jan01.diagnostics.guardFailed).toBe(false);
+    expect(jan01.diagnostics.expiredTermRows).toBe(5);
+    expect(jan01.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Aurelius', 'Councilmember', 'Charles Running', '2027'],
+      ['Aurelius', 'Councilmember', 'Diane Running', '2028'],
+      ['Aurelius', 'Town Justice', 'Edward Longterm', '2029'],
+      ['Brutus', 'Supervisor', 'Grace Continuing', '2028'],
+      ['Brutus', 'Councilmember', 'Ivan Continuing', '2027'],
+      ['Venice', 'Councilmember', 'Nora Continuing', '2028'],
+    ]);
+    // Verify NONE of the 5 expiring 2026 rows leaked through!
+    for (const expired of [
+      'Alan Expiring',
+      'Betty Expiring',
+      'Frank Expiring',
+      'Kelly Expiring',
+      'Liam Expiring',
+    ]) {
+      expect(jan01.rows.map((r) => r.holder?.full)).not.toContain(expired);
+    }
+  });
+
+  it('handles NY dot-leaders, Lewis staff cards, deputy closing, voter-ID/PII stripping, and Erie Excel serial dates', () => {
+    const stLawrence = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-st-lawrence-local-directory',
+    );
+    const lewis = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-lewis-local-directory',
+    );
+    const onondaga = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-onondaga-local-directory',
+    );
+    const herkimer = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-herkimer-local-directory',
+    );
+    const steuben = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-steuben-local-directory',
+    );
+    if (!stLawrence || !lewis || !onondaga || !herkimer || !steuben) {
+      throw new Error('missing NY entries');
+    }
+
+    // 1. St. Lawrence dot-leader lines + appointed assessor closing.
+    const slParsed = parseCountyLocalDirectory({
+      entry: stLawrence,
+      lines: [
+        'Town of Canton',
+        'Supervisor ...................... Mary Adams (D)',
+        'Town Clerk / Tax Collector ...... Heidi Baker (R)',
+        'Assessor ........................ Appointed Person',
+        'Town Justice .................... Peter Clark (R)',
+      ],
+      sourceUrl: stLawrence.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(slParsed.rows.map((r) => [r.officeTitle, r.holder?.full, r.party])).toEqual([
+      ['Supervisor', 'Mary Adams', 'Democratic'],
+      ['Clerk', 'Heidi Baker', 'Republican'],
+      ['Town Justice', 'Peter Clark', 'Republican'],
+    ]);
+
+    // 2. Lewis category-after-name (`staff_cards`).
+    const lewisParsed = parseCountyLocalDirectory({
+      entry: lewis,
+      lines: [
+        'Town of Lowville',
+        'Rachel Davis',
+        'Supervisor',
+        'Samuel Evans',
+        'Town Clerk',
+        'Terry Ignored',
+        'Deputy Town Clerk',
+      ],
+      sourceUrl: lewis.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(lewisParsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Rachel Davis'],
+      ['Clerk', 'Samuel Evans'],
+    ]);
+
+    // 3. Onondaga voter number & home address stripping + Supreme Court / Acting Justice refusal.
+    const onondagaParsed = parseCountyLocalDirectory({
+      entry: onondaga,
+      lines: [
+        'Town of Camillus | Supervisor | Victor Fisher Voter ID: 98765432 45 Maple Ave, Camillus NY 13031 | 2027 | R',
+        'Town of Camillus | Supreme Court Justice | Wendy StateJudge | 2030 | D',
+        'Town of Camillus | Acting Town Justice | Xavier Acting | 2028 | R',
+        'Town of Camillus | Town Justice | Yvette LocalJudge NY00456789 | 2029 | D',
+      ],
+      sourceUrl: onondaga.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(onondagaParsed.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Supervisor', 'Victor Fisher', '2027'],
+      ['Town Justice', 'Yvette LocalJudge', '2029'],
+    ]);
+    expect(JSON.stringify(onondagaParsed.rows)).not.toContain('98765432');
+    expect(JSON.stringify(onondagaParsed.rows)).not.toContain('NY00456789');
+    expect(JSON.stringify(onondagaParsed.rows)).not.toContain('45 Maple Ave');
+
+    // 4. Herkimer Deputy Supervisor immediately closes the section.
+    const herkimerParsed = parseCountyLocalDirectory({
+      entry: herkimer,
+      lines: [
+        'Town of Frankfort',
+        'Supervisor',
+        'Zachary Miller',
+        'Deputy Supervisor',
+        'Aaron Deputy',
+        'Highway Supt.',
+        'Brenda Road',
+      ],
+      sourceUrl: herkimer.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(herkimerParsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Zachary Miller'],
+      ['Highway Superintendent', 'Brenda Road'],
+    ]);
+
+    // 5. Steuben expired 2025 term never seats on 2026-12-27.
+    const steubenParsed = parseCountyLocalDirectory({
+      entry: steuben,
+      lines: [
+        'Town of Avoca',
+        'Supervisor: Old Holder 12/31/2025',
+        'Councilmember: Current Holder 12/31/2027',
+      ],
+      sourceUrl: steuben.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(steubenParsed.diagnostics.expiredTermRows).toBe(1);
+    expect(steubenParsed.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Current Holder', '2027-12-31'],
+    ]);
+
+    // 6. Erie Excel serial date conversion.
+    expect(excelSerialToIso(46387)).toBe('2026-12-31');
+    expect(excelSerialToIso(46752)).toBe('2027-12-31');
+    expect(excelSerialToIso(123)).toBeNull();
+  });
+});
+
+describe('voter-system reports (Oregon DP-012(A) and California OIMR011)', () => {
+  it('parses Oregon DP-012(A) by x-coordinate columns, maps printed dates strictly to termStart (never termEnd), drops all PII, and prevents Curry mayor misattribution', () => {
+    const umatilla = countyLocalDirectories('OR').find(
+      (e) => e.directory === 'or-umatilla-local-directory',
+    );
+    if (!umatilla) throw new Error('missing Umatilla OR entry');
+    expect(umatilla.voter_report_kind).toBe('or_dp012a');
+
+    const row = (y: number, cols: readonly [number, string][]): PdfLine =>
+      cols.map(([x, str]) => ({ str, x, y, width: Math.max(str.length * 5, 20) }));
+
+    const page: PdfLine[] = [
+      row(780, [[20, 'OCVR Report DP-012(A) Board Member Report Run Date: 05/28/2026']]),
+      row(760, [
+        [20, 'Voter ID'],
+        [95, 'Name'],
+        [230, 'Mailing Address'],
+        [400, 'Phone'],
+        [500, 'Start Date'],
+        [590, 'Status'],
+        [650, 'Assignment'],
+      ]),
+      row(735, [[20, 'District: Echo Fire District']]),
+      row(720, [[20, 'Director, Position 5']]),
+      row(705, [
+        [20, '10492831'],
+        [95, 'HARRIS, KELVIN'],
+        [230, '742 Evergreen Terrace, Echo OR 97826'],
+        [400, '541-555-0199'],
+        [500, '07/01/2025'],
+        [590, 'A'],
+        [650, 'Elected'],
+      ]),
+      row(685, [[20, 'District: City of Ukiah']]),
+      row(670, [[20, 'Council, Position 4']]),
+      row(655, [
+        [20, '20481922'],
+        [95, 'PARKER, JORDAN A'],
+        [230, 'PO Box 404, Ukiah OR 97880'],
+        [400, '(541) 555-0144'],
+        [500, '01/15/2026'],
+        [590, 'A'],
+        [650, 'Appointed'],
+      ]),
+      // Inactive historical row must be skipped.
+      row(640, [
+        [20, '30918273'],
+        [95, 'FORMER, INACTIVE'],
+        [230, '12 Old Rd, Ukiah OR 97880'],
+        [400, '541-555-0188'],
+        [500, '01/01/2021'],
+        [590, 'I'],
+        [650, 'Elected'],
+      ]),
+      // Vacant position increments positionsCount and vacantPositions without emitting a holder.
+      row(620, [[20, 'Council, Position 5']]),
+      row(605, [
+        [20, '00000000'],
+        [95, 'Vacant'],
+        [230, ''],
+        [400, ''],
+        [500, ''],
+        [590, ''],
+        [650, ''],
+      ]),
+      // Curry report guard: a city mayor printed right after a fire district heading must attach to the city, never the fire district!
+      row(585, [[20, 'Pistol River Rural Fire Protection District']]),
+      row(570, [[20, 'City of Brookings, Mayor']]),
+      row(555, [
+        [20, '40918274'],
+        [95, 'NELSON, GAIL'],
+        [230, '898 Elk Dr, Brookings OR 97415'],
+        [400, '541-555-0123'],
+        [500, '01/06/2025'],
+        [590, 'A'],
+        [650, 'Elected'],
+      ]),
+      // Future term start later than readOn waits.
+      row(535, [[20, 'Council, Position 1']]),
+      row(520, [
+        [20, '50918275'],
+        [95, 'FUTURE, WINNER'],
+        [230, '100 Main St, Brookings OR 97415'],
+        [400, '541-555-0177'],
+        [500, '01/01/2027'],
+        [590, 'A'],
+        [650, 'Elected'],
+      ]),
+    ];
+
+    const parsed = parseOrDp012aPages({
+      entry: umatilla,
+      pages: [page],
+      sourceUrl: umatilla.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.diagnostics.reportKind).toBe('or_dp012a');
+    expect(parsed.diagnostics.positionsCount).toBe(5);
+    expect(parsed.diagnostics.vacantPositions).toBe(2);
+    expect(parsed.diagnostics.futureTermStartRows).toBe(1);
+    expect(parsed.diagnostics.droppedPiiTokens).toBeGreaterThan(0);
+
+    expect(
+      parsed.rows.map((r) => ({
+        unit: r.unit.name,
+        kind: r.unit.kind,
+        office: r.officeTitle,
+        seat: r.seat,
+        holder: r.holder?.full,
+        selection: r.selection,
+        termStart: r.termStart,
+        termEnd: r.termEnd,
+      })),
+    ).toEqual([
+      {
+        unit: 'Echo Fire District',
+        kind: 'special_district',
+        office: 'Director',
+        seat: 'Position 5',
+        holder: 'Kelvin Harris',
+        selection: 'elected',
+        termStart: '2025-07-01',
+        termEnd: null,
+      },
+      {
+        unit: 'Ukiah',
+        kind: 'city',
+        office: 'Councilmember',
+        seat: 'Position 4',
+        holder: 'Jordan A Parker',
+        selection: 'appointed',
+        termStart: '2026-01-15',
+        termEnd: null,
+      },
+      {
+        unit: 'Brookings',
+        kind: 'city',
+        office: 'Mayor',
+        seat: null,
+        holder: 'Gail Nelson',
+        selection: 'elected',
+        termStart: '2025-01-06',
+        termEnd: null,
+      },
+    ]);
+
+    // CRITICAL OR TRAP: every DP-012(A) row must have termEnd === null and termStart populated.
+    expect(parsed.rows.every((r) => r.termEnd === null && r.termStart !== null)).toBe(true);
+
+    // CRITICAL PII GUARD: zero voter IDs, street addresses, PO boxes, or phone numbers anywhere in output!
+    const serialized = JSON.stringify(parsed.rows);
+    for (const secret of [
+      '10492831',
+      '20481922',
+      '40918274',
+      '742 Evergreen',
+      'PO Box 404',
+      '898 Elk Dr',
+      '541-555-0199',
+      '541-555-0144',
+      '541-555-0123',
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
+
+    // Also verify pipe-delimited line parser parity and pre-election edition refusal.
+    const lineParsed = parseOrDp012aLines({
+      entry: umatilla,
+      lines: [
+        'OCVR Report DP-012(A) Run Date: 05/28/2026',
+        'Voter ID | Name | Mailing Address | Phone | Start Date | Status | Assignment',
+        'Umatilla River Water Control District, 2',
+        'Director, Position 3',
+        '66123456 | TURNER, JANET | 210 River Rd, Hermiston OR 97838 | 541-555-0111 | 07/01/2025 | A | Elected',
+      ],
+      sourceUrl: umatilla.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(lineParsed.rows).toHaveLength(1);
+    expect(lineParsed.rows[0]?.termStart).toBe('2025-07-01');
+    expect(lineParsed.rows[0]?.termEnd).toBeNull();
+    expect(JSON.stringify(lineParsed.rows)).not.toContain('66123456');
+    expect(JSON.stringify(lineParsed.rows)).not.toContain('210 River Rd');
+    expect(JSON.stringify(lineParsed.rows)).not.toContain('541-555-0111');
+
+    const staleReport = parseOrDp012aLines({
+      entry: { ...umatilla, edition_date: '2025-03-19', last_election_date: '2025-05-20' },
+      lines: ['OCVR Report DP-012(A) Run Date: 03/19/2025'],
+      sourceUrl: umatilla.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(staleReport.diagnostics.refusedPreElectionEdition).toBe(true);
+    expect(staleReport.diagnostics.guardFailed).toBe(true);
+    expect(staleReport.rows).toEqual([]);
+  });
+
+  it('parses California OIMR011 by x-coordinate columns, drops all PII, excludes state/judicial/MAC offices, and filters December 2026 expired terms', () => {
+    const ventura = countyLocalDirectories('CA').find(
+      (e) => e.directory === 'ca-ventura-local-directory',
+    );
+    if (!ventura) throw new Error('missing Ventura CA entry');
+    expect(ventura.voter_report_kind).toBe('ca_oimr011');
+
+    const row = (y: number, cols: readonly [number, string][]): PdfLine =>
+      cols.map(([x, str]) => ({ str, x, y, width: Math.max(str.length * 5, 20) }));
+
+    const page: PdfLine[] = [
+      row(780, [[20, 'OIMR011 Incumbent List by Office ID Report Date: 12/09/2026']]),
+      row(760, [
+        [20, 'Voter ID'],
+        [95, 'Incumbent'],
+        [220, 'Residence Address'],
+        [370, 'Phone'],
+        [455, 'Start Date'],
+        [540, 'End Date'],
+        [625, 'How Seated'],
+      ]),
+      // Non-local state/judicial/MAC sections must be skipped completely.
+      row(735, [[20, '0101 - Member of the State Assembly, District 38']]),
+      row(720, [
+        [20, '9100001'],
+        [95, 'STATE, LAWMAKER'],
+        [220, '10 Capitol Mall, Sacramento CA 95814'],
+        [370, '805-555-0101'],
+        [455, '12/02/2024'],
+        [540, '12/07/2028'],
+        [625, 'Elected'],
+      ]),
+      row(700, [[20, '0102 - Justice of the Court of Appeal, Second Appellate District']]),
+      row(685, [
+        [20, '9100002'],
+        [95, 'APPEAL, JUDGE'],
+        [220, '200 E Santa Clara St, Ventura CA 93001'],
+        [370, '805-555-0102'],
+        [455, '01/02/2023'],
+        [540, '01/02/2035'],
+        [625, 'Elected'],
+      ]),
+      row(665, [[20, '0103 - Oak Park Municipal Advisory Council (MAC)']]),
+      row(650, [
+        [20, '9100003'],
+        [95, 'ADVISORY, MEMBER'],
+        [220, '500 Kanan Rd, Oak Park CA 91377'],
+        [370, '805-555-0103'],
+        [455, '12/06/2024'],
+        [540, '12/08/2028'],
+        [625, 'Elected'],
+      ]),
+      // Local special district: one expired on Dec 4 2026, one current to Dec 1 2028.
+      row(625, [[20, '0412 - Ojai Valley Sanitary District']]),
+      row(610, [[20, 'For Director, Division 3']]),
+      row(595, [
+        [20, '9200010'],
+        [95, 'MORGAN, LAURA R'],
+        [220, '1072 Tico Rd, Ojai CA 93023'],
+        [370, '(805) 555-0190'],
+        [455, '12/06/2024'],
+        [540, '12/01/2028'],
+        [625, 'Elected'],
+      ]),
+      row(580, [
+        [20, '9200011'],
+        [95, 'OUTGOING, SPECIAL'],
+        [220, '204 Signal St, Ojai CA 93023'],
+        [370, '805-555-0191'],
+        [455, '12/02/2022'],
+        [540, '12/04/2026'],
+        [625, 'Elected'],
+      ]),
+      // Local school district: one expired on Dec 11 2026, one current Appointed in Lieu to Dec 8 2028.
+      row(555, [[20, '0501 - Simi Valley Unified School District']]),
+      row(540, [[20, 'For Governing Board Member, Trustee Area B']]),
+      row(525, [
+        [20, '9300020'],
+        [95, 'JENSEN, KAREN'],
+        [220, '101 W Cochran St, Simi Valley CA 93065'],
+        [370, '805-555-0155'],
+        [455, '12/13/2024'],
+        [540, '12/08/2028'],
+        [625, 'Appointed in Lieu'],
+      ]),
+      row(510, [
+        [20, '9300021'],
+        [95, 'OUTGOING, SCHOOL'],
+        [220, '875 E Cochran St, Simi Valley CA 93065'],
+        [370, '805-555-0156'],
+        [455, '12/09/2022'],
+        [540, '12/11/2026'],
+        [625, 'Elected'],
+      ]),
+      // Harbor district with Appointed commissioner.
+      row(485, [[20, '0610 - Oxnard Harbor District']]),
+      row(470, [[20, 'For Harbor Commissioner']]),
+      row(455, [
+        [20, '9400030'],
+        [95, 'REYES, MARCO A'],
+        [220, '333 Ponoma St, Port Hueneme CA 93041'],
+        [370, '805-555-0177'],
+        [455, '01/15/2025'],
+        [540, '12/03/2027'],
+        [625, 'Appointed'],
+      ]),
+    ];
+
+    const parsed = parseCaOimr011Pages({
+      entry: ventura,
+      pages: [page],
+      sourceUrl: ventura.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.diagnostics.reportKind).toBe('ca_oimr011');
+    expect(parsed.diagnostics.expiredTermRows).toBe(2);
+    expect(parsed.diagnostics.skippedNonLocalRows).toBeGreaterThanOrEqual(3);
+    expect(parsed.diagnostics.droppedPiiTokens).toBeGreaterThan(0);
+
+    expect(
+      parsed.rows.map((r) => ({
+        unit: r.unit.name,
+        kind: r.unit.kind,
+        office: r.officeTitle,
+        seat: r.seat,
+        holder: r.holder?.full,
+        selection: r.selection,
+        termStart: r.termStart,
+        termEnd: r.termEnd,
+      })),
+    ).toEqual([
+      {
+        unit: 'Ojai Valley Sanitary District',
+        kind: 'special_district',
+        office: 'Director',
+        seat: 'Division 3',
+        holder: 'Laura R Morgan',
+        selection: 'elected',
+        termStart: '2024-12-06',
+        termEnd: '2028-12-01',
+      },
+      {
+        unit: 'Simi Valley Unified School District',
+        kind: 'school_district',
+        office: 'Board Member',
+        seat: 'Trustee Area B',
+        holder: 'Karen Jensen',
+        selection: 'elected',
+        termStart: '2024-12-13',
+        termEnd: '2028-12-08',
+      },
+      {
+        unit: 'Oxnard Harbor District',
+        kind: 'special_district',
+        office: 'Commissioner',
+        seat: null,
+        holder: 'Marco A Reyes',
+        selection: 'appointed',
+        termStart: '2025-01-15',
+        termEnd: '2027-12-03',
+      },
+    ]);
+
+    // CRITICAL PII GUARD: zero voter IDs, residence addresses, or phone numbers anywhere in output!
+    const serialized = JSON.stringify(parsed.rows);
+    for (const secret of [
+      '9200010',
+      '9300020',
+      '9400030',
+      '1072 Tico Rd',
+      '101 W Cochran',
+      '333 Ponoma St',
+      '805-555-0190',
+      '805-555-0155',
+      '805-555-0177',
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
+
+    // Pipe-delimited line helper parity.
+    const lineParsed = parseCaOimr011Lines({
+      entry: ventura,
+      lines: [
+        'OIMR011 Incumbent List by Office ID Report Date: 12/09/2026',
+        'Voter ID | Incumbent | Residence Address | Phone | Start Date | End Date | How Seated',
+        'Ojai Water Conservation District (Landowner)',
+        'For Director',
+        '9500040 | FLORES, JUAN P | 150 Maricopa Hwy, Ojai CA 93023 | 805-555-0166 | 12/05/2025 | 12/07/2029 | Elected',
+      ],
+      sourceUrl: ventura.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(lineParsed.rows).toHaveLength(1);
+    expect(lineParsed.rows[0]?.termStart).toBe('2025-12-05');
+    expect(lineParsed.rows[0]?.termEnd).toBe('2029-12-07');
+    expect(JSON.stringify(lineParsed.rows)).not.toContain('9500040');
+    expect(JSON.stringify(lineParsed.rows)).not.toContain('150 Maricopa');
+  });
+});
+
+describe('Washington county lists including Skagit dike and drainage districts', () => {
+  it('parses Skagit dike and drainage commissioners with full last-day ISO term ends', () => {
+    const skagitDdi = countyLocalDirectories('WA').find(
+      (e) => e.directory === 'wa-skagit-dike-drainage-directory',
+    );
+    if (!skagitDdi) throw new Error('missing Skagit dike & drainage entry');
+
+    const lines = [
+      'Skagit County Dike and Drainage District Elected Officials',
+      'Dike District No. 1',
+      'Commissioner Position 1: Alice Miller 2029',
+      'Commissioner Position 2: Brian Nelson 2031',
+      'Commissioner Position 3: Carla Olsen 2027',
+      'Drainage District No. 14',
+      'Commissioner Position 1: David Peterson 2029',
+      'Commissioner Position 2: Elena Quinn 2031',
+      'Commissioner Position 3: Frank Roberts 2027',
+      'Consolidated Diking District No. 22',
+      'Commissioner Position 1: Grace Stevens 2031',
+      'Dike and Drainage Improvement District No. 5',
+      'Commissioner Position 1: Henry Taylor 2029',
+    ];
+
+    const parsed = parseCountyLocalDirectory({
+      entry: skagitDdi,
+      lines,
+      sourceUrl: skagitDdi.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows).toHaveLength(8);
+    expect(parsed.rows.every((r) => r.unit.kind === 'special_district')).toBe(true);
+    expect(parsed.rows.every((r) => r.officeTitle === 'Commissioner')).toBe(true);
+    expect(parsed.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.termEnd])).toEqual([
+      ['Dike District No. 1', 'Position 1', 'Alice Miller', '2029-12-31'],
+      ['Dike District No. 1', 'Position 2', 'Brian Nelson', '2031-12-31'],
+      ['Dike District No. 1', 'Position 3', 'Carla Olsen', '2027-12-31'],
+      ['Drainage District No. 14', 'Position 1', 'David Peterson', '2029-12-31'],
+      ['Drainage District No. 14', 'Position 2', 'Elena Quinn', '2031-12-31'],
+      ['Drainage District No. 14', 'Position 3', 'Frank Roberts', '2027-12-31'],
+      ['Consolidated Diking District No. 22', 'Position 1', 'Grace Stevens', '2031-12-31'],
+      ['Dike and Drainage Improvement District No. 5', 'Position 1', 'Henry Taylor', '2029-12-31'],
+    ]);
+  });
+
+  it('handles San Juan next-election-above-office, Cowlitz term positions, and Skagit hospital street address refusal', () => {
+    const sanJuan = countyLocalDirectories('WA').find(
+      (e) => e.directory === 'wa-san-juan-local-directory',
+    );
+    const skagit = countyLocalDirectories('WA').find(
+      (e) => e.directory === 'wa-skagit-local-directory',
+    );
+    if (!sanJuan || !skagit) throw new Error('missing WA entries');
+
+    const sjParsed = parseCountyLocalDirectory({
+      entry: sanJuan,
+      lines: ['Port of Lopez', 'Next Election: 2027', 'Commissioner No. 1', 'Karen Adams'],
+      sourceUrl: sanJuan.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(sjParsed.rows).toHaveLength(1);
+    expect(sjParsed.rows[0]?.unit.name).toBe('Port of Lopez');
+    expect(sjParsed.rows[0]?.termEnd).toBe('2027-12-31');
+
+    const skagitParsed = parseCountyLocalDirectory({
+      entry: skagit,
+      lines: [
+        'Public Hospital District No. 1',
+        '1415 E Kincaid St, Mount Vernon, WA 98274',
+        'Commissioner Position 1: Linda Brooks 2029',
+        '300 Hospital Parkway, Sedro-Woolley, WA 98284',
+        'Commissioner Position 2: Martin Clark 2031',
+      ],
+      sourceUrl: skagit.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(skagitParsed.rows).toHaveLength(2);
+    expect(skagitParsed.rows.every((r) => r.unit.name === 'Public Hospital District No. 1')).toBe(
+      true,
+    );
+    expect(JSON.stringify(skagitParsed.rows)).not.toContain('1415 E Kincaid');
+    expect(JSON.stringify(skagitParsed.rows)).not.toContain('300 Hospital Parkway');
+  });
+});
+
+describe('Texas county lists: 57 dual-listed cities keep their mayor and bare years resolve to May', () => {
+  it('preserves all 57 primary Texas city mayors when county directories overlap with conflicting names, while seating uncovered special districts', () => {
+    const txDirs = countyLocalDirectories('TX').map((e) => e.directory);
+    expect(txDirs).toHaveLength(6);
+
+    const primaryMayors: RosterHolding[] = [];
+    const countyMayors: RosterHolding[] = [];
+
+    for (let i = 1; i <= 57; i++) {
+      const officeKey = `tx-city-${String(i).padStart(2, '0')}-mayor`;
+      const primaryName = `Primary Mayor${String(i).padStart(2, '0')}`;
+      // In 5 of the 57 cities the county directory prints a different mayor name.
+      const countyName = i <= 5 ? `County Alternate${String(i).padStart(2, '0')}` : primaryName;
+      const countyDir = txDirs[(i - 1) % txDirs.length] ?? 'tx-atascosa-local-directory';
+
+      primaryMayors.push(
+        makeHolding(officeKey, primaryName, {
+          directory: 'tx-tml',
+          proof: {
+            source_url: 'https://directory.tml.org/profile/city',
+            quote: `Mayor: ${primaryName}`,
+            confidence: 'medium',
+            checked_at: '2026-12-20T06:00:00.000Z',
+          },
+        }),
+      );
+      countyMayors.push(
+        makeHolding(officeKey, countyName, {
+          directory: countyDir,
+          proof: {
+            source_url: 'https://county.tx.gov/officials.pdf',
+            quote: `Mayor: ${countyName}`,
+            confidence: 'medium',
+            checked_at: '2026-12-25T06:00:00.000Z',
+          },
+        }),
+      );
+    }
+
+    // Uncovered Texas hospital district board fills cleanly from Brazoria county list.
+    const uncoveredHospital = makeHolding('tx-sweeny-hospital-board', 'Dana Turner', {
+      directory: 'tx-brazoria-local-directory',
+    });
+
+    const filtered = leagueFallback(
+      [...primaryMayors, ...countyMayors, uncoveredHospital],
+      [],
+      [],
+      COUNTY_LOCAL_DIRECTORY_KEYS,
+    );
+
+    const seats = new Map<string, number>();
+    for (let i = 1; i <= 57; i++) seats.set(`tx-city-${String(i).padStart(2, '0')}-mayor`, 1);
+    seats.set('tx-sweeny-hospital-board', 5);
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats,
+      derived: [],
+      holdings: filtered,
+    });
+
+    // ALL 57 Texas cities keep their primary mayor (0 mayors wiped despite 5 differing names) + uncovered hospital seats!
+    const mayorHoldings = merged.officeholders.filter((h) => h.office_key.endsWith('-mayor'));
+    expect(mayorHoldings).toHaveLength(57);
+    for (let i = 1; i <= 57; i++) {
+      expect(merged.people.map((p) => p.name)).toContain(
+        `Primary Mayor${String(i).padStart(2, '0')}`,
+      );
+    }
+    expect(merged.people.map((p) => p.name)).toContain('Dana Turner');
+  });
+
+  it('parses Brazoria last-name-first MUD boards and Ellis May bare-year term ends', () => {
+    const brazoria = countyLocalDirectories('TX').find(
+      (e) => e.directory === 'tx-brazoria-local-directory',
+    );
+    const ellis = countyLocalDirectories('TX').find(
+      (e) => e.directory === 'tx-ellis-local-directory',
+    );
+    if (!brazoria || !ellis) throw new Error('missing TX entries');
+
+    const brazoriaParsed = parseCountyLocalDirectory({
+      entry: brazoria,
+      lines: [
+        'Brazoria County MUD No. 17 Board of Commissioner s | Asst Vice President | Johnson, Arthur',
+        'Sweeny Hospital District | Director | Turner, Dana',
+      ],
+      sourceUrl: brazoria.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(
+      brazoriaParsed.rows.map((r) => [
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.role,
+        r.holder?.full,
+      ]),
+    ).toEqual([
+      [
+        'Brazoria County MUD No. 17',
+        'special_district',
+        'Director',
+        'Assistant Vice President',
+        'Arthur Johnson',
+      ],
+      ['Sweeny Hospital District', 'special_district', 'Director', null, 'Dana Turner'],
+    ]);
+
+    const ellisParsed = parseCountyLocalDirectory({
+      entry: ellis,
+      lines: ['MIDLOTHIAN ISD | PLACE 1 AT-LARGE VOTE FOR 1 | Parker, Ryan | 2027'],
+      sourceUrl: ellis.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(ellisParsed.rows).toHaveLength(1);
+    expect(ellisParsed.rows[0]?.unit.kind).toBe('school_district');
+    expect(ellisParsed.rows[0]?.termEnd).toBe('2027-05-31');
+  });
+});
+
+describe('county-scoped printed-body-name to Census unit alias table', () => {
+  it('resolves aliases by county and unit kind while blocking school/water-to-town namesake collisions', () => {
+    expect(countyDirectoryUnitAliases().length).toBeGreaterThanOrEqual(45);
+    expect(normalizePrintedBodyName('Milton-Freewater Unified School District, 5R', 'OR')).toBe(
+      'milton-freewater unified school district',
+    );
+    expect(normalizePrintedBodyName('Lakeview Point MUD', 'TX')).toBe(
+      'lakeview point municipal utility district',
+    );
+    expect(normalizePrintedBodyName('Fire Protection District 09', 'WA')).toBe(
+      'fire protection district 9',
+    );
+
+    // Same county (Umatilla OR 41059): Echo Fire District vs City of Echo resolve to separate Census units!
+    const echoFire = resolveCountyBodyAlias({
+      state: 'OR',
+      countyGeoid: '41059',
+      printedName: 'Echo Fire District',
+      unitKind: 'special_district',
+    });
+    const echoCity = resolveCountyBodyAlias({
+      state: 'OR',
+      countyGeoid: '41059',
+      printedName: 'City of Echo',
+      unitKind: 'city',
+    });
+    expect(echoFire?.census_unit_key).toBe('census:111770');
+    expect(echoCity?.census_unit_key).toBe('census:209210');
+
+    // Namesake isolation: querying a town/city kind can NEVER match a school or special district alias!
+    expect(
+      resolveCountyBodyAlias({
+        state: 'OR',
+        countyGeoid: '41059',
+        printedName: 'Echo Fire District',
+        unitKind: 'town',
+      }),
+    ).toBeNull();
+    expect(
+      resolveCountyBodyAlias({
+        state: 'TX',
+        countyGeoid: '48139',
+        printedName: 'MIDLOTHIAN ISD',
+        unitKind: 'city',
+      }),
+    ).toBeNull();
+    expect(
+      resolveCountyBodyAlias({
+        state: 'OR',
+        countyGeoid: '41059',
+        printedName: 'Milton-Freewater Water Control District',
+        unitKind: 'city',
+      }),
+    ).toBeNull();
+
+    // Cross-county isolation: Skagit WA (53057) alias never resolves in Clallam WA (53009).
+    expect(
+      resolveCountyBodyAlias({
+        state: 'WA',
+        countyGeoid: '53009',
+        printedName: 'Fire Protection District 09',
+        unitKind: 'special_district',
+      }),
+    ).toBeNull();
+    expect(
+      resolveCountyBodyAlias({
+        state: 'WA',
+        countyGeoid: '53057',
+        printedName: 'Fire Protection District 09',
+        unitKind: 'special_district',
+      })?.census_unit_key,
+    ).toBe('census:159181');
+
+    // End-to-end matchCountyBodyToCensusUnit never joins a water/school district to a same-named town in Census units.
+    expect(areUnitKindsCompatibleForMatch('school_district', 'town')).toBe(false);
+    expect(areUnitKindsCompatibleForMatch('special_district', 'city')).toBe(false);
+    expect(areUnitKindsCompatibleForMatch('special_district', 'special_district')).toBe(true);
+
+    const townWaterford = rowJurisdiction('census:999100', {
+      state: 'CA',
+      kind: 'city',
+      name: 'Waterford',
+      parent_key: 'county:06099',
+      census_active: true,
+    });
+    expect(
+      matchCountyBodyToCensusUnit(
+        {
+          state: 'CA',
+          countyGeoid: '06099',
+          printedName: 'Waterford',
+          unitKind: 'special_district',
+        },
+        [townWaterford],
+      ),
+    ).toBeNull();
+    expect(
+      matchCountyBodyToCensusUnit(
+        {
+          state: 'CA',
+          countyGeoid: '06099',
+          printedName: 'City of Waterford',
+          unitKind: 'city',
+        },
+        [townWaterford],
+      ),
+    ).toEqual({
+      censusUnitKey: 'census:999100',
+      censusName: 'Waterford',
+      matchedBy: 'census',
+    });
+  });
+});
+
+describe('New York Monroe, Niagara, Tioga, Warren pre-2027 hold, and January refresh cadence', () => {
+  it('skips Monroe banner heading, parses Tioga/Niagara, holds Warren until 2027-01-01, and schedules Jan/Dec weekly reads', () => {
+    const monroe = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-monroe-local-directory',
+    );
+    const tioga = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-tioga-local-directory',
+    );
+    const warren = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-warren-local-directory',
+    );
+    if (!monroe || !tioga || !warren) throw new Error('missing NY entries');
+
+    expect(warren.effective_from).toBe('2027-01-01');
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2026-12-27',
+        lastReadOn: null,
+        effectiveFrom: warren.effective_from,
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'deferred_effective_from',
+      nextScheduledReadOn: '2027-01-01',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-06',
+        lastReadOn: '2027-01-01',
+        effectiveFrom: warren.effective_from,
+      }).reason,
+    ).toBe('january_turnover_round');
+
+    const monroeParsed = parseCountyLocalDirectory({
+      entry: monroe,
+      lines: [
+        'Offices and office holders | Supervisor | Ignored HeaderName | 2027 | R',
+        'Village of Churchville | Village Trustee | Diane Foster | 2027 | R',
+      ],
+      sourceUrl: monroe.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(monroeParsed.rows).toHaveLength(1);
+    expect(monroeParsed.rows[0]?.unit.name).toBe('Churchville');
+    expect(monroeParsed.rows[0]?.termEnd).toBe('2027-04-06');
+
+    const tiogaParsed = parseCountyLocalDirectory({
+      entry: tioga,
+      lines: ['Newark Valley Town Offices | Superintendent of Highways | Samuel Taylor | 2028 | R'],
+      sourceUrl: tioga.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(tiogaParsed.rows).toHaveLength(1);
+    expect(tiogaParsed.rows[0]?.unit.name).toBe('Newark Valley');
+    expect(tiogaParsed.rows[0]?.officeTitle).toBe('Highway Superintendent');
+    expect(tiogaParsed.rows[0]?.termEnd).toBe('2028-12-31');
+  });
+});
+
+describe('New York eight additional county directories (Cortland, Seneca, Otsego, Franklin, Fulton, Wayne, Jefferson councils, Cattaraugus text edition)', () => {
+  it('parses Cortland, Seneca, Otsego, and Franklin with zero PII, bracketed parties, justice blocks, and appointed closing', () => {
+    const ny = countyLocalDirectories('NY');
+    const cortland = ny.find((e) => e.directory === 'ny-cortland-local-directory');
+    const seneca = ny.find((e) => e.directory === 'ny-seneca-local-directory');
+    const otsego = ny.find((e) => e.directory === 'ny-otsego-local-directory');
+    const franklin = ny.find((e) => e.directory === 'ny-franklin-local-directory');
+    if (!cortland || !seneca || !otsego || !franklin) {
+      throw new Error('missing Cortland, Seneca, Otsego, or Franklin NY entries');
+    }
+
+    // 1. Cortland: office line, then name + party + first-elected year + term end year; home addresses below.
+    const cortlandLines = [
+      'Cortland County 2026 Elected Officials',
+      'Town of Cortlandville',
+      'Supervisor',
+      'Gregory Leach R 2018 2027',
+      '4121 Terrace Rd, Cortland NY 13045',
+      '607-555-0110',
+      'Town Clerk',
+      'Kristin Rocco-Petrella (D) 2020 2026',
+      'PO Box 188, McGraw NY 13101',
+      'Town Justice',
+      'Thomas Miller (R) 2019 2029',
+      'Village of Homer',
+      'Mayor',
+      'Harold McCabe R 2022 2028',
+    ];
+    const cortlandDec = parseCountyLocalDirectory({
+      entry: cortland,
+      lines: cortlandLines,
+      sourceUrl: cortland.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(cortlandDec.diagnostics.guardFailed).toBe(false);
+    expect(
+      cortlandDec.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.party,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['town', 'Cortlandville', 'Supervisor', 'Gregory Leach', 'Republican', '2027-12-31'],
+      ['town', 'Cortlandville', 'Clerk', 'Kristin Rocco-Petrella', 'Democratic', '2026-12-31'],
+      ['town', 'Cortlandville', 'Town Justice', 'Thomas Miller', 'Republican', '2029-12-31'],
+      ['village', 'Homer', 'Mayor', 'Harold McCabe', 'Republican', '2028-04-06'],
+    ]);
+    expect(cortlandDec.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(cortlandDec.rows)).not.toContain('4121 Terrace');
+    expect(JSON.stringify(cortlandDec.rows)).not.toContain('PO Box 188');
+
+    // On 2027-01-01, Cortland's 2026-12-31 seat expires cleanly while 2027/2028/2029 continue.
+    const cortlandJan = parseCountyLocalDirectory({
+      entry: cortland,
+      lines: cortlandLines,
+      sourceUrl: cortland.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(cortlandJan.diagnostics.expiredTermRows).toBe(1);
+    expect(cortlandJan.rows.map((r) => r.holder?.full)).toEqual([
+      'Gregory Leach',
+      'Thomas Miller',
+      'Harold McCabe',
+    ]);
+
+    // 2. Seneca: dotted leader lines + multi-line councilmembers on their own lines, no term ends printed.
+    const senecaParsed = parseCountyLocalDirectory({
+      entry: seneca,
+      lines: [
+        'Town of Fayette',
+        'Supervisor ...................... Jeffrey Trout 1439 Yellow Tavern Rd, Waterloo NY 13165',
+        'Town Clerk ...................... Nancy Murray clerk@fayette.example 315-555-0192',
+        'Councilmembers',
+        'Thomas Murray RD 2 Box 45, Waterloo NY 13165',
+        'Keith Tidball 2110 County Route 121, Seneca Falls NY 13148',
+        'Village of Waterloo',
+        'Mayor ........................... Walter Bennett (R)',
+      ],
+      sourceUrl: seneca.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(senecaParsed.diagnostics.guardFailed).toBe(false);
+    expect(
+      senecaParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Fayette', 'Supervisor', 'Jeffrey Trout'],
+      ['town', 'Fayette', 'Clerk', 'Nancy Murray'],
+      ['town', 'Fayette', 'Councilmember', 'Thomas Murray'],
+      ['town', 'Fayette', 'Councilmember', 'Keith Tidball'],
+      ['village', 'Waterloo', 'Mayor', 'Walter Bennett'],
+    ]);
+    expect(senecaParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(senecaParsed.rows)).not.toContain('Yellow Tavern');
+    expect(JSON.stringify(senecaParsed.rows)).not.toContain('RD 2 Box 45');
+    expect(JSON.stringify(senecaParsed.rows)).not.toContain('clerk@fayette.example');
+
+    // 3. Otsego: HTML blocks, same-name town vs village, justices, Health Officer closing, cut phones dropped.
+    const otsegoHtml = `
+      <html><body>
+        <h3>Town of Morris</h3>
+        <p>Supervisor: Peter DeGroot 142 State Route 23, Morris NY 13808 (607) 555-0140</p>
+        <p>Town Justices</p>
+        <p>Evelyn Harper harper@otsego.example</p>
+        <p>607-555-</p>
+        <p>Health Officer</p>
+        <p>Dr. Staff Physician</p>
+        <h3>Village of Morris</h3>
+        <p>Mayor: Rachel Lindholm</p>
+        <p>Trustee: Nathan Cole</p>
+      </body></html>
+    `;
+    const otsegoParsed = parseCountyLocalDirectory({
+      entry: otsego,
+      lines: extractHtmlLines(otsegoHtml),
+      sourceUrl: otsego.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(otsegoParsed.diagnostics.guardFailed).toBe(false);
+    expect(
+      otsegoParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Morris', 'Supervisor', 'Peter DeGroot'],
+      ['town', 'Morris', 'Town Justice', 'Evelyn Harper'],
+      ['village', 'Morris', 'Mayor', 'Rachel Lindholm'],
+      ['village', 'Morris', 'Trustee', 'Nathan Cole'],
+    ]);
+    expect(otsegoParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(otsegoParsed.unreadLines).toEqual([]);
+    expect(JSON.stringify(otsegoParsed.rows)).not.toContain('State Route 23');
+    expect(JSON.stringify(otsegoParsed.rows)).not.toContain('607-555');
+
+    // 4. Franklin: PDF office-and-name lines + TOWN JUSTICE / TOWN JUSTICES block with bracketed party [R]/[D].
+    const franklinParsed = parseCountyLocalDirectory({
+      entry: franklin,
+      lines: [
+        'Franklin County 2026 Directory',
+        'Town of Malone',
+        'Supervisor: Andrea Stewart [R] 27 Airport Rd, Malone NY 12953 518-555-0181',
+        'TOWN JUSTICES',
+        'David Martin [R] 2027',
+        'Laura Brooks [D] 2029',
+        'Village of Malone',
+        'Mayor: Joseph Riccio [D] 343 West Main St, Malone NY 12953',
+      ],
+      sourceUrl: franklin.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(franklinParsed.diagnostics.guardFailed).toBe(false);
+    expect(
+      franklinParsed.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.party,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['town', 'Malone', 'Supervisor', 'Andrea Stewart', 'Republican', null],
+      ['town', 'Malone', 'Town Justice', 'David Martin', 'Republican', '2027-12-31'],
+      ['town', 'Malone', 'Town Justice', 'Laura Brooks', 'Democratic', '2029-12-31'],
+      ['village', 'Malone', 'Mayor', 'Joseph Riccio', 'Democratic', null],
+    ]);
+    expect(franklinParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(franklinParsed.rows)).not.toContain('Airport Rd');
+  });
+
+  it('parses Fulton 6-column HTML table and holds Wayne 2027 edition until 2027-01-01', async () => {
+    const ny = countyLocalDirectories('NY');
+    const fulton = ny.find((e) => e.directory === 'ny-fulton-local-directory');
+    const wayne = ny.find((e) => e.directory === 'ny-wayne-local-directory');
+    if (!fulton || !wayne) throw new Error('missing Fulton or Wayne NY entries');
+
+    // Fulton: 6-column HTML table (Municipality | Title | Name | Party | Term | Term Up)
+    const fultonHtml = `
+      <html><body><table>
+        <tr><th>Municipality</th><th>Title</th><th>Name</th><th>Party</th><th>Term</th><th>Term Up</th></tr>
+        <tr><td>Town of Broadalbin</td><td>Supervisor</td><td>Sheila Perry</td><td>R</td><td>4 yrs</td><td>12/31/2027</td></tr>
+        <tr><td>Village of Broadalbin</td><td>Mayor</td><td>Lawrence Cornell</td><td>R</td><td>4 yrs</td><td>2028</td></tr>
+        <tr><td>City of Johnstown</td><td>Mayor</td><td>Amy Praught</td><td>R</td><td>4 yrs</td><td>12/31/2029</td></tr>
+        <tr><td>Town of Johnstown</td><td>Councilman</td><td>Walter Lane</td><td>R</td><td>4 yrs</td><td>12/31/2026</td></tr>
+        <tr><td>Town of Mayfield</td><td>Town Justice</td><td>Michael Grant</td><td>D</td><td>4 yrs</td><td>12/31/2028</td></tr>
+      </table></body></html>
+    `;
+    const fultonLines = extractHtmlLines(fultonHtml);
+    const fultonDec = parseCountyLocalDirectory({
+      entry: fulton,
+      lines: fultonLines,
+      sourceUrl: fulton.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(fultonDec.diagnostics.guardFailed).toBe(false);
+    expect(
+      fultonDec.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.party,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['town', 'Broadalbin', 'Supervisor', 'Sheila Perry', 'Republican', '2027-12-31'],
+      ['village', 'Broadalbin', 'Mayor', 'Lawrence Cornell', 'Republican', '2028-04-06'],
+      ['city', 'Johnstown', 'Mayor', 'Amy Praught', 'Republican', '2029-12-31'],
+      ['town', 'Johnstown', 'Councilmember', 'Walter Lane', 'Republican', '2026-12-31'],
+      ['town', 'Mayfield', 'Town Justice', 'Michael Grant', 'Democratic', '2028-12-31'],
+    ]);
+    expect(fultonDec.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // On 2027-01-01, Town of Johnstown's 2026-12-31 councilman expires cleanly.
+    const fultonJan = parseCountyLocalDirectory({
+      entry: fulton,
+      lines: fultonLines,
+      sourceUrl: fulton.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(fultonJan.diagnostics.expiredTermRows).toBe(1);
+    expect(fultonJan.rows.map((r) => r.holder?.full)).not.toContain('Walter Lane');
+
+    // Wayne: 2027 edition held until 2027-01-01 (both parse-time and network readCountyLocalDirectory).
+    expect(wayne.effective_from).toBe('2027-01-01');
+    const wayneLines = [
+      'Town of Palmyra | Supervisor | Kenneth Miller 1180 Canandaigua Rd, Palmyra NY 14522 | 2029 | R',
+      'Village of Palmyra | Mayor | Richard Husk | 2028 | R',
+      'Town of Sodus | Town Justice | Carol Bennett | 2029 | D',
+    ];
+    const wayneHeld = parseCountyLocalDirectory({
+      entry: wayne,
+      lines: wayneLines,
+      sourceUrl: wayne.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(wayneHeld.diagnostics.heldFutureEdition).toBe(true);
+    expect(wayneHeld.rows).toHaveLength(0);
+
+    const bucket = createMemoryBucket();
+    const preCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date('2026-12-31T23:00:00.000Z'),
+    });
+    expect(await readCountyLocalDirectory(preCtx, wayne)).toEqual({
+      kind: 'deferred',
+      directory: 'ny-wayne-local-directory',
+    });
+
+    const wayneActive = parseCountyLocalDirectory({
+      entry: wayne,
+      lines: wayneLines,
+      sourceUrl: wayne.edition_link.direct_url,
+      readOn: '2027-01-01',
+    });
+    expect(wayneActive.diagnostics.heldFutureEdition).toBe(false);
+    expect(wayneActive.diagnostics.guardFailed).toBe(false);
+    expect(
+      wayneActive.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['town', 'Palmyra', 'Supervisor', 'Kenneth Miller', '2029-12-31'],
+      ['village', 'Palmyra', 'Mayor', 'Richard Husk', '2028-04-06'],
+      ['town', 'Sodus', 'Town Justice', 'Carol Bennett', '2029-12-31'],
+    ]);
+    expect(wayneActive.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(wayneActive.rows)).not.toContain('Canandaigua Rd');
+  });
+
+  it('splits Jefferson County cleanly across its two county pages (towns vs city/village councils) with zero duplication', () => {
+    const ny = countyLocalDirectories('NY');
+    const jeffersonTowns = ny.find((e) => e.directory === 'ny-jefferson-local-directory');
+    const jeffersonCouncils = ny.find((e) => e.directory === 'ny-jefferson-councils-directory');
+    if (!jeffersonTowns || !jeffersonCouncils) {
+      throw new Error('missing Jefferson NY entries');
+    }
+    expect(jeffersonTowns.expected_kinds).toEqual(['town']);
+    expect(jeffersonCouncils.expected_kinds).toEqual(['city', 'village']);
+
+    const jeffersonUnits = [
+      rowJurisdiction('census:170424', {
+        state: 'NY',
+        kind: 'township',
+        name: 'Wilna',
+        parent_key: 'county:36045',
+        census_active: true,
+      }),
+      rowJurisdiction('census:170425', {
+        state: 'NY',
+        kind: 'township',
+        name: 'Adams',
+        parent_key: 'county:36045',
+        census_active: true,
+      }),
+      rowJurisdiction('census:170426', {
+        state: 'NY',
+        kind: 'city',
+        name: 'Adams village',
+        parent_key: 'county:36045',
+        census_active: true,
+      }),
+      rowJurisdiction('census:170427', {
+        state: 'NY',
+        kind: 'city',
+        name: 'Carthage village',
+        parent_key: 'county:36045',
+        census_active: true,
+      }),
+      rowJurisdiction('census:170428', {
+        state: 'NY',
+        kind: 'city',
+        name: 'Watertown',
+        parent_key: 'county:36045',
+        census_active: true,
+      }),
+    ];
+
+    // Both pages list overlapping towns AND city/village councils (including place-inside-office-cell rows).
+    const sharedHtml = `
+      <html><body><table>
+        <tr><td>Wilna - Councilperson</td><td>Brenda Foster 120 S Main St, Carthage NY 13619</td><td>2027</td><td>R</td></tr>
+        <tr><td>Town of Adams</td><td>Supervisor</td><td>Ronald Taylor</td><td>2027</td><td>R</td></tr>
+        <tr><td>Village of Carthage - Trustee</td><td>Douglas Bennett</td><td>2028</td><td>R</td></tr>
+        <tr><td>Village of Adams</td><td>Mayor</td><td>Patricia Evans</td><td>2028</td><td>D</td></tr>
+        <tr><td>City of Watertown</td><td>Councilmember</td><td>Sarah Pierce</td><td>2029</td><td>D</td></tr>
+      </table></body></html>
+    `;
+    const sharedLines = extractHtmlLines(sharedHtml);
+
+    const townsParsed = parseCountyLocalDirectory({
+      entry: jeffersonTowns,
+      lines: sharedLines,
+      sourceUrl: jeffersonTowns.edition_link.direct_url,
+      readOn: '2026-12-27',
+      units: jeffersonUnits,
+    });
+    const councilsParsed = parseCountyLocalDirectory({
+      entry: jeffersonCouncils,
+      lines: sharedLines,
+      sourceUrl: jeffersonCouncils.edition_link.direct_url,
+      readOn: '2026-12-27',
+      units: jeffersonUnits,
+    });
+
+    expect(townsParsed.diagnostics.guardFailed).toBe(false);
+    expect(councilsParsed.diagnostics.guardFailed).toBe(false);
+
+    // Page 1 (/departments/elections/elected-officials) emits ONLY towns (never city/village).
+    expect(
+      townsParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Wilna', 'Councilmember', 'Brenda Foster'],
+      ['town', 'Adams', 'Supervisor', 'Ronald Taylor'],
+    ]);
+    expect(townsParsed.rows.every((r) => r.unit.kind === 'town')).toBe(true);
+
+    // Page 2 (/elected-officials) emits ONLY city and village councils (never towns).
+    expect(
+      councilsParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['village', 'Carthage', 'Trustee', 'Douglas Bennett'],
+      ['village', 'Adams', 'Mayor', 'Patricia Evans'],
+      ['city', 'Watertown', 'Councilmember', 'Sarah Pierce'],
+    ]);
+    expect(
+      councilsParsed.rows.every((r) => r.unit.kind === 'city' || r.unit.kind === 'village'),
+    ).toBe(true);
+
+    // Combined across both pages: zero duplicated rows and zero PII.
+    const combined = [...townsParsed.rows, ...councilsParsed.rows];
+    const dedupKeys = combined.map(
+      (r) => `${r.unit.kind ?? ''}|${r.unit.name}|${r.officeTitle ?? ''}|${r.holder?.full ?? ''}`,
+    );
+    expect(new Set(dedupKeys).size).toBe(combined.length);
+    expect(combined.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Cattaraugus County April 15, 2026 text edition with all 37 town justices, vacancy skipping, dog warden closing, and strict PII stripping', () => {
+    const cattaraugus = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-cattaraugus-local-directory',
+    );
+    if (!cattaraugus) throw new Error('missing Cattaraugus NY entry');
+    expect(cattaraugus.edition_date).toBe('2026-04-15');
+    expect(cattaraugus.edition_link.direct_url).toBe(
+      'https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf',
+    );
+
+    const towns32 = [
+      'Allegany',
+      'Ashford',
+      'Carrollton',
+      'Coldspring',
+      'Conewango',
+      'Dayton',
+      'East Otto',
+      'Ellicottville',
+      'Farmersville',
+      'Franklinville',
+      'Freedom',
+      'Great Valley',
+      'Hinsdale',
+      'Humphrey',
+      'Ischua',
+      'Leon',
+      'Little Valley',
+      'Lyndon',
+      'Machias',
+      'Mansfield',
+      'Napoli',
+      'New Albion',
+      'Olean',
+      'Otto',
+      'Perrysburg',
+      'Persia',
+      'Portville',
+      'Randolph',
+      'Red House',
+      'Salamanca',
+      'South Valley',
+      'Yorkshire',
+    ] as const;
+    const twoJusticeTowns = new Set([
+      'Allegany',
+      'Ellicottville',
+      'Franklinville',
+      'Olean',
+      'Portville',
+      'Yorkshire',
+    ]);
+    const surnames = [
+      'Abbott',
+      'Barker',
+      'Collins',
+      'Dalton',
+      'Ellis',
+      'Fowler',
+      'Graham',
+      'Hollis',
+      'Irwin',
+      'Jensen',
+      'Keller',
+      'Lawson',
+      'Madden',
+      'Nelson',
+      'Owens',
+      'Parker',
+      'Quincy',
+      'Rogers',
+      'Sutton',
+      'Turner',
+      'Upton',
+      'Vaughn',
+      'Walker',
+      'Young',
+      'Zimmer',
+      'Alvarez',
+      'Bennett',
+      'Carter',
+      'Dawson',
+      'Foster',
+      'Gibson',
+      'Hunter',
+    ] as const;
+
+    const lines: string[] = ['Cattaraugus County 2026 Directory - Revised April 15, 2026'];
+    towns32.forEach((town, idx) => {
+      const last = surnames[idx] ?? 'Smith';
+      const num = String(100 + idx);
+      const cr = String(10 + idx);
+      const idxStr = String(idx);
+      const poBox = String(200 + idx);
+      const rdBox = String(10 + idx);
+      const srNum = String(400 + idx);
+      const mainNum = String(500 + idx);
+      lines.push(`Town of ${town}`);
+      lines.push(
+        `Supervisor: Robert ${last} ${num} County Route ${cr}, ${town} NY 14755 716-555-${String(1000 + idx)} sup${idxStr}@catt.example`,
+      );
+      lines.push(`Councilman: Claire ${last} PO Box ${poBox}, ${town} NY 14755`);
+      if (idx === 0) {
+        lines.push('Dog Warden: Ignored AnimalOfficer 42 Kennel Ln, Allegany NY 14706');
+      }
+      if (town === 'Leon') {
+        // Leon has 1 explicit Vacant justice slot (skipped, not seated).
+        lines.push('Town Justice: Vacant');
+      } else if (twoJusticeTowns.has(town)) {
+        lines.push(`Town Justices`);
+        lines.push(`Arthur ${last} RD 1 Box ${rdBox}, ${town} NY 14755 (716) 555-0199`);
+        lines.push(
+          `Evelyn ${last} ${srNum} State Route 16, ${town} NY 14755 judge${idxStr}@gmail.com`,
+        );
+      } else {
+        lines.push(`Town Justice: Daniel ${last} ${mainNum} Main St, ${town} NY 14755`);
+      }
+    });
+    // Add a village to verify village mayor + trustee parsing alongside the 32 towns.
+    lines.push('Village of Ellicottville');
+    lines.push('Mayor: John Burrell 1 Washington St, Ellicottville NY 14731');
+    lines.push('Trustee: Caitlin Croft');
+
+    const parsed = parseCountyLocalDirectory({
+      entry: cattaraugus,
+      lines,
+      sourceUrl: cattaraugus.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    const townJustices = parsed.rows.filter((r) => r.officeTitle === 'Town Justice');
+    // 6 two-justice towns (12) + 25 single-justice towns (25) = 37 justices; Leon's Vacant is skipped.
+    expect(townJustices).toHaveLength(37);
+    expect(townJustices.some((r) => r.unit.name === 'Leon')).toBe(false);
+    expect(parsed.rows.some((r) => r.holder?.full === 'Ignored AnimalOfficer')).toBe(false);
+    expect(
+      parsed.rows.filter((r) => r.unit.kind === 'village' && r.unit.name === 'Ellicottville'),
+    ).toHaveLength(2);
+
+    // Strict zero-PII verification across every emitted row and unread line.
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('County Route');
+    expect(serialized).not.toContain('State Route');
+    expect(serialized).not.toContain('PO Box');
+    expect(serialized).not.toContain('RD 1 Box');
+    expect(serialized).not.toContain('716-555');
+    expect(serialized).not.toContain('@catt.example');
+    expect(serialized).not.toContain('@gmail.com');
+    expect(parsed.unreadLines).toEqual([]);
+  });
+
+  it('overlays 2025/2026 certified election winners cleanly over county directory editions without letting stale holders overwrite newer winners', () => {
+    const cattaraugus = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-cattaraugus-local-directory',
+    );
+    const seneca = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-seneca-local-directory',
+    );
+    if (!cattaraugus || !seneca) throw new Error('missing Cattaraugus or Seneca NY entries');
+
+    const dirParsed = parseCountyLocalDirectory({
+      entry: cattaraugus,
+      lines: [
+        'Town of Allegany',
+        'Supervisor: Stale PreElection',
+        'Town Justice: Continuing Judge',
+        'Town Justice: Outgoing Judge',
+        'Highway Superintendent: Uncontested RoadBoss',
+      ],
+      sourceUrl: cattaraugus.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+
+    const winner2025 = holderName('Winner TwentyFive');
+    const winner2026 = holderName('Winner TwentySix');
+    if (!winner2025 || !winner2026) throw new Error('invalid fixture holder names');
+
+    const certifiedWinners = [
+      {
+        directory: 'ny-cattaraugus-canvass-2025',
+        unit: { state: 'NY', name: 'Allegany', kind: 'town' as const, county: 'Cattaraugus' },
+        officeTitle: 'Supervisor',
+        holder: winner2025,
+        party: 'Republican',
+        electionDate: '2025-11-04',
+        termStart: '2026-01-01',
+        termEnd: '2029-12-31',
+        sourceUrl:
+          'https://www.cattco.gov/sites/default/files/2025-11/2025-General-Election-Certification-Report.pdf',
+        quote: 'Town of Allegany Supervisor: Winner TwentyFive (certified 2025-11-04)',
+        readOn: '2026-12-27',
+      },
+      {
+        directory: 'ny-cattaraugus-canvass-2026',
+        unit: { state: 'NY', name: 'Allegany', kind: 'town' as const, county: 'Cattaraugus' },
+        officeTitle: 'Town Justice',
+        holder: winner2026,
+        party: 'Democratic',
+        electionDate: '2026-11-03',
+        termStart: '2027-01-01',
+        termEnd: '2030-12-31',
+        maxSeats: 2,
+        sourceUrl:
+          'https://www.cattco.gov/sites/default/files/2026-11/2026-General-Election-Certification-Report.pdf',
+        quote: 'Town of Allegany Town Justice: Winner TwentySix (certified 2026-11-03)',
+        readOn: '2026-12-27',
+      },
+    ];
+
+    // On 2026-12-27: 2025 certified winner supersedes stale Supervisor, while 2026 winner (termStart 2027-01-01) is deferred.
+    const decOverlay = overlayCertifiedWinners(dirParsed.rows, certifiedWinners, '2026-12-27');
+    expect(decOverlay.deferredFutureWinners).toBe(1);
+    expect(decOverlay.replacedDirectoryRows).toBe(1);
+    expect(decOverlay.rows.map((r) => [r.officeTitle, r.holder?.full, r.directory])).toEqual([
+      ['Supervisor', 'Winner TwentyFive', 'ny-cattaraugus-canvass-2025'],
+      ['Town Justice', 'Continuing Judge', 'ny-cattaraugus-local-directory'],
+      ['Town Justice', 'Outgoing Judge', 'ny-cattaraugus-local-directory'],
+      ['Highway Superintendent', 'Uncontested RoadBoss', 'ny-cattaraugus-local-directory'],
+    ]);
+
+    // On 2027-01-01: 2026 certified Town Justice winner activates, keeps seat count at 2 (dropping stale pre-election row),
+    // and uncontested Highway Superintendent stays intact!
+    const janOverlay = overlayCertifiedWinners(dirParsed.rows, certifiedWinners, '2027-01-01');
+    expect(janOverlay.deferredFutureWinners).toBe(0);
+    expect(janOverlay.rows.filter((r) => r.officeTitle === 'Town Justice')).toHaveLength(2);
+    expect(janOverlay.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Winner TwentyFive'],
+      ['Town Justice', 'Winner TwentySix'],
+      ['Town Justice', 'Continuing Judge'],
+      ['Highway Superintendent', 'Uncontested RoadBoss'],
+    ]);
+    expect(janOverlay.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // Stage 9 fallback guard: none of the 8 new NY county directories may overwrite an already-seated certified winner.
+    const seatedOffice = 'ny-fayette-town-supervisor';
+    const staleCountyDir = makeHolding(seatedOffice, 'Stale DirectoryHolder', {
+      directory: seneca.directory,
+      proof: {
+        source_url: seneca.edition_link.direct_url,
+        quote: 'Fayette | Supervisor | Stale DirectoryHolder',
+        confidence: 'medium',
+        checked_at: '2026-12-27T06:00:00.000Z',
+      },
+    });
+    const fallbackResult = leagueFallback(
+      [staleCountyDir],
+      [{ office_key: seatedOffice, until: null }],
+      [],
+      COUNTY_LOCAL_DIRECTORY_KEYS,
+    );
+    expect(fallbackResult).toHaveLength(0);
+  });
+});
+
+describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and restored lists)', () => {
+  it('parses Illinois yearbooks with elected township assessors, Highway Commissioners, contracted assessor exclusion, and Vermilion place-name refusal', () => {
+    const vermilion = countyLocalDirectories('IL').find(
+      (e) => e.directory === 'il-vermilion-local-directory',
+    );
+    const tazewell = countyLocalDirectories('IL').find(
+      (e) => e.directory === 'il-tazewell-local-directory',
+    );
+    if (!vermilion || !tazewell) throw new Error('missing IL entries');
+
+    const vermilionUnits = [
+      rowJurisdiction('census:162001', {
+        state: 'IL',
+        kind: 'township',
+        name: 'Elwood Township',
+        parent_key: 'county:17183',
+        census_active: true,
+      }),
+      rowJurisdiction('census:162002', {
+        state: 'IL',
+        kind: 'city',
+        name: 'Ridge Farm',
+        parent_key: 'county:17183',
+        census_active: true,
+      }),
+    ];
+
+    const parsed = parseCountyLocalDirectory({
+      entry: vermilion,
+      lines: [
+        'Elwood Township',
+        'Supervisor: Claire Brooks 217-555-0110',
+        'Clerk: David Morales 120 N Main St, Ridge Farm IL 61870',
+        'Assessor: Nora Patel',
+        'Highway Commissioner: Samuel Reed',
+        'Trustees:',
+        'Hannah Diaz',
+        'Ridge Farm',
+        'Victor Alvarez',
+        'Contracted Assessor: Ignored Contractor',
+        'City of Ridge Farm',
+        'Mayor: Grace Kim',
+      ],
+      sourceUrl: vermilion.edition_link.direct_url,
+      readOn: '2026-12-26',
+      units: vermilionUnits,
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.diagnostics.refusedPlaceNames).toContain('Ridge Farm');
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Elwood', 'Supervisor', 'Claire Brooks'],
+      ['Elwood', 'Clerk', 'David Morales'],
+      ['Elwood', 'Assessor', 'Nora Patel'],
+      ['Elwood', 'Highway Commissioner', 'Samuel Reed'],
+      ['Elwood', 'Trustee', 'Hannah Diaz'],
+      ['Elwood', 'Trustee', 'Victor Alvarez'],
+      ['Ridge Farm', 'Mayor', 'Grace Kim'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // Tazewell IL two-column trustee list splits columns cleanly and carries 40 MB stream ceiling.
+    expect(tazewell.column_split).toBe(true);
+    expect(tazewell.max_bytes).toBe(40_000_000);
+    const tazewellPage: PdfLine[] = [
+      [
+        { str: 'Morton Township', x: 36, y: 740, width: 110 },
+        { str: 'Tremont Township', x: 330, y: 740, width: 115 },
+      ],
+      [
+        { str: 'Supervisor: Morgan Hale', x: 36, y: 720, width: 140 },
+        { str: 'Supervisor: Riley Park', x: 330, y: 720, width: 135 },
+      ],
+      [
+        { str: 'Assessor: Elena Alvarez', x: 36, y: 700, width: 140 },
+        { str: 'Highway Commissioner: Marcus Chen', x: 330, y: 700, width: 190 },
+      ],
+    ];
+    const tazewellParsed = parseCountyLocalDirectory({
+      entry: tazewell,
+      lines: extractPdfTextLines([tazewellPage], tazewell.column_split),
+      sourceUrl: tazewell.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(tazewellParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Morton', 'Supervisor', 'Morgan Hale'],
+      ['Morton', 'Assessor', 'Elena Alvarez'],
+      ['Tremont', 'Supervisor', 'Riley Park'],
+      ['Tremont', 'Highway Commissioner', 'Marcus Chen'],
+    ]);
+  });
+
+  it('enforces Minnesota township 2027-03-09 terms, city 2027-01-04 post-handover rule, Wabasha term expiration, Hubbard staff cards, Pine place refusal, and Pennington matrix tables', () => {
+    const anoka = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-anoka-local-directory',
+    );
+    const martin = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-martin-local-directory',
+    );
+    const hubbard = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-hubbard-local-directory',
+    );
+    const pine = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-pine-local-directory',
+    );
+    const wabasha = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-wabasha-local-directory',
+    );
+    const pennington = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-pennington-local-directory',
+    );
+    if (!anoka || !martin || !hubbard || !pine || !wabasha || !pennington) {
+      throw new Error('missing MN entries');
+    }
+
+    // 1. Pre-2027 MN edition (Anoka 2026-07-15): townships parse, pre-handover cities are held!
+    const anokaParsed = parseCountyLocalDirectory({
+      entry: anoka,
+      lines: [
+        'Linwood Township',
+        'Chair: Owen Carter 2028',
+        'Clerk: Clara Nguyen 2027',
+        'City of Andover',
+        'Mayor: Stale CityMayor 2026',
+        'City Council: Stale CouncilMember',
+      ],
+      sourceUrl: anoka.edition_link.direct_url,
+      readOn: '2027-01-10',
+    });
+    expect(anokaParsed.diagnostics.guardFailed).toBe(false);
+    expect(anokaParsed.rows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full])).toEqual([
+      ['Linwood', 'township', 'Owen Carter'],
+      ['Linwood', 'township', 'Clara Nguyen'],
+    ]);
+
+    // After MN township elections (2027-03-09): continuing 2028 supervisor survives while 2027 clerk expires.
+    const anokaAfterMarch = parseCountyLocalDirectory({
+      entry: anoka,
+      lines: ['Linwood Township', 'Chair: Owen Carter 2028', 'Clerk: Clara Nguyen 2027'],
+      sourceUrl: anoka.edition_link.direct_url,
+      readOn: '2027-03-10',
+    });
+    expect(anokaAfterMarch.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Town Board Chair', 'Owen Carter'],
+    ]);
+
+    // 2. Martin County 2027 edition: before 2027-01-04 holds 2027 city rows; on/after 2027-01-04 admits 2027 cities!
+    const martinLines = [
+      'Silver Lake Township',
+      'Supervisor: Samuel Reed',
+      'City of Fairmont',
+      'Mayor: Grace Kim',
+    ];
+    const martinPreHandover = parseCountyLocalDirectory({
+      entry: martin,
+      lines: martinLines,
+      sourceUrl: martin.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(martinPreHandover.rows.map((r) => [r.unit.name, r.unit.kind])).toEqual([
+      ['Silver Lake', 'township'],
+    ]);
+    const martinPostHandover = parseCountyLocalDirectory({
+      entry: martin,
+      lines: martinLines,
+      sourceUrl: martin.edition_link.direct_url,
+      readOn: '2027-01-05',
+    });
+    expect(martinPostHandover.rows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full])).toEqual([
+      ['Silver Lake', 'township', 'Samuel Reed'],
+      ['Fairmont', 'city', 'Grace Kim'],
+    ]);
+
+    // 3. Hubbard staff_cards (name above title) + Pine place-name refusal (Sturgeon Lake) + Wabasha expired terms.
+    const hubbardParsed = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines: ['Straight River Township', 'Nora Patel', 'Treasurer', 'Marcus Chen', 'Clerk'],
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(hubbardParsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Treasurer', 'Nora Patel'],
+      ['Clerk', 'Marcus Chen'],
+    ]);
+
+    const pineParsed = parseCountyLocalDirectory({
+      entry: pine,
+      lines: ['Windemere Township', 'Supervisor: Hannah Diaz', 'Supervisor: Sturgeon Lake'],
+      sourceUrl: pine.edition_link.direct_url,
+      readOn: '2026-12-26',
+      extraPlaceNames: ['Sturgeon Lake'],
+    });
+    expect(pineParsed.diagnostics.refusedPlaceNames).toContain('Sturgeon Lake');
+    expect(pineParsed.rows.map((r) => r.holder?.full)).toEqual(['Hannah Diaz']);
+
+    const wabashaParsed = parseCountyLocalDirectory({
+      entry: wabasha,
+      lines: ['Elgin Township', 'Supervisor: Expired Holder 2026', 'Clerk: Current Holder 2028'],
+      sourceUrl: wabasha.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(wabashaParsed.diagnostics.expiredTermRows).toBe(1);
+    expect(wabashaParsed.rows.map((r) => r.holder?.full)).toEqual(['Current Holder']);
+
+    // 4. Pennington County MN one-place-per-row matrix table PDF.
+    const penningtonUnits = [
+      rowJurisdiction('census:168001', {
+        state: 'MN',
+        kind: 'township',
+        name: 'Numedal Township',
+        parent_key: 'county:27113',
+        census_active: true,
+      }),
+    ];
+    const penningtonPage: PdfLine[] = [
+      [
+        { str: 'Township', x: 24, y: 740, width: 55 },
+        { str: 'Chair', x: 140, y: 740, width: 35 },
+        { str: 'Supervisor', x: 250, y: 740, width: 60 },
+        { str: 'Clerk', x: 370, y: 740, width: 35 },
+        { str: 'Treasurer', x: 480, y: 740, width: 55 },
+      ],
+      [
+        { str: 'Numedal', x: 24, y: 716, width: 50 },
+        { str: 'Morgan Hale', x: 140, y: 716, width: 70 },
+        { str: 'Riley Park', x: 250, y: 716, width: 65 },
+        { str: 'Victor Alvarez', x: 370, y: 716, width: 80 },
+        { str: 'Elena Brooks', x: 480, y: 716, width: 75 },
+      ],
+    ];
+    const penningtonParsed = parseCountyLocalDirectory({
+      entry: pennington,
+      lines: extractPdfTextLines([penningtonPage], false, true),
+      sourceUrl: pennington.edition_link.direct_url,
+      readOn: '2026-12-26',
+      units: penningtonUnits,
+    });
+    expect(penningtonParsed.diagnostics.guardFailed).toBe(false);
+    expect(penningtonParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Numedal Township', 'Town Board Chair', 'Morgan Hale'],
+      ['Numedal Township', 'Supervisor', 'Riley Park'],
+      ['Numedal Township', 'Clerk', 'Victor Alvarez'],
+      ['Numedal Township', 'Treasurer', 'Elena Brooks'],
+    ]);
+  });
+
+  it('enforces Minnesota 2027 city handover, excludes appointed city clerks (Crow Wing), caps cities at 5 seats, and parses Jackson CSV and Itasca split-name sheets', () => {
+    const crowWing = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-crow-wing-cities-directory',
+    );
+    const jackson = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-jackson-local-directory',
+    );
+    const itascaCities = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-itasca-cities-directory',
+    );
+    if (!crowWing || !jackson || !itascaCities) {
+      throw new Error('missing MN directory entries');
+    }
+
+    // 1. Crow Wing 2026 city list is deferred before 2027-01-05 and refused even after 2027-01-05.
+    const crowWingPre = parseCountyLocalDirectory({
+      entry: crowWing,
+      lines: ['City of Baxter', 'Mayor: Alice Carter', 'Council Member: Brian Lopez'],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-04',
+    });
+    expect(crowWingPre.diagnostics.heldFutureEdition).toBe(true);
+    expect(crowWingPre.rows).toHaveLength(0);
+
+    const crowWing2026AfterHandover = parseCountyLocalDirectory({
+      entry: crowWing,
+      lines: ['City of Baxter', 'Mayor: Alice Carter', 'Council Member: Brian Lopez'],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-10',
+    });
+    expect(crowWing2026AfterHandover.diagnostics.refusedPreElectionEdition).toBe(true);
+    expect(crowWing2026AfterHandover.rows).toHaveLength(0);
+
+    // 2. Post-2027-01-04 Crow Wing edition admits mayor + 4 council (5 seats) and excludes clerks!
+    const crowWing2027Entry = { ...crowWing, edition_date: '2027-01-15' };
+    const crowWing2027 = parseCountyLocalDirectory({
+      entry: crowWing2027Entry,
+      lines: [
+        'City of Nisswa',
+        'Mayor: Alice Carter',
+        'Council Member: Brian Lopez',
+        'Council Member: Clara Nguyen',
+        'Council Member: David Patel',
+        'Council Member: Elena Rivera',
+        'City Clerk: Appointed ClerkName',
+        'Clerk-Treasurer: Appointed ClerkTreas',
+        'City Administrator: Appointed AdminName',
+      ],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(crowWing2027.diagnostics.guardFailed).toBe(false);
+    expect(crowWing2027.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Mayor', 'Alice Carter'],
+      ['Councilmember', 'Brian Lopez'],
+      ['Councilmember', 'Clara Nguyen'],
+      ['Councilmember', 'David Patel'],
+      ['Councilmember', 'Elena Rivera'],
+    ]);
+
+    // 3. Over-seat Minnesota city (mayor + 5 council = 6 > 5) fails closed!
+    const crowWingOverSeat = parseCountyLocalDirectory({
+      entry: crowWing2027Entry,
+      lines: [
+        'City of Nisswa',
+        'Mayor: Alice Carter',
+        'Council Member: Brian Lopez',
+        'Council Member: Clara Nguyen',
+        'Council Member: David Patel',
+        'Council Member: Elena Rivera',
+        'Council Member: Frank Extra',
+      ],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(crowWingOverSeat.diagnostics.guardFailed).toBe(true);
+    expect(crowWingOverSeat.diagnostics.overSeatBodies).toHaveLength(1);
+    expect(crowWingOverSeat.rows).toHaveLength(0);
+
+    // 4. Jackson CSV drops contact columns, strips appointed rows, parses townships now, and holds pre-2027 cities.
+    const csvLines = extractCsvLines(
+      [
+        'Unit,Office,First Name,Last Name,Term End,Address,Phone,Email,Appointed',
+        'Alba Township,Chair,Owen,Carter,2028,100 Main St,507-555-0101,owen@example.invalid,No',
+        'Alba Township,Clerk,Hannah,Brooks,2027,200 Oak Rd,507-555-0102,hannah@example.invalid,No',
+        'Alba Township,Treasurer,Skipped,Appointed,2027,300 Pine St,507-555-0103,skip@example.invalid,Yes',
+        'City of Heron Lake,Mayor,Stale,CityMayor,2026,400 Elm St,507-555-0104,mayor@example.invalid,No',
+      ].join('\n'),
+    );
+    expect(csvLines.every((l) => !/Main St|507-555|example\.invalid/iu.test(l))).toBe(true);
+    const jacksonParsed = parseCountyLocalDirectory({
+      entry: jackson,
+      lines: csvLines,
+      sourceUrl: jackson.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(jacksonParsed.diagnostics.guardFailed).toBe(false);
+    expect(jacksonParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(jacksonParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Alba', 'Town Board Chair', 'Owen Carter'],
+      ['Alba', 'Clerk', 'Hannah Brooks'],
+    ]);
+
+    // 5. Itasca Cities split First/Last name sheet parses mayor + council after 2027 handover while excluding clerks.
+    const itascaLines = extractCsvLines(
+      [
+        'City,Title,First Name,Last Name,Address,Phone,Term',
+        'City of Cohasset,Mayor,Grace,Kim,123 River Rd,218-555-0150,2028',
+        'City of Cohasset,Council Member,Devon,Reid,456 Lake Dr,218-555-0151,2030',
+        'City of Cohasset,City Clerk,Ignored,Clerk,789 Pine Ave,218-555-0152,2028',
+      ].join('\n'),
+    );
+    const itasca2027 = parseCountyLocalDirectory({
+      entry: { ...itascaCities, edition_date: '2027-01-15' },
+      lines: itascaLines,
+      sourceUrl: itascaCities.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(itasca2027.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Cohasset', 'Mayor', 'Grace Kim'],
+      ['Cohasset', 'Councilmember', 'Devon Reid'],
+    ]);
+
+    // 6. Verify no duplicate entries for counties handled separately (Mille Lacs, Kanabec, Watonwan, Dodge, Goodhue).
+    const mnCounties = new Set(countyLocalDirectories('MN').map((e) => e.county));
+    for (const excluded of ['Mille Lacs', 'Kanabec', 'Watonwan', 'Dodge', 'Goodhue']) {
+      expect(mnCounties.has(excluded)).toBe(false);
+    }
+  });
+
+  it('registers the complete Langlade WI URL with closing parenthesis and enforces WI turnover holds', () => {
+    const langlade = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-langlade-local-directory',
+    );
+    if (!langlade) throw new Error('missing Langlade WI entry');
+    expect(langlade.landing_url).toBe(
+      'https://www.co.langlade.wi.us/i/f/files/county%20clerk/Phone/2026-2027%20COUNTY%20DIRECTORY%20as%20of%209-1-2026%20(002).pdf',
+    );
+    expect(langlade.turnover_hold_on).toBe('2027-04-20');
+
+    const parsed = parseCountyLocalDirectory({
+      entry: langlade,
+      lines: [
+        'Town of Ackley',
+        'Town Board Chair: Claire Brooks 715-555-0190',
+        'Supervisor: Samuel Reed',
+        'Clerk: Nora Patel',
+      ],
+      sourceUrl: langlade.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Ackley', 'Town Board Chair', 'Claire Brooks'],
+      ['Ackley', 'Supervisor', 'Samuel Reed'],
+      ['Ackley', 'Clerk', 'Nora Patel'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

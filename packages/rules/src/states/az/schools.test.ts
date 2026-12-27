@@ -349,7 +349,7 @@ describe('AZ school and education rules', () => {
       assertRunPlanTemplate(template, 'AZ');
       expect(template.steps[0]?.note?.ruleCitation).toBe('A.R.S. § 15-301(A)');
       expect(template.steps[1]?.note?.ruleCitation).toBe('A.R.S. § 16-301(A)');
-      expect(template.steps[3]?.note?.ruleCitation).toBe('A.R.S. § 16-311(A)');
+      expect(template.steps[3]?.note?.ruleCitation).toBe('A.R.S. § 16-311(A); A.R.S. § 16-311(G)');
     }
   });
 

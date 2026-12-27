@@ -340,6 +340,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -485,6 +490,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -630,6 +640,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -775,6 +790,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -920,6 +940,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -3036,6 +3061,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -3130,6 +3160,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -3221,6 +3256,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -3317,6 +3357,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -3403,6 +3448,11 @@ government_types:
             source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
             quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
             citation: s. 99.021(1)(c), F.S.
+          - kind: other
+            value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+            source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+            quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+            citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
         job_restrictions:
           - kind: resign_to_run
             value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -5324,6 +5374,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5416,6 +5471,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5508,6 +5568,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5600,6 +5665,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5692,6 +5762,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5784,6 +5859,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5876,6 +5956,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -5968,6 +6053,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6060,6 +6150,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6152,6 +6247,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6244,6 +6344,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6336,6 +6441,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6428,6 +6538,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6520,6 +6635,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6612,6 +6732,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6704,6 +6829,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6796,6 +6926,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6888,6 +7023,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -6980,6 +7120,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -7072,6 +7217,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: outside_employment_ban
         value: devotes full time to the office and does not practise law privately
@@ -7159,6 +7309,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7241,6 +7396,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7323,6 +7483,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7405,6 +7570,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7487,6 +7657,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7569,6 +7744,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7651,6 +7831,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7733,6 +7918,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7815,6 +8005,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7897,6 +8092,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -7979,6 +8179,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8061,6 +8266,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8143,6 +8353,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8225,6 +8440,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8307,6 +8527,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8389,6 +8614,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8471,6 +8701,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8553,6 +8788,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8635,6 +8875,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps
@@ -8717,6 +8962,11 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
         citation: s. 99.021(1)(c), F.S.
+      - kind: other
+        value: have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)
+        source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+        quote: '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.'
+        citation: s. 99.021(1)(b)4., (1)(c)2., F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer resigns to qualify for another state, district, county or municipal office whose term overlaps

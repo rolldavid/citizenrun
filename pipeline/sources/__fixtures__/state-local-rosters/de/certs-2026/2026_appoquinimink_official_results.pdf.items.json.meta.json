@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/appoquinimink/board/2026/2026_appoquinimink_official_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "385b1f78f44d1c35775caab3738f2c671598e92e8aaa501aa002e7c1356c1e50",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

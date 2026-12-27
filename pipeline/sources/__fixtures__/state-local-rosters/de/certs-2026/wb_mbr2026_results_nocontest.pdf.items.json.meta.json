@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/woodbridge/board/2026/wb_mbr2026_results_nocontest.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "366204ce9c02ea39b39316d03b83133a41e88db8380de92878e8aad704aa8d4d",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

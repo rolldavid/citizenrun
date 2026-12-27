@@ -85,7 +85,9 @@ describe('Texas run plans', () => {
       null,
     ]);
     expect(noteCitation(plan, 'collect_signatures')).toBe('Tex. Elec. Code § 172.021(b)');
-    expect(noteCitation(plan, 'prepare_declaration')).toBe('Tex. Elec. Code § 141.031(a)(2)');
+    expect(noteCitation(plan, 'prepare_declaration')).toBe(
+      'Tex. Elec. Code § 141.031(a)(2); Tex. Elec. Code § 52.031',
+    );
     expect(noteCitation(plan, 'register_committee')).toBe('Tex. Elec. Code § 253.031(a)');
     expectAnchorsDated(plan, c, 'party_primary');
   });
@@ -112,7 +114,9 @@ describe('Texas run plans', () => {
       null,
     ]);
     expect(noteCitation(plan, 'collect_signatures')).toBe('Tex. Elec. Code § 142.009');
-    expect(noteCitation(plan, 'prepare_declaration')).toBe('Tex. Elec. Code § 142.002(b)');
+    expect(noteCitation(plan, 'prepare_declaration')).toBe(
+      'Tex. Elec. Code § 142.002(b); Tex. Elec. Code § 52.031',
+    );
     expect(noteCitation(plan, 'file_paperwork')).toBe('Tex. Elec. Code § 142.006(a)');
     expectAnchorsDated(plan, c, 'independent');
   });
@@ -123,7 +127,9 @@ describe('Texas run plans', () => {
     expect(() => {
       assertRunPlanTemplate(plan, 'TX');
     }).not.toThrow();
-    expect(noteCitation(plan, 'prepare_declaration')).toBe('Tex. Elec. Code § 143.005(a)');
+    expect(noteCitation(plan, 'prepare_declaration')).toBe(
+      'Tex. Elec. Code § 143.005(a); Tex. Elec. Code § 52.031',
+    );
     expect(noteCitation(plan, 'pay_filing_fee')).toBe('Tex. Elec. Code § 143.005(c)');
     expectAnchorsDated(plan, c, 'nonpartisan');
   });
@@ -135,14 +141,16 @@ describe('Texas run plans', () => {
       assertRunPlanTemplate(plan, 'TX');
     }).not.toThrow();
     expect(plan.steps.map((s) => s.id)).not.toContain('register_committee');
-    expect(noteCitation(plan, 'prepare_declaration')).toBe('Tex. Elec. Code § 141.031(a)(2)');
+    expect(noteCitation(plan, 'prepare_declaration')).toBe(
+      'Tex. Elec. Code § 141.031(a)(2); Tex. Elec. Code § 52.031',
+    );
   });
 
   it('scoring, with no track, reads the template of the group for every track', () => {
     const plan = rulesFor('TX')?.runPlan('county-commission', null, '2026-12-01') ?? null;
     expect(plan?.steps.map((s) => s.id)).toEqual(IDS_WITH_COMMITTEE);
     expect(noteCitation(plan as RunPlanTemplate, 'prepare_declaration')).toBe(
-      'Tex. Elec. Code § 141.031(a)(2)',
+      'Tex. Elec. Code § 141.031(a)(2); Tex. Elec. Code § 52.031',
     );
     expect(plan?.notarizationCents).toBeNull();
     expect(plan?.requiredAdsCents).toBeNull();

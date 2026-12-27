@@ -297,6 +297,74 @@ describe('notice-portals', () => {
     });
   });
 
+  it('keeps recall notices out of vacancies and routes them to recallQuestions without emitting official records', () => {
+    const parsed = parseColumnSearchResponse({
+      total: 3,
+      results: [
+        {
+          id: 'recall-ks-1',
+          title: 'County Commission 1 - Special Election',
+          text: 'COUNTY COMMISSION DISTRICT 1 SPECIAL QUESTION ELECTION SEWARD COUNTY, KANSAS TO BE HELD TUESDAY, JANUARY 19, 2027. Notice is hereby given pursuant to K.S.A. 25-105 that the following question will appear on the ballot for special recall election: Shall Todd Stanton be recalled from the office of County Commissioner District 1? YES NO',
+          state: 'Kansas',
+          county: 'Seward County',
+          newspaper: 'Leader & Times',
+          publishedtimestamp: Date.parse('2026-12-22T00:00:00Z'),
+        },
+        {
+          id: 'recall-co-2',
+          title: 'Notice of Recall Election - Town of Gilcrest',
+          text: 'A recall election for Town Trustee will be held on December 8, 2026 to vote on the recall question and, if recalled, fill any resulting vacancy.',
+          state: 'Colorado',
+          county: 'Weld County',
+          newspaper: 'Greeley Tribune',
+          publishedtimestamp: Date.parse('2026-11-18T00:00:00Z'),
+        },
+        {
+          id: 'vacancy-ia-3',
+          title: 'Notice of Vacancy - City Council Ward 2',
+          text: 'Notice of vacancy on the City Council Ward 2. A special election to fill a vacancy will be held on January 12, 2027.',
+          state: 'Iowa',
+          county: 'Polk County',
+          newspaper: 'Des Moines Register',
+          publishedtimestamp: Date.parse('2026-12-10T00:00:00Z'),
+        },
+      ],
+    });
+
+    const batch = processPortalNoticeBatch(parsed.notices, { lastElectionDate: '2026-11-03' });
+    expect(batch.counts.officialRecords).toBe(0);
+    expect(batch.recallQuestions).toEqual([
+      {
+        kind: 'recall_question',
+        office: 'County Commissioner District 1',
+        electionDateText: 'JANUARY 19, 2027',
+        appointedBoardExcluded: false,
+        nonSeatMeasureExcluded: false,
+      },
+      {
+        kind: 'recall_question',
+        office: 'Trustee',
+        electionDateText: 'December 8, 2026',
+        appointedBoardExcluded: false,
+        nonSeatMeasureExcluded: false,
+      },
+    ]);
+    // Only the true vacancy enters batch.vacancies; neither recall notice produces a vacancy signal.
+    expect(batch.vacancies).toEqual([
+      {
+        kind: 'vacancy',
+        office: 'City Council',
+        electionDateText: 'January 12, 2027',
+        appointedBoardExcluded: false,
+        nonSeatMeasureExcluded: false,
+      },
+    ]);
+    expect(batch.officialExtractions.slice(0, 2).map((e) => e.noticeType)).toEqual([
+      'recall_question',
+      'recall_question',
+    ]);
+  });
+
   it('fetches Colorado cancelled special-district election notices via Search.aspx and Next pagination without opening detail pages', async () => {
     const initialHtml = `
       <form action="/(S(sess123))/Search.aspx" method="post">

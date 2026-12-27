@@ -1,6 +1,8 @@
 // A state's rules module composed from a base and one part per office family (D-950, D-951), so
 // the families of a state write their rules in parallel without sharing a file.
+import { withBallotNameRule } from './ballot-name.ts';
 import type { HolidayCalendar } from './dates.ts';
+import { withObjectionDeadlines } from './objection-deadline.ts';
 import type { RunPlanTemplate } from './run-plan.ts';
 import type {
   Computed,
@@ -156,10 +158,17 @@ export function composeStateRules(input: {
     },
     filingTracks(args) {
       const owner = byTrackSet.get(args.office.trackSet)?.value;
-      if (owner?.kind === 'part') {
-        return owner.part.filingTracks(args, holidays);
-      }
-      return base?.filingTracks(args) ?? [];
+      const tracks =
+        owner?.kind === 'part'
+          ? owner.part.filingTracks(args, holidays)
+          : (base?.filingTracks(args) ?? []);
+      return withObjectionDeadlines({
+        state,
+        office: args.office,
+        contest: args.contest,
+        tracks,
+        holidays,
+      });
     },
     certificationDate(args) {
       const owner = bySchedule.get(args.office.schedule)?.value;
@@ -173,10 +182,11 @@ export function composeStateRules(input: {
     },
     runPlan(officeTypeId, track, on) {
       const part = byRunPlanType.get(officeTypeId)?.value;
-      if (part !== undefined) {
-        return part.runPlan(officeTypeId, track, on);
-      }
-      return base?.runPlan(officeTypeId, track, on) ?? null;
+      const template =
+        part !== undefined
+          ? part.runPlan(officeTypeId, track, on)
+          : (base?.runPlan(officeTypeId, track, on) ?? null);
+      return withBallotNameRule(template, state, officeTypeId, track, on);
     },
     ...(noFilerOutcome !== undefined || base?.noFilerOutcome !== undefined
       ? {

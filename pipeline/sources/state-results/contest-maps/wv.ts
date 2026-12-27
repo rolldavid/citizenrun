@@ -81,6 +81,7 @@ function cleanHeading(raw: string): string {
     .trim()
     .replace(LEADING_FOR, '')
     .replace(PARTY_PREFIX, '')
+    .replace(/^for\s+/u, '')
     .replace(PARTY_TAIL, '')
     .replace(DIVISION_TAIL, '')
     .replace(PARTY_TAIL, '')
@@ -510,7 +511,93 @@ export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
           (office) =>
             !office.placeholder &&
             office.jurisdictionKey === city.key &&
-            office.officeTypeId === 'city-officer',
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title).includes('recorder'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-treasurer',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city |town )?treasurer(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title).includes('treasurer'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-municipal-judge',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city |town )?municipal judge(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'trial-judge',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council-ward',
+    test: rx(
+      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town )?council(?: member)? ward (?<ward>\d{1,2})(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city2'] || m.groups?.['city1'] || '', row, parse);
+      const ward = parseOrdOrNum(m.groups?.['ward'] ?? '');
+      if (city === null || ward === null) return null;
+      const wardSuffix = `ward ${String(ward)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-council' &&
+            normaliseOfficeText(office.title).endsWith(wardSuffix),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council-at-large',
+    test: rx(
+      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town )?council(?: member)? at[- ]large(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city2'] || m.groups?.['city1'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-council' &&
+            /\bat[- ]large\b/u.test(normaliseOfficeText(office.title)),
         ),
         row,
         parse,

@@ -674,6 +674,11 @@ describe('Florida statute pass, statewide', () => {
         'with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins',
         chapter99,
       ],
+      [
+        'other',
+        'have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)',
+        'https://www.flsenate.gov/Laws/Statutes/2026/99.021',
+      ],
     ];
     for (const type of ['state-senate', 'state-house']) {
       const rows = chamberEligibility(merged.template, type, `${STATE}|${type}`);

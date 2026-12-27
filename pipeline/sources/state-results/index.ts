@@ -86,7 +86,11 @@ import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksLocalResults } from './ks-local-2023-2025.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { ksOpenElectionsCountyResults } from './openelections-county-officers.ts';
-import { SOURCE as kySbeResults } from './ky.ts';
+import {
+  SOURCE as kySbeResults,
+  UNOFFICIAL_SOURCE as kyWkytResults,
+  shouldHoldUnofficialKyContest,
+} from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
@@ -207,7 +211,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ],
   IN: [inResults],
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
-  KY: [kySbeResults],
+  KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
   MA: [maSosResults],
   MD: MD_SOURCES,
@@ -884,6 +888,7 @@ function rowsOfDate(input: {
   );
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    input.source.unofficial !== true &&
     input.source.uncertifiedCopy !== true &&
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
     certifiedOf({
@@ -1098,8 +1103,19 @@ function rowsOfDate(input: {
       return;
     }
     counts.mapped += 1;
+    const effectiveTally =
+      input.source.unofficial === true &&
+      tally.holdWinner !== true &&
+      magnitude !== null &&
+      shouldHoldUnofficialKyContest({
+        candidates: tally.candidates,
+        magnitude,
+        reportingPct: null,
+      })
+        ? { ...tally, holdWinner: true }
+        : tally;
     const built = tallyToResult({
-      tally,
+      tally: effectiveTally,
       officeSlug: contest.officeSlug,
       officeTypeId: office?.officeTypeId ?? null,
       electionDate: date,
@@ -1519,6 +1535,9 @@ async function runSource(
           fetched += 1;
         }
       } catch (error) {
+        if (error instanceof FetcherUnavailableError) {
+          break;
+        }
         if (error instanceof ForbiddenHostError) {
           refused = true;
           logRefusal(error);

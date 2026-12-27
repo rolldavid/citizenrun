@@ -280,8 +280,22 @@ export function buildElections(input: {
     if (ref.schedule === null && cycle !== null) {
       const dateSchedule = cycle.date_schedule ?? null;
       if (cycle.basis === 'page') {
-        // A page gives years, never the date of an office no schedule dates.
-        contests = [];
+        if (cycle.election_date !== undefined) {
+          contests = [
+            {
+              date: cycle.election_date,
+              kind: 'general',
+              party: null,
+              dateCitation: cycle.citation,
+              electsOutright: true,
+              seatsUp: ref.seats,
+            },
+          ];
+          viaOf = () => ({ cycle, ruleCitation: cycle.citation.citation });
+        } else {
+          // A page gives years, never the date of an office no schedule dates.
+          contests = [];
+        }
       } else if (dateSchedule === null) {
         contests = novemberContests(ref, cycle, input.today);
         viaOf = () => ({ cycle, ruleCitation: null });
@@ -308,11 +322,30 @@ export function buildElections(input: {
         rules,
         input.today,
       );
-      contests = [...held.keys(), ...scheduled.contests];
+      const datedPageContest: WindowContest | null =
+        cycle?.basis === 'page' &&
+        cycle.election_date !== undefined &&
+        !scheduled.contests.some((c) => c.date === cycle.election_date)
+          ? {
+              date: cycle.election_date,
+              kind: 'general',
+              party: null,
+              dateCitation: cycle.citation,
+              electsOutright: true,
+              seatsUp: ref.seats,
+            }
+          : null;
+      contests = [
+        ...held.keys(),
+        ...scheduled.contests,
+        ...(datedPageContest === null ? [] : [datedPageContest]),
+      ];
       viaOf = (contest) =>
-        cycle !== null && scheduled.derived.has(contest)
-          ? { cycle, ruleCitation: contest.dateCitation.citation }
-          : (held.get(contest) ?? null);
+        datedPageContest !== null && contest === datedPageContest && cycle !== null
+          ? { cycle, ruleCitation: cycle.citation.citation }
+          : cycle !== null && scheduled.derived.has(contest)
+            ? { cycle, ruleCitation: contest.dateCitation.citation }
+            : (held.get(contest) ?? null);
     }
     contestsBySlug.set(ref.slug, contests);
     for (const contest of contests) {

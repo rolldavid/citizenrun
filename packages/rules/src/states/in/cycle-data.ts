@@ -1,4 +1,5 @@
-// Verified Indiana county officer, trial court, and town general-election cycle schedules.
+// Verified Indiana county officer, trial court, city even-year, small-town primary ordinance,
+// and town general-election cycle schedules.
 export const IN_COUNTY_OFFICER_FIRST_YEAR: ReadonlyMap<string, number> = new Map([
   ['census:103737|auditor', 2030],
   ['census:103737|clerk-of-the-circuit-court', 2028],
@@ -1077,4 +1078,59 @@ export const IN_TOWN_COUNCIL_SCHEDULE: ReadonlyMap<string, InTownCouncilSchedule
   ['census:212963', 'split_2027_2030'],
   ['census:221245', 'even_2030'],
   ['census:225786', 'split_2027_2030'],
+]);
+
+/**
+ * Indiana cities under 3,500 population that adopted an ordinance under IC 3-10-6.5 moving
+ * municipal elections to even-numbered general election years (verified in 2026 primary and
+ * general election results; winners take office January 1, 2027, next regular election 2030).
+ */
+export const IN_CITY_EVEN_YEAR_FIRST_YEAR: ReadonlyMap<string, number> = new Map([
+  ['census:103791', 2030], // Covington city (Fountain County)
+  ['census:126014', 2030], // Attica city (Fountain County)
+]);
+
+/**
+ * Indiana towns under 3,500 population outside Marion County with a verified municipal primary
+ * ordinance under IC 3-8-5-2 (effective for at least 12 years; verified in 2023 municipal primary
+ * election results). Major-party candidates nominate at the May primary rather than by town
+ * convention.
+ */
+export const IN_SMALL_TOWN_PRIMARY_UNITS: ReadonlySet<string> = new Set([
+  'census:103773', // Burlington town (Carroll County)
+  'census:103776', // Utica town (Clark County)
+  'census:103787', // Eaton town (Delaware County)
+  'census:103789', // Bristol town (Elkhart County)
+  'census:103797', // Van Buren town (Grant County)
+  'census:103798', // Worthington town (Greene County)
+  'census:103833', // Oolitic town (Lawrence County)
+  'census:103853', // Cromwell town (Noble County)
+  'census:126033', // Andrews town (Huntington County)
+  'census:163466', // Grabill town (Allen County)
+  'census:163476', // Camden town (Carroll County)
+  'census:163506', // Gaston town (Delaware County)
+  'census:163511', // Millersburg town (Elkhart County)
+  'census:163512', // Wakarusa town (Elkhart County)
+  'census:163531', // Bloomfield town (Greene County)
+  'census:163532', // Lyons town (Greene County)
+  'census:163535', // Atlanta town (Hamilton County)
+  'census:163572', // Trafalgar town (Johnson County)
+  'census:163580', // Syracuse town (Kosciusko County)
+  'census:163594', // Kingsford Heights town (LaPorte County)
+  'census:163604', // Lapel town (Madison County)
+  'census:163612', // Culver town (Marshall County)
+  'census:163615', // Bunker Hill town (Miami County)
+  'census:163642', // Kouts town (Porter County)
+  'census:163643', // Pines town (Porter County)
+  'census:163645', // Burns Harbor town (Porter County)
+  'census:163669', // Fremont town (Steuben County)
+  'census:163685', // Riley town (Vigo County)
+  'census:163686', // Seelyville town (Vigo County)
+  'census:163688', // West Terre Haute town (Vigo County)
+  'census:190112', // Avilla town (Noble County)
+  'census:193257', // Sheridan town (Hamilton County)
+  'census:207937', // Yeoman town (Carroll County)
+  'census:207959', // Albion town (Noble County)
+  'census:207965', // Walkerton town (St. Joseph County)
+  'census:211706', // Pennville town (Jay County)
 ]);

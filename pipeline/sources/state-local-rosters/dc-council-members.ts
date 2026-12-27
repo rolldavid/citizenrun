@@ -63,6 +63,63 @@ const BLOCKED_NAME_RE =
 
 const IsoDateSchema = z.iso.date();
 
+/**
+ * Verified interim At-Large appointees under D.C. Code § 1-204.01(d)(2) whose Council directory
+ * card does not label their selection method. Active only until the special election certification
+ * date window ends.
+ */
+const VERIFIED_INTERIM_APPOINTEES: readonly {
+  readonly seat: string;
+  readonly nameKey: string;
+  readonly from: string;
+  readonly until: string;
+}[] = [
+  {
+    seat: 'At-Large',
+    nameKey: 'jamal holtz',
+    from: '2026-11-09',
+    until: '2027-05-04',
+  },
+];
+
+/**
+ * Verified ward resignations whose outgoing holder may remain listed on the Council directory for
+ * several days after leaving office while the seat sits empty pending a special election under
+ * D.C. Code § 1-204.01(d)(1).
+ */
+const VERIFIED_WARD_VACANCIES: readonly {
+  readonly seat: string;
+  readonly outgoingNameKey: string;
+  readonly effectiveOn: string;
+  readonly until: string;
+}[] = [
+  {
+    seat: 'Ward 4',
+    outgoingNameKey: 'janeese lewis george',
+    effectiveOn: '2027-01-02',
+    until: '2027-05-04',
+  },
+];
+
+function isVerifiedInterimAppointee(seat: string, fullName: string, readOn: string): boolean {
+  const key = fullName.trim().toLowerCase();
+  return VERIFIED_INTERIM_APPOINTEES.some(
+    (entry) =>
+      entry.seat === seat && entry.nameKey === key && readOn >= entry.from && readOn < entry.until,
+  );
+}
+
+function isDepartedWardMember(seat: string, fullName: string, readOn: string): boolean {
+  const key = fullName.trim().toLowerCase();
+  return VERIFIED_WARD_VACANCIES.some(
+    (entry) =>
+      entry.seat === seat &&
+      entry.outgoingNameKey === key &&
+      readOn >= entry.effectiveOn &&
+      readOn < entry.until,
+  );
+}
+
 function seatOrder(row: DirectoryRow): number {
   if (row.officeTitle === 'Chairman') return 0;
   if (row.seat === 'At-Large') return 1;
@@ -139,6 +196,15 @@ export function parseDcCouncilMembersHtml(
       continue;
     }
 
+    if (isDepartedWardMember(seat, holder.full, source.readOn)) {
+      unread.push(`vacant:${seat} | ${label}`);
+      continue;
+    }
+
+    const selection = isVerifiedInterimAppointee(seat, holder.full, source.readOn)
+      ? 'appointed'
+      : 'elected';
+
     const dedupeKey = `${seat.toLowerCase()}|${holder.full.toLowerCase()}`;
     const existing = byKey.get(dedupeKey);
     if (existing !== undefined) {
@@ -159,7 +225,7 @@ export function parseDcCouncilMembersHtml(
         seat,
         holder,
         role,
-        selection: 'elected',
+        selection,
         termYears: 4,
         officePage: profileUrl,
         sourceUrl: source.sourceUrl,

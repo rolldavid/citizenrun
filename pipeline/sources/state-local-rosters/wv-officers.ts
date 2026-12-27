@@ -17,6 +17,9 @@ import {
 } from './types.ts';
 import { wvPages, type WvPage } from './wv-courts.ts';
 
+/** Statutory term end for WV county row officers elected in 2022 (circuit clerk) and 2024. */
+export const WV_OFFICER_TERM_END = '2028-12-31';
+
 export const wvOffices = [
   {
     key: 'wv-tax-assessors',
@@ -25,6 +28,7 @@ export const wvOffices = [
     register: 'County Assessor',
     template: 'assessor',
     type: 'county-assessor',
+    termEnd: WV_OFFICER_TERM_END,
   },
   {
     key: 'wv-sa-sheriffs',
@@ -33,6 +37,7 @@ export const wvOffices = [
     register: 'County Sheriff',
     template: 'sheriff',
     type: 'sheriff',
+    termEnd: WV_OFFICER_TERM_END,
   },
   {
     key: 'wv-pai-prosecutors',
@@ -41,13 +46,51 @@ export const wvOffices = [
     register: 'County Prosecuting Attorney',
     template: 'prosecuting-attorney',
     type: 'district-attorney',
+    termEnd: WV_OFFICER_TERM_END,
+  },
+  {
+    key: 'wv-sos-circuit-clerks',
+    url: 'https://apps.sos.wv.gov/Elections/Officials/',
+    office: 'Circuit Clerk',
+    register: 'Circuit Clerk',
+    template: 'circuit-clerk',
+    type: 'county-row-other',
+    termEnd: WV_OFFICER_TERM_END,
+  },
+  {
+    key: 'wv-sos-surveyors',
+    url: 'https://apps.sos.wv.gov/Elections/Officials/',
+    office: 'Surveyor',
+    register: 'County Surveyor',
+    template: 'surveyor',
+    type: 'county-row-other',
+    termEnd: WV_OFFICER_TERM_END,
   },
 ] as const;
-type Office = (typeof wvOffices)[number];
+export type WvOffice = (typeof wvOffices)[number];
+type Office = WvOffice;
+type RegisterOnlyOffice = Extract<Office, { readonly office: 'Circuit Clerk' | 'Surveyor' }>;
+const isRegisterOnlyOffice = (s: Office): s is RegisterOnlyOffice =>
+  s.office === 'Circuit Clerk' || s.office === 'Surveyor';
 const sheriffTerm = 'Terms beginning January 1, 2025 through December 31, 2028';
+const SHERIFF_TERM_RE = /^Terms beginning January 1, (20\d{2}) through December 31, (20\d{2})$/u;
+const REGISTER_HEADING_RE = /^Index > (20\d{2}) > (.+)$/u;
 const base = 'https://apps.sos.wv.gov/elections/Officials/';
 export const WV_REGISTER = 'https://apps.sos.wv.gov/Elections/Officials/';
-export function wvEdition(html: string) {
+
+function isValidSheriffHeading(text: string): boolean {
+  const m = SHERIFF_TERM_RE.exec(text);
+  if (!m?.[1] || !m[2]) return false;
+  const start = Number(m[1]);
+  const end = Number(m[2]);
+  return start >= 2025 && end === start + 3;
+}
+
+/**
+ * Parses the WV Secretary of State county register index table and returns all eligible edition
+ * years (`>= 2025`) sorted newest-first, or `null` when the index page structure is invalid.
+ */
+export function wvEditionYears(html: string): readonly string[] | null {
   const $ = load(html, { sourceCodeLocationInfo: true });
   const links = $('table a[href]').toArray();
   if (
@@ -56,27 +99,64 @@ export function wvEdition(html: string) {
     !links.length ||
     $('table').find(hidden).length
   )
-    return false;
+    return null;
   const years = new Set<string>();
   for (const a of links) {
     const year = words($(a).text());
     if (
       !/^20\d{2}$/u.test(year) ||
-      year > '2025' ||
       years.has(year) ||
       URL.parse($(a).attr('href') ?? '', WV_REGISTER)?.href !== base + '?Year=' + year
     )
-      return false;
+      return null;
     years.add(year);
   }
-  return years.has('2025');
+  const eligible = [...years].filter((y) => y >= '2025').sort((a, b) => (a < b ? 1 : -1));
+  return eligible.length > 0 ? eligible : null;
 }
-export const registerUrl = (office: string) =>
-  base + 'Home/ByOffice?Year=2025&Office=' + encodeURIComponent(office);
+
+export function wvEdition(html: string): boolean {
+  return wvEditionYears(html) !== null;
+}
+
+export const registerUrl = (office: string, year = '2025') =>
+  base + 'Home/ByOffice?Year=' + encodeURIComponent(year) + '&Office=' + encodeURIComponent(office);
 export const prosecutorUrl = (p: WvPage) =>
   'https://pai.wv.gov/offices/' + p.county.toLowerCase() + '-county-prosecutor-offices';
 const hidden = '[hidden],[aria-hidden=true],s,del,strike,.hidden';
-export const wvOfficeDay = (day: string) => day >= '2026-12-21' && day < '2027-02-01';
+export const wvOfficeDay = (day: string) => day >= '2026-12-21';
+export const wvOfficeTermPeriod = (s: Office, day: string) =>
+  day >= '2026-12-21' && day <= s.termEnd;
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover listings. */
+export function wvOfficeHoldPeriod(s: Office, day: string, holdDays = 60): boolean {
+  if (day < '2026-12-21') return false;
+  if (day <= s.termEnd) return true;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${s.termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
+/** True when the observation itself reflects a post-term edition or a post-term holder change. */
+export function wvOfficePostTerm(
+  s: Office,
+  quoteText: string,
+  firstSeenOn?: string | null,
+): boolean {
+  const firstPart = quoteText.split(' … ')[0] ?? '';
+  if (isRegisterOnlyOffice(s)) {
+    const year = REGISTER_HEADING_RE.exec(firstPart)?.[1];
+    return year !== undefined && year > s.termEnd.slice(0, 4);
+  }
+  if (s.office === 'Sheriff') {
+    const startYear = SHERIFF_TERM_RE.exec(firstPart)?.[1];
+    return startYear !== undefined && startYear > s.termEnd.slice(0, 4);
+  }
+  return (
+    firstSeenOn !== undefined &&
+    firstSeenOn !== null &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(firstSeenOn) &&
+    firstSeenOn > s.termEnd
+  );
+}
 export const isWvOffice = (key: string) => wvOffices.some((s) => s.key === key);
 
 function named(full: string) {
@@ -111,6 +191,15 @@ export const WV_2026_UNEXPIRED_COMMISSION_COUNTIES: ReadonlySet<string> = new Se
   'Roane',
 ]);
 
+/** Counties that held a November 2026 unexpired circuit-clerk election; withheld when reading the 2025 register. */
+export const WV_2026_UNEXPIRED_CIRCUIT_CLERK_COUNTIES: ReadonlySet<string> = new Set([
+  'Calhoun',
+  'Hancock',
+  'Harrison',
+  'Lincoln',
+  'Tyler',
+]);
+
 export type WvCommissionerTermStatus =
   'active_2030' | 'active_2028' | 'ended_2026' | 'held_unexpired';
 
@@ -125,17 +214,21 @@ export type WvCommissionerReconciled = {
  * Parses the multi-seat West Virginia County Commissioner register table (`Office=County Commissioner`,
  * 169 seats across 55 counties: 3 per county, 5 in Berkeley and Jefferson).
  */
-export function wvCommissionerRegister(html: string): Map<string, readonly string[]> | null {
+export function wvCommissionerRegister(
+  html: string,
+  year = '2025',
+): Map<string, readonly string[]> | null {
   const $ = load(html, { sourceCodeLocationInfo: true });
   const t = $('table');
   const title = 'County Commissioner';
   if (
+    !/^20\d{2}$/u.test(year) ||
     t.length !== 1 ||
     !t.get(0)?.sourceCodeLocation?.endTag ||
     t.closest(hidden).length ||
     t.find(hidden).length ||
     $('h3').length !== 1 ||
-    words($('h3').text()) !== 'Index > 2025 > ' + title ||
+    words($('h3').text()) !== 'Index > ' + year + ' > ' + title ||
     t
       .find('th')
       .toArray()
@@ -155,7 +248,7 @@ export function wvCommissionerRegister(html: string): Map<string, readonly strin
       !wvPages.some((p) => p.county === county) ||
       words(c.eq(2).text()) !== title ||
       cell.length !== 1 ||
-      link?.href !== base + '?Year=2025&County=' + county ||
+      link?.href !== base + '?Year=' + year + '&County=' + county ||
       c.eq(0).find('a').length !== 1
     )
       return null;
@@ -214,7 +307,12 @@ export function reconcileWvCommissioners(input: {
   return out;
 }
 
-export function wvRegister(html: string, title: string) {
+function parseWvRegisterRows(
+  html: string,
+  title: string,
+  year: string,
+): Map<string, string> | null {
+  if (!/^20\d{2}$/u.test(year)) return null;
   const $ = load(html, { sourceCodeLocationInfo: true });
   const t = $('table');
   if (
@@ -223,7 +321,7 @@ export function wvRegister(html: string, title: string) {
     t.closest(hidden).length ||
     t.find(hidden).length ||
     $('h3').length !== 1 ||
-    words($('h3').text()) !== 'Index > 2025 > ' + title ||
+    words($('h3').text()) !== 'Index > ' + year + ' > ' + title ||
     t
       .find('th')
       .toArray()
@@ -244,14 +342,38 @@ export function wvRegister(html: string, title: string) {
       rows.has(county) ||
       words(c.eq(2).text()) !== title ||
       cell.length !== 1 ||
-      link?.href !== base + '?Year=2025&County=' + county ||
+      link?.href !== base + '?Year=' + year + '&County=' + county ||
       c.eq(0).find('a').length !== 1
     )
       return null;
     rows.set(county, words(c.eq(0).text()));
   }
+  return rows;
+}
+
+export function wvRegister(html: string, title: string, year = '2025') {
+  const rows = parseWvRegisterRows(html, title, year);
+  if (!rows) return null;
   // The published assessor table has 54 county rows. Do not backfill the missing one.
   return rows.size >= (title === 'County Assessor' ? 54 : 55) ? rows : null;
+}
+
+/** True when a valid register page for `year` has no named officers yet (e.g. an unpopulated new year). */
+export function isEmptyWvRegister(html: string, title: string, year: string): boolean {
+  const rows = parseWvRegisterRows(html, title, year);
+  if (!rows) return false;
+  if (rows.size === 0) return true;
+  for (const value of rows.values()) {
+    if (named(value)) return false;
+  }
+  return true;
+}
+
+function hasNamedRegisterRow(rows: ReadonlyMap<string, string>): boolean {
+  for (const value of rows.values()) {
+    if (named(value)) return true;
+  }
+  return false;
 }
 export function wvTaxRows(html: string) {
   const $ = load(html);
@@ -277,16 +399,24 @@ export function wvTaxRows(html: string) {
   }
   return rows.size === wvPages.length ? rows : null;
 }
-export function wvSheriffRows(html: string) {
+function parseSheriffDirectory(
+  html: string,
+): { readonly termHeading: string; readonly rows: Map<string, string> } | null {
   const $ = load(html);
   $('p br').replaceWith('\n');
   const head = $('p').filter((_, p) =>
     $(p)
       .text()
       .split('\n')
-      .some((t) => words(t) === sheriffTerm),
+      .some((t) => isValidSheriffHeading(words(t))),
   );
   if (head.length !== 1 || head.closest(hidden).length) return null;
+  const termHeading = head
+    .text()
+    .split('\n')
+    .map((t) => words(t))
+    .find((t) => isValidSheriffHeading(t));
+  if (!termHeading) return null;
   const rows = new Map<string, string>();
   for (const p of head.nextAll('p').toArray()) {
     const first = words($(p).text().split('\n')[0] ?? '');
@@ -303,7 +433,10 @@ export function wvSheriffRows(html: string) {
       return null;
     rows.set(county, full);
   }
-  return rows.size === wvPages.length ? rows : null;
+  return rows.size === wvPages.length ? { termHeading, rows } : null;
+}
+export function wvSheriffRows(html: string) {
+  return parseSheriffDirectory(html)?.rows ?? null;
 }
 export function wvProsecutorLinks(html: string) {
   const $ = load(html);
@@ -344,20 +477,59 @@ export function wvProsecutor(html: string, p: WvPage) {
   return words(name.text());
 }
 
-function quote(s: Office, county: string, label: string) {
+function quote(s: Office, county: string, label: string, year = '2025', termHeading = sheriffTerm) {
   switch (s.office) {
     case 'Assessor':
       return [county + ' County', label, 'Assessor of ' + county + ' County'];
     case 'Sheriff':
-      return [sheriffTerm, county + ' County Sheriff ' + label];
+      return [termHeading, county + ' County Sheriff ' + label];
     case 'Prosecuting Attorney':
       return [county + ' County Prosecutor Offices', 'ELECTED PROSECUTOR:', label];
+    case 'Circuit Clerk':
+    case 'Surveyor':
+      return ['Index > ' + year + ' > ' + s.register, county + ' County', label];
   }
 }
 const plain = (s: Office, input: string) =>
   s.office === 'Assessor' ? input.replace(/^(?:Mr|Mrs|Ms)\. /u, '') : input;
 export function wvOfficerFact(s: Office, parts: readonly string[], day: string) {
   if (!wvOfficeDay(day)) return null;
+  if (isRegisterOnlyOffice(s)) {
+    const heading = REGISTER_HEADING_RE.exec(parts[0] ?? '');
+    const year = heading?.[1];
+    const headingTitle = heading?.[2];
+    const county = parts[1]?.endsWith(' County') ? parts[1].slice(0, -' County'.length) : undefined;
+    const label = parts[2];
+    const page = wvPages.find((p) => p.county === county);
+    if (
+      parts.length !== 3 ||
+      !year ||
+      year < '2025' ||
+      headingTitle !== s.register ||
+      !page ||
+      !county ||
+      !label ||
+      (s.office === 'Circuit Clerk' &&
+        year <= '2025' &&
+        WV_2026_UNEXPIRED_CIRCUIT_CLERK_COUNTIES.has(county)) ||
+      quote(s, county, label, year).join(' … ') !== parts.join(' … ')
+    )
+      return null;
+    const holder = named(label);
+    if (!holder) return null;
+    const row = directoryRow({
+      directory: s.key,
+      unit: { kind: 'county', state: 'WV', name: county + ' County', county: null },
+      sourceUrl: registerUrl(s.register, year),
+      officeTitle: s.office,
+      holder,
+      readOn: day,
+      quote: parts.join(' … '),
+    });
+    return rowCarriesContact(row) ? null : { row, holder, fips: page.fips };
+  }
+  const termHeading = s.office === 'Sheriff' ? parts[0] : sheriffTerm;
+  if (s.office === 'Sheriff' && (!termHeading || !isValidSheriffHeading(termHeading))) return null;
   const county =
     s.office === 'Sheriff' ? parts[1]?.split(' County Sheriff ')[0] : parts[0]?.split(' County')[0];
   const label =
@@ -365,7 +537,12 @@ export function wvOfficerFact(s: Office, parts: readonly string[], day: string) 
       ? parts[1]?.split(' County Sheriff ')[1]
       : parts.at(s.office === 'Assessor' ? 1 : 2);
   const page = wvPages.find((p) => p.county === county);
-  if (!page || !county || !label || quote(s, county, label).join(' … ') !== parts.join(' … '))
+  if (
+    !page ||
+    !county ||
+    !label ||
+    quote(s, county, label, '2025', termHeading).join(' … ') !== parts.join(' … ')
+  )
     return null;
   const holder = named(plain(s, label));
   if (!holder) return null;
@@ -380,11 +557,33 @@ export function wvOfficerFact(s: Office, parts: readonly string[], day: string) 
   });
   return rowCarriesContact(row) ? null : { row, holder, fips: page.fips };
 }
+export function wvRegisterRows(
+  s: RegisterOnlyOffice,
+  register: Map<string, string>,
+  year: string,
+  day: string,
+) {
+  const state = unique(register);
+  const rows: DirectoryRow[] = [];
+  for (const [county, label] of register) {
+    if (
+      s.office === 'Circuit Clerk' &&
+      year <= '2025' &&
+      WV_2026_UNEXPIRED_CIRCUIT_CLERK_COUNTIES.has(county)
+    )
+      continue;
+    if (!state(county)) continue;
+    const fact = wvOfficerFact(s, quote(s, county, label, year), day);
+    if (fact) rows.push(fact.row);
+  }
+  return rows;
+}
 export function wvMatch(
   s: Office,
   register: Map<string, string>,
   live: Map<string, string>,
   day: string,
+  termHeading = sheriffTerm,
 ) {
   const state = unique(register),
     current = unique(new Map([...live].map(([n, value]) => [n, plain(s, value)])));
@@ -402,7 +601,7 @@ export function wvMatch(
       (a.nickname && b.nickname && a.nickname !== b.nickname)
     )
       continue;
-    const fact = wvOfficerFact(s, quote(s, county, label), day);
+    const fact = wvOfficerFact(s, quote(s, county, label, '2025', termHeading), day);
     if (fact) rows.push(fact.row);
   }
   return rows;
@@ -448,11 +647,27 @@ async function collect(
   ctx: RunContext,
   s: Office,
   state: Map<string, string>,
+  year: string,
 ): Promise<DirectoryRead> {
   const { key: directory, url } = s;
+  if (isRegisterOnlyOffice(s)) {
+    const pageUrl = registerUrl(s.register, year);
+    const rows = wvRegisterRows(s, state, year, ctx.today);
+    if (!rows.length) return { kind: 'format', directory, url: pageUrl };
+    return {
+      kind: 'ok',
+      directory,
+      rows,
+      counts: countsOf(rows, 2, 0, wvPages.length - rows.length),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+  }
   const html = await read(ctx, url);
   if (typeof html !== 'string') return readFailure(directory, html);
   let live: Map<string, string> | null;
+  let termHeading = sheriffTerm;
   let documents = 2;
   if (s.office === 'Prosecuting Attorney') {
     if (!wvProsecutorLinks(html)) return { kind: 'format', directory, url };
@@ -467,9 +682,13 @@ async function collect(
       if (full) live.set(p.county, full);
       if (documents === 7 && !live.size) return { kind: 'format', directory, url };
     }
-  } else live = s.office === 'Sheriff' ? wvSheriffRows(html) : wvTaxRows(html);
+  } else if (s.office === 'Sheriff') {
+    const parsed = parseSheriffDirectory(html);
+    live = parsed?.rows ?? null;
+    if (parsed) termHeading = parsed.termHeading;
+  } else live = wvTaxRows(html);
   if (!live || live.size < 50) return { kind: 'format', directory, url };
-  const rows = wvMatch(s, state, live, ctx.today);
+  const rows = wvMatch(s, state, live, ctx.today, termHeading);
   if (!rows.length) return { kind: 'format', directory, url };
   return {
     kind: 'ok',
@@ -492,24 +711,42 @@ export async function readWvOfficers(
   if (!due.length) return [];
   const edition = await read(ctx, WV_REGISTER);
   if (typeof edition !== 'string') return due.map((s) => readFailure(s.key, edition));
-  if (!wvEdition(edition))
+  const years = wvEditionYears(edition);
+  if (!years)
     return due.map((s) => ({ kind: 'format' as const, directory: s.key, url: WV_REGISTER }));
   for (const [index, s] of due.entries()) {
-    const directory = s.key,
-      url = registerUrl(s.register);
-    const html = await read(ctx, url);
-    if (typeof html !== 'string') {
-      // Each cross-check needs this host. Never continue after a refusal.
-      for (const pending of due.slice(index)) results.push(readFailure(pending.key, html));
+    const directory = s.key;
+    let resolved: { readonly year: string; readonly state: Map<string, string> } | null = null;
+    let lastUrl = registerUrl(s.register, years[0]);
+    let hostFailure: Exclude<Awaited<ReturnType<typeof read>>, string> | null = null;
+    for (const year of years) {
+      const url = registerUrl(s.register, year);
+      lastUrl = url;
+      const html = await read(ctx, url);
+      if (typeof html !== 'string') {
+        hostFailure = html;
+        break;
+      }
+      const state = wvRegister(html, s.register, year);
+      if (state && hasNamedRegisterRow(state)) {
+        resolved = { year, state };
+        break;
+      }
+      // An empty newer-year table (e.g. 2026 before counties certify) falls back to the newest populated year.
+      if (isEmptyWvRegister(html, s.register, year)) continue;
       break;
     }
-    const state = wvRegister(html, s.register);
-    if (!state) {
-      results.push({ kind: 'format', directory, url });
+    if (hostFailure !== null) {
+      // Each read needs this host. Never continue after a refusal or fetch failure.
+      for (const pending of due.slice(index)) results.push(readFailure(pending.key, hostFailure));
+      break;
+    }
+    if (!resolved) {
+      results.push({ kind: 'format', directory, url: lastUrl });
       continue;
     }
     try {
-      results.push(await collect(ctx, s, state));
+      results.push(await collect(ctx, s, resolved.state, resolved.year));
     } catch {
       results.push({ kind: 'failed', directory });
     }

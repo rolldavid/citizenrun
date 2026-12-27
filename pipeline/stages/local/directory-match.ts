@@ -1915,6 +1915,11 @@ export type CanonicalRowOfficerFamily =
   | 'police_chief'
   | 'board_of_assessment_appeals'
   | 'board_of_finance'
+  | 'planning_and_zoning'
+  | 'zoning_board_of_appeals'
+  | 'library_board'
+  | 'police_fire_commission'
+  | 'water_sewer_commission'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
@@ -1996,6 +2001,11 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
+  planning_and_zoning: new Set(['township-officer', 'city-officer']),
+  zoning_board_of_appeals: new Set(['township-officer', 'city-officer']),
+  library_board: new Set(['township-officer', 'city-officer']),
+  police_fire_commission: new Set(['township-officer', 'city-officer']),
+  water_sewer_commission: new Set(['township-officer', 'city-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2011,9 +2021,14 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'county_judge',
   'elections_supervisor',
   'justice_of_the_peace',
+  'library_board',
   'local_justice',
+  'planning_and_zoning',
+  'police_fire_commission',
   'town_justice',
   'village_justice',
+  'water_sewer_commission',
+  'zoning_board_of_appeals',
 ]);
 
 /** Officer families whose unsized placeholder county/precinct court offices accept directory rows. */
@@ -2106,7 +2121,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^(?:county\s+)?tax\s+assessor(?:\s+and\s+|\s*-\s*)collector$/u, 'tax_assessor_collector'],
   [/^(?:county\s+)?clerk(?:\s+and\s+|\s*-\s*)recorder$/u, 'clerk_recorder'],
   [
-    /^(?:(?:county|city|town|village|municipal)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*-\s*)treasurer$/u,
+    /^(?:(?:county|city|town|township|village|municipal)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*[-/]\s*|\s+)treasurer$/u,
     'clerk_treasurer',
   ],
   [
@@ -2252,6 +2267,26 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'board_of_assessment_appeals',
   ],
   [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+commission)?(?:\s+member)?$/u,
+    'planning_and_zoning',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?zoning\s+board\s+of\s+appeals(?:\s+member)?$/u,
+    'zoning_board_of_appeals',
+  ],
+  [
+    /^(?:(?:town|city|borough|public)\s+)?(?:library\s+(?:board(?:\s+of\s+(?:directors|trustees))?|trustees?|directors?)|board\s+of\s+(?:public\s+)?library\s+(?:directors|trustees))(?:\s+member)?$/u,
+    'library_board',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police|fire)(?:\s+(?:and|or)\s+(?:fire|police))?\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
+    'police_fire_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
+    'water_sewer_commission',
+  ],
 
   // Justices of the peace and local trial court judges (strictly excluding Supreme Court, clerks,
   // and acting/associate qualifiers handled before cleaning)
@@ -2984,6 +3019,58 @@ export function matchCanonicalRowOfficers(input: {
   if (fallback === null) return null;
   if ('listed' in fallback) return fallback;
   return { matches: [fallback] };
+}
+
+/**
+ * Resolves a printed combined `Clerk-Treasurer` / `Clerk/Treasurer` row when a unit models
+ * separate single-seat `Clerk` and `Treasurer` offices (as in North Dakota townships under
+ * N.D.C.C. § 58-05-02 where electors combine the posts). Returns both office placements only when
+ * the unit has no combined `clerk_treasurer` office and holds exactly one unlabeled `Clerk` office
+ * and one unlabeled `Treasurer` office.
+ */
+export function matchCombinedClerkTreasurerOffices(input: {
+  readonly officeTitle: string | null;
+  readonly unitName: string | undefined;
+  readonly unitOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+}): readonly { readonly slug: string; readonly seat: string | null }[] {
+  if (input.officeTitle === null || input.records === undefined) return [];
+  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return [];
+  const strippedRow = stripJurisdictionFromOfficeTitle(input.officeTitle, input.unitName);
+  if (canonicalRowOfficerFamily(strippedRow) !== 'clerk_treasurer') return [];
+
+  const clerks: BodyOffice[] = [];
+  const treasurers: BodyOffice[] = [];
+  for (const office of input.unitOffices) {
+    if (office.seats !== 1 || office.label !== null) continue;
+    const record = input.records.get(office.slug);
+    if (record === undefined || record.placeholder) continue;
+    const strippedOffice = stripJurisdictionFromOfficeTitle(record.title, input.unitName);
+    const officeFamily = canonicalRowOfficerFamily(strippedOffice, office.officeTypeId);
+    if (officeFamily === 'clerk_treasurer') {
+      // Unit already models one combined office; single-office matching handles it directly.
+      return [];
+    }
+    if (
+      officeFamily === 'county_clerk' &&
+      ROW_OFFICER_OFFICE_TYPES.county_clerk.has(office.officeTypeId)
+    ) {
+      clerks.push(office);
+    } else if (
+      officeFamily === 'treasurer' &&
+      ROW_OFFICER_OFFICE_TYPES.treasurer.has(office.officeTypeId)
+    ) {
+      treasurers.push(office);
+    }
+  }
+
+  if (clerks.length === 1 && treasurers.length === 1 && clerks[0] && treasurers[0]) {
+    return [
+      { slug: clerks[0].slug, seat: null },
+      { slug: treasurers[0].slug, seat: null },
+    ];
+  }
+  return [];
 }
 
 // ---------------------------------------------------------------------------------------------

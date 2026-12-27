@@ -8,6 +8,7 @@
 // other state readers share.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import type { StatementSeat } from '../../records/documents-match.ts';
 import {
   TITLE_MAX,
   hasStoredText,
@@ -50,7 +51,12 @@ export type StateEthicsPublisher =
   | 'mn-ethics-enforcement'
   | 'ct-ethics-enforcement';
 export type StateStatementPublisher =
-  'ny-ethics-fds' | 'wv-ethics-fds' | 'ky-klec-fds' | 'vt-ethics-fds';
+  | 'ny-ethics-fds'
+  | 'wv-ethics-fds'
+  | 'ky-klec-fds'
+  | 'vt-ethics-fds'
+  | 'nj-dca-fds'
+  | 'nj-doe-school-ethics';
 
 /** A state's published final disposition about a named person, as EthicsDocument is for Congress. */
 export type StateEthicsDocument = Omit<EthicsDocument, 'publisher'> & {
@@ -63,6 +69,7 @@ export type StateStatementLink = {
   kind: 'statement_of_economic_interest';
   documentId: string; // the source's own id of the statement
   filerName: string; // memory only
+  seats?: readonly StatementSeat[]; // structured seat/office descriptors (memory only)
   title: string; // the statement as the listing names it, verbatim
   year: number | null;
   filedOn: string | null;
@@ -146,6 +153,8 @@ export type StateReaders = {
 export type StateReaderRow = {
   readonly ethics?: StateEthicsReader;
   readonly statements?: StateStatementReader;
+  /** Additional statement readers when a state publishes more than one disclosure index. */
+  readonly extraStatements?: readonly StateStatementReader[];
   /** The state's judicial conduct commission's final orders, each read as an ethics reader is. */
   readonly judicial?: readonly StateEthicsReader[];
 };

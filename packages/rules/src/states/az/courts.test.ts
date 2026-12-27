@@ -155,7 +155,14 @@ describe('Arizona courts part', () => {
     for (const type of azCourtsPart.runPlanOfficeTypes) {
       for (const track of tracks) {
         const plan = rules.runPlan(type, track, '2026-01-01');
-        expect(plan, `${type} ${String(track)}`).toBe(AZ_COURT_RUN_PLAN);
+        if (track === 'write_in') {
+          expect(plan, `${type} ${track}`).toBe(AZ_COURT_RUN_PLAN);
+        } else {
+          expect(plan, `${type} ${String(track)}`).not.toBeNull();
+          expect(plan?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
+            'A.R.S. § 16-311(G)',
+          );
+        }
         if (plan !== null) {
           assertRunPlanTemplate(plan, 'AZ');
           expect(plan.steps.map((s) => [s.id, s.when, s.anchor])).toEqual([

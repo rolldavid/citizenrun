@@ -213,6 +213,19 @@ export const PartisanSchema = cited(z.boolean())
   })
   .nullable();
 
+function isCalendarIsoDate(value: string): boolean {
+  const [y, m, d] = value.split('-').map(Number);
+  if (y === undefined || m === undefined || d === undefined) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d;
+}
+
+/** One unit excluded from a template office starting on a verified statutory effective date. */
+export const DatedUnitExclusionSchema = z.strictObject({
+  unit_key: z.string().min(1).max(60),
+  from: IsoDateSchema.refine(isCalendarIsoDate, { message: 'must be a valid calendar date' }),
+});
+
 export const OfficeEntrySchema = z.strictObject({
   key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // unique in the state; part of the office identity (PIPE-slugs)
   office_type: RefIdSchema,
@@ -225,6 +238,31 @@ export const OfficeEntrySchema = z.strictObject({
       // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
       unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
       exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      // optional dated denylist: exclude each unit starting on `from` (YYYY-MM-DD), keeping
+      // sitting officers on screen until their running term expires.
+      exclude_unit_keys_from: z.array(DatedUnitExclusionSchema).min(1).optional(),
+    })
+    .superRefine((narrow, ctx) => {
+      if (narrow.exclude_unit_keys_from === undefined) return;
+      const immediate = new Set(narrow.exclude_unit_keys ?? []);
+      const seen = new Set<string>();
+      narrow.exclude_unit_keys_from.forEach((item, index) => {
+        if (immediate.has(item.unit_key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['exclude_unit_keys_from', index, 'unit_key'],
+            message: 'unit_key cannot appear in both exclude_unit_keys and exclude_unit_keys_from',
+          });
+        }
+        if (seen.has(item.unit_key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['exclude_unit_keys_from', index, 'unit_key'],
+            message: 'duplicate unit_key in exclude_unit_keys_from',
+          });
+        }
+        seen.add(item.unit_key);
+      });
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}

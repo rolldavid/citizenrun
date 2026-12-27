@@ -1,12 +1,8 @@
-// Parser for Delaware Department of Elections municipal election notices
-// (https://elections.delaware.gov/municipality/, posted under 15 Del. C. § 7555(a)):
-//   1. Candidate Solicitation Notices: extracts municipality name, election date, filing closing
-//      date and time, seats up for election, term lengths, eligibility, and filing location.
-//   2. Election Cancellation Notices: discovers notices for canceled unopposed municipal elections
-//      and extracts the declared winners, offices, term lengths, and oath / term-start dates or
-//      months (never defaulting Delaware town term starts to January).
-// All personal phone numbers and email addresses are stripped.
+// Parser for Delaware Department of Elections municipal election tables, Candidate Solicitation
+// Notices, and Election Cancellation Notices (https://elections.delaware.gov/municipality/,
+// posted under 15 Del. C. § 7555(a)). All personal phone numbers and email addresses are stripped.
 import { load } from 'cheerio';
+import { extractText, getDocumentProxy } from 'unpdf';
 import type {
   DeSolicitationNoticeInput,
   DeSolicitationSeat,
@@ -55,6 +51,20 @@ export type DeCancellationNotice = {
   readonly winners: readonly DeUnopposedWinner[];
 };
 
+export type DeMunicipalTableStatus = 'held' | 'cancelled' | 'no_election';
+
+export type DeMunicipalTableRow = {
+  readonly municipality: string;
+  readonly slug: string;
+  readonly counties: readonly string[];
+  readonly electionDate: string | null;
+  readonly rawDateText: string;
+  readonly status: DeMunicipalTableStatus;
+  readonly solicitationUrl: string | null;
+  readonly cancellationUrl: string | null;
+  readonly noticeLinks: readonly DeNoticeLink[];
+};
+
 const MONTHS: Readonly<Record<string, number>> = {
   january: 1,
   jan: 1,
@@ -82,6 +92,16 @@ const MONTHS: Readonly<Record<string, number>> = {
   dec: 12,
 };
 
+const WEEKDAYS: Readonly<Record<string, number>> = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
 const NUMBER_WORDS: Readonly<Record<string, number>> = {
   one: 1,
   two: 2,
@@ -93,10 +113,18 @@ const NUMBER_WORDS: Readonly<Record<string, number>> = {
   eight: 8,
   nine: 9,
   ten: 10,
+  eleven: 11,
+  twelve: 12,
 };
 
+const COUNTY_BY_TABLE_INDEX = ['New Castle', 'Kent', 'Sussex'] as const;
+
+function stripHtmlComments(html: string): string {
+  return html.replace(/<!--[\s\S]*?-->/gu, '');
+}
+
 function squash(text: string): string {
-  return text.replace(/\s+/gu, ' ').trim();
+  return text.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 }
 
 function stripContactPii(text: string): string {
@@ -116,43 +144,244 @@ function toIsoDate(year: number, month: number, day: number): string | null {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function parseDateFromText(text: string): string | null {
-  const named = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(text);
+function weekdayUtc(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)).getUTCDay();
+}
+
+function dayDiff(laterIso: string, earlierIso: string): number {
+  const a = Date.parse(`${laterIso}T00:00:00Z`);
+  const b = Date.parse(`${earlierIso}T00:00:00Z`);
+  return Math.round((a - b) / 86_400_000);
+}
+
+type ParsedDateMatch = {
+  readonly iso: string;
+  readonly weekday: number | null;
+};
+
+function parseDateMatch(text: string): ParsedDateMatch | null {
+  const named =
+    /(?:\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),?\s+)?\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
+      text,
+    );
   if (named !== null) {
-    const month = MONTHS[(named[1] ?? '').toLowerCase()];
+    const month = MONTHS[(named[2] ?? '').toLowerCase()];
     if (month !== undefined) {
-      return toIsoDate(Number(named[3]), month, Number(named[2]));
+      const iso = toIsoDate(Number(named[4]), month, Number(named[3]));
+      if (iso !== null) {
+        const wd = named[1] !== undefined ? (WEEKDAYS[named[1].toLowerCase()] ?? null) : null;
+        return { iso, weekday: wd };
+      }
     }
   }
   const numeric = /\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/u.exec(text);
   if (numeric !== null) {
-    return toIsoDate(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
+    const iso = toIsoDate(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
+    if (iso !== null) return { iso, weekday: null };
   }
-  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(text);
-  if (iso !== null) {
-    return toIsoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  const isoMatch = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(text);
+  if (isoMatch !== null) {
+    const iso = toIsoDate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
+    if (iso !== null) return { iso, weekday: null };
   }
   return null;
+}
+
+function parseDateFromText(text: string): string | null {
+  return parseDateMatch(text)?.iso ?? null;
+}
+
+/**
+ * Corrects a year typo on a filing deadline line (e.g., Bethel's 2027 notice prints
+ * "Wednesday, January 13, 2026" for the February 20, 2027 election, where Jan 13, 2026 was a
+ * Tuesday and Jan 13, 2027 is a Wednesday). Only adjusts when the printed weekday contradicts the
+ * printed year, matches year + 1, and year + 1 falls within 120 days before the election date.
+ */
+function reconcileClosingDateTypo(match: ParsedDateMatch, electionDate: string | null): string {
+  if (electionDate === null || match.weekday === null) return match.iso;
+  if (weekdayUtc(match.iso) === match.weekday) return match.iso;
+  const nextYear = Number(match.iso.slice(0, 4)) + 1;
+  const candidate = toIsoDate(
+    nextYear,
+    Number(match.iso.slice(5, 7)),
+    Number(match.iso.slice(8, 10)),
+  );
+  if (candidate === null) return match.iso;
+  const gap = dayDiff(electionDate, candidate);
+  if (weekdayUtc(candidate) === match.weekday && gap >= 0 && gap <= 120) {
+    return candidate;
+  }
+  return match.iso;
 }
 
 function parseTimeFromText(text: string): string | null {
   if (/\bclose of business\b/iu.test(text)) return 'close of business';
   const match = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?|noon)\b/iu.exec(text);
-  if (match === null) return null;
-  const meridiem = (match[3] ?? '').replace(/[^a-z]/giu, '').toLowerCase();
-  if (meridiem === 'noon') return '12:00';
-  let hour = Number(match[1]);
-  const minute = Number(match[2] ?? '0');
-  if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
-  if (meridiem === 'pm' && hour !== 12) hour += 12;
-  if (meridiem === 'am' && hour === 12) hour = 0;
-  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  if (match !== null) {
+    const meridiem = (match[3] ?? '').replace(/[^a-z]/giu, '').toLowerCase();
+    if (meridiem === 'noon') return '12:00';
+    let hour = Number(match[1]);
+    const minute = Number(match[2] ?? '0');
+    if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+    if (meridiem === 'pm' && hour !== 12) hour += 12;
+    if (meridiem === 'am' && hour === 12) hour = 0;
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+  const spoken =
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+o['’]clock\s+in\s+the\s+(morning|afternoon|evening)\b/iu.exec(
+      text,
+    );
+  if (spoken !== null) {
+    let hour = NUMBER_WORDS[(spoken[1] ?? '').toLowerCase()] ?? 0;
+    const period = (spoken[2] ?? '').toLowerCase();
+    if (hour >= 1 && hour <= 12) {
+      if ((period === 'afternoon' || period === 'evening') && hour !== 12) hour += 12;
+      if (period === 'morning' && hour === 12) hour = 0;
+      return `${String(hour).padStart(2, '0')}:00`;
+    }
+  }
+  return null;
 }
 
 function parseSmallCount(raw: string): number | null {
   const clean = raw.trim().toLowerCase();
   if (/^\d+$/u.test(clean)) return Number(clean);
   return NUMBER_WORDS[clean] ?? null;
+}
+
+function isSolicitationLink(url: string, title: string): boolean {
+  return /(?:solicitation|candidate\s+notice|notice\s+of\s+solicitation)/iu.test(`${url} ${title}`);
+}
+
+function isCancellationLink(url: string, title: string): boolean {
+  return /(?:cancel(?:l)?ation|canceled|cancelled)/iu.test(`${url} ${title}`);
+}
+
+/**
+ * Parses the 3 county municipal election tables on the Delaware Department of Elections
+ * municipality portal (`https://elections.delaware.gov/municipality/index.html`).
+ * Strips HTML comments first so archived commented-out rows are never emitted, and deduplicates
+ * dual-county municipalities (Smyrna and Milford).
+ */
+export function parseDeMunicipalElectionTables(
+  html: string,
+  baseUrl: string = DE_MUNICIPALITY_INDEX_URL,
+): DeMunicipalTableRow[] {
+  const cleaned = stripHtmlComments(html);
+  const $ = load(cleaned);
+  const bySlug = new Map<
+    string,
+    {
+      municipality: string;
+      slug: string;
+      counties: string[];
+      electionDate: string | null;
+      rawDateText: string;
+      status: DeMunicipalTableStatus;
+      solicitationUrl: string | null;
+      cancellationUrl: string | null;
+      noticeLinks: DeNoticeLink[];
+      seenNoticeUrls: Set<string>;
+    }
+  >();
+
+  $('table').each((tableIndex, tableEl) => {
+    const county = COUNTY_BY_TABLE_INDEX[tableIndex] ?? `County ${String(tableIndex + 1)}`;
+    $(tableEl)
+      .find('tr')
+      .each((rowIndex, rowEl) => {
+        if (rowIndex === 0) return;
+        const cells = $(rowEl).find('td');
+        if (cells.length < 3) return;
+        const rawTown = squash($(cells[0]).text());
+        if (rawTown === '' || /^city\/town$/iu.test(rawTown)) return;
+        const municipality = rawTown.replace(/\*+$/u, '').trim();
+        const slug = deMunicipalitySlug(municipality);
+        if (slug === '') return;
+
+        const rawDateText = squash($(cells[2]).text());
+        const isCancelled = /\belection\s+cancel(?:l)?ed\b/iu.test(rawDateText);
+        const isNoElection = /\bno\s+election\b/iu.test(rawDateText);
+        const electionDate = isNoElection ? null : parseDateFromText(rawDateText);
+        const status: DeMunicipalTableStatus = isNoElection
+          ? 'no_election'
+          : isCancelled
+            ? 'cancelled'
+            : 'held';
+
+        const noticeCell = cells[3];
+        const links: DeNoticeLink[] = [];
+
+        if (noticeCell !== undefined) {
+          $(noticeCell)
+            .find('a[href]')
+            .each((_, aEl) => {
+              const href = ($(aEl).attr('href') ?? '').trim();
+              if (href === '' || href.startsWith('#') || href.startsWith('mailto:')) return;
+              let url: string;
+              try {
+                url = new URL(href, baseUrl).toString();
+              } catch {
+                return;
+              }
+              const title = squash($(aEl).text());
+              const yearMatch = /\b(20\d{2})\b/u.exec(`${url} ${title}`);
+              const year = yearMatch === null ? null : Number(yearMatch[1]);
+              links.push({ municipality, slug, year, title, url });
+            });
+        }
+
+        const solicitationUrl = links.find((l) => isSolicitationLink(l.url, l.title))?.url ?? null;
+        const cancellationUrl = links.find((l) => isCancellationLink(l.url, l.title))?.url ?? null;
+
+        const existing = bySlug.get(slug);
+        if (existing !== undefined) {
+          if (!existing.counties.includes(county)) existing.counties.push(county);
+          if (existing.electionDate === null && electionDate !== null) {
+            existing.electionDate = electionDate;
+          }
+          if (existing.solicitationUrl === null && solicitationUrl !== null) {
+            existing.solicitationUrl = solicitationUrl;
+          }
+          if (existing.cancellationUrl === null && cancellationUrl !== null) {
+            existing.cancellationUrl = cancellationUrl;
+          }
+          for (const link of links) {
+            if (!existing.seenNoticeUrls.has(link.url)) {
+              existing.seenNoticeUrls.add(link.url);
+              existing.noticeLinks.push(link);
+            }
+          }
+          return;
+        }
+
+        bySlug.set(slug, {
+          municipality,
+          slug,
+          counties: [county],
+          electionDate,
+          rawDateText,
+          status,
+          solicitationUrl,
+          cancellationUrl,
+          noticeLinks: links,
+          seenNoticeUrls: new Set(links.map((l) => l.url)),
+        });
+      });
+  });
+
+  return [...bySlug.values()].map((entry) => ({
+    municipality: entry.municipality,
+    slug: entry.slug,
+    counties: entry.counties,
+    electionDate: entry.electionDate,
+    rawDateText: entry.rawDateText,
+    status: entry.status,
+    solicitationUrl: entry.solicitationUrl,
+    cancellationUrl: entry.cancellationUrl,
+    noticeLinks: entry.noticeLinks,
+  }));
 }
 
 /**
@@ -163,7 +392,7 @@ export function parseDeMunicipalityIndex(
   html: string,
   baseUrl: string = DE_MUNICIPALITY_INDEX_URL,
 ): DeNoticeLink[] {
-  const $ = load(html);
+  const $ = load(stripHtmlComments(html));
   const seen = new Set<string>();
   const out: DeNoticeLink[] = [];
 
@@ -178,7 +407,7 @@ export function parseDeMunicipalityIndex(
     }
     const title = squash($(el).text());
     const combined = `${url} ${title}`;
-    if (!/(?:solicitation|candidate\s+notice|notice\s+of\s+solicitation)/iu.test(combined)) {
+    if (!isSolicitationLink(url, title)) {
       return;
     }
     if (seen.has(url)) return;
@@ -216,7 +445,11 @@ function extractMunicipality(text: string, sourceUrl: string): string {
   const heading =
     /\b(?:Town|City|Village)[ \t]+of[ \t]+([A-Za-z.'-]+(?:[ \t]+[A-Za-z.'-]+){0,2})\b/iu.exec(text);
   if (heading !== null && heading[1] !== undefined) {
-    return titleCaseIfAllCaps(squash(heading[1]));
+    const candidate = squash(heading[1]).replace(
+      /\s+(?:Election|Town|Council|Board|Municipal|Solicitation|Public).*$/iu,
+      '',
+    );
+    if (candidate !== '') return titleCaseIfAllCaps(candidate);
   }
   const pathMatch = /\/municipality\/([a-z0-9_-]+)\//iu.exec(sourceUrl);
   if (pathMatch !== null && pathMatch[1] !== undefined) {
@@ -225,55 +458,104 @@ function extractMunicipality(text: string, sourceUrl: string): string {
   return '';
 }
 
+function extractTermYears(context: string): number | null {
+  const direct = /\b(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+terms?\b/iu.exec(
+    context,
+  );
+  if (direct !== null) return parseSmallCount(direct[1] ?? '');
+  const period =
+    /\bperiod\s+of\s+(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?years?\b/iu.exec(context);
+  if (period !== null) return parseSmallCount(period[1] ?? '');
+  return null;
+}
+
 function extractSeats(text: string): DeSolicitationSeat[] {
   const out: DeSolicitationSeat[] = [];
   const seen = new Set<string>();
   const lines = text
-    .split(/\r?\n/u)
+    .split(/[\r\n\f]+/u)
     .map((l) => squash(l))
     .filter(Boolean);
 
-  for (const line of lines) {
-    // Pattern 1: "Two (2) Council seats for a two (2) year term" / "3 Town Council members - 2-year term"
-    const countFirst =
-      /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*(?:\(\d+\)\s*)?(Mayor|Alderman|Aldermen|Commissioner|Commissioners|Council(?:\s*(?:member|members|person|persons|man|men|seat|seats))?|Town\s+Council(?:\s*(?:member|members|seat|seats))?|City\s+Council(?:\s*(?:member|members|seat|seats))?)\b/giu;
-    for (const match of line.matchAll(countFirst)) {
+  const pushSeat = (officeTitle: string, seatCount: number, termYears: number | null) => {
+    const title = squash(officeTitle);
+    const key = `${title.toLowerCase()}|${String(seatCount)}|${String(termYears)}`;
+    if (title === '' || seen.has(key)) return;
+    seen.add(key);
+    out.push({ officeTitle: title, seatCount, termYears });
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    const windowText = `${line} ${lines[i + 1] ?? ''}`;
+
+    // Pattern 1: "TWO (2) SEATS FOR COUNCIL PERSONS" / "TWO (2) SEATS FOR COUNCILPERSON."
+    const seatsFor =
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*(?:\(\d+\)\s*)?seats?\s+for\s+(Mayor|Alderm[ae]n|Commissioners?|Town\s+Council(?:\s*(?:members?|persons?))?|City\s+Council(?:\s*(?:members?|persons?))?|Council\s*(?:members?|persons?|man|men)?)\b/giu;
+    for (const match of line.matchAll(seatsFor)) {
       const seatCount = parseSmallCount(match[1] ?? '');
-      const officeTitle = squash(match[2] ?? '');
-      if (seatCount === null || officeTitle === '') continue;
-      const tail = line.slice(match.index + match[0].length);
-      const termMatch =
-        /\b(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+term/iu.exec(tail) ??
-        /\b(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+term/iu.exec(line);
-      const termYears = termMatch === null ? null : parseSmallCount(termMatch[1] ?? '');
-      const key = `${officeTitle.toLowerCase()}|${String(seatCount)}|${String(termYears)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ officeTitle, seatCount, termYears });
+      const officeTitle = match[2] ?? '';
+      if (seatCount === null) continue;
+      pushSeat(officeTitle, seatCount, extractTermYears(windowText));
     }
 
-    // Pattern 2: "Mayor: 1 seat, 2-year term" or "Mayor (two-year term)"
+    // Pattern 2: "Two (2) Town Council Members..." / "One (1) council seat with a three (3) year term"
+    const countFirst =
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*(?:\(\d+\)\s*)?(Mayor|Alderm[ae]n|Commissioners?|Town\s+Council(?:\s*(?:members?|persons?|seats?))?|City\s+Council(?:\s*(?:members?|persons?|seats?))?|Council(?:\s*(?:members?|persons?|man|men|seats?))?)\b/giu;
+    for (const match of line.matchAll(countFirst)) {
+      const seatCount = parseSmallCount(match[1] ?? '');
+      const officeTitle = match[2] ?? '';
+      if (seatCount === null) continue;
+      const tail = windowText.slice(match.index + match[0].length);
+      pushSeat(officeTitle, seatCount, extractTermYears(tail) ?? extractTermYears(windowText));
+    }
+
+    // Pattern 3: "Mayor: 1 seat, 2-year term" or "Mayor (two-year term)"
     const officeFirst =
       /\b(Mayor|Town\s+Council|City\s+Council|Commissioner|Alderman)\s*(?:[-–—:]|\()\s*(?:(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?seats?,?\s*)?(?:(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+term)/giu;
     for (const match of line.matchAll(officeFirst)) {
-      const officeTitle = squash(match[1] ?? '');
+      const officeTitle = match[1] ?? '';
       const seatCount = parseSmallCount(match[2] ?? '1') ?? 1;
       const termYears = parseSmallCount(match[3] ?? '');
-      const key = `${officeTitle.toLowerCase()}|${String(seatCount)}|${String(termYears)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ officeTitle, seatCount, termYears });
+      pushSeat(officeTitle, seatCount, termYears);
+    }
+
+    // Pattern 4: "Two seats with two-year terms each are to be filled." (Magnolia)
+    if (out.length === 0) {
+      const genericSeats =
+        /\b(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?seats?\s+(?:with|for)\s+(?:a\s+)?(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+terms?/iu.exec(
+          line,
+        );
+      if (genericSeats !== null) {
+        const seatCount = parseSmallCount(genericSeats[1] ?? '');
+        const termYears = parseSmallCount(genericSeats[2] ?? '');
+        if (seatCount !== null) {
+          pushSeat('Town Council seats', seatCount, termYears);
+        }
+      }
     }
   }
 
   return out;
 }
 
+function isQualificationHeading(line: string): boolean {
+  return /^(?:(?:\d+(?:\.\d+)*\.?\s+)?(?:candidate\s+)?qualifications(?:\s+of\s+candidates|\s+for\s+(?:candidate|members?))?|candidate\s+eligibility|eligibility|who\s+may\s+run)\b/iu.test(
+    line,
+  );
+}
+
+function isQualificationStopLine(line: string): boolean {
+  return /^(?:(?:\d+(?:\.\d+)*\.?\s+)?(?:voter\s+qualifications|qualifications\s+to\s+vote|voter\s+registration|voter\s+requirements)|procedure\s+for\s+filing|filing\s+deadline|how\s+to\s+file|where\s+to\s+file|election\s+date|voting\s+hours|affidavits\s+and\s+absentee|request\s+for\s+absentee|anyone\s+(?:wishing|intending)\s+to\s+(?:file|run)|each\s+person\s+(?:who\s+meets|meeting)\s+the\s+criteria|applications\s+may\s+be\s+obtained)/iu.test(
+    line,
+  );
+}
+
 function extractEligibility(text: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (item: string) => {
-    const clean = stripContactPii(item).replace(/^[-•*\d.)\s]+/u, '');
+    const clean = stripContactPii(item).replace(/^[-•*\d.)\s]+/u, '');
     if (clean.length < 8) return;
     const key = clean.toLowerCase();
     if (seen.has(key)) return;
@@ -282,33 +564,53 @@ function extractEligibility(text: string): string[] {
   };
 
   const lines = text
-    .split(/\r?\n/u)
+    .split(/[\r\n\f]+/u)
     .map((l) => squash(l))
     .filter(Boolean);
   let inQualifications = false;
+  let seenVoterSection = false;
+  let buffer = '';
+
+  const flush = () => {
+    if (buffer !== '') {
+      add(buffer);
+      buffer = '';
+    }
+  };
+
   for (const line of lines) {
-    if (
-      /^(?:qualifications|eligibility|candidate\s+qualifications|who\s+may\s+run)\b/iu.test(line)
-    ) {
-      inQualifications = true;
-      const afterColon = line.replace(/^[^:]+:\s*/u, '');
-      if (afterColon !== line && afterColon.length >= 8) add(afterColon);
+    if (isQualificationStopLine(line)) {
+      flush();
+      inQualifications = false;
+      if (/voter|vote/iu.test(line)) seenVoterSection = true;
       continue;
     }
-    if (
-      inQualifications &&
-      /^(?:filing\s+deadline|how\s+to\s+file|where\s+to\s+file|election\s+date|voting\s+hours|absentee)/iu.test(
-        line,
-      )
-    ) {
-      inQualifications = false;
+    if (isQualificationHeading(line)) {
+      flush();
+      inQualifications = true;
+      const afterColon = line.replace(/^[^:]+:\s*/u, '');
+      if (afterColon !== line && afterColon.length >= 8 && !/^must\s+meet/iu.test(afterColon)) {
+        add(afterColon);
+      }
       continue;
     }
     if (inQualifications) {
-      add(line);
+      if (/^(?:any\s+person\s+shall\s+be\s+eligible|residents\s+who\s+have)/iu.test(line)) {
+        continue;
+      }
+      const startsNewItem = /^(?:[-•*]|\d+[.)])\s+/u.test(line);
+      if (startsNewItem) {
+        flush();
+        buffer = line;
+      } else if (buffer !== '') {
+        buffer = `${buffer} ${line}`;
+      } else {
+        buffer = line;
+      }
       continue;
     }
     if (
+      !seenVoterSection &&
       /\b(?:years?\s+of\s+age|citizen\s+of\s+the\s+United\s+States|resident\s+of\s+the\s+(?:Town|City)|qualified\s+(?:voter|elector)|registered\s+voter|convicted\s+of\s+a\s+felony)\b/iu.test(
         line,
       )
@@ -316,59 +618,89 @@ function extractEligibility(text: string): string[] {
       add(line);
     }
   }
+  flush();
   return out;
+}
+
+/** Extracts clean LF-normalized text from a Delaware Candidate Solicitation Notice PDF buffer. */
+export async function extractDeSolicitationPdfText(bytes: Uint8Array): Promise<string> {
+  const doc = await getDocumentProxy(bytes);
+  const { text } = await extractText(doc, { mergePages: false });
+  const joined = Array.isArray(text) ? text.join('\f') : text;
+  return joined.normalize('NFKC').replace(/\r\n?/gu, '\n');
 }
 
 /**
  * Parses the text layer of a Delaware municipal Candidate Solicitation Notice PDF/HTML page.
  */
 export function parseDeSolicitationNotice(
-  text: string,
+  rawText: string,
   sourceUrl: string,
 ): DeSolicitationNoticeInput {
+  const text = rawText.normalize('NFKC');
   const lines = text
-    .split(/\r?\n/u)
+    .split(/[\r\n\f]+/u)
     .map((l) => squash(l))
     .filter(Boolean);
   let electionDate: string | null = null;
-  let closesOn: string | null = null;
+  let closingMatch: ParsedDateMatch | null = null;
   let closesTime: string | null = null;
   let whereToFile: string | null = null;
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
     const pair = `${line} ${lines[i + 1] ?? ''}`;
+    const triple = `${pair} ${lines[i + 2] ?? ''}`;
 
     if (
       electionDate === null &&
-      /\b(?:election\s+date|annual\s+(?:municipal\s+)?election|date\s+of\s+election|will\s+be\s+held\s+on)\b/iu.test(
+      /\b(?:election\s+date|annual\s+(?:municipal\s+|town\s+)?election|date\s+of\s+election|municipal\s+election\s+to\s+be\s+held|soliciting\s+candidates\s+for|notice\s+of\s+intent\s+to\s+hold\s+election|will\s+(?:be\s+held|take\s+place)|shall\s+be\s+held)\b/iu.test(
         line,
       )
     ) {
-      electionDate = parseDateFromText(line) ?? parseDateFromText(pair);
+      electionDate =
+        parseDateFromText(line) ?? parseDateFromText(pair) ?? parseDateFromText(triple);
     }
 
     if (
-      closesOn === null &&
-      /\b(?:filing\s+deadline|deadline\s+to\s+file|must\s+be\s+(?:filed|received)\s+(?:no\s+later\s+than|by|on\s+or\s+before)|no\s+later\s+than|closing\s+date)\b/iu.test(
+      closingMatch === null &&
+      !/\b(?:voter\s+registration|absentee\s+ballot|affidavit)\b/iu.test(line) &&
+      /\b(?:filing\s+deadline|deadline\s+to\s+file|must\s+be\s+(?:filed|received)\s+(?:no\s+later\s+than|not\s+later\s+than|prior\s+to|by|on\s+or\s+before)|shall\s+be\s+filed\b.*?\b(?:not|no)\s+later\s+than|no\s+later\s+than|not\s+later\s+than|received\s+prior\s+to|closing\s+date)\b/iu.test(
         line,
       )
     ) {
-      const date = parseDateFromText(line) ?? parseDateFromText(pair);
-      if (date !== null) {
-        closesOn = date;
-        closesTime = parseTimeFromText(line) ?? parseTimeFromText(pair);
+      // Skip campaign-finance 7-day rule lines unless the line also names an explicit deadline date.
+      const match = parseDateMatch(line) ?? parseDateMatch(pair) ?? parseDateMatch(triple);
+      if (match !== null) {
+        closingMatch = match;
+        closesTime =
+          parseTimeFromText(line) ?? parseTimeFromText(pair) ?? parseTimeFromText(triple);
       }
     }
 
     if (
       whereToFile === null &&
-      /\b(?:where\s+to\s+file|file\s+(?:with|at)|submitted\s+to|delivered\s+to)\b/iu.test(line)
+      !/\babsentee\b/iu.test(line) &&
+      /\b(?:where\s+to\s+file|mail\s+or\s+drop\s+off\s+forms\s+to|file\s+(?:a\s+written\s+notice\s+of\s+intention\s+at|with|at)|submitted\s+to|submit\s+a\s+candidate\s+filing\s+form.*?to|delivered\s+to|notify\s+the\s+town\s+(?:manager|clerk)|filed\s+with\s+the\s+town\s+(?:manager|clerk))\b/iu.test(
+        line,
+      )
     ) {
-      const cleaned = stripContactPii(line.replace(/^.*?\b(?:where\s+to\s+file\s*:?)\s*/iu, ''));
-      if (cleaned !== '') whereToFile = cleaned;
+      if (/^mail\s+or\s+drop\s+off\s+forms\s+to:?$/iu.test(line)) {
+        const addr = stripContactPii(
+          [lines[i + 1], lines[i + 2], lines[i + 3], lines[i + 4]]
+            .filter((part): part is string => part !== undefined && !/^or\s+email/iu.test(part))
+            .join(', '),
+        );
+        if (addr !== '') whereToFile = addr;
+      } else {
+        const cleaned = stripContactPii(line.replace(/^.*?\b(?:where\s+to\s+file\s*:?)\s*/iu, ''));
+        if (cleaned !== '') whereToFile = cleaned;
+      }
     }
   }
+
+  const closesOn =
+    closingMatch === null ? null : reconcileClosingDateTypo(closingMatch, electionDate);
 
   return {
     municipality: extractMunicipality(text, sourceUrl),
@@ -764,3 +1096,113 @@ export function parseDeCancellationNotice(text: string, sourceUrl: string): DeCa
     winners,
   };
 }
+
+/** Parses a Delaware Candidate Solicitation Notice directly from PDF bytes. */
+export async function parseDeSolicitationPdf(
+  bytes: Uint8Array,
+  sourceUrl: string,
+): Promise<DeSolicitationNoticeInput> {
+  const text = await extractDeSolicitationPdfText(bytes);
+  return parseDeSolicitationNotice(text, sourceUrl);
+}
+
+/**
+ * Live-verified 2027 Candidate Solicitation Notices published on
+ * `https://elections.delaware.gov/municipality/index.html` (verified 2026-12-27; zero contact PII).
+ * Supplied to Stage 5 deadlines so posted notices override charter defaults (e.g. Frankford
+ * closing 2027-01-15 at 16:30 and Ellendale closing 2026-12-10 at 14:00).
+ */
+export const VERIFIED_DE_SOLICITATION_NOTICES_2027: readonly DeSolicitationNoticeInput[] = [
+  {
+    municipality: 'Bethel',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/bethel/2027_BethelSolicitationofCandidates.pdf',
+    electionDate: '2027-02-20',
+    closesOn: '2027-01-13',
+    closesTime: '15:00',
+    seats: [{ officeTitle: 'council seat', seatCount: 1, termYears: 3 }],
+    eligibility: [
+      'A citizen of the State of Delaware; citizenship being recognized as claiming Delaware as home of record for federal tax purposes',
+      'Holds Bethel as a primary residence',
+      'Is 18 years of age or older',
+      'Has not been convicted of a felony',
+    ],
+    whereToFile: 'Town of Bethel Board of Elections, PO Box 310, 7769 Main St, Bethel, DE 19931',
+  },
+  {
+    municipality: 'Ellendale',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/ellendale/2027_EllendaleCandidateSolicitationNotice.pdf',
+    electionDate: '2027-01-02',
+    closesOn: '2026-12-10',
+    closesTime: '14:00',
+    seats: [{ officeTitle: 'Council persons', seatCount: 2, termYears: null }],
+    eligibility: [
+      'At least 21 years of age on or before the annual municipal election and a bona fide resident of the Town of Ellendale for 12 months immediately preceding the election',
+      'Cannot have been convicted of any felony',
+    ],
+    whereToFile: 'Secretary of the Council',
+  },
+  {
+    municipality: 'Frankford',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/frankford/2027_FrankfordCandidateSolicitationNotice.pdf',
+    electionDate: '2027-02-06',
+    closesOn: '2027-01-15',
+    closesTime: '16:30',
+    seats: [{ officeTitle: 'Town Council Members', seatCount: 2, termYears: 2 }],
+    eligibility: [
+      'At least 18 years of age',
+      'Resided in the Town of Frankford for at least one year immediately preceding the date of election',
+      'Qualified voter in the Town of Frankford',
+      'Has not been convicted of a felony',
+    ],
+    whereToFile: 'Frankford Town Hall, written Notice of Intention',
+  },
+  {
+    municipality: 'Greenwood',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/greenwood/2027_GreenwoodCandidateSolicitation.pdf',
+    electionDate: '2027-01-16',
+    closesOn: '2026-12-11',
+    closesTime: '17:00',
+    seats: [{ officeTitle: 'Town Council seats', seatCount: 2, termYears: 2 }],
+    eligibility: [
+      'At least 21 years of age',
+      'Citizen of the United States and of the State of Delaware and a bona fide Town of Greenwood resident for at least 30 days',
+    ],
+    whereToFile: 'Town Manager, P.O. Box 216, Greenwood, DE 19950',
+  },
+  {
+    municipality: 'Magnolia',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/magnolia/2027_MagnoliaCandidateSolicitationNotice.pdf',
+    electionDate: '2027-01-11',
+    closesOn: '2026-11-09',
+    closesTime: '18:00',
+    seats: [{ officeTitle: 'Town Council seats', seatCount: 2, termYears: 2 }],
+    eligibility: [
+      'At least 21 years of age',
+      'Has not been convicted of a felony',
+      'Bona-fide domiciliary of the Town for at least one year prior to the date of the election',
+    ],
+    whereToFile: 'Town of Magnolia, Election Committee, PO Box 233, Magnolia, DE 19962',
+  },
+  {
+    municipality: 'Milton',
+    sourceUrl:
+      'https://elections.delaware.gov/municipality/Milton/2027_MiltonCandidateSolicitationNotice.pdf',
+    electionDate: '2027-03-06',
+    closesOn: '2027-01-05',
+    closesTime: '17:00',
+    seats: [{ officeTitle: 'Councilperson', seatCount: 2, termYears: 3 }],
+    eligibility: [
+      'Citizen of the United States of America and a primary legal resident of the Town of Milton for at least one year preceding the 2027 Annual Municipal Election',
+      'At least 21 years of age on or before the date of the election',
+      'Non-delinquent in taxes, utilities, or any debt to the Town',
+      'Has not been convicted of a felony',
+      'Has not been adjudged mentally incompetent',
+    ],
+    whereToFile: 'Town Manager or Town Clerk, with Ethics Form and background check consent',
+  },
+];

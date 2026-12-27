@@ -32,6 +32,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { withBallotNameRule } from '../../ballot-name.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { openingNotSet } from '../../opening.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
@@ -1480,7 +1481,14 @@ export const ohBaseRules: StateRules = {
   filingTracks: ({ office, contest: contestRef }) => ohFilingTracks(office, contestRef),
   certificationDate: ({ office, contest: contestRef }) => ohCertification(office, contestRef),
   countyPay: ({ office, year, asOf }) => countyPay(office, year, asOf),
-  runPlan: (officeTypeId, track, on) => selectRunPlan(OH_RUN_PLANS, officeTypeId, track, on),
+  runPlan: (officeTypeId, track, on) =>
+    withBallotNameRule(
+      selectRunPlan(OH_RUN_PLANS, officeTypeId, track, on),
+      STATE,
+      officeTypeId,
+      track,
+      on,
+    ),
 };
 
 // --- county pay (D-317): R.C. 325.03 to 325.10 and R.C. 325.18 ---

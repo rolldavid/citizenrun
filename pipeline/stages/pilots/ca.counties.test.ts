@@ -277,8 +277,10 @@ describe('CA counties family', () => {
 
   it('elections follow the schedules', () => {
     // The window runs from 2025-10-27 to 2029-11-30. County officers at the gubernatorial
-    // primary (Elections Code § 1300(b)); the sheriff and district attorney at the presidential
-    // primary from 2028 (§ 1300(a), (d)); the County Executive at the 2028 presidential primary
+    // primary (Elections Code § 1300(b)); general-law sheriffs and district attorneys and the
+    // Los Angeles County District Attorney at the presidential primary from 2028 (§ 1300(a), (d);
+    // Charter art. IV, § 13); Los Angeles County Sheriff on the gubernatorial cycle (Charter
+    // art. IV, § 13: 2026 and 2030); the County Executive at the 2028 presidential primary
     // (§ 8140) and general (Charter art. III-B, § 11.2).
     expect(dates('Colusa County Assessor')).toEqual([
       '2026-06-02 primary',
@@ -286,9 +288,16 @@ describe('CA counties family', () => {
       '2030-06-04 primary',
       '2030-11-05 general',
     ]);
-    expect(dates('Los Angeles County Sheriff')).toEqual([
+    expect(dates('Colusa County Sheriff')).toEqual(['2028-03-07 primary', '2028-11-07 general']);
+    expect(dates('Los Angeles County District Attorney')).toEqual([
       '2028-03-07 primary',
       '2028-11-07 general',
+    ]);
+    expect(dates('Los Angeles County Sheriff')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(dates('Los Angeles County Executive')).toEqual([
       '2028-03-07 primary',

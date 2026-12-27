@@ -3496,6 +3496,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
       'IL',
       'MN',
       'CT',
+      'NJ',
     ]);
     expect(printed.at(-1)).toBe('changed=false');
   });

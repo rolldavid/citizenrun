@@ -772,6 +772,94 @@ describe('extractStatutoryNoticeOfficials', () => {
     });
   });
 
+  it('classifies recall questions, recall elections, and recall petitions as recall_question and never as open seats or vacancies', () => {
+    const recallNotices = [
+      {
+        label: 'Seward County KS special recall election',
+        title: 'County Commission 1 - Special Election',
+        body: 'COUNTY COMMISSION DISTRICT 1 SPECIAL QUESTION ELECTION SEWARD COUNTY, KANSAS TO BE HELD TUESDAY, JANUARY 19, 2027. Notice is hereby given pursuant to K.S.A. 25-105 that the following question will appear on the ballot for special recall election: Shall Todd Stanton be recalled from the office of County Commissioner District 1? YES NO',
+        expectedOffice: 'County Commissioner District 1',
+        expectedDate: 'JANUARY 19, 2027',
+      },
+      {
+        label: 'Black Canyon City Water Improvement District AZ recall election',
+        title: 'Notice of Special Election - Black Canyon City Water Improvement District',
+        body: 'Notice is hereby given that a special recall election will be held on November 3, 2026 for the recall of a member of the board of directors.',
+        expectedOffice: 'board of directors',
+        expectedDate: 'November 3, 2026',
+      },
+      {
+        label: 'Town of Gilcrest CO recall election',
+        title: 'Notice of Recall Election - Town of Gilcrest',
+        body: 'A recall election for Town Trustee will be held on December 8, 2026. Voters will decide the recall question and, if recalled, fill the vacancy.',
+        expectedOffice: 'Trustee',
+        expectedDate: 'December 8, 2026',
+      },
+      {
+        label: 'Loveland Rural Fire Protection District CO recall election',
+        title: 'Loveland Rural Fire Protection District Recall Election',
+        body: 'Following certification of a recall petition, a special recall election for Board of Directors will be conducted on May 5, 2026.',
+        expectedOffice: 'Board of Directors',
+        expectedDate: 'May 5, 2026',
+      },
+      {
+        label: 'City of Freeport TX recall election',
+        title: 'Notice of Special Recall Election - City of Freeport',
+        body: 'Notice of special election for the recall of City Council member, to be held on November 3, 2026.',
+        expectedOffice: 'City Council',
+        expectedDate: 'November 3, 2026',
+      },
+      {
+        label: 'City of Independence MO recall ballot question',
+        title: 'Special Election Notice - City of Independence',
+        body: 'Ballot question for recall election held on September 1, 2026: Shall the incumbent be recalled from the office of Council Member District 1? YES / NO.',
+        expectedOffice: 'Council Member District 1',
+        expectedDate: 'September 1, 2026',
+      },
+      {
+        label: 'Recall petition notice without election date',
+        title: 'Notice of Recall Petition Filing',
+        body: 'A recall petition has been filed seeking the recall of Mayor. This notice does not create a vacant seat.',
+        expectedOffice: 'Mayor',
+        expectedDate: null,
+      },
+    ] as const;
+
+    for (const sample of recallNotices) {
+      expect(classifyStatutoryNotice(sample.title, sample.body), sample.label).toBe(
+        'recall_question',
+      );
+      const parsed = extractVacancyOrSpecialElectionNotice(sample.title, sample.body);
+      expect(parsed, sample.label).toEqual({
+        kind: 'recall_question',
+        office: sample.expectedOffice,
+        electionDateText: sample.expectedDate,
+        appointedBoardExcluded: false,
+        nonSeatMeasureExcluded: false,
+      });
+    }
+
+    // Product, vehicle, and budget recalls must not be classified as electoral recall questions.
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Public Safety Notice - Vehicle Recall',
+        'Municipal fleet vehicles are subject to a manufacturer brake recall.',
+      ),
+    ).toBeNull();
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Notice of Budget Recall Hearing',
+        'The committee will consider a budget recall adjustment at its regular meeting.',
+      ),
+    ).toBeNull();
+    expect(
+      classifyStatutoryNotice(
+        'Food Safety Product Recall Notice',
+        'Consumers should discard affected lots under the voluntary product recall.',
+      ),
+    ).toBeNull();
+  });
+
   it('extracts Minnesota paper township clerks while holding pre-2026-03-10 notices', () => {
     const allowed = new Map([
       ['barsness', { town: 'Barsness', censusKey: 'census:168305' }],

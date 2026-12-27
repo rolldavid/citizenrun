@@ -215,7 +215,7 @@
   primary_date: null
   party: null
   elects_outright: true
-  term_end: null
+  term_end: 2029-01-02
   seats: 1
   target:
     office_type_id: state-senate
@@ -235,9 +235,9 @@
       rule_citation: 'D.C. Code § 1-1001.10'
   source_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
   quote: 'Ward 4 Member of the Council special election on April 6, 2027; nominating petitions available December 4, 2026 and due January 6, 2027 at 5:00 p.m. (500 signatures).'
-  rule_citation: 'D.C. Code § 1-1001.10'
-  verified_on: 2026-12-24
-  notes: 'Verified from District of Columbia Board of Elections special election calendar (revised December 1, 2026).'
+  rule_citation: 'D.C. Code § 1-204.01(d)'
+  verified_on: 2026-12-27
+  notes: 'Verified from DCBOE special election calendar (Rev. 12/1/2026) and signature notice (Rev. 12/2/2026). Ranked choice voting; unexpired term ends January 2, 2029; seat sits vacant from January 2, 2027 until certification (tentatively May 4, 2027), when the winner takes office.'
 
 - id: dc-2027-council-at-large
   state: DC
@@ -245,7 +245,7 @@
   primary_date: null
   party: null
   elects_outright: true
-  term_end: null
+  term_end: 2029-01-02
   seats: 1
   target:
     office_type_id: state-senate
@@ -258,15 +258,15 @@
       petition_opens: 2026-11-16
       petition_due: 2027-01-06
       fee_cents: null
-      signatures: null
+      signatures: 3000
       where_to_file: 'District of Columbia Board of Elections'
       basis: scraped
-      rule_citation: 'D.C. Code § 1-1001.10'
+      rule_citation: 'D.C. Code § 1-1001.08(j)(1)'
   source_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
-  quote: 'At-Large Member of the Council special election on April 6, 2027; nominating petitions available November 16, 2026 and due January 6, 2027 at 5:00 p.m. (3,000 signatures or 1.5% of registered voters, whichever is less).'
-  rule_citation: 'D.C. Code § 1-1001.10'
-  verified_on: 2026-12-24
-  notes: 'Signature threshold is the lesser of 3,000 or 1.5% of registered voters; left null pending voter denominator.'
+  quote: 'At-Large Member of the Council special election on April 6, 2027; nominating petitions available November 16, 2026 and due January 6, 2027 at 5:00 p.m.; 3,000 signatures required (lesser of 3,000 or 1.5% of 464,246 registered voters = 6,964).'
+  rule_citation: 'D.C. Code § 1-204.01(d)'
+  verified_on: 2026-12-27
+  notes: 'Verified from DCBOE signature requirement notice (Rev. 12/2/2026; 464,246 registered electors as of November 16, 2026). Ranked choice voting; unexpired term ends January 2, 2029; interim appointee Jamal Holtz serves until certification (tentatively May 4, 2027).'
 
 # --- South Carolina (19 verified special elections from SC VREMS + S.C. Code § 7-13-190) ---
 
@@ -611,11 +611,12 @@
   party: null
   elects_outright: true
   term_end: null
-  seats: null
+  seats: 1
   target:
     office_type_id: city-council
     jurisdiction_name: 'Liberty'
     jurisdiction_kind: city
+    seat_label: 'Ward 4'
   filing:
     - track: nonpartisan
       opens_on: 2026-12-11
@@ -623,16 +624,16 @@
       closes_time: '12:00'
       petition_opens: null
       petition_due: null
-      fee_cents: null
+      fee_cents: 2500
       signatures: null
-      where_to_file: 'County Board of Voter Registration and Elections'
+      where_to_file: 'Liberty City Hall'
       basis: both
       rule_citation: 'S.C. Code § 7-13-190'
-  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
-  quote: 'SC VREMS election id 22798: City of Liberty special election on 2027-04-06; filing opens 2026-12-11 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  source_url: https://www.pickensscelections.gov/
+  quote: 'NOTICE OF CANDIDATE FILING LIBERTY CITY COUNCIL, WARD 4 and MAYOR: A special election shall be held on April 6, 2027; Liberty City Council Ward 4 filing opens at noon on Friday, Dec. 11, 2026 and closes at noon on Friday, Dec. 18, 2026 ($25.00 fee at Liberty City Hall).'
   rule_citation: 'S.C. Code § 7-13-190'
-  verified_on: 2026-12-24
-  notes: 'SC VREMS election id 22798.'
+  verified_on: 2026-12-27
+  notes: 'SC VREMS election id 22798; corroborated directly on Pickens County Board of Voter Registration and Elections notice.'
 
 - id: sc-2027-pageland-town-council-d5
   state: SC
@@ -1372,7 +1373,7 @@
   verified_on: 2026-12-24
   notes: 'Virginia Department of Elections November 2027 Special Elections list.'
 
-# --- California (1 verified municipal special election) ---
+# --- California (11 verified 2027 municipal and school election entries) ---
 
 - id: ca-2027-san-diego-council-d5
   state: CA
@@ -1405,8 +1406,6 @@
   rule_citation: null
   verified_on: 2026-12-24
   notes: 'Verified directly from City of San Diego 2027 elections page.'
-
-# --- Florida (4 verified special elections from Miami-Dade 2027 calendar & executive orders) ---
 
 - id: fl-2027-senate-39
   state: FL
@@ -1598,7 +1597,7 @@
   verified_on: 2026-12-25
   notes: 'Verified on official Maine Secretary of State upcoming elections page.'
 
-# --- Mississippi (1 verified legislative special election) ---
+# --- Mississippi (1 verified legislative + 3 verified judicial special elections) ---
 
 - id: ms-2027-senate-33
   state: MS
@@ -1628,8 +1627,6 @@
   rule_citation: null
   verified_on: 2026-12-25
   notes: 'Called December 11, 2026; dates verified on official Lauderdale County special election announcement.'
-
-# --- Wisconsin (3 verified municipal special elections) ---
 
 - id: wi-2027-wauwatosa-council-d6
   state: WI
@@ -1789,7 +1786,7 @@
   verified_on: 2026-12-26
   notes: 'Adopted RES 26-1921 on official St. Paul Legistar meeting page; filing dates not printed in resolution.'
 
-# --- Missouri (1 verified municipal special election) ---
+# --- Missouri (2 verified municipal special election entries) ---
 
 - id: mo-2027-independence-council-d1
   state: MO
@@ -1821,6 +1818,37 @@
   rule_citation: null
   verified_on: 2026-12-26
   notes: 'Ordinance 19857 passed October 5, 2026 following September 1, 2026 recall; last filing day not printed in packet.'
+
+- id: mo-2027-independence-council-d1-primary
+  state: MO
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Independence'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Jackson County Board of Election Commissioners / City of Independence Clerk'
+      basis: scraped
+      rule_citation: 'RSMo 115.127'
+  source_url: https://jcebmo.org/wp-content/uploads/02.02.27-Notice-of-Election-fixed.pdf
+  quote: 'SPECIAL PRIMARY ELECTION, CITY OF INDEPENDENCE, MO, TUESDAY, FEBRUARY 2, 2027: COUNCILMEMBER - DISTRICT 1 (UNEXPIRED) (VOTE FOR ONE) — TONY SOMMER; GREGORY KERRY "GK" CALLAHAN; ERIK LAIRD; LEIGH PHILLIPS. Sealed November 24, 2026 by the Jackson County Board of Election Commissioners.'
+  rule_citation: 'RSMo 115.127'
+  verified_on: 2026-12-27
+  notes: 'Four certified candidates for the February 2, 2027 special primary advancing to the April 6, 2027 special general election for the unexpired District 1 term; revised official notice posted December 23, 2026.'
 
 # --- North Dakota (1 verified municipal special election) ---
 
@@ -2694,3 +2722,463 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Official district notice dated November 15, 2026; letters of intent due no later than December 31, 2026 at midnight (2400 hours).'
+- id: sc-2027-liberty-mayor
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Liberty'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-18
+      closes_on: 2026-12-28
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: 5000
+      signatures: null
+      where_to_file: 'Pickens County Voter Registration and Elections'
+      basis: scraped
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://www.pickensscelections.gov/
+  quote: 'NOTICE OF CANDIDATE FILING LIBERTY CITY COUNCIL, WARD 4 and MAYOR: A special election shall be held on April 6, 2027; candidates for mayor may file beginning at noon on Friday, Dec. 18, 2026 until noon on Monday, Dec. 28, 2026 ($50.00 fee at Pickens County Voter Registration and Elections).'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-27
+  notes: 'Verified directly from Pickens County Board of Voter Registration and Elections notice following the December 2, 2026 mayoral resignation.'
+
+- id: ca-2027-cerritos-city-council
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Cerritos'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:00'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Cerritos City Clerk'
+      basis: scraped
+      rule_citation: 'Cal. Elec. Code § 10220'
+  source_url: https://www.cerritos.gov/media/2q2boxxy/election-calendar-public121526.pdf
+  quote: 'General Municipal Election March 2, 2027: Two (2) City Council seats (full four-year terms); nomination documents may be pulled and/or filed Mon, Nov 9, 2026 through Fri, Dec 4, 2026 (E.C. 10220).'
+  rule_citation: 'Cal. Elec. Code § 10220'
+  verified_on: 2026-12-27
+  notes: 'Corroborated on LA County RR/CC 2027 Scheduled Elections (project code 5483, v-14) and Cerritos March 2, 2027 official election page.'
+
+- id: ca-2027-inglewood-mayor
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Inglewood'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Inglewood City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF INGLEWOOD GENERAL MUNICIPAL (Run-off) (Mayor and Council District 1) — MAYOR, 1 CNCL; Election Project Code 5494; RR/CC Conducted Election: YES.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Runoff from November 3, 2026 municipal election between top two candidates; no new candidate filing window.'
+
+- id: ca-2027-inglewood-council-d1
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Inglewood'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Inglewood City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF INGLEWOOD GENERAL MUNICIPAL (Run-off) (Mayor and Council District 1) — MAYOR, 1 CNCL; Election Project Code 5494; RR/CC Conducted Election: YES.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Runoff from November 3, 2026 municipal election for District 1; no new candidate filing window.'
+
+- id: ca-2027-redondo-beach-city-clerk
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-03-31
+  seats: 1
+  target:
+    office_type_id: city-officer
+    jurisdiction_name: 'Redondo Beach'
+    jurisdiction_kind: city
+    seat_label: 'City Clerk'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:30'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Redondo Beach City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF REDONDO BEACH AND REDONDO BEACH UNIFIED SCHOOL DISTRICT (Council Districts 3 and 5) — CY CLK, TREAS, 2 CNCL, 2 BOE; Election Project Code 5484.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ranked choice voting, all vote-by-mail election; corroborated on redondo.org March 2, 2027 election page (term expires March 31, 2031).'
+
+- id: ca-2027-redondo-beach-city-treasurer
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-03-31
+  seats: 1
+  target:
+    office_type_id: city-officer
+    jurisdiction_name: 'Redondo Beach'
+    jurisdiction_kind: city
+    seat_label: 'City Treasurer'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:30'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Redondo Beach City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF REDONDO BEACH AND REDONDO BEACH UNIFIED SCHOOL DISTRICT (Council Districts 3 and 5) — CY CLK, TREAS, 2 CNCL, 2 BOE; Election Project Code 5484.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ranked choice voting, all vote-by-mail election; corroborated on redondo.org March 2, 2027 election page (term expires March 31, 2031).'
+
+- id: ca-2027-redondo-beach-council-d3
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-03-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Redondo Beach'
+    jurisdiction_kind: city
+    seat_label: 'District 3'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:30'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Redondo Beach City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF REDONDO BEACH AND REDONDO BEACH UNIFIED SCHOOL DISTRICT (Council Districts 3 and 5) — CY CLK, TREAS, 2 CNCL, 2 BOE; Election Project Code 5484.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ranked choice voting, all vote-by-mail election; corroborated on redondo.org March 2, 2027 election page (term expires March 31, 2031).'
+
+- id: ca-2027-redondo-beach-council-d5
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-03-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Redondo Beach'
+    jurisdiction_kind: city
+    seat_label: 'District 5'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:30'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Redondo Beach City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF REDONDO BEACH AND REDONDO BEACH UNIFIED SCHOOL DISTRICT (Council Districts 3 and 5) — CY CLK, TREAS, 2 CNCL, 2 BOE; Election Project Code 5484.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Ranked choice voting, all vote-by-mail election; corroborated on redondo.org March 2, 2027 election page (term expires March 31, 2031).'
+
+- id: ca-2027-redondo-beach-usd-board
+  state: CA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-03-31
+  seats: 2
+  target:
+    office_type_id: school-board
+    jurisdiction_name: 'Redondo Beach Unified School District'
+    jurisdiction_kind: school_district
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-09
+      closes_on: 2026-12-04
+      closes_time: '17:30'
+      petition_opens: 2026-11-09
+      petition_due: 2026-12-04
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Redondo Beach City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'MARCH 2: CITY OF REDONDO BEACH AND REDONDO BEACH UNIFIED SCHOOL DISTRICT (Council Districts 3 and 5) — CY CLK, TREAS, 2 CNCL, 2 BOE; Election Project Code 5484.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Two Board of Education seats on the March 2, 2027 all vote-by-mail ballot (terms expire March 31, 2031).'
+
+- id: ca-2027-vernon-city-council
+  state: CA
+  election_date: 2027-04-13
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Vernon'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Vernon City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'APRIL 13: CITY OF VERNON GENERAL MUNICIPAL (All Mail) — 1 CNCL, 3 MEAS; Election Project Code 5485; Close of Registration: MARCH 29.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'All-mail election listed on LA County RR/CC 2027 Scheduled Elections (v-14); filing dates left null because cityofvernonca.gov returns 403 and exact closing date requires clerk confirmation.'
+
+- id: ca-2027-industry-city-council
+  state: CA
+  election_date: 2027-06-08
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Industry'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Los Angeles County Registrar-Recorder/County Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf
+  quote: 'JUNE 8: CITY OF INDUSTRY GENERAL MUNICIPAL — 2 CNCL; Election Project Code 5486; RR/CC Conducted Election: YES; Close of Registration: MAY 24.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Two City Council seats listed on LA County RR/CC 2027 Scheduled Elections (v-14); candidate filing dates not yet published.'
+
+# --- Florida (4 verified special elections from Miami-Dade 2027 calendar & executive orders) ---
+
+- id: ms-2027-supreme-court-d2-p1
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-appellate-judge
+    template_key: supreme-court-justice-district-2
+    district_key: 'county_union:MS:court-supreme-district-2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-01
+      closes_on: 2027-01-29
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: 20000
+      signatures: null
+      where_to_file: 'State Board of Election Commissioners'
+      basis: both
+      rule_citation: '2026 2nd Ex. Sess., S.B. 2001, § 1; Miss. Code Ann. § 23-15-977'
+  source_url: https://billstatus.ls.state.ms.us/documents/20262E/html/SB/2001-2099/SB2001SG.htm
+  quote: 'A special election shall be held for the office of Supreme Court District Number 2: Position Number 1 on the first Tuesday in November 2027. Any candidate for the office shall file his or her intent to be a candidate no later than 5:00 p.m. on January 29, 2027, and may not file his or her intent to be a candidate before January 1, 2027.'
+  rule_citation: '2026 2nd Ex. Sess., S.B. 2001, § 1'
+  verified_on: 2026-12-27
+  notes: 'Enacted during the 2026 2nd Extraordinary Session (signed December 10, 2026) following Supreme Court reapportionment; winner serves an eight-year term under Miss. Code Ann. § 23-15-991, with a runoff four weeks later if no candidate wins a majority (§ 23-15-981). Two Supreme Court District 3 appointed seats remain held pending official gubernatorial election orders.'
+
+- id: ms-2027-chancery-5-1
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: trial-judge
+    district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-1'
+    seat_label: 'Chancery Subdistrict 5-1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: 10000
+      signatures: null
+      where_to_file: 'State Board of Election Commissioners'
+      basis: both
+      rule_citation: 'Miss. Code Ann. §§ 23-15-849(1), 23-15-977'
+  source_url: https://governorreeves.ms.gov/governor-reeves-appoints-c-louis-clifford-iv-chancellor-for-the-5th-chancery-court-district/
+  quote: 'This appointment will begin on November 18, 2026, and will expire on January 3, 2028, at which time the person elected in the November 2, 2027, special election to fill the vacancy will take office to complete the four-year term.'
+  rule_citation: 'Miss. Code Ann. § 23-15-849(1)'
+  verified_on: 2026-12-27
+  notes: 'Governor appointment notice of November 16, 2026 appointing C. Louis Clifford IV to the vacancy created by the death of Chancellor J. Dewayne Thomas (Subdistrict 5-1 / Place 1); qualifying dates not printed in the release.'
+
+- id: ms-2027-desoto-county-court-judge
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: trial-judge
+    template_key: county-court-judge-desoto
+    jurisdiction_name: 'DeSoto County'
+    jurisdiction_kind: county
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: 10000
+      signatures: null
+      where_to_file: 'DeSoto County Circuit Clerk'
+      basis: both
+      rule_citation: 'Miss. Code Ann. §§ 9-9-5(1), 23-15-849(1), 23-15-977'
+  source_url: https://governorreeves.ms.gov/governor-reeves-appoints-russell-b-jordan-county-court-judge-for-desoto-county/
+  quote: "Jordan's appointment will begin on November 1, 2026, and he will serve until the position is filled by special election next November."
+  rule_citation: 'Miss. Code Ann. §§ 9-9-5(1), 23-15-849(1)'
+  verified_on: 2026-12-27
+  notes: 'Governor appointment notice of October 19, 2026 appointing Russell B. Jordan to fill the vacancy left when Judge Craig Treadway was appointed to the 21st Circuit Court District; qualifying dates not printed in the release.'
+
+# --- Wisconsin (3 verified municipal special elections) ---
+
+- id: ma-2027-attleboro-school-committee-at-large
+  state: MA
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: school-board
+    jurisdiction_name: 'Attleboro'
+    jurisdiction_kind: city
+    seat_label: 'At-Large'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-22
+      closes_on: 2027-01-12
+      closes_time: '17:00'
+      petition_opens: 2026-12-22
+      petition_due: 2027-01-12
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Attleboro Election Commission'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.cityofattleboro.us/1902/2027-Important-Dates
+  quote: 'Special Municipal Election - School Committee At Large: Nomination Papers Available December 22, 2026; Last day to submit nomination papers to the Election Commission for certification of signatures January 12, 2027 (5PM); Special Municipal Election Tuesday, March 2, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Corroborated by signed March 2, 2027 Special Municipal Election Warrant (https://www.cityofattleboro.us/DocumentCenter/View/15447/20270302-Special-Municipal-Election-Warrant).'

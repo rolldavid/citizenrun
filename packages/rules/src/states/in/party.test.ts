@@ -163,6 +163,7 @@ describe('Indiana party part', () => {
       // Party offices are outside the campaign finance law: no register_committee step.
       expect(plan.steps.filter((s) => s.note !== null).map((s) => s.id)).toEqual([
         'check_eligibility',
+        'prepare_declaration',
       ]);
       expect(plan.steps[0]?.note).toEqual({
         quote: PARTY_RULES_QUALIFY.quote,

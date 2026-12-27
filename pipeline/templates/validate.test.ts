@@ -717,7 +717,7 @@ describe('validateTemplateText', () => {
     expect(errorsOf(special, zzContext())).toEqual([]);
   });
 
-  it('validates applies_to unit_keys/exclude_unit_keys and legal_sizes', () => {
+  it('validates applies_to unit_keys/exclude_unit_keys/exclude_unit_keys_from and legal_sizes', () => {
     const ok = brokenZz((t) => {
       const council = at(t, 'government_types', 1, 'offices', 0);
       council['applies_to'] = {
@@ -726,10 +726,54 @@ describe('validateTemplateText', () => {
         population_max: null,
         unit_keys: ['census:123456'],
         exclude_unit_keys: ['census:654321'],
+        exclude_unit_keys_from: [{ unit_key: 'census:777777', from: '2029-01-01' }],
       };
       council['legal_sizes'] = fixtureCited([4, 6]);
     });
     expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const overlap = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys: ['census:654321'],
+        exclude_unit_keys_from: [{ unit_key: 'census:654321', from: '2027-01-04' }],
+      };
+    });
+    expect(paths(overlap, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.0.unit_key',
+    ]);
+
+    const duplicateDated = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys_from: [
+          { unit_key: 'census:777777', from: '2027-01-04' },
+          { unit_key: 'census:777777', from: '2029-01-01' },
+        ],
+      };
+    });
+    expect(paths(duplicateDated, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.1.unit_key',
+    ]);
+
+    const badDate = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys_from: [{ unit_key: 'census:777777', from: '2029-13-40' }],
+      };
+    });
+    expect(paths(badDate, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.0.from',
+    ]);
 
     const unsorted = brokenZz((t) => {
       at(t, 'government_types', 1, 'offices', 0)['legal_sizes'] = fixtureCited([6, 4]);

@@ -192,14 +192,14 @@ describe('Delaware schools family', () => {
   });
 
   it('a school district gets its board', () => {
-    // § 1052(a), (d): five members, four-year terms; elected in part each May with no stated split
-    // (§ 1052(c)), so each May election is the board's with its seats up not known.
+    // § 1052(a), (d): five members, four-year terms; Department of Elections schedule gives the
+    // exact stagger split (1 in 2027, 1 in 2028, 1 in 2029, 2 in 2026/2030).
     expect(rows(CAPITAL)).toEqual([
       ['Capital School District Board of Education', 'school-board', 5, 4, false],
     ]);
     const board = onlyOffice(CAPITAL);
     expect(board.partisan).toBe(false);
-    expect(board.seats_up_next).toBeNull();
+    expect(board.seats_up_next).toBe(1);
     expect(dates(board.slug)).toEqual(MAY_ELECTIONS);
   });
 
@@ -226,17 +226,88 @@ describe('Delaware schools family', () => {
   });
 
   it('the New Castle County boards of seven', () => {
-    // § 1066A(a)(1), (2): seven members, four-year terms, elected by the voters of the whole district.
+    // § 1066A(a)(1)-(5): seven members, one per nominating district A-G, four-year terms, elected
+    // by the voters of the whole district on their per-seat Department of Elections schedule.
     expect(rows(RED_CLAY)).toEqual([
-      ['Red Clay Consolidated School District Board of Education', 'school-board', 7, 4, false],
+      [
+        'Red Clay Consolidated School District Board of Education, District A',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District B',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District C',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District D',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District E',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District F',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
+      [
+        'Red Clay Consolidated School District Board of Education, District G',
+        'school-board',
+        1,
+        4,
+        false,
+      ],
     ]);
-    expect(dates(onlyOffice(RED_CLAY).slug)).toEqual(MAY_ELECTIONS);
+    const datesByTitle = (title: string) =>
+      dates(officesOf(run, RED_CLAY).find((o) => o.title === title)?.slug ?? '');
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District A'),
+    ).toEqual(['2027-05-11 general']);
+    // District B has an unexpired-term election in May 2027 (YES*) and its regular cycle in 2029.
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District B'),
+    ).toEqual(['2027-05-11 general', '2029-05-08 general']);
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District C'),
+    ).toEqual(['2026-05-12 general', '2030-05-14 general']);
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District D'),
+    ).toEqual(['2027-05-11 general']);
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District E'),
+    ).toEqual(['2028-05-09 general']);
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District F'),
+    ).toEqual(['2026-05-12 general', '2030-05-14 general']);
+    expect(
+      datesByTitle('Red Clay Consolidated School District Board of Education, District G'),
+    ).toEqual(['2029-05-08 general']);
   });
 
   it('Indian River elects two members from each of five representative districts', () => {
     // § 1068(a), (b), (g): ten members, five representative districts, each member elected by the
-    // voters of the member's district. Chapter 10 names no year for a district's seats, so no
-    // election is computed for them (D-923).
+    // voters of the member's district on the Department of Elections school schedule.
     expect(rows(INDIAN_RIVER)).toEqual([
       ['Indian River School District Board of Education, District 1', 'school-board', 2, 4, false],
       ['Indian River School District Board of Education, District 2', 'school-board', 2, 4, false],
@@ -252,20 +323,64 @@ describe('Delaware schools family', () => {
       'parent_fallback:census:178597:district-4',
       'parent_fallback:census:178597:district-5',
     ]);
-    for (const office of offices) {
-      expect(dates(office.slug), office.title).toEqual([]);
-    }
+    const irOffice = (title: string) => offices.find((o) => o.title === title);
+    expect(
+      dates(irOffice('Indian River School District Board of Education, District 1')?.slug ?? ''),
+    ).toEqual(['2027-05-11 general', '2029-05-08 general']);
+    expect(
+      dates(irOffice('Indian River School District Board of Education, District 2')?.slug ?? ''),
+    ).toEqual(['2027-05-11 general', '2029-05-08 general']);
+    expect(
+      dates(irOffice('Indian River School District Board of Education, District 3')?.slug ?? ''),
+    ).toEqual(['2027-05-11 general', '2028-05-09 general']);
+    expect(
+      dates(irOffice('Indian River School District Board of Education, District 4')?.slug ?? ''),
+    ).toEqual(['2028-05-09 general', '2029-05-08 general']);
+    expect(
+      dates(irOffice('Indian River School District Board of Education, District 5')?.slug ?? ''),
+    ).toEqual(['2028-05-09 general']);
+    expect(
+      irOffice('Indian River School District Board of Education, District 5')?.seats_up_next,
+    ).toBe(2);
   });
 
   it('Cape Henlopen and Milford boards of seven', () => {
-    // §§ 1069(a) and 1070: seven members each, chosen by the voters of the whole district.
+    // §§ 1069 and 1070: seven members each (4 area seats A-D + 3 staggered at-large seats).
     expect(rows(CAPE_HENLOPEN)).toEqual([
-      ['Cape Henlopen School District Board of Education', 'school-board', 7, 4, false],
+      ['Cape Henlopen School District Board of Education, At-Large', 'school-board', 3, 4, false],
+      ['Cape Henlopen School District Board of Education, District A', 'school-board', 1, 4, false],
+      ['Cape Henlopen School District Board of Education, District B', 'school-board', 1, 4, false],
+      ['Cape Henlopen School District Board of Education, District C', 'school-board', 1, 4, false],
+      ['Cape Henlopen School District Board of Education, District D', 'school-board', 1, 4, false],
     ]);
+    const capeSlug = (title: string) =>
+      officesOf(run, CAPE_HENLOPEN).find((o) => o.title === title)?.slug ?? '';
+    expect(dates(capeSlug('Cape Henlopen School District Board of Education, At-Large'))).toEqual([
+      '2026-05-12 general',
+      '2028-05-09 general',
+      '2029-05-08 general',
+    ]);
+    expect(dates(capeSlug('Cape Henlopen School District Board of Education, District A'))).toEqual(
+      ['2027-05-11 general'],
+    );
+
     expect(rows(MILFORD)).toEqual([
-      ['Milford School District Board of Education', 'school-board', 7, 4, false],
+      ['Milford School District Board of Education, At-Large', 'school-board', 3, 4, false],
+      ['Milford School District Board of Education, District A', 'school-board', 1, 4, false],
+      ['Milford School District Board of Education, District B', 'school-board', 1, 4, false],
+      ['Milford School District Board of Education, District C', 'school-board', 1, 4, false],
+      ['Milford School District Board of Education, District D', 'school-board', 1, 4, false],
     ]);
-    expect(dates(onlyOffice(MILFORD).slug)).toEqual(MAY_ELECTIONS);
+    const milfordSlug = (title: string) =>
+      officesOf(run, MILFORD).find((o) => o.title === title)?.slug ?? '';
+    expect(dates(milfordSlug('Milford School District Board of Education, At-Large'))).toEqual([
+      '2026-05-12 general',
+      '2027-05-11 general',
+      '2029-05-08 general',
+    ]);
+    expect(dates(milfordSlug('Milford School District Board of Education, District A'))).toEqual([
+      '2027-05-11 general',
+    ]);
   });
 
   it('a vocational-technical district gets no office', () => {
@@ -314,10 +429,11 @@ describe('Delaware schools family', () => {
     expect(counts).toEqual({ units: 19, matched: 16, appointed: 3, uncovered: 0 });
   });
 
-  it('each regular district matches exactly one board entry', async () => {
+  it('each regular district matches its exact statutory seat count totaling 97 seats', async () => {
     const text = await readFile(join(FIXTURE, 'school-units.ndjson'), 'utf8');
     const regular = fragment.template.government_types.find((t) => t.key === 'school-district');
-    const byEntry = new Map<string, number>();
+    const seatsByDistrict = new Map<string, number>();
+    let totalSeats = 0;
     for (const line of text.split('\n').filter((l) => l !== '')) {
       const unit = JSON.parse(line) as {
         name: string;
@@ -330,17 +446,24 @@ describe('Delaware schools family', () => {
       const matches = (regular?.offices ?? []).filter((entry, j) =>
         appliesTo(entry, `offices.${String(j)}`, unit.name, unit.POPULATION),
       );
-      expect(matches, unit.name).toHaveLength(1);
-      const key = matches[0]?.key ?? '';
-      byEntry.set(key, (byEntry.get(key) ?? 0) + 1);
+      expect(matches.length, unit.name).toBeGreaterThanOrEqual(1);
+      const seats = matches.reduce(
+        (sum, entry) =>
+          sum +
+          (entry.seats.count?.value ?? 0) +
+          (entry.seats.district_count?.value ?? 0) * (entry.seats.per_district ?? 1),
+        0,
+      );
+      seatsByDistrict.set(unit.name, seats);
+      totalSeats += seats;
     }
-    expect(Object.fromEntries([...byEntry].sort())).toEqual({
-      'cape-henlopen-school-board': 1,
-      'indian-river-school-board': 1,
-      'milford-school-board': 1,
-      'new-castle-reorganized-school-board': 4,
-      'school-board': 9,
-    });
+    expect(seatsByDistrict.size).toBe(16);
+    expect(totalSeats).toBe(97);
+    expect(seatsByDistrict.get('Indian River School District')).toBe(10);
+    expect(seatsByDistrict.get('Red Clay Consolidated School District')).toBe(7);
+    expect(seatsByDistrict.get('Cape Henlopen School District')).toBe(7);
+    expect(seatsByDistrict.get('Milford School District')).toBe(7);
+    expect(seatsByDistrict.get('Capital School District')).toBe(5);
   });
 
   it('no computed date in a rules fixture', async () => {
@@ -380,10 +503,14 @@ const BOARD_POWERS: readonly PowerRow[] = [
 
 const BOARD_KEYS = [
   'school-board',
-  'new-castle-reorganized-school-board',
-  'indian-river-school-board',
-  'cape-henlopen-school-board',
-  'milford-school-board',
+  ...['brandywine', 'christina', 'colonial', 'red-clay-consolidated'].flatMap((d) =>
+    ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((l) => `${d}-school-board-district-${l}`),
+  ),
+  ...[1, 2, 3, 4, 5].map((n) => `indian-river-school-board-district-${String(n)}`),
+  ...['a', 'b', 'c', 'd'].map((l) => `cape-henlopen-school-board-district-${l}`),
+  'cape-henlopen-school-board-at-large',
+  ...['a', 'b', 'c', 'd'].map((l) => `milford-school-board-district-${l}`),
+  'milford-school-board-at-large',
 ];
 
 /** The school and education office types no Delaware voter elects. */
@@ -457,11 +584,11 @@ describe('Delaware statute pass, school', () => {
       '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.',
     ]);
     // Each board office of the saved units carries the three rows with its entry's quotes:
-    // Capital, Red Clay Consolidated, Cape Henlopen, Milford and Indian River's five district offices.
+    // Capital (1), Red Clay Consolidated (7), Cape Henlopen (5), Milford (5), and Indian River (5).
     const offices = [CAPITAL, RED_CLAY, CAPE_HENLOPEN, MILFORD, INDIAN_RIVER].flatMap((key) =>
       officesOf(merged, key),
     );
-    expect(offices).toHaveLength(9);
+    expect(offices).toHaveLength(23);
     for (const office of offices) {
       expect(office.office_type_id, office.title).toBe('school-board');
       expect(powersOf(office.slug).sort(byPower), office.title).toEqual(
@@ -481,7 +608,7 @@ describe('Delaware statute pass, school', () => {
       SUBCHAPTER_III,
       '14 Del. C. § 1052(d)',
     ]);
-    expect(boardEntry('indian-river-school-board').term_start?.citation).toBe(
+    expect(boardEntry('indian-river-school-board-district-1').term_start?.citation).toBe(
       '14 Del. C. § 1068(f)',
     );
     // A member elected on 11 May 2027 takes office on 1 July 2027.
@@ -501,7 +628,7 @@ describe('Delaware statute pass, school', () => {
     const offices = [CAPITAL, RED_CLAY, INDIAN_RIVER, CAPE_HENLOPEN, MILFORD].flatMap((key) =>
       officesOf(merged, key),
     );
-    expect(offices).toHaveLength(9);
+    expect(offices).toHaveLength(23);
     for (const office of offices) {
       expect(
         [

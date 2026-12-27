@@ -26,7 +26,14 @@ export type SiteIdentityUnit = {
 export type SiteProofKind = 'address' | 'name and ZIP' | 'engine name and place';
 
 export type SiteRefusalReason =
-  'guide' | 'otherkind' | 'othercounty' | 'otherstate_title' | 'dept' | 'civ_in_special' | 'parked';
+  | 'guide'
+  | 'otherkind'
+  | 'othercounty'
+  | 'otherstate_title'
+  | 'dept'
+  | 'civ_in_special'
+  | 'parked'
+  | 'namesake_needs_county';
 
 export type SiteIdentityVerdict = {
   readonly accept: boolean;
@@ -359,6 +366,8 @@ export type ConfirmSiteIdentityInput = {
   readonly sharedAddressIndex?: ReadonlyMap<string, ReadonlySet<string>>;
   /** Explicit count of other units sharing this unit's address (overrides index lookup). */
   readonly unitsAtSameAddress?: number;
+  /** True when another unit in the same state shares the same name and county/ZIP proof is required. */
+  readonly requireCountyDisambiguation?: boolean;
 };
 
 /**
@@ -455,14 +464,22 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   const countyMentions = [...titleAndH1Norm.matchAll(/\b([a-z][a-z ]+?) (?:county|co)\b/g)].map(
     (m) => m[1] ?? '',
   );
-  const otherCounty = countyMentions.some((mention) =>
+  const homePlainNorm = normalizeName(homePlain);
+  const bodyCountyMentions = [...homePlainNorm.matchAll(/\b([a-z][a-z ]+?) (?:county|co)\b/g)].map(
+    (m) => m[1] ?? '',
+  );
+  const isOtherCountyMention = (mention: string): boolean =>
     [...normalizedCounties].some(
       (c) => c !== '' && c !== ownCountyNorm && !unitNameNorm.includes(c) && mention.endsWith(c),
-    ),
-  );
+    );
+  const otherCountyInTitle = countyMentions.some(isOtherCountyMention);
   const ownCountyOnPage =
-    ownCountyNorm !== '' &&
-    new RegExp(`\\b${escapeRegExp(ownCountyNorm)}\\b`).test(normalizeName(homePlain));
+    ownCountyNorm !== '' && new RegExp(`\\b${escapeRegExp(ownCountyNorm)}\\b`).test(homePlainNorm);
+  const otherCountyInBody =
+    input.requireCountyDisambiguation === true &&
+    !ownCountyOnPage &&
+    bodyCountyMentions.some(isOtherCountyMention);
+  const otherCounty = otherCountyInTitle || otherCountyInBody;
 
   const otherStateFull = Object.entries(STATE_NAMES).some(([code, full]) => {
     if (code === stateUpper) return false;
@@ -527,6 +544,9 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
     (unit.kind === 'city' || unit.kind === 'township' || unit.kind === 'county') &&
     [...deptWordsFound].some((w) => !unitNameNorm.includes(w));
 
+  const hasCountyPlaceProof = hasZip || hasCity || ownCountyOnPage;
+  const namesakeMissingCounty =
+    input.requireCountyDisambiguation === true && !addrMatch && !hasCountyPlaceProof;
   const bad = parked || guide;
   const proofA =
     addrMatch &&
@@ -535,6 +555,7 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
     !(guide && !core) &&
     !(guide && !gov) &&
     !otherKind &&
+    !otherCounty &&
     !civInSpecial &&
     !dept;
   const proofB =
@@ -556,7 +577,10 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
     !otherCounty &&
     !otherStateTitle &&
     !(hasOtherState && !hasState) &&
-    (hasZip || hasState || hasCity || ownCountyOnPage) &&
+    !namesakeMissingCounty &&
+    (input.requireCountyDisambiguation === true
+      ? hasCountyPlaceProof
+      : hasZip || hasState || hasCity || ownCountyOnPage) &&
     gov;
 
   const by: SiteProofKind[] = [];
@@ -572,6 +596,7 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   if (dept) refused.push('dept');
   if (civInSpecial) refused.push('civ_in_special');
   if (parked) refused.push('parked');
+  if (namesakeMissingCounty && !otherCounty) refused.push('namesake_needs_county');
 
   return {
     accept: by.length > 0,

@@ -495,4 +495,329 @@ describe('MN results contest map', () => {
       'mn-mountain-iron-buhl-school-district-school-board',
     );
   });
+
+  it('never reads 4-digit school district codes or 5-digit place codes in district_text as seat/ward numbers', () => {
+    const codeParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        {
+          key: 'census:2702760',
+          kind: 'school_district',
+          name: 'Aitkin Public School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:2723640',
+          kind: 'school_district',
+          name: 'Nashwauk-Keewatin School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:2721240',
+          kind: 'school_district',
+          name: 'Minneapolis Public School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:138623',
+          kind: 'city',
+          name: 'Ada city',
+          parentKey: null,
+        },
+        {
+          key: 'census:167605',
+          kind: 'city',
+          name: 'St. Paul city',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        {
+          slug: 'mn-aitkin-isd1-school-board',
+          title: 'Aitkin Public School District School Board',
+          jurisdictionKey: 'census:2702760',
+          districtKey: 'census:2702760',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-nashwauk-keewatin-isd319-school-board',
+          title: 'Nashwauk-Keewatin School District School Board',
+          jurisdictionKey: 'census:2723640',
+          districtKey: 'census:2723640',
+          officeTypeId: 'school-board',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-mpls-ssd1-sb-d3',
+          title: 'Minneapolis Public School District School Board, District 3',
+          jurisdictionKey: 'census:2721240',
+          districtKey: 'parent_fallback:census:2721240:district-3',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-ada-city-council',
+          title: 'Ada city Council',
+          jurisdictionKey: 'census:138623',
+          districtKey: 'census:138623',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-st-paul-ward-4',
+          title: 'St. Paul city Council Member, Ward 4',
+          jurisdictionKey: 'census:167605',
+          districtKey: 'parent_fallback:census:167605:ward-4',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // 4-digit school codes < 1000 (`0001`, `0319`) must not be read as District 1 or District 319.
+    expect(
+      resolveOffice(
+        row('School Board Member (ISD #1) (Elect 4)', { district_text: '0001' }),
+        codeParse,
+      ),
+    ).toBe('mn-aitkin-isd1-school-board');
+    expect(
+      resolveOffice(
+        row('School Board Member (ISD #319) (Elect 3)', { district_text: '0319' }),
+        codeParse,
+      ),
+    ).toBe('mn-nashwauk-keewatin-isd319-school-board');
+    // Real subdistrict number in the title still resolves even if district_text carries the 4-digit code.
+    expect(
+      resolveOffice(
+        row('School Board Member District 3 (SSD #1)', { district_text: '0001' }),
+        codeParse,
+      ),
+    ).toBe('mn-mpls-ssd1-sb-d3');
+    // 5-digit place/MCD codes < 1000 (`00172`) must not be read as Ward 172.
+    expect(
+      resolveOffice(row('Council Member (Ada) (Elect 4)', { district_text: '00172' }), codeParse),
+    ).toBe('mn-ada-city-council');
+    expect(
+      resolveOffice(
+        row('Council Member Ward 4 (City of St. Paul)', { district_text: '58000' }),
+        codeParse,
+      ),
+    ).toBe('mn-st-paul-ward-4');
+  });
+
+  it('refuses to place void 2022, 2024, and 2026 township clerk/treasurer elections while keeping valid ones', () => {
+    const twpParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        { key: 'census:128857', kind: 'township', name: 'Amo township', parentKey: null },
+        { key: 'census:190574', kind: 'township', name: 'Brunswick township', parentKey: null },
+        { key: 'census:190613', kind: 'township', name: 'Clearwater township', parentKey: null },
+        { key: 'census:208549', kind: 'township', name: 'Danielson township', parentKey: null },
+        { key: 'census:190567', kind: 'township', name: 'Dale township', parentKey: null },
+        { key: 'census:107053', kind: 'township', name: 'Washington township', parentKey: null },
+        { key: 'census:168046', kind: 'township', name: 'Tegner township', parentKey: null },
+        { key: 'census:168275', kind: 'township', name: 'Windemere township', parentKey: null },
+        { key: 'census:167969', kind: 'township', name: 'Badoura township', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'mn-amo-township-clerk',
+          title: 'Amo township Clerk',
+          jurisdictionKey: 'census:128857',
+          districtKey: 'census:128857',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-brunswick-township-treasurer',
+          title: 'Brunswick township Treasurer',
+          jurisdictionKey: 'census:190574',
+          districtKey: 'census:190574',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-clearwater-township-clerk',
+          title: 'Clearwater township Clerk',
+          jurisdictionKey: 'census:190613',
+          districtKey: 'census:190613',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-danielson-township-clerk',
+          title: 'Danielson township Clerk',
+          jurisdictionKey: 'census:208549',
+          districtKey: 'census:208549',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-dale-township-treasurer',
+          title: 'Dale township Treasurer',
+          jurisdictionKey: 'census:190567',
+          districtKey: 'census:190567',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-washington-township-clerk',
+          title: 'Washington township Clerk',
+          jurisdictionKey: 'census:107053',
+          districtKey: 'census:107053',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-washington-township-treasurer',
+          title: 'Washington township Treasurer',
+          jurisdictionKey: 'census:107053',
+          districtKey: 'census:107053',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-tegner-township-clerk',
+          title: 'Tegner township Clerk',
+          jurisdictionKey: 'census:168046',
+          districtKey: 'census:168046',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-tegner-township-treasurer',
+          title: 'Tegner township Treasurer',
+          jurisdictionKey: 'census:168046',
+          districtKey: 'census:168046',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-windemere-township-clerk',
+          title: 'Windemere township Clerk',
+          jurisdictionKey: 'census:168275',
+          districtKey: 'census:168275',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-windemere-township-treasurer',
+          title: 'Windemere township Treasurer',
+          jurisdictionKey: 'census:168275',
+          districtKey: 'census:168275',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-badoura-township-clerk',
+          title: 'Badoura township Clerk',
+          jurisdictionKey: 'census:167969',
+          districtKey: 'census:167969',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Void in 2026 (Minn. Stat. 367.34 / 367.36)
+    expect(
+      resolveOffice(row('Town Clerk (Amo Township)', { election_date: '2026-11-03' }), twpParse),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Town Treasurer (Brunswick Township)', { election_date: '2026-11-03' }),
+        twpParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Town Clerk (Clearwater Township)', { election_date: '2026-11-03' }),
+        twpParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Town Treasurer (Washington Township)', { election_date: '2026-11-03' }),
+        twpParse,
+      ),
+    ).toBeNull();
+
+    // Valid in 2026 (Danielson nonresident fallback; Dale abandoned Option D; Washington clerk unaffected by Option D)
+    expect(
+      resolveOffice(
+        row('Town Clerk (Danielson Township)', { election_date: '2026-11-03' }),
+        twpParse,
+      ),
+    ).toBe('mn-danielson-township-clerk');
+    expect(
+      resolveOffice(
+        row('Town Treasurer (Dale Township)', { election_date: '2026-11-03' }),
+        twpParse,
+      ),
+    ).toBe('mn-dale-township-treasurer');
+    expect(
+      resolveOffice(
+        row('Special Election for Town Clerk (Washington Township)', {
+          election_date: '2026-11-03',
+        }),
+        twpParse,
+      ),
+    ).toBe('mn-washington-township-clerk');
+
+    // Void in 2024 & 2022; unaffected clerk under Option D still resolves
+    expect(
+      resolveOffice(
+        row('Special Election for Town Treasurer (Tegner Township)', {
+          election_date: '2024-11-05',
+        }),
+        twpParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Town Clerk (Tegner Township)', { election_date: '2024-11-05' }), twpParse),
+    ).toBe('mn-tegner-township-clerk');
+    expect(
+      resolveOffice(
+        row('Special Election for Town Treasurer (Windemere Township)', {
+          election_date: '2024-11-05',
+        }),
+        twpParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Town Clerk (Windemere Township)', { election_date: '2024-11-05' }),
+        twpParse,
+      ),
+    ).toBe('mn-windemere-township-clerk');
+    expect(
+      resolveOffice(
+        row('Town Clerk (Badoura Township)', { election_date: '2022-11-08' }),
+        twpParse,
+      ),
+    ).toBeNull();
+    // Prior valid year (2022) for Amo Clerk still resolves
+    expect(
+      resolveOffice(row('Town Clerk (Amo Township)', { election_date: '2022-11-08' }), twpParse),
+    ).toBe('mn-amo-township-clerk');
+  });
 });

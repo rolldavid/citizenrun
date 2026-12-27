@@ -1,6 +1,7 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
   IL_SBE_JUDICIAL_PDF_URL,
   IL_SBE_OFFICIALS,
@@ -849,6 +850,227 @@ Hon. Kent A. Jeffirs, Judge`;
       ['in/st-joseph-superior-court', 'Jenny Pitts Manier'],
     ]);
     expect(placed.some((h) => h.officeKey === 'in/boone-superior-court-2')).toBe(false);
+  });
+
+  it('falls through from an overfilled Cook Circuit directory to il-sbe-officials and places all four 24th Circuit resident judges', () => {
+    const cookOffice = makeOffice({
+      slug: 'il/cook-circuit-judge',
+      source_key: 'il/cook-circuit-judge',
+      jurisdiction_key: 'state:IL',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Circuit Court of Cook County',
+      seats: 2,
+      body_size: 2,
+      partisan: true,
+    });
+    const circuit24Counties = [
+      {
+        key: 'census:171330',
+        slug: 'monroe-county',
+        name: 'Monroe County',
+        holder: ['Chris', 'Hitzemann'],
+        termStart: '2026-12-07',
+        termEnd: '2032-12-06',
+      },
+      {
+        key: 'census:171450',
+        slug: 'perry-county',
+        name: 'Perry County',
+        holder: ['James', 'Campanella'],
+        termStart: '2026-12-07',
+        termEnd: '2032-12-06',
+      },
+      {
+        key: 'census:171570',
+        slug: 'randolph-county',
+        name: 'Randolph County',
+        holder: ['Jeremy', 'Walker'],
+        termStart: null,
+        termEnd: '2028-12-04',
+      },
+      {
+        key: 'census:171890',
+        slug: 'washington-county',
+        name: 'Washington County',
+        holder: ['Daniel', 'Emge'],
+        termStart: null,
+        termEnd: '2030-12-02',
+      },
+    ] as const;
+
+    const offices: BOffice[] = [
+      cookOffice,
+      ...circuit24Counties.map((c) =>
+        makeOffice({
+          slug: `il/${c.slug}/circuit-24-resident-judge`,
+          source_key: `il/${c.slug}/circuit-24-resident-judge`,
+          jurisdiction_key: c.key,
+          office_type_id: 'trial-judge',
+          title: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit`,
+          seats: 1,
+          body_size: 1,
+          partisan: true,
+        }),
+      ),
+    ];
+    const refs: OfficeRefRow[] = [
+      makeRef({
+        slug: cookOffice.slug,
+        jurisdiction_key: 'state:IL',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: 2,
+        body_size: 2,
+        template_seats: 2,
+      }),
+      ...circuit24Counties.map((c) =>
+        makeRef({
+          slug: `il/${c.slug}/circuit-24-resident-judge`,
+          jurisdiction_key: c.key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'trial-judge',
+          seats: 1,
+          body_size: 1,
+          template_seats: 1,
+        }),
+      ),
+    ];
+    const units: BJurisdiction[] = circuit24Counties.map(
+      (c) =>
+        ({
+          source_key: c.key,
+          state: 'IL',
+          kind: 'county',
+          name: c.name,
+          census_active: true,
+        }) as BJurisdiction,
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'IL',
+      source: 'directories',
+      read_on: '2026-12-27',
+      read_at: '2026-12-27T12:00:00.000Z',
+      payload: {
+        outcomes: {
+          [IL_COOK_CIRCUIT_JUDGES.key]: 'ok',
+          [IL_SBE_OFFICIALS.key]: 'ok',
+        },
+        rows: [
+          // Overfilled Cook directory (3 > 2 seats) is skipped without locking out il-sbe-officials.
+          ...(['Alpha', 'Beta', 'Gamma'] as const).map((last) =>
+            makeRow({
+              directory: IL_COOK_CIRCUIT_JUDGES.key,
+              unit_name: 'Illinois',
+              unit_kind: null,
+              office_title: 'Judge of the Circuit Court of Cook County',
+              name: `Cook ${last}`,
+              first: 'Cook',
+              middle: null,
+              last,
+              term_start: null,
+              term_end: null,
+            }),
+          ),
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Steven Q. McKenzie',
+            first: 'Steven',
+            middle: 'Q.',
+            last: 'McKenzie',
+            roster_party: 'Democratic',
+            term_start: '2026-12-07',
+            term_end: '2032-12-06',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Steven Q. McKenzie',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Pablo F. de Castro',
+            first: 'Pablo',
+            middle: 'F.',
+            last: 'de Castro',
+            term_start: null,
+            term_end: '2030-12-02',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Pablo F. de Castro',
+            read_on: '2026-12-27',
+          }),
+          ...circuit24Counties.map((c) =>
+            makeRow({
+              directory: IL_SBE_OFFICIALS.key,
+              unit_name: c.name,
+              unit_kind: 'county',
+              office_title: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit`,
+              name: `${c.holder[0]} ${c.holder[1]}`,
+              first: c.holder[0],
+              middle: null,
+              last: c.holder[1],
+              term_start: c.termStart,
+              term_end: c.termEnd,
+              source_url: IL_SBE_JUDICIAL_PDF_URL,
+              quote: `${c.name} Resident Circuit Judge, Twenty-fourth Circuit | ${c.holder[0]} ${c.holder[1]}`,
+              read_on: '2026-12-27',
+            }),
+          ),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-27T18:00:00.000Z'),
+      refs,
+      records: new Map(offices.map((o) => [o.slug, o])),
+      units,
+      blocked: new Set(),
+    });
+
+    expect(placed.map((h) => [h.officeKey, h.directory, h.name, h.since, h.termEnd])).toEqual([
+      [
+        'il/cook-circuit-judge',
+        IL_SBE_OFFICIALS.key,
+        'Steven Q. McKenzie',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      ['il/cook-circuit-judge', IL_SBE_OFFICIALS.key, 'Pablo F. de Castro', null, '2030-12-02'],
+      [
+        'il/monroe-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Chris Hitzemann',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      [
+        'il/perry-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'James Campanella',
+        '2026-12-07',
+        '2032-12-06',
+      ],
+      [
+        'il/randolph-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Jeremy Walker',
+        null,
+        '2028-12-04',
+      ],
+      [
+        'il/washington-county/circuit-24-resident-judge',
+        IL_SBE_OFFICIALS.key,
+        'Daniel Emge',
+        null,
+        '2030-12-02',
+      ],
+    ]);
   });
 
   it('places Wisconsin municipal judges across cities, disambiguated towns, Milwaukee branches, and joint courts', () => {

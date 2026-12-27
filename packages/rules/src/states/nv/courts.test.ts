@@ -220,7 +220,7 @@ describe('Nevada courts part', () => {
       ['confirm_on_ballot', 'always', null, []],
     ]);
     expect(plan?.steps[0]?.note?.ruleCitation).toBe('NRS 3.060(1)');
-    expect(plan?.steps[3]?.note?.ruleCitation).toBe('NRS 293.177(1)');
+    expect(plan?.steps[3]?.note?.ruleCitation).toBe('NRS 293.177(1); NRS 293.256; NRS 293.2565(1)');
     expect(
       rules.runPlan('state-appellate-judge', null, '2026-01-05')?.steps[0]?.note?.ruleCitation,
     ).toBe('NRS 2.020(1)');

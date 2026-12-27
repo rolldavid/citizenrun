@@ -1,0 +1,317 @@
+# Verified post-election appointments, special/runoff election winners, and stated vacancies
+# cited from official government rosters, county election returns, and official calendars.
+# Applied in Stage 10a (`s10-derive`) to seat verified appointees and special-election winners
+# ahead of lagging chamber lists and to hold verified single-seat vacancies open from their
+# effective date.
+
+# --- Nevada (3 post-election legislative appointees + 1 judicial vacancy) ---
+
+- id: nv-2026-assembly-3-appointee
+  state: NV
+  kind: appointment
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32003'
+  seat_label: null
+  holder_name: 'Natalia Jordan'
+  party: democratic
+  effective_on: 2026-12-21
+  term_end: 2028-11-08
+  until: null
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 3: Selena Torres-Fossett resigned after being elected. Jordan (appointed) Natalia DEM 2-Year Unexpired Term.'
+  rule_citation: 'Nev. Const. art. 4, § 12'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Confirmed on 84th (2027) Session Nevada Assembly roster (https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027); appointed by Clark County Commission.'
+
+- id: nv-2026-assembly-37-appointee
+  state: NV
+  kind: appointment
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32037'
+  seat_label: null
+  holder_name: 'Richmond Warnke'
+  party: democratic
+  effective_on: 2026-12-21
+  term_end: 2028-11-08
+  until: null
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 37: Shea M. Backus was elected this office but vacated it after being appointed to the State Senate District 6 vacancy. Warnke (appointed) Richmond DEM 2-Year Unexpired Term.'
+  rule_citation: 'Nev. Const. art. 4, § 12'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Confirmed on 84th (2027) Session Nevada Assembly roster (https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027); appointed by Clark County Commission.'
+
+- id: nv-2026-senate-6-appointee
+  state: NV
+  kind: appointment
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:32006'
+  seat_label: null
+  holder_name: 'Shea M. Backus'
+  party: democratic
+  effective_on: 2026-12-21
+  term_end: 2028-11-08
+  until: null
+  source_url: https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027
+  quote: 'Backus, Shea M. Democratic No. 6 Clark (Part) Term Ends: 2028. Senator Nicole Cannizzaro resigned from the Senate on November 20th, 2026.'
+  rule_citation: 'Nev. Const. art. 4, § 12'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Appointed by Clark County Commission to fill the remainder of Nicole Cannizzaro term in Senate District 6; also noted in Clark County Elected-Cands-2026.pdf.'
+
+- id: nv-2027-district-court-8-dept-6-vacancy
+  state: NV
+  kind: vacancy
+  office_slug: nv-district-court-judge-8-department-6
+  office_type_id: trial-judge
+  seat_label: null
+  holder_name: null
+  party: null
+  effective_on: 2027-01-05
+  term_end: null
+  until: null
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'District Court Judge Department 6: Jacqueline M. Bluth will retire effective Jan. 5, 2027. The Governor will then make an appointment for the vacancy.'
+  rule_citation: 'Nev. Const. art. 6, § 20'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Eighth Judicial District Department 6 opens January 5, 2027 upon retirement of Judge Jacqueline M. Bluth pending gubernatorial appointment.'
+
+# --- Mississippi (11 December 2026 special/runoff winners + Senate District 45 vacancy) ---
+
+- id: ms-2026-house-70-winner
+  state: MS
+  kind: special_winner
+  office_type_id: state-house
+  district_key: 'tiger:sldl:28070'
+  seat_label: null
+  holder_name: 'Marcus Cheatham'
+  party: null
+  effective_on: 2026-12-09
+  term_end: 2028-01-04
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 special election runoff for Mississippi House District 70 won by Marcus Cheatham succeeding the late Representative Bo Brown.'
+  rule_citation: 'Miss. Code Ann. § 23-15-851'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Official MS Legislature XML roster still lists deceased predecessor Bo Brown as of December 27, 2026.'
+
+- id: ms-2026-house-77-winner
+  state: MS
+  kind: special_winner
+  office_type_id: state-house
+  district_key: 'tiger:sldl:28077'
+  seat_label: null
+  holder_name: 'Melissa C. Sullivan'
+  party: null
+  effective_on: 2026-12-09
+  term_end: 2028-01-04
+  until: null
+  source_url: https://www2.rankincounty.org/results/index.html
+  quote: 'State of Mississippi - Rankin County 2026 General Run Off 12/1/2026 Official Results: Special Election For State House Of Rep 77 District 77 1 Year Term: Melissa C. Sullivan 465 (59.09%), Christopher Dunn 322 (40.91%).'
+  rule_citation: 'Miss. Code Ann. § 23-15-851'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Rankin County official December 9, 2026 cumulative report and districtwide December 1 runoff returns confirm Melissa C. Sullivan succeeds the late Representative Price Wallace.'
+
+- id: ms-2026-senate-34-winner
+  state: MS
+  kind: special_winner
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:28034'
+  seat_label: null
+  holder_name: 'Johnny DuPree'
+  party: democratic
+  effective_on: 2027-01-05
+  term_end: 2028-01-04
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results
+  quote: 'December 22, 2026 special election for Mississippi Senate District 34 won outright by Johnny DuPree to succeed retired Senator Juan Barnett.'
+  rule_citation: 'Miss. Code Ann. § 23-15-851'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Official MS Senate XML roster still lists retired Senator Juan Barnett as of December 27, 2026; DuPree won over 80 percent outright without a runoff.'
+
+- id: ms-2027-senate-45-vacancy
+  state: MS
+  kind: vacancy
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:28045'
+  seat_label: null
+  holder_name: null
+  party: null
+  effective_on: 2027-01-05
+  term_end: null
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results
+  quote: 'Senate District 45 falls vacant when Senator Johnny DuPree assumes Senate District 34 following the December 22, 2026 special election.'
+  rule_citation: 'Miss. Const. art. 4, § 77'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Johnny DuPree was elected to Senate District 45 in November 2025 under redrawn boundaries and won the December 22, 2026 Senate District 34 special election after map reversion.'
+
+- id: ms-2026-district-attorney-7-winner
+  state: MS
+  kind: special_winner
+  office_slug: ms-district-attorney-district-7
+  office_type_id: district-attorney
+  seat_label: null
+  holder_name: 'Gwen Agho'
+  party: null
+  effective_on: 2026-12-09
+  term_end: 2028-01-03
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 special election runoff for Hinds County District Attorney (7th Circuit Court District) won by Gwen Agho to fill the unexpired term.'
+  rule_citation: 'Miss. Code Ann. § 23-15-843'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Unexpired term succeeding Jody Owens in the 7th Circuit Court District (Hinds County).'
+
+- id: ms-2026-chancery-11-place-3-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: chancellor-district-11
+  seat_label: 'Place 3'
+  holder_name: 'Gene D. Berry'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 nonpartisan judicial runoff for Mississippi Chancery Court District 11, Place 3 won by Gene D. Berry; four-year judicial term begins January 1, 2027.'
+  rule_citation: 'Miss. Code Ann. § 9-5-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Four-year trial judge term begins January 1, 2027 under Miss. Code Ann. § 9-5-1.'
+
+- id: ms-2026-chancery-13-place-2-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: chancellor-district-13
+  seat_label: 'Place 2'
+  holder_name: 'George Schmidt'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 nonpartisan judicial runoff for Mississippi Chancery Court District 13, Place 2 won by George Schmidt; four-year judicial term begins January 1, 2027.'
+  rule_citation: 'Miss. Code Ann. § 9-5-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Four-year trial judge term begins January 1, 2027 under Miss. Code Ann. § 9-5-1.'
+
+- id: ms-2026-chancery-16-place-1-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: chancellor-district-16
+  seat_label: 'Place 1'
+  holder_name: 'Jennifer Sekul Harris'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 nonpartisan judicial runoff for Mississippi Chancery Court District 16, Place 1 won by Jennifer Sekul Harris; four-year judicial term begins January 1, 2027.'
+  rule_citation: 'Miss. Code Ann. § 9-5-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Four-year trial judge term begins January 1, 2027 under Miss. Code Ann. § 9-5-1.'
+
+- id: ms-2026-chancery-18-place-1-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: chancellor-district-18
+  seat_label: 'Place 1'
+  holder_name: 'Michael Watts'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 nonpartisan judicial runoff for Mississippi Chancery Court District 18, Place 1 won by Michael Watts; four-year judicial term begins January 1, 2027.'
+  rule_citation: 'Miss. Code Ann. § 9-5-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Four-year trial judge term begins January 1, 2027 under Miss. Code Ann. § 9-5-1.'
+
+- id: ms-2026-chancery-20-place-1-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: chancellor-district-20
+  seat_label: 'Place 1'
+  holder_name: 'Bo Agnew'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www2.rankincounty.org/results/index.html
+  quote: 'State of Mississippi - Rankin County 2026 General Run Off 12/1/2026 Official Results: Nonpartisan Judicial Election For Chancery Court 20 Chancery District 20 Place 1 4 Year Term: Bo Agnew 9,211 (66.52%), Keri H. Carroll 4,635 (33.48%).'
+  rule_citation: 'Miss. Code Ann. § 9-5-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Rankin County official December 9, 2026 cumulative report and districtwide December 1 runoff returns confirm Bo Agnew for the four-year term beginning January 1, 2027.'
+
+- id: ms-2026-circuit-3-place-2-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: circuit-judge-district-3
+  seat_label: 'Place 2'
+  holder_name: 'Bart M. Adams'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-runoff-results
+  quote: 'December 1, 2026 nonpartisan judicial runoff for Mississippi Circuit Court District 3, Place 2 won by Bart M. Adams; four-year judicial term begins January 1, 2027.'
+  rule_citation: 'Miss. Code Ann. § 9-7-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Four-year circuit judge term begins January 1, 2027 under Miss. Code Ann. § 9-7-1.'
+
+- id: ms-2026-circuit-20-place-1-winner
+  state: MS
+  kind: special_winner
+  office_type_id: trial-judge
+  office_template: circuit-judge-district-20
+  seat_label: 'Place 1'
+  holder_name: 'Sarah Butler'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2031-01-01
+  until: null
+  source_url: https://www2.rankincounty.org/results/index.html
+  quote: 'State of Mississippi - Rankin County 2026 General Run Off 12/1/2026 Official Results: Nonpartisan Judicial Election For Circuit Court 20 Circuit District 20 Place 1 4 Year Term: Sarah Butler 7,043 (50.81%), Scott Gilbert 6,818 (49.19%).'
+  rule_citation: 'Miss. Code Ann. § 9-7-1'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Rankin County official December 9, 2026 cumulative report and districtwide December 1 runoff returns confirm Sarah Butler for the four-year term beginning January 1, 2027.'
+
+# --- District of Columbia (Council Ward 4 vacancy until special election certification) ---
+
+- id: dc-2027-council-ward-4-vacancy
+  state: DC
+  kind: vacancy
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:11004'
+  seat_label: 'Ward 4'
+  holder_name: null
+  party: null
+  effective_on: 2027-01-02
+  term_end: null
+  until: 2027-05-04
+  source_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  quote: 'Board certifies vacancy in Office of Ward 4 Member of the Council of the District of Columbia; special election to be held on April 6, 2027; tentative certification of election results Tuesday, May 4, 2027.'
+  rule_citation: 'D.C. Code § 1-204.01(d)(1)'
+  verified_on: 2026-12-27
+  next_look: 2027-05-04
+  notes: 'Ward seats receive no interim appointee under D.C. Code § 1-204.01(d)(1); Ward 4 sits empty from January 2, 2027 until the April 6, 2027 special election winner is certified (tentatively May 4, 2027).'

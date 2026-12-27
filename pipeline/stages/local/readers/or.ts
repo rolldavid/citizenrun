@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { OR_JUDGES, readOrJudges } from '../../../sources/state-local-rosters/or-judges.ts';
 import {
   OR_BLUEBOOK_CITIES,
@@ -110,6 +111,7 @@ export const READERS: readonly DirectoryReader[] = [
   [OR_TILLAMOOK_REPUBLICAN_PCP.key, (ctx) => readOrTillamookRepublicanPcp(ctx)],
   [OR_CLATSOP_PCP.key, (ctx) => readOrClatsopPcp(ctx)],
   [OR_OGEC_OFFICIALS.key, (ctx) => readOrOgecOfficials(ctx)],
+  ...countyLocalDirectoryReaders('OR'),
 ];
 
 export const GATED_READERS: readonly string[] = [

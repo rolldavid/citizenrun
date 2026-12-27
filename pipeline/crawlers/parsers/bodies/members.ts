@@ -62,6 +62,8 @@ export type BodyMember = {
   readonly quote: string;
   /** The text that states the term dates; null when no term is stated. */
   readonly termQuote: string | null;
+  /** True when a printed term field held digits that yielded no parsed date (list, do not place). */
+  readonly unparsedTerm?: true;
 };
 
 /** Why a member-like entry was not read, for the counts. */
@@ -551,6 +553,7 @@ type Found = {
   readonly memberPage: string | null;
   readonly quote: string;
   readonly termQuote: string | null;
+  readonly unparsedTerm?: true;
 };
 
 type Outcome = { readonly member: BodyMember } | { readonly skip: MemberSkip };
@@ -600,6 +603,7 @@ function finish(found: Found, keys: TextKeys): Outcome {
       memberPage: found.memberPage,
       quote,
       termQuote,
+      ...(found.unparsedTerm === true ? { unparsedTerm: true as const } : {}),
     },
   };
 }
@@ -2993,6 +2997,47 @@ function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
   return out;
 }
 
+const STREAMLINE_NEXT_ELECTION_TERM = /^\s*next\s+election(?:\s+date)?\b/iu;
+const STREAMLINE_DURATION_ONLY_TERM =
+  /^(?:(?:term(?:\s+of\s+office)?\s*[:–—-]?\s*)?\d{1,2}\s*[- ]?years?(?:\s+term)?|term\s+\d{1,2}\s*[- ]?years?)$/iu;
+const STREAMLINE_NON_EXPIRY_PHRASE =
+  /\b(?:since|began|begins|start(?:s|ed)?|elected|appointed|sworn|took\s+office|assumed\s+office|commencing|present|current|ongoing)\b|(?:-|–|—)\s*$/iu;
+
+/**
+ * Parses the value printed beside a Streamline card's `Term:` label without losing bare dates.
+ * Reads `Next election date ...` and `Term N Years` / `N years` as no term end, and flags any
+ * term value that holds digits yet yields no parsed date so callers list rather than seat it.
+ */
+export function parseStreamlineCardTerm(raw: string): {
+  readonly term: WrittenTerm | null;
+  readonly unparsedTerm: boolean;
+} {
+  const cleaned = words(raw);
+  if (cleaned === '') return { term: null, unparsedTerm: false };
+  const hasDigits = /\d/.test(cleaned);
+  if (STREAMLINE_NEXT_ELECTION_TERM.test(cleaned) || STREAMLINE_DURATION_ONLY_TERM.test(cleaned)) {
+    return { term: null, unparsedTerm: hasDigits };
+  }
+  const normalized = cleaned.replace(
+    /\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})\b/gu,
+    '$1/$2/$3',
+  );
+  const direct = termFromText(normalized) ?? termFromText(`Term ${normalized}`);
+  if (direct !== null) {
+    return { term: direct, unparsedTerm: false };
+  }
+  if (!STREAMLINE_NON_EXPIRY_PHRASE.test(normalized)) {
+    const withExpiry = termFromText(`Term expires ${normalized}`);
+    if (withExpiry !== null) {
+      return { term: withExpiry, unparsedTerm: false };
+    }
+  }
+  return { term: null, unparsedTerm: hasDigits };
+}
+
+const STREAMLINE_VACANCY_NAME =
+  /\b(?:open\s+(?:seat|position|spot)|vacan(?:t|cy)|unfilled|tbd|to\s+be\s+(?:announced|determined|elected|filled))\b/iu;
+
 function specialDistrictStreamlineMembers($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
   const group = streamlineSpecialDistrictCards($);
   if (!group) return [];
@@ -3003,6 +3048,7 @@ function specialDistrictStreamlineMembers($: CheerioAPI, pageUrl: string, keys: 
     if (
       looksPersonal(card.name) ||
       looksPersonal(card.position) ||
+      STREAMLINE_VACANCY_NAME.test(card.name) ||
       STAFF.test(card.name) ||
       STAFF.test(card.position) ||
       OTHER_ROSTER.test(card.name) ||
@@ -3026,14 +3072,19 @@ function specialDistrictStreamlineMembers($: CheerioAPI, pageUrl: string, keys: 
     if (looksPersonal(quote) || !isQuoteGrounded(quote, keys)) continue;
     let term: WrittenTerm | null = null;
     let termQuote: string | null = null;
+    let unparsedTerm = false;
     if (card.term !== null && card.termLabel !== null && !looksPersonal(card.term)) {
-      const parsedTerm = termFromText(card.term.replace(/^ends\s+/i, 'Term ends '));
-      if (parsedTerm !== null) {
+      const parsed = parseStreamlineCardTerm(card.term);
+      if (parsed.term !== null) {
         const candidateTermQuote = words(`${quote} ${card.termLabel} ${card.term}`);
         if (!looksPersonal(candidateTermQuote) && isQuoteGrounded(candidateTermQuote, keys)) {
-          term = parsedTerm;
+          term = parsed.term;
           termQuote = candidateTermQuote;
+        } else if (/\d/.test(card.term)) {
+          unparsedTerm = true;
         }
+      } else if (parsed.unparsedTerm) {
+        unparsedTerm = true;
       }
     }
     seen.add(key);
@@ -3046,6 +3097,7 @@ function specialDistrictStreamlineMembers($: CheerioAPI, pageUrl: string, keys: 
       memberPage: memberPageOf(card.header.parent('a[href]'), pageUrl),
       quote,
       termQuote,
+      ...(unparsedTerm ? { unparsedTerm: true as const } : {}),
     });
   }
   return out.length >= 2 ? out : [];

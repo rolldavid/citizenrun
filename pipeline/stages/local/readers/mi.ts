@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { MI_SOS, readMichiganSos } from '../../../sources/state-local-rosters/mi.ts';
 import {
   MI_CALHOUN_PRECINCT_DELEGATES,
@@ -120,6 +121,10 @@ import {
   readMiEvPrecinctDelegates,
 } from '../../../sources/state-local-rosters/mi-party-batch3.ts';
 
+const MI_REBUILD_KEYS: ReadonlySet<string> = new Set(
+  MI_TOWNSHIP_REBUILD_READERS.map(([key]) => key),
+);
+
 export const READERS: readonly DirectoryReader[] = [
   [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
   [MI_MAC_COUNTY_WEBSITES.key, readMiMacCountyWebsites],
@@ -177,6 +182,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...MI_BATCH23_READERS,
   [MI_CALHOUN_PRECINCT_DELEGATES.key, (ctx) => readMiCalhounPrecinctDelegates(ctx)],
+  ...countyLocalDirectoryReaders('MI').filter(([key]) => !MI_REBUILD_KEYS.has(key)),
 ];
 
 export const GATED_READERS: readonly string[] = [

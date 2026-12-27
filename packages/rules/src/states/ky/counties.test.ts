@@ -398,7 +398,7 @@ describe('Kentucky counties family rules', () => {
       'KRS 118.365(5)',
     );
     expect(template.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'KRS 118.367(1)',
+      'KRS 118.367(1); KRS 118.129',
     );
     expect(template.steps.find((s) => s.id === 'pay_filing_fee')?.note).toBeNull();
     assertRunPlanTemplate(template, 'KY');

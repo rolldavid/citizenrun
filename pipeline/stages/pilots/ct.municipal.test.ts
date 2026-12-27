@@ -221,10 +221,12 @@ describe('Connecticut municipal family', () => {
       ['Board of finance member, Andover town', 'township-officer', 6, 6, false],
       ['Collector of taxes, Andover town', 'township-officer', 1, null, false],
       ['First selectman, Andover town', 'township-board', 1, 2, false],
+      ['Planning and zoning commission member, Andover town', 'township-officer', 5, null, false],
       ['Registrar of voters, Andover town', 'township-officer', 2, 2, false],
       ['Selectman, Andover town', 'township-board', 2, 2, false],
       ['Town clerk, Andover town', 'township-officer', 1, null, false],
       ['Town treasurer, Andover town', 'township-officer', 1, 2, false],
+      ['Zoning board of appeals member, Andover town', 'township-officer', 5, null, false],
     ]);
   });
 
@@ -235,9 +237,11 @@ describe('Connecticut municipal family', () => {
       'Board of finance member, Glastonbury town',
       'Collector of taxes, Glastonbury town',
       'First selectman, Glastonbury town',
+      'Police and fire commission member, Glastonbury town',
       'Registrar of voters, Glastonbury town',
       'Town clerk, Glastonbury town',
       'Town treasurer, Glastonbury town',
+      'Zoning board of appeals member, Glastonbury town',
     ]);
   });
 
@@ -338,6 +342,12 @@ describe('Connecticut municipal family', () => {
         'Board of finance member': [['property-tax-levy', 2, 'chap_106.htm']],
         'Collector of taxes': [['property-tax-levy', 1, 'chap_204.htm']],
         ...(key === UNION ? { Constable: [] } : {}),
+        ...(key === ANDOVER
+          ? {
+              'Planning and zoning commission member': [['zoning-land-use', 3, 'chap_124.htm']],
+              'Zoning board of appeals member': [['zoning-land-use', 2, 'chap_124.htm']],
+            }
+          : {}),
         'Registrar of voters': [
           ['election-administration', 3, 'chap_146.htm'],
           ['poll-worker-appointments', 3, 'chap_146.htm'],
@@ -555,6 +565,19 @@ const TOWN_REGISTRAR_POWERS: Cited[] = [
   ],
 ];
 
+const PLANNING_ZONING_POWERS: Cited[] = [
+  ['zoning-land-use', 3, CHAP('124'), 'Conn. Gen. Stat. § 8-1(a)'],
+];
+const ZBA_POWERS: Cited[] = [['zoning-land-use', 2, CHAP('124'), 'Conn. Gen. Stat. § 8-5(a)']];
+const CT_TOWN_BOARD_KEYS = {
+  cityPz: [8, 9, 10, 15].map((n) => `city-planning-and-zoning-${String(n)}`),
+  townPz: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `town-planning-and-zoning-${String(n)}`),
+  zba: [4, 5, 6, 7, 10, 12].map((n) => `town-zoning-board-of-appeals-${String(n)}`),
+  library: [5, 6, 7, 9, 10, 11, 13].map((n) => `town-library-board-${String(n)}`),
+  policeFire: [3, 5, 6, 7, 9, 10, 11, 32].map((n) => `town-police-fire-commission-${String(n)}`),
+  sewerWater: [5, 6, 11].map((n) => `town-sewer-water-commission-${String(n)}`),
+};
+
 const CITED: Record<string, Cited[]> = {
   'hartford-mayor': [
     ['police-jail-budget', 2, HARTFORD_CHARTER, 'Hartford Charter ch. X, § 4(D)(1)'],
@@ -623,6 +646,13 @@ const CITED: Record<string, Cited[]> = {
   'union-board-of-finance': [['property-tax-levy', 2, CHAP('106'), 'Conn. Gen. Stat. § 7-344']],
   'town-constables': [],
   'union-constables': [],
+  'town-constables-2': [],
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.cityPz.map((k) => [k, PLANNING_ZONING_POWERS])),
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.townPz.map((k) => [k, PLANNING_ZONING_POWERS])),
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.zba.map((k) => [k, ZBA_POWERS])),
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.library.map((k) => [k, []])),
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.policeFire.map((k) => [k, []])),
+  ...Object.fromEntries(CT_TOWN_BOARD_KEYS.sewerWater.map((k) => [k, []])),
 };
 
 describe('Connecticut statute pass, municipal', () => {
@@ -972,6 +1002,17 @@ describe('Connecticut statute pass, municipal', () => {
       'union-board-of-finance': MAY_TOWN,
       'town-constables': MUNI_WINDOW_TERM,
       'union-constables': MAY_TOWN,
+      'town-constables-2': MUNI_WINDOW_TERM,
+      ...Object.fromEntries(
+        [
+          ...CT_TOWN_BOARD_KEYS.cityPz,
+          ...CT_TOWN_BOARD_KEYS.townPz,
+          ...CT_TOWN_BOARD_KEYS.zba,
+          ...CT_TOWN_BOARD_KEYS.library,
+          ...CT_TOWN_BOARD_KEYS.policeFire,
+          ...CT_TOWN_BOARD_KEYS.sewerWater,
+        ].map((k) => [k, MUNI_WINDOW_TERM]),
+      ),
     };
     // November town officers carry the 0-to-70-day window of § 9-187a; registrars carry the exact
     // Wednesday after the first Monday in January (§ 9-190a).
@@ -1002,9 +1043,11 @@ describe('Connecticut statute pass, municipal', () => {
       ['Board of assessment appeals member, Andover town', 3],
       ['Board of finance member, Andover town', 6],
       ['Collector of taxes, Andover town', 1],
+      ['Planning and zoning commission member, Andover town', 5],
       ['Registrar of voters, Andover town', 2],
       ['Town clerk, Andover town', 1],
       ['Town treasurer, Andover town', 1],
+      ['Zoning board of appeals member, Andover town', 5],
     ]);
     expect(officers(UNION)).toEqual([
       ['Board of assessment appeals member, Union town', 3],

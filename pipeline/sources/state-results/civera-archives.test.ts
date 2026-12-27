@@ -37,6 +37,15 @@ const PEORIA_V1: CiveraArchiveConfig = {
   newestElection: '2026-03-17',
 };
 
+const WASHTENAW_V1: CiveraArchiveConfig = {
+  tenant: 'washtenawmi',
+  state: 'MI',
+  jurisdiction: 'Washtenaw County',
+  host: 'electionarchive.washtenaw.org',
+  version: 'v1',
+  newestElection: '2025-11-04',
+};
+
 const STAGING_ARCHIVE: CiveraArchiveConfig = {
   tenant: 'adaid',
   state: 'ID',
@@ -98,97 +107,235 @@ const SYNTHETIC_V2_CSV = [
   '103,10,2026-11-03,General,,, ,52,Sanitary District Board,,503,District,Sanitary 1,11,Small District Candidate,,,1,County,Marin County,Total,true,1,,,*',
 ].join('\n');
 
-const SYNTHETIC_V1_HTML = `<!doctype html>
+// Real excerpt from https://electionarchive.peoriaelections.gov/eng/contests/search/year_from:2025/year_to:2025
+// covering <th class="candidate"> cells, won (54%), ran unopposed, ran (69%) with named write-in,
+// ran for 3 seats with .office-modifier, primary election date separation, and non_candidate rows.
+const REAL_PEORIA_V1_HTML = `<!doctype html>
 <html>
 <body>
   <table id="search_results_table">
     <tbody>
-      <tr class="election_item">
-        <td>2025</td>
-        <td>City Council Member</td>
-        <td>At-Large</td>
-        <td>General Election</td>
-        <td>
-          <div class="contest-note">5 candidates ran for 3 seats</div>
-          <table class="candidates">
-            <tbody>
-              <tr>
-                <td class="candidate"><span class="name">Alice Johnson</span> <span class="party">Nonpartisan</span></td>
-                <td class="number">4,120</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Brian Kowalski</span> <span class="party">Nonpartisan</span></td>
-                <td class="number">3,890</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Cynthia Reyes</span> <span class="party">(Write-In)</span></td>
-                <td class="number">910</td>
-              </tr>
-              <tr class="non_candidate n_all_other_votes">
-                <td class="candidate">All Other Votes</td>
-                <td class="number">45</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Registered Voters</span></td>
-                <td class="number">38,000</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Total Ballots Cast</span></td>
-                <td class="number">12,400</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Total Votes Cast</span></td>
-                <td class="number">8,965</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Under Votes</span></td>
-                <td class="number">300</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Over Votes</span></td>
-                <td class="number">12</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Blanks</span></td>
-                <td class="number">88</td>
-              </tr>
-            </tbody>
-          </table>
+      <tr id="contest-id-7046" class="contest_item general_party event_type__consolidated_general">
+        <th scope="row" class="year first" data-type="num" data-sort="20250401"><span class="date-year">2025</span><span class="date-month-day">Apr 1</span></th>
+        <td class="party_border_top">Consolidated General Election</td>
+        <td class="office">Mayor</td>
+        <td class="division"><span class="district-name-display is-dt-display-after-0"><span class="division-type-name">City</span><span class="division-type-preposition"> of </span> <span class="division-name">Chillicothe</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Michael D. Hughes</span> won (54%) against <span class="name">Timothy S. White</span>. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-7046">
+              <tbody>
+                <tr class=" candidate-id-753 is_winner Michael-D-Hughes">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/753">Michael D. Hughes</a></div><div class="party"></div></th>
+                  <td class="number">541</td>
+                  <td class="number">54.1%</td>
+                </tr>
+                <tr class=" candidate-id-4491 odd Timothy-S-White">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/4491">Timothy S. White</a></div><div class="party"></div></th>
+                  <td class="number">460</td>
+                  <td class="number">46.0%</td>
+                </tr>
+                <tr class="non_candidate Total-Votes-Cast candidate-id-4 candidate_boundary">
+                  <th class="candidate">Total Votes Cast</th>
+                  <td class="number">1,001</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Undervotes candidate-id-3 odd odd">
+                  <th class="candidate">Undervotes</th>
+                  <td class="number">12</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Overvotes candidate-id-2">
+                  <th class="candidate">Overvotes</th>
+                  <td class="number">1</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Total-Ballots-Cast candidate-id-1 odd odd">
+                  <th class="candidate">Total Ballots Cast</th>
+                  <td class="number">1,014</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Registered-Voters candidate-id-10">
+                  <th class="candidate">Registered Voters</th>
+                  <td class="number">4,237</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/7046">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
         </td>
       </tr>
-      <tr class="election_item">
-        <td>2026</td>
-        <td>Precinct Committeeperson</td>
-        <td>Ward 4 Precinct 2</td>
-        <td>Democratic Primary</td>
-        <td>
-          <div class="contest-note">2 candidates ran for 1 seat</div>
-          <table class="candidates">
-            <tbody>
-              <tr>
-                <td class="candidate"><span class="name">Denise Moore</span> <span class="party">Democratic</span></td>
-                <td class="number">215</td>
-              </tr>
-              <tr>
-                <td class="candidate"><span class="name">Evan Brooks</span> <span class="party">Democratic</span></td>
-                <td class="number">140</td>
-              </tr>
-            </tbody>
-          </table>
+      <tr id="contest-id-7115" class="contest_item general_party event_type__consolidated_general">
+        <th scope="row" class="year first" data-type="num" data-sort="20250401"><span class="date-year">2025</span><span class="date-month-day">Apr 1</span></th>
+        <td class="party_border_top">Consolidated General Election</td>
+        <td class="office">Village Mayor</td>
+        <td class="division"><span class="district-name-display is-dt-display-after-1"> <span class="division-name">Bellevue</span><span class="division-type-preposition"></span> <span class="division-type-name">Village</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Ross Pesch</span> ran unopposed. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-7115">
+              <tbody>
+                <tr class=" candidate-id-247 Ross-Pesch">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/247">Ross Pesch</a></div><div class="party">Independent</div></th>
+                  <td class="number">134</td>
+                  <td class="number">100.0%</td>
+                </tr>
+                <tr class="non_candidate Total-Votes-Cast candidate-id-4 odd odd candidate_boundary">
+                  <th class="candidate">Total Votes Cast</th>
+                  <td class="number">134</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/7115">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
         </td>
       </tr>
-      <tr class="election_item">
-        <td>2025</td>
-        <td>School Bond Referendum</td>
-        <td>District 150</td>
-        <td>General Election</td>
-        <td>
-          <table class="candidates">
-            <tbody>
-              <tr><td class="candidate"><span class="name">Yes</span></td><td class="number">6,000</td></tr>
-              <tr><td class="candidate"><span class="name">No</span></td><td class="number">4,000</td></tr>
-            </tbody>
-          </table>
+      <tr id="contest-id-7161" class="contest_item general_party event_type__consolidated_general">
+        <th scope="row" class="year first" data-type="num" data-sort="20250401"><span class="date-year">2025</span><span class="date-month-day">Apr 1</span></th>
+        <td class="party_border_top">Consolidated General Election</td>
+        <td class="office">Township Supervisor</td>
+        <td class="division"><span class="district-name-display is-dt-display-after-1"> <span class="division-name">Princeville</span><span class="division-type-preposition"></span> <span class="division-type-name">Township</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Terry Rasmussen</span> (Write-In) ran (69%) against <span class="name">Kathy Humphreys</span>. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-7161">
+              <tbody>
+                <tr class=" candidate-id-2905 Terry-Rasmussen">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/2905">Terry Rasmussen</a></div><div class="party"> (Write-In)</div></th>
+                  <td class="number">142</td>
+                  <td class="number">69.3%</td>
+                </tr>
+                <tr class=" candidate-id-4605 odd Kathy-Humphreys">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/4605">Kathy Humphreys</a></div><div class="party">Democratic</div></th>
+                  <td class="number">63</td>
+                  <td class="number">30.7%</td>
+                </tr>
+                <tr class="non_candidate Unresolved-Write-In candidate-id-578 odd odd">
+                  <th class="candidate">Unresolved Write-In</th>
+                  <td class="number">4</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Total-Votes-Cast candidate-id-4 candidate_boundary">
+                  <th class="candidate">Total Votes Cast</th>
+                  <td class="number">205</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/7161">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-7080" class="contest_item general_party event_type__consolidated_general">
+        <th scope="row" class="year first" data-type="num" data-sort="20250401"><span class="date-year">2025</span><span class="date-month-day">Apr 1</span></th>
+        <td class="party_border_top">Consolidated General Election</td>
+        <td class="office">Village Trustee<span class="office-modifier">Full 4-Year Term</span></td>
+        <td class="division"><span class="district-name-display is-dt-display-after-1"> <span class="division-name">Mapleton</span><span class="division-type-preposition"></span> <span class="division-type-name">Village</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Rodney Smith</span> and <span class="name">Teresa Baker</span> ran for 3 seats. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-7080">
+              <tbody>
+                <tr class=" candidate-id-1148 is_winner Rodney-Smith">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/1148">Rodney Smith</a></div><div class="party"></div></th>
+                  <td class="number">29</td>
+                  <td class="number">60.4%</td>
+                </tr>
+                <tr class=" candidate-id-277 odd is_winner Teresa-Baker">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/277">Teresa Baker</a></div><div class="party"></div></th>
+                  <td class="number">19</td>
+                  <td class="number">39.6%</td>
+                </tr>
+                <tr class="and-n-more">
+                  <td class="candidate"><div class="name"><a href="/contests/view/7080">...and 1 more candidates »</a></div></td>
+                  <td class="number"> </td>
+                  <td class="number"> </td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/7080">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-7194" class="contest_item non-partisan_party event_type__primary">
+        <th scope="row" class="year first" data-type="num" data-sort="20250225"><span class="date-year">2025</span><span class="date-month-day">Feb 25</span></th>
+        <td class="party_border_top">Non-Partisan Primary</td>
+        <td class="office">Mayor</td>
+        <td class="division"><span class="district-name-display is-dt-display-after-0"><span class="division-type-name">City</span><span class="division-type-preposition"> of </span> <span class="division-name">Peoria</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Rita A. Ali</span> won (52%) against 2 opponents. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-7194">
+              <tbody>
+                <tr class=" candidate-id-749 is_winner Rita-A-Ali">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/749">Rita A. Ali</a></div><div class="party"></div></th>
+                  <td class="number">6,923</td>
+                  <td class="number">52.2%</td>
+                </tr>
+                <tr class=" candidate-id-1257 odd John-L-Kelly">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/1257">John L. Kelly</a></div><div class="party"></div></th>
+                  <td class="number">5,517</td>
+                  <td class="number">41.6%</td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/7194">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>`;
+
+// Real excerpt from https://electionarchive.washtenaw.org/eng/contests/search/year_from:2025/year_to:2025
+// containing a non_candidate turnout percentage row ("48.3%") that must be skipped before parsing votes.
+const REAL_WASHTENAW_V1_HTML = `<!doctype html>
+<html>
+<body>
+  <table id="search_results_table">
+    <tbody>
+      <tr id="contest-id-12156" class="contest_item general_party event_type__general">
+        <th scope="row" class="year first" data-type="num" data-sort="20251104"><span class="date-year">2025</span><span class="date-month-day">Nov 4</span></th>
+        <td class="party_border_top">General Election</td>
+        <td class="office">Mayor</td>
+        <td class="division"><span class="district-name-display is-dt-display-after-0"><span class="division-type-name">City</span><span class="division-type-preposition"> of </span> <span class="division-name">Chelsea</span></span></td>
+        <td class="candidates_container_cell">
+          <details class="candidates_preview expand_toggle">
+            <summary class="summary-contests"><span class="name">Kate Henson</span> won (64%) against <span class="name">Julianne Chard</span>. <span role="button" class="link-style">Candidates »</span></summary>
+            <table class="candidates candidates-for-contest-id-12156">
+              <tbody>
+                <tr class=" candidate-id-2661 is_winner Kate-Henson">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/2661">Kate Henson</a></div><div class="party"></div></th>
+                  <td class="number">1,391</td>
+                  <td class="number">64.2%</td>
+                </tr>
+                <tr class=" candidate-id-8494 odd Julianne-Chard">
+                  <th class="candidate"><div class="name"><a href="/candidates/view/8494">Julianne Chard</a></div><div class="party"></div></th>
+                  <td class="number">777</td>
+                  <td class="number">35.8%</td>
+                </tr>
+                <tr class="non_candidate Rejected-Write-Ins candidate-id-2255 candidate_boundary">
+                  <th class="candidate">Rejected Write-Ins</th>
+                  <td class="number">12</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate Total-Votes-Cast candidate-id-2 odd odd">
+                  <th class="candidate">Total Votes Cast</th>
+                  <td class="number">2,168</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="non_candidate fake_slug_969253 candidate-id-190011095715">
+                  <th class="candidate">% Total Ballots Cast / Registered Voters</th>
+                  <td class="number">48.3%</td>
+                  <td class="number"> &nbsp;</td>
+                </tr>
+                <tr class="more_info"><td colspan="5"><a href="/contests/view/12156">See Details for this Contest »</a></td></tr>
+              </tbody>
+            </table>
+          </details>
         </td>
       </tr>
     </tbody>
@@ -374,50 +521,118 @@ describe('civera-archives', () => {
       expect(parseCiveraV1SeatCount('5 candidates ran for 3 seats')).toBe(3);
       expect(parseCiveraV1SeatCount('2 candidates ran for 1 seat')).toBe(1);
       expect(parseCiveraV1SeatCount('Four candidates ran for two seats')).toBe(2);
+      expect(parseCiveraV1SeatCount('Ross Pesch ran unopposed. Candidates »')).toBe(1);
+      expect(parseCiveraV1SeatCount('Andrew Almasi won unopposed. Candidates »')).toBe(1);
+      expect(
+        parseCiveraV1SeatCount('Terry Rasmussen (Write-In) ran (69%) against Kathy Humphreys.'),
+      ).toBe(1);
+      expect(parseCiveraV1SeatCount('Michael D. Hughes won (54%) against Timothy S. White.')).toBe(
+        1,
+      );
+      expect(
+        parseCiveraV1SeatCount('Edward J. Kolar III and 2 others ran (top 2 advance).'),
+      ).toBeNull();
       expect(parseCiveraV1SeatCount('No seat text here')).toBeNull();
     });
 
-    it('parses v1 HTML tables with seat counts, named write-ins, primary party, junk stripping, and referendum skipping', () => {
-      const tallies = parseCiveraV1Html(PEORIA_V1, SYNTHETIC_V1_HTML);
-      expect(tallies).toHaveLength(2);
+    it('parses real Peoria v1 HTML with <th class="candidate"> cells, seat counts, named write-ins, and junk stripping', () => {
+      const tallies = parseCiveraV1Html(PEORIA_V1, REAL_PEORIA_V1_HTML);
+      expect(tallies).toHaveLength(5);
 
-      const council = tallies.find((t) => t.contestName === 'City Council Member');
-      expect(council).toEqual({
-        contestName: 'City Council Member',
+      for (const tally of tallies) {
+        for (const cand of tally.candidates) {
+          expect(cand.name).not.toMatch(/^\d[\d,]*$/u);
+        }
+      }
+
+      const chillicotheMayor = tallies.find(
+        (t) => t.contestName === 'Mayor' && t.districtText === 'City of Chillicothe',
+      );
+      expect(chillicotheMayor).toEqual({
+        contestName: 'Mayor',
         jurisdictionText: 'Peoria County',
-        districtText: null,
+        districtText: 'City of Chillicothe',
         partyText: null,
-        electionLabel: '2025 General Election',
-        magnitude: 3,
-        candidates: [
-          { name: 'Alice Johnson', partyText: 'Nonpartisan', votes: 4120, writeIn: false },
-          { name: 'Brian Kowalski', partyText: 'Nonpartisan', votes: 3890, writeIn: false },
-          { name: 'Cynthia Reyes', partyText: null, votes: 910, writeIn: true },
-        ],
-        writeInTotal: 45,
-      });
-
-      const primary = tallies.find((t) => t.contestName === 'Precinct Committeeperson');
-      expect(primary).toEqual({
-        contestName: 'Precinct Committeeperson',
-        jurisdictionText: 'Peoria County',
-        districtText: 'Ward 4 Precinct 2',
-        partyText: 'Democratic',
-        electionLabel: '2026 Democratic Primary',
+        electionLabel: '2025 Consolidated General Election',
         magnitude: 1,
         candidates: [
-          { name: 'Denise Moore', partyText: 'Democratic', votes: 215, writeIn: false },
-          { name: 'Evan Brooks', partyText: 'Democratic', votes: 140, writeIn: false },
+          { name: 'Michael D. Hughes', partyText: null, votes: 541, writeIn: false },
+          { name: 'Timothy S. White', partyText: null, votes: 460, writeIn: false },
         ],
         writeInTotal: 0,
       });
 
-      // Year-filtered v1 read returns only 2025 contests.
-      const only2025 = parseCiveraV1Html(PEORIA_V1, SYNTHETIC_V1_HTML, {
-        yearFrom: 2025,
-        yearTo: 2025,
+      const bellevueMayor = tallies.find((t) => t.contestName === 'Village Mayor');
+      expect(bellevueMayor).toEqual({
+        contestName: 'Village Mayor',
+        jurisdictionText: 'Peoria County',
+        districtText: 'Bellevue Village',
+        partyText: null,
+        electionLabel: '2025 Consolidated General Election',
+        magnitude: 1,
+        candidates: [{ name: 'Ross Pesch', partyText: 'Independent', votes: 134, writeIn: false }],
+        writeInTotal: 0,
       });
-      expect(only2025.map((t) => t.contestName)).toEqual(['City Council Member']);
+
+      const princevilleSup = tallies.find((t) => t.contestName === 'Township Supervisor');
+      expect(princevilleSup).toEqual({
+        contestName: 'Township Supervisor',
+        jurisdictionText: 'Peoria County',
+        districtText: 'Princeville Township',
+        partyText: null,
+        electionLabel: '2025 Consolidated General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Kathy Humphreys', partyText: 'Democratic', votes: 63, writeIn: false },
+          { name: 'Terry Rasmussen', partyText: null, votes: 142, writeIn: true },
+        ],
+        writeInTotal: 4,
+      });
+
+      const mapletonTrustee = tallies.find(
+        (t) => t.contestName === 'Village Trustee Full 4-Year Term',
+      );
+      expect(mapletonTrustee).toEqual({
+        contestName: 'Village Trustee Full 4-Year Term',
+        jurisdictionText: 'Peoria County',
+        districtText: 'Mapleton Village',
+        partyText: null,
+        electionLabel: '2025 Consolidated General Election',
+        magnitude: 3,
+        candidates: [
+          { name: 'Rodney Smith', partyText: null, votes: 29, writeIn: false },
+          { name: 'Teresa Baker', partyText: null, votes: 19, writeIn: false },
+        ],
+        writeInTotal: 0,
+      });
+
+      // Exact date filter excludes the February primary and returns only April 1 contests.
+      const aprilOnly = parseCiveraV1Html(PEORIA_V1, REAL_PEORIA_V1_HTML, {
+        date: '2025-04-01',
+      });
+      expect(aprilOnly).toHaveLength(4);
+      expect(aprilOnly.some((t) => t.districtText === 'City of Peoria')).toBe(false);
+    });
+
+    it('skips Washtenaw non_candidate percentage rows before parsing votes', () => {
+      const tallies = parseCiveraV1Html(WASHTENAW_V1, REAL_WASHTENAW_V1_HTML, {
+        date: '2025-11-04',
+      });
+      expect(tallies).toEqual([
+        {
+          contestName: 'Mayor',
+          jurisdictionText: 'Washtenaw County',
+          districtText: 'City of Chelsea',
+          partyText: null,
+          electionLabel: '2025 General Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Julianne Chard', partyText: null, votes: 777, writeIn: false },
+            { name: 'Kate Henson', partyText: null, votes: 1391, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+      ]);
     });
 
     it('constructs StateResultsSource wrappers for both v1 and v2 public archives', async () => {
@@ -445,10 +660,13 @@ describe('civera-archives', () => {
       expect(v1Source.state).toBe('IL');
       expect(v1Source.status).toBe('export');
       const v1Parsed = await v1Source.parse(
-        new TextEncoder().encode(SYNTHETIC_V1_HTML),
+        new TextEncoder().encode(REAL_PEORIA_V1_HTML),
         '2025-04-01',
       );
-      expect(v1Parsed.map((t) => t.contestName)).toEqual(['City Council Member']);
+      expect(v1Parsed).toHaveLength(4);
+      expect(v1Parsed.every((t) => t.candidates.every((c) => !/^\d[\d,]*$/u.test(c.name)))).toBe(
+        true,
+      );
     });
 
     it('reads th.year data-sort dates and td.stage/office/division cells so primaries never leak into general dates', () => {
