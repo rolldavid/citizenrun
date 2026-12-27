@@ -5,6 +5,8 @@ import type { ElectionOfficeView } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { linkOf } from './contact-points.ts';
+import { filingLevelOf } from './filing-level.ts';
+import type { FilingLevel } from './filing-level.ts';
 
 // L-election-office: whom a person asks about running for an office. The desk belongs to a unit of
 // government, never to a person, and no value is ever logged.
@@ -17,17 +19,22 @@ const CHOSEN_BY_MEMBERS = [
   'pension-board',
 ] as const;
 
-/** Where a city's or a town's own clerk runs its elections, so its county is never named for it. */
-const OWN_CLERK_STATES = ['CT', 'MA', 'ME', 'MI', 'NH', 'RI', 'VT', 'WI'] as const;
-
 /** The exact districts that are a whole unit; a ward of one tells nothing of where the unit lies. */
 const WHOLE_UNIT_KEY = '^tiger:(county|place|concity|cousub|unsd|elsd|scsd):';
 
-/** More than one unit's desks hold: a few may have an address that is held back. */
+/** More than the desks of a unit hold: a few may have an address that is held back. */
 const ROWS_READ = 40;
 
-/** A live phone or page of an elections or clerk's desk, nearest unit first. */
+/**
+ * A live phone or page of an elections or clerk's desk of the office's unit, its county or its state,
+ * with what the office's own filing texts say.
+ */
 export type ElectionOfficeRow = {
+  level: FilingLevel;
+  unitKind: string;
+  unitState: string;
+  officeText: string | null;
+  trackTexts: string[];
   desk: ElectionOfficeView['desk'];
   name: string;
   kind: ElectionOfficeView['place']['kind'];
@@ -39,12 +46,18 @@ export type ElectionOfficeRow = {
 };
 
 /**
- * The view of the first desk that can be reached. Its phone and its page are never taken from two
- * desks or two units, and a row whose address is held back is as if it were not on file.
+ * The view of the first desk that can be reached, of the government filingLevelOf names. Its phone and
+ * its page are never taken from two desks or two units, and a row whose address is held back is as if
+ * it were not on file.
  */
 export function electionOfficeView(rows: readonly ElectionOfficeRow[]): ElectionOfficeView | null {
+  const [first] = rows;
+  if (first === undefined) {
+    return null;
+  }
+  const level = filingLevelOf({ ...first, state: first.unitState });
   let view: ElectionOfficeView | null = null;
-  for (const row of rows) {
+  for (const row of rows.filter((one) => one.level === level)) {
     const { desk, name, kind, state, checkedOn } = row;
     const sourceUrl = linkOf(row.sourceUrl);
     const value = row.what === 'phone' ? row.value : linkOf(row.value);
@@ -73,24 +86,37 @@ export function electionOfficeView(rows: readonly ElectionOfficeRow[]): Election
   return view;
 }
 
+/** The desk, its phones before its pages, and the surest and newest of each first. */
+function deskOrder(of: SQL): SQL {
+  return sql`array_position(${sql.param([...ELECTION_OFFICE_DESKS])}::text[], ${of}.desk),
+             ${of}.kind = 'phone' desc, ${of}.confirmation = 'confirmed' desc,
+             ${of}.checked_at desc, ${of}.source_key`;
+}
+
 /**
  * The desks electionOfficeView chooses from (L-election-office): the elections desk of the office's own
- * unit, or the clerk of a city or a town; then the elections desk of the one county its unit lies in.
- * A state or federal office belongs to the state's own unit, so no county is named for it. No rows
- * where the county is not certain, where towns run their own elections, where members choose the
- * office, and from the last day of the government on.
+ * unit, or the clerk of a city or a town; the elections desk of the one county its unit lies in; and
+ * that of its state. No rows of a county where it is not certain, and none at all where members choose
+ * the office or from the last day of the government on. Of two phones of a desk the confirmed one
+ * comes first, then the one checked last.
  */
 export function electionOfficeRowsSql(input: { officeId: string; now: Date }): SQL {
-  // index: offices_pkey, jurisdictions_pkey, districts_jurisdiction, district_overlaps_district,
-  // districts_pkey, contact_points_jurisdiction
+  // index: offices_pkey, elections_contest_key, filing_tracks_track_key, jurisdictions_pkey,
+  // jurisdictions_state, districts_jurisdiction, district_overlaps_district, districts_pkey,
+  // contact_points_jurisdiction
   return sql`with unit as materialized (
-          select j.id, j.kind, j.state, j.parent_id
+          select j.id, j.kind, j.state, j.parent_id, o.where_to_file,
+                 array(select distinct f.where_to_file
+                       from elections e join filing_tracks f on f.election_id = e.id
+                       where e.office_id = o.id and e.retired_at is null
+                         and f.where_to_file is not null) as track_texts
           from offices o join jurisdictions j on j.id = o.jurisdiction_id
           where o.id = ${input.officeId}::uuid
             and o.office_type_id <> all (${sql.param([...CHOSEN_BY_MEMBERS])}::text[])
             and ${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, input.now))} is null
         ), county as materialized (
-          -- The area of the unit, and that of the government a school system is part of.
+          -- The area of the unit, and that of the government a school system is part of. A city that
+          -- is a county of its own is its own county.
           select (array_agg(c.jurisdiction_id))[1] as id
           from unit u
           join districts a on a.jurisdiction_id in (u.id, u.parent_id) and a.retired_at is null
@@ -102,21 +128,30 @@ export function electionOfficeRowsSql(input: { officeId: string; now: Date }): S
           join districts c on c.id = w.id and c.retired_at is null
                           and starts_with(c.source_key, 'tiger:county:')
           where u.kind in ('city', 'township', 'school_district', 'special_district')
-            and u.state <> all (${sql.param([...OWN_CLERK_STATES])}::text[])
           having count(distinct c.id) = 1
         )
-        select p.desk, j.name, j.kind, j.state::text as state, p.kind as what, p.value,
+        select n.level, u.kind as "unitKind", u.state::text as "unitState",
+               u.where_to_file as "officeText", u.track_texts as "trackTexts",
+               p.desk, j.name, j.kind, j.state::text as state, p.kind as what, p.value,
                p.source_page as "sourceUrl", p.checked_at::text as "checkedOn"
-        from (select id, 0 as far from unit union all select id, 1 from county) n
+        from unit u
+        cross join lateral (
+          select u.id, 'own' as level
+          union all select id, 'county' from county
+          union all select s.id, 'state' from jurisdictions s
+                    where s.state = u.state and s.kind = 'state') n
         join jurisdictions j on j.id = n.id
-        join contact_points p on p.jurisdiction_id = j.id and p.retired_at is null
-        where (n.far = 0 or (j.kind = 'county' and j.retired_at is null and j.ended_on is null))
-          and p.owner_kind = 'unit' and p.refused_at is null
-          and p.kind in ('phone', 'contact_page')
-          and (p.desk = 'elections' or (p.desk = 'clerk' and j.kind in ('city', 'township')))
-        order by n.far, array_position(${sql.param([...ELECTION_OFFICE_DESKS])}::text[], p.desk),
-                 p.kind = 'phone' desc, p.source_key
-        limit ${ROWS_READ}`;
+                            and (j.id = u.id or (j.retired_at is null and j.ended_on is null))
+        cross join lateral (
+          select c.* from contact_points c
+          where c.jurisdiction_id = j.id and c.retired_at is null
+            and c.owner_kind = 'unit' and c.refused_at is null
+            and c.kind in ('phone', 'contact_page')
+            and (c.desk = 'elections'
+                 or (c.desk = 'clerk' and j.id = u.id and j.kind in ('city', 'township')))
+          order by ${deskOrder(sql`c`)}
+          limit ${ROWS_READ}) p
+        order by n.level, ${deskOrder(sql`p`)}`;
 }
 
 /** The election office of one office; null when none is certain or on file. */

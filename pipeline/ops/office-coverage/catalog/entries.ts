@@ -375,6 +375,8 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       owner: 'pipeline/s09-people',
       grain: 'office',
       upstream: [
+        'offices.where_to_file',
+        'filing_tracks.where_to_file',
         'contact_points.owner_kind',
         'contact_points.owner_key',
         'contact_points.kind',
@@ -385,7 +387,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       ],
       dimensions: ['run'],
       freshness: 'reference',
-      note: 'The elections desk of the unit, or the clerk of a city or a town, else the elections desk of its one certain county; never said to be who takes the filing.',
+      note: 'The desk of the government whose officer the filing text of the office, or the rule of its state, names: the unit, its one certain county or its state; never said to be who takes the filing.',
     },
   ),
   proof('office.proof', ['OfficeSummary#fieldMeta.**', 'OfficeDetail#fieldMeta.**'], {

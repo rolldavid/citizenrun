@@ -3,6 +3,8 @@ import type { NewContactPointRow } from '@citizenrun/db';
 import {
   insertDeclaration,
   insertDistrict,
+  insertElection,
+  insertFilingTrack,
   insertJurisdiction,
   insertOffice,
 } from '@citizenrun/db/testing';
@@ -84,14 +86,26 @@ async function desk(
   });
 }
 
-/** What the page and the plan of an office of the unit name; the two are always one answer. */
-async function named(owner: Unit, officeTypeId: string): Promise<ElectionOfficeView | null> {
+/**
+ * What the page and the plan of an office of the unit name; the two are always one answer. The office
+ * may say itself where to file, or its filing track may.
+ */
+async function named(
+  owner: Unit,
+  officeTypeId: string,
+  says: { office?: string; track?: string } = {},
+): Promise<ElectionOfficeView | null> {
   const { deps } = testApp;
   const office = await insertOffice(deps.db, {
     jurisdictionId: owner.id,
     districtId: owner.districtId,
     officeTypeId,
+    whereToFile: says.office ?? null,
   });
+  if (says.track !== undefined) {
+    const election = await insertElection(deps.db, { officeId: office.id });
+    await insertFilingTrack(deps.db, { electionId: election.id, whereToFile: says.track });
+  }
   const response = await testApp.request.get(`/v1/offices/${office.id}`);
   expect(response.status).toBe(200);
   const { electionOffice } = OfficeDetailSchema.parse(await response.json());
@@ -123,19 +137,96 @@ async function ohioCounty(): Promise<Unit> {
 }
 
 describe('the election office of an office', () => {
-  it("is the city's own before its county's, and the elections desk before the clerk", async () => {
+  it("is that of the officer who takes the filing, the city's own or its county's", async () => {
     const county = await ohioCounty();
     const city = await unit('city', 'Fixture Alder city', 'OH');
     await liesIn(city, county);
-    expect(await named(city, 'mayor')).toEqual({
+    await desk(city, '(336) 555-7001');
+    const itsCounty = {
       desk: 'elections',
       place: { name: OHIO.name, kind: 'county', state: 'OH' },
       phone: OHIO.phone,
       pageUrl: null,
       sourceUrl: PAGE,
       checkedOn: '2026-12-20',
-    });
+    };
+    const itsOwn = { place: { name: 'Fixture Alder city' }, phone: '(336) 555-7001' };
+    // The law of the state sends every city's candidates to the county.
+    expect(await named(city, 'mayor')).toEqual(itsCounty);
+    expect(await named(city, 'city-council', { office: 'the board of elections' })).toEqual(
+      itsCounty,
+    );
+    expect(await named(city, 'city-officer', { office: 'the city clerk' })).toMatchObject(itsOwn);
+    // Its page says nothing of the officer, its filing rule does.
+    expect(await named(city, 'trial-judge', { track: 'the city clerk' })).toMatchObject(itsOwn);
+  });
 
+  it("is never the county's where the local clerk takes the filing", async () => {
+    for (const [kind, state, office] of [
+      ['township', 'MN', 'the municipal clerk'],
+      ['township', 'IL', 'the township clerk'],
+      ['city', 'MS', 'the clerk of the municipality'],
+      ['city', 'UT', 'the city recorder or town clerk'],
+      ['city', 'CO', 'the clerk'],
+      ['city', 'TX', 'the city secretary'],
+    ] as const) {
+      const county = await unit('county', `Fixture ${state} ${kind} County`, state);
+      await desk(county, OHIO.phone);
+      const place = await unit(kind, `Fixture ${state} ${kind}`, state);
+      await liesIn(place, county);
+      const types =
+        kind === 'city'
+          ? (['mayor', 'city-council'] as const)
+          : (['township-board', 'township-officer'] as const);
+      expect(await named(place, types[0], { office }), state).toBeNull();
+      // Nothing is said of this one, and the state's rules send no such office to the county.
+      expect(await named(place, types[1]), state).toBeNull();
+    }
+  });
+
+  it("is the state's where the state takes the filing of a local office", async () => {
+    const county = await ohioCounty();
+    const school = await unit('school_district', 'Fixture Alder School District', 'OH');
+    await liesIn(school, county);
+    const office = 'the Secretary of State';
+    expect(await named(school, 'school-board', { office })).toBeNull();
+    await desk(await unit('state', 'Ohio', 'OH'), '(336) 555-7030');
+    expect(await named(school, 'school-superintendent', { office })).toMatchObject({
+      place: { name: 'Ohio', kind: 'state' },
+      phone: '(336) 555-7030',
+    });
+  });
+
+  it('is nobody in Louisiana, whose parish desk does not take the filing', async () => {
+    const parish = await unit('county', 'Fixture Parish', 'LA');
+    await desk(parish, OHIO.phone);
+    const city = await unit('city', 'Fixture Bayou city', 'LA');
+    await liesIn(city, parish);
+    const office = 'the clerk of court for the parish in which the candidate is registered to vote';
+    expect(await named(parish, 'sheriff', { office })).toBeNull();
+    expect(await named(parish, 'county-assessor')).toBeNull();
+    expect(await named(city, 'mayor', { office })).toBeNull();
+  });
+
+  it('has the phone that is confirmed, then the one checked last', async () => {
+    const county = await unit('county', OHIO.name, 'OH');
+    const late = { checkedAt: '2026-12-19', confirmation: 'single_source' } as const;
+    await desk(county, '(336) 555-7061', {
+      ...late,
+      sourceKey: 'fixture-b',
+      checkedAt: '2021-03-01',
+    });
+    await desk(county, '(336) 555-7062', { ...late, sourceKey: 'fixture-c' });
+    expect(await named(county, 'sheriff')).toMatchObject({
+      phone: '(336) 555-7062',
+      checkedOn: '2026-12-19',
+    });
+    await desk(county, '(336) 555-7063', { sourceKey: 'fixture-d', checkedAt: '2026-01-05' });
+    expect(await named(county, 'county-clerk')).toMatchObject({ phone: '(336) 555-7063' });
+  });
+
+  it("is a city's elections desk before its clerk's", async () => {
+    const city = await unit('city', 'Fixture Alder city', 'MN');
     await desk(city, '(336) 555-7001', { desk: 'main_office' });
     await desk(city, '(336) 555-7002', { desk: 'clerk' });
     expect(await named(city, 'city-council')).toMatchObject({
@@ -151,7 +242,7 @@ describe('the election office of an office', () => {
       pageUrl: 'https://city.example.test/clerk',
     });
     await desk(city, '(336) 555-7003');
-    expect(await named(city, 'mayor')).toMatchObject({
+    expect(await named(city, 'trial-judge')).toMatchObject({
       desk: 'elections',
       phone: '(336) 555-7003',
       pageUrl: null,
@@ -229,7 +320,7 @@ describe('the election office of an office', () => {
   });
 
   it('is never read from a row that is retired, refused, private or of another desk', async () => {
-    const city = await unit('city', 'Fixture Cedar city', 'OH');
+    const city = await unit('city', 'Fixture Cedar city', 'MN');
     expect(await named(city, 'mayor')).toBeNull();
     const at = new Date('2026-12-21T00:00:00.000Z');
     await desk(city, '(336) 555-7040', { retiredAt: at });
@@ -243,7 +334,7 @@ describe('the election office of an office', () => {
   });
 
   it('is nobody where members choose the office, or its government has ended', async () => {
-    const city = await unit('city', 'Fixture Dogwood city', 'OH');
+    const city = await unit('city', 'Fixture Dogwood city', 'MN');
     await desk(city, '(336) 555-7050');
     expect(await named(city, 'pension-board')).toBeNull();
     expect(await named(city, 'mayor')).not.toBeNull();
