@@ -377,6 +377,8 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.like');
         case 'unlike':
           return t('ui.optimistic.unlike');
+        case 'logOut':
+          return t('errors:generic');
         case 'run':
           return t('ui.optimistic.run');
         case 'repost':
