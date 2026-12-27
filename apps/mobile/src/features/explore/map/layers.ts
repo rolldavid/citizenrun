@@ -340,7 +340,8 @@ export function buildDistrictMapLayers(
             layout: {
               'symbol-placement': 'line',
               'symbol-spacing': tokens.dims.labelSize,
-              'text-field': '•',
+              // Of the first glyphs of the font, which every name asks for anyway.
+              'text-field': '·',
               'text-font': [MAP_FONTS.regular],
               'text-size': tokens.dims.labelSize,
               'text-allow-overlap': true,
