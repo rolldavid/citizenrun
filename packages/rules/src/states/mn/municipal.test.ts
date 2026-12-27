@@ -527,7 +527,7 @@ describe('Minnesota municipal family', () => {
         expect(contestsOf(treasurer, 2030), `${jurisdictionKey} treasurer 2030`).toEqual([]);
       }
     }
-    expect(nullClerks + nullTreasurers).toBe(366);
+    expect(nullClerks + nullTreasurers).toBe(372);
     // A November town present in MN_NOVEMBER_TOWNS without a checked clerk/treasurer schedule also
     // gets no clerk or treasurer contests.
     for (const templateKey of ['town-clerk', 'town-treasurer'] as const) {

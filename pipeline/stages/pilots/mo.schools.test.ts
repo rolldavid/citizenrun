@@ -721,4 +721,42 @@ describe('Missouri statute pass, school', () => {
       expect(run.expand.offices.filter((o) => types.includes(o.office_type_id))).toEqual([]);
     }
   });
+
+  it('marks April school and community college boards nonpartisan while holding St. Charles County and council-appointed boards', () => {
+    for (const [run, title] of [
+      [mergedMetro, "Lee's Summit R-VII School District Board of Education"],
+      [mergedMetro, 'Independence 30 School District Board of Education'],
+      [mergedPemiscot, 'Pemiscot County R-III School District Board of Education'],
+      [mergedPemiscot, 'Pemiscot Co Special Sch Dist Board of Education'],
+    ] as const) {
+      const office = officeTitled(run, title);
+      expect(office.partisan, title).toBe(false);
+      expect(office.field_meta['partisan']?.rule_citation, title).toBe(
+        'RSMo 115.341; RSMo 115.121.3',
+      );
+    }
+
+    for (const title of [
+      'St Charles Co Cmty College Board of Trustees',
+      'Metropolitan Community Colleges Board of Trustees',
+      'St.louis Community College Board of Trustees',
+    ]) {
+      const office = officeTitled(mergedMetro, title);
+      expect(office.partisan, title).toBe(false);
+      expect(office.field_meta['partisan']?.rule_citation, title).toBe(
+        'RSMo 178.840.1; RSMo 115.341',
+      );
+    }
+
+    // St. Charles County districts may print a party label from 2028 (RSMo 162.082.4), and St.
+    // Louis County Special School District is chosen by a governing council (RSMo 162.867.2).
+    for (const title of [
+      'Francis Howell R-III School District Board of Education',
+      'St Louis Co Special Sch Dt',
+    ]) {
+      const office = officeTitled(mergedMetro, title);
+      expect(office.partisan, title).toBeNull();
+      expect(office.field_meta['partisan'], title).toBeUndefined();
+    }
+  });
 });

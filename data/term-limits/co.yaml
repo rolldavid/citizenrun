@@ -1,0 +1,84 @@
+schema_version: 1
+state: 'CO'
+rules:
+  - office_type: 'state-senate'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. V, sec. 3(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no senator shall serve more than two consecutive terms in the senate, and no representative shall serve more than four consecutive terms in the house of representatives.'
+  - office_type: 'state-house'
+    max_consecutive_terms: 4
+    term_years: 2
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. V, sec. 3(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no senator shall serve more than two consecutive terms in the senate, and no representative shall serve more than four consecutive terms in the house of representatives.'
+  - office_type: 'governor'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. IV, sec. 1(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+  - office_type: 'statewide-executive-other'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. IV, sec. 1(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+  - office_type: 'secretary-of-state'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. IV, sec. 1(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+  - office_type: 'state-treasurer'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. IV, sec. 1(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+  - office_type: 'attorney-general'
+    max_consecutive_terms: 2
+    term_years: 4
+    partial_term_rule: 'half_or_more'
+    citation: 'Colo. Const. art. IV, sec. 1(2)'
+    source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+    quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+publications:
+  - chamber: 'upper'
+    url: 'https://content.leg.colorado.gov/publications/senate-term-limits'
+    publisher: 'Colorado General Assembly'
+    notes: 'Published per General Assembly; lists Senate district, sworn-in date, term-limit year, and next election year. An asterisk marks a vacancy or partial-term vacancy fill; a previous assembly edition is withheld once a new assembly convenes.'
+  - chamber: 'lower'
+    url: 'https://content.leg.colorado.gov/publications/house-term-limits'
+    publisher: 'Colorado General Assembly'
+    notes: 'Published per General Assembly; lists House district, sworn-in date, and term-limit year. An asterisk marks a vacancy or partial-term vacancy fill; a previous assembly edition is withheld once a new assembly convenes.'
+session_starts:
+  - assembly: 72
+    election_year: 2018
+    sworn_in: '2019-01-04'
+    source_url: 'https://content.leg.colorado.gov/publications/senate-term-limits'
+  - assembly: 73
+    election_year: 2020
+    sworn_in: '2021-01-13'
+    source_url: 'https://content.leg.colorado.gov/publications/senate-term-limits'
+  - assembly: 74
+    election_year: 2022
+    sworn_in: '2023-01-09'
+    source_url: 'https://content.leg.colorado.gov/publications/senate-term-limits'
+  - assembly: 75
+    election_year: 2024
+    sworn_in: '2025-01-08'
+    source_url: 'https://content.leg.colorado.gov/publications/senate-term-limits'
+  - assembly: 76
+    election_year: 2026
+    sworn_in: '2027-01-11'
+    source_url: 'https://leg.colorado.gov/bills/hjr26-1031'
+assembly: null
+members: []
