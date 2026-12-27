@@ -35,6 +35,10 @@ import {
   readNcNccdaAttorneys,
 } from '../../../sources/state-local-rosters/nc-nccda-attorneys.ts';
 import {
+  NC_COURTS_JUDGES,
+  readNcCourtsJudges,
+} from '../../../sources/state-local-rosters/nc-courts.ts';
+import {
   NC_DEMOCRATIC_COUNTY_CHAIRS,
   readNcDemocraticCountyChairs,
   NC_BUNCOMBE_DEMOCRATIC_COMMITTEE,
@@ -52,6 +56,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NC_BUNCOMBE_DEMOCRATIC_COMMITTEE.key, readBuncombeDemocraticCommittee],
   [NC_NCARD_REGISTERS.key, readNcNcardRegisters],
   [NC_NCCDA_ATTORNEYS.key, readNcNccdaAttorneys],
+  [NC_COURTS_JUDGES.key, (ctx) => readNcCourtsJudges(ctx)],
   [NC_DEMOCRATIC_OFFICERS.key, (ctx) => readNcDemocraticOfficers(ctx)],
   [NC_REPUBLICAN_OFFICERS.key, (ctx) => readNcRepublicanOfficers(ctx)],
 ];
