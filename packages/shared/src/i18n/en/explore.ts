@@ -139,11 +139,9 @@ export const explore = {
     body: 'Show every level, or try fewer filters.',
   },
   visitor: {
-    zipCover_one: '{{count}} elected office covers some or all of ZIP {{zip}}.',
-    zipCover_other: '{{count}} elected offices cover some or all of ZIP {{zip}}.',
-    zipBody: 'A ZIP code can cross district lines. Sign up to see exactly which are yours.',
-    zipCenter: 'Based on the center of this ZIP code.',
-    seeMine: 'See my districts',
+    // A ZIP code can cross district lines. The heading over this line has the code and the count.
+    zipSome: 'Some may not be yours.',
+    seeMine: 'Sign up to see which are',
     listEnd: 'Sign up to see more offices',
     listEndBody: 'Without an account, a list stops here.',
   },

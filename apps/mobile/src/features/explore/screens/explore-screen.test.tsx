@@ -1780,7 +1780,7 @@ describe('ExploreScreenView', () => {
       }
     });
 
-    it('says how many offices cover the ZIP code, that it is not exact, and the way on', () => {
+    it('says the ZIP code and its count once, that it is not exact, and the way on', () => {
       for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
         const onClear = vi.fn<() => void>();
         const ready = readyOf(fixtures.exploreVisitorZip);
@@ -1792,11 +1792,15 @@ describe('ExploreScreenView', () => {
         );
         gridAt(viewport[0]);
         const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
-        expect(card.textContent).toContain('38 elected offices cover');
+        expect(card.textContent).toBe('Some may not be yours. Sign up to see which are');
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
+          'Offices near 00000',
+        );
         fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipClear));
         expect(onClear).toHaveBeenCalledTimes(1);
-        fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp));
-        expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp).getAttribute('href')).toBe(
+          '/sign-in?next=%2Fexplore',
+        );
       }
     });
 
