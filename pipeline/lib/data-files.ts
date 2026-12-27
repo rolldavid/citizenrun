@@ -44,6 +44,7 @@ import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { validateTermLimitsDir } from './data-files-term-limits.ts';
+import { loadVoteDesk } from './data-files-vote-desk.ts';
 import {
   allSites,
   hostOf,
@@ -2701,6 +2702,45 @@ export function loadCountyLocalDirectoriesSync(
   return deepFreeze(rows);
 }
 
+// --- data/vote-desk.yaml ---
+
+export {
+  VOTE_DESK_FILE,
+  VOTE_DESK_PAPER_KINDS,
+  VOTE_DESK_UNOPPOSED_CLASSES,
+  VOTE_DESK_VERIFICATIONS,
+  VoteDeskBodyCalendarSchema,
+  VoteDeskCalendarEntrySchema,
+  VoteDeskCalendarIdSchema,
+  VoteDeskFileSchema,
+  VoteDeskPaperEntrySchema,
+  VoteDeskPlaceCalendarSchema,
+  VoteDeskSeatShareEntrySchema,
+  VoteDeskVoteDaySchema,
+  duePapersOn,
+  evaluateMissingPaperAlarms,
+  indexVoteDesk,
+  loadVoteDesk,
+  loadVoteDeskSync,
+  planSeatDeskEntry,
+} from './data-files-vote-desk.ts';
+export type {
+  VoteDeskBodyCalendar,
+  VoteDeskCalendarEntry,
+  VoteDeskDuePaper,
+  VoteDeskFile,
+  VoteDeskIndex,
+  VoteDeskMissingPaperAlarm,
+  VoteDeskPaperEntry,
+  VoteDeskPaperKind,
+  VoteDeskPaperObservation,
+  VoteDeskPlaceCalendar,
+  VoteDeskSeatPlan,
+  VoteDeskSeatShareEntry,
+  VoteDeskUnopposedClass,
+  VoteDeskVerification,
+} from './data-files-vote-desk.ts';
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2749,6 +2789,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
+    voteDesk: loadVoteDesk,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

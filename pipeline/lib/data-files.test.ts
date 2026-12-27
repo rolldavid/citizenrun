@@ -93,6 +93,9 @@ import {
   CountyLocalDirectoriesFileSchema,
   loadCountyLocalDirectories,
   loadCountyLocalDirectoriesSync,
+  VOTE_DESK_FILE,
+  loadVoteDesk,
+  loadVoteDeskSync,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3738,5 +3741,23 @@ describe('data/county-local-directories.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('data/vote-desk.yaml', () => {
+  it('validates the committed vote-desk tables and registers voteDesk in DATA_FILE_LOADERS', async () => {
+    const file = await loadVoteDesk();
+    expect(file).not.toBeNull();
+    expect(file?.calendars).toHaveLength(115);
+    expect(file?.calendars.filter((entry) => entry.scope === 'body_kind')).toHaveLength(40);
+    expect(file?.calendars.filter((entry) => entry.scope === 'place')).toHaveLength(75);
+    expect(file?.papers).toHaveLength(118);
+    expect(file?.seats_up).toHaveLength(70);
+    expect(file?.seats_up.filter((entry) => entry.in_spring_queue)).toHaveLength(60);
+    expect(file?.seats_up.filter((entry) => !entry.in_spring_queue)).toHaveLength(10);
+    expect(Object.isFrozen(file)).toBe(true);
+    expect(loadVoteDeskSync()).toEqual(file);
+    expect(DATA_FILE_LOADERS['voteDesk']).toBe(loadVoteDesk);
+    expect(VOTE_DESK_FILE).toBe('vote-desk.yaml');
   });
 });
