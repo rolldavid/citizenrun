@@ -88,7 +88,7 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|constitutional amendment|local option|ballot (?:measure|question)|referendum|constable)\b|^president$/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|constitutional amendment|local option|ballot (?:measure|question)|referendum)\b|^president$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -309,6 +309,45 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
   return (
     normTitle.endsWith(`, ${label} ${String(num)}`) ||
     normTitle.endsWith(` ${label} ${String(num)}`)
+  );
+}
+
+const KY_COMPASS_DISTRICTS: ReadonlySet<string> = new Set([
+  'central',
+  'eastern',
+  'western',
+  'northeast',
+  'northwest',
+  'southeast',
+  'southwest',
+  'east',
+  'north',
+  'south',
+  'west',
+]);
+
+function kyConstableSeatMatches(
+  office: ContestOffice,
+  unitKey: string,
+  district:
+    | { readonly kind: 'num'; readonly num: number }
+    | { readonly kind: 'compass'; readonly name: string },
+): boolean {
+  if (district.kind === 'num') {
+    return seatMatches(office, unitKey, 'district', district.num);
+  }
+  const slugLabel = `${district.name}-district`;
+  if (
+    office.districtKey === `parent_fallback:${unitKey}:${slugLabel}` ||
+    office.districtKey.endsWith(`:${slugLabel}`) ||
+    office.slug.endsWith(`-${slugLabel}`)
+  ) {
+    return true;
+  }
+  const normTitle = normaliseOfficeText(office.title);
+  return (
+    normTitle.endsWith(`, ${district.name} district`) ||
+    normTitle.endsWith(` ${district.name} district`)
   );
 }
 
@@ -586,6 +625,81 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
         );
       }
       return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'county-constable',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?constable(?: (?:(?<ord>\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth) (?:magisterial )?(?:district|dist)|(?:magisterial )?(?:district|dist) (?<n>\d{1,2})|(?<compass>northeast|northwest|southeast|southwest|central|eastern|western|east|north|south|west)(?: magisterial)?(?: (?:district|dist))?)(?: (?:district [a-z]|\d{1,2}(?:st|nd|rd|th) (?:magisterial )?(?:district|dist)))?)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const named = m.groups?.['county'] ?? '';
+      const compassRaw = (m.groups?.['compass'] ?? '').toLowerCase();
+      const ordRaw = m.groups?.['ord'] ?? '';
+      const numRaw = m.groups?.['n'] ?? '';
+      const distNum =
+        ordRaw !== ''
+          ? parseOrdOrNum(ordRaw)
+          : numRaw !== ''
+            ? parseOrdOrNum(numRaw)
+            : readNumber(m, row);
+      const compassFromDistrict =
+        compassRaw === '' && row.district_text !== null
+          ? (/\b(northeast|northwest|southeast|southwest|central|eastern|western|east|north|south|west)\b/iu
+              .exec(normaliseOfficeText(row.district_text))?.[1]
+              ?.toLowerCase() ?? '')
+          : compassRaw;
+      const district:
+        | { readonly kind: 'num'; readonly num: number }
+        | { readonly kind: 'compass'; readonly name: string }
+        | null =
+        compassFromDistrict !== '' && KY_COMPASS_DISTRICTS.has(compassFromDistrict)
+          ? { kind: 'compass', name: compassFromDistrict }
+          : distNum !== null
+            ? { kind: 'num', num: distNum }
+            : null;
+      if (district === null) return null;
+
+      const base = countyBase(named) || countyBase(row.jurisdiction_text ?? '');
+      if (base === 'jefferson' || base === 'fayette') {
+        const metroUnit = parse.jurisdictions.find(
+          (unit) =>
+            unit.kind === 'city' &&
+            (base === 'jefferson'
+              ? /louisville\/jefferson county metro/u.test(normaliseOfficeText(unit.name))
+              : /lexington-fayette urban county/u.test(normaliseOfficeText(unit.name))),
+        );
+        if (metroUnit !== undefined) {
+          const metroSeats = parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === metroUnit.key &&
+              office.officeTypeId === 'county-row-other' &&
+              /\bconstable\b/u.test(normaliseOfficeText(office.title)),
+          );
+          const placed = pickOne(
+            metroSeats.filter((office) => kyConstableSeatMatches(office, metroUnit.key, district)),
+            row,
+            parse,
+          );
+          if (placed !== null) return placed;
+        }
+      }
+
+      const county = kyCounty(named, row, parse);
+      if (county === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-row-other' &&
+          /\bconstable\b/u.test(normaliseOfficeText(office.title)),
+      );
+      return pickOne(
+        seats.filter((office) => kyConstableSeatMatches(office, county.key, district)),
+        row,
+        parse,
+      );
     },
   },
   {

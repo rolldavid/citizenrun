@@ -70,6 +70,12 @@ const laContext: ParseContext = {
       parentKey: null,
     },
     {
+      key: 'census:149224',
+      kind: 'special_district',
+      name: 'Greater Lafourche Port Commission',
+      parentKey: null,
+    },
+    {
       key: 'party:LA:22001:democratic',
       kind: 'party',
       name: 'Acadia Parish Democratic Party',
@@ -264,6 +270,13 @@ const laContext: ParseContext = {
       'soil-water-conservation-board',
       'census:300001',
       'census:300001',
+    ),
+    office(
+      'la-greater-lafourche-port-division-a',
+      'Greater Lafourche Port Commission, Division A',
+      'special-district-other',
+      'census:149224',
+      'parent_fallback:census:149224:division-a',
     ),
     office(
       'la-acadia-jp-ward-2',
@@ -500,6 +513,13 @@ describe('Louisiana results contest map', () => {
         district: 'City Court, City of Tallulah',
         jurisdiction: 'City of Tallulah',
         slug: 'la-tallulah-city-judge',
+      },
+      {
+        rule: 'greater-lafourche-port-commission',
+        office: 'Member, Greater Lafourche Port Commission',
+        district: 'Div. A',
+        jurisdiction: 'Lafourche',
+        slug: 'la-greater-lafourche-port-division-a',
       },
       {
         rule: 'municipal',
