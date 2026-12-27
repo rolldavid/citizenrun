@@ -271,6 +271,7 @@ Douglas,Pct 2,State Treasurer,,REP,Steven Johnson,40000
     expect(KS_OPENELECTIONS_DATES).toEqual(['2024-11-05', '2026-11-03']);
     expect(STATE_RESULTS_SOURCES.KS?.map((s) => s.id)).toEqual([
       'ks-sos-results',
+      'ks-local-results',
       'openelections-county-officers',
       'county-archive-official',
     ]);
