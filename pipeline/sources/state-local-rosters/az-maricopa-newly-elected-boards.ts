@@ -255,7 +255,6 @@ function preservedRead(
  * office on 2027-01-01, preserving the last good bucket snapshot or verified 2026-12-26 seed
  * if the live page is retired or unavailable.
  */
-export const AZ_MARICOPA_NEWLY_ELECTED_BOARDS_URL = AZ_MARICOPA_NEWLY_ELECTED_BOARDS_URL;
 export async function readAzMaricopaNewlyElectedBoards(
   ctx: RunContext,
   options: { readonly previousRows?: readonly DirectoryRow[] } = {},

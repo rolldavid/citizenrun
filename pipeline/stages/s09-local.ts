@@ -13,13 +13,14 @@ import { directoryCheck, directoryDetail, directorySchedule } from './local/dire
 import {
   CARRIED_DIRECTORY_OUTCOMES,
   LOCAL_TERM_END_HOLD_DAYS,
+  evaluateCaliforniaTermGuard,
   evaluateLocalTermHold,
   isRosterReadKept,
   isSourceDeferredByEditionDate,
   shouldKeepPreviousDirectoryRows,
+  type CaliforniaTermCategory,
   type LocalTermHoldResult,
 } from './local/roster-retention.ts';
-import type { CaliforniaTermCategory } from './local/roster-retention.ts';
 import {
   BElectionSchema,
   BResultSchema,
@@ -259,6 +260,8 @@ import {
   isNjDcaTermCorroborated,
   njPeriod,
 } from '../sources/state-local-rosters/nj-mayors.ts';
+import { MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle } from '../sources/munibit-directory.ts';
+import { CA_ROSTER } from '../sources/state-local-rosters/ca.ts';
 import {
   NJ_DOS_COUNTY_CLERKS,
   njCountyClerkTitle,

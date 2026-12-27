@@ -198,7 +198,6 @@ export function boroughFact(
     }
   }
 
->>>>>>> data/nj-mayors-stay-and-finance-dates
   return {
     county,
     geoid: String(34000 + 2 * index - 1),
