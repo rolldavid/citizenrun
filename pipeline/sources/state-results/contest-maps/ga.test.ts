@@ -467,4 +467,137 @@ describe('GA results contest map', () => {
     expect(resolveOffice(row('County ESPLOST Referendum'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'FL' })).toBeNull();
   });
+
+  it('maps Georgia Superior Court variants with misspellings, aliases, Spanish tails, and seat tags cleanly', () => {
+    const extraOffices: readonly ContestOffice[] = [
+      ...OFFICES,
+      {
+        slug: 'ga-sup-alcovy',
+        title: 'Judge of the Superior Court, Alcovy Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-alcovy-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 5,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-chattahoochee',
+        title: 'Judge of the Superior Court, Chattahoochee Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-chattahoochee-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 7,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-ogeechee',
+        title: 'Judge of the Superior Court, Ogeechee Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-ogeechee-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 4,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-dekalb',
+        title: 'Judge of the Superior Court, DeKalb Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-dekalb-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 10,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-mountain',
+        title: 'Judge of the Superior Court, Mountain Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-mountain-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 2,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-lookout-mountain',
+        title: 'Judge of the Superior Court, Lookout Mountain Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-lookout-mountain-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 4,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-eastern',
+        title: 'Judge of the Superior Court, Eastern Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-eastern-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 6,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-northeastern',
+        title: 'Judge of the Superior Court, Northeastern Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-northeastern-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 5,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-sup-gwinnett',
+        title: 'Judge of the Superior Court, Gwinnett Judicial Circuit',
+        jurisdictionKey: 'state:GA',
+        districtKey: 'county_union:GA:court-gwinnett-circuit',
+        officeTypeId: 'trial-judge',
+        seats: 11,
+        placeholder: false,
+      },
+    ];
+    const courtParse: ParseContext = { ...PARSE, offices: extraOffices };
+
+    expect(
+      resolveOffice(row('Judge - Superior Court - Alcovy Judicial Circut (Foster)'), courtParse),
+    ).toBe('ga-sup-alcovy');
+    expect(
+      resolveOffice(row('Judge - Superior Court - Chattachoochee (Martin, Sr.)'), courtParse),
+    ).toBe('ga-sup-chattahoochee');
+    expect(
+      resolveOffice(row('Judge - Superior Court - Ogechee Judicial Circuit (Peed)'), courtParse),
+    ).toBe('ga-sup-ogeechee');
+    expect(
+      resolveOffice(
+        row('Judge - Superior Court - Stone Mountain Judicial Circuit (Tang)'),
+        courtParse,
+      ),
+    ).toBe('ga-sup-dekalb');
+    expect(
+      resolveOffice(row('Judge - Superior Court - Mountain Judicial Circuit (Jones)'), courtParse),
+    ).toBe('ga-sup-mountain');
+    expect(resolveOffice(row('Judge - Superior Court - Lookout Mountain (Arnt)'), courtParse)).toBe(
+      'ga-sup-lookout-mountain',
+    );
+    expect(
+      resolveOffice(row('Judge - Superior Court - Eastern Judicial Circuit (Bass)'), courtParse),
+    ).toBe('ga-sup-eastern');
+    expect(
+      resolveOffice(
+        row('Judge - Superior Court - Northeastern Judicial Circuit (Fuller)'),
+        courtParse,
+      ),
+    ).toBe('ga-sup-northeastern');
+    expect(
+      resolveOffice(
+        row(
+          'Judge - Superior Court - Gwinnett Judicial Circuit (Beyers)/ Para Juez, Tribunal Superior del Circuito Judicial de Gwinnett',
+        ),
+        courtParse,
+      ),
+    ).toBe('ga-sup-gwinnett');
+    expect(
+      resolveOffice(
+        row('Special Election - Clerk of Superior Court', { jurisdiction_text: 'Fulton County' }),
+        courtParse,
+      ),
+    ).toBe('ga-fulton-clerk');
+  });
 });

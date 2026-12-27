@@ -36,6 +36,10 @@ export const GA_JURISDICTION_URL = `${HOST_URL}/results/public/api/jurisdictions
 export const GA_ACCG_MAY_2026_URL = 'https://ers.accg.org/export.php?type=results&election_id=3';
 export const GA_ACCG_JUNE_2026_RUNOFF_URL =
   'https://ers.accg.org/export.php?type=results&election_id=4';
+export const GA_OPENELECTIONS_MAY_2024_URL =
+  'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024MayGenPri.json';
+export const GA_OPENELECTIONS_JUN_2024_RUNOFF_URL =
+  'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024JunPriRunoff.json';
 export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
 
 /** Cities that span multiple Georgia counties whose localResults tallies must be summed together. */
@@ -791,6 +795,312 @@ export function extractGaUnopposedPrimaryWinners(input: {
     (a, b) =>
       byteOrder(a.jurisdictionText ?? '', b.jurisdictionText ?? '') ||
       byteOrder(a.contestName, b.contestName),
+  );
+}
+
+/**
+ * Canonical Georgia Superior Court judicial circuit display names (51 circuits, matching
+ * `data/templates/ga/courts.yaml`). Keys are lowercase normalized circuit names.
+ */
+export const GA_SUPERIOR_CIRCUITS: Readonly<Record<string, string>> = Object.freeze({
+  alapaha: 'Alapaha',
+  alcovy: 'Alcovy',
+  appalachian: 'Appalachian',
+  atlanta: 'Atlanta',
+  atlantic: 'Atlantic',
+  augusta: 'Augusta',
+  'bell-forsyth': 'Bell-Forsyth',
+  'blue ridge': 'Blue Ridge',
+  brunswick: 'Brunswick',
+  chattahoochee: 'Chattahoochee',
+  cherokee: 'Cherokee',
+  clayton: 'Clayton',
+  cobb: 'Cobb',
+  columbia: 'Columbia',
+  conasauga: 'Conasauga',
+  cordele: 'Cordele',
+  coweta: 'Coweta',
+  dekalb: 'DeKalb',
+  dougherty: 'Dougherty',
+  douglas: 'Douglas',
+  dublin: 'Dublin',
+  eastern: 'Eastern',
+  enotah: 'Enotah',
+  flint: 'Flint',
+  griffin: 'Griffin',
+  gwinnett: 'Gwinnett',
+  houston: 'Houston',
+  'lookout mountain': 'Lookout Mountain',
+  macon: 'Macon',
+  middle: 'Middle',
+  mountain: 'Mountain',
+  northeastern: 'Northeastern',
+  northern: 'Northern',
+  ocmulgee: 'Ocmulgee',
+  oconee: 'Oconee',
+  ogeechee: 'Ogeechee',
+  pataula: 'Pataula',
+  paulding: 'Paulding',
+  piedmont: 'Piedmont',
+  rockdale: 'Rockdale',
+  rome: 'Rome',
+  'south georgia': 'South Georgia',
+  southern: 'Southern',
+  southwestern: 'Southwestern',
+  tallapoosa: 'Tallapoosa',
+  tifton: 'Tifton',
+  toombs: 'Toombs',
+  towaliga: 'Towaliga',
+  waycross: 'Waycross',
+  'west georgia': 'West Georgia',
+  western: 'Western',
+});
+
+const GA_SUPERIOR_CIRCUIT_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  chattachoochee: 'chattahoochee',
+  ogechee: 'ogeechee',
+  'stone mountain': 'dekalb',
+});
+
+export type ParsedGaSuperiorCourtTitle = {
+  readonly circuitKey: string;
+  readonly circuitName: string;
+  readonly officeTitle: string;
+  readonly seatTag: string;
+  readonly normalizedSeatKey: string;
+};
+
+/**
+ * Parses a Georgia Superior Court Judge contest title (from SOS Enhanced Voting JSON or ACCG CSV)
+ * into its canonical judicial circuit and seat tag. Handles misspellings (`Chattachoochee`,
+ * `Ogechee`, `Circut`), aliases (`Stone Mountain` -> `DeKalb`), bilingual Spanish tails
+ * (`/ Para Juez...`), and parenthetical seat tags (`(Mason)`, `(Beyers)`, `(Mincey III)` ->
+ * normalized seat key `mincey` so duplicate county printings merge cleanly). Returns `null` for
+ * `Clerk of Superior Court` and all non-Superior-Court contests.
+ */
+export function parseGaSuperiorCourtTitle(rawTitle: string): ParsedGaSuperiorCourtTitle | null {
+  const cleaned = cleanCell(rawTitle);
+  if (cleaned === '' || /\bclerk\b/iu.test(cleaned)) return null;
+  if (!/\bsuperior\s+court\b/iu.test(cleaned)) return null;
+
+  // Extract trailing parenthetical seat tag before or after any Spanish translation suffix.
+  let base = cleaned;
+  let seatTag = '';
+  const tailParen = /\(([^()]+)\)\s*$/u.exec(base);
+  if (tailParen?.[1] !== undefined) {
+    seatTag = cleanCell(tailParen[1]);
+    base = base.slice(0, tailParen.index).trim();
+  }
+  base = base.replace(/\s*\/\s*para\s+juez.*$/iu, '').trim();
+  if (seatTag === '') {
+    const preSlashParen = /\(([^()]+)\)\s*$/u.exec(base);
+    if (preSlashParen?.[1] !== undefined) {
+      seatTag = cleanCell(preSlashParen[1]);
+      base = base.slice(0, preSlashParen.index).trim();
+    }
+  }
+
+  const match =
+    /^(?:judge\s*(?:-|–|—|,)?\s*)?(?:of\s+the\s+)?superior\s+court(?:\s+judge)?\s*(?:-|–|—|,)?\s*(.+?)(?:\s+judicial)?(?:\s+circu?i?t)?$/iu.exec(
+      base,
+    );
+  if (match?.[1] === undefined) return null;
+  const rawCircuit = match[1]
+    .replace(/\s+judicial$/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase();
+  const circuitKey = GA_SUPERIOR_CIRCUIT_ALIASES[rawCircuit] ?? rawCircuit;
+  const circuitName = GA_SUPERIOR_CIRCUITS[circuitKey];
+  if (circuitName === undefined) return null;
+
+  // Normalize seat tag so county-level Roman numeral variants (`Mincey III` vs `Mincey`,
+  // `Raymond III` vs `Raymond`, `Cox, Jr.` vs `Cox`) collapse to one seat key per judge.
+  const normalizedSeatKey = seatTag
+    .toLowerCase()
+    .replace(/,?\s+\b(?:jr|sr|ii|iii|iv)\.?\b/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+
+  return {
+    circuitKey,
+    circuitName,
+    officeTitle: `Judge of the Superior Court, ${circuitName} Judicial Circuit`,
+    seatTag: seatTag || 'At Large',
+    normalizedSeatKey: normalizedSeatKey || 'at-large',
+  };
+}
+
+export type GaSuperiorCourtWinner = {
+  readonly circuitKey: string;
+  readonly circuitName: string;
+  readonly officeTitle: string;
+  readonly seatTag: string;
+  readonly winnerName: string;
+  readonly winnerVotes: number;
+  readonly totalVotes: number;
+  readonly electionYear: number;
+  readonly electionDate: string;
+  readonly decidedIn: 'nonpartisan_general' | 'nonpartisan_runoff';
+  readonly termStart: string;
+  readonly termEnd: string;
+  readonly sourceKind: 'openelections_2024' | 'accg_2026';
+};
+
+function aggregateSuperiorTallies(
+  tallies: readonly ContestTally[],
+): Map<string, { readonly parsed: ParsedGaSuperiorCourtTitle; readonly tally: ContestTally }> {
+  const bySeat = new Map<
+    string,
+    {
+      readonly parsed: ParsedGaSuperiorCourtTitle;
+      readonly candidates: Map<string, { readonly name: string; votes: number }>;
+      writeInTotal: number;
+      readonly sample: ContestTally;
+    }
+  >();
+
+  for (const tally of tallies) {
+    const parsed = parseGaSuperiorCourtTitle(tally.contestName);
+    if (parsed === null) continue;
+    // Prefer statewide tally when present (`jurisdictionText === null`); aggregate county rows
+    // (such as ACCG exports) across counties of a multi-county circuit.
+    const key = `${parsed.circuitKey}|${parsed.normalizedSeatKey}`;
+    let bucket = bySeat.get(key);
+    if (bucket === undefined) {
+      bucket = {
+        parsed,
+        candidates: new Map(),
+        writeInTotal: 0,
+        sample: tally,
+      };
+      bySeat.set(key, bucket);
+    } else if (bucket.sample.jurisdictionText === null && tally.jurisdictionText !== null) {
+      // Never double-count local county copies on top of an already-summed statewide tally.
+      continue;
+    }
+    bucket.writeInTotal += tally.writeInTotal;
+    for (const candidate of tally.candidates) {
+      const cleanName = normalizeCandidateName(candidate.name).replace(/''/gu, '"');
+      const cKey = cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, ' ')
+        .trim();
+      const existing = bucket.candidates.get(cKey);
+      if (existing === undefined) {
+        bucket.candidates.set(cKey, { name: cleanName, votes: candidate.votes });
+      } else {
+        existing.votes += candidate.votes;
+      }
+    }
+  }
+
+  const result = new Map<
+    string,
+    { readonly parsed: ParsedGaSuperiorCourtTitle; readonly tally: ContestTally }
+  >();
+  for (const [key, bucket] of bySeat.entries()) {
+    result.set(key, {
+      parsed: bucket.parsed,
+      tally: {
+        ...bucket.sample,
+        jurisdictionText: null,
+        magnitude: 1,
+        writeInTotal: bucket.writeInTotal,
+        candidates: [...bucket.candidates.values()]
+          .map((c) => ({
+            name: c.name,
+            partyText: null,
+            votes: c.votes,
+            writeIn: false,
+          }))
+          .sort((a, b) => byteOrder(a.name, b.name)),
+      },
+    });
+  }
+  return result;
+}
+
+/**
+ * Extracts sitting and incoming Georgia Superior Court Judges across all 51 judicial circuits
+ * from the May 2024 state nonpartisan general + June 2024 runoff exports (OpenElections public
+ * copy) and the May 2026 ACCG export (+ optional June 2026 runoff).
+ *
+ * Always selects the winner by votes (never the parenthetical seat name in the contest title),
+ * resolves the four May 2024 plurality contests via the June 2024 runoff, merges multi-county
+ * ACCG circuit rows and Roman numeral seat-tag variants (`Mincey III`/`Mincey`), and lets newer
+ * 2026 winners supersede matching 2024 seat tags.
+ */
+export function extractGaSuperiorCourtJudges(input: {
+  readonly may2024Tallies?: readonly ContestTally[];
+  readonly jun2024RunoffTallies?: readonly ContestTally[];
+  readonly may2026Tallies?: readonly ContestTally[];
+  readonly jun2026RunoffTallies?: readonly ContestTally[];
+}): readonly GaSuperiorCourtWinner[] {
+  const winners = new Map<string, GaSuperiorCourtWinner>();
+
+  const applyCycle = (
+    primaryTallies: readonly ContestTally[] | undefined,
+    runoffTallies: readonly ContestTally[] | undefined,
+    cycle: {
+      readonly year: number;
+      readonly mainDate: string;
+      readonly runoffDate: string;
+      readonly sourceKind: 'openelections_2024' | 'accg_2026';
+    },
+  ): void => {
+    if (primaryTallies === undefined || primaryTallies.length === 0) return;
+    const primaryBySeat = aggregateSuperiorTallies(primaryTallies);
+    const runoffBySeat = aggregateSuperiorTallies(runoffTallies ?? []);
+
+    for (const [seatKey, { parsed, tally }] of primaryBySeat.entries()) {
+      const runoff = runoffBySeat.get(seatKey);
+      let winner = strictMajorityWinner(tally);
+      let decidedIn: 'nonpartisan_general' | 'nonpartisan_runoff' = 'nonpartisan_general';
+      let electionDate = cycle.mainDate;
+      if (winner === null && runoff !== undefined) {
+        winner = strictMajorityWinner(runoff.tally);
+        decidedIn = 'nonpartisan_runoff';
+        electionDate = cycle.runoffDate;
+      }
+      if (winner === null) continue;
+
+      winners.set(`${String(cycle.year)}|${seatKey}`, {
+        circuitKey: parsed.circuitKey,
+        circuitName: parsed.circuitName,
+        officeTitle: parsed.officeTitle,
+        seatTag: parsed.seatTag,
+        winnerName: winner.name,
+        winnerVotes: winner.votes,
+        totalVotes: winner.totalVotes,
+        electionYear: cycle.year,
+        electionDate,
+        decidedIn,
+        termStart: `${String(cycle.year + 1)}-01-01`,
+        termEnd: `${String(cycle.year + 4)}-12-31`,
+        sourceKind: cycle.sourceKind,
+      });
+    }
+  };
+
+  applyCycle(input.may2024Tallies, input.jun2024RunoffTallies, {
+    year: 2024,
+    mainDate: '2024-05-21',
+    runoffDate: '2024-06-18',
+    sourceKind: 'openelections_2024',
+  });
+  applyCycle(input.may2026Tallies, input.jun2026RunoffTallies, {
+    year: 2026,
+    mainDate: '2026-05-19',
+    runoffDate: '2026-06-16',
+    sourceKind: 'accg_2026',
+  });
+
+  return [...winners.values()].sort(
+    (a, b) =>
+      byteOrder(a.circuitKey, b.circuitKey) ||
+      byteOrder(a.winnerName, b.winnerName) ||
+      a.electionYear - b.electionYear,
   );
 }
 

@@ -1,8 +1,11 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  SC_EC_ALL_WINNER_ELECTIONS,
   SC_EC_WINNER_ELECTIONS,
   SC_EC_WINNERS,
   firstTuesdayInJanuary,
@@ -12,6 +15,7 @@ import {
   scStatutoryTermStart,
   scWinnerMatchesAssociation,
 } from './sc-ec-winners.ts';
+import { SC_EC_LOCAL_WINNER_ELECTIONS } from './sc-school-labels.ts';
 
 function gridHtml(rows: readonly (readonly string[])[]): string {
   const body = rows
@@ -280,7 +284,7 @@ describe('sc-ec-winners', () => {
     const ctx = { today: '2027-01-02', fetcher } as unknown as RunContext;
     const outcome = await readScEcWinners(ctx);
     expect(outcome.kind).toBe('ok');
-    expect(postedBodies).toHaveLength(3);
+    expect(postedBodies).toHaveLength(SC_EC_ALL_WINNER_ELECTIONS.length);
     expect(postedBodies[0]).toContain('ElectionId=22596');
     expect(postedBodies[1]).toContain('ElectionId=22114');
     expect(postedBodies[2]).toContain('ElectionId=21643');
@@ -369,5 +373,110 @@ describe('sc-ec-winners', () => {
       expect(bothOk.rows).toHaveLength(1);
       expect(bothOk.rows[0]?.holder?.full).toBe('Morgan Ellis');
     }
+  });
+
+  it('parses real redacted SC school, watershed, and SPD CandidateSearch fixtures accurately', async () => {
+    const fixDir = join(import.meta.dirname, '__fixtures__', 'sc-ga-spring-winners');
+    const html2026 = await readFile(
+      join(fixDir, 'sc-2026-general-school-water-sample.html'),
+      'utf8',
+    );
+    const html2025Spart = await readFile(
+      join(fixDir, 'sc-2025-spartanburg-school-sample.html'),
+      'utf8',
+    );
+    const html2024 = await readFile(
+      join(fixDir, 'sc-2024-general-watershed-spd-sample.html'),
+      'utf8',
+    );
+
+    const [e2026, e2024] = SC_EC_WINNER_ELECTIONS;
+    const e2025Spart = SC_EC_LOCAL_WINNER_ELECTIONS.find((e) => e.id === '22320');
+    if (e2026 === undefined || e2024 === undefined || e2025Spart === undefined) {
+      throw new Error('expected SC elections for fixture test');
+    }
+
+    const parsed = parseScEcWinners(
+      [
+        { election: e2026, html: html2026 },
+        { election: e2025Spart, html: html2025Spart },
+        { election: e2024, html: html2024 },
+      ],
+      '2026-12-27',
+    );
+    expect(parsed).not.toBeNull();
+    const rows = parsed?.rows ?? [];
+
+    // Two-digit Dorchester, Richland, and Spartanburg school codes resolve to exact districts & seats.
+    expect(
+      rows.find(
+        (r) => r.unit.name === 'Dorchester County School District 2' && r.seat === 'Seat 2',
+      ),
+    ).toBeDefined();
+    expect(
+      rows.find((r) => r.unit.name === 'Dorchester School District 4' && r.seat === 'Seat 4'),
+    ).toBeDefined();
+    expect(
+      rows.find(
+        (r) => r.unit.name === 'Richland County School District 1' && r.seat === 'District 1',
+      ),
+    ).toBeDefined();
+    expect(
+      rows.some(
+        (r) => r.unit.name === 'Spartanburg County School District 1' && r.seat === 'At Large',
+      ),
+    ).toBe(true);
+    // Anderson County Board of Education maps to Anderson County (countywide board).
+    expect(
+      rows.find(
+        (r) =>
+          r.unit.name === 'Anderson County' &&
+          r.officeTitle === 'County Board of Education' &&
+          r.seat === 'District 1',
+      ),
+    ).toBeDefined();
+    // Barnwell trustees route to Barnwell County School District (census:182724).
+    expect(
+      rows.find(
+        (r) => r.unit.name === 'Barnwell County School District' && r.seat === 'District 2',
+      ),
+    ).toBeDefined();
+    // Horry is partisan; Dorchester is nonpartisan.
+    const horryChair = rows.find(
+      (r) => r.unit.name === 'Horry County School District' && r.seat === 'Chair',
+    );
+    expect(horryChair?.party).not.toBeNull();
+    expect(horryChair?.termStart).toBe('2026-11-10');
+    const dor2 = rows.find((r) => r.unit.name === 'Dorchester County School District 2');
+    expect(dor2?.party).toBeNull();
+
+    // Abolished Charleston constituent school boards are strictly excluded.
+    expect(rows.some((r) => /constituent|cooper river/iu.test(`${r.unit.name} ${r.quote}`))).toBe(
+      false,
+    );
+
+    // Beaverdam Creek Edgefield and Beaverdam Creek Oconee remain distinct watershed units.
+    expect(
+      rows.some(
+        (r) => r.unit.name === 'Beaverdam Creek Watershed Conservation District (Edgefield)',
+      ),
+    ).toBe(true);
+    expect(
+      rows.some((r) => r.unit.name === 'Beaverdam Creek Watershed Conservation District (Oconee)'),
+    ).toBe(true);
+    expect(rows.some((r) => r.unit.name === 'Rocky Creek Watershed Conservation District')).toBe(
+      true,
+    );
+
+    // 2024 unexpired-term SPD rows (Dunklin / Jonesville) are dropped on 2026-12-27 while 2026 Dunklin stays.
+    expect(
+      rows
+        .filter((r) => r.unit.name === 'Dunklin Fire District')
+        .every((r) => r.asOf === '2026-11-03'),
+    ).toBe(true);
+    expect(rows.some((r) => r.unit.name === 'Jonesville Fire District')).toBe(false);
+    expect(
+      rows.some((r) => r.unit.name === 'Woodruff-Roebuck Water District' && r.seat === 'Area B'),
+    ).toBe(true);
   });
 });
