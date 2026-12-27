@@ -119,6 +119,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'closeLabel',
     'backName',
     'onClose',
+    'onDismiss',
     'initialDetent',
     'focusHeading',
     'testID',
