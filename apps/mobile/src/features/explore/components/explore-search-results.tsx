@@ -9,6 +9,7 @@ import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/comm
 import { ChipRow } from '@/ui/components/chip-row';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { FollowButton } from '@/ui/components/follow-button';
+import { keepTogether } from '@/ui/components/keep-together';
 import { List } from '@/ui/components/list';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
@@ -115,7 +116,7 @@ function OfficeResult({
           <View>
             <WordSpace />
             <Text role="caption" tone="secondary">
-              {row.line}
+              {keepTogether(row.line)}
             </Text>
             {row.deadline === null ? null : (
               <>

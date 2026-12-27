@@ -724,7 +724,8 @@ describe('OwnProfileScreenView', () => {
         .filter((link) => !screen.getByTestId('profile.header').contains(link)),
     ).toHaveLength(7);
     expect(seven.querySelectorAll('svg text')).toHaveLength(0);
-    expect(nativeWords(seven)).toContain('filing deadline not known yet');
+    // The last words of a line are kept together by a space that does not break.
+    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain('filing deadline not known yet');
   });
 
   it('bookmarks as thumbnails on a wide grid', () => {
