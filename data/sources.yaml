@@ -65665,6 +65665,23 @@
   robots_decisions:
     - {
         url: 'https://static.electionresults.vermont.gov/elections/elections.json',
+
+- id: dc-boe-special-2027
+  kind: crawl_host
+  name: 'At-Large and Ward 4 Member of the Council Special Election Candidate List'
+  publisher: 'District of Columbia Board of Elections'
+  url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  terms_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  terms_read_on: 2026-12-27
+  basis: 'Public records of the Board of Elections; the Board publishes no terms of use: the footer of its pages links only Search, Site Map, Accessibility, Submit Feedback and Best Viewed, and no terms, privacy or disclaimer page.'
+  licence_spdx: null
+  attribution: 'District of Columbia Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
         decision: absent,
         rule: null,
         checked_on: 2026-12-27,
@@ -65712,6 +65729,9 @@
   robots_decisions:
     - {
         url: 'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds',
+
+    - {
+        url: 'https://www.dcboe.org/getContentAsset/08776fc6-332e-4d36-9b26-69b783d9ec2d/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-At-Large-Ward-4-Special-Election-CANDIDATE-LIST_12142026.pdf?language=en',
         decision: absent,
         rule: null,
         checked_on: 2026-12-27,
@@ -66220,3 +66240,9 @@
   notes: 'Serves the May 18, 2027 Special District Election candidate positions and filings page (https://www.deschutescounty.gov/1707) cited by data/local-cycles/or.yaml and watched in data/crawl-registries/election-authorities.yaml. robots.txt of www.deschutescounty.gov (200) disallows only admin, search, map and RSS paths for *; /clerk and /1707 are allowed.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-27 }
+  notes: 'Snapshot archive of the April 6, 2027 At-Large and Ward 4 Council special election candidate list PDF discovered via the List of Candidates link on the official special election page. Petitions are due January 6, 2027 at 5:00 p.m.; the list includes individuals who picked up nominating petitions as well as filed candidates, not ballot-certified candidates. robots.txt of www.dcboe.org answered 404 (every path allowed).'
+  hosts: [www.dcboe.org, dcboe.org]
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

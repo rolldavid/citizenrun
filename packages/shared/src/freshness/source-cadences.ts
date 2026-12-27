@@ -531,6 +531,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.cranstonri.gov/departments/canvassing-department/election-information/for-candidates/',
     'https://www.crawfordcountywi.gov/municipalities',
     'https://www.ctprobate.gov/court-locator',
+    'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
     'https://www.decaturcountyga.gov/',
     'https://www.dekalbcountyga.gov/',
     'https://www.denvergov.org/',

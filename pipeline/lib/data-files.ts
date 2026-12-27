@@ -2776,6 +2776,173 @@ export function loadCountyLocalDirectoriesSync(
   return deepFreeze(rows);
 }
 
+// --- data/filings/season-2027.yaml ---
+
+export const SEASON_FILINGS_FILE = join('filings', 'season-2027.yaml');
+
+export const SeasonFilingEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    place: text(200),
+    jurisdiction_key: SourceKeySchema.nullable().default(null),
+    election_date: CalendarDateSchema,
+    general_date: CalendarDateSchema.nullable().default(null),
+    election_kind: z.enum(['primary', 'general', 'special', 'runoff']),
+    offices_summary: text(300),
+    office_count: z.int().min(1).max(10_000).nullable().default(null),
+    opens_on: CalendarDateSchema.nullable(),
+    closes_on: CalendarDateSchema,
+    closes_time: LocalTimeSchema.nullable().default(null),
+    hourly_watch_from: CalendarDateSchema,
+    hourly_watch_to: CalendarDateSchema,
+    follow_up_dates: z.array(CalendarDateSchema).max(10).default([]),
+    list_url: SafeUrlSchema,
+    readers: z.array(RegisterIdSchema).max(10).default([]),
+    watch_signal: text(300),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.opens_on !== null && entry.opens_on > entry.closes_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['opens_on'],
+        message: 'opens_on must be on or before closes_on',
+      });
+    }
+    if (entry.closes_on > entry.election_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['closes_on'],
+        message: 'closes_on must be on or before election_date',
+      });
+    }
+    if (entry.general_date !== null && entry.election_date > entry.general_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['general_date'],
+        message: 'general_date must be on or after election_date',
+      });
+    }
+    if (entry.hourly_watch_from > entry.hourly_watch_to) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['hourly_watch_from'],
+        message: 'hourly_watch_from must be on or before hourly_watch_to',
+      });
+    }
+  });
+export type SeasonFilingEntry = z.infer<typeof SeasonFilingEntrySchema>;
+
+export const SeasonFilingsFileSchema = z
+  .array(SeasonFilingEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate season filing id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SeasonFilingsFile = z.infer<typeof SeasonFilingsFileSchema>;
+
+/** Loads `<dir>/filings/season-2027.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSeasonFilings(
+  dir: string = dataDir(),
+): Promise<readonly SeasonFilingEntry[]> {
+  const path = join(dir, SEASON_FILINGS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SeasonFilingsFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/filings/special-watch-list.yaml ---
+
+export const SPECIAL_WATCH_LIST_FILE = join('filings', 'special-watch-list.yaml');
+
+export const SpecialWatchEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    seat: text(120),
+    office_type_id: RefIdSchema,
+    district_key: SourceKeySchema.nullable().default(null),
+    seat_label: text(120).nullable().default(null),
+    reason: text(300),
+    contingent: z.boolean(),
+    contingent_on: text(200).nullable().default(null),
+    order_source_url: SafeUrlSchema,
+    order_source_access: z.enum(['reachable', 'blocked']),
+    watch_from: CalendarDateSchema,
+    watch_to: CalendarDateSchema,
+    status: z.enum(['awaiting_order', 'called']),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.watch_from > entry.watch_to) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['watch_from'],
+        message: 'watch_from must be on or before watch_to',
+      });
+    }
+    if (entry.contingent && entry.contingent_on === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contingent_on'],
+        message: 'contingent watch entry must specify contingent_on',
+      });
+    }
+    if (!entry.contingent && entry.contingent_on !== null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contingent_on'],
+        message: 'non-contingent watch entry must have contingent_on null',
+      });
+    }
+  });
+export type SpecialWatchEntry = z.infer<typeof SpecialWatchEntrySchema>;
+
+export const SpecialWatchListFileSchema = z
+  .array(SpecialWatchEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate special watch id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SpecialWatchListFile = z.infer<typeof SpecialWatchListFileSchema>;
+
+/** Loads `<dir>/filings/special-watch-list.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSpecialWatchList(
+  dir: string = dataDir(),
+): Promise<readonly SpecialWatchEntry[]> {
+  const path = join(dir, SPECIAL_WATCH_LIST_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SpecialWatchListFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2825,6 +2992,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
+    seasonFilings: loadSeasonFilings,
+    specialWatchList: loadSpecialWatchList,
   });
 
 export {

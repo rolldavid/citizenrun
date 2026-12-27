@@ -636,6 +636,8 @@
   pages:
     - url: 'https://dcboe.org/candidates/candidate-ballot-access-information'
       page_kind: candidate_list_page
+    - url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election'
+      page_kind: candidate_list_page
     - url: 'https://dcboe.org/events'
       page_kind: calendar
     - url: 'https://dcboe.org/getContentAsset/4d04f4a1-fb2a-4f8a-809f-d3f708f232df/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-Election-Calendar-Version-09292026.pdf?language=en'

@@ -1,12 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { rulesFor } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadSeasonFilings, loadSpecialElections } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { StageId } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/filings.ts';
-import { dueThisRun, isOpen, openWindows, stateWindows, windowsFromTracks } from './windows.ts';
+import {
+  dueThisRun,
+  findSeasonCalendarGaps,
+  isOpen,
+  isSeasonWatchDue,
+  openWindows,
+  stateWindows,
+  windowsFromSeasonFilings,
+  windowsFromTracks,
+} from './windows.ts';
 import type { FilingWindow, OpenWindows } from './windows.ts';
 
 // Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
@@ -41,7 +52,7 @@ async function fixtureBucket(): Promise<ReturnType<typeof memoryBucket>> {
 async function openAt(at: string): Promise<OpenWindows> {
   const bucket = await fixtureBucket();
   const now = new Date(at);
-  return openWindows(filingsRunContext({ bucket, now }), now, { zoneOf });
+  return openWindows(filingsRunContext({ bucket, now }), now, { zoneOf, extraWindows: [] });
 }
 
 /** The UTC instant of `date` at `hour`:29. */
@@ -319,7 +330,10 @@ describe('stateWindows', () => {
     );
     const { log, lines } = captureLogger();
     const now = new Date('2027-01-20T14:29:00.000Z');
-    const open = await openWindows(filingsRunContext({ bucket, now, log }), now, { zoneOf });
+    const open = await openWindows(filingsRunContext({ bucket, now, log }), now, {
+      zoneOf,
+      extraWindows: [],
+    });
     expect(open.states).toEqual(new Set(['NC']));
     expect(lines.map((line) => line.parsed.event)).toContain('filings.windows_incomplete');
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-wa');
@@ -369,6 +383,153 @@ describe('stateWindows', () => {
         opensOn: '2026-09-27',
         closesOn: '2027-01-25',
         electionDate: '2027-03-02',
+      },
+    ]);
+  });
+});
+
+describe('2027 season table windows and calendar check', () => {
+  it('keeps DC hourly on January 4 to 7 and KY hourly on January 7, January 8 past 16:30 ET, and January 11 even with no stage 5 output', async () => {
+    const emptyBucket = memoryBucket();
+    // DC petition close window: hourly on 2027-01-04 through 2027-01-07.
+    for (const day of ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']) {
+      for (const hour of [0, 9, 15, 22]) {
+        const now = runAt(day, hour);
+        const open = await openWindows(filingsRunContext({ bucket: emptyBucket, now }), now);
+        expect(open.states.has('DC'), `${day}T${String(hour)}:29Z`).toBe(true);
+        expect(dueThisRun({ state: 'DC', jurisdictionKey: null }, open, now)).toBe(true);
+      }
+    }
+
+    // KY party filing close: hourly on 2027-01-07, 2027-01-08 past 16:30 EST (21:30Z), and 2027-01-11.
+    for (const instant of [
+      '2027-01-07T14:29:00.000Z',
+      '2027-01-08T20:29:00.000Z', // 15:29 EST
+      '2027-01-08T21:29:00.000Z', // 16:29 EST
+      '2027-01-08T22:29:00.000Z', // 17:29 EST
+      '2027-01-11T14:29:00.000Z',
+    ]) {
+      const now = new Date(instant);
+      const open = await openWindows(filingsRunContext({ bucket: emptyBucket, now }), now);
+      expect(open.states.has('KY'), instant).toBe(true);
+      expect(dueThisRun({ state: 'KY', jurisdictionKey: null }, open, now), instant).toBe(true);
+    }
+
+    // After the 7-day post-close grace period (2027-01-15 in ET), KY closes to daily-only.
+    const afterGrace = new Date('2027-01-16T14:29:00.000Z');
+    const closed = await openWindows(
+      filingsRunContext({ bucket: emptyBucket, now: afterGrace }),
+      afterGrace,
+    );
+    expect(closed.states.has('KY')).toBe(false);
+    expect(closed.states.has('DC')).toBe(false);
+    expect(dueThisRun({ state: 'KY', jurisdictionKey: null }, closed, afterGrace)).toBe(false);
+  });
+
+  it('evaluates intensive hourly watch ranges and follow-up dates in the state time zone', async () => {
+    const entries = await loadSeasonFilings();
+    const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    const dc = byId.get('dc-2027-04-06-council-special');
+    const ky = byId.get('ky-2027-05-18-statewide-party');
+    expect(dc).toBeDefined();
+    expect(ky).toBeDefined();
+    if (dc === undefined || ky === undefined) return;
+
+    expect(isSeasonWatchDue(dc, new Date('2027-01-04T12:00:00.000Z'), 'America/New_York')).toBe(
+      true,
+    );
+    expect(isSeasonWatchDue(dc, new Date('2027-01-07T22:00:00.000Z'), 'America/New_York')).toBe(
+      true,
+    );
+    expect(isSeasonWatchDue(dc, new Date('2027-01-08T12:00:00.000Z'), 'America/New_York')).toBe(
+      false,
+    );
+
+    expect(isSeasonWatchDue(ky, new Date('2027-01-07T15:00:00.000Z'), 'America/New_York')).toBe(
+      true,
+    );
+    expect(isSeasonWatchDue(ky, new Date('2027-01-08T21:30:00.000Z'), 'America/New_York')).toBe(
+      true,
+    );
+    expect(isSeasonWatchDue(ky, new Date('2027-01-09T15:00:00.000Z'), 'America/New_York')).toBe(
+      false,
+    );
+    expect(isSeasonWatchDue(ky, new Date('2027-01-11T15:00:00.000Z'), 'America/New_York')).toBe(
+      true,
+    );
+    expect(isSeasonWatchDue(ky, new Date('2027-01-12T15:00:00.000Z'), 'America/New_York')).toBe(
+      false,
+    );
+
+    expect(windowsFromSeasonFilings(entries)).toEqual([
+      {
+        state: 'DC',
+        jurisdictionKey: null,
+        opensOn: '2026-11-16',
+        closesOn: '2027-01-06',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'KY',
+        jurisdictionKey: null,
+        opensOn: '2026-11-04',
+        closesOn: '2027-01-08',
+        electionDate: '2027-05-18',
+      },
+    ]);
+  });
+
+  it('cross-checks every committed season vote day against our calendar and flags missing contests', async () => {
+    const season = await loadSeasonFilings();
+    const specials = await loadSpecialElections();
+    const kyRules = rulesFor('KY');
+    expect(kyRules).not.toBeNull();
+    if (kyRules === null) return;
+    const kyGovernor = {
+      state: 'KY',
+      templateKey: 'governor',
+      officeTypeId: 'governor',
+      jurisdictionKind: 'state' as const,
+      schedule: 'ky_statewide',
+      trackSet: 'ky_partisan',
+      staggerGroup: null,
+    };
+    const kyContests = kyRules.contests({ office: kyGovernor, year: 2027 });
+    const kyPrimary = kyContests.find((contest) => contest.kind === 'primary');
+    expect(kyPrimary?.date).toBe('2027-05-18');
+    if (kyPrimary !== undefined) {
+      const partyTrack = kyRules
+        .filingTracks({
+          office: kyGovernor,
+          contest: {
+            date: kyPrimary.date,
+            kind: kyPrimary.kind,
+            party: kyPrimary.party,
+          },
+        })
+        .find((track) => track.track === 'party_primary');
+      expect(partyTrack?.closesOn.value).toBe('2027-01-08');
+      expect(partyTrack?.closesTime?.value).toBe('16:00');
+    }
+
+    const calendar = [
+      ...specials.map((entry) => ({ state: entry.state, electionDate: entry.election_date })),
+      ...kyContests.map((contest) => ({ state: 'KY', electionDate: contest.date })),
+    ];
+
+    expect(findSeasonCalendarGaps(season, calendar)).toEqual([]);
+
+    // Removing a state's vote day from the calendar reports that exact gap.
+    const withoutKyPrimary = calendar.filter(
+      (item) => !(item.state === 'KY' && item.electionDate === '2027-05-18'),
+    );
+    expect(findSeasonCalendarGaps(season, withoutKyPrimary)).toEqual([
+      {
+        id: 'ky-2027-05-18-statewide-party',
+        state: 'KY',
+        place: 'Kentucky statewide',
+        electionDate: '2027-05-18',
+        role: 'election_date',
       },
     ]);
   });
