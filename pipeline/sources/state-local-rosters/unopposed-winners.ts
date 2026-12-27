@@ -75,6 +75,10 @@ export type UnopposedWinnerRecord = {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
+  /** Statutory term length in years when stated by a cancellation notice (e.g. 2 or 4). */
+  readonly termYears?: number | null;
+  /** Statutory term end date (`YYYY-MM-DD`) computed from the election cycle and term length. */
+  readonly termEnd?: string | null;
   /** Strictly PII-free provenance quote summarizing the public ballot record. */
   readonly quote: string;
 };
@@ -119,7 +123,9 @@ const PII_INLINE_PATTERNS: readonly RegExp[] = [
   /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/gu,
   /\b(?:voter\s*id|vuid|reg(?:istration)?\s*(?:id|#|no\.?)|ssn)\s*[:=#-]?\s*[A-Za-z0-9-]{4,}\b/giu,
   /\bP\.?\s*O\.?\s*Box\s+\d+\b/giu,
-  /\b\d{1,6}\s+[A-Z0-9][A-Za-z0-9.'-]*(?:\s+[A-Z0-9][A-Za-z0-9.'-]*){0,4}\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Blvd|Boulevard|Dr(?:ive)?|Ln|Lane|Ct|Court|Pl(?:ace)?|Way|Cir(?:cle)?|Pkwy|Parkway|Hwy|Highway|Trl|Trail)\b\.?(?:\s+(?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?/giu,
+  /,?\s*\b\d{1,6}\s+(?:[NSEW]\.?|North|South|East|West)\s+\d{1,5}\s+(?:[NSEW]\.?|North|South|East|West)\b(?:,\s*[A-Za-z.' ]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu,
+  /\b\d{1,6}\s+[A-Z0-9][A-Za-z0-9.'-]*(?:\s+[A-Z0-9][A-Za-z0-9.'-]*){0,4}\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Blvd|Boulevard|Dr(?:ive)?|Ln|Lane|Ct|Court|Pl(?:ace)?|Way|Cir(?:cle)?|Pkwy|Parkway|Hwy|Highway|Trl|Trail)\b\.?(?:\s+(?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.' ]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu,
+  /,?\s*\b[A-Z][A-Za-z.' ]{1,30},?\s+UT\s+\d{5}(?:-\d{4})?\b/gu,
 ];
 
 const PII_LABEL_LINE =
@@ -361,6 +367,8 @@ function buildWinnerRecord(input: {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
+  readonly termYears?: number | null;
+  readonly termEnd?: string | null;
 }): UnopposedWinnerRecord | null {
   const safeOffice = words(input.officeTitle);
   const safeCounty =
@@ -407,6 +415,8 @@ function buildWinnerRecord(input: {
     sourceFormat: input.sourceFormat,
     statutoryBasis: input.statutoryBasis,
     sourceUrl: input.sourceUrl,
+    ...(input.termYears !== undefined ? { termYears: input.termYears } : {}),
+    ...(input.termEnd !== undefined ? { termEnd: input.termEnd } : {}),
     quote,
   };
 }
@@ -1874,6 +1884,120 @@ const NOTICE_PROSE_DECLARED =
 const NOTICE_VACANCY_LINE =
   /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:no\s+(?:qualified\s+)?candidates?\s+filed|vacant|unfilled(?:\s+seats?\s*:\s*(?<unfilled>\d+))?)\b/iu;
 
+// --- Utah PMN cancellation-notice helpers -------------------------------------------------------
+
+export type UtahPmnSearchQuery = {
+  readonly title: string;
+  readonly agenda: string;
+  readonly maxRowsPerWindow: number;
+};
+
+/**
+ * Returns the two targeted Utah Public Notice Website (PMN) search queries for election
+ * cancellation notices, keeping each date window below 25 rows.
+ */
+export function buildUtahPmnSearchQueries(): readonly UtahPmnSearchQuery[] {
+  return [
+    { title: 'cancel', agenda: 'elected', maxRowsPerWindow: 25 },
+    { title: 'cancel', agenda: 'election', maxRowsPerWindow: 25 },
+  ];
+}
+
+/**
+ * Computes the statutory Utah municipal/local term end date (`YYYY-12-31`) from an odd-year
+ * election date or term start year and term length, correcting notices that misprint a 4-year
+ * term as ending one year too late (e.g. Jan 1, 2026 - Dec 31, 2030 -> `2029-12-31`).
+ */
+export function computeUtahStatutoryTermEnd(
+  electionDate: string | null,
+  termYears: number | null,
+  startYearHint?: number | null,
+): string | null {
+  if (termYears === null || !Number.isInteger(termYears) || termYears < 1 || termYears > 6) {
+    return null;
+  }
+  const electionYear =
+    electionDate !== null && isValidIsoDate(electionDate) ? Number(electionDate.slice(0, 4)) : null;
+  const startYear =
+    startYearHint !== undefined && startYearHint !== null && Number.isInteger(startYearHint)
+      ? startYearHint
+      : electionYear !== null
+        ? electionYear + 1
+        : null;
+  if (startYear === null) return null;
+  return `${String(startYear + termYears - 1)}-12-31`;
+}
+
+const UT_SIGNING_STAFF_RE =
+  /\b(?:(?:city|town|village|district|board|deputy|county)\s+(?:clerk|recorder|secretary|attorney|manager|administrator)|clerk\s*\/\s*recorder|recorder\s*\/\s*clerk|elections?\s+officer|attest(?:ed)?\s*:|posted\s+by|published\s+by|submitted\s+by|signed\s+by|certified\s+by|for\s+(?:questions|information|accommodations)\s+contact)\b/iu;
+
+const UT_DRAFT_RESOLUTION_RE =
+  /\b(?:draft\s+resolution|proposed\s+resolution|discussion\s+and\s+possible\s+action\s+to\s+cancel|to\s+consider\s+cancel(?:l)?ing|public\s+hearing\s+to\s+consider\s+cancel(?:l)?ing|agenda\s+item\b[^.\n]{0,80}\bcancel(?:l)?(?:ing|ation)?)\b/iu;
+
+const UT_ENACTED_CANCELLATION_RE =
+  /\b(?:declared\s+elected|considered\s+to\s+be\s+elected|deemed\s+elected|hereby\s+cancel(?:s|ed|led)|has\s+been\s+cancel(?:ed|led)|is\s+(?:hereby\s+)?cancel(?:ed|led)|will\s+be\s+filled\s+on\b)\b/iu;
+
+const UT_CONTESTED_SECTION_RE =
+  /\b(?:contested\s+(?:races?|offices?|elections?)|remaining\s+on\s+the\s+ballot|offices?\s+on\s+the\s+ballot|election\s+will\s+(?:still\s+)?be\s+held\s+for)\b/iu;
+
+const UT_TERM_PREFIX_RE = /^(?<years>\d)\s*[-\s]?year(?:\s+term)?\s*[:–—-]\s*(?<rest>.+)$/iu;
+
+const UT_HEADING_OFFICE_RE =
+  /^(?:(?:CANDIDATES?\s+)?(?:DECLARED\s+ELECTED|ELECTED\s+UNOPPOSED|UNOPPOSED)\s+(?:TO\s+)?(?:THE\s+)?(?:OFFICE\s+OF\s+)?(?<off1>[A-Za-z0-9 /&-]{3,70})|(?:THE\s+)?OFFICE\s+OF\s+(?<off2>[A-Za-z0-9 /&-]{3,70})|(?<off3>(?:MAYOR|TOWN\s+COUNCIL(?:\s+MEMBERS?)?|CITY\s+COUNCIL(?:\s+MEMBERS?)?|COUNCIL\s*MEMBERS?|BOARD\s+OF\s+TRUSTEES|TRUSTEES?|BOARD\s+MEMBERS?)(?:\s*\([^)]*\))?))\s*:?\s*$/iu;
+
+const UT_INLINE_OFFICE_NAME_RE =
+  /^(?:[-*•]\s*)?(?<office>Mayor|City\s+Council\s+Member|Town\s+Council\s+Member|Council\s*Member|Town\s+Council|City\s+Council|Board\s+Member|Board\s+Trustee|Trustee(?:\s+District\s+\d+)?)\s+(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})(?:\s*\((?<term>\d)[-\s]?year(?:\s+term)?\))?\.?$/u;
+
+const UT_NAME_DASH_OFFICE_RE =
+  /^(?:[-*•]\s*)?(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s*[-–—]\s*(?<office>Mayor|City\s+Council(?:\s+Member)?|Town\s+Council(?:\s+Member)?|Council\s*Member|Council|Board\s+Member|Trustee(?:\s+District\s+\d+)?)(?:\s*[-–—]\s*(?<term>\d)[-\s]?year(?:\s+term)?)?(?:\s*\([^)]*\))?\.?$/iu;
+
+const UT_PAREN_OFFICE_LIST_RE =
+  /(?:considered\s+to\s+be\s+elected|declared\s+elected|elected\s+unopposed|deemed\s+elected)[^:\n]{0,60}:\s*(?<list>[^\n]+)/giu;
+
+const UT_PAREN_ITEM_RE =
+  /(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s*\(\s*(?<office>[A-Za-z0-9 /&-]{3,45})\s*\)/gu;
+
+const UT_FILLED_BY_RE =
+  /\b(?:The\s+|One\s+|Two\s+|Three\s+|Four\s+|\d+\s+)?(?<office>Mayoral|Mayor|Council\s*Member|Town\s+Council|City\s+Council|Board\s+Member|Trustee)\s+seats?\s+will\s+be\s+filled\s+(?:on\s+(?:[A-Z][a-z]+\.?\s+\d{1,2},?\s+(?<year>20\d{2}))\s+)?by\s*:\s*(?<names>(?:\b[A-Z]\.|[^.\n])+)/giu;
+
+function sliceUtahPmnBody(raw: string): string {
+  let text = raw;
+  const descIdx = text.search(/\bDescription\s*\/\s*Agenda\b/iu);
+  if (descIdx !== -1) {
+    text = text.slice(descIdx).replace(/^Description\s*\/\s*Agenda\s*:?\s*/iu, '');
+  }
+  const endIdx = text.search(
+    /\b(?:Notice\s+of\s+Special\s+Accommodations|Notice\s+of\s+Electronic\s+or\s+Telephone\s+Participation|Notice\s+of\s+Public\s+Notice\s+Website)\b/iu,
+  );
+  if (endIdx !== -1) {
+    text = text.slice(0, endIdx);
+  }
+  return text;
+}
+
+function normalizeUtahOfficeLabel(raw: string): string {
+  const trimmed = words(raw)
+    .replace(/\([^)]*\)/gu, '')
+    .replace(/\b(?:\d|one|two|three|four)[-\s]+year\s+term\b/giu, '')
+    .replace(/^the\s+office\s+of\s+/iu, '')
+    .replace(/^office\s+of\s+/iu, '')
+    .replace(/[:;.,-]+$/u, '')
+    .trim();
+  if (/^mayoral$/iu.test(trimmed)) return 'Mayor';
+  if (/^council$/iu.test(trimmed)) return 'Council Member';
+  if (trimmed === trimmed.toUpperCase() && /[A-Z]/.test(trimmed)) {
+    return trimmed
+      .split(/\s+/u)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+  return trimmed;
+}
+
+function isUtahTermOnlyLabel(label: string): boolean {
+  return /^(?:\d|one|two|three|four)[-\s]+year(?:\s+term)?$/iu.test(words(label));
+}
+
 function refineAzStatutoryBasis(text: string, fallback: string): string {
   const has410 = /\b16-410\b/u.test(text);
   const has822 = /\b16-822\b/u.test(text);
@@ -2150,12 +2274,28 @@ export function parseCancellationNotice(
   opts: CancellationNoticeOptions,
 ): UnopposedEngineResult {
   const spec = NOTICE_SPECS[format];
-  const { text: scrubbed, strippedCount } = scrubPiiText(rawText);
+  const scopedRaw = format === 'ut-pmn' ? sliceUtahPmnBody(rawText) : rawText;
+  const { text: scrubbed, strippedCount } = scrubPiiText(scopedRaw);
   const winners: UnopposedWinnerRecord[] = [];
   const vacancies: VacancySignal[] = [];
   const rejected: RejectedContest[] = [];
 
   if (!spec.triggerPattern.test(scrubbed)) {
+    return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+  }
+
+  // A draft or proposed resolution to consider cancelling an election is NOT a cancellation.
+  if (
+    format === 'ut-pmn' &&
+    UT_DRAFT_RESOLUTION_RE.test(scrubbed) &&
+    !UT_ENACTED_CANCELLATION_RE.test(scrubbed)
+  ) {
+    rejected.push({
+      contestKey: normalizeContestKey(opts.jurisdiction ?? 'ut-pmn'),
+      officeTitle: 'Cancellation Notice',
+      reason: 'missing_cancellation_order',
+      detail: 'Draft or proposed resolution is not an enacted election cancellation.',
+    });
     return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
   }
 
@@ -2180,7 +2320,12 @@ export function parseCancellationNotice(
     readonly officeTitle: string;
     readonly seat: string | null;
     magnitude: number;
-    readonly candidates: { readonly name: string; readonly party: string | null }[];
+    readonly candidates: {
+      readonly name: string;
+      readonly party: string | null;
+      readonly termYears: number | null;
+      readonly startYearHint: number | null;
+    }[];
     explicitUnfilled: number | null;
   };
   const contests = new Map<string, NoticeContest>();
@@ -2190,10 +2335,17 @@ export function parseCancellationNotice(
     rawCandidate: string,
     rawParty: string | null,
     mag: number | null,
+    termYears: number | null = null,
+    startYearHint: number | null = null,
   ): void => {
+    if (format === 'ut-pmn') {
+      if (UT_SIGNING_STAFF_RE.test(rawOffice) || UT_SIGNING_STAFF_RE.test(rawCandidate)) return;
+      if (isUtahTermOnlyLabel(rawOffice)) return;
+    }
     const cleanedCandidate = cleanCandidateName(rawCandidate);
     if (cleanedCandidate === null || holderName(cleanedCandidate) === null) return;
-    const { officeTitle, seat } = splitOfficeAndSeat(rawOffice);
+    const normalizedOffice = format === 'ut-pmn' ? normalizeUtahOfficeLabel(rawOffice) : rawOffice;
+    const { officeTitle, seat } = splitOfficeAndSeat(normalizedOffice);
     if (officeTitle === '' || containsPii(officeTitle)) return;
     const key = normalizeContestKey(officeTitle);
     const entry = contests.get(key) ?? {
@@ -2205,15 +2357,167 @@ export function parseCancellationNotice(
     };
     if (mag !== null && mag > entry.magnitude) entry.magnitude = mag;
     if (!entry.candidates.some((c) => c.name.toLowerCase() === cleanedCandidate.toLowerCase())) {
-      entry.candidates.push({ name: cleanedCandidate, party: cleanParty(rawParty) });
+      entry.candidates.push({
+        name: cleanedCandidate,
+        party: cleanParty(rawParty),
+        termYears,
+        startYearHint,
+      });
     }
     contests.set(key, entry);
   };
+
+  // Detect notice-wide term length / start year when stated once in the header (e.g. Utah Form 2).
+  let defaultUtTermYears: number | null = null;
+  let defaultUtStartYear: number | null = null;
+  if (format === 'ut-pmn') {
+    const spanMatch =
+      /\bterm\s+from\s+[A-Z][a-z]+\.?\s+\d{1,2},?\s+(20\d{2})\s+(?:through|to|-|–)\s+[A-Z][a-z]+\.?\s+\d{1,2},?\s+(20\d{2})\b/iu.exec(
+        scrubbed,
+      );
+    if (spanMatch?.[1] !== undefined && spanMatch[2] !== undefined) {
+      const sY = Number(spanMatch[1]);
+      const eY = Number(spanMatch[2]);
+      defaultUtStartYear = sY;
+      const diff = eY - sY + 1;
+      if (diff === 2 || diff === 4) defaultUtTermYears = diff;
+    }
+    const declaredYearsMatch = /\bfor\s+a\s+(\d)[-\s]?year\s+term\b/iu.exec(scrubbed);
+    if (declaredYearsMatch?.[1] !== undefined) {
+      defaultUtTermYears = Number(declaredYearsMatch[1]);
+    }
+  }
+
+  // Utah Form 3A & Form 3B running-text extractors (can span multiple sentences on one line).
+  if (format === 'ut-pmn') {
+    const cancelPortion = scrubbed.split(UT_CONTESTED_SECTION_RE)[0] ?? scrubbed;
+    UT_PAREN_OFFICE_LIST_RE.lastIndex = 0;
+    for (const m of cancelPortion.matchAll(UT_PAREN_OFFICE_LIST_RE)) {
+      const list = m.groups?.['list'] ?? '';
+      UT_PAREN_ITEM_RE.lastIndex = 0;
+      for (const item of list.matchAll(UT_PAREN_ITEM_RE)) {
+        const cand = item.groups?.['name'];
+        const off = item.groups?.['office'];
+        if (cand !== undefined && off !== undefined) {
+          addCandidate(off, cand, null, null, defaultUtTermYears, defaultUtStartYear);
+        }
+      }
+    }
+
+    UT_FILLED_BY_RE.lastIndex = 0;
+    for (const m of cancelPortion.matchAll(UT_FILLED_BY_RE)) {
+      const off = m.groups?.['office'];
+      const namesRaw = m.groups?.['names'];
+      const yearHint =
+        m.groups?.['year'] !== undefined ? Number(m.groups['year']) : defaultUtStartYear;
+      if (off === undefined || namesRaw === undefined) continue;
+      for (const piece of namesRaw.split(/\s*(?:,|;|\band\b)\s*/iu)) {
+        const cleaned = piece.trim();
+        if (cleaned !== '') {
+          addCandidate(off, cleaned, null, null, defaultUtTermYears, yearHint);
+        }
+      }
+    }
+  }
+
+  let currentUtHeadingOffice: string | null = null;
+  let currentUtHeadingTermYears: number | null = defaultUtTermYears;
+  let inContestedSection = false;
 
   for (const rawLine of scrubbed.split('\n')) {
     const line = words(rawLine);
     if (line === '' || NOTICE_HEADER_SKIP.test(line)) continue;
     if (isExcludedFilerStatus(line)) continue;
+
+    if (format === 'ut-pmn') {
+      if (UT_CONTESTED_SECTION_RE.test(line)) {
+        inContestedSection = true;
+        currentUtHeadingOffice = null;
+        continue;
+      }
+      if (inContestedSection) continue;
+      if (UT_SIGNING_STAFF_RE.test(line)) {
+        currentUtHeadingOffice = null;
+        continue;
+      }
+
+      // Form 1 heading: `CANDIDATES DECLARED ELECTED TO OFFICE OF TOWN COUNCIL:`
+      const headingMatch = UT_HEADING_OFFICE_RE.exec(line);
+      if (headingMatch?.groups !== undefined) {
+        const rawOff =
+          headingMatch.groups['off1'] ?? headingMatch.groups['off2'] ?? headingMatch.groups['off3'];
+        if (rawOff !== undefined && !UT_SIGNING_STAFF_RE.test(rawOff)) {
+          const termInHeading = /\b(\d)[-\s]?year\b/iu.exec(rawOff);
+          currentUtHeadingTermYears =
+            termInHeading?.[1] !== undefined ? Number(termInHeading[1]) : defaultUtTermYears;
+          currentUtHeadingOffice = normalizeUtahOfficeLabel(rawOff);
+          continue;
+        }
+      }
+
+      // Form 1 variant: `4 YEAR - Grace Smith` under an active office heading
+      const termPref = UT_TERM_PREFIX_RE.exec(line);
+      if (
+        termPref?.groups?.['years'] !== undefined &&
+        termPref.groups['rest'] !== undefined &&
+        currentUtHeadingOffice !== null
+      ) {
+        const years = Number(termPref.groups['years']);
+        addCandidate(
+          currentUtHeadingOffice,
+          termPref.groups['rest'],
+          null,
+          null,
+          years,
+          defaultUtStartYear,
+        );
+        continue;
+      }
+
+      // Form 3C: `Jennifer Dawson - Mayor - 4 year term (Jan. 1, 2026 - Dec. 31, 2030)`
+      const nameDashOffice = UT_NAME_DASH_OFFICE_RE.exec(line);
+      if (
+        nameDashOffice?.groups?.['name'] !== undefined &&
+        nameDashOffice.groups['office'] !== undefined
+      ) {
+        const years =
+          nameDashOffice.groups['term'] !== undefined
+            ? Number(nameDashOffice.groups['term'])
+            : defaultUtTermYears;
+        const startM = /\(\s*[A-Z][a-z]+\.?\s+\d{1,2},?\s+(20\d{2})\b/u.exec(line);
+        const startHint = startM?.[1] !== undefined ? Number(startM[1]) : defaultUtStartYear;
+        addCandidate(
+          nameDashOffice.groups['office'],
+          nameDashOffice.groups['name'],
+          null,
+          null,
+          years,
+          startHint,
+        );
+        continue;
+      }
+
+      // Form 2: `Mayor Rex Worthington` / `Council Member Alice Porter` (no separator)
+      const inlineOfficeName = UT_INLINE_OFFICE_NAME_RE.exec(line);
+      if (
+        inlineOfficeName?.groups?.['office'] !== undefined &&
+        inlineOfficeName.groups['name'] !== undefined
+      ) {
+        const years =
+          inlineOfficeName.groups['term'] !== undefined
+            ? Number(inlineOfficeName.groups['term'])
+            : defaultUtTermYears;
+        addCandidate(
+          inlineOfficeName.groups['office'],
+          inlineOfficeName.groups['name'],
+          null,
+          null,
+          years,
+          defaultUtStartYear,
+        );
+        continue;
+      }
+    }
 
     // Check explicit vacancy line first (e.g. `Board Trustee Seat 3 (Seats: 1) | No candidates filed`)
     const vacMatch = NOTICE_VACANCY_LINE.exec(line);
@@ -2245,7 +2549,9 @@ export function parseCancellationNotice(
       if (
         /^(?:date|resolution|order|notice|subject|to|from|county|city|district|jurisdiction|municipality|entity|authority|statute|election\s+date|certification|signed|attested|form)$/iu.test(
           officeStr,
-        )
+        ) ||
+        (format === 'ut-pmn' &&
+          (UT_SIGNING_STAFF_RE.test(officeStr) || isUtahTermOnlyLabel(officeStr)))
       ) {
         continue;
       }
@@ -2255,9 +2561,38 @@ export function parseCancellationNotice(
         null;
       const rawCandidates = lineMatch.groups['cand'].split(/\s*;\s*|\s+and\s+/iu);
       for (const rawCand of rawCandidates) {
-        addCandidate(officeStr, rawCand, lineMatch.groups['party'] ?? null, mag);
+        addCandidate(
+          officeStr,
+          rawCand,
+          lineMatch.groups['party'] ?? null,
+          mag,
+          defaultUtTermYears,
+          defaultUtStartYear,
+        );
       }
       continue;
+    }
+
+    // Utah Form 1 plain name line under an active office heading (e.g. `Nolan Jensen`)
+    if (format === 'ut-pmn' && currentUtHeadingOffice !== null) {
+      const plain = line.replace(/^[-*•]\s*/u, '').trim();
+      if (
+        !plain.includes(':') &&
+        !/\b(?:notice|election|cancel|pursuant|resolution|dated|posted|signed|hereby|utah|code|accommodations)\b/iu.test(
+          plain,
+        ) &&
+        holderName(plain) !== null
+      ) {
+        addCandidate(
+          currentUtHeadingOffice,
+          plain,
+          null,
+          null,
+          currentUtHeadingTermYears,
+          defaultUtStartYear,
+        );
+        continue;
+      }
     }
 
     // Check prose sentence (`Jane Doe is hereby declared elected to the office of Mayor.`)
@@ -2267,7 +2602,7 @@ export function parseCancellationNotice(
       const cand = proseMatch.groups?.['cand'];
       const office = proseMatch.groups?.['office'];
       if (cand !== undefined && office !== undefined) {
-        addCandidate(office, cand, null, null);
+        addCandidate(office, cand, null, null, defaultUtTermYears, defaultUtStartYear);
       }
       proseMatch = NOTICE_PROSE_DECLARED.exec(line);
     }
@@ -2277,6 +2612,10 @@ export function parseCancellationNotice(
     const effectiveMagnitude = Math.max(contest.magnitude, contest.candidates.length);
     let emitted = 0;
     for (const candidate of contest.candidates) {
+      const termEnd =
+        format === 'ut-pmn' && candidate.termYears !== null
+          ? computeUtahStatutoryTermEnd(electionDate, candidate.termYears, candidate.startYearHint)
+          : undefined;
       const record = buildWinnerRecord({
         path: 'cancellation_notice',
         state: spec.state,
@@ -2292,6 +2631,9 @@ export function parseCancellationNotice(
         sourceFormat: format,
         statutoryBasis,
         sourceUrl: opts.sourceUrl,
+        ...(format === 'ut-pmn' && candidate.termYears !== null
+          ? { termYears: candidate.termYears, termEnd: termEnd ?? null }
+          : {}),
       });
       if (record === null) {
         rejected.push({
