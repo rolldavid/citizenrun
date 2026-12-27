@@ -900,4 +900,425 @@ describe('verified board sizes', () => {
       ['nc-tiny-council', 1, 1],
     ]);
   });
+
+  it('replaces an already-sized whole-body template office when replaces_default is true and never touches ward seats', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf',
+            quote: 'trustee areas 1-7 on ballot',
+          },
+        ],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:178377',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            replaces_default: true,
+          },
+          {
+            state: 'CA',
+            unit_key: 'census:178231',
+            office_type_id: 'school-board',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            replaces_default: true,
+          },
+          {
+            state: 'CA',
+            unit_key: 'census:101250',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            replaces_default: true,
+          },
+        ],
+        removals: [],
+      },
+      'CA',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      today: '2026-12-27',
+      offices: [
+        // Sized 3-seat board replaced to 5 seats.
+        sampleOffice({
+          source_key: 'ca-stockton-board',
+          slug: 'ca-stockton-board',
+          jurisdiction_key: 'census:178377',
+          district_key: 'tiger:unsd:0638010',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        // Sized 5-seat board replaced to 7 seats.
+        sampleOffice({
+          source_key: 'ca-downey-board',
+          slug: 'ca-downey-board',
+          jurisdiction_key: 'census:178231',
+          district_key: 'tiger:unsd:0611460',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+        // Ward-based council seats must never be altered by replaces_default.
+        sampleOffice({
+          source_key: 'ca-ward-1',
+          slug: 'ca-ward-1',
+          jurisdiction_key: 'census:101250',
+          district_key: 'ward:0644000:district-1',
+          office_type_id: 'city-council',
+          placeholder: false,
+          seats: 1,
+          body_size: 15,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ca-stockton-board',
+          jurisdiction_key: 'census:178377',
+          district_key: 'tiger:unsd:0638010',
+          office_type_id: 'school-board',
+          seats: 3,
+          body_size: 3,
+          template_seats: 3,
+        }),
+        sampleRef({
+          slug: 'ca-downey-board',
+          jurisdiction_key: 'census:178231',
+          district_key: 'tiger:unsd:0611460',
+          office_type_id: 'school-board',
+          seats: 5,
+          body_size: 5,
+          template_seats: 5,
+        }),
+        sampleRef({
+          slug: 'ca-ward-1',
+          jurisdiction_key: 'census:101250',
+          district_key: 'ward:0644000:district-1',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: 15,
+          template_seats: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['ca-stockton-board', 5, 5],
+      ['ca-downey-board', 7, 7],
+      ['ca-ward-1', 1, 15],
+    ]);
+    expect(out.officeRefs.map((r) => [r.slug, r.seats, r.body_size, r.template_seats])).toEqual([
+      ['ca-stockton-board', 5, 5, 5],
+      ['ca-downey-board', 7, 7, 7],
+      ['ca-ward-1', 1, 15, 1],
+    ]);
+  });
+
+  it('enforces effective_from so elected offices such as Falmouth, Avon, and Arlington stay active until their last day', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2024' }],
+        sizes: [
+          {
+            state: 'MA',
+            unit_key: 'census:106081',
+            office_type_id: 'township-board',
+            seats: 5,
+            basis: 'charter_or_official_record',
+            source: 0,
+            replaces_default: true,
+            effective_from: '2027-05-18',
+          },
+        ],
+        removals: [
+          {
+            state: 'MA',
+            unit_key: 'census:106081',
+            office_type_id: 'township-officer',
+            reason: 'appointed_not_elected',
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2024',
+            effective_from: '2026-06-22',
+          },
+          {
+            state: 'MA',
+            unit_key: 'census:106010',
+            office_type_id: 'township-officer',
+            reason: 'appointed_not_elected',
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2024',
+            effective_from: '2027-04-15',
+          },
+          {
+            state: 'MA',
+            unit_key: 'census:106008',
+            office_type_id: 'township-officer',
+            reason: 'appointed_not_elected',
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2024',
+            effective_from: '2027-04-06',
+          },
+        ],
+      },
+      'MA',
+    );
+
+    const offices = [
+      sampleOffice({
+        source_key: 'ma-falmouth-select-board',
+        slug: 'ma-falmouth-select-board',
+        jurisdiction_key: 'census:106081',
+        office_type_id: 'township-board',
+        placeholder: false,
+        seats: 3,
+        body_size: 3,
+      }),
+      sampleOffice({
+        source_key: 'ma-falmouth-town-clerk',
+        slug: 'ma-falmouth-town-clerk',
+        jurisdiction_key: 'census:106081',
+        office_type_id: 'township-officer',
+        placeholder: true,
+      }),
+      sampleOffice({
+        source_key: 'ma-avon-town-clerk',
+        slug: 'ma-avon-town-clerk',
+        jurisdiction_key: 'census:106010',
+        office_type_id: 'township-officer',
+        placeholder: true,
+      }),
+      sampleOffice({
+        source_key: 'ma-arlington-town-clerk',
+        slug: 'ma-arlington-town-clerk',
+        jurisdiction_key: 'census:106008',
+        office_type_id: 'township-officer',
+        placeholder: true,
+      }),
+    ];
+    const officeRefs = offices.map((o) =>
+      sampleRef({
+        slug: o.slug,
+        jurisdiction_key: o.jurisdiction_key,
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+        body_size: o.body_size,
+      }),
+    );
+
+    // Before Falmouth's effective_from (2026-06-22), all three clerks and the 3-seat board stay intact.
+    const beforeAll = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-06-21T00:00:00.000Z',
+      today: '2026-06-21',
+      offices,
+      officeRefs,
+      officePowers: [],
+    });
+    expect(beforeAll.removed).toBe(0);
+    expect(beforeAll.sized).toBe(0);
+    expect(beforeAll.offices.map((o) => o.slug)).toEqual([
+      'ma-falmouth-select-board',
+      'ma-falmouth-town-clerk',
+      'ma-avon-town-clerk',
+      'ma-arlington-town-clerk',
+    ]);
+
+    // On 2026-12-27, Falmouth's clerk transition has taken effect, while Avon, Arlington, and the
+    // 2027 board size change have not started early.
+    const mid = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      today: '2026-12-27',
+      offices,
+      officeRefs,
+      officePowers: [],
+    });
+    expect(mid.removed).toBe(1);
+    expect(mid.sized).toBe(0);
+    expect(mid.offices.map((o) => [o.slug, o.seats])).toEqual([
+      ['ma-falmouth-select-board', 3],
+      ['ma-avon-town-clerk', 1],
+      ['ma-arlington-town-clerk', 1],
+    ]);
+
+    // On 2027-05-18, all effective transitions apply.
+    const afterAll = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2027-05-18T00:00:00.000Z',
+      today: '2027-05-18',
+      offices,
+      officeRefs,
+      officePowers: [],
+    });
+    expect(afterAll.removed).toBe(3);
+    expect(afterAll.sized).toBe(1);
+    expect(afterAll.offices.map((o) => [o.slug, o.seats])).toEqual([
+      ['ma-falmouth-select-board', 5],
+    ]);
+  });
+
+  it('updates an existing base size row in place when a supplementary rule explicitly replaces_default', () => {
+    const merged = mergeVerifiedBoardSizesFiles(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/default-statute' }],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:210109',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'statute_strong_default',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      [
+        {
+          schema_version: 1,
+          sources: [{ url: 'https://example.gov/ballot-proof' }],
+          sizes: [
+            {
+              state: 'CA',
+              unit_key: 'census:210109',
+              office_type_id: 'school-board',
+              seats: 7,
+              basis: 'official_source',
+              source: 0,
+              replaces_default: true,
+            },
+          ],
+          removals: [],
+        },
+      ],
+    );
+    expect(merged.sizes).toHaveLength(1);
+    expect(merged.sizes[0]).toMatchObject({
+      state: 'CA',
+      unit_key: 'census:210109',
+      seats: 7,
+      source: 1,
+      replaces_default: true,
+    });
+  });
+
+  it('holds verified IA (97), MN (181), and CA (45) seven-seat school boards while excluding anomalous and special-election cases', async () => {
+    const file = await loadVerifiedBoardSizes();
+
+    // Iowa: 97 verified 7-seat school boards with replaces_default; 20 anomalous boards (6, 8, 9, 10) stay held.
+    const iaSchools = file.sizes.filter(
+      (r) => r.state === 'IA' && r.office_type_id === 'school-board',
+    );
+    expect(iaSchools).toHaveLength(97);
+    expect(iaSchools.every((r) => r.seats === 7 && r.replaces_default === true)).toBe(true);
+    const iaUnitKeys = new Set(iaSchools.map((r) => r.unit_key));
+    const heldAnomalousIa = [
+      'census:185438', // Albia (10)
+      'census:179387', // Clarke (8)
+      'census:201790', // Clear Creek Amana (8)
+      'census:203163', // Colfax-Mingo (10)
+      'census:210312', // Dike-New Hartford (6)
+      'census:179454', // East Marshall (6)
+      'census:116582', // Forest City (10)
+      'census:126840', // Grinnell-Newburg (6)
+      'census:104602', // Hampton-Dumont (9)
+      'census:185441', // Lawton-Bronson (6)
+      'census:179403', // Maquoketa Valley (6)
+      'census:179424', // Mt. Pleasant (10)
+      'census:179410', // North Fayette Valley (8)
+      'census:179501', // North Iowa (8)
+      'census:104607', // PCM (8)
+      'census:203160', // Panorama (8)
+      'census:201786', // South Hamilton (6)
+      'census:211533', // Southeast Warren (9)
+      'census:116568', // Underwood (6)
+      'census:203156', // West Central (6)
+    ];
+    for (const unitKey of heldAnomalousIa) {
+      expect(iaUnitKeys.has(unitKey), `IA anomalous board must stay held: ${unitKey}`).toBe(false);
+    }
+
+    // Minnesota: 181 verified 7-seat school boards with replaces_default; 12 special-election 6-seat
+    // boards stay at default 6, and anomalous 8-seat / Minneapolis split boards stay untouched.
+    const mnSchools = file.sizes.filter(
+      (r) => r.state === 'MN' && r.office_type_id === 'school-board',
+    );
+    expect(mnSchools).toHaveLength(181);
+    expect(mnSchools.every((r) => r.seats === 7 && r.replaces_default === true)).toBe(true);
+    const mnUnitKeys = new Set(mnSchools.map((r) => r.unit_key));
+    expect(mnUnitKeys.has('census:202038')).toBe(true); // Aitkin ISD #1
+    expect(mnUnitKeys.has('census:188327')).toBe(false); // Minneapolis SSD #1 (3+6 in template)
+    expect(mnUnitKeys.has('census:210474')).toBe(false); // International Falls (anomalous 8)
+    expect(mnUnitKeys.has('census:180175')).toBe(false); // Thief River Falls (anomalous 8)
+    const mnSpecialSix = [
+      'census:210467', // Detroit Lakes ISD #22
+      'census:203304', // Cannon Falls ISD #252
+      'census:180109', // Deer River ISD #317
+      'census:212816', // Littlefork-Big Falls ISD #362
+      'census:107318', // Lake of the Woods ISD #390
+      'census:107327', // Lester Prairie ISD #424
+      'census:180152', // Upsala ISD #487
+      'census:117059', // Southland ISD #500
+      'census:188335', // Floodwood ISD #698
+      'census:180216', // Hibbing ISD #701
+      'census:188336', // Becker ISD #726
+      'census:210469', // Ortonville ISD #2903
+    ];
+    for (const unitKey of mnSpecialSix) {
+      expect(
+        mnUnitKeys.has(unitKey),
+        `MN special-election 6-seat board must stay at 6: ${unitKey}`,
+      ).toBe(false);
+    }
+
+    // California: 45 verified 7-seat school boards with replaces_default; named acceptance districts
+    // and in-place updates (Exeter, Woodlake) stand at 7, while unproven/5-seat boards stay excluded.
+    const caSeven = file.sizes.filter(
+      (r) => r.state === 'CA' && r.office_type_id === 'school-board' && r.seats === 7,
+    );
+    expect(caSeven).toHaveLength(45);
+    expect(caSeven.every((r) => r.replaces_default === true)).toBe(true);
+    const caSevenKeys = new Set(caSeven.map((r) => r.unit_key));
+    for (const unitKey of [
+      'census:178377', // Stockton Unified
+      'census:213255', // Manteca Unified
+      'census:213282', // Lodi Unified
+      'census:210081', // Tracy Joint Unified
+      'census:178231', // Downey Unified
+      'census:178243', // Norwalk-La Mirada Unified
+      'census:178261', // ABC Unified
+      'census:210109', // Exeter Unified (updated in place from 5 -> 7)
+      'census:116006', // Woodlake Unified (updated in place from 5 -> 7)
+      'census:101304', // San Francisco Unified
+    ]) {
+      expect(caSevenKeys.has(unitKey), `CA verified 7-seat board missing: ${unitKey}`).toBe(true);
+    }
+    for (const unitKey of [
+      'census:210091', // Shasta Union High (5 members)
+      'census:178130', // Dublin Unified (5 members + 2 student reps)
+      'census:194736', // Atascadero Unified (held: 7 full terms only)
+      'census:178354', // San Bernardino City Unified (held: 7 full terms only)
+      'census:115863', // Santa Monica-Malibu Unified (held: 7 full terms only)
+      'census:210051', // Delhi Unified (held: 7 full terms only)
+      'census:115812', // Mendota Unified (held: 7 full terms only)
+    ]) {
+      expect(caSevenKeys.has(unitKey), `CA excluded/held board must not be 7: ${unitKey}`).toBe(
+        false,
+      );
+    }
+  });
 });
