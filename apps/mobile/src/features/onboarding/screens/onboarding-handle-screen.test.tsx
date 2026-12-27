@@ -219,6 +219,34 @@ describe('OnboardingHandleScreenView', () => {
     expect(press({ ...free, offline: true })).toBe(0);
   });
 
+  it('Enter while the check runs sends the handle once it is free, unless the person types on', () => {
+    const after = (answer: string, meanwhile: () => void = () => undefined): number => {
+      const onContinue = vi.fn<() => void>();
+      cleanup();
+      const { rerender } = renderWithProviders(
+        <OnboardingHandleScreenView vm={{ ...fixture('handleChecking'), onContinue }} />,
+      );
+      fireEvent.keyDown(screen.getByTestId('onboarding.handle-field'), { key: 'Enter' });
+      expect(onContinue).not.toHaveBeenCalled();
+      meanwhile();
+      for (const name of [answer, 'handleChecking', 'handleFree']) {
+        rerender(<OnboardingHandleScreenView vm={{ ...fixture(name), onContinue }} />);
+      }
+      return onContinue.mock.calls.length;
+    };
+    expect(after('handleFree')).toBe(1);
+    // Any other answer ends the wait: a later one that is free is not sent unasked.
+    expect(after('handleTaken')).toBe(0);
+    expect(after('handleCheckFailed')).toBe(0);
+    expect(
+      after('handleFree', () => {
+        fireEvent.change(screen.getByTestId('onboarding.handle-field'), {
+          target: { value: 'other' },
+        });
+      }),
+    ).toBe(0);
+  });
+
   it('sending makes continue busy', () => {
     const onContinue = vi.fn<() => void>();
     draw({ ...fixtures.handleSending, onContinue });

@@ -12,7 +12,7 @@ import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translati
 import type { OnboardingPhotoViewModel } from '@/features/onboarding/view-models/photo.types';
 import { useOnboardingPhotoViewModel } from '@/features/onboarding/view-models/use-onboarding-photo-view-model';
 import { head } from '@/platform/head';
-import { useFocusOnMount } from '@/ui/focus';
+import { focusTarget, useFocusOnMount } from '@/ui/focus';
 
 type Photo = OnboardingPhotoViewModel['photo'];
 
@@ -116,7 +116,15 @@ export function OnboardingPhotoScreenView({ vm }: { vm: OnboardingPhotoViewModel
     >
       <PhotoControl
         photo={photo}
-        onChoose={uploading || skipping || vm.offline ? null : vm.onChoose}
+        onChoose={
+          uploading || skipping || vm.offline
+            ? null
+            : () => {
+                // The disc is no stop of a keyboard, so the focus goes on to the step's button.
+                if (actionRef.current !== null) focusTarget(actionRef.current);
+                vm.onChoose();
+              }
+        }
       />
     </AuthScreen>
   );
