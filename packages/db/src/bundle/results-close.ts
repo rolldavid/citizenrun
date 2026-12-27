@@ -1,4 +1,5 @@
 import {
+  FALLBACK_TIME_ZONE,
   civicId,
   decideFilingMatch,
   middleConflict,
@@ -18,7 +19,8 @@ import { asSuffix, loadNicknamePairs } from './match-person.ts';
 // the election's candidacies and end the office's declarations. No person is created and no
 // officeholder is written (P8-56).
 
-// Result kinds whose certified result also ends a declaration with no election.
+// Result kinds whose certified result also ends a declaration with no election, when it was made by the
+// day of the vote.
 const ENDS_OPEN_DECLARATIONS: ReadonlySet<string> = new Set([
   'general',
   'general_runoff',
@@ -35,6 +37,8 @@ type CertifiedResult = {
   candidates: unknown;
   source_url: string | null;
   state: string;
+  /** The zone of the office's place. */
+  zone: string;
   office_key: string | null;
 };
 
@@ -204,6 +208,12 @@ async function closeOne(
   return 1;
 }
 
+/**
+ * Ends the open declarations of the result's election and, for a final vote on the seat, those with no
+ * election made on or before its day, in the zone of the office's place. A result is read again
+ * whenever an edition changes its row, and an old one can be added late: a declaration made after the
+ * vote is for a later one.
+ */
 async function endDeclarations(
   tx: Db | Tx,
   result: CertifiedResult,
@@ -216,7 +226,8 @@ async function endDeclarations(
     sql`update declarations set ended_at = ${now.toISOString()}::timestamptz
         where office_id = ${result.office_id}::uuid and ended_at is null
           and (election_id = ${result.election_id}::uuid
-               or (election_id is null and ${withNoElection}))
+               or (election_id is null and ${withNoElection}
+                   and (created_at at time zone ${result.zone}::text)::date <= ${result.election_date}::date))
         returning id`,
     'objects',
   );
@@ -236,14 +247,15 @@ export async function closeFromResults(
   bundleId: string,
   opts: { now: Date; today: string },
 ): Promise<number> {
-  // index: bundle_rows_key; bundle_changes_bundle; results_pkey
+  // index: bundle_rows_key; bundle_changes_bundle; results_pkey; offices_pkey; jurisdictions_pkey
   const results = await db.execute<CertifiedResult>(
     sql`select r.id, r.source_key, r.office_id, r.election_id, r.election_date::text as election_date,
                r.kind, r.candidates, r.source_url, o.state::text as state,
-               s.data ->> 'office_key' as office_key
+               coalesce(j.timezone, ${FALLBACK_TIME_ZONE}) as zone, s.data ->> 'office_key' as office_key
         from staging.bundle_rows s
         join results r on r.id = s.id
         join offices o on o.id = r.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where s.bundle_id = ${bundleId}::uuid and s.file = 'results'
           and r.certified and r.election_id is not null
           and exists (select 1 from bundle_changes c

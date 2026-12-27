@@ -22,9 +22,8 @@ import {
   payForRules,
   payInForce,
 } from '../../pay/appropriations.ts';
-import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
-import type { TemplateOutput } from '../../templates/output.ts';
+import type { CitedMetaNode, TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { deduplicatePlaceKind, fillLabel, fillTitle } from '../../templates/title.ts';
 import { computedEvidence } from '../shared/evidence.ts';
@@ -477,7 +476,7 @@ export function entryOffices(
   opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
-  const cite = (field: string, node: CitedNode | null) => {
+  const cite = (field: string, node: CitedMetaNode | null) => {
     if (node !== null) {
       facts[field] = citedMeta(ctx.out, `${path}.${field}`, node);
     }

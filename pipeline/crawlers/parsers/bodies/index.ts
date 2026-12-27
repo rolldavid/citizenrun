@@ -115,6 +115,32 @@ export type {
   SecondCheckScores,
   VerifiedWinnerKeyRow,
 } from './winner-key-scorer.ts';
+export {
+  bioTermEnds as joinedGateBioTermEnds,
+  blocks as joinedGateBlocks,
+  endsBefore as joinedGateEndsBefore,
+  entries as joinedGateEntries,
+  gate as joinedGate,
+  gatePage as joinedGatePage,
+  lines as joinedGateLines,
+  numbers as joinedGateNumbers,
+  person as joinedGatePerson,
+  proof as joinedGateProof,
+  rightUnit as joinedGateRightUnit,
+  token as joinedGateToken,
+} from './joined-gate.ts';
+export type {
+  Block as JoinedGateBlock,
+  Board as JoinedGateBoard,
+  Line as JoinedGateLine,
+  Names as JoinedGateNames,
+  Page as JoinedGatePage,
+  Row as JoinedGateRow,
+  Second as JoinedGateSecond,
+  Tok as JoinedGateToken,
+  Unit as JoinedGateUnit,
+  Verdict as JoinedGateVerdict,
+} from './joined-gate.ts';
 
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {

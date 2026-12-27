@@ -139,6 +139,7 @@ const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set([
   'LA',
   'MN',
   'MO',
+  'NC',
   'ND',
   'OH',
   'PA',

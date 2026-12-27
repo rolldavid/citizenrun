@@ -1,6 +1,10 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import {
+  IL_SBE_JUDICIAL_PDF_URL,
+  IL_SBE_OFFICIALS,
+} from '../../sources/state-local-rosters/il-sbe-officials.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
@@ -456,5 +460,175 @@ describe('state-judges-batch2 placer', () => {
     expect(placed).toHaveLength(1);
     expect(placed[0]?.officeKey).toBe('md/baltimore-city/circuit-court-judge');
     expect(placed[0]?.name).toBe('Morgan Avery');
+  });
+
+  it('places Illinois SBE canvass-joined judicial rows without excluding il-sbe-officials from non-judicial routing and skips 2026-ended terms', () => {
+    expect(hasStateJudgeBatch2('IL')).toBe(true);
+    // Mixed-book directory stays false here so party and county rows remain in s09-local routing.
+    expect(isStateJudgeBatch2Directory(IL_SBE_OFFICIALS.key)).toBe(false);
+
+    const cookOffice = makeOffice({
+      slug: 'il/cook-circuit-judge',
+      source_key: 'il/cook-circuit-judge',
+      jurisdiction_key: 'state:IL',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Circuit Court of Cook County',
+      seats: 94,
+      body_size: 94,
+      partisan: true,
+    });
+    const monroeOffice = makeOffice({
+      slug: 'il/monroe-county/circuit-24-resident-judge',
+      source_key: 'il/monroe-county/circuit-24-resident-judge',
+      jurisdiction_key: 'census:171330',
+      office_type_id: 'trial-judge',
+      title: 'Monroe County Resident Circuit Judge, Twenty-fourth Circuit',
+      seats: 1,
+      body_size: 1,
+      partisan: true,
+    });
+    const refs = [
+      makeRef({
+        slug: cookOffice.slug,
+        jurisdiction_key: 'state:IL',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: 94,
+        body_size: 94,
+        template_seats: 94,
+      }),
+      makeRef({
+        slug: monroeOffice.slug,
+        jurisdiction_key: 'census:171330',
+        jurisdiction_kind: 'county',
+        office_type_id: 'trial-judge',
+        seats: 1,
+        body_size: 1,
+        template_seats: 1,
+      }),
+    ];
+    const units: BJurisdiction[] = [
+      {
+        source_key: 'census:171330',
+        state: 'IL',
+        kind: 'county',
+        name: 'Monroe County',
+        census_active: true,
+      } as BJurisdiction,
+    ];
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'IL',
+      source: 'directories',
+      read_on: '2026-12-26',
+      read_at: '2026-12-26T12:00:00.000Z',
+      payload: {
+        outcomes: { [IL_SBE_OFFICIALS.key]: 'ok' },
+        rows: [
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Steven Q. McKenzie',
+            first: 'Steven',
+            middle: 'Q.',
+            last: 'McKenzie',
+            roster_party: 'Democratic',
+            term_start: '2026-12-07',
+            term_end: '2032-12-06',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Steven Q. McKenzie',
+            read_on: '2026-12-26',
+          }),
+          // Ended 2026 term must never be placed even if present in cached rows.
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Daniel J. Kubasiak',
+            first: 'Daniel',
+            middle: 'J.',
+            last: 'Kubasiak',
+            term_start: null,
+            term_end: '2026-12-07',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Daniel J. Kubasiak',
+            read_on: '2026-12-26',
+          }),
+          // Legacy year-only 2026 term must also be rejected.
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Illinois',
+            unit_kind: null,
+            office_title: 'Judge of the Circuit Court of Cook County',
+            name: 'Expired Legacy Judge',
+            first: 'Expired',
+            middle: 'Legacy',
+            last: 'Judge',
+            term_start: null,
+            term_end: '2026',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Judge of the Circuit Court of Cook County | Expired Legacy Judge',
+            read_on: '2026-12-26',
+          }),
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Monroe County',
+            unit_kind: 'county',
+            office_title: 'Monroe County Resident Circuit Judge, Twenty-fourth Circuit',
+            name: 'Chris Hitzemann',
+            first: 'Chris',
+            middle: null,
+            last: 'Hitzemann',
+            term_start: '2026-12-07',
+            term_end: '2032-12-06',
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Monroe County Resident Circuit Judge, Twenty-fourth Circuit | Chris Hitzemann',
+            read_on: '2026-12-26',
+          }),
+          // Non-judicial county row in the same mixed directory is ignored cleanly.
+          makeRow({
+            directory: IL_SBE_OFFICIALS.key,
+            unit_name: 'Monroe County',
+            unit_kind: 'county',
+            office_title: 'County Clerk',
+            name: 'Jordan Clerk',
+            first: 'Jordan',
+            middle: null,
+            last: 'Clerk',
+            term_start: null,
+            term_end: null,
+            source_url: IL_SBE_JUDICIAL_PDF_URL,
+            quote: 'Monroe County | County Clerk | Jordan Clerk',
+            read_on: '2026-12-26',
+          }),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-26T18:00:00.000Z'),
+      refs,
+      records: new Map([
+        [cookOffice.slug, cookOffice],
+        [monroeOffice.slug, monroeOffice],
+      ]),
+      units,
+      blocked: new Set(),
+    });
+
+    expect(placed.map((h) => [h.officeKey, h.name, h.since, h.termEnd, h.rosterParty])).toEqual([
+      ['il/cook-circuit-judge', 'Steven Q. McKenzie', '2026-12-07', '2032-12-06', 'Democratic'],
+      [
+        'il/monroe-county/circuit-24-resident-judge',
+        'Chris Hitzemann',
+        '2026-12-07',
+        '2032-12-06',
+        undefined,
+      ],
+    ]);
   });
 });

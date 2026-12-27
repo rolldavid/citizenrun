@@ -748,7 +748,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
         parse,
         parishOrConsolidatedUnits(parse, group(m, 'parish'), row),
         (office) =>
-          office.officeTypeId === 'justice-of-the-peace' &&
+          (office.officeTypeId === 'justice-of-the-peace' || office.officeTypeId === 'trial-judge') &&
           /\bjustice of the peace\b/iu.test(normaliseOfficeText(office.title)),
       );
       const seatRaw = row.district_text ?? group(m, 'rest');

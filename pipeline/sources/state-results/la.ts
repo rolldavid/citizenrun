@@ -15,6 +15,7 @@ import {
   sortTallies,
   withZip,
 } from './read.ts';
+import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -216,6 +217,9 @@ function closedPrimaryParty(qualifier: string | null): string | null {
 
 /** The municipality a qualifier ends with: `Town of Arcadia`, `District 1, Town of Arcadia`. */
 const MUNICIPALITY = /(?:^|, )(?<place>(?:city|town|village) of .+)$/iu;
+
+/** Seat-count note printed on Louisiana workbook qualifiers (`(5 to be elected)`). */
+const SEAT_COUNT_NOTE = /\s*\(\s*\d{1,2}\s+to\s+be\s+elected\s*\)/giu;
 
 function checkHeader(sheet: Sheet, date: string): void {
   const opening = sheet.rows.filter((row) => filled(row).length > 0).slice(0, 3);
