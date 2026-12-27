@@ -49,8 +49,8 @@ export const FL_DOS_ELECTED: DirectorySource = {
   publisher: 'Florida Division of Elections',
   url: FL_EXTRACT_CAN_LIST_URL,
   hosts: ['dos.elections.myflorida.com'],
-  form: 'tsv',
-  cadence: 'daily',
+  form: 'csv',
+  cadence: 'weekly',
   terms: {
     decision: 'allow',
     url: 'https://dos.fl.gov/copyright/',
@@ -571,7 +571,7 @@ export function flCircuitJudgeSeatsToDirectoryRows(
 export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> {
   const directory = FL_DOS_ELECTED.key;
   const allElected: FlElectedRow[] = [];
-  const failed: { readonly url: string; readonly reason: string }[] = [];
+  const failed: string[] = [];
   let pagesRead = 0;
 
   for (const electionId of FL_CIRCUIT_JUDGE_ELECTIONS) {
@@ -589,7 +589,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       MAX_TSV_BYTES,
     );
     if (answer.kind !== 'read') {
-      failed.push({ url: `${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`, reason: answer.kind });
+      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
       continue;
     }
     pagesRead += 1;
@@ -599,7 +599,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       });
       allElected.push(...parsed.rows);
     } catch {
-      failed.push({ url: `${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`, reason: 'format' });
+      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
     }
   }
 

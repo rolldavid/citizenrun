@@ -578,7 +578,7 @@ export type ReadOdwMinutesIndexResult =
       readonly attribution: typeof ODW_ATTRIBUTION;
     }
   | {
-      readonly kind: 'refused' | 'fetch_error' | 'format';
+      readonly kind: 'refused' | 'deferred' | 'fetch_error' | 'format';
       readonly url: string;
       readonly state: OdwMinutesIndexFetchState;
       readonly licenseSpdx: typeof ODW_LICENSE_SPDX;

@@ -215,6 +215,7 @@ describe('California Democratic Party ADEM Delegates & Executive Board reader', 
     // Gated reader refuses to fetch 2025 URL after turnover date.
     const fetcher = {
       fetch: () => Promise.reject(new Error('must not fetch expired cycle')),
+      download: () => Promise.reject(new Error('must not download expired cycle')),
       stream: () => Promise.reject(new Error('must not stream expired cycle')),
     } satisfies Fetcher;
     const ctx = fixtureContext({

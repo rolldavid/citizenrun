@@ -56,16 +56,16 @@ export const KS_LOCAL_PAGES_BY_DATE: Readonly<Record<string, readonly KsLocalExp
       { fileName: 'complete_elex_20231107_citycouncil.html', pageKind: 'citycouncil' },
       { fileName: 'complete_elex_20231107_usd.html', pageKind: 'usd' },
       { fileName: 'complete_elex_20231107_other.html', pageKind: 'other' },
-    ]),
+    ] as const satisfies readonly KsLocalExportSpec[]),
     '2024-11-05': Object.freeze([
       { fileName: 'complete_elex_2024_gen_other.html', pageKind: 'other' },
-    ]),
+    ] as const satisfies readonly KsLocalExportSpec[]),
     '2025-11-04': Object.freeze([
       { fileName: 'complete_elex_20251104_mayor.html', pageKind: 'mayor' },
       { fileName: 'complete_elex_20251104_citycouncil.html', pageKind: 'citycouncil' },
       { fileName: 'complete_elex_20251104_usd.html', pageKind: 'usd' },
       { fileName: 'complete_elex_20251104_other.html', pageKind: 'other' },
-    ]),
+    ] as const satisfies readonly KsLocalExportSpec[]),
   });
 
 export type KsLocalWithheldReason =

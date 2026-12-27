@@ -243,10 +243,15 @@ const loadedByFold: ReadonlyMap<string, TxLoadedCounty> = new Map(
 
 const loadedByUnitName: ReadonlyMap<string, { readonly fips: string; readonly party: TxPartyKey }> =
   new Map(
-    TX_LOADED_COUNTIES.flatMap(([fips, name]) => [
-      [`${name} County Democratic Party`, { fips, party: 'democratic' as const }],
-      [`${name} County Republican Party`, { fips, party: 'republican' as const }],
-    ]),
+    TX_LOADED_COUNTIES.flatMap(
+      ([fips, name]): readonly (readonly [
+        string,
+        { readonly fips: string; readonly party: TxPartyKey },
+      ])[] => [
+        [`${name} County Democratic Party`, { fips, party: 'democratic' }],
+        [`${name} County Republican Party`, { fips, party: 'republican' }],
+      ],
+    ),
   );
 
 /** Resolves a county label from the SOS report to one of the 151 loaded Texas counties; else null. */

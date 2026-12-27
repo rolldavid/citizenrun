@@ -520,7 +520,7 @@ export async function readMnPensionBoards(ctx: RunContext): Promise<DirectoryRea
   const directory = MN_PENSION_BOARDS.key;
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
-  const failed: { readonly url: string; readonly reason: string }[] = [];
+  const failed: string[] = [];
   let pagesRead = 0;
 
   const targets: readonly {
@@ -564,7 +564,7 @@ export async function readMnPensionBoards(ctx: RunContext): Promise<DirectoryRea
       state: 'MN',
     });
     if (res.kind !== 'ok') {
-      failed.push({ url: target.url, reason: res.kind });
+      failed.push(target.url);
       continue;
     }
     pagesRead += 1;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BOffice, BResult } from '@citizenrun/shared';
+import { office } from '../../bundle/testing/rows.ts';
 import type { PipelineEnv } from '../../env.ts';
 import type { ParseContext } from '../../filings/types.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
@@ -621,30 +622,18 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
     expect(cached.read[0]?.certifiedStated).toBe(false);
 
     // Passing these uncertified university rows to deriveHolders must seat ZERO officeholders.
-    const offices: BOffice[] = ksParse.offices.map((o) => ({
-      slug: o.slug,
-      title: o.title,
-      jurisdiction_key: o.jurisdictionKey,
-      district_key: o.districtKey,
-      office_type_id: o.officeTypeId,
-      level: 'local',
-      seats: o.seats,
-      body_size: o.seats,
-      seats_up_next: null,
-      term_years: o.officeTypeId === 'mayor' ? 2 : 4,
-      term_limit_terms: null,
-      partisan: false,
-      filing_url: null,
-      roster_url: null,
-      pay_annual_min: null,
-      pay_annual_max: null,
-      pay_per_meeting: null,
-      pay_local: true,
-      benefits: null,
-      placeholder: false,
-      field_meta: {},
-      origin: { datasets: ['census-gus'] },
-    }));
+    const offices: BOffice[] = ksParse.offices.map((o) =>
+      office(o.slug, {
+        title: o.title,
+        jurisdiction_key: o.jurisdictionKey,
+        district_key: o.districtKey,
+        office_type_id: o.officeTypeId,
+        seats: o.seats ?? 1,
+        body_size: o.seats,
+        term_years: o.officeTypeId === 'mayor' ? 2 : 4,
+        partisan: false,
+      }),
+    );
     const derived = deriveHolders({
       today: '2026-12-26',
       state: 'KS',
@@ -665,30 +654,17 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       nth_weekday: { n: 2, weekday: 'mon' },
       year_offset: 1,
     };
-    const makeOffice = (slug: string, termYears: number): BOffice => ({
-      slug,
-      title: slug,
-      jurisdiction_key: 'census:208118',
-      district_key: 'census:208118',
-      office_type_id: 'mayor',
-      level: 'local',
-      seats: 1,
-      body_size: 1,
-      seats_up_next: null,
-      term_years: termYears,
-      term_limit_terms: null,
-      partisan: false,
-      filing_url: null,
-      roster_url: null,
-      pay_annual_min: null,
-      pay_annual_max: null,
-      pay_per_meeting: null,
-      pay_local: true,
-      benefits: null,
-      placeholder: false,
-      field_meta: {},
-      origin: { datasets: ['census-gus'] },
-    });
+    const makeOffice = (slug: string, termYears: number): BOffice =>
+      office(slug, {
+        title: slug,
+        jurisdiction_key: 'census:208118',
+        district_key: 'census:208118',
+        office_type_id: 'mayor',
+        seats: 1,
+        body_size: 1,
+        term_years: termYears,
+        partisan: false,
+      });
     const makeResult = (slug: string, date: string, name: string): BResult => ({
       source_key: `${slug}|${date}|general|`,
       office_key: slug,
@@ -696,7 +672,7 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       election_date: date,
       kind: 'general',
       party: null,
-      turnout_class: 'odd_year_local',
+      turnout_class: 'odd_year_general',
       total_votes: 100,
       winner_votes: 60,
       margin_votes: 20,

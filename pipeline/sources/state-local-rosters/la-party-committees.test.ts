@@ -215,22 +215,25 @@ describe('Louisiana SOS party committee exports (RSCC + RPEC/DPEC district)', ()
     const fetcher = {
       fetch: () =>
         Promise.reject(new Error('fetch should not be called; stream must be used transiently')),
+      download: () =>
+        Promise.reject(new Error('download should not be called; stream must be used transiently')),
       stream: async (req, consume) => {
         seenTransient.push(req.transientStream === true);
         const body = Readable.from([Buffer.from(csv, 'utf8')]);
+        const bytes = Buffer.byteLength(csv, 'utf8');
         const decision = await consume(body, {
-          url: req.url,
-          finalUrl: req.url,
           status: 200,
           contentType: 'text/csv',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes,
         });
         return {
           kind: 'streamed' as const,
-          url: req.url,
           finalUrl: req.url,
           status: 200,
-          contentType: 'text/csv',
-          bytes: Buffer.byteLength(csv, 'utf8'),
+          bytes,
           aborted: decision === 'abort',
         };
       },
