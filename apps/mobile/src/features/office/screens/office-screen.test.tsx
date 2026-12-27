@@ -1070,6 +1070,31 @@ describe('OfficeScreenView', () => {
     );
   });
 
+  it('one seat of a divided board says that its holder is not known, and a vacant one that it is', () => {
+    const base = fixtures.officeNobodyKnown;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const seat = { ...base.data.office, title: 'Director, Division 3', seats: 1, bodySize: 5 };
+      draw({ ...base, data: { ...base.data, office: seat } });
+      const line = screen.getByTestId('office.holders-not-known');
+      expect(line.textContent).toBe('Holder not known yet');
+      // A screen reader hears the same words, after the heading they belong to.
+      expect(line.closest('[aria-hidden="true"]')).toBeNull();
+      const heading = screen.getByRole('heading', { name: 'Who holds it' });
+      expect(heading.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(document.body.textContent).not.toContain('seat is vacant');
+
+      const office = { ...seat, holdersNotKnown: 0, openSeat: 'vacant' as const };
+      draw({ ...base, data: { ...base.data, office } });
+      expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Who holds it' })).toBeNull();
+      const hero = screen.getByTestId('office.hero-holder');
+      expect(hero.textContent).toContain('Open seat');
+      expect(hero.textContent).toContain('seat is vacant');
+    }
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);

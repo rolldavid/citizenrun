@@ -1232,7 +1232,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     ],
     missing: 'always_present',
     dimensions: ['holder'],
-    note: 'Seats less holders less stated vacancies where the office is a whole body of known size; else the seats whose last holder is no longer named.',
+    note: 'Seats less holders less stated vacancies where the number of seats is known and the office has one seat or is the whole body; else the seats whose last holder is no longer named.',
   }),
   entry(
     'holder.cash',

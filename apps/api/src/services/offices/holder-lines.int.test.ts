@@ -1,5 +1,6 @@
 import type { NewOfficeRow } from '@citizenrun/db';
 import {
+  insertElection,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -246,11 +247,57 @@ describe('the seats nobody is known to hold', () => {
     expect(taken).toBe(never);
   });
 
-  it('a council split by ward, or one of unknown size, counts no seat nobody is on file for', async () => {
+  it('one seat of a divided board says so on its page, unless it is held or a source calls it vacant', async () => {
+    const holdersOf = async (office: { id: string; slug: string }) => {
+      const page = await text(`/office/${office.slug}`);
+      return {
+        count: (await officeAt(office.id)).holdersNotKnown,
+        said: /<dt>Who holds it now<\/dt><dd>(.*?)<\/dd>/su.exec(page)?.[1],
+        // The words of the preview image are on the page too.
+        vacant: page.includes('Open seat: it is vacant.'),
+      };
+    };
+    const notKnown = { count: 1, said: 'Holder not known yet', vacant: false };
+    const { db } = testApp.deps;
     const place = await city();
-    const ward = await council(place, { seats: 1 });
+    const division = { seats: 1, bodySize: 5 };
+    const voted = await council(place, division);
+    await insertElection(db, { officeId: voted.id, electionDate: '2027-11-02' });
+    expect(await holdersOf(voted)).toEqual(notKnown);
+    // The size of the board is not on file.
+    expect(await holdersOf(await council(place, { seats: 1 }))).toEqual(notKnown);
+    // A seat no vote is on file for, as one that is filled by appointment.
+    const appointed = await council(place, division);
+    expect((await officeAt(appointed.id)).filingStatus).toBe('no_election');
+    expect(await holdersOf(appointed)).toEqual(notKnown);
+
+    const vacant = await council(place, { ...division, seatsUpNext: 1, vacantSeatsUpNext: 1 });
+    await insertElection(db, { officeId: vacant.id, electionDate: '2027-04-06', kind: 'special' });
+    expect((await officeAt(vacant.id)).openSeat).toBe('vacant');
+    expect(await holdersOf(vacant)).toEqual({ count: 0, said: 'None listed', vacant: true });
+
+    const held = await council(place, division);
+    await hold(held.id);
+    expect(await holdersOf(held)).toEqual({ count: 0, said: 'Dale Pike', vacant: false });
+
+    // A holder who was taken down leaves the words of a seat nobody was ever on file for.
+    const taken = await council(place, division);
+    const person = await insertPerson(db, { name: 'Ivy Stone' });
+    await insertOfficeholder(db, { officeId: taken.id, personId: person.id, since: '2023-01-02' });
+    expect(await holdersOf(taken)).toMatchObject({ count: 0, said: 'Ivy Stone' });
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person.sourceKey,
+      field: '*',
+    });
+    expect(await holdersOf(taken)).toEqual(notKnown);
+  });
+
+  it('several seats of a split council, or one of unknown size, count no seat nobody is on file for', async () => {
+    const place = await city();
+    await council(place, { seats: 1 });
     const atLarge = await council(place, { seats: 2 });
-    expect((await officeAt(ward.id)).holdersNotKnown).toBe(0);
+    await hold(atLarge.id);
     expect((await officeAt(atLarge.id)).holdersNotKnown).toBe(0);
     const part = await council(await city(), { seats: 2, bodySize: 7 });
     expect((await officeAt(part.id)).holdersNotKnown).toBe(0);

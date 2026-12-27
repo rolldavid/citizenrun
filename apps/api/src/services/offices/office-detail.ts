@@ -470,10 +470,11 @@ export type SeatsNotKnownInput = {
 
 /**
  * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
- * vacancies a source states, never below 0. It is counted only where the office is the whole body
- * and its size is known and not held (HELD_BOARD_SIZES); elsewhere a seat with nobody on file proves nothing, and only the seats
- * whose last holder's term ended too long ago count (D-1111). Whoever is elected and does not sit
- * yet is no holder. 0 once the government has ended.
+ * vacancies a source states, never below 0. It is counted where the number of seats is known and not
+ * held (HELD_BOARD_SIZES), for an office of one seat, also one of a board split over several offices
+ * (D-1153), and for an office that is the whole body. Elsewhere only the seats whose last holder's
+ * term ended too long ago count (D-1111). Whoever is elected and does not sit yet is no holder. 0
+ * once the government has ended.
  */
 export function seatsWithHolderNotKnown(
   input: SeatsNotKnownInput,
@@ -483,13 +484,13 @@ export function seatsWithHolderNotKnown(
   if (office.endedOn !== null) {
     return 0;
   }
-  // An office of one person is a body of its own, whatever stands beside it.
-  const wholeBody =
-    (office.bodySize ?? office.seats) === office.seats &&
-    (office.bodySize === 1 || !input.sharesBody);
+  // One seat is counted by itself, whatever stands beside it. Of several seats of a split body a
+  // holder may be on file at another of its offices.
+  const countsItsSeats =
+    office.seats === 1 || ((office.bodySize ?? office.seats) === office.seats && !input.sharesBody);
   const sizeHeld =
     held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
-  if (office.placeholder || !office.seatsKnown || !wholeBody || sizeHeld) {
+  if (office.placeholder || !office.seatsKnown || !countsItsSeats || sizeHeld) {
     return input.termLongOver;
   }
   return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
