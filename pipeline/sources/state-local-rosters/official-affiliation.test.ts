@@ -344,6 +344,8 @@ describe('party of a local official in a serving roster', () => {
   it('excludes Arizona party precinct committeemen readers from isPublicPartyReader', () => {
     for (const key of AZ_PC_SOURCE_IDS) {
       expect(isPublicPartyReader(key), key).toBe(false);
+    }
+  });
 
   it('excludes all political party committee readers from isPublicPartyReader while keeping public-office readers allowed', () => {
     for (const partyReader of [
