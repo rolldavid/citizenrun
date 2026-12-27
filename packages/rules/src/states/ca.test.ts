@@ -303,6 +303,72 @@ describe('CA rules module', () => {
     });
   });
 
+  it('charter-county gubernatorial exceptions keep Los Angeles Sheriff and San Bernardino Sheriff and District Attorney on 2026 and 2030', async () => {
+    await eachZone(() => {
+      const laSheriff = office({
+        templateKey: 'county-sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKind: 'county',
+        countyGeoid: '06037',
+        schedule: 'ca_county_presidential',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: null,
+      });
+      const laDa = office({
+        ...laSheriff,
+        templateKey: 'county-district-attorney',
+        officeTypeId: 'district-attorney',
+      });
+      const sbSheriff = office({ ...laSheriff, countyGeoid: '06071' });
+      const sbDa = office({ ...laDa, countyGeoid: '06071' });
+      const alamedaDa = office({ ...laDa, countyGeoid: '06001' });
+
+      for (const [label, target, expectedCitation] of [
+        ['LA Sheriff', laSheriff, 'Los Angeles County Charter art. IV, § 13'],
+        ['San Bernardino Sheriff', sbSheriff, 'San Bernardino County Charter art. III, § 303'],
+        ['San Bernardino DA', sbDa, 'San Bernardino County Charter art. III, § 303'],
+      ] as const) {
+        expect(caRules.contests({ office: target, year: 2024 }), label).toEqual([]);
+        expect(caRules.contests({ office: target, year: 2028 }), label).toEqual([]);
+        const in2026 = caRules.contests({ office: target, year: 2026 });
+        expect(
+          in2026.map((c) => [c.date, c.kind, c.electsOutright]),
+          label,
+        ).toEqual([
+          ['2026-06-02', 'primary', true],
+          ['2026-11-03', 'general', false],
+        ]);
+        expect(in2026[0]?.dateCitation.citation, label).toBe(expectedCitation);
+        const in2030 = caRules.contests({ office: target, year: 2030 });
+        expect(
+          in2030.map((c) => [c.date, c.kind, c.electsOutright]),
+          label,
+        ).toEqual([
+          ['2030-06-04', 'primary', true],
+          ['2030-11-05', 'general', false],
+        ]);
+        expect(in2030[0]?.dateCitation.citation, label).toBe(expectedCitation);
+      }
+
+      // Los Angeles County District Attorney (Charter art. IV, § 13) and Alameda County District
+      // Attorney (2026 was a short-term fill) stay on the presidential cycle (2028).
+      for (const [label, target] of [
+        ['LA DA', laDa],
+        ['Alameda DA', alamedaDa],
+      ] as const) {
+        expect(caRules.contests({ office: target, year: 2026 }), label).toEqual([]);
+        expect(caRules.contests({ office: target, year: 2030 }), label).toEqual([]);
+        expect(
+          caRules.contests({ office: target, year: 2028 }).map((c) => [c.date, c.kind]),
+          label,
+        ).toEqual([
+          ['2028-03-07', 'primary'],
+          ['2028-11-07', 'general'],
+        ]);
+      }
+    });
+  });
+
   it('district and school elections fall in November of odd years', async () => {
     await eachZone(() => {
       const district = office({
