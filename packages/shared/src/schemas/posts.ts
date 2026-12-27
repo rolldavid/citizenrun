@@ -158,12 +158,18 @@ export const UnrepostPostResponseSchema = z
 export type UnrepostPostResponse = z.infer<typeof UnrepostPostResponseSchema>;
 
 /**
- * The answer of `POST /v1/shares`. `existing`: the same thing was shared within 7 days, nothing was
- * stored and `post` is that share; the words just sent are still the client's to keep. `replaced`: an
- * older share of the same thing was taken away.
+ * The answer of `POST /v1/shares`. `existing`: the viewer already shares the same thing, nothing was
+ * stored or taken away and `post` is that share with the words that stand; the words just sent are
+ * still the client's to keep. `replaced`: the share named in `replaces` was taken away. While a note
+ * waits for screening `post.status` is `processing`, and no follower sees the share yet.
  */
 export const CreateShareResponseSchema = z
-  .object({ outcome: z.enum(['created', 'replaced', 'existing']), post: PostViewSchema })
+  .object({
+    outcome: z.enum(['created', 'replaced', 'existing']),
+    post: PostViewSchema,
+    /** True with `existing` alone: the share is older than 7 days, and a new one may name it in `replaces`. */
+    replaceable: z.boolean(),
+  })
   .meta({ id: 'CreateShareResponse' });
 
 export type CreateShareResponse = z.infer<typeof CreateShareResponseSchema>;

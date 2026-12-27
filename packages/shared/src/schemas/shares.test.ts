@@ -97,6 +97,13 @@ describe('CreateShareBody', () => {
     expect(CreateShareBodySchema.safeParse({ ...body, note: 'x'.repeat(281) }).success).toBe(false);
   });
 
+  it('names the share it replaces, or none', () => {
+    expect(CreateShareBodySchema.parse({ ...body, replaces: ID }).replaces).toBe(ID);
+    expect(CreateShareBodySchema.parse({ ...body, replaces: null }).replaces).toBeNull();
+    expect(CreateShareBodySchema.parse(body).replaces ?? null).toBeNull();
+    expect(CreateShareBodySchema.safeParse({ ...body, replaces: 'nothing' }).success).toBe(false);
+  });
+
   it('refuses an unknown kind, an empty or an overlong key, and a NUL', () => {
     for (const change of [
       { type: 'district' },

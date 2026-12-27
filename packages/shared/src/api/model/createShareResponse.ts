@@ -7,4 +7,5 @@ import type { PostView } from './postView.ts';
 export interface CreateShareResponse {
   outcome: CreateShareResponseOutcome;
   post: PostView;
+  replaceable: boolean;
 }

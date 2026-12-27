@@ -73,6 +73,7 @@ export const sharedOffice = {
       place: known.jurisdiction.name,
       state: 'ZZ',
       closesOn: '2026-11-27',
+      confidence: 'high',
     },
   },
   details: { office: known },
@@ -119,6 +120,7 @@ export const sharedVote = {
         identifier: 'SB 12',
         title: 'Fixture bridge repair fund',
       },
+      issueId: null,
       motion: 'Third reading and final passage',
       yesMeant: null,
       result: 'Passed',
@@ -135,7 +137,13 @@ export const sharedMoney = {
   subject: PERSON_SUBJECT,
   statement: {
     template: 'share.money',
-    values: { name: PERSON.name, raisedCents: 4_820_000, cycle: 2026, through: '2026-09-30' },
+    values: {
+      name: PERSON.name,
+      raisedCents: 4_820_000,
+      cycle: 2026,
+      level: 'state',
+      through: '2026-09-30',
+    },
   },
   details: {
     person: PERSON,
@@ -143,6 +151,7 @@ export const sharedMoney = {
       scope: 'ZZ',
       level: 'state',
       scopeName: null,
+      campaign: null,
       cycle: 2026,
       from: '2025-01-01',
       through: '2026-09-30',

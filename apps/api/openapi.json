@@ -2422,6 +2422,13 @@
               "null"
             ],
             "maxLength": 1120
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
@@ -2443,11 +2450,15 @@
           },
           "post": {
             "$ref": "#/components/schemas/PostView"
+          },
+          "replaceable": {
+            "type": "boolean"
           }
         },
         "required": [
           "outcome",
-          "post"
+          "post",
+          "replaceable"
         ]
       },
       "CreateUploadBody": {
@@ -21259,13 +21270,26 @@
                   "closesOn": {
                     "type": "string",
                     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "confidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low",
+                      null
+                    ]
                   }
                 },
                 "required": [
                   "office",
                   "place",
                   "state",
-                  "closesOn"
+                  "closesOn",
+                  "confidence"
                 ]
               }
             },
@@ -21620,6 +21644,14 @@
                   "cycle": {
                     "type": "integer"
                   },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "federal",
+                      "state",
+                      "local"
+                    ]
+                  },
                   "through": {
                     "type": "string",
                     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -21629,6 +21661,7 @@
                   "name",
                   "raisedCents",
                   "cycle",
+                  "level",
                   "through"
                 ]
               }
@@ -22219,7 +22252,10 @@
                         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                       },
                       "body": {
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "measure": {
                         "type": "object",
@@ -22228,16 +22264,28 @@
                             "type": "string"
                           },
                           "identifier": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "title": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "slug",
                           "identifier",
                           "title"
+                        ]
+                      },
+                      "issueId": {
+                        "type": [
+                          "string",
+                          "null"
                         ]
                       },
                       "motion": {
@@ -22266,6 +22314,7 @@
                       "date",
                       "body",
                       "measure",
+                      "issueId",
                       "motion",
                       "yesMeant",
                       "result"
@@ -22368,6 +22417,31 @@
                           "null"
                         ]
                       },
+                      "campaign": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "office": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "office",
+                          "place",
+                          "state"
+                        ]
+                      },
                       "cycle": {
                         "type": "integer"
                       },
@@ -22399,6 +22473,7 @@
                       "scope",
                       "level",
                       "scopeName",
+                      "campaign",
                       "cycle",
                       "from",
                       "through",

@@ -20,6 +20,8 @@ export type ShareStatement =
         state: string;
         /** @pattern ^\d{4}-\d{2}-\d{2}$ */
         closesOn: string;
+        /** @nullable */
+        confidence: 'high' | 'medium' | 'low' | null;
       };
     }
   | {
@@ -113,6 +115,7 @@ export type ShareStatement =
         /** @minimum 0 */
         raisedCents: number;
         cycle: number;
+        level: 'federal' | 'state' | 'local';
         /** @pattern ^\d{4}-\d{2}-\d{2}$ */
         through: string;
       };

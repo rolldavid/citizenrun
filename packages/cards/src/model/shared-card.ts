@@ -519,10 +519,10 @@ function voteModel(
   const { person, vote } = shared.details;
   const face = faceOf(person, options);
   const onMotion = statement.template === 'share.vote_motion';
-  const measure = foldForCanvas(vote.measure.title, 'regular');
+  const measure = foldForCanvas(vote.measure.title ?? '', 'regular');
   const motion = foldForCanvas(vote.motion, 'medium');
   const about = onMotion
-    ? t('cards:sharedCard.measureOf', { identifier: vote.measure.identifier, title: measure })
+    ? t('cards:sharedCard.measureOf', { identifier: vote.measure.identifier ?? '', title: measure })
     : measure;
   const meant =
     vote.yesMeant === 'stopped_measure'
@@ -650,7 +650,7 @@ export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContex
   const more: string[] = [];
   if (shared.type === 'vote' && shared.details !== null) {
     const { vote } = shared.details;
-    more.push(`${vote.measure.title.replace(/[.\s]+$/u, '')}.`);
+    if (vote.measure.title !== null) more.push(`${vote.measure.title.replace(/[.\s]+$/u, '')}.`);
     if (vote.yesMeant === 'stopped_measure') more.push(t('cards:sharedCard.yesStopped'));
   }
   if (shared.state === 'changed') more.push(t('cards:sharedCard.changed'));

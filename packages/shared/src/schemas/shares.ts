@@ -64,6 +64,8 @@ const Cents = z.number().int().min(0);
 const statement = <T extends string, V extends z.ZodRawShape>(template: T, values: V) =>
   z.object({ template: z.literal(template), values: z.object(values) });
 
+const MoneyLevelSchema = z.enum(['federal', 'state', 'local']);
+
 const PLACE = { office: z.string(), place: z.string(), state: z.string() };
 const ON_PERSON = { name: z.string(), office: z.string(), place: z.string() };
 const VOTE = { name: z.string(), option: MemberVoteOptionSchema, identifier: z.string() };
@@ -83,7 +85,12 @@ export const ShareStatementSchema = z
   .discriminatedUnion('template', [
     statement('share.office', PLACE),
     /** Filing is open or opens later: the deadline lies ahead. */
-    statement('share.office_filing', { ...PLACE, closesOn: IsoDateSchema }),
+    statement('share.office_filing', {
+      ...PLACE,
+      closesOn: IsoDateSchema,
+      /** `low`: the day is an estimate and reads "about" (isAbout). Null where no confidence is stored. */
+      confidence: ConfidenceSchema.nullable(),
+    }),
     /** The office's government has ended. */
     statement('share.office_ended', { ...PLACE, endedOn: IsoDateSchema }),
     /** The office is not in the current edition of the data. */
@@ -95,14 +102,16 @@ export const ShareStatementSchema = z
     statement('share.person_held', ON_PERSON),
     /** No office is known for the person. */
     statement('share.person', { name: z.string() }),
-    /** The vote decided the measure itself: "Voted yes on SB 12". */
+    /** "Voted yes on SB 12": the vote decided the measure, or the record does not say what it was on. */
     statement('share.vote', VOTE),
-    /** The vote was on a motion or an amendment, so a yes is not a yes on the measure. */
+    /** The vote is known to have been on a motion or an amendment, so a yes is no yes on the measure. */
     statement('share.vote_motion', VOTE),
     statement('share.money', {
       name: z.string(),
       raisedCents: Cents,
       cycle: z.number().int(),
+      /** With `cycle`, the period: two years of a federal campaign, else the election year. */
+      level: MoneyLevelSchema,
       through: IsoDateSchema,
     }),
     /** One winner by `count` votes. */
@@ -151,7 +160,9 @@ export const SharePersonSchema = z
     party: PartyLabelSchema,
     /**
      * `holds`: in the seat now. `term_ended`: the term ended on `until` and nobody is confirmed since.
-     * `candidate`: on file for `electionDate`. `held`: an earlier office. `none`: no office is known.
+     * `candidate`: on file for `electionDate`. `held`: an earlier office, until `until` where the day
+     * is known. `none`: no office is known. `office` is never written without it: a candidate and a
+     * former holder do not hold the office.
      */
     standing: z.enum(['holds', 'term_ended', 'candidate', 'held', 'none']),
     /** Null exactly with `none`. */
@@ -167,8 +178,17 @@ const ShareVoteSchema = z.object({
   /** Always a vote the record names; one worked out from a result is never sent. */
   option: MemberVoteOptionSchema,
   date: IsoDateSchema,
-  body: z.string(),
-  measure: z.object({ slug: z.string(), identifier: z.string(), title: z.string() }),
+  /** The body that voted, as its page names it; null when it is not known. */
+  body: z.string().nullable(),
+  measure: z.object({
+    slug: z.string(),
+    /** The number as the source writes it. */
+    identifier: z.string().nullable(),
+    /** The short name as the source writes it; null where the source gives none. */
+    title: z.string().nullable(),
+  }),
+  /** The topic the vote is listed under among all votes of the person (E-REC-16); null where it has none. */
+  issueId: z.string().nullable(),
   /** The motion as the record prints it. */
   motion: z.string(),
   /**
@@ -183,9 +203,13 @@ const ShareVoteSchema = z.object({
 
 const ShareMoneySchema = z.object({
   scope: z.string(),
-  level: z.enum(['federal', 'state', 'local']),
+  level: MoneyLevelSchema,
   /** The place of a local campaign; null for a federal or a state one, which `scope` names. */
   scopeName: z.string().nullable(),
+  /** The office the money was raised for, which may not be the one the person holds; null when no filing says it. */
+  campaign: z
+    .object({ office: z.string(), place: z.string().nullable(), state: z.string() })
+    .nullable(),
   /** The even year of a federal period; the election year of a state's or a place's. */
   cycle: z.number().int(),
   from: IsoDateSchema.nullable(),
@@ -282,6 +306,11 @@ export const CreateShareBodySchema = z
     type: ShareTypeSchema,
     key: ShareKeySchema,
     note: optionalText(LIMITS.repostNoteChars),
+    /**
+     * The `postId` of the `earlier` share the person was shown, which this one replaces. Without it
+     * no earlier share is taken away.
+     */
+    replaces: z.uuid().nullable().optional(),
   })
   .meta({ id: 'CreateShareBody' });
 export type CreateShareBody = z.infer<typeof CreateShareBodySchema>;
@@ -295,7 +324,10 @@ export type SharePreviewQuery = z.infer<typeof SharePreviewQuerySchema>;
 /** The answer of `GET /v1/shares/preview`: the card as followers will see it. */
 export const SharePreviewSchema = z
   .object({
-    /** Null exactly with a `refusal` of `not_recorded` or `not_shareable`. */
+    /**
+     * Null with `not_recorded`, and with `not_shareable` where the figure has no day. An office out of
+     * use is sent with its card, which says so.
+     */
     shared: SharedThingSchema.nullable(),
     /**
      * Why it cannot be shared now. `under_review`: the fact is being checked. `not_recorded`: the vote

@@ -81,12 +81,17 @@ export type SharedThing =
           option: MemberVoteOption | null;
           /** @pattern ^\d{4}-\d{2}-\d{2}$ */
           date: string;
-          body: string;
+          /** @nullable */
+          body: string | null;
           measure: {
             slug: string;
-            identifier: string;
-            title: string;
+            /** @nullable */
+            identifier: string | null;
+            /** @nullable */
+            title: string | null;
           };
+          /** @nullable */
+          issueId: string | null;
           motion: string;
           /** @nullable */
           yesMeant: 'stopped_measure' | 'procedure' | null;
@@ -121,6 +126,13 @@ export type SharedThing =
           level: 'federal' | 'state' | 'local';
           /** @nullable */
           scopeName: string | null;
+          /** @nullable */
+          campaign: {
+            office: string;
+            /** @nullable */
+            place: string | null;
+            state: string;
+          } | null;
           cycle: number;
           /**
            * @nullable

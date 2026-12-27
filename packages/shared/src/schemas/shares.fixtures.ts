@@ -137,6 +137,9 @@ const former: SharePerson = {
   until: '2027-01-12',
 };
 
+/** A senator who left before the term ended: the office is an earlier one. */
+const formerHolder: SharePerson = { ...former, standing: 'held', until: '2025-06-30' };
+
 const openSeat: OfficeSummary = {
   ...officeSummaryFixture,
   payAnnualCents: 7_200_000,
@@ -221,6 +224,12 @@ const GONE = {
   source: null,
 } as const;
 
+const SENATE_CAMPAIGN = {
+  office: 'State Senator, District 12',
+  place: 'Fixture State',
+  state: 'ZZ',
+} as const;
+
 const voteDetails = {
   person: holder,
   vote: {
@@ -228,10 +237,23 @@ const voteDetails = {
     date: '2027-02-18',
     body: 'Fixture State Senate',
     measure: { slug: 'fixture-sb-12', identifier: 'SB 12', title: 'Fixture bridge repair fund' },
+    issueId: null,
     motion: 'Third reading and final passage',
     yesMeant: null,
     result: 'Passed',
   },
+} as const;
+
+const FEDERAL_MONEY = {
+  scope: 'federal',
+  level: 'federal',
+  scopeName: null,
+  campaign: null,
+  cycle: 2026,
+  from: '2025-01-01',
+  through: '2026-09-30',
+  raisedCents: 51_200_000,
+  smallDonorShareBp: null,
 } as const;
 
 /** One share for each kind and state, and the edges a card must draw. */
@@ -244,7 +266,13 @@ export const sharedFixtures = {
     subject: COUNTY_SUBJECT,
     statement: {
       template: 'share.office_filing',
-      values: { office: 'Treasurer', place: 'Fixture County', state: 'ZZ', closesOn: '2027-03-05' },
+      values: {
+        office: 'Treasurer',
+        place: 'Fixture County',
+        state: 'ZZ',
+        closesOn: '2027-03-05',
+        confidence: 'high',
+      },
     },
     details: { office: openSeat },
     source: {
@@ -275,7 +303,13 @@ export const sharedFixtures = {
     subject: { name: LONG_OFFICE, place: LONG_PLACE },
     statement: {
       template: 'share.office_filing',
-      values: { office: LONG_OFFICE, place: LONG_PLACE, state: 'ZZ', closesOn: '2027-03-05' },
+      values: {
+        office: LONG_OFFICE,
+        place: LONG_PLACE,
+        state: 'ZZ',
+        closesOn: '2027-03-05',
+        confidence: 'low',
+      },
     },
     details: { office: longOffice },
     source: {
@@ -443,6 +477,72 @@ export const sharedFixtures = {
     },
     source: source('rolls/114'),
   },
+  /** By a candidate: the office under the name is one they run for and do not hold. */
+  voteCandidate: {
+    type: 'vote',
+    key: `fixture:2027:h112|${LONG_ID}`,
+    state: 'ok',
+    href: '/c/fixture-long-person/record/votes?vote=fixture%3A2027%3Ah112',
+    subject: { name: LONG_NAME, place: LONG_PLACE },
+    statement: {
+      template: 'share.vote',
+      values: { name: LONG_NAME, option: 'yes', identifier: 'SB 12' },
+    },
+    details: { ...voteDetails, person: longPerson },
+    source: source('rolls/112'),
+  },
+  /** By a former holder, on a measure of a topic. */
+  voteFormer: {
+    type: 'vote',
+    key: VOTE_KEY,
+    state: 'ok',
+    href: '/c/fixture-holder/record/rent-housing?vote=fixture%3A2027%3Ah112',
+    subject: HOLDER_SUBJECT,
+    statement: {
+      template: 'share.vote',
+      values: { name: 'Fixture Holder', option: 'no', identifier: 'SB 12' },
+    },
+    details: {
+      person: formerHolder,
+      vote: { ...voteDetails.vote, option: 'no', date: '2025-02-18', issueId: 'rent-housing' },
+    },
+    source: source('rolls/112'),
+  },
+  /** By a holder, on a measure of a topic. */
+  voteIssue: {
+    type: 'vote',
+    key: VOTE_KEY,
+    state: 'ok',
+    href: '/c/fixture-holder/record/rent-housing?vote=fixture%3A2027%3Ah112',
+    subject: HOLDER_SUBJECT,
+    statement: {
+      template: 'share.vote',
+      values: { name: 'Fixture Holder', option: 'yes', identifier: 'SB 12' },
+    },
+    details: { ...voteDetails, vote: { ...voteDetails.vote, issueId: 'rent-housing' } },
+    source: source('rolls/112'),
+  },
+  /** The body is not known, and the source gives the measure no name of its own. */
+  voteNoBody: {
+    type: 'vote',
+    key: VOTE_KEY,
+    state: 'ok',
+    href: VOTE_HREF,
+    subject: HOLDER_SUBJECT,
+    statement: {
+      template: 'share.vote',
+      values: { name: 'Fixture Holder', option: 'yes', identifier: 'SB 12' },
+    },
+    details: {
+      person: holder,
+      vote: {
+        ...voteDetails.vote,
+        body: null,
+        measure: { slug: 'fixture-sb-12', identifier: 'SB 12', title: null },
+      },
+    },
+    source: source('rolls/112'),
+  },
   voteUnderReview: {
     type: 'vote',
     key: VOTE_KEY,
@@ -464,6 +564,7 @@ export const sharedFixtures = {
         name: 'Fixture Holder',
         raisedCents: 4_820_000,
         cycle: 2026,
+        level: 'state',
         through: '2026-09-30',
       },
     },
@@ -473,6 +574,7 @@ export const sharedFixtures = {
         scope: 'ZZ',
         level: 'state',
         scopeName: null,
+        campaign: SENATE_CAMPAIGN,
         cycle: 2026,
         from: '2025-01-01',
         through: '2026-09-30',
@@ -495,6 +597,7 @@ export const sharedFixtures = {
         name: LONG_NAME,
         raisedCents: 123_456_789_00,
         cycle: 2027,
+        level: 'local',
         through: '2027-06-30',
       },
     },
@@ -504,6 +607,7 @@ export const sharedFixtures = {
         scope: 'ZZ-FIXT',
         level: 'local',
         scopeName: LONG_PLACE,
+        campaign: { office: LONG_OFFICE, place: LONG_PLACE, state: 'ZZ' },
         cycle: 2027,
         from: null,
         through: '2027-06-30',
@@ -522,7 +626,13 @@ export const sharedFixtures = {
     subject: { name: 'Fixture Li', place: null },
     statement: {
       template: 'share.money',
-      values: { name: 'Fixture Li', raisedCents: 0, cycle: 2026, through: '2026-06-30' },
+      values: {
+        name: 'Fixture Li',
+        raisedCents: 0,
+        cycle: 2026,
+        level: 'federal',
+        through: '2026-06-30',
+      },
     },
     details: {
       person: thinPerson,
@@ -530,6 +640,7 @@ export const sharedFixtures = {
         scope: 'federal',
         level: 'federal',
         scopeName: null,
+        campaign: null,
         cycle: 2026,
         from: '2025-01-01',
         through: '2026-06-30',
@@ -538,6 +649,56 @@ export const sharedFixtures = {
       },
     },
     source: source('candidates/fixture-li'),
+  },
+  /** A state senator's campaign for Congress: the money is not the state seat's. */
+  moneyOtherOffice: {
+    type: 'money',
+    key: moneyShareKey({ personId: HOLDER_ID, scope: 'federal', cycle: 2026 }),
+    state: 'ok',
+    href: '/c/fixture-holder/funding?cycle=2026',
+    subject: HOLDER_SUBJECT,
+    statement: {
+      template: 'share.money',
+      values: {
+        name: 'Fixture Holder',
+        raisedCents: 51_200_000,
+        cycle: 2026,
+        level: 'federal',
+        through: '2026-09-30',
+      },
+    },
+    details: {
+      person: holder,
+      money: {
+        ...FEDERAL_MONEY,
+        campaign: {
+          office: 'U.S. Representative, District 3',
+          place: 'Fixture State',
+          state: 'ZZ',
+        },
+      },
+    },
+    source: source('candidates/fixture-holder'),
+  },
+  /** By a former holder, with no filing that names the office. */
+  moneyFormer: {
+    type: 'money',
+    key: moneyShareKey({ personId: HOLDER_ID, scope: 'federal', cycle: 2026 }),
+    state: 'ok',
+    href: '/c/fixture-holder/funding?cycle=2026',
+    subject: HOLDER_SUBJECT,
+    statement: {
+      template: 'share.money',
+      values: {
+        name: 'Fixture Holder',
+        raisedCents: 51_200_000,
+        cycle: 2026,
+        level: 'federal',
+        through: '2026-09-30',
+      },
+    },
+    details: { person: formerHolder, money: FEDERAL_MONEY },
+    source: source('candidates/fixture-holder'),
   },
   moneyUnderReview: {
     type: 'money',

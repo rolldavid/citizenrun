@@ -16,4 +16,6 @@ export interface CreateShareBody {
    * @nullable
    */
   note?: string | null;
+  /** @nullable */
+  replaces?: string | null;
 }
