@@ -274,4 +274,53 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     const result = await readCtSotsRegister(ctx, { slugs: ['towns---a-b'] });
     expect(result.kind).toBe('refused');
   });
+
+  it('parses live Register comma-separated office blocks, strips comma alternates, and classifies all elected town boards', () => {
+    const liveFormatHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <h2>ASHFORD. Tolland County.</h2>
+      <p>TOWN OFFICERS. Town Clerk, Sherri Mutch.--Board of Selectmen, 1st, William Falletti, Roger Phillips, Cathryn Silver-Smith.--Planning &amp; Zoning Commission, Jeffrey Silver-Smith, Alex Hastillo, Mark Brault; Alternates, Skip Alternate, Second Alternate.--Zoning Board of Appeals, Alice Parker, Robert Green, Dana White.--Library Board of Directors, Carol Stone, David Reed.--Police Commission, Helen Brooks, Thomas Gray.--Water Pollution Control Authority, Frank Miller, Linda Cole.</p>
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(liveFormatHtml, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---a-b`,
+      readOn: '2026-12-27',
+    });
+
+    const summary = parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.role]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'First Selectman',
+      'William Falletti',
+      'First Selectman',
+    ]);
+    expect(summary).toContainEqual(['Ashford', 'Selectman', 'Roger Phillips', null]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Planning and Zoning Commission Member',
+      'Alex Hastillo',
+      null,
+    ]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Zoning Board of Appeals Member',
+      'Alice Parker',
+      null,
+    ]);
+    expect(summary).toContainEqual(['Ashford', 'Library Board Member', 'Carol Stone', null]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Police and Fire Commission Member',
+      'Helen Brooks',
+      null,
+    ]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Sewer and Water Commission Member',
+      'Frank Miller',
+      null,
+    ]);
+    expect(JSON.stringify(parsed.rows)).not.toContain('Skip Alternate');
+    expect(JSON.stringify(parsed.rows)).not.toContain('Second Alternate');
+  });
 });

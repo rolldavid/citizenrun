@@ -9,6 +9,7 @@ import {
   BResultSchema,
   nameKey,
 } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -9510,6 +9511,361 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyCountyJudge.slug, 'Avery Vance'],
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
+  });
+
+  it('splits printed meeting rules into week, day, hour and place across councils, towns and districts while preserving raw text', () => {
+    const units: BJurisdiction[] = [
+      rowJurisdiction('census:530001', { state: STATE, kind: 'city', name: 'Fixture City' }),
+      rowJurisdiction('census:530002', { state: STATE, kind: 'township', name: 'Cedar Township' }),
+      rowJurisdiction('census:530003', {
+        state: STATE,
+        kind: 'special_district',
+        name: 'Valley Fire District 1',
+      }),
+    ];
+    const offices: Parameters<typeof placeDirectoryRows>[0]['offices'][number][] = [
+      {
+        slug: 'wa-fixture-city-council',
+        jurisdictionKey: 'census:530001',
+        officeTypeId: 'city-council',
+        seats: 5,
+        label: null,
+      },
+      {
+        slug: 'wa-cedar-township-board',
+        jurisdictionKey: 'census:530002',
+        officeTypeId: 'township-board',
+        seats: 3,
+        label: null,
+      },
+      {
+        slug: 'wa-valley-fire-district-1-board',
+        jurisdictionKey: 'census:530003',
+        officeTypeId: 'special-district-fire',
+        seats: 5,
+        label: null,
+      },
+    ];
+    const makeRow = (
+      unitName: string,
+      unitKind: Parameters<typeof placeDirectoryRows>[0]['rows'][number]['unit_kind'],
+      bodyName: string,
+      meetingSchedule: string,
+      quote: string,
+    ): Parameters<typeof placeDirectoryRows>[0]['rows'][number] => ({
+      directory: 'wa-fixture-meetings',
+      unit_name: unitName,
+      unit_kind: unitKind,
+      office_title: null,
+      body_name: bodyName,
+      seat: null,
+      name: null,
+      first: null,
+      middle: null,
+      last: null,
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: meetingSchedule,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://directory.wa.gov/meetings',
+      quote,
+      read_on: '2026-12-26',
+    });
+
+    const placed = placeDirectoryRows({
+      rows: [
+        makeRow(
+          'Fixture City',
+          'city',
+          'City Council',
+          '1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+          'Fixture City Council: 1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+        ),
+        makeRow(
+          'Cedar Township',
+          'township',
+          'Township Board',
+          'THIRD TUESDAY OF EACH MONTH',
+          'Cedar Township Board: THIRD TUESDAY OF EACH MONTH',
+        ),
+        makeRow(
+          'Valley Fire District 1',
+          'special_district',
+          'Board of Commissioners',
+          '2nd Tuesday at 19:00 at Station 1',
+          'Valley Fire District 1: 2nd Tuesday at 19:00 at Station 1',
+        ),
+        makeRow(
+          'Valley Fire District 1',
+          'special_district',
+          'Board of Commissioners',
+          'At the call of the Chair',
+          'Valley Fire District 1: At the call of the Chair',
+        ),
+      ],
+      units,
+      offices,
+      checkedAt: '2026-12-26T06:00:00.000Z',
+      today: '2026-12-26',
+    });
+
+    // Existing `meeting_times` facts stay intact for rules with classifiable hours.
+    const meetingFacts = placed.facts
+      .filter((f) => f.field === 'meeting_times')
+      .map((f) => [f.key, f.value]);
+    expect(meetingFacts).toEqual([
+      ['wa-fixture-city-council', ['evenings']],
+      ['wa-valley-fire-district-1-board', ['evenings']],
+    ]);
+
+    // Structured rules preserve the exact printed sentence and extract week/day/hour/place,
+    // keeping unparseable rules as raw text with empty/null structured fields.
+    expect(
+      placed.meetingRules.map((r) => ({
+        office_key: r.office_key,
+        raw: r.raw,
+        week: r.week,
+        day: r.day,
+        hour: r.hour,
+        place: r.place,
+        classes: r.classes,
+      })),
+    ).toEqual([
+      {
+        office_key: 'wa-fixture-city-council',
+        raw: '1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+        week: '1st,3rd',
+        day: 'tuesday',
+        hour: '19:00',
+        place: 'Council Chambers',
+        classes: ['evenings'],
+      },
+      {
+        office_key: 'wa-cedar-township-board',
+        raw: 'THIRD TUESDAY OF EACH MONTH',
+        week: '3rd',
+        day: 'tuesday',
+        hour: null,
+        place: null,
+        classes: null,
+      },
+      {
+        office_key: 'wa-valley-fire-district-1-board',
+        raw: '2nd Tuesday at 19:00 at Station 1',
+        week: '2nd',
+        day: 'tuesday',
+        hour: '19:00',
+        place: 'Station 1',
+        classes: ['evenings'],
+      },
+      {
+        office_key: 'wa-valley-fire-district-1-board',
+        raw: 'At the call of the Chair',
+        week: null,
+        day: null,
+        hour: null,
+        place: null,
+        classes: null,
+      },
+    ]);
+    expect(placed.counts['meeting_rule_parsed']).toBe(3);
+    expect(placed.counts['meeting_rule_raw_only']).toBe(1);
+    expect(placed.counts['meeting_no_time']).toBe(2);
+  });
+
+  it('reports two-names-on-one-office and one-name-on-two-offices alarms in stage run checks', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const crawford = rowJurisdiction('census:187190', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Crawford County',
+    });
+    const adams = rowJurisdiction('census:173713', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Adams County',
+    });
+    const crawfordJoined = rowOffice(
+      'pa-crawford-county-register-of-wills-recorder-of-deeds-and-clerk-of-orphans-court',
+      {
+        jurisdiction_key: crawford.source_key,
+        office_type_id: 'county-row-other',
+        title: "Crawford County Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        seats: 1,
+        placeholder: false,
+      },
+    );
+    const adamsReg = rowOffice('pa-adams-county-register-of-wills-and-clerk-of-orphans-court', {
+      jurisdiction_key: adams.source_key,
+      office_type_id: 'county-row-other',
+      title: "Adams County Register of Wills and Clerk of Orphans' Court",
+      seats: 1,
+      placeholder: false,
+    });
+    const adamsRec = rowOffice('pa-adams-county-recorder-of-deeds', {
+      jurisdiction_key: adams.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Adams County Recorder of Deeds',
+      seats: 1,
+      placeholder: false,
+    });
+    await writeStageOutput(bucket, 's01-base', 'PA', {
+      jurisdictions: [crawford, adams],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'PA', {
+      offices: [crawfordJoined, adamsReg, adamsRec],
+      [OFFICE_REFS_FILE]: [
+        officeRef(crawfordJoined.slug, {
+          jurisdiction_key: crawford.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        officeRef(adamsReg.slug, {
+          jurisdiction_key: adams.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        officeRef(adamsRec.slug, {
+          jurisdiction_key: adams.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+    });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () =>
+          Promise.resolve([
+            {
+              kind: 'ok' as const,
+              directory: 'pa-pacourts-clerks',
+              rows: [
+                makeDirectoryRow({
+                  directory: 'pa-pacourts-clerks',
+                  unit: { state: 'PA', kind: 'county', name: 'Crawford County', county: null },
+                  officeTitle: "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Beth M. Forbes',
+                    first: 'Beth',
+                    middle: 'M.',
+                    last: 'Forbes',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl:
+                    'https://www.pacourts.us/courts/courts-of-common-pleas/registers-of-wills',
+                  quote:
+                    "Crawford County | Register of Wills, Recorder of Deeds and Clerk of Orphans' Court | Beth M. Forbes",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+                makeDirectoryRow({
+                  directory: 'pa-pacourts-clerks',
+                  unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                  officeTitle: "Register of Wills and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Karen Heflin',
+                    first: 'Karen',
+                    middle: null,
+                    last: 'Heflin',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl:
+                    'https://www.pacourts.us/courts/courts-of-common-pleas/registers-of-wills',
+                  quote:
+                    "Adams County | Register of Wills and Clerk of Orphans' Court | Karen Heflin",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { rows: 2, holders: 2, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok' as const,
+              directory: 'pa-proda-recorders',
+              rows: [
+                makeDirectoryRow({
+                  directory: 'pa-proda-recorders',
+                  unit: { state: 'PA', kind: 'county', name: 'Crawford County', county: null },
+                  officeTitle: "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Marlo B. Urey',
+                    first: 'Marlo',
+                    middle: 'B.',
+                    last: 'Urey',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl: 'https://padeeds.com/county-officials',
+                  quote:
+                    "Crawford County | Register of Wills, Recorder of Deeds and Clerk of Orphans' Court | Marlo B. Urey",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+                makeDirectoryRow({
+                  directory: 'pa-proda-recorders',
+                  unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                  officeTitle: 'Recorder of Deeds',
+                  holder: {
+                    full: 'Heflin, Karen',
+                    first: 'Karen',
+                    middle: null,
+                    last: 'Heflin',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl: 'https://padeeds.com/county-officials',
+                  quote: 'Adams County | Recorder of Deeds | Karen Heflin',
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { rows: 2, holders: 2, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, ['PA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', 'PA');
+    const alarmCheck = meta?.checks.find((check) => check.name === 'roster_alarms');
+    expect(alarmCheck?.passed).toBe(true);
+    expect(alarmCheck?.detail).toContain('state=PA');
+    expect(alarmCheck?.detail).toContain('two_names_one_office=1');
+    expect(alarmCheck?.detail).toContain('joined_two_names=1');
+    expect(alarmCheck?.detail).toContain('one_name_two_offices=1');
+    expect(alarmCheck?.detail).toContain(
+      `${crawfordJoined.slug}[joined:pa-pacourts-clerks+pa-proda-recorders]`,
+    );
+    expect(alarmCheck?.detail).toContain(`${adamsRec.slug}+${adamsReg.slug}`);
+    expect(alarmCheck?.detail).not.toContain('Forbes');
+    expect(alarmCheck?.detail).not.toContain('Urey');
+    expect(alarmCheck?.detail).not.toContain('Heflin');
+    const rostersDetail = meta?.checks.find((check) => check.name === 'rosters')?.detail ?? '';
+    expect(rostersDetail).toContain('alarm_two_names_one_office=1');
+    expect(rostersDetail).toContain('alarm_two_names_one_office_joined=1');
+    expect(rostersDetail).toContain('alarm_one_name_two_offices=1');
   });
 
   it('keeps all 5 seats filled when a Texas TCEQ state report meets a 1-name page or Comptroller row', () => {

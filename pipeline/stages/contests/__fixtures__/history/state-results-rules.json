@@ -1137,17 +1137,37 @@
       "district_text": null,
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
-      "key": "IA|census:950102|township-board|all"
+      "key": "IA|census:940220|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940220|township-officer|all"
     },
     {
       "state": "IA",
       "source": "ia-clarity-results",
       "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940221|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
       "office_text": "Center Township Clerk",
       "district_text": null,
-      "jurisdiction_text": "Allamakee",
-      "county_fips": "19005",
-      "key": "IA|census:950102|township-officer|all"
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940221|township-officer|all"
     },
     {
       "state": "IA",
@@ -1157,7 +1177,7 @@
       "district_text": null,
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
-      "key": "IA|census:950102|township-board|all"
+      "key": "IA|census:940220|township-board|all"
     },
     {
       "state": "IA",
@@ -1167,7 +1187,7 @@
       "district_text": null,
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
-      "key": "IA|census:950102|township-officer|all"
+      "key": "IA|census:940220|township-officer|all"
     }
   ],
   "unplaced": [
@@ -1641,11 +1661,20 @@
       "active": true
     },
     {
-      "key": "census:950102",
+      "key": "census:940220",
       "kind": "township",
-      "name": "Center township",
+      "name": "Center Township",
       "county_geoids": [
         "19005"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940221",
+      "kind": "township",
+      "name": "Center Township",
+      "county_geoids": [
+        "19053"
       ],
       "active": true
     }

@@ -1840,7 +1840,7 @@ function pendingDirectory(
   if (
     !site?.directory ||
     site.found_via !== 'unit_website' ||
-    !['county', 'city', 'township'].includes(unit.kind) ||
+    !isBodyUnitKind(unit.kind) ||
     before.kind !== unit.kind ||
     before.directory_review ||
     !before.read_on ||

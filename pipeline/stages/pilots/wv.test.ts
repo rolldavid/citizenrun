@@ -173,7 +173,7 @@ describe('West Virginia, the merged template', () => {
       template.government_types.map((t) => [t.key, t.kind, t.elected.value, t.offices.length]),
     ).toEqual([
       ['county', 'county', true, 9 + 55],
-      ['municipality', 'city', true, 3 + 1],
+      ['municipality', 'city', true, 7 + 1],
       ['school-district', 'school_district', true, 1],
     ]);
     expect(template.special_districts).toHaveLength(23);
@@ -200,13 +200,36 @@ describe('West Virginia, the merged template', () => {
     expect(
       officeByTitle(capture('counties'), JEFFERSON_COUNTY, 'Jefferson County Commission').seats,
     ).toBe(5);
-    // Municipal: a mayor and a recorder (§ 8-5-7(a)), the council's placeholder and Charleston's
-    // elected municipal judge (courts family, charter § 35).
-    expect(rows(capture('municipal'), CHARLESTON)).toEqual([
-      ['Charleston city Council', 'city-council', 1, true],
-      ['Charleston city Mayor', 'mayor', 1, false],
-      ['Charleston city Municipal Judge', 'trial-judge', 1, false],
-      ['Charleston city Recorder', 'city-officer', 1, false],
+    // Municipal: Charleston's charter (§ 35) elects a mayor, treasurer, municipal judge (courts
+    // family), 6 council members at-large, and 20 ward council members (29 seats total).
+    const charlestonRows = rows(capture('municipal'), CHARLESTON);
+    expect(charlestonRows).toHaveLength(24);
+    expect(charlestonRows.reduce((sum, row) => sum + row[2], 0)).toBe(29);
+    expect(charlestonRows).toContainEqual(['Charleston city Mayor', 'mayor', 1, false]);
+    expect(charlestonRows).toContainEqual(['Charleston city Treasurer', 'city-officer', 1, false]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Municipal Judge',
+      'trial-judge',
+      1,
+      false,
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council At-Large',
+      'city-council',
+      6,
+      false,
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council, Ward 1',
+      'city-council',
+      1,
+      false,
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council, Ward 20',
+      'city-council',
+      1,
+      false,
     ]);
     // Schools: five members at large (§ 18-5-1).
     expect(rows(capture('schools'), KANAWHA_SCHOOLS)).toEqual([
@@ -286,8 +309,10 @@ describe('West Virginia, the merged template', () => {
     expect(datesOf(counties, WIRT_COUNTY, 'Wirt County Magistrate')).toEqual([
       ['2028-05-09', 'general', null],
     ]);
-    // A municipality's election day is its own (§§ 8-5-5, 3-1-31(a)): none.
-    expect(datesOf(capture('municipal'), CHARLESTON, 'Charleston city Mayor')).toEqual([]);
+    // Charleston's charter (§ 35) holds quadrennial elections with the November general election.
+    expect(datesOf(capture('municipal'), CHARLESTON, 'Charleston city Mayor')).toEqual([
+      ['2026-11-03', 'general', null],
+    ]);
     // A board of education elected in turn with no cited split: elected at each regular primary
     // (W. Va. Code 18-5-1b), its seats up not known (D-993 item 1).
     expect(

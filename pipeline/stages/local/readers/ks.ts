@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { ksTownships, readKsTownships } from '../../../sources/state-local-rosters/ks-townships.ts';
 import {
   KS_COUNTY_CLERKS,
@@ -79,6 +80,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
+  ...countyLocalDirectoryReaders('KS'),
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -940,7 +940,11 @@ function trialCourtContests(office: OfficeRef, year: number): ContestOut[] {
 
 type MunicipalYear = { readonly elected: boolean; readonly citation: Citation | null };
 
-/** Whether a municipal office is elected in `year`, and the charter text that says so when keyed. */
+/**
+ * Whether a municipal office is elected in `year`, and the charter text that says so when keyed.
+ * Keyed charter schedules always win; otherwise a verified cycle row (`derivedCycle`) governs
+ * which years are elected, falling back to the odd-year statutory default of G.S. 163-279(a).
+ */
 function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   const cycles = KEYED_TYPES.has(office.officeTypeId)
     ? KEY_CYCLES.get(office.templateKey)
@@ -954,8 +958,7 @@ function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   }
   const derived = cycleOf(office, undefined);
   if (derived !== undefined) {
-    const elected = inCycle(derived, year);
-    return { elected, citation: elected ? derived.citation : null };
+    return { elected: inCycle(derived, year), citation: null };
   }
   return { elected: oddMunicipalYear(year), citation: null };
 }

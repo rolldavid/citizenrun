@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.il.gov/NewDocDisplay.aspx?khDtbt6dhc8zLboSZnz8zqVh5SQVox7uAOAe2nieWDAlNyd4%2btjArHsz9xVXIJ4p6Y57u3FvWw0%2bgnNWdT3uKyV44EJPSNKJqSNPoTMrt%2fmA2Vga9kq1ZX6%2f0lBROK1DmIXy%2fEucNyYjTbaS2ofZiBEhPRKGewj1qJ7T5mQAOCftDubZIY0zoXc0e8l6lUVf8h5cnHXMTiS0sU7TzKi9ncnxSBEMuu3x",
+  "fetchedAt": "2026-12-27T06:27:19.826Z",
+  "sha256": "2519b5bb5d10418a4b689e181c265f46e6509cf8b351f7f764af006b18cf39e8",
+  "contentType": "text/plain",
+  "originalSha256": "8c7139aa04b43ac04ea01a5d92f6c86ebe01be6fa94f793262d3cf6eee16356b",
+  "transformations": [
+    "Extracted official date header and representative judicial vacancy, converted-seat, and retention contest lines",
+    "Removed county-by-county precinct tables and non-judicial races; normalized to LF"
+  ]
+}

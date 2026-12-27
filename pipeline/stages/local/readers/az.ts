@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   AZ_APPELLATE_JUDGES,
   readAzAppellateJudges,
@@ -110,6 +111,7 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_GILA_PRECINCT_COMMITTEEMEN.key, readAzGilaPrecinctCommitteemen],
   [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
   [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
+  ...countyLocalDirectoryReaders('AZ'),
 ];
 
 export const GATED_READERS: readonly string[] = [

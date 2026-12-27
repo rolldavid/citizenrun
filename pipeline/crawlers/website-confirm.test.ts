@@ -317,6 +317,68 @@ describe('postal-address site identity confirmation', () => {
     expect(guideVerdict.accept).toBe(false);
     expect(guideVerdict.refused).toContain('guide');
   });
+
+  it('requires county disambiguation for namesake special districts in the same state', () => {
+    const flatheadFire: SiteIdentityUnit = {
+      id: 'unit-mt-flathead',
+      name: 'West Valley Fire District',
+      kind: 'special_district',
+      state: 'MT',
+      county: 'Flathead',
+    };
+    const deerLodgeFire: SiteIdentityUnit = {
+      id: 'unit-mt-deerlodge',
+      name: 'West Valley Fire District',
+      kind: 'special_district',
+      state: 'MT',
+      county: 'Deer Lodge',
+    };
+    const mtCounties = new Set(['Flathead', 'Deer Lodge']);
+
+    // State-only page without county, city, or ZIP is refused for both namesake districts.
+    const stateOnlyHtml = page(
+      'West Valley Fire District',
+      'West Valley Fire District',
+      'Serving Montana residents. Board of Trustees agendas, minutes, and budgets.',
+    );
+    for (const unit of [flatheadFire, deerLodgeFire]) {
+      const verdict = confirmSiteIdentity({
+        unit,
+        finalUrl: 'https://westvalleyfire.specialdistrict.org/',
+        homeHtml: stateOnlyHtml,
+        stateCounties: mtCounties,
+        requireCountyDisambiguation: true,
+      });
+      expect(verdict.accept).toBe(false);
+      expect(verdict.refused).toContain('namesake_needs_county');
+    }
+
+    // Page naming Flathead County in body is accepted for Flathead and refused for Deer Lodge.
+    const flatheadHtml = page(
+      'West Valley Fire District',
+      'West Valley Fire District',
+      'Serving Flathead County, Montana. Board of Trustees agendas, minutes, and budgets.',
+    );
+    const flatheadVerdict = confirmSiteIdentity({
+      unit: flatheadFire,
+      finalUrl: 'https://westvalleyfire.specialdistrict.org/',
+      homeHtml: flatheadHtml,
+      stateCounties: mtCounties,
+      requireCountyDisambiguation: true,
+    });
+    expect(flatheadVerdict.accept).toBe(true);
+    expect(flatheadVerdict.by).toContain('engine name and place');
+
+    const deerLodgeVerdict = confirmSiteIdentity({
+      unit: deerLodgeFire,
+      finalUrl: 'https://westvalleyfire.specialdistrict.org/',
+      homeHtml: flatheadHtml,
+      stateCounties: mtCounties,
+      requireCountyDisambiguation: true,
+    });
+    expect(deerLodgeVerdict.accept).toBe(false);
+    expect(deerLodgeVerdict.refused).toContain('othercounty');
+  });
 });
 
 describe('IPEDS HD2024 college second names', () => {

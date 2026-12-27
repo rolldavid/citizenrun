@@ -2236,4 +2236,122 @@ describe('verified board sizes', () => {
       targets.map((t) => [t.slug, t.seats, t.seats]),
     );
   });
+
+  it('loads Connecticut town board sizes and school board sizes and applies template_key overrides without colliding', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ctData = verifiedBoardSizesForState(file, 'CT');
+    const ctTemplateOverrides = file.sizes.filter(
+      (r) => r.state === 'CT' && r.template_key !== undefined,
+    );
+    expect(ctTemplateOverrides).toHaveLength(47);
+    expect(ctData.sizesByTemplateKey?.size).toBe(47);
+    expect(
+      file.sizes.filter((r) => r.state === 'CT' && r.office_type_id === 'school-board').length,
+    ).toBeGreaterThanOrEqual(104);
+
+    // Avon has both a 5-seat Board of Assessment Appeals and a 7-seat Board of Finance on township-officer.
+    const out = applyVerifiedBoardSizes({
+      data: ctData,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ct-avon-baa',
+          slug: 'ct-avon-baa',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Board of assessment appeals member, Avon town',
+          placeholder: false,
+          seats: 3,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-avon-bof',
+          slug: 'ct-avon-bof',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Board of finance member, Avon town',
+          placeholder: false,
+          seats: 6,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-avon-clerk',
+          slug: 'ct-avon-clerk',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Town clerk, Avon town',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-haddam-bof',
+          slug: 'ct-haddam-bof',
+          jurisdiction_key: 'census:193137',
+          office_type_id: 'township-officer',
+          title: 'Board of finance member, Haddam town',
+          placeholder: false,
+          seats: 6,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-andover-selectmen',
+          slug: 'ct-andover-selectmen',
+          jurisdiction_key: 'census:161508',
+          office_type_id: 'township-board',
+          title: 'Selectman, Andover town',
+          placeholder: false,
+          seats: 2,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ct-avon-baa',
+          template_key: 'town-board-of-assessment-appeals',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'ct-avon-bof',
+          template_key: 'town-board-of-finance',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 6,
+        }),
+        sampleRef({
+          slug: 'ct-avon-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'ct-haddam-bof',
+          template_key: 'town-board-of-finance',
+          jurisdiction_key: 'census:193137',
+          office_type_id: 'township-officer',
+          seats: 6,
+        }),
+        sampleRef({
+          slug: 'ct-andover-selectmen',
+          template_key: 'town-selectmen',
+          jurisdiction_key: 'census:161508',
+          office_type_id: 'township-board',
+          seats: 2,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(4);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['ct-avon-baa', 5, 5],
+      ['ct-avon-bof', 7, 7],
+      ['ct-avon-clerk', 1, null],
+      ['ct-haddam-bof', 7, 7],
+      ['ct-andover-selectmen', 4, 4],
+    ]);
+  });
 });

@@ -61,6 +61,25 @@ const SAMPLE_GILLIAM_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const SAMPLE_CHARTER_HTML = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <h2>Contact</h2>
+  <p>
+    Web: <a href="https://www.washingtoncountyor.gov/">washingtoncountyor.gov</a>
+  </p>
+  <h2>County Officials</h2>
+  <p>
+    Commissioners: Chair Avery Fixture (2031);
+    vacant (2029), Bailey (Bea) Fixture (2029), Casey Fixture (2029) [resigned, new person in January];
+    Auditor Dana Fixture (2031);
+    Counsel Ellis Fixture (2030);
+    Justices of the Peace Finley Fixture (2031) &amp; Gray Fixture (2031);
+    Treasurer Harper Fixture (2029))
+  </p>
+</body>
+</html>`;
+
 describe('or-bluebook', () => {
   it('extracts sorted Oregon county page targets from the Blue Book index dropdown', () => {
     const targets = parseOregonBlueBookIndex(SAMPLE_INDEX_HTML);
@@ -95,14 +114,24 @@ describe('or-bluebook', () => {
 
     const officerRows = baker.rows.filter((r) => r.officeTitle !== null);
     expect(officerRows.map((r) => r.officeTitle)).toEqual([
+      'County Commissioner',
+      'County Commissioner',
       'Assessor',
       'Clerk',
       'District Attorney',
+      'Justice of the Peace',
       'Sheriff',
+      'Surveyor',
       'Treasurer',
     ]);
     expect(officerRows.find((r) => r.officeTitle === 'Sheriff')?.holder?.full).toBe(
       'Harper O’Donnell',
+    );
+    expect(officerRows.find((r) => r.officeTitle === 'Surveyor')?.holder?.full).toBe(
+      'Jordan Hanley',
+    );
+    expect(officerRows.find((r) => r.officeTitle === 'Justice of the Peace')?.holder?.full).toBe(
+      'Gray Fixture',
     );
     expect(officerRows.find((r) => r.officeTitle === 'Treasurer')?.holder?.full).toBe(
       'Morgan Fixture-Smith',
@@ -123,17 +152,51 @@ describe('or-bluebook', () => {
     // Appointed Assessor (no year) and expired Clerk (2025) must be skipped.
     expect(gilliamOfficers.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
       ['County Judge', 'Parker Fixture'],
+      ['County Commissioner', 'Quinn Fixture'],
       ['Sheriff', 'Taylor Fixture'],
+    ]);
+
+    const charter = parseOregonBlueBookCountyPage(
+      SAMPLE_CHARTER_HTML,
+      'Washington County',
+      'https://sos.oregon.gov/blue-book/government/Pages/washington.aspx',
+      '2026-12-22',
+    );
+    const charterOfficers = charter.rows.filter((r) => r.officeTitle !== null);
+    // Vacant and resigned commissioners are skipped; Auditor, Counsel, both Justices of the Peace,
+    // parenthesized nickname, and double closing paren on Treasurer are parsed cleanly.
+    expect(charterOfficers.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['County Commissioner', 'Avery Fixture', '2031'],
+      ['County Commissioner', 'Bailey (Bea) Fixture', '2029'],
+      ['Auditor', 'Dana Fixture', '2031'],
+      ['Legal Counsel', 'Ellis Fixture', '2030'],
+      ['Justice of the Peace', 'Finley Fixture', '2031'],
+      ['Justice of the Peace', 'Gray Fixture', '2031'],
+      ['Treasurer', 'Harper Fixture', '2029'],
     ]);
   });
 
   it('maps canonical Oregon county officer titles and filters non-county URLs', () => {
+    expect(oregonBlueBookTitle('Baker County', 'County Commissioner')).toBe(
+      'Baker County Board of Commissioners',
+    );
+    expect(oregonBlueBookTitle('Gilliam County', 'County Commissioner')).toBe(
+      'Gilliam County Court, Commissioners',
+    );
     expect(oregonBlueBookTitle('Baker County', 'Sheriff')).toBe('Baker County Sheriff');
     expect(oregonBlueBookTitle('Baker County', 'District Attorney')).toBe(
       'Baker County District Attorney',
     );
     expect(oregonBlueBookTitle('Gilliam County', 'County Judge')).toBe('Gilliam County Judge');
-    expect(oregonBlueBookTitle('Baker County', 'Surveyor')).toBeNull();
+    expect(oregonBlueBookTitle('Baker County', 'Surveyor')).toBe('Baker County Surveyor');
+    expect(oregonBlueBookTitle('Multnomah County', 'Auditor')).toBe('Multnomah County Auditor');
+    expect(oregonBlueBookTitle('Baker County', 'Justice of the Peace')).toBe(
+      'Baker County Justice of the Peace',
+    );
+    expect(oregonBlueBookTitle('Josephine County', 'Legal Counsel')).toBe(
+      'Josephine County Legal Counsel',
+    );
+    expect(oregonBlueBookTitle('Baker County', 'County Administrator')).toBeNull();
 
     expect(officialOrCountyUrl('https://www.bakercountyor.gov/clerk')).toBe(
       'https://www.bakercountyor.gov/',

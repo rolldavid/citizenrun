@@ -11,6 +11,7 @@ import { filingKey } from '../../filing-key.ts';
 import type { PreviousSnapshot } from '../../types.ts';
 import { fecParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { fecAdapter, fecCycle, fecRunChecks } from './adapter.ts';
+import { cycleStartDate } from './cycle.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
 const NOW = '2026-06-01T09:29:00.000Z';
@@ -181,6 +182,9 @@ describe('the FEC adapter', () => {
     expect(fecCycle('2028-11-07')).toBe(2028);
     expect(fecCycle('2028-11-08')).toBe(2030);
     expect(fecCycle('2026-11-03')).toBe(2026);
+    expect(cycleStartDate(2026)).toBe('2024-11-06');
+    expect(cycleStartDate(2028)).toBe('2026-11-04');
+    expect(cycleStartDate(2030)).toBe('2028-11-08');
   });
 
   it('filing key of one row', async () => {

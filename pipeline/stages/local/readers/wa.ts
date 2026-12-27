@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { WA_COURTS, readWaCourts } from '../../../sources/state-local-rosters/wa-courts.ts';
 import { WA_RACE_LIST, readWaRaceList } from '../../../sources/state-local-rosters/wa-race-list.ts';
 import {
@@ -116,6 +117,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WA_EV_PCOS.key, (ctx) => readWaEvPcos(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WA')],
   ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
+  ...countyLocalDirectoryReaders('WA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

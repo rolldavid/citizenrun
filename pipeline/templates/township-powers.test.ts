@@ -23,6 +23,7 @@ const scopes: Record<string, Record<string, string[]>> = {
   },
   ND: {
     'township-supervisors': ['assessment-appeals', 'local-transport-funding', bank],
+    'township-supervisors-5': ['assessment-appeals', 'local-transport-funding', bank],
     'township-clerk': [elections],
     'township-treasurer': [bank],
     'township-assessor': ['property-assessment'],

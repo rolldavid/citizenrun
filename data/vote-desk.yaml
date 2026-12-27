@@ -1,0 +1,4729 @@
+# Vote desk input tables for the January-June 2027 local election season.
+#
+# Three tables joined by state, calendar_id, and kind_of_body:
+# - calendars: 40 body-kind spring calendars and 75 place-specific election dates (115 total).
+# - papers: 118 expected document windows (who_filed, no_vote_needed, result, oath_or_seating)
+#   with statutory citations, verified official URLs, missing-paper alarm thresholds, and seating rules.
+# - seats_up: 70 board-level share estimates (60 active spring-queue groups and 10 non-up groups
+#   excluded from the spring queue). Board shares are aggregate estimates only; individual seats are
+#   determined by the official papers, never by averaging.
+
+schema_version: 1
+season: 2027-spring
+calendars:
+  - scope: body_kind
+    calendar_id: NH-2
+    state: NH
+    kind_of_body: 'village district: commissioners by thirds, clerk, treasurer, moderator'
+    vote_day: 2027-01-01 to 2027-05-01
+    other_day: day set by each district
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: at the meeting
+    unopposed_class: C
+    seats_up_estimated: 30
+    open_seats_up_estimated: 17
+    law: RSA 670:1
+    law_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+    verification: not_verified
+    notes: no contest in the rules; RSA 670:1 not opened today
+  - scope: body_kind
+    calendar_id: KS-1
+    state: KS
+    kind_of_body: 'conservation district: 5 supervisors, 3 years (2, 2, 1)'
+    vote_day: 2027-01-02 to 2027-02-28
+    other_day: day set by each district
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: at the meeting
+    unopposed_class: C
+    seats_up_estimated: 266
+    open_seats_up_estimated: 0
+    law: K.S.A. 2-1907
+    law_url: https://ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html
+    verification: verified_law
+    notes:
+      two notices in the official county paper; no filing list exists; Kansas conservation district
+      reader names 522 of 525
+  - scope: body_kind
+    calendar_id: VT-2
+    state: VT
+    kind_of_body: 'fire district: 1 of 3 committee members, clerk, treasurer, collector'
+    vote_day: '2027-01-11'
+    other_day: other day if the district set one
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: at the meeting
+    unopposed_class: C
+    seats_up_estimated: 184
+    open_seats_up_estimated: 137
+    law: 20 V.S.A. 2483, 2485
+    law_url: https://legislature.vermont.gov/statutes/fullchapter/20/171
+    verification: verified_law
+    notes: the rules hold no contest for these bodies, so no filings window ever opens
+  - scope: body_kind
+    calendar_id: MI-1
+    state: MI
+    kind_of_body: 'conservation district: 1 or 2 of 5 directors, 4 years'
+    vote_day: 2027-01-15 to 2027-12-31
+    other_day: day set by each district; Washtenaw 6 June, Van Buren October in 2026
+    filing_first_day: null
+    filing_last_day: 60 days before the meeting
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: at the meeting
+    unopposed_class: C
+    seats_up_estimated: 112
+    open_seats_up_estimated: 35
+    law: MCL 324.9307
+    law_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307
+    verification: verified_law
+    notes: the notice 45 days before names all candidates
+  - scope: body_kind
+    calendar_id: MA-1
+    state: MA
+    kind_of_body: 'town offices, school committee, housing board: about a third'
+    vote_day: 2027-02-01 to 2027-06-30
+    other_day: day set by each town
+    filing_first_day: null
+    filing_last_day: 49 days before the vote
+    last_day_to_withdraw: null
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: about a week later
+    first_day_of_term: at once on oath
+    unopposed_class: unknown
+    seats_up_estimated: 802
+    open_seats_up_estimated: 286
+    law: M.G.L. c.41 s.1, s.107; c.39 s.9
+    law_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+    verification: verified_law
+    notes: the state calendar did not answer; towns print their own
+  - scope: body_kind
+    calendar_id: FL-1
+    state: FL
+    kind_of_body: city council and mayor
+    vote_day: 2027-02-02 to 2027-06-08
+    other_day: day in each charter; 2027-03-09 most used
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: at the close of filing
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: A
+    seats_up_estimated: 263
+    open_seats_up_estimated: 45
+    law: Fla. Stat. 100.3605, 101.151
+    law_url: null
+    verification: referenced_table
+    notes: filing for March is over in most cities
+  - scope: body_kind
+    calendar_id: NJ-1
+    state: NJ
+    kind_of_body: 'fire district: commissioners, 3 years'
+    vote_day: '2027-02-20'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: '2027-01-22'
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: certified 2027-03-03, recount until 2027-03-06
+    first_day_of_term: 2027-03-02 (first Tuesday of March, state timeline checked)
+    unopposed_class: C
+    seats_up_estimated: 283
+    open_seats_up_estimated: 12
+    law: N.J.S.A. 40A:14-72; state timeline
+    law_url: https://www.nj.gov/state/elections/assets/pdf/chrons/2027-chron-fire-election.pdf
+    verification: verified_law
+    notes: some districts vote in November
+  - scope: body_kind
+    calendar_id: ND-1
+    state: ND
+    kind_of_body: 'township: 1 of 3 supervisors; clerk and treasurer in even years'
+    vote_day: 2027-03-01 to 2027-03-31
+    other_day: day set by each township; 17 and 24 March most used in 2026
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: within 10 days, on oath
+    unopposed_class: C
+    seats_up_estimated: 2085
+    open_seats_up_estimated: 646
+    law: N.D.C.C. 58-04-01, 58-05-04
+    law_url: https://ndlegis.gov/cencode/t58c04.pdf
+    verification: verified_law
+    notes: '146 meeting days of 2026 read: any day from 10 to 31 March'
+  - scope: body_kind
+    calendar_id: ME-1
+    state: ME
+    kind_of_body: select board, school board, town officers
+    vote_day: 2027-03-01 to 2027-06-30
+    other_day: June 2027-06-08 in many towns
+    filing_first_day: null
+    filing_last_day: 60 days before the vote
+    last_day_to_withdraw: null
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: that night
+    first_day_of_term: at once on oath
+    unopposed_class: C
+    seats_up_estimated: 857
+    open_seats_up_estimated: 251
+    law: 30-A M.R.S. 2525, 2526, 2528
+    law_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html
+    verification: verified_law
+    notes: many town sheets are scans
+  - scope: body_kind
+    calendar_id: VT-1
+    state: VT
+    kind_of_body: town, village and town school offices
+    vote_day: '2027-03-02'
+    other_day: some towns other days to June
+    filing_first_day: '2027-01-01'
+    filing_last_day: 2027-01-25 5 pm
+    last_day_to_withdraw: 2027-01-27 5 pm
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: that night; the state feed is marked not official
+    first_day_of_term: at once
+    unopposed_class: C
+    seats_up_estimated: 1542
+    open_seats_up_estimated: 325
+    law: 17 V.S.A. 2640, 2681
+    law_url: https://static.electionresults.vermont.gov/elections/elections.json
+    verification: verified_law
+    notes:
+      94 towns stand in the state feed for 3 March 2026, 98 for March to June; the others elect from
+      the floor or on paper
+  - scope: body_kind
+    calendar_id: MO-0
+    state: MO
+    kind_of_body: charter cities with a March vote
+    vote_day: '2027-03-02'
+    other_day: null
+    filing_first_day: '2026-12-08'
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: B
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: RSMo 115.123
+    law_url: null
+    verification: referenced_table
+    notes: tracked in Missouri April municipal and district calendar
+  - scope: body_kind
+    calendar_id: SD-1
+    state: SD
+    kind_of_body: 'township: one supervisor, clerk, treasurer each year'
+    vote_day: '2027-03-02'
+    other_day: 2027-03-09 in bad weather
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: within 10 days, on oath
+    unopposed_class: C
+    seats_up_estimated: 2685
+    open_seats_up_estimated: 190
+    law: SDCL 8-3-1 and following
+    law_url: https://spinkcounty-sd.org/election/PUBLIC%20NOTICE%20of%20Annual%20Township%20Mtgs%202026.pdf
+    verification: verified_law
+    notes: the county prints place and hour, not the winners
+  - scope: body_kind
+    calendar_id: MN-1
+    state: MN
+    kind_of_body: 'town: 1 of 3 supervisors and the treasurer'
+    vote_day: '2027-03-09'
+    other_day: 2027-03-16 in bad weather; some towns in November
+    filing_first_day: '2026-12-29'
+    filing_last_day: 2027-01-12 5 pm
+    last_day_to_withdraw: '2027-01-14'
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: '2027-03-11'
+    first_day_of_term: after the oath, within 10 days of the certificate
+    unopposed_class: B
+    seats_up_estimated: 2130
+    open_seats_up_estimated: 608
+    law: Minn. Stat. 365.51, 205.13, 367.03, 367.25
+    law_url: https://avontownshipmn.gov/
+    verification: verified_law
+    notes:
+      '719 of 1,776 towns vote in November of even years (not up); clerks are not up; avoid dropping
+      full boards on 9 March; clerk even, treasurer odd years: law opened'
+  - scope: body_kind
+    calendar_id: NH-1
+    state: NH
+    kind_of_body: town offices; town school district offices
+    vote_day: '2027-03-09'
+    other_day: some towns in April or May
+    filing_first_day: '2027-01-20'
+    filing_last_day: 2027-01-29 5 pm
+    last_day_to_withdraw: '2027-01-29'
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: that night; recount until 2027-03-12
+    first_day_of_term: at once on oath
+    unopposed_class: C
+    seats_up_estimated: 921
+    open_seats_up_estimated: 312
+    law: RSA 669:19, 652:20, 40:13
+    law_url: https://strafford.nh.gov/wp-content/uploads/2026/12/2027-Town-Candidacy-Posting.pdf
+    verification: verified_law
+    notes: tally reports list joke write-ins beside real names
+  - scope: body_kind
+    calendar_id: NY-1
+    state: NY
+    kind_of_body: village mayor, trustees, justice
+    vote_day: '2027-03-16'
+    other_day: some villages in June or November
+    filing_first_day: 2027-01-21 party; 2027-02-02 independent
+    filing_last_day: 2027-01-28 party; 2027-02-09 independent
+    last_day_to_withdraw: '2027-02-12'
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: '2027-03-17'
+    first_day_of_term: 2027-04-05 noon (first Monday of April)
+    unopposed_class: C
+    seats_up_estimated: 1054
+    open_seats_up_estimated: 143
+    law: N.Y. ELN 15-104, 15-108, 15-126; VIL 3-302
+    law_url: https://legislation.nysenate.gov/pdf/laws/ELN15-108/
+    verification: verified_law
+    notes:
+      'no first day in the template: a winner waits 100 days unless the village term-start date (first
+      Monday of April) is set; trustees and mayors of June villages: 15 June 2027'
+  - scope: body_kind
+    calendar_id: ND-2
+    state: ND
+    kind_of_body: 'school board: a third'
+    vote_day: 2027-04-01 to 2027-06-30
+    other_day: day set by each board
+    filing_first_day: null
+    filing_last_day: 64 days before the vote
+    last_day_to_withdraw: null
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: 13 days after
+    first_day_of_term: July annual meeting
+    unopposed_class: C
+    seats_up_estimated: 73
+    open_seats_up_estimated: 22
+    law: N.D.C.C. 15.1-09
+    law_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+    verification: verified_law
+    notes: no state list of the days
+  - scope: body_kind
+    calendar_id: CT-2
+    state: CT
+    kind_of_body: 'fire, water, borough and other districts: all officers each year'
+    vote_day: 2027-04-01 to 2027-06-30
+    other_day: day set by each district
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: at the meeting
+    first_day_of_term: at the meeting
+    unopposed_class: C
+    seats_up_estimated: 195
+    open_seats_up_estimated: 176
+    law: C.G.S. 7-327
+    law_url: https://simsburyfire.org/wp-content/uploads/2026/05/Annual-Meeting-Agenda-2026.pdf
+    verification: verified_law
+    notes: some districts elect for 2 years
+  - scope: body_kind
+    calendar_id: MD-1
+    state: MD
+    kind_of_body: town council and mayor
+    vote_day: 2027-04-01 to 2027-06-30
+    other_day: day in each charter
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: some charters cancel
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: unknown
+    seats_up_estimated: 347
+    open_seats_up_estimated: 25
+    law: town charters
+    law_url: null
+    verification: not_verified
+    notes: no state list; not verified
+  - scope: body_kind
+    calendar_id: WI-1
+    state: WI
+    kind_of_body: town, village, city offices; school boards; judges
+    vote_day: '2027-04-06'
+    other_day: primary 2027-02-16
+    filing_first_day: '2026-12-01'
+    filing_last_day: 2027-01-05; caucus 2027-01-02 to 2027-01-21
+    last_day_to_withdraw: null
+    write_in_rule: before the vote
+    no_vote_notice_day: none
+    canvass_day: about 2027-04-13
+    first_day_of_term:
+      2027-04-20 town, village, mayor, council; 2027-04-26 school; 2027-05-01 other town
+      officers; 2027-06-01 assessor
+    unopposed_class: B
+    seats_up_estimated: 8064
+    open_seats_up_estimated: 715
+    law: Wis. Stat. 8.05, 8.10, 7.60, 60.30
+    law_url: https://docs.legis.wisconsin.gov/document/statutes/8.05
+    verification: verified_law
+    notes: county supervisors vote in even years only; town offices are often missing in the county file
+  - scope: body_kind
+    calendar_id: OK-1
+    state: OK
+    kind_of_body: 'school district: 1 seat, 5 years (3 years in small districts)'
+    vote_day: '2027-04-06'
+    other_day: primary 2027-02-09
+    filing_first_day: '2026-12-07'
+    filing_last_day: '2026-12-09'
+    last_day_to_withdraw: '2026-12-11'
+    write_in_rule: no write-ins
+    no_vote_notice_day: 2026-12-11 after 5 pm
+    canvass_day: by the county election board, Friday after
+    first_day_of_term: 2027-02-10 to 2027-03-26 by window
+    unopposed_class: A
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: 26 O.S. 13A-103, 13A-105, 6-102
+    law_url: https://oklahoma.gov/elections/elections-results/next-election/2027-statutory-election-dates-and-deadlines.html
+    verification: verified_law
+    notes: 'filing is already over: the paper of 7 to 9 December names the unopposed today'
+  - scope: body_kind
+    calendar_id: OK-2
+    state: OK
+    kind_of_body: 'town and city under state law: about half of the seats'
+    vote_day: '2027-04-06'
+    other_day: null
+    filing_first_day: '2027-02-01'
+    filing_last_day: '2027-02-03'
+    last_day_to_withdraw: 2027-02-05 5 pm
+    write_in_rule: no write-ins
+    no_vote_notice_day: 2027-02-05 after 5 pm
+    canvass_day: Friday after
+    first_day_of_term: 2027-04-19 noon (second Monday after)
+    unopposed_class: A
+    seats_up_estimated: 1048
+    open_seats_up_estimated: 416
+    law: 11 O.S. 16-103, 16-106; 26 O.S. 13-101
+    law_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2027-candidate-filing-packets/2027-municipal-candiate-filing-packet.pdf
+    verification: verified_law
+    notes: charter cities have own days
+  - scope: body_kind
+    calendar_id: IL-1
+    state: IL
+    kind_of_body: city, village, school, library, park, fire where elected
+    vote_day: '2027-04-06'
+    other_day: primary 2027-02-23
+    filing_first_day: '2026-11-16'
+    filing_last_day: '2026-11-23'
+    last_day_to_withdraw: '2027-01-28'
+    write_in_rule: declared by 2027-02-04
+    no_vote_notice_day: 2027-02-04 (only declared write-ins count)
+    canvass_day: '2027-04-27'
+    first_day_of_term:
+      school board by 2027-05-16; library and park at the next meeting; city by own rule,
+      mostly May
+    unopposed_class: B
+    seats_up_estimated: 11083
+    open_seats_up_estimated: 811
+    law: 10 ILCS 5/2A-1.1, 17-16.1, 22-17; 105 ILCS 5/10-16
+    law_url: https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.1.htm
+    verification: verified_law
+    notes:
+      township offices were elected in 2025 for four years and are not up; 68 days before the vote,
+      10 ILCS 5/10-15 and 10-7, both opened; was 21 January
+  - scope: body_kind
+    calendar_id: MO-1
+    state: MO
+    kind_of_body: city, school, water, road, ambulance, fire, hospital, township
+    vote_day: '2027-04-06'
+    other_day: null
+    filing_first_day: '2026-12-15'
+    filing_last_day: '2027-01-05'
+    last_day_to_withdraw: '2027-01-26'
+    write_in_rule: declared
+    no_vote_notice_day: where the law or the body allows it
+    canvass_day: not before 2027-04-09 noon
+    first_day_of_term: school within 14 days
+    unopposed_class: A_or_B
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: RSMo 115.121 to 115.127, 65.110
+    law_url: https://www.sos.mo.gov/elections/calendar/2027cal
+    verification: verified_calendar
+    notes: tracked in Missouri April municipal and district calendar
+  - scope: body_kind
+    calendar_id: AK-1
+    state: AK
+    kind_of_body: Anchorage service areas and assembly; Cordova in March
+    vote_day: '2027-04-06'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: B
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: AS 29.26
+    law_url: null
+    verification: not_verified
+    notes: 'borough and most city votes are in October; not verified: sites did not answer'
+  - scope: body_kind
+    calendar_id: NJ-2
+    state: NJ
+    kind_of_body: school boards that kept an April vote
+    vote_day: '2027-04-20'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: 2027-03-01 4 pm
+    last_day_to_withdraw: '2027-03-06'
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: C
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: N.J.S.A. 19:60-1
+    law_url: https://www.nj.gov/state/elections/assets/pdf/chrons/2027-chron-annual-school-board-election.pdf
+    verification: verified_law
+    notes: few districts; the others vote in November
+  - scope: body_kind
+    calendar_id: TX-1
+    state: TX
+    kind_of_body: city, school, hospital, library boards; no water boards in odd years
+    vote_day: '2027-05-01'
+    other_day: null
+    filing_first_day: '2027-01-13'
+    filing_last_day: 2027-02-12 5 pm
+    last_day_to_withdraw: '2027-02-19'
+    write_in_rule: '2027-02-16'
+    no_vote_notice_day: 2027-02-22 on, by order of the body
+    canvass_day: 2027-05-04 to 2027-05-12
+    first_day_of_term: after the canvass, on oath
+    unopposed_class: A
+    seats_up_estimated: 5340
+    open_seats_up_estimated: 249
+    law: EC 2.051 to 2.053, 144.005, 67.003
+    law_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.2.htm
+    verification: verified_law
+    notes: the order must be posted on the vote day at every polling place, so it stays online
+  - scope: body_kind
+    calendar_id: CT-1
+    state: CT
+    kind_of_body: towns that vote in May
+    vote_day: '2027-05-03'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: 2027-03 (endorsements)
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: null
+    first_day_of_term: '2027-07-01'
+    unopposed_class: B
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: C.G.S. 9-164, 9-187a
+    law_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+    verification: verified_law
+    notes: few towns; HB 5253 of 2026 may add more, passage not verified
+  - scope: body_kind
+    calendar_id: MT-1
+    state: MT
+    kind_of_body: fire, water, sewer, cemetery, hospital, irrigation, library, park district
+    vote_day: '2027-05-04'
+    other_day: null
+    filing_first_day: 2027-01-19 8 am
+    filing_last_day: 2027-02-03 5 pm
+    last_day_to_withdraw: '2027-02-03'
+    write_in_rule: '2027-02-03'
+    no_vote_notice_day: 2027-02-04 on
+    canvass_day: '2027-05-18'
+    first_day_of_term:
+      fire on the vote day; water and sewer on 2027-06-07 (first Monday of June); Missoula
+      prints 1 June for all
+    unopposed_class: A
+    seats_up_estimated: 681
+    open_seats_up_estimated: 356
+    law: MCA 13-1-502, 13-1-504, 7-33-2106
+    law_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0050/section_0020/0130-0010-0050-0020.html
+    verification: verified_law
+    notes: 'no candidate means an appointment by the commissioners "as if elected": a second paper'
+  - scope: body_kind
+    calendar_id: MT-2
+    state: MT
+    kind_of_body: 'school district trustees: a third'
+    vote_day: '2027-05-04'
+    other_day: null
+    filing_first_day: '2026-12-10'
+    filing_last_day: 2027-02-08 5 pm
+    last_day_to_withdraw: '2027-03-01'
+    write_in_rule: '2027-03-01'
+    no_vote_notice_day: '2027-04-02'
+    canvass_day: not known yet
+    first_day_of_term: on oath, within 15 days of the certificate
+    unopposed_class: A
+    seats_up_estimated: 356
+    open_seats_up_estimated: 43
+    law: MCA 20-3-305, 20-3-307, 20-3-313
+    law_url: https://opifiles.mt.gov/Portals/182/Page%20Files/School%20Finance/05.Elections/Guidance/2027%20Election%20Calendar%20-%20With%20Forms.pdf
+    verification: verified_law
+    notes: oaths lie with the county superintendent
+  - scope: body_kind
+    calendar_id: CO-1
+    state: CO
+    kind_of_body: special districts
+    vote_day: '2027-05-04'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: '2027-02-26'
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: 2027-03-02 (63rd day)
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: A
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: C.R.S. 32-1-808, 1-13.5-303, -513
+    law_url: null
+    verification: referenced_table
+    notes: tracked in Colorado May special district calendar
+  - scope: body_kind
+    calendar_id: DE-1
+    state: DE
+    kind_of_body: 'school board: 1 or 2 seats'
+    vote_day: '2027-05-11'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: 2027-03-05 4:30 pm
+    last_day_to_withdraw: '2027-03-12'
+    write_in_rule: null
+    no_vote_notice_day: '2027-03-05'
+    canvass_day: '2027-05-13'
+    first_day_of_term: '2027-07-01'
+    unopposed_class: A
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: 14 Del. C. 1072, 1075
+    law_url: https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
+    verification: verified_law
+    notes: read today by de-elections
+  - scope: body_kind
+    calendar_id: NJ-3
+    state: NJ
+    kind_of_body: cities and towns without party labels
+    vote_day: '2027-05-11'
+    other_day: run-off 2027-06-15
+    filing_first_day: null
+    filing_last_day: 2027-02-25 4 pm
+    last_day_to_withdraw: null
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: '2027-05-21'
+    first_day_of_term: '2027-07-01'
+    unopposed_class: C
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: N.J.S.A. 40:45-7 and following
+    law_url: https://www.nj.gov/state/elections/assets/pdf/chrons/2027-chron-municipal-non-partisan.pdf
+    verification: verified_law
+    notes: names are printed 7 to 11 March
+  - scope: body_kind
+    calendar_id: ID-1
+    state: ID
+    kind_of_body: highway, library, water and sewer, hospital, auditorium district
+    vote_day: '2027-05-18'
+    other_day: null
+    filing_first_day: '2027-03-01'
+    filing_last_day: 2027-03-12 5 pm
+    last_day_to_withdraw: '2027-03-19'
+    write_in_rule: '2027-03-19'
+    no_vote_notice_day: 2027-03-22 where the law lets the body cancel
+    canvass_day: '2027-05-27'
+    first_day_of_term: on oath; highway and library at the next meeting
+    unopposed_class: A
+    seats_up_estimated: 418
+    open_seats_up_estimated: 288
+    law: Idaho Code 34-106, 34-1404 to 34-1410, 40-1305, 33-2715, 42-3211, 39-1330
+    law_url: https://archive.voteidaho.gov/download/2027-election-calendar.pdf
+    verification: verified_law
+    notes: fire, cemetery, recreation, soil and school vote on 2 November
+  - scope: body_kind
+    calendar_id: OR-1
+    state: OR
+    kind_of_body: fire, water, school, park, hospital, library and other districts
+    vote_day: '2027-05-18'
+    other_day: null
+    filing_first_day: '2027-02-06'
+    filing_last_day: 2027-03-18; elected incumbents 2027-03-11
+    last_day_to_withdraw: '2027-03-18'
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: '2027-06-14'
+    first_day_of_term: '2027-07-01'
+    unopposed_class: C
+    seats_up_estimated: 587
+    open_seats_up_estimated: 121
+    law: ORS 255.235, 255.245, 255.295, 255.335
+    law_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+    verification: verified_law
+    notes: incumbent filing ends a week earlier; appointed members do not count as incumbents
+  - scope: body_kind
+    calendar_id: NY-2
+    state: NY
+    kind_of_body: 'school board: a third'
+    vote_day: '2027-05-18'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: 2027-04-19; small cities 2027-04-28
+    last_day_to_withdraw: null
+    write_in_rule: any name
+    no_vote_notice_day: none
+    canvass_day: that night
+    first_day_of_term: '2027-07-01'
+    unopposed_class: C
+    seats_up_estimated: 280
+    open_seats_up_estimated: 53
+    law: N.Y. EDN 2018, 2105
+    law_url: https://www.p12.nysed.gov/mgtserv/votingprocedures/
+    verification: verified_law
+    notes: each district prints its own result
+  - scope: body_kind
+    calendar_id: PA-1
+    state: PA
+    kind_of_body: 'primary only: nobody takes a seat'
+    vote_day: '2027-05-18'
+    other_day: null
+    filing_first_day: null
+    filing_last_day: '2027-03-09'
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: null
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: none
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: 25 P.S. 2753
+    law_url: null
+    verification: referenced_table
+    notes: the names feed the November list
+  - scope: body_kind
+    calendar_id: OK-3
+    state: OK
+    kind_of_body: 'conservation district: director'
+    vote_day: '2027-06-01'
+    other_day: null
+    filing_first_day: '2027-05-01'
+    filing_last_day: '2027-05-14'
+    last_day_to_withdraw: null
+    write_in_rule: no write-ins
+    no_vote_notice_day: '2027-05-14'
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: unknown
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: 27A O.S. 3-3-301, 3-3-303
+    law_url: https://conservation.ok.gov/?p=15798
+    verification: verified_law
+    notes: position 1 was up on 2 June 2026, so 2027 has the next position
+  - scope: body_kind
+    calendar_id: SD-2
+    state: SD
+    kind_of_body: cities and school districts
+    vote_day: '2027-06-08'
+    other_day: or 2027-11-02 with the county
+    filing_first_day: 2027-02-08 city; 2027-01-01 school
+    filing_last_day: 2027-03-16 5 pm
+    last_day_to_withdraw: '2027-03-18'
+    write_in_rule: no write-ins
+    no_vote_notice_day: '2027-03-18'
+    canvass_day: by 2027-06-15
+    first_day_of_term: first meeting after the canvass
+    unopposed_class: A
+    seats_up_estimated: 134
+    open_seats_up_estimated: 27
+    law: SDCL 9-13, 13-7
+    law_url: https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/City-School-Assets/2027_CitySchool_Election_Calendars_v2.pdf
+    verification: verified_law
+    notes: the notice of vacancies is printed 15 to 30 December 2026
+  - scope: body_kind
+    calendar_id: WV-1
+    state: WV
+    kind_of_body: cities that have not moved to the state election day
+    vote_day: '2027-06-08'
+    other_day: day in each charter
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: none
+    canvass_day: null
+    first_day_of_term: 2027-07-01 in most charters, not verified
+    unopposed_class: B
+    seats_up_estimated: 354
+    open_seats_up_estimated: 142
+    law: W. Va. Code 3-1-31, 8-5-5
+    law_url: https://code.wvlegislature.gov/8-5-5/
+    verification: verified_law
+    notes: all cities must move by 1 July 2032
+  - scope: body_kind
+    calendar_id: NE-1
+    state: NE
+    kind_of_body: no state-wide local vote; Lincoln 4 May 2027 only
+    vote_day: none
+    other_day: null
+    filing_first_day: null
+    filing_last_day: null
+    last_day_to_withdraw: null
+    write_in_rule: null
+    no_vote_notice_day: null
+    canvass_day: null
+    first_day_of_term: null
+    unopposed_class: none
+    seats_up_estimated: null
+    open_seats_up_estimated: null
+    law: Neb. Rev. Stat. 32-601
+    law_url: null
+    verification: referenced_table
+    notes: one city
+  - scope: place
+    state: FL
+    vote_day: '2027-01-26'
+    place_and_offices: 'Cutler Bay: council seat 2 (special)'
+    filing_first_day: null
+    filing_last_day: closed
+    source_basis: municipal special election notice
+    verified: false
+    notes: null
+  - scope: place
+    state: FL
+    vote_day: '2027-01-26'
+    place_and_offices: 'Senate 39, House 111 and 112: legislature (special primary; vote 6 April)'
+    filing_first_day: null
+    filing_last_day: not known yet
+    source_basis: data/special-elections.yaml
+    verified: false
+    notes: null
+  - scope: place
+    state: SC
+    vote_day: '2027-01-26'
+    place_and_offices:
+      '15 local and Senate elections: councils, one school board, one fire board, Senate
+      31 primary (special)'
+    filing_first_day: '2026-10-02'
+    filing_last_day: 2026-12
+    source_basis: verified from state or county candidate lists
+    verified: false
+    notes: 28 names on 13 lists; the other two are a land question and a tax district
+  - scope: place
+    state: MO
+    vote_day: '2027-02-02'
+    place_and_offices:
+      'Scott and New Madrid counties (Sikeston); one more in Jackson County: mayor, council
+      ward 3 (primary; vote 6 April)'
+    filing_first_day: null
+    filing_last_day: closed
+    source_basis: verified from state or county candidate lists
+    verified: false
+    notes: 'two go on for each seat: the ballot says vote for two'
+  - scope: place
+    state: SC
+    vote_day: '2027-02-02'
+    place_and_offices: 'Senate 10: legislature (special primary; vote 6 April)'
+    filing_first_day: '2026-12-11'
+    filing_last_day: closed
+    source_basis: verified from state or county candidate lists
+    verified: false
+    notes: 2 names
+  - scope: place
+    state: TX
+    vote_day: '2027-02-02'
+    place_and_offices: 'House 93 (Tarrant County): legislature (special)'
+    filing_first_day: null
+    filing_last_day: '2026-12-30'
+    source_basis: governor proclamation or official press notice
+    verified: false
+    notes: order of the governor, read in the press
+  - scope: place
+    state: LA
+    vote_day: '2027-02-06'
+    place_and_offices: 'special seats: legislature and local (special)'
+    filing_first_day: '2027-01-05'
+    filing_last_day: '2027-01-07'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: LA
+    vote_day: '2027-02-06'
+    place_and_offices:
+      'Senate 22, House 22, 61, 77, 94, 99, 103: legislature (special primary; vote 13
+      March)'
+    filing_first_day: null
+    filing_last_day: '2027-01-07'
+    source_basis: data/special-elections.yaml
+    verified: false
+    notes: null
+  - scope: place
+    state: OK
+    vote_day: '2027-02-09'
+    place_and_offices: 'Oklahoma City: council (city; runoff 6 Apr)'
+    filing_first_day: null
+    filing_last_day: '2026-12-09'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NJ
+    vote_day: '2027-02-20'
+    place_and_offices: 'fire districts: commissioners (annual fire election)'
+    filing_first_day: null
+    filing_last_day: '2027-01-22'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IL
+    vote_day: '2027-02-23'
+    place_and_offices: 'Aurora (DuPage list): council at large, ward 8 (consolidated primary)'
+    filing_first_day: '2026-10-19'
+    filing_last_day: '2026-10-26'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IL
+    vote_day: '2027-02-23'
+    place_and_offices:
+      'Chicago: mayor, clerk, treasurer, 50 council seats, police district councils (city
+      general; runoff 6 Apr)'
+    filing_first_day: null
+    filing_last_day: '2026-10-26'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: FL
+    vote_day: '2027-03-02'
+    place_and_offices: 'Tampa: mayor, council (city; runoff 27 Apr)'
+    filing_first_day: null
+    filing_last_day: null
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MO
+    vote_day: '2027-03-02'
+    place_and_offices: 'St. Louis city: council president, wards (primary)'
+    filing_first_day: '2026-11-23'
+    filing_last_day: '2027-01-04'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: VT
+    vote_day: '2027-03-02'
+    place_and_offices: 'towns: town and school offices (town meeting)'
+    filing_first_day: null
+    filing_last_day: '2027-01-25'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: AZ
+    vote_day: '2027-03-09'
+    place_and_offices: 'Phoenix: council districts 2 and 4 runoff (city runoff)'
+    filing_first_day: null
+    filing_last_day: '2026-07-06'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: FL
+    vote_day: '2027-03-09'
+    place_and_offices:
+      'Jacksonville and Duval County: mayor, council, sheriff, clerk offices (first election;
+      second 18 May)'
+    filing_first_day: '2027-01-11'
+    filing_last_day: '2027-01-15'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: ME
+    vote_day: '2027-03-09'
+    place_and_offices: 'Senate 29: legislature (special)'
+    filing_first_day: null
+    filing_last_day: not known yet
+    source_basis: data/special-elections.yaml
+    verified: false
+    notes: null
+  - scope: place
+    state: MN
+    vote_day: '2027-03-09'
+    place_and_offices: 'towns: supervisor, clerk, treasurer (township)'
+    filing_first_day: '2026-12-29'
+    filing_last_day: '2027-01-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NH
+    vote_day: '2027-03-09'
+    place_and_offices: 'towns and town school districts: town and school offices (town meeting)'
+    filing_first_day: '2027-01-20'
+    filing_last_day: '2027-01-29'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: VA
+    vote_day: '2027-03-09'
+    place_and_offices: 'Purcellville: town council special (special)'
+    filing_first_day: null
+    filing_last_day: '2027-01-08'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NY
+    vote_day: '2027-03-16'
+    place_and_offices: 'villages: mayor, trustees (village)'
+    filing_first_day: '2027-02-02'
+    filing_last_day: '2027-02-09'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: VA
+    vote_day: '2027-03-16'
+    place_and_offices: 'Spotsylvania County, Chancellor: board of supervisors special (special)'
+    filing_first_day: null
+    filing_last_day: null
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CA
+    vote_day: '2027-03-30'
+    place_and_offices: 'San Diego District 5: council special (special; runoff 22 Jun)'
+    filing_first_day: '2027-01-11'
+    filing_last_day: '2027-01-19'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: AK
+    vote_day: '2027-04-06'
+    place_and_offices: 'Anchorage: assembly, mayor if due, school board, service areas (city)'
+    filing_first_day: null
+    filing_last_day: '2027-01-29'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CO
+    vote_day: '2027-04-06'
+    place_and_offices: 'Denver: mayor, council, auditor, clerk (city; runoff 1 Jun)'
+    filing_first_day: null
+    filing_last_day: '2027-01-21'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CO
+    vote_day: '2027-04-06'
+    place_and_offices: 'Colorado Springs: mayor, council (city; runoff 18 May)'
+    filing_first_day: null
+    filing_last_day: '2027-01-25'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: DC
+    vote_day: '2027-04-06'
+    place_and_offices: 'at-large council seat: council (special)'
+    filing_first_day: null
+    filing_last_day: '2027-01-06'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: DC
+    vote_day: '2027-04-06'
+    place_and_offices: 'Ward 4 council seat: council (special)'
+    filing_first_day: null
+    filing_last_day: '2027-01-06'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: FL
+    vote_day: '2027-04-06'
+    place_and_offices: 'Senate 39, House 111 and 112: legislature (special)'
+    filing_first_day: null
+    filing_last_day: not known yet
+    source_basis: data/special-elections.yaml
+    verified: false
+    notes: null
+  - scope: place
+    state: IL
+    vote_day: '2027-04-06'
+    place_and_offices: 'DuPage County: all local offices (consolidated election)'
+    filing_first_day: '2026-11-16'
+    filing_last_day: '2026-11-23'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IL
+    vote_day: '2027-04-06'
+    place_and_offices: 'Suburban Cook County: all local offices (consolidated election)'
+    filing_first_day: '2026-11-16'
+    filing_last_day: '2026-11-23'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MO
+    vote_day: '2027-04-06'
+    place_and_offices: 'St. Louis: school board (municipal election)'
+    filing_first_day: '2026-12-15'
+    filing_last_day: '2027-01-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MO
+    vote_day: '2027-04-06'
+    place_and_offices: 'Kansas City: mayor, council (city primary; general June 2027)'
+    filing_first_day: '2026-12-08'
+    filing_last_day: '2027-01-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MS
+    vote_day: '2027-04-06'
+    place_and_offices: 'Senate 33: legislature (special)'
+    filing_first_day: null
+    filing_last_day: not known yet
+    source_basis: data/special-elections.yaml
+    verified: false
+    notes: null
+  - scope: place
+    state: SC
+    vote_day: '2027-04-06'
+    place_and_offices:
+      '11 other local elections, Senate 10 and 31: councils, mayors, legislature (general
+      and special)'
+    filing_first_day: see page
+    filing_last_day: see page
+    source_basis: verified from state or county candidate lists
+    verified: false
+    notes:
+      '6 of 13 have opened: 20 names; the rest open 28 December to 25 January; some people stand on
+      a primary list and a final list'
+  - scope: place
+    state: WI
+    vote_day: '2027-04-06'
+    place_and_offices: 'Madison: mayor, council (spring election)'
+    filing_first_day: '2026-12-01'
+    filing_last_day: '2027-01-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: WI
+    vote_day: '2027-04-06'
+    place_and_offices: 'Milwaukee: school board, municipal offices (spring election)'
+    filing_first_day: '2026-12-01'
+    filing_last_day: '2027-01-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: WI
+    vote_day: '2027-04-06'
+    place_and_offices: 'Green Bay: mayor (spring election)'
+    filing_first_day: '2026-12-01'
+    filing_last_day: '2027-01-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: WI
+    vote_day: '2027-04-06'
+    place_and_offices: 'Brown County: county, municipal judges (spring election)'
+    filing_first_day: '2026-12-01'
+    filing_last_day: '2027-01-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: LA
+    vote_day: '2027-04-17'
+    place_and_offices: 'spring local: local, courts (spring; general 29 May)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-01-15'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NJ
+    vote_day: '2027-04-20'
+    place_and_offices: 'April school boards: school board (annual school)'
+    filing_first_day: null
+    filing_last_day: '2027-03-01'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Fort Worth: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Arlington: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Plano: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Garland: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Irving: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Amarillo: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: TX
+    vote_day: '2027-05-01'
+    place_and_offices: 'Frisco: mayor and council seats due (city general)'
+    filing_first_day: '2027-01-13'
+    filing_last_day: '2027-02-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CT
+    vote_day: '2027-05-03'
+    place_and_offices: 'May towns: town offices (town)'
+    filing_first_day: '2027-01-04'
+    filing_last_day: '2027-02-02'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CT
+    vote_day: '2027-05-03'
+    place_and_offices: 'statewide: May towns, petition (general)'
+    filing_first_day: '2027-02-02'
+    filing_last_day: '2027-04-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: CO
+    vote_day: '2027-05-04'
+    place_and_offices: 'special districts: board members (special district)'
+    filing_first_day: '2027-01-01'
+    filing_last_day: '2027-02-26'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IN
+    vote_day: '2027-05-04'
+    place_and_offices: 'statewide: mayor, clerk, council in cities and larger towns (primary)'
+    filing_first_day: '2027-01-06'
+    filing_last_day: '2027-02-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IN
+    vote_day: '2027-05-04'
+    place_and_offices: 'Indianapolis: mayor, clerk, council (primary)'
+    filing_first_day: '2027-01-06'
+    filing_last_day: '2027-02-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: IN
+    vote_day: '2027-05-04'
+    place_and_offices: 'Fort Wayne: mayor, clerk, council (primary)'
+    filing_first_day: '2027-01-06'
+    filing_last_day: '2027-02-05'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MI
+    vote_day: '2027-05-04'
+    place_and_offices: 'local questions and vacancies: few seats (May election)'
+    filing_first_day: null
+    filing_last_day: 2027-01-19 by our count of the law (15th Tuesday before), not confirmed
+    source_basis: derived from statutory schedule; pending state confirmation
+    verified: false
+    notes: state host blocks our reader
+  - scope: place
+    state: MT
+    vote_day: '2027-05-04'
+    place_and_offices: 'school districts: trustees (school)'
+    filing_first_day: '2026-12-10'
+    filing_last_day: '2027-02-08'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: MT
+    vote_day: '2027-05-04'
+    place_and_offices: 'special districts: fire, water, hospital (district)'
+    filing_first_day: '2027-01-19'
+    filing_last_day: '2027-02-03'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NE
+    vote_day: '2027-05-04'
+    place_and_offices: 'Lincoln: mayor or council, school, airport (city; primary 6 Apr)'
+    filing_first_day: null
+    filing_last_day: null
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: OH
+    vote_day: '2027-05-04'
+    place_and_offices: 'statewide: city and court offices with a primary (primary)'
+    filing_first_day: null
+    filing_last_day: '2027-02-03'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: OH
+    vote_day: '2027-05-04'
+    place_and_offices: 'Columbus: mayor, council, auditor, attorney (primary)'
+    filing_first_day: null
+    filing_last_day: '2027-02-03'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NJ
+    vote_day: '2027-05-11'
+    place_and_offices: 'nonpartisan cities: mayor, council (municipal)'
+    filing_first_day: null
+    filing_last_day: '2027-02-25'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: SC
+    vote_day: '2027-05-11'
+    place_and_offices: 'Ninety Six and Ware Shoals school boards: school board (general)'
+    filing_first_day: '2027-02-16'
+    filing_last_day: not known yet
+    source_basis: verified from state or county candidate lists
+    verified: false
+    notes: null
+  - scope: place
+    state: ID
+    vote_day: '2027-05-18'
+    place_and_offices: 'districts: highway, library, water and other districts (May election)'
+    filing_first_day: '2027-03-01'
+    filing_last_day: '2027-03-12'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: KY
+    vote_day: '2027-05-18'
+    place_and_offices: 'statewide: governor and five other state offices, courts (primary)'
+    filing_first_day: '2026-11-04'
+    filing_last_day: '2027-01-08'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NY
+    vote_day: '2027-05-18'
+    place_and_offices: 'schools (large city and union): school board, budget (school)'
+    filing_first_day: null
+    filing_last_day: '2027-04-19'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NY
+    vote_day: '2027-05-18'
+    place_and_offices: 'small city schools: school board (school)'
+    filing_first_day: null
+    filing_last_day: '2027-04-28'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: OR
+    vote_day: '2027-05-18'
+    place_and_offices: 'special districts and schools: incumbents (district)'
+    filing_first_day: '2027-02-06'
+    filing_last_day: '2027-03-11'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: OR
+    vote_day: '2027-05-18'
+    place_and_offices: 'special districts and schools: all other candidates (district)'
+    filing_first_day: '2027-02-06'
+    filing_last_day: '2027-03-18'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: PA
+    vote_day: '2027-05-18'
+    place_and_offices: 'statewide: county, city, borough, township, school, district judge, courts (primary)'
+    filing_first_day: '2027-02-16'
+    filing_last_day: '2027-03-09'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: PA
+    vote_day: '2027-05-18'
+    place_and_offices: 'Philadelphia: mayor, council, row offices (primary)'
+    filing_first_day: '2027-02-16'
+    filing_last_day: '2027-03-09'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: PA
+    vote_day: '2027-05-18'
+    place_and_offices: 'Pittsburgh and Allegheny County: council, county, school (primary)'
+    filing_first_day: '2027-02-16'
+    filing_last_day: '2027-03-09'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NY
+    vote_day: '2027-06-15'
+    place_and_offices: 'villages that vote in June (example Onondaga County): mayor, trustees (village)'
+    filing_first_day: null
+    filing_last_day: not known yet
+    source_basis: pattern of 2026, day not confirmed
+    verified: false
+    notes: null
+  - scope: place
+    state: VA
+    vote_day: '2027-06-15'
+    place_and_offices:
+      'statewide: county board, council, constitutional officers, legislature: party primary
+      (primary)'
+    filing_first_day: '2027-03-15'
+    filing_last_day: '2027-04-01'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+  - scope: place
+    state: NY
+    vote_day: '2027-06-22'
+    place_and_offices: 'statewide: county, town, city (primary)'
+    filing_first_day: '2027-03-29'
+    filing_last_day: '2027-04-01'
+    source_basis: official 2027 election calendar
+    verified: false
+    notes: null
+papers:
+  - state: MN
+    calendar_id: MN-1
+    kind_of_body: town supervisor, clerk, treasurer
+    paper: who_filed
+    seats_up_estimated: 2130
+    open_seats_now: 2534
+    open_and_up_estimated: 608
+    law: Minn. Stat. 205.13
+    first_day: '2026-12-29'
+    last_day: '2027-01-19'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.mprnews.org/story/2026/03/04/minnesota-township-elections-guide-march-10
+      - https://avontownshipmn.gov/
+    source_pattern:
+      https://www.mprnews.org/story/2026/03/04/minnesota-township-elections-guide-march-10
+      (list of county pages, March 2026 edition) and town sites such as https://avontownshipmn.gov/
+    publisher: town clerk, some counties
+    shape: web page with dates; names on few sites
+    tested: '7 places: 4 pages speak of filing, none prints names before the vote'
+    rule:
+      'Ask weekly. Empty page before the last day: say "filing is open", ask again next day. Empty after
+      the last day plus 3: raise an alarm for the county, never write "nobody filed".'
+  - state: MN
+    calendar_id: MN-1
+    kind_of_body: town supervisor, clerk, treasurer
+    paper: no_vote_needed
+    seats_up_estimated: 2130
+    open_seats_now: 2534
+    open_and_up_estimated: 608
+    law: 'none: the vote is held anyway'
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: MN
+    calendar_id: MN-1
+    kind_of_body: town supervisor, clerk, treasurer
+    paper: result
+    seats_up_estimated: 2130
+    open_seats_now: 2534
+    open_and_up_estimated: 608
+    law: Minn. Stat. 205.185
+    first_day: '2027-03-10'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://goodhuecountymn.gov/finance/elections/election_results/
+      - https://royaltontownship.com/
+    source_pattern:
+      'https://goodhuecountymn.gov/finance/elections/election_results/ ; pattern: county page
+      "township election results"; https://royaltontownship.com/ canvass minutes'
+    publisher: county auditor or town clerk
+    shape: scan of 20 pages and more (Goodhue), text minutes (Royalton), newspaper list (Tri-County News)
+    tested: 2 of 7 print winners as text, 1 as a scan
+    rule:
+      'Ask daily 10 to 20 March, then weekly. No paper 21 days after the vote: ask the second door once
+      a week for 8 weeks, then a model hunt. The old holder stays.'
+  - state: MN
+    calendar_id: MN-1
+    kind_of_body: town supervisor, clerk, treasurer
+    paper: oath_or_seating
+    seats_up_estimated: 2130
+    open_seats_now: 2534
+    open_and_up_estimated: 608
+    law: Minn. Stat. 367.25
+    first_day: '2027-03-12'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the reorganisation meeting on the town site
+    publisher: town clerk
+    shape: text or scan
+    tested: 1 of 7
+    rule: Seat on the day of the oath; if no day is printed, 10 days after the canvass.
+  - state: ND
+    calendar_id: ND-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: who_filed
+    seats_up_estimated: 2085
+    open_seats_now: 2424
+    open_and_up_estimated: 646
+    law: 'none: named from the floor'
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: ND
+    calendar_id: ND-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: no_vote_needed
+    seats_up_estimated: 2085
+    open_seats_now: 2424
+    open_and_up_estimated: 646
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: ND
+    calendar_id: ND-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: result
+    seats_up_estimated: 2085
+    open_seats_now: 2424
+    open_and_up_estimated: 646
+    law: 'N.D.C.C. 58-05-07: the clerk reports new officers to the county auditor'
+    first_day: '2027-03-11'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: 21
+    urls:
+      - https://mcleancountynd.gov/image/cache/2026_Township_Officers-Accessible.pdf
+      - https://www.stutsmancounty.gov/files/township-officers.pdf
+      - https://www.tccounty.com/township-officers
+      - https://ransomcountynd.net/township-officers/
+      - https://cavaliercounty.us/wp-content/uploads/2026/10/Township-Officers-2026.pdf
+    source_pattern:
+      https://mcleancountynd.gov/image/cache/2026_Township_Officers-Accessible.pdf ; https://www.stutsmancounty.gov/files/township-officers.pdf
+      ; https://www.tccounty.com/township-officers ; https://ransomcountynd.net/township-officers/ ; https://cavaliercounty.us/wp-content/uploads/2026/10/Township-Officers-2026.pdf
+    publisher: county auditor
+    shape: PDF table or web page; drop home address, phone, mail
+    tested: 8 of 9 counties print all officers, 1 page without a list
+    rule:
+      Ask weekly from 1 April. A new list replaces the old one only when its printed year or date is
+      newer. A name that stays keeps its seat.
+  - state: ND
+    calendar_id: ND-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: oath_or_seating
+    seats_up_estimated: 2085
+    open_seats_now: 2424
+    open_and_up_estimated: 646
+    law: N.D.C.C. 58-05-08
+    first_day: '2027-03-11'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same list
+    publisher: county auditor
+    shape: same
+    tested: same
+    rule: Presence on the new list is the proof.
+  - state: SD
+    calendar_id: SD-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: who_filed
+    seats_up_estimated: 2685
+    open_seats_now: 317
+    open_and_up_estimated: 190
+    law: 'none: named from the floor'
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: SD
+    calendar_id: SD-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: no_vote_needed
+    seats_up_estimated: 2685
+    open_seats_now: 317
+    open_and_up_estimated: 190
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: SD
+    calendar_id: SD-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: result
+    seats_up_estimated: 2685
+    open_seats_now: 317
+    open_and_up_estimated: 190
+    law: SDCL 8-3
+    first_day: '2027-03-03'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: 21
+    urls:
+      - https://spinkcounty-sd.org/
+    source_pattern: no address known; https://spinkcounty-sd.org/ prints place and hour of 36 meetings
+    publisher: county auditor
+    shape: PDF text, no names
+    tested: 0 of 3
+    rule:
+      'Ask county officer pages monthly. Best next door: the letter to the auditor for the list of township
+      officers.'
+  - state: SD
+    calendar_id: SD-1
+    kind_of_body: township supervisor, clerk, treasurer
+    paper: oath_or_seating
+    seats_up_estimated: 2685
+    open_seats_now: 317
+    open_and_up_estimated: 190
+    law: SDCL 8-3
+    first_day: '2027-03-03'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: as above
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Old holder stays until a new name is printed.
+  - state: SD
+    calendar_id: SD-2
+    kind_of_body: city council, school board
+    paper: who_filed
+    seats_up_estimated: 134
+    open_seats_now: 68
+    open_and_up_estimated: 27
+    law: SDCL 9-13-7, 13-7-6
+    first_day: '2026-12-15'
+    last_day: '2027-03-19'
+    missing_alarm_after_days: 3
+    urls:
+      - https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/City-School-Assets/2027_CitySchool_Election_Calendars_v2.pdf
+    source_pattern:
+      'pattern: notice of vacancy on the city or school site and in the legal paper; days
+      in https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/City-School-Assets/2027_CitySchool_Election_Calendars_v2.pdf'
+    publisher: finance officer, business manager
+    shape: notice, text
+    tested: calendar yes; 1 city notice gone
+    rule:
+      'Read vacancies 15 to 30 December and petitions after 16 March. Empty page before the last day:
+      say "filing is open", ask again next day. Empty after the last day plus 3: raise an alarm for the
+      county, never write "nobody filed".'
+  - state: SD
+    calendar_id: SD-2
+    kind_of_body: city council, school board
+    paper: no_vote_needed
+    seats_up_estimated: 134
+    open_seats_now: 68
+    open_and_up_estimated: 27
+    law: SDCL 9-13-5, 13-7
+    first_day: '2027-03-19'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the first meeting after 18 March
+    publisher: city, school
+    shape: minutes
+    tested: not tested
+    rule:
+      Sole candidate may be named as the next holder the day after the last day, with the words "elected
+      without a vote". Seat on the first day of the term.
+  - state: SD
+    calendar_id: SD-2
+    kind_of_body: city council, school board
+    paper: result
+    seats_up_estimated: 134
+    open_seats_now: 68
+    open_and_up_estimated: 27
+    law: SDCL 9-13-24.1
+    first_day: '2027-06-09'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://electionresults.sd.gov/resultsList.aspx?type=mun&map=CTY
+    source_pattern: https://electionresults.sd.gov/resultsList.aspx?type=mun&map=CTY
+    publisher: Secretary of State
+    shape: web table, export
+    tested: page answers; holds only votes held with the county
+    rule:
+      'Ask 9 to 20 June daily. No paper 21 days after the vote: ask the second door once a week for
+      8 weeks, then a model hunt. The old holder stays.'
+  - state: SD
+    calendar_id: SD-2
+    kind_of_body: city council, school board
+    paper: oath_or_seating
+    seats_up_estimated: 134
+    open_seats_now: 68
+    open_and_up_estimated: 27
+    law: SDCL 9-14, not opened today
+    first_day: '2027-06-16'
+    last_day: '2027-07-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes
+    publisher: city, school
+    shape: minutes
+    tested: not tested
+    rule: Seat at the first meeting after the canvass.
+  - state: IL
+    calendar_id: IL-1
+    kind_of_body: city, village, school, library, park, fire
+    paper: who_filed
+    seats_up_estimated: 11083
+    open_seats_now: 1723
+    open_and_up_estimated: 811
+    law: 10 ILCS 5/2A-1.2
+    first_day: '2026-12-26'
+    last_day: '2027-02-05'
+    missing_alarm_after_days: 3
+    urls:
+      - https://applications.kanecountyil.gov/ElectionWebsite/en-US/Candidates/List/33/NP
+      - https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/sampleballot/getBallot?eid=24&lang=en&callback=cb
+      - https://www.madisoncountyil.gov/departments/county_clerk/elections/candidates.php
+    source_pattern:
+      https://applications.kanecountyil.gov/ElectionWebsite/en-US/Candidates/List/33/NP ;
+      https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/sampleballot/getBallot?eid=24&lang=en&callback=cb
+      ; https://www.madisoncountyil.gov/departments/county_clerk/elections/candidates.php
+    publisher: county clerk or election commission
+    shape: web table, JSON, PDF
+    tested: '7 counties: 2 print names of 2027 today, 5 answer without names'
+    rule:
+      'Ask weekly to 4 February, then once. Empty page before the last day: say "filing is open", ask
+      again next day. Empty after the last day plus 3: raise an alarm for the county, never write "nobody
+      filed".'
+  - state: IL
+    calendar_id: IL-1
+    kind_of_body: city, village, school, library, park, fire
+    paper: no_vote_needed
+    seats_up_estimated: 11083
+    open_seats_now: 1723
+    open_and_up_estimated: 811
+    law: 10 ILCS 5/17-16.1
+    first_day: '2027-02-05'
+    last_day: '2027-04-05'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: the same list, after the last day for write-in declarations
+    publisher: county clerk
+    shape: 'derived by count: names not more than seats'
+    tested: 'Kane: 52 of 85 contests, counted'
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: IL
+    calendar_id: IL-1
+    kind_of_body: city, village, school, library, park, fire
+    paper: result
+    seats_up_estimated: 11083
+    open_seats_now: 1723
+    open_and_up_estimated: 811
+    law: 10 ILCS 5/22-17, 22-18
+    first_day: '2027-04-07'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://il-ford.pollresults.net/Home/ElectionData
+    source_pattern:
+      'https://il-ford.pollresults.net/Home/ElectionData ; pattern: 102 county election result
+      pages'
+    publisher: county clerk
+    shape: vendor feed, PDF, web
+    tested: Ford yes; 18 counties checked
+    rule:
+      'Ask daily 7 to 27 April. No paper 21 days after the vote: ask the second door once a week for
+      8 weeks, then a model hunt. The old holder stays.'
+  - state: IL
+    calendar_id: IL-1
+    kind_of_body: city, village, school, library, park, fire
+    paper: oath_or_seating
+    seats_up_estimated: 11083
+    open_seats_now: 1723
+    open_and_up_estimated: 811
+    law: 105 ILCS 5/10-16; town and city rule
+    first_day: '2027-04-28'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the organisation meeting
+    publisher: school, city
+    shape: minutes
+    tested: law read
+    rule:
+      'School board: seat at the organisation meeting, latest 16 May. City: first meeting in May if
+      no own rule is known.'
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: town board and officers
+    paper: who_filed
+    seats_up_estimated: 5771
+    open_seats_now: 537
+    open_and_up_estimated: 502
+    law: Wis. Stat. 8.05(1)
+    first_day: '2027-01-02'
+    last_day: '2027-01-28'
+    missing_alarm_after_days: 3
+    urls:
+      - https://townofherman-wi.gov/news-and-notices/notice-of-town-caucus/
+      - https://townofmentorwi.gov/caucus-meeting-jan-16-at-10am/
+      - https://townofstcroixfallswi.gov/2026-town-caucus/
+      - https://tn.pleasantsprings.wi.gov/images/uploads/files/01%2015%2026.pdf
+    source_pattern:
+      https://townofherman-wi.gov/news-and-notices/notice-of-town-caucus/ ; https://townofmentorwi.gov/caucus-meeting-jan-16-at-10am/
+      ; https://townofstcroixfallswi.gov/2026-town-caucus/ ; https://tn.pleasantsprings.wi.gov/images/uploads/files/01%2015%2026.pdf
+    publisher: town clerk
+    shape: web notice; minutes as web page or PDF text
+    tested: 4 of 4 town sites print a notice or minutes; sites were picked, not drawn
+    rule:
+      'Ask each known town site weekly 2 January to 28 January for "caucus". Empty page before the last
+      day: say "filing is open", ask again next day. Empty after the last day plus 3: raise an alarm for
+      the county, never write "nobody filed".'
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: town board and officers
+    paper: no_vote_needed
+    seats_up_estimated: 5771
+    open_seats_now: 537
+    open_and_up_estimated: 502
+    law: 'none: ballot is printed'
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: town board and officers
+    paper: result
+    seats_up_estimated: 5771
+    open_seats_now: 537
+    open_and_up_estimated: 502
+    law: Wis. Stat. 7.60
+    first_day: '2027-04-07'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.buffalocountywi.gov/wp-content/uploads/April-Website-Results-Report-Official-2026.pdf
+    source_pattern: county April result file; https://www.buffalocountywi.gov/wp-content/uploads/April-Website-Results-Report-Official-2026.pdf
+    publisher: county clerk
+    shape: PDF text or scan
+    tested: 2 of 2 county files opened hold no town offices
+    rule: Read the county file, count its town contests; with 0 go to the town site.
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: town board and officers
+    paper: oath_or_seating
+    seats_up_estimated: 5771
+    open_seats_now: 537
+    open_and_up_estimated: 502
+    law: Wis. Stat. 60.30
+    first_day: '2027-04-20'
+    last_day: '2027-05-10'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: town minutes
+    publisher: town clerk
+    shape: minutes
+    tested: not tested
+    rule: 'Town board and clerk: third Tuesday of April.'
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: city, village, school
+    paper: who_filed
+    seats_up_estimated: 2293
+    open_seats_now: 416
+    open_and_up_estimated: 213
+    law: Wis. Stat. 8.10
+    first_day: '2027-01-05'
+    last_day: '2027-01-28'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern:
+      'pattern: county page "candidates on the ballot"; engine sources wi-county-clerk-pages,
+      wi-town-notices'
+    publisher: county clerk, city clerk
+    shape: web, PDF
+    tested: known sources, not tested again
+    rule: Ask daily 5 to 12 January, then weekly.
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: city, village, school
+    paper: no_vote_needed
+    seats_up_estimated: 2293
+    open_seats_now: 416
+    open_and_up_estimated: 213
+    law: 'none: ballot is printed'
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: city, village, school
+    paper: result
+    seats_up_estimated: 2293
+    open_seats_now: 416
+    open_and_up_estimated: 213
+    law: Wis. Stat. 7.60, 120.06
+    first_day: '2027-04-07'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.eauclairecounty.gov/departments/county_clerk/elections/election_results
+    source_pattern:
+      'https://www.eauclairecounty.gov/departments/county_clerk/elections/election_results
+      ; pattern: county April election result pages'
+    publisher: county clerk
+    shape: PDF text, some scans
+    tested: 2 of 4 counties readable, 1 scan, 1 host blocked
+    rule:
+      'Ask daily 7 to 20 April. No paper 21 days after the vote: ask the second door once a week for
+      8 weeks, then a model hunt. The old holder stays.'
+  - state: WI
+    calendar_id: WI-1
+    kind_of_body: city, village, school
+    paper: oath_or_seating
+    seats_up_estimated: 2293
+    open_seats_now: 416
+    open_and_up_estimated: 213
+    law: Wis. Stat. 61.23, 62.09(5), 120.06
+    first_day: '2027-04-20'
+    last_day: '2027-04-26'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: 'First day by law: 20 April for city and village, 26 April for school.'
+  - state: NH
+    calendar_id: NH-1
+    kind_of_body: town offices
+    paper: who_filed
+    seats_up_estimated: 921
+    open_seats_now: 900
+    open_and_up_estimated: 312
+    law: RSA 669:19
+    first_day: '2026-12-01'
+    last_day: '2027-02-03'
+    missing_alarm_after_days: 3
+    urls:
+      - https://derrynh.gov/858/Candidates-for-the-2027-Town-Election
+      - https://strafford.nh.gov/wp-content/uploads/2026/12/2027-Town-Candidacy-Posting.pdf
+      - https://goffstownnh.gov/
+    source_pattern:
+      https://derrynh.gov/858/Candidates-for-the-2027-Town-Election ; https://strafford.nh.gov/wp-content/uploads/2026/12/2027-Town-Candidacy-Posting.pdf
+      ; https://goffstownnh.gov/ final candidate list
+    publisher: town clerk
+    shape: web list, PDF text in two columns
+    tested: 3 of 3 opened print seats open; 1 printed names in 2026
+    rule:
+      'Ask weekly 1 December to 19 January for the seats, daily 30 January to 3 February for the names.
+      Empty page before the last day: say "filing is open", ask again next day. Empty after the last day
+      plus 3: raise an alarm for the county, never write "nobody filed".'
+  - state: NH
+    calendar_id: NH-1
+    kind_of_body: town offices
+    paper: no_vote_needed
+    seats_up_estimated: 921
+    open_seats_now: 900
+    open_and_up_estimated: 312
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: NH
+    calendar_id: NH-1
+    kind_of_body: town offices
+    paper: result
+    seats_up_estimated: 921
+    open_seats_now: 900
+    open_and_up_estimated: 312
+    law: RSA 669
+    first_day: '2027-03-10'
+    last_day: '2027-04-15'
+    missing_alarm_after_days: 21
+    urls:
+      - https://alton.nh.gov/
+    source_pattern: 'pattern: 38 known New Hampshire town result pages; https://alton.nh.gov/ tally report'
+    publisher: town clerk
+    shape: PDF; 4 of 4 opened are scans
+    tested: 4 of 4 pages open, none has text
+    rule:
+      'Daily 10 to 17 March, then weekly. Send scans to a model. Drop write-in lines below the number
+      of seats. No paper 21 days after the vote: ask the second door once a week for 8 weeks, then a model
+      hunt. The old holder stays.'
+  - state: NH
+    calendar_id: NH-1
+    kind_of_body: town offices
+    paper: oath_or_seating
+    seats_up_estimated: 921
+    open_seats_now: 900
+    open_and_up_estimated: 312
+    law: RSA 669; 42:3 not opened today
+    first_day: '2027-03-10'
+    last_day: '2027-04-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: not tested
+    rule: Seat the day after the result, not before a recount ends.
+  - state: NH
+    calendar_id: NH-2
+    kind_of_body: village district
+    paper: who_filed
+    seats_up_estimated: 30
+    open_seats_now: 50
+    open_and_up_estimated: 17
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: NH
+    calendar_id: NH-2
+    kind_of_body: village district
+    paper: no_vote_needed
+    seats_up_estimated: 30
+    open_seats_now: 50
+    open_and_up_estimated: 17
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: NH
+    calendar_id: NH-2
+    kind_of_body: village district
+    paper: result
+    seats_up_estimated: 30
+    open_seats_now: 50
+    open_and_up_estimated: 17
+    law: RSA 670:1
+    first_day: '2027-01-02'
+    last_day: '2027-05-15'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: engine source nh-village-districts
+    publisher: district clerk
+    shape: minutes
+    tested: known source
+    rule: 'Ask weekly from January to 15 May: the day is not fixed.'
+  - state: NH
+    calendar_id: NH-2
+    kind_of_body: village district
+    paper: oath_or_seating
+    seats_up_estimated: 30
+    open_seats_now: 50
+    open_and_up_estimated: 17
+    law: RSA 670
+    first_day: '2027-01-02'
+    last_day: '2027-05-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same minutes
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Name in the minutes is the proof.
+  - state: VT
+    calendar_id: VT-1
+    kind_of_body: town offices
+    paper: who_filed
+    seats_up_estimated: 1492
+    open_seats_now: 635
+    open_and_up_estimated: 277
+    law: 17 V.S.A. 2681
+    first_day: '2027-01-26'
+    last_day: '2027-02-10'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: 'town sites: sample ballot'
+    publisher: town clerk
+    shape: PDF, web
+    tested: not tested
+    rule: Ask weekly 26 January to 1 March.
+  - state: VT
+    calendar_id: VT-1
+    kind_of_body: town offices
+    paper: no_vote_needed
+    seats_up_estimated: 1492
+    open_seats_now: 635
+    open_and_up_estimated: 277
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: VT
+    calendar_id: VT-1
+    kind_of_body: town offices
+    paper: result
+    seats_up_estimated: 1492
+    open_seats_now: 635
+    open_and_up_estimated: 277
+    law: 17 V.S.A. 2643 and following
+    first_day: '2027-03-02'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://static.electionresults.vermont.gov/elections/elections.json
+    source_pattern: https://static.electionresults.vermont.gov/elections/elections.json
+    publisher: Secretary of State
+    shape: JSON list and one JSON per vote
+    tested: 'yes: 150 votes, 108 local ones of 3 March 2026'
+    rule:
+      'Nightly 2 to 20 March, then weekly to June. The file stays "not official": take the winner after
+      5 days. Read from the Vermont state election results JSON feed.'
+  - state: VT
+    calendar_id: VT-1
+    kind_of_body: town offices
+    paper: oath_or_seating
+    seats_up_estimated: 1492
+    open_seats_now: 635
+    open_and_up_estimated: 277
+    law: 17 V.S.A. 2646
+    first_day: '2027-03-03'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: town report and minutes
+    publisher: town clerk
+    shape: scan often
+    tested: 4 of 5 sheets opened are scans
+    rule: 'Town without a file in the feed: read the town minutes in April.'
+  - state: VT
+    calendar_id: VT-2
+    kind_of_body: fire and water district
+    paper: who_filed
+    seats_up_estimated: 234
+    open_seats_now: 348
+    open_and_up_estimated: 185
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: VT
+    calendar_id: VT-2
+    kind_of_body: fire and water district
+    paper: no_vote_needed
+    seats_up_estimated: 234
+    open_seats_now: 348
+    open_and_up_estimated: 185
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: VT
+    calendar_id: VT-2
+    kind_of_body: fire and water district
+    paper: result
+    seats_up_estimated: 234
+    open_seats_now: 348
+    open_and_up_estimated: 185
+    law: 20 V.S.A. 2483, 2485
+    first_day: '2027-01-11'
+    last_day: '2027-02-28'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: 'district or town site: warning of the annual meeting and minutes'
+    publisher: clerk of the district
+    shape: minutes
+    tested: not tested today
+    rule: Ask weekly 4 January to 28 February, then monthly.
+  - state: VT
+    calendar_id: VT-2
+    kind_of_body: fire and water district
+    paper: oath_or_seating
+    seats_up_estimated: 234
+    open_seats_now: 348
+    open_and_up_estimated: 185
+    law: 20 V.S.A. 2485
+    first_day: '2027-01-11'
+    last_day: '2027-02-28'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same minutes
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Name in the minutes is the proof.
+  - state: OK
+    calendar_id: OK-2
+    kind_of_body: town and city
+    paper: who_filed
+    seats_up_estimated: 1048
+    open_seats_now: 830
+    open_and_up_estimated: 416
+    law: 26 O.S. 13-101
+    first_day: '2027-02-01'
+    last_day: '2027-02-04'
+    missing_alarm_after_days: 3
+    urls:
+      - https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all
+      - https://blaine.okcounties.org/offices/election-board
+      - https://www.clevelandcountyelectionboard.com/candidates/candidate-filings
+    source_pattern:
+      https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all (after /ViewCandidates/{from}{to}/99/all,
+      reader ok-filings) ; second door https://blaine.okcounties.org/offices/election-board (report ea2350)
+      and https://www.clevelandcountyelectionboard.com/candidates/candidate-filings
+    publisher: State Election Board, updated 6 pm each night; county election board
+    shape: CSV in a zip; PDF text; web page
+    tested:
+      portal page answers today; Blaine and Cleveland lists read; Oklahoma County no list; two counties
+      by a radio site
+    rule:
+      'Daily 1 to 8 February, after 6 pm Central. Empty page before the last day: say "filing is open",
+      ask again next day. Empty after the last day plus 3: raise an alarm for the county, never write "nobody
+      filed".'
+  - state: OK
+    calendar_id: OK-2
+    kind_of_body: town and city
+    paper: no_vote_needed
+    seats_up_estimated: 1048
+    open_seats_now: 830
+    open_and_up_estimated: 416
+    law: 11 O.S. 16-106; 26 O.S. 6-102
+    first_day: '2027-02-06'
+    last_day: '2027-04-05'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: the same file; the county report ea2350 also prints an office with no name
+    publisher: State Election Board; county election board
+    shape: as above
+    tested: 'Blaine: 7 towns, 16 offices, 19 names, blanks printed'
+    rule:
+      Sole candidate is deemed elected after 5 February 5 pm. Sole candidate may be named as the next
+      holder the day after the last day, with the words "elected without a vote". Seat on the first day
+      of the term.
+  - state: OK
+    calendar_id: OK-2
+    kind_of_body: town and city
+    paper: result
+    seats_up_estimated: 1048
+    open_seats_now: 830
+    open_and_up_estimated: 416
+    law: 26 O.S. 7-136
+    first_day: '2027-04-06'
+    last_day: '2027-04-16'
+    missing_alarm_after_days: 21
+    urls:
+      - https://results.okelections.gov/
+    source_pattern: https://results.okelections.gov/ ; county election board page
+    publisher: State Election Board
+    shape: web feed
+    tested: state host refused us (403); second publisher is the county board
+    rule:
+      'Daily 7 to 12 April. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
+      then a model hunt. The old holder stays.'
+  - state: OK
+    calendar_id: OK-2
+    kind_of_body: town and city
+    paper: oath_or_seating
+    seats_up_estimated: 1048
+    open_seats_now: 830
+    open_and_up_estimated: 416
+    law: 11 O.S. 16-103
+    first_day: '2027-04-19'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat on 19 April at noon.
+  - state: OK
+    calendar_id: OK-1
+    kind_of_body: school board
+    paper: who_filed
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 26 O.S. 13A-105
+    first_day: '2026-12-26'
+    last_day: '2027-01-15'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.clevelandcountyelectionboard.com/news/board-education-city-council-candidate-filing-2026
+    source_pattern: the same state file ; https://www.clevelandcountyelectionboard.com/news/board-education-city-council-candidate-filing-2026
+    publisher: State Election Board; county election board
+    shape: CSV; web page
+    tested: 'Cleveland list of 7 to 9 December 2026 read: 11 offices, 16 names, 1 withdrawal'
+    rule: Read now.
+  - state: OK
+    calendar_id: OK-1
+    kind_of_body: school board
+    paper: no_vote_needed
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 26 O.S. 6-102
+    first_day: '2026-12-26'
+    last_day: '2027-01-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: the same file
+    publisher: null
+    shape: null
+    tested: 'Cleveland: 7 of 11 offices have one name left'
+    rule:
+      'Filing and contest days are over: a sole candidate is certain today. Sole candidate may be named
+      as the next holder the day after the last day, with the words "elected without a vote". Seat on the
+      first day of the term.'
+  - state: OK
+    calendar_id: OK-1
+    kind_of_body: school board
+    paper: result
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 26 O.S. 13A-103
+    first_day: '2027-02-10'
+    last_day: '2027-04-16'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: as for towns
+    publisher: null
+    shape: null
+    tested: see above
+    rule: Daily 10 to 16 February and 7 to 16 April.
+  - state: OK
+    calendar_id: OK-1
+    kind_of_body: school board
+    paper: oath_or_seating
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 70 O.S. 5-107, not opened today
+    first_day: '2027-02-10'
+    last_day: '2027-05-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes
+    publisher: school district
+    shape: minutes
+    tested: 'no'
+    rule: Statutory seating window; hold until a paper of the board names the new member.
+  - state: TX
+    calendar_id: TX-1
+    kind_of_body: city, school, hospital, library
+    paper: who_filed
+    seats_up_estimated: 5340
+    open_seats_now: 640
+    open_and_up_estimated: 249
+    law: EC 144.005
+    first_day: '2027-01-13'
+    last_day: '2027-02-16'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: engine source tx-sos holds no local lists; city pages
+    publisher: city or school secretary
+    shape: PDF, web
+    tested: not tested again
+    rule: Weekly 13 January to 12 February on sites we know.
+  - state: TX
+    calendar_id: TX-1
+    kind_of_body: city, school, hospital, library
+    paper: no_vote_needed
+    seats_up_estimated: 5340
+    open_seats_now: 640
+    open_and_up_estimated: 249
+    law: EC 2.051 to 2.053
+    first_day: '2027-02-16'
+    last_day: '2027-05-01'
+    missing_alarm_after_days: null
+    urls:
+      - https://www.tarrantcountytx.gov/en/elections/current-election-information.html
+      - https://newtools.cira.state.tx.us/
+    source_pattern:
+      'https://www.tarrantcountytx.gov/en/elections/current-election-information.html (folder
+      notices/cancel) ; https://newtools.cira.state.tx.us/ (many towns) ; pattern: municipal and school
+      orders of cancellation'
+    publisher: city, school; county posts copies
+    shape: PDF text 1 of 4, scan 3 of 4
+    tested: '152 orders of 2026 known, 4 opened today: 3 text, 1 scan'
+    rule:
+      Weekly 16 February to 15 March, again on 1 May. Sole candidate may be named as the next holder
+      the day after the last day, with the words "elected without a vote". Seat on the first day of the
+      term. Seat after the canvass day, since the certificate goes out with it.
+  - state: TX
+    calendar_id: TX-1
+    kind_of_body: city, school, hospital, library
+    paper: result
+    seats_up_estimated: 5340
+    open_seats_now: 640
+    open_and_up_estimated: 249
+    law: EC 67.003
+    first_day: '2027-05-02'
+    last_day: '2027-05-14'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: county results page
+    publisher: county clerk
+    shape: PDF, vendor feeds
+    tested: known readers
+    rule:
+      'Daily 2 to 14 May. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
+      then a model hunt. The old holder stays.'
+  - state: TX
+    calendar_id: TX-1
+    kind_of_body: city, school, hospital, library
+    paper: oath_or_seating
+    seats_up_estimated: 5340
+    open_seats_now: 640
+    open_and_up_estimated: 249
+    law: EC 67.016
+    first_day: '2027-05-04'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: agenda "oath of office"
+    publisher: city secretary
+    shape: agenda
+    tested: 'no'
+    rule: Seat on the canvass day plus the first meeting; else 12 May.
+  - state: ID
+    calendar_id: ID-1
+    kind_of_body: highway, library, water, sewer, hospital, auditorium
+    paper: who_filed
+    seats_up_estimated: 418
+    open_seats_now: 701
+    open_and_up_estimated: 288
+    law: Idaho Code 34-1404, 34-1405
+    first_day: '2026-12-31'
+    last_day: '2027-03-22'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.bannockcounty.gov/wp-content/uploads/2026/12/ELECTION-CALENDAR-FOR-2027.pdf
+      - https://run.voteidaho.gov/search
+      - https://adacounty.id.gov/elections/candidate-filings/
+    source_pattern:
+      https://www.bannockcounty.gov/wp-content/uploads/2026/12/ELECTION-CALENDAR-FOR-2027.pdf
+      (which bodies vote) ; https://run.voteidaho.gov/search (names, engine source id-sos) ; https://adacounty.id.gov/elections/candidate-filings/
+    publisher: county clerk; Secretary of State
+    shape: PDF text; state portal export; web table
+    tested: calendar 1 of 7 counties; portal not read; Ada prints office, seat, names
+    rule: Read the 44 county calendars 2 to 15 January. Names daily 12 to 22 March.
+  - state: ID
+    calendar_id: ID-1
+    kind_of_body: highway, library, water, sewer, hospital, auditorium
+    paper: no_vote_needed
+    seats_up_estimated: 418
+    open_seats_now: 701
+    open_and_up_estimated: 288
+    law: Idaho Code 34-1407, 31-1410, 40-1305, 33-2715
+    first_day: '2027-03-22'
+    last_day: '2027-05-01'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: derived from the portal after 19 March 5 pm
+    publisher: county clerk
+    shape: count of names and seats
+    tested: law read
+    rule:
+      Only where the law of the body lets it cancel. Sole candidate may be named as the next holder
+      the day after the last day, with the words "elected without a vote". Seat on the first day of the
+      term.
+  - state: ID
+    calendar_id: ID-1
+    kind_of_body: highway, library, water, sewer, hospital, auditorium
+    paper: result
+    seats_up_estimated: 418
+    open_seats_now: 701
+    open_and_up_estimated: 288
+    law: Idaho Code 34-1410
+    first_day: '2027-05-19'
+    last_day: '2027-06-05'
+    missing_alarm_after_days: 21
+    urls:
+      - https://voteidaho.gov/may-2025-election-results/ada/
+    source_pattern: 'https://voteidaho.gov/may-2025-election-results/ada/ pattern: voteidaho.gov/may-2027-election-results/{county}/'
+    publisher: Secretary of State, county clerk
+    shape: web table, PDF
+    tested: 37 of 44 counties had a May vote in 2025
+    rule:
+      'Daily 19 to 29 May. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
+      then a model hunt. The old holder stays.'
+  - state: ID
+    calendar_id: ID-1
+    kind_of_body: highway, library, water, sewer, hospital, auditorium
+    paper: oath_or_seating
+    seats_up_estimated: 418
+    open_seats_now: 701
+    open_and_up_estimated: 288
+    law: Idaho Code 34-1410; law of each body
+    first_day: '2027-05-28'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat on the certificate day, latest 27 May plus 10 days.
+  - state: MT
+    calendar_id: MT-1
+    kind_of_body: fire, water, sewer, cemetery, hospital, irrigation, library
+    paper: who_filed
+    seats_up_estimated: 681
+    open_seats_now: 1000
+    open_and_up_estimated: 356
+    law: MCA 13-1-502
+    first_day: '2026-12-26'
+    last_day: '2027-02-04'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.lakemt.gov/DocumentCenter/View/5105/2027-S_S-Positions-Open-For-Filing
+      - https://ravallicounty.gov/DocumentCenter/View/10513/2026-Special-District-Candidate-List-Fire
+      - https://www.missoulacounty.gov/departments/elections/candidate-filing/
+    source_pattern:
+      https://www.lakemt.gov/DocumentCenter/View/5105/2027-S_S-Positions-Open-For-Filing ;
+      https://ravallicounty.gov/DocumentCenter/View/10513/2026-Special-District-Candidate-List-Fire (10512,
+      10514, 10516) ; https://www.missoulacounty.gov/departments/elections/candidate-filing/
+    publisher: county election office
+    shape: PDF text, columns
+    tested: 3 of 10 counties print a list, 3 more print a calendar or results, 4 did not answer
+    rule:
+      'Daily 19 January to 8 February. Drop home address, phone, mail in the reader. Empty page before
+      the last day: say "filing is open", ask again next day. Empty after the last day plus 3: raise an
+      alarm for the county, never write "nobody filed".'
+  - state: MT
+    calendar_id: MT-1
+    kind_of_body: fire, water, sewer, cemetery, hospital, irrigation, library
+    paper: no_vote_needed
+    seats_up_estimated: 681
+    open_seats_now: 1000
+    open_and_up_estimated: 356
+    law: MCA 13-1-502(4), (5)
+    first_day: '2027-02-04'
+    last_day: '2027-03-15'
+    missing_alarm_after_days: null
+    urls:
+      - https://www.missoulacounty.gov/news/commissioners-cancel-some-special-district-elections-elect-unopposed-candidates-by-acclamation/
+    source_pattern:
+      https://www.missoulacounty.gov/news/commissioners-cancel-some-special-district-elections-elect-unopposed-candidates-by-acclamation/
+      ; Ravalli list
+    publisher: county commissioners
+    shape: web page, PDF text
+    tested: '2 of 2: 60 places, 31 with a name'
+    rule:
+      'Daily 4 February to 15 March. Sole candidate may be named as the next holder the day after the
+      last day, with the words "elected without a vote". Seat on the first day of the term. "No filings"
+      opens a second wait: the appointment by the commissioners (Missoula closed applications on 19 March
+      in 2026).'
+  - state: MT
+    calendar_id: MT-1
+    kind_of_body: fire, water, sewer, cemetery, hospital, irrigation, library
+    paper: result
+    seats_up_estimated: 681
+    open_seats_now: 1000
+    open_and_up_estimated: 356
+    law: MCA 13-1-505, 20-20-415
+    first_day: '2027-05-05'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.yellowstonecountymt.gov/elections/results/
+      - https://www.missoulacounty.gov/media/s2compda/20260505-1130-pm-results.pdf
+    source_pattern: https://www.yellowstonecountymt.gov/elections/results/ ; https://www.missoulacounty.gov/media/s2compda/20260505-1130-pm-results.pdf
+    publisher: county election office
+    shape: PDF text of the vote system
+    tested: 2 of 2
+    rule:
+      'Daily 5 to 20 May. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
+      then a model hunt. The old holder stays.'
+  - state: MT
+    calendar_id: MT-1
+    kind_of_body: fire, water, sewer, cemetery, hospital, irrigation, library
+    paper: oath_or_seating
+    seats_up_estimated: 681
+    open_seats_now: 1000
+    open_and_up_estimated: 356
+    law: MCA 7-33-2106, 13-1-502
+    first_day: '2027-05-04'
+    last_day: '2027-06-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: 'Fire trustee: 4 May. Water and sewer: 7 June. Others: the day the county prints, else on oath.'
+  - state: MT
+    calendar_id: MT-2
+    kind_of_body: school board
+    paper: who_filed
+    seats_up_estimated: 356
+    open_seats_now: 128
+    open_and_up_estimated: 43
+    law: MCA 20-3-305
+    first_day: '2026-12-10'
+    last_day: '2027-02-09'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.lakemt.gov/DocumentCenter/View/5079/SCHOOL-DISTRICTS-open-positions
+    source_pattern:
+      https://www.lakemt.gov/DocumentCenter/View/5079/SCHOOL-DISTRICTS-open-positions ; engine
+      source mt-opi-trustees
+    publisher: county election office, district clerk
+    shape: PDF text
+    tested: 1 of 1 prints open positions, 9 districts
+    rule: Weekly to 8 February.
+  - state: MT
+    calendar_id: MT-2
+    kind_of_body: school board
+    paper: no_vote_needed
+    seats_up_estimated: 356
+    open_seats_now: 128
+    open_and_up_estimated: 43
+    law: MCA 20-3-313
+    first_day: '2027-03-02'
+    last_day: '2027-04-03'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the school board
+    publisher: district clerk
+    shape: minutes
+    tested: not tested
+    rule:
+      Sole candidate may be named as the next holder the day after the last day, with the words "elected
+      without a vote". Seat on the first day of the term.
+  - state: MT
+    calendar_id: MT-2
+    kind_of_body: school board
+    paper: result
+    seats_up_estimated: 356
+    open_seats_now: 128
+    open_and_up_estimated: 43
+    law: MCA 20-20-415, 416
+    first_day: '2027-05-05'
+    last_day: '2027-05-31'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: county results as above
+    publisher: county election office
+    shape: PDF text
+    tested: 2 of 2
+    rule: Daily 5 to 31 May.
+  - state: MT
+    calendar_id: MT-2
+    kind_of_body: school board
+    paper: oath_or_seating
+    seats_up_estimated: 356
+    open_seats_now: 128
+    open_and_up_estimated: 43
+    law: MCA 20-3-307
+    first_day: '2027-05-15'
+    last_day: '2027-06-20'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: oath filed with the county superintendent; state list mt-opi-trustees in autumn
+    publisher: county superintendent
+    shape: paper
+    tested: 'no'
+    rule: Seat after the oath, latest 15 days after the certificate.
+  - state: OR
+    calendar_id: OR-1
+    kind_of_body: fire and other districts
+    paper: who_filed
+    seats_up_estimated: 587
+    open_seats_now: 274
+    open_and_up_estimated: 121
+    law: ORS 255.235
+    first_day: '2026-12-26'
+    last_day: '2027-03-22'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.clackamas.us/elections/may-18-2027-special-district-election
+      - https://www.lakecountyor.org/government/elections.php
+    source_pattern: https://www.clackamas.us/elections/may-18-2027-special-district-election ; https://www.lakecountyor.org/government/elections.php
+    publisher: county clerk
+    shape: web table, PDF text
+    tested: Clackamas 113 places of 2027, Lake 53 places of 2025; 4 paths moved or not answering
+    rule: Weekly to 5 February, daily 11 to 22 March.
+  - state: OR
+    calendar_id: OR-1
+    kind_of_body: fire and other districts
+    paper: no_vote_needed
+    seats_up_estimated: 587
+    open_seats_now: 274
+    open_and_up_estimated: 121
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: OR
+    calendar_id: OR-1
+    kind_of_body: fire and other districts
+    paper: result
+    seats_up_estimated: 587
+    open_seats_now: 274
+    open_and_up_estimated: 121
+    law: ORS 255.295
+    first_day: '2027-05-19'
+    last_day: '2027-06-18'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.columbiacountyor.gov/media/Election/Abstracts/2025-05-20_SUMMARY-PRECINCT_certified.pdf
+    source_pattern: https://www.columbiacountyor.gov/media/Election/Abstracts/2025-05-20_SUMMARY-PRECINCT_certified.pdf
+    publisher: county clerk
+    shape: PDF text
+    tested: Columbia yes, 63 contests
+    rule: Daily 19 May to 14 June.
+  - state: OR
+    calendar_id: OR-1
+    kind_of_body: fire and other districts
+    paper: oath_or_seating
+    seats_up_estimated: 587
+    open_seats_now: 274
+    open_and_up_estimated: 121
+    law: ORS 255.335, 198.320
+    first_day: '2027-07-01'
+    last_day: '2027-07-10'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: county form of board members, due 23 January each year
+    publisher: county clerk
+    shape: form
+    tested: 'no'
+    rule: Seat on 1 July.
+  - state: NY
+    calendar_id: NY-1
+    kind_of_body: village
+    paper: who_filed
+    seats_up_estimated: 1054
+    open_seats_now: 409
+    open_and_up_estimated: 143
+    law: ELN 15-108
+    first_day: '2027-02-10'
+    last_day: '2027-03-15'
+    missing_alarm_after_days: 3
+    urls:
+      - https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2027/2027-village-election-candidate-list.pdf
+      - https://onondaga.gov/elections/
+    source_pattern:
+      https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2027/2027-village-election-candidate-list.pdf
+      (pattern of 2026) ; https://onondaga.gov/elections/
+    publisher: county board of elections where it runs the vote, else village clerk
+    shape: PDF text
+    tested: 2 of 7 counties print it; 3 refused, 2 have none
+    rule: Weekly 10 February to 15 March.
+  - state: NY
+    calendar_id: NY-1
+    kind_of_body: village
+    paper: no_vote_needed
+    seats_up_estimated: 1054
+    open_seats_now: 409
+    open_and_up_estimated: 143
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: NY
+    calendar_id: NY-1
+    kind_of_body: village
+    paper: result
+    seats_up_estimated: 1054
+    open_seats_now: 409
+    open_and_up_estimated: 143
+    law: ELN 15-126
+    first_day: '2027-03-17'
+    last_day: '2027-04-05'
+    missing_alarm_after_days: 21
+    urls:
+      - https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2027/2027-village-canvass.pdf
+    source_pattern:
+      https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2027/2027-village-canvass.pdf
+      (pattern of 2026)
+    publisher: county board or village clerk
+    shape: PDF text
+    tested: 'Westchester: 13 of 13 people of the list stand in the canvass'
+    rule:
+      'Daily 17 to 31 March. No paper 21 days after the vote: ask the second door once a week for 8
+      weeks, then a model hunt. The old holder stays.'
+  - state: NY
+    calendar_id: NY-1
+    kind_of_body: village
+    paper: oath_or_seating
+    seats_up_estimated: 1054
+    open_seats_now: 409
+    open_and_up_estimated: 143
+    law: VIL 3-302
+    first_day: '2027-04-05'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the organisation meeting
+    publisher: village clerk
+    shape: minutes
+    tested: 'no'
+    rule: Seat on 5 April at noon (first Monday of April). Without it the winner waits until 24 June.
+  - state: NY
+    calendar_id: NY-2
+    kind_of_body: school board
+    paper: who_filed
+    seats_up_estimated: 280
+    open_seats_now: 158
+    open_and_up_estimated: 53
+    law: EDN 2018
+    first_day: '2027-04-19'
+    last_day: '2027-05-17'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: school district site
+    publisher: district clerk
+    shape: web
+    tested: not tested
+    rule: Weekly.
+  - state: NY
+    calendar_id: NY-2
+    kind_of_body: school board
+    paper: no_vote_needed
+    seats_up_estimated: 280
+    open_seats_now: 158
+    open_and_up_estimated: 53
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: NY
+    calendar_id: NY-2
+    kind_of_body: school board
+    paper: result
+    seats_up_estimated: 280
+    open_seats_now: 158
+    open_and_up_estimated: 53
+    law: EDN 2608, 2610
+    first_day: '2027-05-19'
+    last_day: '2027-06-15'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: school district site "budget vote results"
+    publisher: district clerk
+    shape: web, PDF
+    tested: not tested
+    rule: Daily 19 to 28 May.
+  - state: NY
+    calendar_id: NY-2
+    kind_of_body: school board
+    paper: oath_or_seating
+    seats_up_estimated: 280
+    open_seats_now: 158
+    open_and_up_estimated: 53
+    law: EDN 2105
+    first_day: '2027-07-01'
+    last_day: '2027-07-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes of the July meeting
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat on 1 July.
+  - state: NJ
+    calendar_id: NJ-1
+    kind_of_body: fire district
+    paper: who_filed
+    seats_up_estimated: 283
+    open_seats_now: 35
+    open_and_up_estimated: 12
+    law: N.J.S.A. 40A:14-71, by the state timeline
+    first_day: '2027-01-22'
+    last_day: '2027-02-19'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.monmouthcountyvotes.gov/current-election-candidates-and-questions/
+    source_pattern: county clerk page; https://www.monmouthcountyvotes.gov/current-election-candidates-and-questions/
+    publisher: clerk of the district, county clerk
+    shape: PDF, web
+    tested: 1 of 5 counties
+    rule: Weekly.
+  - state: NJ
+    calendar_id: NJ-1
+    kind_of_body: fire district
+    paper: no_vote_needed
+    seats_up_estimated: 283
+    open_seats_now: 35
+    open_and_up_estimated: 12
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: NJ
+    calendar_id: NJ-1
+    kind_of_body: fire district
+    paper: result
+    seats_up_estimated: 283
+    open_seats_now: 35
+    open_and_up_estimated: 12
+    law: N.J.S.A. 40A:14-72
+    first_day: '2027-02-21'
+    last_day: '2027-03-10'
+    missing_alarm_after_days: 21
+    urls:
+      - https://cumberlandcountyclerknj.gov/wp-content/uploads/2026/03/FIRE-ELECTION-OFFICIAL-RESULTS-2026-FINAL.xlsx
+    source_pattern:
+      https://cumberlandcountyclerknj.gov/wp-content/uploads/2026/03/FIRE-ELECTION-OFFICIAL-RESULTS-2026-FINAL.xlsx
+      (new name each year)
+    publisher: county clerk
+    shape: XLSX, one sheet for each district
+    tested: '1 of 5: 9 districts'
+    rule:
+      'Daily 21 February to 10 March. No paper 21 days after the vote: ask the second door once a week
+      for 8 weeks, then a model hunt. The old holder stays.'
+  - state: NJ
+    calendar_id: NJ-1
+    kind_of_body: fire district
+    paper: oath_or_seating
+    seats_up_estimated: 283
+    open_seats_now: 35
+    open_and_up_estimated: 12
+    law: state timeline
+    first_day: '2027-03-02'
+    last_day: '2027-03-10'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: state timeline checked
+    rule: Seat on 2 March, but not before 3 March when the result is certified.
+  - state: CT
+    calendar_id: CT-2
+    kind_of_body: fire, water, other district
+    paper: who_filed
+    seats_up_estimated: 195
+    open_seats_now: 251
+    open_and_up_estimated: 176
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: CT
+    calendar_id: CT-2
+    kind_of_body: fire, water, other district
+    paper: no_vote_needed
+    seats_up_estimated: 195
+    open_seats_now: 251
+    open_and_up_estimated: 176
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Never ask.
+  - state: CT
+    calendar_id: CT-2
+    kind_of_body: fire, water, other district
+    paper: result
+    seats_up_estimated: 195
+    open_seats_now: 251
+    open_and_up_estimated: 176
+    law: C.G.S. 7-327
+    first_day: '2027-04-01'
+    last_day: '2027-07-15'
+    missing_alarm_after_days: 21
+    urls:
+      - https://simsburyfire.org/
+    source_pattern: 'https://simsburyfire.org/ annual meeting agenda and minutes; pattern: district sites'
+    publisher: clerk of the district
+    shape: PDF text
+    tested: 1 of 3 tried
+    rule: Weekly April to July; agenda names the offices, minutes the winners.
+  - state: CT
+    calendar_id: CT-2
+    kind_of_body: fire, water, other district
+    paper: oath_or_seating
+    seats_up_estimated: 195
+    open_seats_now: 251
+    open_and_up_estimated: 176
+    law: C.G.S. 7-327
+    first_day: '2027-04-01'
+    last_day: '2027-07-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same minutes
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Name in the minutes is the proof.
+  - state: MA
+    calendar_id: MA-1
+    kind_of_body: town offices and housing board
+    paper: who_filed
+    seats_up_estimated: 802
+    open_seats_now: 860
+    open_and_up_estimated: 286
+    law: M.G.L. c.53 s.10
+    first_day: '2027-01-15'
+    last_day: '2027-06-01'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: town clerk page
+    publisher: town clerk
+    shape: web, PDF
+    tested: not tested
+    rule: From 48 days before the day of the town, weekly.
+  - state: MA
+    calendar_id: MA-1
+    kind_of_body: town offices and housing board
+    paper: no_vote_needed
+    seats_up_estimated: 802
+    open_seats_now: 860
+    open_and_up_estimated: 286
+    law: not known yet
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: MA
+    calendar_id: MA-1
+    kind_of_body: town offices and housing board
+    paper: result
+    seats_up_estimated: 802
+    open_seats_now: 860
+    open_and_up_estimated: 286
+    law: M.G.L. c.41 s.1
+    first_day: '2027-02-02'
+    last_day: '2027-07-05'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.hardwick-ma.gov/1290/2025-Annual-Town-Election-Results
+    source_pattern:
+      'https://www.hardwick-ma.gov/1290/2025-Annual-Town-Election-Results ; pattern: 49 known
+      Massachusetts town result pages'
+    publisher: town clerk
+    shape: web, PDF, some scans
+    tested: '1 of 4: Hardwick prints only contested offices'
+    rule:
+      'Day after the town vote, daily for 10 days. An office missing on the page is not proof of anything.
+      No paper 21 days after the vote: ask the second door once a week for 8 weeks, then a model hunt. The
+      old holder stays.'
+  - state: MA
+    calendar_id: MA-1
+    kind_of_body: town offices and housing board
+    paper: oath_or_seating
+    seats_up_estimated: 802
+    open_seats_now: 860
+    open_and_up_estimated: 286
+    law: M.G.L. c.41 s.107
+    first_day: '2027-02-02'
+    last_day: '2027-07-05'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat 7 days after the vote.
+  - state: ME
+    calendar_id: ME-1
+    kind_of_body: town offices and school board
+    paper: who_filed
+    seats_up_estimated: 857
+    open_seats_now: 652
+    open_and_up_estimated: 251
+    law: 30-A M.R.S. 2528
+    first_day: '2027-01-15'
+    last_day: '2027-06-01'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: town page "nomination papers"
+    publisher: town clerk
+    shape: web
+    tested: not tested
+    rule: Weekly from 60 days before the day of the town.
+  - state: ME
+    calendar_id: ME-1
+    kind_of_body: town offices and school board
+    paper: no_vote_needed
+    seats_up_estimated: 857
+    open_seats_now: 652
+    open_and_up_estimated: 251
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: ME
+    calendar_id: ME-1
+    kind_of_body: town offices and school board
+    paper: result
+    seats_up_estimated: 857
+    open_seats_now: 652
+    open_and_up_estimated: 251
+    law: 30-A M.R.S. 2528
+    first_day: '2027-03-02'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: 21
+    urls:
+      - https://www.berwickmaine.gov/government/elections/electionresults.php
+    source_pattern:
+      'https://www.berwickmaine.gov/government/elections/electionresults.php ; pattern: 56
+      known Maine town result pages'
+    publisher: town clerk
+    shape: PDF, some scans
+    tested: 2 of 2 open; 1 scan
+    rule:
+      'Daily for 10 days after the day of the town. No paper 21 days after the vote: ask the second
+      door once a week for 8 weeks, then a model hunt. The old holder stays.'
+  - state: ME
+    calendar_id: ME-1
+    kind_of_body: town offices and school board
+    paper: oath_or_seating
+    seats_up_estimated: 857
+    open_seats_now: 652
+    open_and_up_estimated: 251
+    law: 30-A M.R.S. 2526
+    first_day: '2027-03-02'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat the day after the result.
+  - state: KS
+    calendar_id: KS-1
+    kind_of_body: conservation district
+    paper: who_filed
+    seats_up_estimated: 266
+    open_seats_now: 612
+    open_and_up_estimated: 0
+    law: 'K.S.A. 2-1907: the notice names the members whose term ends'
+    first_day: '2026-12-26'
+    last_day: '2027-02-28'
+    missing_alarm_after_days: 3
+    urls:
+      - https://www.indyrepnews.com/node/8916
+    source_pattern:
+      'https://www.indyrepnews.com/node/8916 (sample); pattern: public notices of the official
+      county paper'
+    publisher: conservation district
+    shape: notice text
+    tested: 1 of 1 names whose term ends; state host refused
+    rule: Weekly for the word "conservation district" and "annual meeting".
+  - state: KS
+    calendar_id: KS-1
+    kind_of_body: conservation district
+    paper: no_vote_needed
+    seats_up_estimated: 266
+    open_seats_now: 612
+    open_and_up_estimated: 0
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: KS
+    calendar_id: KS-1
+    kind_of_body: conservation district
+    paper: result
+    seats_up_estimated: 266
+    open_seats_now: 612
+    open_and_up_estimated: 0
+    law: K.S.A. 2-1907
+    first_day: '2027-01-05'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: 'district site or the paper; main: ks-conservation.ts'
+    publisher: conservation district
+    shape: web, news
+    tested: 1 county page says February
+    rule:
+      'Weekly to April. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
+      then a model hunt. The old holder stays.'
+  - state: KS
+    calendar_id: KS-1
+    kind_of_body: conservation district
+    paper: oath_or_seating
+    seats_up_estimated: 266
+    open_seats_now: 612
+    open_and_up_estimated: 0
+    law: K.S.A. 2-1907
+    first_day: '2027-01-05'
+    last_day: '2027-04-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Printed list with the new officers is the proof.
+  - state: MI
+    calendar_id: MI-1
+    kind_of_body: conservation district
+    paper: who_filed
+    seats_up_estimated: 112
+    open_seats_now: 116
+    open_and_up_estimated: 35
+    law: MCL 324.9307
+    first_day: '2027-01-15'
+    last_day: '2027-12-31'
+    missing_alarm_after_days: 3
+    urls:
+      - https://washtenawcd.org/news/board-elections
+    source_pattern: 'https://washtenawcd.org/news/board-elections ; pattern: 75 district sites from macd.org'
+    publisher: conservation district
+    shape: web page, bios
+    tested: Washtenaw yes; Kent none; Ottawa no answer; Van Buren day in a report
+    rule: Monthly; weekly once a meeting day is printed.
+  - state: MI
+    calendar_id: MI-1
+    kind_of_body: conservation district
+    paper: no_vote_needed
+    seats_up_estimated: 112
+    open_seats_now: 116
+    open_and_up_estimated: 35
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      'No name before the result: any write-in can win. Seat after the canvass, on the first day of
+      the term.'
+  - state: MI
+    calendar_id: MI-1
+    kind_of_body: conservation district
+    paper: result
+    seats_up_estimated: 112
+    open_seats_now: 116
+    open_and_up_estimated: 35
+    law: MCL 324.9307
+    first_day: '2027-02-01'
+    last_day: '2027-12-31'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: board page of the district
+    publisher: conservation district
+    shape: web
+    tested: 1 of 4
+    rule: Weekly for 6 weeks after the meeting.
+  - state: MI
+    calendar_id: MI-1
+    kind_of_body: conservation district
+    paper: oath_or_seating
+    seats_up_estimated: 112
+    open_seats_now: 116
+    open_and_up_estimated: 35
+    law: MCL 324.9307
+    first_day: '2027-02-01'
+    last_day: '2027-12-31'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: same page
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: Printed board list with the new name.
+  - state: DE
+    calendar_id: DE-1
+    kind_of_body: school board
+    paper: who_filed
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 14 Del. C. 1075
+    first_day: '2026-12-26'
+    last_day: '2027-03-08'
+    missing_alarm_after_days: 3
+    urls:
+      - https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
+    source_pattern: https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
+    publisher: Department of Elections
+    shape: web table and xlsx
+    tested: yes, 3 names so far
+    rule: Read today by de-elections.
+  - state: DE
+    calendar_id: DE-1
+    kind_of_body: school board
+    paper: no_vote_needed
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 14 Del. C. 1075
+    first_day: '2027-03-06'
+    last_day: '2027-05-10'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: 'the same table: one name after the last day'
+    publisher: Department of Elections
+    shape: web table
+    tested: 'yes'
+    rule:
+      Sole candidate may be named as the next holder the day after the last day, with the words "elected
+      without a vote". Seat on the first day of the term.
+  - state: DE
+    calendar_id: DE-1
+    kind_of_body: school board
+    paper: result
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 14 Del. C. 1084
+    first_day: '2027-05-12'
+    last_day: '2027-05-20'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: state results page
+    publisher: Department of Elections
+    shape: web
+    tested: known reader
+    rule: Daily.
+  - state: DE
+    calendar_id: DE-1
+    kind_of_body: school board
+    paper: oath_or_seating
+    seats_up_estimated: null
+    open_seats_now: null
+    open_and_up_estimated: null
+    law: 14 Del. C. 1072
+    first_day: '2027-07-01'
+    last_day: '2027-07-10'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: no paper needed
+    publisher: null
+    shape: null
+    tested: law read
+    rule: Seat on 1 July.
+  - state: WV
+    calendar_id: WV-1
+    kind_of_body: cities with a June vote
+    paper: who_filed
+    seats_up_estimated: 354
+    open_seats_now: 284
+    open_and_up_estimated: 142
+    law: charters
+    first_day: '2027-01-15'
+    last_day: '2027-06-01'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: city pages
+    publisher: city recorder
+    shape: web
+    tested: not tested
+    rule: 'First find the vote day of each city: ask the 55 county clerk pages in February.'
+  - state: WV
+    calendar_id: WV-1
+    kind_of_body: cities with a June vote
+    paper: no_vote_needed
+    seats_up_estimated: 354
+    open_seats_now: 284
+    open_and_up_estimated: 142
+    law: none
+    first_day: null
+    last_day: null
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: null
+    publisher: null
+    shape: null
+    tested: law read
+    rule:
+      Sole candidate stays a candidate, shown as "the only name on the ballot". Seat after the canvass,
+      on the first day of the term.
+  - state: WV
+    calendar_id: WV-1
+    kind_of_body: cities with a June vote
+    paper: result
+    seats_up_estimated: 354
+    open_seats_now: 284
+    open_and_up_estimated: 142
+    law: W. Va. Code 8-5
+    first_day: '2027-06-09'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: county clerk page
+    publisher: county clerk
+    shape: web, PDF
+    tested: not tested
+    rule: Daily 9 to 20 June.
+  - state: WV
+    calendar_id: WV-1
+    kind_of_body: cities with a June vote
+    paper: oath_or_seating
+    seats_up_estimated: 354
+    open_seats_now: 284
+    open_and_up_estimated: 142
+    law: charter
+    first_day: '2027-07-01'
+    last_day: '2027-07-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: minutes
+    publisher: null
+    shape: null
+    tested: 'no'
+    rule: 1 July only where the charter says so.
+  - state: MD
+    calendar_id: MD-1
+    kind_of_body: towns
+    paper: result
+    seats_up_estimated: 347
+    open_seats_now: 84
+    open_and_up_estimated: 25
+    law: town charter
+    first_day: '2027-04-01'
+    last_day: '2027-07-01'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: town pages
+    publisher: town clerk
+    shape: web
+    tested: not tested
+    rule: Weekly in the month of the vote; days are not known yet.
+  - state: FL
+    calendar_id: FL-1
+    kind_of_body: cities
+    paper: who_filed
+    seats_up_estimated: 263
+    open_seats_now: 227
+    open_and_up_estimated: 45
+    law: Fla. Stat. 99.061, not opened today
+    first_day: '2026-12-26'
+    last_day: '2027-02-15'
+    missing_alarm_after_days: 3
+    urls: []
+    source_pattern: county supervisor of elections, city clerk
+    publisher: supervisor of elections
+    shape: web
+    tested: state and local election calendar tables
+    rule: Known readers.
+  - state: FL
+    calendar_id: FL-1
+    kind_of_body: cities
+    paper: no_vote_needed
+    seats_up_estimated: 263
+    open_seats_now: 227
+    open_and_up_estimated: 45
+    law: Fla. Stat. 101.151, not opened today
+    first_day: '2026-12-26'
+    last_day: '2027-03-08'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: the same page
+    publisher: null
+    shape: web
+    tested: state and local election calendar tables
+    rule:
+      Sole candidate may be named as the next holder the day after the last day, with the words "elected
+      without a vote". Seat on the first day of the term.
+  - state: FL
+    calendar_id: FL-1
+    kind_of_body: cities
+    paper: result
+    seats_up_estimated: 263
+    open_seats_now: 227
+    open_and_up_estimated: 45
+    law: Fla. Stat. 102.141, not opened today
+    first_day: '2027-03-10'
+    last_day: '2027-03-31'
+    missing_alarm_after_days: 21
+    urls: []
+    source_pattern: county supervisor of elections
+    publisher: null
+    shape: vendor feed
+    tested: known readers
+    rule: Daily 10 to 20 March.
+  - state: MO
+    calendar_id: MO-1
+    kind_of_body: all April bodies
+    paper: all_four
+    seats_up_estimated: null
+    open_seats_now: 6930
+    open_and_up_estimated: 2975
+    law: RSMo 115.124, 115.127, 115.508
+    first_day: '2027-01-05'
+    last_day: '2027-05-15'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: tracked in Missouri April municipal and district calendar
+    publisher: county clerk
+    shape: null
+    tested: tracked in state-specific spring calendar
+    rule: tracked in Missouri April municipal and district calendar
+  - state: CO
+    calendar_id: CO-1
+    kind_of_body: special districts
+    paper: all_four
+    seats_up_estimated: null
+    open_seats_now: 6220
+    open_and_up_estimated: 3110
+    law: C.R.S. 1-13.5-513, 32-1-901
+    first_day: '2027-01-15'
+    last_day: '2027-06-30'
+    missing_alarm_after_days: null
+    urls: []
+    source_pattern: tracked in Colorado May special district calendar
+    publisher: district
+    shape: null
+    tested: tracked in state-specific spring calendar
+    rule: tracked in Colorado May special district calendar
+seats_up:
+  - state: MN
+    kind_of_body: town supervisor
+    in_spring_queue: true
+    calendar_id: MN-1
+    paper_group: town supervisor, clerk, treasurer
+    seats_modelled: 5325
+    open_seats_now: 1520
+    share_up: 0.2
+    share_basis: 'law: 1 of 3 each year'
+    open_and_up_estimated: 304
+    share_papers_can_name: 0.35
+    papers_share_basis: 3 of 7 tested doors print winners
+    open_seats_filled_estimated: 106
+    notes: 719 of 1,776 towns vote in November of even years (November-voting towns tracked separately)
+  - state: MN
+    kind_of_body: town clerk and treasurer
+    in_spring_queue: true
+    calendar_id: MN-1
+    paper_group: town supervisor, clerk, treasurer
+    seats_modelled: 3550
+    open_seats_now: 1014
+    share_up: 0.3
+    share_basis: 'law: treasurer in odd years'
+    open_and_up_estimated: 304
+    share_papers_can_name: 0.35
+    papers_share_basis: 3 of 7 tested doors print winners
+    open_seats_filled_estimated: 106
+    notes: 719 of 1,776 towns vote in November of even years (November-voting towns tracked separately)
+  - state: ND
+    kind_of_body: township supervisor
+    in_spring_queue: true
+    calendar_id: ND-1
+    paper_group: township supervisor, clerk, treasurer
+    seats_modelled: 3909
+    open_seats_now: 1212
+    share_up: 0.33
+    share_basis: law, and 63 of 183 terms on the Stutsman list end in 2027
+    open_and_up_estimated: 404
+    share_papers_can_name: 0.25
+    papers_share_basis: 9 county lists open of about 53 counties
+    open_seats_filled_estimated: 101
+    notes: null
+  - state: ND
+    kind_of_body: township clerk and treasurer
+    in_spring_queue: true
+    calendar_id: ND-1
+    paper_group: township supervisor, clerk, treasurer
+    seats_modelled: 3909
+    open_seats_now: 1212
+    share_up: 0.2
+    share_basis: law says even years; 14 of 67 on the Stutsman list end in 2027
+    open_and_up_estimated: 242
+    share_papers_can_name: 0.25
+    papers_share_basis: 9 county lists open of about 53 counties
+    open_seats_filled_estimated: 60
+    notes: null
+  - state: ND
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: ND-2
+    paper_group: null
+    seats_modelled: 218
+    open_seats_now: 65
+    share_up: 0.33
+    share_basis: 'law: a third each year'
+    open_and_up_estimated: 22
+    share_papers_can_name: 0.4
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 9
+    notes: null
+  - state: SD
+    kind_of_body: township supervisor
+    in_spring_queue: true
+    calendar_id: SD-1
+    paper_group: township supervisor, clerk, treasurer
+    seats_modelled: 2685
+    open_seats_now: 190
+    share_up: 0.33
+    share_basis: 'law: one each year'
+    open_and_up_estimated: 63
+    share_papers_can_name: 0.1
+    papers_share_basis: 'assumed: no county prints winners in the test'
+    open_seats_filled_estimated: 0
+    notes: no list; needs a letter
+  - state: SD
+    kind_of_body: township clerk, treasurer
+    in_spring_queue: true
+    calendar_id: SD-1
+    paper_group: township supervisor, clerk, treasurer
+    seats_modelled: 1790
+    open_seats_now: 127
+    share_up: 1.0
+    share_basis: 'law: every year'
+    open_and_up_estimated: 127
+    share_papers_can_name: 0.1
+    papers_share_basis: 'assumed: no county prints winners in the test'
+    open_seats_filled_estimated: 0
+    notes: no list; needs a letter
+  - state: SD
+    kind_of_body: city council
+    in_spring_queue: true
+    calendar_id: SD-2
+    paper_group: city council, school board
+    seats_modelled: 336
+    open_seats_now: 68
+    share_up: 0.4
+    share_basis: assumed
+    open_and_up_estimated: 27
+    share_papers_can_name: 0.4
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 11
+    notes: null
+  - state: IL
+    kind_of_body: city and village council
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 8564
+    open_seats_now: 747
+    share_up: 0.5
+    share_basis: 'law: 4 year terms, half each odd year'
+    open_and_up_estimated: 374
+    share_papers_can_name: 0.3
+    papers_share_basis: 7 of 7 county sites answer; most have a known step already
+    open_seats_filled_estimated: 112
+    notes: null
+  - state: IL
+    kind_of_body: mayor and village president
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 1294
+    open_seats_now: 74
+    share_up: 0.4
+    share_basis: 'assumed: most were elected in 2025'
+    open_and_up_estimated: 30
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 9
+    notes: null
+  - state: IL
+    kind_of_body: city and village clerk, treasurer
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 1594
+    open_seats_now: 160
+    share_up: 0.4
+    share_basis: 'assumed: most were elected in 2025'
+    open_and_up_estimated: 64
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 19
+    notes: null
+  - state: IL
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 6187
+    open_seats_now: 251
+    share_up: 0.57
+    share_basis: 'law: 4 of 7 or 3 of 7 by turn'
+    open_and_up_estimated: 143
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 43
+    notes: null
+  - state: IL
+    kind_of_body: library trustee
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 2530
+    open_seats_now: 239
+    share_up: 0.4
+    share_basis: assumed from 4 and 6 year terms
+    open_and_up_estimated: 96
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 29
+    notes: null
+  - state: IL
+    kind_of_body: park commissioner
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 1815
+    open_seats_now: 172
+    share_up: 0.45
+    share_basis: assumed from 4 and 6 year terms
+    open_and_up_estimated: 77
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 23
+    notes: null
+  - state: IL
+    kind_of_body: fire trustee where elected
+    in_spring_queue: true
+    calendar_id: IL-1
+    paper_group: city, village, school, library, park, fire
+    seats_modelled: 844
+    open_seats_now: 80
+    share_up: 0.33
+    share_basis: 'law: 6 year terms by thirds'
+    open_and_up_estimated: 27
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 8
+    notes: null
+  - state: WI
+    kind_of_body: town board
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: town board and officers
+    seats_modelled: 3723
+    open_seats_now: 352
+    share_up: 0.9
+    share_basis: 'law: chair and 2 supervisors in odd years; larger boards by halves'
+    open_and_up_estimated: 317
+    share_papers_can_name: 0.25
+    papers_share_basis: caucus papers on 4 town sites; most towns have none
+    open_seats_filled_estimated: 79
+    notes: null
+  - state: WI
+    kind_of_body: town clerk, treasurer, constable
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: town board and officers
+    seats_modelled: 2420
+    open_seats_now: 185
+    share_up: 1.0
+    share_basis: 'law: odd years'
+    open_and_up_estimated: 185
+    share_papers_can_name: 0.25
+    papers_share_basis: as above
+    open_seats_filled_estimated: 46
+    notes: null
+  - state: WI
+    kind_of_body: city and village council
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: city, village, school
+    seats_modelled: 3014
+    open_seats_now: 285
+    share_up: 0.5
+    share_basis: 'law and custom: by halves'
+    open_and_up_estimated: 142
+    share_papers_can_name: 0.2
+    papers_share_basis: county April result files
+    open_seats_filled_estimated: 28
+    notes: null
+  - state: WI
+    kind_of_body: mayor and village president
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: city, village, school
+    seats_modelled: 608
+    open_seats_now: 57
+    share_up: 0.7
+    share_basis: 'assumed: villages odd years'
+    open_and_up_estimated: 40
+    share_papers_can_name: 0.2
+    papers_share_basis: as above
+    open_seats_filled_estimated: 8
+    notes: null
+  - state: WI
+    kind_of_body: city officers
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: city, village, school
+    seats_modelled: 429
+    open_seats_now: 36
+    share_up: 0.5
+    share_basis: assumed
+    open_and_up_estimated: 18
+    share_papers_can_name: 0.2
+    papers_share_basis: as above
+    open_seats_filled_estimated: 4
+    notes: null
+  - state: WI
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: WI-1
+    paper_group: city, village, school
+    seats_modelled: 437
+    open_seats_now: 38
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 13
+    share_papers_can_name: 0.2
+    papers_share_basis: as above
+    open_seats_filled_estimated: 3
+    notes: null
+  - state: NH
+    kind_of_body: town officers
+    in_spring_queue: true
+    calendar_id: NH-1
+    paper_group: town offices
+    seats_modelled: 1991
+    open_seats_now: 673
+    share_up: 0.35
+    share_basis: 'law: most terms 3 years, clerk and moderator shorter'
+    open_and_up_estimated: 236
+    share_papers_can_name: 0.35
+    papers_share_basis: 38 town result pages known of 234; 4 of 6 opened are scans
+    open_seats_filled_estimated: 83
+    notes: null
+  - state: NH
+    kind_of_body: select board
+    in_spring_queue: true
+    calendar_id: NH-1
+    paper_group: town offices
+    seats_modelled: 671
+    open_seats_now: 227
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 76
+    share_papers_can_name: 0.35
+    papers_share_basis: as above
+    open_seats_filled_estimated: 27
+    notes: null
+  - state: NH
+    kind_of_body: village district
+    in_spring_queue: true
+    calendar_id: NH-2
+    paper_group: village district
+    seats_modelled: 90
+    open_seats_now: 50
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 17
+    share_papers_can_name: 0.2
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 3
+    notes: null
+  - state: VT
+    kind_of_body: town officers
+    in_spring_queue: true
+    calendar_id: VT-1
+    paper_group: town offices
+    seats_modelled: 2127
+    open_seats_now: 346
+    share_up: 0.45
+    share_basis: 'law: many 1 year terms'
+    open_and_up_estimated: 156
+    share_papers_can_name: 0.0
+    papers_share_basis: Vermont state election results JSON feed
+    open_seats_filled_estimated: 0
+    notes: null
+  - state: VT
+    kind_of_body: select board
+    in_spring_queue: true
+    calendar_id: VT-1
+    paper_group: town offices
+    seats_modelled: 711
+    open_seats_now: 116
+    share_up: 0.45
+    share_basis: 'law: 3 year seats and 1 and 2 year seats'
+    open_and_up_estimated: 52
+    share_papers_can_name: 0.0
+    papers_share_basis: as above
+    open_seats_filled_estimated: 0
+    notes: null
+  - state: VT
+    kind_of_body: fire district
+    in_spring_queue: true
+    calendar_id: VT-2
+    paper_group: fire and water district
+    seats_modelled: 276
+    open_seats_now: 205
+    share_up: 0.67
+    share_basis: 'law: officers every year, committee by thirds'
+    open_and_up_estimated: 137
+    share_papers_can_name: 0.1
+    papers_share_basis: 'assumed: only districts with a site'
+    open_seats_filled_estimated: 14
+    notes: null
+  - state: VT
+    kind_of_body: water commissioner
+    in_spring_queue: true
+    calendar_id: VT-1
+    paper_group: fire and water district
+    seats_modelled: 149
+    open_seats_now: 143
+    share_up: 0.33
+    share_basis: 'assumed: by thirds'
+    open_and_up_estimated: 48
+    share_papers_can_name: 0.1
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 5
+    notes: null
+  - state: VT
+    kind_of_body: school, council, city officers
+    in_spring_queue: true
+    calendar_id: VT-1
+    paper_group: town offices
+    seats_modelled: 538
+    open_seats_now: 173
+    share_up: 0.4
+    share_basis: assumed
+    open_and_up_estimated: 69
+    share_papers_can_name: 0.0
+    papers_share_basis: as above
+    open_seats_filled_estimated: 0
+    notes: null
+  - state: OK
+    kind_of_body: town and city council
+    in_spring_queue: true
+    calendar_id: OK-2
+    paper_group: town and city
+    seats_modelled: 1245
+    open_seats_now: 483
+    share_up: 0.5
+    share_basis: 'law: by halves in odd years'
+    open_and_up_estimated: 242
+    share_papers_can_name: 0.5
+    papers_share_basis: 'assumed: one state file names every filer; seats that stay open often have no filer'
+    open_seats_filled_estimated: 121
+    notes: null
+  - state: OK
+    kind_of_body: town and city officers
+    in_spring_queue: true
+    calendar_id: OK-2
+    paper_group: town and city
+    seats_modelled: 853
+    open_seats_now: 347
+    share_up: 0.5
+    share_basis: 'law: by halves in odd years'
+    open_and_up_estimated: 174
+    share_papers_can_name: 0.5
+    papers_share_basis: as above
+    open_seats_filled_estimated: 87
+    notes: null
+  - state: TX
+    kind_of_body: city council
+    in_spring_queue: true
+    calendar_id: TX-1
+    paper_group: city, school, hospital, library
+    seats_modelled: 5791
+    open_seats_now: 426
+    share_up: 0.4
+    share_basis: 'assumed: 2 and 3 year terms, part votes in November'
+    open_and_up_estimated: 170
+    share_papers_can_name: 0.5
+    papers_share_basis: 152 orders of 2026 found in 56 counties
+    open_seats_filled_estimated: 85
+    notes: null
+  - state: TX
+    kind_of_body: mayor
+    in_spring_queue: true
+    calendar_id: TX-1
+    paper_group: city, school, hospital, library
+    seats_modelled: 1224
+    open_seats_now: 91
+    share_up: 0.4
+    share_basis: assumed
+    open_and_up_estimated: 36
+    share_papers_can_name: 0.5
+    papers_share_basis: as above
+    open_seats_filled_estimated: 18
+    notes: null
+  - state: TX
+    kind_of_body: school, hospital and library board
+    in_spring_queue: true
+    calendar_id: TX-1
+    paper_group: city, school, hospital, library
+    seats_modelled: 7239
+    open_seats_now: 123
+    share_up: 0.35
+    share_basis: 'assumed: hospital .4, library .4, school .2'
+    open_and_up_estimated: 43
+    share_papers_can_name: 0.5
+    papers_share_basis: as above
+    open_seats_filled_estimated: 22
+    notes: null
+  - state: ID
+    kind_of_body: highway district
+    in_spring_queue: true
+    calendar_id: ID-1
+    paper_group: highway, library, water, sewer, hospital, auditorium
+    seats_modelled: 191
+    open_seats_now: 132
+    share_up: 0.5
+    share_basis: 'law: 4 year terms, 1 or 2 of 3 each odd year'
+    open_and_up_estimated: 66
+    share_papers_can_name: 0.6
+    papers_share_basis: state portal and county canvass; portal not read
+    open_seats_filled_estimated: 40
+    notes: null
+  - state: ID
+    kind_of_body: library district
+    in_spring_queue: true
+    calendar_id: ID-1
+    paper_group: highway, library, water, sewer, hospital, auditorium
+    seats_modelled: 285
+    open_seats_now: 196
+    share_up: 0.5
+    share_basis: 'law: 2 or 3 of 5 each odd year'
+    open_and_up_estimated: 98
+    share_papers_can_name: 0.6
+    papers_share_basis: as above
+    open_seats_filled_estimated: 59
+    notes: null
+  - state: ID
+    kind_of_body: water and sewer district
+    in_spring_queue: true
+    calendar_id: ID-1
+    paper_group: highway, library, water, sewer, hospital, auditorium
+    seats_modelled: 450
+    open_seats_now: 310
+    share_up: 0.33
+    share_basis: 'law: 6 year terms; irrigation part votes in November'
+    open_and_up_estimated: 103
+    share_papers_can_name: 0.5
+    papers_share_basis: as above, part of the cell votes in November
+    open_seats_filled_estimated: 52
+    notes: null
+  - state: ID
+    kind_of_body: hospital district
+    in_spring_queue: true
+    calendar_id: ID-1
+    paper_group: highway, library, water, sewer, hospital, auditorium
+    seats_modelled: 91
+    open_seats_now: 63
+    share_up: 0.33
+    share_basis: 'law: 2 or 3 of 7'
+    open_and_up_estimated: 21
+    share_papers_can_name: 0.6
+    papers_share_basis: as above
+    open_seats_filled_estimated: 13
+    notes: null
+  - state: MT
+    kind_of_body: rural fire district
+    in_spring_queue: true
+    calendar_id: MT-1
+    paper_group: fire, water, sewer, cemetery, hospital, irrigation, library
+    seats_modelled: 962
+    open_seats_now: 476
+    share_up: 0.38
+    share_basis: 'counted: 19 of 50 in Lake County'
+    open_and_up_estimated: 181
+    share_papers_can_name: 0.26
+    papers_share_basis: half of the counties print; 31 of 60 places had a name
+    open_seats_filled_estimated: 47
+    notes: null
+  - state: MT
+    kind_of_body: water and sewer district
+    in_spring_queue: true
+    calendar_id: MT-1
+    paper_group: fire, water, sewer, cemetery, hospital, irrigation, library
+    seats_modelled: 788
+    open_seats_now: 390
+    share_up: 0.33
+    share_basis: 'law: 4 year terms'
+    open_and_up_estimated: 130
+    share_papers_can_name: 0.26
+    papers_share_basis: as above
+    open_seats_filled_estimated: 34
+    notes: null
+  - state: MT
+    kind_of_body: cemetery and other district
+    in_spring_queue: true
+    calendar_id: MT-1
+    paper_group: fire, water, sewer, cemetery, hospital, irrigation, library
+    seats_modelled: 157
+    open_seats_now: 134
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 45
+    share_papers_can_name: 0.26
+    papers_share_basis: as above
+    open_seats_filled_estimated: 12
+    notes: null
+  - state: MT
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: MT-2
+    paper_group: school board
+    seats_modelled: 1067
+    open_seats_now: 128
+    share_up: 0.33
+    share_basis: 'law: 3 year terms'
+    open_and_up_estimated: 43
+    share_papers_can_name: 0.4
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 17
+    notes: null
+  - state: OR
+    kind_of_body: fire district
+    in_spring_queue: true
+    calendar_id: OR-1
+    paper_group: fire and other districts
+    seats_modelled: 1335
+    open_seats_now: 274
+    share_up: 0.44
+    share_basis: 'counted: 359 seats in 163 districts'
+    open_and_up_estimated: 121
+    share_papers_can_name: 0.0
+    papers_share_basis: county special district position lists
+    open_seats_filled_estimated: 0
+    notes: null
+  - state: NY
+    kind_of_body: village board
+    in_spring_queue: true
+    calendar_id: NY-1
+    paper_group: village
+    seats_modelled: 2417
+    open_seats_now: 328
+    share_up: 0.35
+    share_basis: 'assumed: 2 year terms by halves, part votes in June or November'
+    open_and_up_estimated: 115
+    share_papers_can_name: 0.25
+    papers_share_basis: 2 of 7 counties print a March list
+    open_seats_filled_estimated: 29
+    notes: null
+  - state: NY
+    kind_of_body: village mayor
+    in_spring_queue: true
+    calendar_id: NY-1
+    paper_group: village
+    seats_modelled: 593
+    open_seats_now: 81
+    share_up: 0.35
+    share_basis: assumed
+    open_and_up_estimated: 28
+    share_papers_can_name: 0.25
+    papers_share_basis: as above
+    open_seats_filled_estimated: 7
+    notes: null
+  - state: NY
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: NY-2
+    paper_group: school board
+    seats_modelled: 839
+    open_seats_now: 158
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 53
+    share_papers_can_name: 0.3
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 16
+    notes: null
+  - state: NJ
+    kind_of_body: fire commissioner
+    in_spring_queue: true
+    calendar_id: NJ-1
+    paper_group: fire district
+    seats_modelled: 850
+    open_seats_now: 35
+    share_up: 0.33
+    share_basis: 'law: 3 year terms'
+    open_and_up_estimated: 12
+    share_papers_can_name: 0.5
+    papers_share_basis: 5 counties opened, 1 prints a file for each district
+    open_seats_filled_estimated: 6
+    notes: null
+  - state: CT
+    kind_of_body: fire, water and other district
+    in_spring_queue: true
+    calendar_id: CT-2
+    paper_group: fire, water, other district
+    seats_modelled: 279
+    open_seats_now: 251
+    share_up: 0.7
+    share_basis: 'law: all officers every year; .7 meets by 30 June, assumed'
+    open_and_up_estimated: 176
+    share_papers_can_name: 0.1
+    papers_share_basis: 1 district site opened of 3 tried
+    open_seats_filled_estimated: 18
+    notes: null
+  - state: MA
+    kind_of_body: housing and district board
+    in_spring_queue: true
+    calendar_id: MA-1
+    paper_group: town offices and housing board
+    seats_modelled: 593
+    open_seats_now: 478
+    share_up: 0.33
+    share_basis: 'assumed: by thirds'
+    open_and_up_estimated: 159
+    share_papers_can_name: 0.3
+    papers_share_basis: 49 town result pages known of about 300 towns
+    open_seats_filled_estimated: 48
+    notes: null
+  - state: MA
+    kind_of_body: town officers
+    in_spring_queue: true
+    calendar_id: MA-1
+    paper_group: town offices and housing board
+    seats_modelled: 1172
+    open_seats_now: 229
+    share_up: 0.33
+    share_basis: 'assumed: by thirds'
+    open_and_up_estimated: 76
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 23
+    notes: null
+  - state: MA
+    kind_of_body: select board
+    in_spring_queue: true
+    calendar_id: MA-1
+    paper_group: town offices and housing board
+    seats_modelled: 293
+    open_seats_now: 57
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 19
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 6
+    notes: null
+  - state: MA
+    kind_of_body: school committee
+    in_spring_queue: true
+    calendar_id: MA-1
+    paper_group: town offices and housing board
+    seats_modelled: 344
+    open_seats_now: 96
+    share_up: 0.33
+    share_basis: 'law: by thirds'
+    open_and_up_estimated: 32
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 10
+    notes: null
+  - state: ME
+    kind_of_body: select board
+    in_spring_queue: true
+    calendar_id: ME-1
+    paper_group: town offices and school board
+    seats_modelled: 1377
+    open_seats_now: 365
+    share_up: 0.4
+    share_basis: 'assumed: 1 and 3 year terms'
+    open_and_up_estimated: 146
+    share_papers_can_name: 0.3
+    papers_share_basis: 56 town result pages known of about 480 towns
+    open_seats_filled_estimated: 44
+    notes: null
+  - state: ME
+    kind_of_body: town officers
+    in_spring_queue: true
+    calendar_id: ME-1
+    paper_group: town offices and school board
+    seats_modelled: 546
+    open_seats_now: 145
+    share_up: 0.4
+    share_basis: assumed
+    open_and_up_estimated: 58
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 17
+    notes: null
+  - state: ME
+    kind_of_body: school board
+    in_spring_queue: true
+    calendar_id: ME-1
+    paper_group: town offices and school board
+    seats_modelled: 265
+    open_seats_now: 142
+    share_up: 0.33
+    share_basis: 'assumed: by thirds'
+    open_and_up_estimated: 47
+    share_papers_can_name: 0.3
+    papers_share_basis: as above
+    open_seats_filled_estimated: 14
+    notes: null
+  - state: KS
+    kind_of_body: conservation district
+    in_spring_queue: true
+    calendar_id: KS-1
+    paper_group: conservation district
+    seats_modelled: 798
+    open_seats_now: 612
+    share_up: 0.33
+    share_basis: 'law: 2, 2, 1'
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: 'assumed: notices in county papers'
+    open_seats_filled_estimated: 0
+    notes: 522 of 525 seats are named by the Kansas conservation district reader; not open any more
+  - state: MI
+    kind_of_body: conservation district
+    in_spring_queue: true
+    calendar_id: MI-1
+    paper_group: conservation district
+    seats_modelled: 375
+    open_seats_now: 116
+    share_up: 0.3
+    share_basis: 'law: 5 directors, 4 years'
+    open_and_up_estimated: 35
+    share_papers_can_name: 0.4
+    papers_share_basis: 2 of 4 district sites print candidates or a day
+    open_seats_filled_estimated: 14
+    notes: null
+  - state: WV
+    kind_of_body: city offices that kept a June vote
+    in_spring_queue: true
+    calendar_id: WV-1
+    paper_group: cities with a June vote
+    seats_modelled: 708
+    open_seats_now: 284
+    share_up: 0.5
+    share_basis: 'assumed: charters differ'
+    open_and_up_estimated: 142
+    share_papers_can_name: 0.2
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 28
+    notes: null
+  - state: MD
+    kind_of_body: town council and mayor
+    in_spring_queue: true
+    calendar_id: MD-1
+    paper_group: towns
+    seats_modelled: 1157
+    open_seats_now: 84
+    share_up: 0.3
+    share_basis: assumed
+    open_and_up_estimated: 25
+    share_papers_can_name: 0.3
+    papers_share_basis: assumed
+    open_seats_filled_estimated: 8
+    notes: null
+  - state: FL
+    kind_of_body: city council
+    in_spring_queue: true
+    calendar_id: FL-1
+    paper_group: cities
+    seats_modelled: 1315
+    open_seats_now: 227
+    share_up: 0.2
+    share_basis: assumed
+    open_and_up_estimated: 45
+    share_papers_can_name: 0.5
+    papers_share_basis: county supervisors print results
+    open_seats_filled_estimated: 22
+    notes: null
+  - state: TX
+    kind_of_body: water district
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 7774
+    open_seats_now: 2062
+    share_up: 0.0
+    share_basis: districts vote in May of even years (Water Code 49.103(b))
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: KS
+    kind_of_body: cemetery district
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 3375
+    open_seats_now: 2656
+    share_up: 0.0
+    share_basis: meeting day set by each district; no list of the days (K.S.A. 17-1333)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: ID
+    kind_of_body: fire, cemetery, recreation, soil district; school board
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 1743
+    open_seats_now: 1130
+    share_up: 0.0
+    share_basis: vote on 2 November 2027 (Idaho Code 34-1404, 34-106)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: IL
+    kind_of_body: township board, clerk, supervisor, road, assessor
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 11400
+    open_seats_now: 783
+    share_up: 0.0
+    share_basis: elected 2025, next April 2029 (60 ILCS 1/50-10, 50-15)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: IL
+    kind_of_body: county board
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 1213
+    open_seats_now: 143
+    share_up: 0.0
+    share_basis: November of even years (55 ILCS 5/2-3009, not opened today)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: WI
+    kind_of_body: county board
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 1584
+    open_seats_now: 424
+    share_up: 0.0
+    share_basis: April of even years (Wis. Stat. 59.10(3)(d))
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: ND
+    kind_of_body: park district and city
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 231
+    open_seats_now: 61
+    share_up: 0.0
+    share_basis: June of even years (N.D.C.C. 40-21-02)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: ND
+    kind_of_body: township seats not on the ballot in 2027
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 0
+    open_seats_now: 1778
+    share_up: 0.0
+    share_basis: two of three supervisors stay; most officers in even years (N.D.C.C. 58-05-04)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.
+  - state: MN
+    kind_of_body: town seats not on the ballot in 2027
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 0
+    open_seats_now: 1926
+    share_up: 0.0
+    share_basis: two of three supervisors and the clerk stay (Minn. Stat. 367.03)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: with the November towns
+  - state: NY
+    kind_of_body: fire district
+    in_spring_queue: false
+    calendar_id: null
+    paper_group: null
+    seats_modelled: 1963
+    open_seats_now: 1348
+    share_up: 0.0
+    share_basis: second Tuesday of December (N.Y. Town Law 175)
+    open_and_up_estimated: 0
+    share_papers_can_name: 0.0
+    papers_share_basis: null
+    open_seats_filled_estimated: 0
+    notes: Not on a ballot in spring 2027; excluded from the spring vote-desk queue.

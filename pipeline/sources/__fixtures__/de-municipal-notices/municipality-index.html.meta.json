@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.delaware.gov/municipality/index.html",
+  "fetchedAt": "2026-12-27T04:55:00.000Z",
+  "sha256": "85b2f5f19478a8bc38ddd5ab6c135eb5fb528f016b54416d484c3cf3ce7cb37a",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "feca81d5ec025f0065916d67a9bb19b3d14ea12a473aeef186342eed9cc9de9b",
+  "transformations": [
+    "converted CRLF line endings to LF"
+  ]
+}

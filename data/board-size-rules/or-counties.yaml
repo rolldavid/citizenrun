@@ -1,0 +1,15 @@
+# Verified Oregon county board sizes from the Oregon Blue Book County Government Directory.
+schema_version: 1
+sources:
+  - url: https://sos.oregon.gov/blue-book/government/Pages/washington.aspx
+    quote: 'Commissioners: Chair Nafisa Fai (2031); vacant (2029), Felicita Monteblanco (2031), Jason Snider (2029), Kipperlyn Sinclair (2031)'
+sizes:
+  - state: OR
+    unit_key: census:173624
+    office_type_id: county-commission
+    seats: 5
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'Oregon Blue Book lists five Washington County commissioners (Chair plus four district commissioners)'
+    grade: A
+removals: []

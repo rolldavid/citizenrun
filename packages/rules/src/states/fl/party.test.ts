@@ -169,7 +169,7 @@ describe('Florida party part', () => {
         sourceUrl: eligibility.sourceUrl,
         ruleCitation: eligibility.citation,
       });
-      expect(plan.steps[3]?.note?.ruleCitation).toBe(OATH.citation);
+      expect(plan.steps[3]?.note?.ruleCitation).toBe(`${OATH.citation}; s. 99.021(1)(a)1., F.S.`);
       expect(plan.steps[5]?.note?.quote).toContain('noon of the 67th day');
       for (const track of [...TRACKS.filter((t) => t !== 'party_primary'), null]) {
         expect(rules.runPlan(officeType, track, '2026-02-01')).toBeNull();

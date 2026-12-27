@@ -148,6 +148,12 @@ const MAGISTRATE_YEARS = cite(
   'and at the time of the primary election to be held in 2016, and in every fourth year thereafter, the number of magistrates prescribed by law for the county.',
   '2016-01-01',
 );
+const CHARLESTON_MUNICIPAL_JUDGE_YEARS = cite(
+  'W. Va. Code § 3-1-31(a); Charleston City Charter § 35',
+  `${CODE}3-1-31/`,
+  'General elections shall be held in the several election precincts of the state on the Tuesday next after the first Monday in November of each even year.',
+  '2018-01-01',
+);
 
 // --- the certificate of announcement ---
 
@@ -337,6 +343,23 @@ function electionCitation(schedule: string, year: number): Citation | null {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
   assertServed(year);
+  if (
+    office.schedule === WV_COURT_MUNICIPAL_LOCAL &&
+    office.templateKey === 'charleston-municipal-judge'
+  ) {
+    if (!since(year, 2018, 4)) {
+      return [];
+    }
+    return [
+      {
+        date: novemberElectionDay(year),
+        kind: 'general',
+        party: null,
+        dateCitation: CHARLESTON_MUNICIPAL_JUDGE_YEARS,
+        electsOutright: false,
+      },
+    ];
+  }
   const citation = electionCitation(office.schedule, year);
   if (citation === null) {
     return [];

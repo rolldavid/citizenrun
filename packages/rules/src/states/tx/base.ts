@@ -29,6 +29,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { withBallotNameRule } from '../../ballot-name.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { TX_RUN_PLANS } from '../tx.run-plan.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
@@ -1056,5 +1057,12 @@ export const txBaseRules: StateRules = {
   certificationDate: ({ office, contest: contestRef }) => txCertification(office, contestRef),
   // Local Gov't Code § 152.013(a): the commissioners court sets county officers' pay each year.
   countyPay: () => null,
-  runPlan: (officeTypeId, track, on) => selectRunPlan(TX_RUN_PLANS, officeTypeId, track, on),
+  runPlan: (officeTypeId, track, on) =>
+    withBallotNameRule(
+      selectRunPlan(TX_RUN_PLANS, officeTypeId, track, on),
+      STATE,
+      officeTypeId,
+      track,
+      on,
+    ),
 };

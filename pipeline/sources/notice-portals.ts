@@ -924,6 +924,7 @@ export type ProcessedNoticeBatch = {
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
   readonly vacancies: readonly VacancyOrSpecialElectionNotice[];
+  readonly recallQuestions: readonly VacancyOrSpecialElectionNotice[];
   readonly counts: {
     readonly inputNotices: number;
     readonly truncatedNotices: number;
@@ -948,6 +949,7 @@ export function processPortalNoticeBatch(
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
   const vacancies: VacancyOrSpecialElectionNotice[] = [];
+  const recallQuestions: VacancyOrSpecialElectionNotice[] = [];
   let truncatedNotices = 0;
   let officialRecords = 0;
 
@@ -984,8 +986,12 @@ export function processPortalNoticeBatch(
       if (fee !== null) gaQualifyingFees.push(fee);
     }
     const vac = extractVacancyOrSpecialElectionNotice(notice.title, notice.body);
-    if (vac !== null && !vac.appointedBoardExcluded && !vac.nonSeatMeasureExcluded) {
-      vacancies.push(vac);
+    if (vac !== null) {
+      if (vac.kind === 'recall_question') {
+        recallQuestions.push(vac);
+      } else if (!vac.appointedBoardExcluded && !vac.nonSeatMeasureExcluded) {
+        vacancies.push(vac);
+      }
     }
   }
 
@@ -997,6 +1003,7 @@ export function processPortalNoticeBatch(
     nyVillages,
     gaQualifyingFees,
     vacancies,
+    recallQuestions,
     counts: {
       inputNotices: notices.length,
       truncatedNotices,

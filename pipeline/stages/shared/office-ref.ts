@@ -38,6 +38,7 @@ export const DerivedCycleRowSchema = z
     result_key: SourceKeySchema.nullable(),
     checked_at: IsoInstantSchema.nullable(),
     basis: z.enum(['result', 'page']).optional(),
+    election_date: IsoDateSchema.optional(),
     date_schedule: z
       .string()
       .regex(/^[a-z0-9_]+$/)

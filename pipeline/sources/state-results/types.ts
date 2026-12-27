@@ -35,6 +35,8 @@ export type ContestTally = {
   readonly certifiedWinners?: readonly string[] | undefined;
   /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
   readonly holdWinner?: boolean | undefined;
+  /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
+  readonly unitCode?: string | null | undefined;
 };
 
 export type StoredExport = {
@@ -72,6 +74,7 @@ export type ResultsSourceId =
   | 'ks-local-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'
+  | 'ky-wkyt-results'
   | 'ia-clarity-results'
   | 'ia-sos-results'
   | 'mt-results'
@@ -145,6 +148,8 @@ export interface StateResultsSource {
   readonly resolver?: ResultsResolver;
   /** Only contest headings were read. Never send any of these exports to vote resolution. */
   readonly inventoryOnly?: true;
+  /** True when the source publishes unofficial local/news results that never mark rows certified. */
+  readonly unofficial?: true;
   /**
    * True when the source is a secondary or university archive copy rather than an official
    * election authority canvass: every loaded result stays `certified: false` and

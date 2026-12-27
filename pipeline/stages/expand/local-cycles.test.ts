@@ -5,11 +5,13 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { indexCitationPages } from '../../collect/citation-pages.ts';
+import { extractHtmlText } from '../../crawlers/text-html.ts';
 import { isQuoteGrounded, textKeys } from '../../extract/grounding.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
@@ -545,6 +547,114 @@ describe('mergeCycles', () => {
       reason: 'grounded',
       checked_at: savedAt,
     });
+  });
+
+  it('parses Delaware local-cycle rows, grounds all quotes against the saved index page, and emits exact 2027 vote days', async () => {
+    const deRows = await readLocalCycles('DE');
+    expect(deRows.length).toBe(61);
+
+    const heldUnits = new Set(
+      deRows
+        .filter((r) => r.status === 'held')
+        .map((r) => `${r.unit_key}|${r.office_type_id === 'public-power-board' ? 'bpw' : 'town'}`),
+    );
+    expect(heldUnits.size).toBe(50);
+
+    const cancelledRows = deRows.filter((r) => r.status === 'cancelled');
+    expect(cancelledRows.map((r) => r.unit_key).sort()).toEqual(['census:161536', 'census:207646']);
+
+    const { bytes } = await readSavedSample(
+      join(
+        import.meta.dirname,
+        '..',
+        '..',
+        'sources',
+        '__fixtures__',
+        'de-municipal-notices',
+        'municipality-index.html',
+      ),
+    );
+    const keys = textKeys(extractHtmlText(new TextDecoder().decode(bytes)));
+    for (const r of deRows) {
+      expect(isQuoteGrounded(r.quote, keys), r.quote).toBe(true);
+    }
+
+    const frankfordRef = supervisor({
+      slug: 'de-frankford-town',
+      identity: 'census:101819|placeholder|tiger:place:1028310',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:101819',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1028310',
+      schedule: null,
+      track_set: null,
+    });
+    const doverMayorRef = supervisor({
+      slug: 'de-mayor-dover-city',
+      identity: 'census:207645|dover-mayor|tiger:place:1021200',
+      template_key: 'dover-mayor',
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:207645',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1021200',
+      schedule: 'de_muni_charter',
+      track_set: 'de_muni_charter',
+    });
+    const magnoliaRef = supervisor({
+      slug: 'de-magnolia-town',
+      identity: 'census:207646|placeholder|tiger:place:1044430',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:207646',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1044430',
+      schedule: null,
+      track_set: null,
+    });
+
+    const selected = deRows.filter(
+      (r) =>
+        r.unit_key === 'census:101819' ||
+        (r.unit_key === 'census:207645' && r.office_type_id === 'mayor') ||
+        r.unit_key === 'census:207646',
+    );
+    const { ctx } = setup({
+      'https://elections.delaware.gov/municipality/index.html': {
+        body: new TextDecoder().decode(bytes),
+        contentType: 'text/html',
+      },
+    });
+    const checkResult = await checkLocalCycles(ctx, 'DE', selected);
+    expect(checkResult.grounded).toBe(selected.length);
+    const checks = await readLocalCycleChecks(ctx, 'DE');
+
+    const refs = [frankfordRef, doverMayorRef, magnoliaRef];
+    const pages = pageCycles({ refs, rows: selected, checks });
+    expect(pages.cycles.get('de-frankford-town')?.election_date).toBe('2027-02-06');
+    expect(pages.cycles.get('de-mayor-dover-city')?.election_date).toBe('2027-04-20');
+    // Cancelled town election emits no active cycle.
+    expect(pages.cycles.has('de-magnolia-town')).toBe(false);
+
+    const built = buildElections({
+      refs: refs.map((ref) => ({
+        ref: { ...ref, derived_cycle: pages.cycles.get(ref.slug) ?? null },
+        statewide: false,
+      })),
+      rules: rulesFor('DE'),
+      state: 'DE',
+      today: '2026-12-27',
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      newestRetrievedOn: '2026-12-27',
+      heldCycles: new Map(),
+    });
+    expect(
+      built.elections.map((e) => [e.office_key, e.election_date, e.kind, e.elects_outright]),
+    ).toEqual([
+      ['de-frankford-town', '2027-02-06', 'general', true],
+      ['de-mayor-dover-city', '2027-04-20', 'general', true],
+    ]);
+    expect(built.pageCycleElections).toBe(2);
   });
 
   it('parses all 213 Oregon May 2027 local-cycle seats across 77 boards in Clackamas, Deschutes, and Multnomah', async () => {

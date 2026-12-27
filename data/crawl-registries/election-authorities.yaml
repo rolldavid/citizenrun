@@ -84,6 +84,8 @@
   pages:
     - url: 'https://www.sos.ca.gov/elections/upcoming-elections'
       page_kind: calendar
+    - url: 'https://www.sos.ca.gov/elections/upcoming-elections/county-administered-elections'
+      page_kind: calendar
     - url: 'https://cal-access.sos.ca.gov/campaign/'
       page_kind: finance
   listed_by:
@@ -254,7 +256,9 @@
   state: CA
   name: 'Los Angeles County elections office'
   site: 'https://www.lavote.gov/home/voting-elections'
-  pages: []
+  pages:
+    - url: 'https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf'
+      page_kind: calendar
   listed_by:
     source: ca-county-election-offices
     page: 'https://www.sos.ca.gov/elections/voting-resources/county-elections-offices'
@@ -3911,46 +3915,1157 @@
     url: 'https://www.sos.mo.gov/ipolicy'
     read_on: '2026-12-05'
     decision: allow
+- key: mo-adair-county-clerk
+  state: MO
+  name: 'Adair County Clerk elections office'
+  site: 'https://adaircountymissouri.com/'
+  pages:
+    - url: 'https://adaircountymissouri.com/departments/clerk/'
+      page_kind: candidate_list_page
+    - url: 'https://adaircountymissouri.com/departments/clerk/past-election-information/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-andrew-county-clerk
+  state: MO
+  name: 'Andrew County Clerk elections office'
+  site: 'https://andrewcounty.org/'
+  pages:
+    - url: 'https://andrewcounty.org/offices/county-clerk/past-election-information/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-atchison-county-clerk
+  state: MO
+  name: 'Atchison County Clerk elections office'
+  site: 'https://acmoelections.org/'
+  pages:
+    - url: 'https://acmoelections.org/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-audrain-county-clerk
+  state: MO
+  name: 'Audrain County Clerk elections office'
+  site: 'https://www.audraincounty.org/county-clerk'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-barry-county-clerk
+  state: MO
+  name: 'Barry County Clerk elections office'
+  site: 'https://www.barrycoclerk.com/'
+  pages:
+    - url: 'https://www.barrycoclerk.com/general-9'
+      page_kind: candidate_list_page
+    - url: 'https://www.barrycoclerk.com/past-elections'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-barton-county-clerk
+  state: MO
+  name: 'Barton County Clerk elections office'
+  site: 'https://countyofbarton.gov/'
+  pages:
+    - url: 'https://countyofbarton.gov/election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-bates-county-clerk
+  state: MO
+  name: 'Bates County Clerk elections office'
+  site: 'https://batescounty.net/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-benton-county-clerk
+  state: MO
+  name: 'Benton County Clerk elections office'
+  site: 'https://www.bentoncomo.com/elections.html'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-boone-county-clerk
+  state: MO
+  name: 'Boone County Clerk elections office'
+  site: 'https://www.boonemo.gov/clerk/elections/'
+  pages:
+    - url: 'https://www.boonemo.gov/clerk/elections/candidate-filing.asp'
+      page_kind: candidate_list_page
+    - url: 'https://www.boonemo.gov/clerk/elections/results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-butler-county-clerk
+  state: MO
+  name: 'Butler County Clerk elections office'
+  site: 'https://butlercountymo.com/county-clerk-election-authority/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-callaway-county-clerk
+  state: MO
+  name: 'Callaway County Clerk elections office'
+  site: 'https://www.callawaycountyclerk.com/'
+  pages:
+    - url: 'https://callawaycountyclerk.com/?p=14274'
+      page_kind: candidate_list_page
+    - url: 'https://callawaycountyclerk.com/?page_id=16'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-camden-county-clerk
+  state: MO
+  name: 'Camden County Clerk elections office'
+  site: 'https://camdencountymo.gov/'
+  pages:
+    - url: 'https://camdencountymo.gov/departments/county-clerk/'
+      page_kind: candidate_list_page
+    - url: 'https://camdencountymo.gov/departments/county-clerk/statement-of-votes-by-precinct/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-carroll-county-clerk
+  state: MO
+  name: 'Carroll County Clerk elections office'
+  site: 'https://www.carrollcountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-cass-county-clerk
+  state: MO
+  name: 'Cass County Clerk elections office'
+  site: 'https://www.casscounty.com/2210/County-ClerkElection-Authority'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-cedar-county-clerk
+  state: MO
+  name: 'Cedar County Clerk elections office'
+  site: 'https://www.cedarcountymo.gov/'
+  pages:
+    - url: 'https://www.cedarcountymo.gov/county-clerk'
+      page_kind: candidate_list_page
+    - url: 'https://www.cedarcountymo.gov/county-clerk/election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-chariton-county-clerk
+  state: MO
+  name: 'Chariton County Clerk elections office'
+  site: 'https://www.charitonco.com/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-christian-county-clerk
+  state: MO
+  name: 'Christian County Clerk elections office'
+  site: 'https://www.christiancountymo.gov/offices/county-clerk/'
+  pages:
+    - url: 'https://www.christiancountymo.gov/offices/county-clerk/election-information/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-clark-county-clerk
+  state: MO
+  name: 'Clark County Clerk elections office'
+  site: 'https://clarkcountymo.org/county-clerk/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-clay-county-board-of-election-commissioners
+  state: MO
+  name: 'Clay County Board of Election Commissioners'
+  site: 'https://www.voteclaycountymo.gov/'
+  pages:
+    - url: 'https://www.voteclaycountymo.gov/candidates'
+      page_kind: candidate_list_page
+    - url: 'https://www.voteclaycountymo.gov/election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-clinton-county-clerk
+  state: MO
+  name: 'Clinton County Clerk elections office'
+  site: 'https://clintoncomo.org/government/courthouse/county-clerk/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-cole-county-clerk
+  state: MO
+  name: 'Cole County Clerk elections office'
+  site: 'https://www.colecounty.org/217/County-Clerk'
+  pages:
+    - url: 'https://www.colecounty.org/441/Sample-Ballots'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-cooper-county-clerk
+  state: MO
+  name: 'Cooper County Clerk elections office'
+  site: 'https://clerk.coopercountymo.gov/'
+  pages:
+    - url: 'https://clerk.coopercountymo.gov/candidates.html'
+      page_kind: candidate_list_page
+    - url: 'https://clerk.coopercountymo.gov/elections-results.html'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-crawford-county-clerk
+  state: MO
+  name: 'Crawford County Clerk elections office'
+  site: 'https://crawfordcountymo.net/'
+  pages:
+    - url: 'https://crawfordcountymo.net/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-dade-county-clerk
+  state: MO
+  name: 'Dade County Clerk elections office'
+  site: 'https://dadecountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-daviess-county-clerk
+  state: MO
+  name: 'Daviess County Clerk elections office'
+  site: 'https://daviesscoelections.com/'
+  pages:
+    - url: 'https://daviesscoelections.com/resources-for-candidates/offices-up-for-election/'
+      page_kind: candidate_list_page
+    - url: 'https://daviesscoelections.com/results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-dekalb-county-clerk
+  state: MO
+  name: 'DeKalb County Clerk elections office'
+  site: 'https://www.dekalbcountymo.com/county-clerk.html'
+  pages:
+    - url: 'https://dekalbcountymo.com/election-results-1.html'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-dent-county-clerk
+  state: MO
+  name: 'Dent County Clerk elections office'
+  site: 'https://www.salemmo.com/dent/'
+  pages:
+    - url: 'https://www.salemmo.com/dent/offices/county_clerk/elections.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-dunklin-county-clerk
+  state: MO
+  name: 'Dunklin County Clerk elections office'
+  site: 'https://dunklincounty.gov/'
+  pages:
+    - url: 'https://dunklincounty.gov/wp-content/uploads/2026/04/Summary-report-1.html'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-franklin-county-clerk
+  state: MO
+  name: 'Franklin County Clerk elections office'
+  site: 'https://www.franklinmo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-gentry-county-clerk
+  state: MO
+  name: 'Gentry County Clerk elections office'
+  site: 'https://gentrycounty.net/index.php/elected-officials/'
+  pages:
+    - url: 'https://gentrycounty.net/index.php/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
 - key: mo-greene-county-elections
   state: MO
   name: 'Greene County Clerk elections office'
   site: 'https://vote.greenecountymo.gov/'
   pages:
+    - url: 'https://vote.greenecountymo.gov/run-for-office/'
+      page_kind: candidate_list_page
     - url: 'https://vote.greenecountymo.gov/previous-election-results/'
       page_kind: notice
   listed_by:
     source: mo-county-election-offices
-    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
-  read_on: '2026-12-21'
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
   terms:
     url: null
-    read_on: '2026-12-21'
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-grundy-county-clerk
+  state: MO
+  name: 'Grundy County Clerk elections office'
+  site: 'https://grundycountymo.com/wordpress/'
+  pages:
+    - url: 'https://grundycountymo.com/wordpress/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-henry-county-clerk
+  state: MO
+  name: 'Henry County Clerk elections office'
+  site: 'https://www.henrycomo.com/county-clerk'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-holt-county-clerk
+  state: MO
+  name: 'Holt County Clerk elections office'
+  site: 'https://holtcountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-howard-county-clerk
+  state: MO
+  name: 'Howard County Clerk elections office'
+  site: 'https://howardcountyvotes.org/'
+  pages:
+    - url: 'https://howardcountyvotes.org/resources-for-candidates/run-for-office/'
+      page_kind: candidate_list_page
+    - url: 'https://howardcountyvotes.org/results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-iron-county-clerk
+  state: MO
+  name: 'Iron County Clerk elections office'
+  site: 'https://ironcountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
     decision: no_terms_found
 - key: mo-jackson-county-election-board
   state: MO
   name: 'Jackson County Election Board'
-  site: 'https://www.jcebmo.org/'
+  site: 'https://jcebmo.org/'
   pages: []
   listed_by:
     source: mo-county-election-offices
-    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
-  read_on: '2026-12-21'
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
   terms:
     url: null
-    read_on: '2026-12-21'
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-jasper-county-clerk
+  state: MO
+  name: 'Jasper County Clerk elections office'
+  site: 'https://www.jaspercountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-jefferson-county-clerk
+  state: MO
+  name: 'Jefferson County Clerk elections office'
+  site: 'https://www.jeffcomo.gov/238/County-Clerk-Election-Authority'
+  pages:
+    - url: 'https://www.jeffcomo.gov/DocumentCenter/View/23147/April-6-2027-General-Municipal-Election-Candidate-Filings-PDF'
+      page_kind: candidate_list_page
+    - url: 'https://www.jeffcomo.gov/389/Election-Results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-johnson-county-clerk
+  state: MO
+  name: 'Johnson County Clerk elections office'
+  site: 'https://jocomo.gov/'
+  pages:
+    - url: 'https://www.jocomo.gov/CivicAlerts.aspx?AID=70'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-kansas-city-board-of-election-commissioners
+  state: MO
+  name: 'Kansas City Board of Election Commissioners'
+  site: 'https://kceb.org/'
+  pages:
+    - url: 'https://kceb.org/candidates/'
+      page_kind: candidate_list_page
+    - url: 'https://kceb.org/elections/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-knox-county-clerk
+  state: MO
+  name: 'Knox County Clerk elections office'
+  site: 'https://www.knoxcountymo.org/index.cgi?tag=offices'
+  pages:
+    - url: 'https://www.knoxcountymo.org/index.cgi?tag=election'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-laclede-county-clerk
+  state: MO
+  name: 'Laclede County Clerk elections office'
+  site: 'https://lacledecountyclerk.org/'
+  pages:
+    - url: 'https://lacledecountyclerk.org/candidate-filings/'
+      page_kind: candidate_list_page
+    - url: 'https://lacledecountyclerk.org/laclede-county-election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-lafayette-county-clerk
+  state: MO
+  name: 'Lafayette County Clerk elections office'
+  site: 'https://www.lafayettecountymo.gov/'
+  pages:
+    - url: 'https://www.lafayettecountymo.gov/services/county_clerk/'
+      page_kind: candidate_list_page
+    - url: 'https://www.lafayettecountymo.gov/services/county_clerk/election_results_archive.php'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-lawrence-county-clerk
+  state: MO
+  name: 'Lawrence County Clerk elections office'
+  site: 'https://www.lawrencecountymo.org/county-clerk'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-lewis-county-clerk
+  state: MO
+  name: 'Lewis County Clerk elections office'
+  site: 'https://lewiscountyvotes.org/'
+  pages:
+    - url: 'https://lewiscountyvotes.org/current-election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-linn-county-clerk
+  state: MO
+  name: 'Linn County Clerk elections office'
+  site: 'https://linncomo.com/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-livingston-county-clerk
+  state: MO
+  name: 'Livingston County Clerk elections office'
+  site: 'https://livingstoncountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-macon-county-clerk
+  state: MO
+  name: 'Macon County Clerk elections office'
+  site: 'https://www.maconcountymo.com/county-clerk.html'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-madison-county-clerk
+  state: MO
+  name: 'Madison County Clerk elections office'
+  site: 'https://www.madisoncountymo.us/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-maries-county-clerk
+  state: MO
+  name: 'Maries County Clerk elections office'
+  site: 'https://www.mariescountymo.gov/county-clerk-s-office.html'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-marion-county-clerk
+  state: MO
+  name: 'Marion County Clerk elections office'
+  site: 'https://marioncounty-mo.gov/'
+  pages:
+    - url: 'https://marioncounty-mo.gov/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-mcdonald-county-clerk
+  state: MO
+  name: 'McDonald County Clerk elections office'
+  site: 'https://mcdonaldcountymo.gov/'
+  pages:
+    - url: 'https://mcdonaldcountymo.gov/local-candidate-filing-information/'
+      page_kind: candidate_list_page
+    - url: 'https://mcdonaldcountymo.gov/elections/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-miller-county-clerk
+  state: MO
+  name: 'Miller County Clerk elections office'
+  site: 'https://millercountymo.gov/'
+  pages:
+    - url: 'https://millercountymo.gov/services/county_clerk/election_results.php'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-mississippi-county-clerk
+  state: MO
+  name: 'Mississippi County Clerk elections office'
+  site: 'https://www.misscomo.net/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-monroe-county-clerk
+  state: MO
+  name: 'Monroe County Clerk elections office'
+  site: 'https://monroecountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-morgan-county-clerk
+  state: MO
+  name: 'Morgan County Clerk elections office'
+  site: 'https://www.morgancountymo.gov/elections'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-new-madrid-county-clerk
+  state: MO
+  name: 'New Madrid County Clerk elections office'
+  site: 'https://newmadridcountymo.gov/'
+  pages:
+    - url: 'https://www.newmadridcountymo.gov/electionresults'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-newton-county-clerk
+  state: MO
+  name: 'Newton County Clerk elections office'
+  site: 'https://www.ncclerk.org/'
+  pages:
+    - url: 'https://www.ncclerk.org/electionresults/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-nodaway-county-clerk
+  state: MO
+  name: 'Nodaway County Clerk elections office'
+  site: 'https://nodawaycountymo.us/'
+  pages:
+    - url: 'https://nodawaycountymo.us/past-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-osage-county-clerk
+  state: MO
+  name: 'Osage County Clerk elections office'
+  site: 'https://www.osagecountygov.com/'
+  pages:
+    - url: 'https://www.osagecountygov.com/county_offices/county_clerk/candidate_filing_information.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-pemiscot-county-clerk
+  state: MO
+  name: 'Pemiscot County Clerk elections office'
+  site: 'https://www.pemiscotcounty.org/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-perry-county-clerk
+  state: MO
+  name: 'Perry County Clerk elections office'
+  site: 'https://perrycountymo.us/30/County-Clerk'
+  pages:
+    - url: 'https://perrycountymo.us/521/Candidate-Information'
+      page_kind: candidate_list_page
+    - url: 'https://perrycountymo.us/520/Election-Results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-pettis-county-clerk
+  state: MO
+  name: 'Pettis County Clerk elections office'
+  site: 'https://pettisclerk.gov/'
+  pages:
+    - url: 'https://pettisclerk.gov/pettis-county-past-election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-phelps-county-clerk
+  state: MO
+  name: 'Phelps County Clerk elections office'
+  site: 'https://www.phelpscounty.org/directory/county-clerk/'
+  pages:
+    - url: 'https://www.phelpscounty.org/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-pike-county-clerk
+  state: MO
+  name: 'Pike County Clerk elections office'
+  site: 'https://pikemocountyclerk.org/'
+  pages:
+    - url: 'https://pikemocountyclerk.org/election-results/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-polk-county-clerk
+  state: MO
+  name: 'Polk County Clerk elections office'
+  site: 'https://polkcountymo.gov/'
+  pages:
+    - url: 'https://polkcountymo.gov/county-clerk/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-ralls-county-clerk
+  state: MO
+  name: 'Ralls County Clerk elections office'
+  site: 'https://rallscountymo.gov/elections/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-randolph-county-clerk
+  state: MO
+  name: 'Randolph County Clerk elections office'
+  site: 'https://www.randolphcountyclerkmo.com/'
+  pages:
+    - url: 'https://www.randolphcountyclerkmo.com/candidate-filing'
+      page_kind: candidate_list_page
+    - url: 'https://www.randolphcountyclerkmo.com/election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-ray-county-clerk
+  state: MO
+  name: 'Ray County Clerk elections office'
+  site: 'https://raycountymo.com/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-saline-county-clerk
+  state: MO
+  name: 'Saline County Clerk elections office'
+  site: 'https://www.salinecountyclerk.com/'
+  pages:
+    - url: 'https://www.salinecountyclerk.com/copy-of-elections'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-scotland-county-clerk
+  state: MO
+  name: 'Scotland County Clerk elections office'
+  site: 'https://www.scotlandcountymo.org/elected-officials'
+  pages:
+    - url: 'https://www.scotlandcountymo.org/election-results'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-scott-county-clerk
+  state: MO
+  name: 'Scott County Clerk elections office'
+  site: 'https://www.scottcountymo.com/'
+  pages:
+    - url: 'https://www.scottcountymo.com/elections.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-shannon-county-clerk
+  state: MO
+  name: 'Shannon County Clerk elections office'
+  site: 'https://www.shannoncounty.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-shelby-county-clerk
+  state: MO
+  name: 'Shelby County Clerk elections office'
+  site: 'https://www.shelbycountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
     decision: no_terms_found
 - key: mo-st-charles-county-election-authority
   state: MO
   name: 'St. Charles County Election Authority'
-  site: 'https://www.sccmo.org/167/Election-Results'
-  pages: []
+  site: 'https://www.sccmo.org/410/Election-Authority'
+  pages:
+    - url: 'https://www.sccmo.org/2391/Candidate-Filing-Information'
+      page_kind: candidate_list_page
+    - url: 'https://www.sccmo.org/437/Election-Results'
+      page_kind: notice
   listed_by:
     source: mo-county-election-offices
-    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
-  read_on: '2026-12-21'
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
   terms:
     url: null
-    read_on: '2026-12-21'
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-st-francois-county-clerk
+  state: MO
+  name: 'St. Francois County Clerk elections office'
+  site: 'https://stfrancoiscounty.gov/'
+  pages:
+    - url: 'https://stfrancoiscounty.gov/county-elections/'
+      page_kind: candidate_list_page
+    - url: 'https://stfrancoiscounty.gov/county-elections/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-st-louis-city-board-of-election-commissioners
+  state: MO
+  name: 'St. Louis City Board of Election Commissioners'
+  site: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/index.cfm'
+  pages:
+    - url: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/index.cfm'
+      page_kind: candidate_list_page
+    - url: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
     decision: no_terms_found
 - key: mo-st-louis-county-board-of-elections
   state: MO
@@ -3961,11 +5076,150 @@
       page_kind: notice
   listed_by:
     source: mo-county-election-offices
-    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
-  read_on: '2026-12-21'
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
   terms:
     url: null
-    read_on: '2026-12-21'
+    read_on: '2026-12-27'
+    decision: no_terms_found
+  notes: 'The main county host answers with a challenge page; the results host extcontent.stlouisco.com answers directly.'
+- key: mo-ste-genevieve-county-clerk
+  state: MO
+  name: 'Ste. Genevieve County Clerk elections office'
+  site: 'https://www.stegencounty.gov/elections'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-stone-county-clerk
+  state: MO
+  name: 'Stone County Clerk elections office'
+  site: 'https://stonecountyclerk.com/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-taney-county-clerk
+  state: MO
+  name: 'Taney County Clerk elections office'
+  site: 'https://www.taneycountymo.gov/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-texas-county-clerk
+  state: MO
+  name: 'Texas County Clerk elections office'
+  site: 'https://www.texascountymissouri.gov/government/elected-officials/county-clerk/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-vernon-county-clerk
+  state: MO
+  name: 'Vernon County Clerk elections office'
+  site: 'https://vernoncountymo.org/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-warren-county-clerk
+  state: MO
+  name: 'Warren County Clerk elections office'
+  site: 'https://warrencountymo.org/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-washington-county-clerk
+  state: MO
+  name: 'Washington County Clerk elections office'
+  site: 'https://www.washcoclerkmo.gov/'
+  pages:
+    - url: 'https://www.washcoclerkmo.gov/candidate-information/'
+      page_kind: candidate_list_page
+    - url: 'https://www.washcoclerkmo.gov/candidates-issues-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-webster-county-clerk
+  state: MO
+  name: 'Webster County Clerk elections office'
+  site: 'https://webstercountymo.gov/'
+  pages:
+    - url: 'https://webstercountymo.gov/election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-worth-county-clerk
+  state: MO
+  name: 'Worth County Clerk elections office'
+  site: 'https://liwake.wixsite.com/worthcountymo'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
+    decision: no_terms_found
+- key: mo-wright-county-clerk
+  state: MO
+  name: 'Wright County Clerk elections office'
+  site: 'https://www.wrightcountymo.gov/'
+  pages:
+    - url: 'https://www.wrightcountymo.gov/?p=5647'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority'
+  read_on: '2026-12-27'
+  terms:
+    url: null
+    read_on: '2026-12-27'
     decision: no_terms_found
 - key: ms-state-election-office
   state: MS
@@ -4902,7 +6156,9 @@
   state: SC
   name: 'South Carolina state election office'
   site: 'https://www.scvotes.org/'
-  pages: []
+  pages:
+    - url: 'https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027'
+      page_kind: calendar
   listed_by:
     source: usagov-election-offices
     page: 'https://www.usa.gov/state-election-office'

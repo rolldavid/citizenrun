@@ -17,7 +17,7 @@ import {
   streamTransient,
 } from './batch23-shared.ts';
 import type { PdfLine } from './batch23-shared.ts';
-import { directoryRow, readFailure, words } from './types.ts';
+import { directoryRow, readFailure, rowCarriesContact, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectoryUnitKind } from './types.ts';
 
 export const SOURCE_IDS = ['mn-meeker-townships', 'mn-beltrami-townships'] as const;
@@ -34,7 +34,7 @@ export const MN_BATCH23_CONFIGS: readonly MnSourceConfig[] = [
   {
     key: SOURCE_IDS[0],
     county: 'Meeker',
-    url: 'https://www.meekercountymn.gov/DocumentCenter/View/1764/Township--City-Offices-?bidId=',
+    url: 'https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026',
   },
   {
     key: SOURCE_IDS[1],
@@ -79,10 +79,60 @@ function extractMeekerPerson(raw: string): {
   return { name: words(cutEmail), role, term };
 }
 
+const MEEKER_MONTHS: Readonly<Record<string, string>> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+function extractMeekerEditionIso(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+): string | null {
+  const sampleText = [
+    sourceUrl.replace(/[-_]+/gu, ' '),
+    ...pages.flatMap((p) => p.slice(0, 6).map((line) => words(line.map((it) => it.str).join(' ')))),
+  ].join(' ');
+  const named =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+      sampleText,
+    );
+  if (named?.[1] !== undefined && named[2] !== undefined && named[3] !== undefined) {
+    const month = MEEKER_MONTHS[named[1].toLowerCase()];
+    if (month !== undefined) {
+      return `${named[3]}-${month}-${named[2].padStart(2, '0')}`;
+    }
+  }
+  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(sampleText);
+  return iso?.[0] ?? null;
+}
+
 /**
  * Parses the Meeker County Township & City Officers rotated landscape PDF (2 pages: page 1 lists
- * townships with Supervisors, Clerks, and Treasurers; page 2 lists cities with Council Members,
- * Mayors, and Clerks/Treasurers).
+ * townships with Supervisors, Clerks, and Treasurers; page 2 lists cities with Council Members
+ * and Mayors). Enforces the Minnesota 2027-01-04 city handover guard (no pre-2027-01-05 edition
+ * emits city seats on or after 2027-01-04) and the 2027-03-09 township election turnover hold.
  */
 export function parseMeekerLines(
   pages: readonly (readonly PdfLine[])[],
@@ -91,6 +141,14 @@ export function parseMeekerLines(
 ): DirectoryRow[] {
   const rows: DirectoryRow[] = [];
   const dirKey = SOURCE_IDS[0];
+  const editionIso = extractMeekerEditionIso(pages, sourceUrl);
+  const cityHoldActive =
+    readOn >= '2027-01-04' && (editionIso === null || editionIso <= '2027-01-04');
+  const townTurnoverHoldActive =
+    readOn >= '2027-03-09' && (editionIso === null || editionIso < '2027-03-09');
+  const pushSafe = (row: DirectoryRow) => {
+    if (!rowCarriesContact(row)) rows.push(row);
+  };
 
   for (const [pageIdx, page] of pages.entries()) {
     const isCityPage =
@@ -139,8 +197,10 @@ export function parseMeekerLines(
             const parsed = extractMeekerPerson(supCell);
             const holder = cleanHolder(parsed.name);
             const term = extractTermRange(supTermRaw);
-            if (holder !== null && isTermActive(term.end, readOn, true)) {
-              rows.push(
+            const survivesMarch =
+              !townTurnoverHoldActive || (term.end !== null && term.end > '2027');
+            if (holder !== null && survivesMarch && isTermActive(term.end, readOn, true)) {
+              pushSafe(
                 directoryRow({
                   directory: dirKey,
                   unit: { state: 'MN', county: 'Meeker', kind: 'township', name: cur.name },
@@ -154,6 +214,7 @@ export function parseMeekerLines(
                   sourceUrl,
                   quote: `${cur.name} Township | Supervisor | ${holder.full}${term.end ? ` | ${term.start ?? ''}-${term.end}` : ''}`,
                   readOn,
+                  asOf: editionIso,
                 }),
               );
             }
@@ -169,8 +230,10 @@ export function parseMeekerLines(
             const parsed = extractMeekerPerson(clerkCell);
             const holder = cleanHolder(parsed.name);
             const term = extractTermRange(parsed.term ?? '');
-            if (holder !== null && isTermActive(term.end, readOn, true)) {
-              rows.push(
+            const survivesMarch =
+              !townTurnoverHoldActive || (term.end !== null && term.end > '2027');
+            if (holder !== null && survivesMarch && isTermActive(term.end, readOn, true)) {
+              pushSafe(
                 directoryRow({
                   directory: dirKey,
                   unit: { state: 'MN', county: 'Meeker', kind: 'township', name: cur.name },
@@ -182,6 +245,7 @@ export function parseMeekerLines(
                   sourceUrl,
                   quote: `${cur.name} Township | Clerk | ${holder.full}${term.end ? ` | ${term.start ?? ''}-${term.end}` : ''}`,
                   readOn,
+                  asOf: editionIso,
                 }),
               );
             }
@@ -197,8 +261,10 @@ export function parseMeekerLines(
             const parsed = extractMeekerPerson(treasCell);
             const holder = cleanHolder(parsed.name);
             const term = extractTermRange(parsed.term ?? '');
-            if (holder !== null && isTermActive(term.end, readOn, true)) {
-              rows.push(
+            const survivesMarch =
+              !townTurnoverHoldActive || (term.end !== null && term.end > '2027');
+            if (holder !== null && survivesMarch && isTermActive(term.end, readOn, true)) {
+              pushSafe(
                 directoryRow({
                   directory: dirKey,
                   unit: { state: 'MN', county: 'Meeker', kind: 'township', name: cur.name },
@@ -210,6 +276,7 @@ export function parseMeekerLines(
                   sourceUrl,
                   quote: `${cur.name} Township | Treasurer | ${holder.full}${term.end ? ` | ${term.start ?? ''}-${term.end}` : ''}`,
                   readOn,
+                  asOf: editionIso,
                 }),
               );
             }
@@ -218,6 +285,9 @@ export function parseMeekerLines(
       }
       continue;
     }
+
+    // City page: hold all city rows from pre-2027-01-05 editions once the 2027-01-04 handover begins.
+    if (cityHoldActive) continue;
 
     // City page: Council term [150..205], Council Members [205..515], Mayor term [650..700], Mayors [695..845]
     let currentUnit = '';
@@ -249,7 +319,7 @@ export function parseMeekerLines(
         const holder = cleanHolder(parsed.name);
         const term = extractTermRange(councilTermRaw);
         if (holder !== null && isTermActive(term.end, readOn, true)) {
-          rows.push(
+          pushSafe(
             directoryRow({
               directory: dirKey,
               unit: { state: 'MN', county: 'Meeker', kind: unitKind, name: currentUnit },
@@ -262,6 +332,7 @@ export function parseMeekerLines(
               sourceUrl,
               quote: `City of ${currentUnit} | City Council Member | ${holder.full}${term.end ? ` | ${term.start ?? ''}-${term.end}` : ''}`,
               readOn,
+              asOf: editionIso,
             }),
           );
         }
@@ -274,7 +345,7 @@ export function parseMeekerLines(
         const holder = cleanHolder(parsed.name);
         const term = extractTermRange(mayorTermRaw);
         if (holder !== null && isTermActive(term.end, readOn, true)) {
-          rows.push(
+          pushSafe(
             directoryRow({
               directory: dirKey,
               unit: { state: 'MN', county: 'Meeker', kind: unitKind, name: currentUnit },
@@ -286,6 +357,7 @@ export function parseMeekerLines(
               sourceUrl,
               quote: `City of ${currentUnit} | Mayor | ${holder.full}${term.end ? ` | ${term.start ?? ''}-${term.end}` : ''}`,
               readOn,
+              asOf: editionIso,
             }),
           );
         }

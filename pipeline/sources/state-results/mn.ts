@@ -1,12 +1,31 @@
 // Minnesota Secretary of State official election results parser (`mn-sos-results`):
 // parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`,
 // `local.txt`, `cntyRaces.txt`, and `SDRace.txt`) into `ContestTally` rows, plus the 12-column
-// precinct turnout file (`PctStats.txt`), mapping all 87 county codes (`01`..`87`) to official
-// county names, extracting `(Elect N)` seat counts, placing municipal/school contests by unit
-// code, and splitting partisan contests by party on August primary dates.
+// precinct turnout file (`PctStats.txt`) and 7-column `BallotQuestions.txt`, mapping all 87 county
+// codes (`01`..`87`) to official county names, extracting `(Elect N)` seat counts, keeping 4- and
+// 5-digit school/place codes off `districtText`, dropping township clerk/treasurer elections
+// nullified by same-day Option B/D votes (Minn. Stat. 367.34 / 367.36), and splitting partisan
+// contests by party on August primary dates.
 // Official public government election results export source.
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  MN_VERIFIED_VOID_TOWNSHIP_CONTESTS,
+  classifyMnTownOptionQuestion,
+  extractMnTownOfficerRole,
+  filterVoidMnTownshipTallies,
+  isVoidMnTownshipElectionByCensusKey,
+  parseMnBallotQuestions,
+  resolveMnVoidedTownshipOffices,
+  verifiedVoidMnTownshipRolesByDate,
+} from './mn-void-elections.ts';
+import type {
+  MnBallotQuestionRow,
+  MnTownOfficerRole,
+  MnTownOptionSpec,
+  MnTownQuestionVote,
+  VerifiedVoidMnTownshipContest,
+} from './mn-void-elections.ts';
 import {
   ContestAccumulator,
   cleanCell,
@@ -19,18 +38,43 @@ import { downloadExport } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
+export {
+  MN_VERIFIED_VOID_TOWNSHIP_CONTESTS,
+  classifyMnTownOptionQuestion,
+  extractMnTownOfficerRole,
+  filterVoidMnTownshipTallies,
+  isVoidMnTownshipElectionByCensusKey,
+  parseMnBallotQuestions,
+  resolveMnVoidedTownshipOffices,
+  verifiedVoidMnTownshipRolesByDate,
+};
+export type {
+  MnBallotQuestionRow,
+  MnTownOfficerRole,
+  MnTownOptionSpec,
+  MnTownQuestionVote,
+  VerifiedVoidMnTownshipContest,
+};
+
 export const SOURCE_IDS = ['mn-sos-results'] as const;
 
 const SOURCE_ID = 'mn-sos-results';
 
 /** Official static media files published in each Minnesota election date folder (`YYYYMMDD/`). */
-export const MN_MEDIA_FILES = ['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'PctStats.txt'] as const;
+export const MN_MEDIA_FILES = [
+  'local.txt',
+  'cntyRaces.txt',
+  'SDRace.txt',
+  'PctStats.txt',
+  'BallotQuestions.txt',
+] as const;
 
 /** Base host for Minnesota Secretary of State static election results folders. */
 export const MN_FILES_BASE_URL = 'https://electionresultsfiles.sos.mn.gov';
 
 /** Which Minnesota static media file a payload comes from. */
-export type MnResultsFileKind = 'allracesbycounty' | 'local' | 'cntyRaces' | 'SDRace';
+export type MnResultsFileKind =
+  'allracesbycounty' | 'local' | 'cntyRaces' | 'SDRace' | 'BallotQuestions';
 
 /** Options for parsing one Minnesota semicolon-delimited media results file. */
 export type MnMediaParseOptions = {
@@ -85,12 +129,13 @@ export type MnContestWinners = {
   readonly writeInLead: boolean;
 };
 
-/** Builds the four official Minnesota media file URLs for an ISO election date (`YYYY-MM-DD`). */
+/** Builds the official Minnesota media file URLs for an ISO election date (`YYYY-MM-DD`). */
 export function mnDateFolderUrls(date: string): {
   readonly local: string;
   readonly cntyRaces: string;
   readonly sdRace: string;
   readonly pctStats: string;
+  readonly ballotQuestions: string;
 } {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
     throw new ResultsFormatError(SOURCE_ID, 'election date must be YYYY-MM-DD');
@@ -101,6 +146,7 @@ export function mnDateFolderUrls(date: string): {
     cntyRaces: `${MN_FILES_BASE_URL}/${folder}/cntyRaces.txt`,
     sdRace: `${MN_FILES_BASE_URL}/${folder}/SDRace.txt`,
     pctStats: `${MN_FILES_BASE_URL}/${folder}/PctStats.txt`,
+    ballotQuestions: `${MN_FILES_BASE_URL}/${folder}/BallotQuestions.txt`,
   };
 }
 
@@ -242,11 +288,24 @@ export const MN_RESULT_FILES: readonly {
 
 const MN_MEDIA_COLUMNS = 16;
 const MN_PCT_STATS_COLUMNS = 12;
+const MN_UNIT_CODE_RE = /^\d{4,5}(?:-\d+)?$/u;
+const MN_TOWNSHIP_QUESTION_NAME = /^town(?:ship)?\s+question\b/iu;
+const MN_OPTION_SPEC_MARKER = '__mn_town_option_spec__';
+const MN_QUESTION_VOTE_MARKER = '__mn_town_question_vote__';
 const ELECT_COUNT = /\(Elect\s+(?:up\s+to\s+)?([1-9]\d*)\)/iu;
 const LOCALITY_PAREN = /\(((?:City|Town|Village)\s+of\s+[^()]+|[^()]+\s+(?:Twp\.?|Township))\)/iu;
 const SPECIAL_ELECTION_OFFICE = /\bspecial\s+election\b/iu;
 const MN_AGGREGATE_WRITEIN = /^write[- ]?ins?\**$/iu;
 const MN_QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
+
+/**
+ * True when Minnesota media column 5 holds a 4-digit school/SWCD code or 5-digit city/town MCD
+ * code (e.g. `0319`, `0001`, `00172`, `17000`, `43000-01`) rather than a seat, ward, or
+ * legislative/commissioner district number.
+ */
+export function isMnUnitCode(value: string | null | undefined): boolean {
+  return value !== null && value !== undefined && MN_UNIT_CODE_RE.test(value.trim());
+}
 
 /**
  * Extracts a positive seat count from a Minnesota contest title: `(Elect N)`, `(Elect up to N)`,
@@ -351,7 +410,9 @@ function parseMnMediaLines(
     const countyName = countyId !== '' ? (mnCountyName(countyId) ?? countyId) : null;
     const officeId = cleanCell(cells[3]);
     const officeName = cleanCell(cells[4]);
-    const district = cleanCell(cells[5]) || null;
+    const rawDistrict = cleanCell(cells[5]) || null;
+    const unitCode = rawDistrict !== null && isMnUnitCode(rawDistrict) ? rawDistrict : null;
+    const districtText = unitCode !== null ? null : rawDistrict;
     const rawCandidate = cleanCell(cells[7]);
     const suffix = cleanCell(cells[8]);
     const party = cleanCell(cells[10]);
@@ -381,9 +442,9 @@ function parseMnMediaLines(
     let explicitUnit: string | null = null;
     if (isLocalRow) {
       explicitUnit =
-        lookupUnitName(unitNames, countyId, district) ?? extractMnLocalityFromTitle(officeName);
+        lookupUnitName(unitNames, countyId, rawDistrict) ?? extractMnLocalityFromTitle(officeName);
     } else if (isSchoolRow) {
-      explicitUnit = lookupUnitName(unitNames, countyId, district);
+      explicitUnit = lookupUnitName(unitNames, countyId, rawDistrict);
     } else if (isCountyRow) {
       explicitUnit = countyName;
     }
@@ -391,10 +452,10 @@ function parseMnMediaLines(
     const scopeKey =
       explicitUnit !== null
         ? explicitUnit
-        : isLocalRow && district === null
+        : isLocalRow && rawDistrict === null
           ? (countyName ?? '')
           : '';
-    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${scopeKey}\u0000${contestParty ?? ''}`;
+    const key = `${officeId}\u0000${officeName}\u0000${rawDistrict ?? ''}\u0000${scopeKey}\u0000${contestParty ?? ''}`;
     let entry = contests.get(key);
     if (entry === undefined) {
       const electionLabel = SPECIAL_ELECTION_OFFICE.test(officeName)
@@ -404,9 +465,10 @@ function parseMnMediaLines(
         : defaultElectionLabel;
       entry = {
         contest: new ContestAccumulator(officeName, {
-          districtText: district,
+          districtText,
           partyText: contestParty,
           electionLabel,
+          ...(unitCode !== null ? { unitCode } : {}),
         }),
         unit: explicitUnit,
         choices: new Set<string>(),
@@ -465,6 +527,158 @@ export function parseMnMediaFile(
     throw new ResultsFormatError(SOURCE_ID, 'the file does not match Minnesota media row format');
   }
   return parseMnMediaLines(lines, options);
+}
+
+/**
+ * Extracts YES/NO vote totals for township ballot questions from a Minnesota `local.txt` media
+ * file, keyed by `(officeId, 5-digit MCD code)`.
+ */
+export function extractMnLocalQuestionVotes(text: string): readonly MnTownQuestionVote[] {
+  const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+  const trimmed = stripped.trimStart();
+  if (trimmed === '' || trimmed.startsWith('<')) return [];
+  const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
+  const buckets = new Map<
+    string,
+    { officeId: string; mcdCode: string; yesVotes: number; noVotes: number }
+  >();
+  for (const line of lines) {
+    const cells = line.split(';');
+    if (cells.length !== MN_MEDIA_COLUMNS || cleanCell(cells[0]) !== 'MN') continue;
+    const officeId = cleanCell(cells[3]);
+    const officeName = cleanCell(cells[4]);
+    const mcdCode = cleanCell(cells[5]);
+    const choice = cleanCell(cells[7]).toUpperCase();
+    if (
+      !MN_QUESTION_CHOICES.has(choice) ||
+      !MN_TOWNSHIP_QUESTION_NAME.test(officeName) ||
+      !/^\d{5}$/u.test(mcdCode) ||
+      !/^\d+$/u.test(officeId)
+    ) {
+      continue;
+    }
+    const votes = countCell(SOURCE_ID, cells[13]);
+    if (votes === null || votes < 0) continue;
+    const key = `${mcdCode}:${officeId}`;
+    let entry = buckets.get(key);
+    if (entry === undefined) {
+      entry = { officeId, mcdCode, yesVotes: 0, noVotes: 0 };
+      buckets.set(key, entry);
+    }
+    if (choice === 'YES') entry.yesVotes += votes;
+    else entry.noVotes += votes;
+  }
+  return [...buckets.values()].map((entry) => ({
+    ...entry,
+    passed: entry.yesVotes > entry.noVotes,
+  }));
+}
+
+/**
+ * Computes the township officer roles voided on an election day by joining Minnesota's `local.txt`
+ * YES/NO ballot-question tallies against `BallotQuestions.txt` texts (Minn. Stat. 367.34 / 367.36).
+ */
+export function findMnVoidedTownshipOffices(
+  localText: string,
+  ballotQuestionsText: string,
+): ReadonlyMap<string, ReadonlySet<MnTownOfficerRole>> {
+  const specs: {
+    readonly officeId: string;
+    readonly mcdCode: string;
+    readonly spec: MnTownOptionSpec;
+  }[] = [];
+  for (const row of parseMnBallotQuestions(ballotQuestionsText)) {
+    if (row.mcdCode === null || !/^\d{5}$/u.test(row.mcdCode)) continue;
+    const spec = classifyMnTownOptionQuestion({
+      questionName: row.questionName,
+      title: row.questionTitle,
+      body: row.questionBody,
+    });
+    if (spec !== null) {
+      specs.push({ officeId: row.officeId, mcdCode: row.mcdCode, spec });
+    }
+  }
+  return resolveMnVoidedTownshipOffices(specs, extractMnLocalQuestionVotes(localText));
+}
+
+function encodeMnOptionSpecMarkers(text: string): readonly ContestTally[] {
+  const markers: ContestTally[] = [];
+  for (const row of parseMnBallotQuestions(text)) {
+    if (row.mcdCode === null || !/^\d{5}$/u.test(row.mcdCode)) continue;
+    const spec = classifyMnTownOptionQuestion({
+      questionName: row.questionName,
+      title: row.questionTitle,
+      body: row.questionBody,
+    });
+    if (spec === null) continue;
+    markers.push({
+      contestName: MN_OPTION_SPEC_MARKER,
+      jurisdictionText: null,
+      districtText: null,
+      partyText: row.officeId,
+      electionLabel: `${spec.kind}|${[...spec.roles].sort().join(',')}|${spec.contingentOnQ1 ? 'q1' : ''}`,
+      magnitude: null,
+      candidates: [],
+      writeInTotal: 0,
+      unitCode: row.mcdCode,
+    });
+  }
+  return markers;
+}
+
+function encodeMnQuestionVoteMarkers(text: string): readonly ContestTally[] {
+  return extractMnLocalQuestionVotes(text).map((vote) => ({
+    contestName: MN_QUESTION_VOTE_MARKER,
+    jurisdictionText: null,
+    districtText: null,
+    partyText: vote.officeId,
+    electionLabel: vote.passed ? 'passed' : 'failed',
+    magnitude: null,
+    candidates: [],
+    writeInTotal: 0,
+    unitCode: vote.mcdCode,
+  }));
+}
+
+function decodeMnOptionSpec(tally: ContestTally): {
+  readonly officeId: string;
+  readonly mcdCode: string;
+  readonly spec: MnTownOptionSpec;
+} | null {
+  if (tally.contestName !== MN_OPTION_SPEC_MARKER) return null;
+  const officeId = tally.partyText;
+  const mcdCode = tally.unitCode ?? null;
+  const encoded = tally.electionLabel;
+  if (officeId === null || mcdCode === null || encoded === null) return null;
+  const [kindRaw, rolesRaw, contRaw] = encoded.split('|');
+  if (kindRaw !== 'option_b' && kindRaw !== 'option_d') return null;
+  const roles = (rolesRaw ?? '')
+    .split(',')
+    .filter(
+      (role): role is MnTownOfficerRole =>
+        role === 'clerk' || role === 'treasurer' || role === 'clerk-treasurer',
+    );
+  if (roles.length === 0) return null;
+  return {
+    officeId,
+    mcdCode,
+    spec: { kind: kindRaw, roles, contingentOnQ1: contRaw === 'q1' },
+  };
+}
+
+function decodeMnQuestionVote(tally: ContestTally): MnTownQuestionVote | null {
+  if (tally.contestName !== MN_QUESTION_VOTE_MARKER) return null;
+  const officeId = tally.partyText;
+  const mcdCode = tally.unitCode ?? null;
+  if (officeId === null || mcdCode === null) return null;
+  const passed = tally.electionLabel === 'passed';
+  return { officeId, mcdCode, yesVotes: passed ? 1 : 0, noVotes: passed ? 0 : 1, passed };
+}
+
+function isMnInternalQuestionMarker(tally: ContestTally): boolean {
+  return (
+    tally.contestName === MN_OPTION_SPEC_MARKER || tally.contestName === MN_QUESTION_VOTE_MARKER
+  );
 }
 
 /**
@@ -667,8 +881,9 @@ export function mnContestWinners(
 
 /**
  * Parses files of a Minnesota election date folder (`allracesbycounty.txt` OR `cntyRaces.txt` —
- * never both — alongside `local.txt`, `SDRace.txt`, and `PctStats.txt`), returning deduplicated
- * contest tallies and turnout summaries.
+ * never both — alongside `local.txt`, `SDRace.txt`, `PctStats.txt`, and `BallotQuestions.txt`),
+ * returning deduplicated contest tallies (with township clerk/treasurer elections voided by
+ * same-day Option B/D votes removed) and turnout summaries.
  */
 export function parseMnElectionFolder(input: {
   readonly date?: string;
@@ -677,6 +892,7 @@ export function parseMnElectionFolder(input: {
   readonly cntyRaces?: string;
   readonly sdRace?: string;
   readonly pctStats?: string;
+  readonly ballotQuestions?: string;
   readonly unitNames?: ReadonlyMap<string, string>;
 }): {
   readonly tallies: readonly ContestTally[];
@@ -690,15 +906,24 @@ export function parseMnElectionFolder(input: {
       'never read both allracesbycounty.txt and cntyRaces.txt for the same election date',
     );
   }
+  const voidedByUnitCode =
+    input.local !== undefined && input.ballotQuestions !== undefined
+      ? findMnVoidedTownshipOffices(input.local, input.ballotQuestions)
+      : input.date !== undefined
+        ? verifiedVoidMnTownshipRolesByDate(input.date)
+        : new Map<string, ReadonlySet<MnTownOfficerRole>>();
   const byKey = new Map<string, ContestTally>();
   const ingest = (fileKind: MnResultsFileKind, content: string | undefined): void => {
     if (content === undefined) return;
-    for (const tally of parseMnMediaFile(content, {
+    const parsed = parseMnMediaFile(content, {
       ...(input.date === undefined ? {} : { date: input.date }),
       fileKind,
       ...(input.unitNames === undefined ? {} : { unitNames: input.unitNames }),
-    })) {
-      const key = `${tally.contestName}\u0000${tally.jurisdictionText ?? ''}\u0000${tally.districtText ?? ''}\u0000${tally.partyText ?? ''}`;
+    });
+    const tallies =
+      fileKind === 'local' ? filterVoidMnTownshipTallies(parsed, voidedByUnitCode) : parsed;
+    for (const tally of tallies) {
+      const key = `${tally.contestName}\u0000${tally.jurisdictionText ?? ''}\u0000${tally.districtText ?? ''}\u0000${tally.unitCode ?? ''}\u0000${tally.partyText ?? ''}`;
       if (!byKey.has(key)) {
         byKey.set(key, tally);
       }
@@ -836,33 +1061,95 @@ export function parseMnText(
   );
 }
 
-/** Official Minnesota November general and August primary/special election dates (2022–2026). */
-export const MN_ELECTION_DATES: readonly string[] = Object.freeze([
-  '2022-08-09',
-  '2022-11-08',
-  '2023-08-08',
-  '2023-11-07',
-  '2024-08-13',
-  '2024-11-05',
-  '2025-08-12',
-  '2025-11-04',
-  '2026-08-11',
-  '2026-11-03',
-]);
+const MN_RESULTS_FIRST_YEAR = 2022;
+const MN_UNIFORM_DATES_START_YEAR = 2027;
+const MN_LISTED_DATES_END_YEAR = 2027;
+
+function isoDateUtc(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** The `n`th occurrence of `weekday` (0 = Sunday .. 6 = Saturday) in 1-based `month` of `year`. */
+function nthWeekdayIso(year: number, month: number, weekday: number, n: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  return isoDateUtc(year, month, 1 + offset + (n - 1) * 7);
+}
+
+/** First Tuesday after the first Monday in November (general election day). */
+function novemberElectionIso(year: number): string {
+  const firstDow = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const firstMonday = 1 + ((1 - firstDow + 7) % 7);
+  return isoDateUtc(year, 11, firstMonday + 1);
+}
+
+/**
+ * Official Minnesota uniform election dates for one year (Minn. Stat. 205.10, subd. 3a):
+ * - 2022–2026: the regular August primary and November general folders published by MN SOS.
+ * - 2027+: all five statutory uniform election dates (second Tuesday in February, April, May,
+ *   and August, plus the first Tuesday after the first Monday in November). Spring dates with no
+ *   special election return HTTP 404, which `fetchDate` treats as unpublished.
+ */
+export function mnUniformElectionDatesForYear(year: number): readonly string[] {
+  if (!Number.isInteger(year) || year < MN_RESULTS_FIRST_YEAR) {
+    return [];
+  }
+  const august = nthWeekdayIso(year, 8, 2, 2);
+  const november = novemberElectionIso(year);
+  if (year < MN_UNIFORM_DATES_START_YEAR) {
+    return [august, november];
+  }
+  return [
+    nthWeekdayIso(year, 2, 2, 2),
+    nthWeekdayIso(year, 4, 2, 2),
+    nthWeekdayIso(year, 5, 2, 2),
+    august,
+    november,
+  ];
+}
+
+/**
+ * Computes every Minnesota results date from 2022 through `today` using the Minn. Stat. 205.10,
+ * subd. 3a calendar rule so 2027 and later years need no manual date-list updates.
+ */
+export function mnElectionDatesUpTo(today: string): readonly string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(today)) {
+    return [];
+  }
+  const endYear = Number(today.slice(0, 4));
+  const out: string[] = [];
+  for (let year = MN_RESULTS_FIRST_YEAR; year <= endYear; year += 1) {
+    for (const date of mnUniformElectionDatesForYear(year)) {
+      if (date <= today) out.push(date);
+    }
+  }
+  return out;
+}
+
+/** Official Minnesota election dates (2022–2027), computed from Minn. Stat. 205.10, subd. 3a. */
+export const MN_ELECTION_DATES: readonly string[] = Object.freeze(
+  Array.from(
+    { length: MN_LISTED_DATES_END_YEAR - MN_RESULTS_FIRST_YEAR + 1 },
+    (_, offset) => MN_RESULTS_FIRST_YEAR + offset,
+  ).flatMap((year) => mnUniformElectionDatesForYear(year)),
+);
 
 /**
  * Static media files to download for one Minnesota election date.
- * Even-year `allracesbycounty.txt` already includes every county race, so `cntyRaces.txt` is only
- * needed on odd-year dates that publish no `allracesbycounty.txt`.
+ * Regular even-year August and November folders publish `allracesbycounty.txt` (which includes
+ * county races); odd-year elections and spring uniform special election dates publish
+ * `cntyRaces.txt` instead. `BallotQuestions.txt` is always fetched so passed township Option B
+ * and Option D questions nullify same-day clerk/treasurer contests (Minn. Stat. 367.34 / 367.36).
  */
 export function mnExportFilesForDate(date: string): readonly string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
     throw new ResultsFormatError(SOURCE_ID, 'election date must be YYYY-MM-DD');
   }
   const year = Number(date.slice(0, 4));
-  return year % 2 === 0
-    ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt']
-    : ['local.txt', 'cntyRaces.txt', 'SDRace.txt'];
+  const month = Number(date.slice(5, 7));
+  return year % 2 === 0 && (month === 8 || month === 11)
+    ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt', 'BallotQuestions.txt']
+    : ['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'BallotQuestions.txt'];
 }
 
 function fileKindFromStored(stored: StoredExport): MnResultsFileKind | undefined {
@@ -875,6 +1162,7 @@ function fileKindFromStored(stored: StoredExport): MnResultsFileKind | undefined
     if (name.endsWith('cntyraces.txt')) return 'cntyRaces';
     if (name.endsWith('sdrace.txt')) return 'SDRace';
     if (name.endsWith('allracesbycounty.txt')) return 'allracesbycounty';
+    if (name.endsWith('ballotquestions.txt')) return 'BallotQuestions';
   }
   return undefined;
 }
@@ -887,10 +1175,10 @@ export const SOURCE: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   backfillListedDates: true,
-  parserVersion: 5,
+  parserVersion: 6,
 
   listDates(ctx: RunContext): Promise<readonly string[] | null> {
-    return Promise.resolve(MN_ELECTION_DATES.filter((date) => date <= ctx.today));
+    return Promise.resolve(mnElectionDatesUpTo(ctx.today));
   },
 
   expectedExportUrls(date: string): readonly string[] {
@@ -925,14 +1213,65 @@ export const SOURCE: StateResultsSource = {
     const fileKind = fileKindFromStored(stored);
     return Promise.resolve().then(() => {
       const text = decodeText(raw);
+      if (fileKind === 'BallotQuestions') {
+        return encodeMnOptionSpecMarkers(text);
+      }
       const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
       const firstLine = stripped.split(/\r?\n/u).find((line) => line.trim() !== '');
+      if (fileKind === 'local') {
+        const tallies = parseMnMediaFile(text, { date: stored.date, fileKind: 'local' });
+        const markers = encodeMnQuestionVoteMarkers(text);
+        return markers.length === 0 ? tallies : [...tallies, ...markers];
+      }
       if (fileKind !== undefined && firstLine !== undefined && isMnMediaRow(firstLine.split(';'))) {
         return parseMnMediaFile(text, { date: stored.date, fileKind });
       }
       return fileKind === undefined
         ? parseMnText(text, MN_RESULTS_LAYOUTS, stored.date)
         : parseMnMediaFile(text, { date: stored.date, fileKind });
+    });
+  },
+
+  aggregateDateExports(exports) {
+    const specs: {
+      readonly officeId: string;
+      readonly mcdCode: string;
+      readonly spec: MnTownOptionSpec;
+    }[] = [];
+    const votes: MnTownQuestionVote[] = [];
+    let hasBallotQuestionsFile = false;
+    let electionDate: string | null = null;
+
+    for (const item of exports) {
+      electionDate ??= item.stored.date;
+      if (fileKindFromStored(item.stored) === 'BallotQuestions') {
+        hasBallotQuestionsFile = true;
+      }
+      for (const tally of item.tallies) {
+        const spec = decodeMnOptionSpec(tally);
+        if (spec !== null) {
+          specs.push(spec);
+          continue;
+        }
+        const vote = decodeMnQuestionVote(tally);
+        if (vote !== null) {
+          votes.push(vote);
+        }
+      }
+    }
+
+    const voidedByUnitCode = hasBallotQuestionsFile
+      ? resolveMnVoidedTownshipOffices(specs, votes)
+      : electionDate !== null
+        ? verifiedVoidMnTownshipRolesByDate(electionDate)
+        : new Map<string, ReadonlySet<MnTownOfficerRole>>();
+
+    return exports.map((item) => {
+      const cleaned = item.tallies.filter((tally) => !isMnInternalQuestionMarker(tally));
+      return {
+        ...item,
+        tallies: filterVoidMnTownshipTallies(cleaned, voidedByUnitCode),
+      };
     });
   },
 

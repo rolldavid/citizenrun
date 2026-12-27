@@ -99,7 +99,7 @@ let merged: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
-  fragment = await fragmentTemplateForTest(FRAGMENT);
+  fragment = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   rules = composeStateRules({
     state: 'MT',
     holidays: (year) => ({ state: 'MT', year, holidays: federalHolidays(year) }),
@@ -174,6 +174,7 @@ describe('Montana courts family', () => {
         'eligibility_common',
         'federal',
         'government_types:county',
+        'government_types:municipality',
         'legislature',
         'parties_with_primaries',
         'party_committee',
@@ -184,8 +185,8 @@ describe('Montana courts family', () => {
 
   it('every schedule and track set of the fragment is the part own, and each is named', () => {
     const entries = courtEntries();
-    // The chief justice, six numbered justices, 53 district departments and the justice of the peace.
-    expect(entries).toHaveLength(61);
+    // The chief justice, six numbered justices, 53 district departments, 4 county JP entries, and 2 consolidated city-county JP entries.
+    expect(entries).toHaveLength(66);
     const named = new Set(entries.flatMap((e) => [e.schedule, e.track_set]));
     expect([...named].sort()).toEqual(
       [...new Set([...mtCourtsPart.schedules, ...mtCourtsPart.trackSets])].sort(),
@@ -246,22 +247,29 @@ describe('Montana courts family', () => {
     expect(courtEntries().every((e) => e.partisan?.value === false)).toBe(true);
   });
 
-  it('a justice of the peace is the county type entry of a body each county sets', () => {
+  it('justices of the peace carry verified court counts from the 2026 ballot while keeping Roosevelt as a placeholder', () => {
     const county = fragment.template.government_types.find((t) => t.key === 'county');
     const jp = county?.offices.find((o) => o.key === 'justice-of-the-peace');
     expect(jp).toMatchObject({
       office_type: 'trial-judge',
-      applies_to: null,
       title: '{jurisdiction} Justice of the Peace',
-      seats: { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
+      seats: { arrangement: 'at_large', district_count: null, label_pattern: null },
       body_size: null,
       stagger: [],
       schedule: 'mt_court_jp',
       track_set: 'mt_court_judicial',
-      placeholder: true,
     });
+    expect(jp?.seats.count?.value).toBe(1);
+    expect(jp?.placeholder).toBeUndefined();
     expect(jp?.term_years?.value).toBe(4);
     expect(jp?.term_start?.value).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+    const roosevelt = county?.offices.find((o) => o.key === 'justice-of-the-peace-roosevelt');
+    expect(roosevelt).toMatchObject({
+      office_type: 'trial-judge',
+      applies_to: { name_pattern: '^Roosevelt County$' },
+      seats: { arrangement: 'at_large', count: null },
+      placeholder: true,
+    });
   });
 
   it('the department elected in 2026 is next elected in 2032, and a department no source dates has no contest', () => {
@@ -315,10 +323,23 @@ describe('Montana courts family', () => {
       ].sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)),
     );
     expect(courtOffices('census:169404')).toEqual([
-      ['Beaverhead County Justice of the Peace', 'trial-judge', 1, true, 'tiger:county:30001'],
+      ['Beaverhead County Justice of the Peace', 'trial-judge', 1, false, 'tiger:county:30001'],
     ]);
     expect(courtOffices('census:169433')).toEqual([
-      ['Yellowstone County Justice of the Peace', 'trial-judge', 1, true, 'tiger:county:30111'],
+      [
+        'Yellowstone County Justice of the Peace, Department 1',
+        'trial-judge',
+        1,
+        false,
+        'tiger:county:30111',
+      ],
+      [
+        'Yellowstone County Justice of the Peace, Department 2',
+        'trial-judge',
+        1,
+        false,
+        'tiger:county:30111',
+      ],
     ]);
   });
 
@@ -451,17 +472,22 @@ describe('Montana statute pass, court', () => {
       [THIRTEENTH_4, 'trial-judge', 1, 6, false, 'county_union:MT:court-district-13'],
       [FIFTH_1, 'trial-judge', 1, 6, false, 'county_union:MT:court-district-5'],
     ]);
-    // The 13th district's ten departments (MCA 3-5-102) sit on the one union, none on the county.
+    // The 13th district's ten departments (MCA 3-5-102) sit on the one union; Yellowstone County
+    // holds only its two Justice of the Peace departments, never a district court judge.
     expect(
       officesOf(merged, 'state:MT').filter(
         (o) => o.district_key === 'county_union:MT:court-district-13',
       ),
     ).toHaveLength(10);
     expect(
-      officesOf(merged, 'census:169433').filter(
-        (o) => o.office_type_id === 'trial-judge' && !o.placeholder,
-      ),
-    ).toEqual([]);
+      officesOf(merged, 'census:169433')
+        .filter((o) => o.office_type_id === 'trial-judge' && !o.placeholder)
+        .map((o) => o.title)
+        .sort(),
+    ).toEqual([
+      'Yellowstone County Justice of the Peace, Department 1',
+      'Yellowstone County Justice of the Peace, Department 2',
+    ]);
     // Each department's roster is its district's page on the judicial branch's court locator.
     const departments = fragment.template.statewide.filter((e) => e.office_type === 'trial-judge');
     expect(departments).toHaveLength(53);
@@ -476,13 +502,13 @@ describe('Montana statute pass, court', () => {
   });
 
   it('courts of one county are county offices', () => {
-    // The justices of the peace are elected by the county (MCA 3-10-201(1)); the board sets their
-    // number (3-10-101(1)), so each county holds the entry's placeholder office on its own district.
+    // The justices of the peace are elected by the county (MCA 3-10-201(1)); Beaverhead holds one
+    // justice court on its county district.
     expect(
       officesOf(merged, 'census:169404')
         .filter((o) => o.office_type_id === 'trial-judge')
         .map((o) => [o.title, o.seats, o.placeholder, o.partisan, o.district_key]),
-    ).toEqual([['Beaverhead County Justice of the Peace', 1, true, false, 'tiger:county:30001']]);
+    ).toEqual([['Beaverhead County Justice of the Peace', 1, false, false, 'tiger:county:30001']]);
   });
 
   it('statute powers carry their quotes', () => {
@@ -492,11 +518,11 @@ describe('Montana statute pass, court', () => {
     for (const title of [THIRTEENTH_4, FIFTH_1]) {
       expect(powersOf(mergedOffice('state:MT', title).slug), title).toEqual([FELONY, EVICTION]);
     }
-    // The justice of the peace's entry is quoted too, but its placeholder office has no row
-    // (PIPE-expand step 2); a supreme court seat has none: no power id fits its appellate
-    // jurisdiction (Mont. Const. art. VII, sec. 2) and state-appellate-judge has no default.
     const jp = mergedOffice('census:169404', 'Beaverhead County Justice of the Peace');
-    expect(powersOf(jp.slug)).toEqual([]);
+    expect(powersOf(jp.slug).map((p) => [p.power_id, p.relevance])).toEqual([
+      ['bail-and-sentencing', 2],
+      ['housing-court', 2],
+    ]);
     const county = fragment.template.government_types.find((t) => t.key === 'county');
     expect(
       county?.offices
@@ -547,7 +573,7 @@ describe('Montana statute pass, court', () => {
     // yes share that retains, so no court entry carries a threshold.
     expect(merged.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
     const courts = courtEntries();
-    expect(courts).toHaveLength(61);
+    expect(courts).toHaveLength(66);
     expect(courts.every((e) => e.retention === null)).toBe(true);
   });
 });

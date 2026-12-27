@@ -46,6 +46,43 @@ function dayNumber(isoDate: string): number {
   return Date.parse(`${isoDate}T00:00:00.000Z`) / MS_PER_DAY;
 }
 
+/** Normalizes a seat/district/place label into a stable kebab-case key segment, or null if absent. */
+export function normalizeSeatKeyPart(seat: string | null | undefined): string | null {
+  if (seat === null || seat === undefined) return null;
+  const normalized = seat
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '');
+  return normalized === '' ? null : normalized;
+}
+
+/**
+ * Builds the canonical statewide officer key including the seat segment when present so
+ * multi-seat commissions and boards never collapse distinct seats into one person.
+ */
+export function statewideSeatKey(state: string, officeKey: string, seat?: string | null): string {
+  const stateUpper = state.toUpperCase();
+  const seatPart = normalizeSeatKeyPart(seat);
+  if (seatPart === null) {
+    return `${stateUpper}:${officeKey}`;
+  }
+  const suffix = `-${seatPart}`;
+  const baseOfficeKey =
+    officeKey.endsWith(suffix) && officeKey.length > suffix.length
+      ? officeKey.slice(0, -suffix.length)
+      : officeKey;
+  return `${stateUpper}:${baseOfficeKey}:${seatPart}`;
+}
+
+function stripSeatFromTitle(title: string, seat: string | null): string {
+  if (seat === null) return title.toLowerCase().trim();
+  const escaped = seat.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return title
+    .replace(new RegExp(`[,\\-–—\\s]+${escaped}\\s*$`, 'iu'), '')
+    .toLowerCase()
+    .trim();
+}
+
 /** Extracts a normalized lowercase surname for suffix/nickname-tolerant person comparison. */
 export function familyNameKey(fullName: string): string {
   const cleaned = fullName
@@ -208,7 +245,7 @@ export function evaluateIncomingHandover(
     return {
       status: 'held_pending_office_page',
       conflict: {
-        entity_key: `${record.state}:${record.officeKey}`,
+        entity_key: statewideSeatKey(record.state, record.officeKey, record.seat),
         field: 'officeholder_handover',
         source_a: opts.officePageUrl ?? 'official_office_page',
         value_a: opts.currentHolderName,
@@ -247,7 +284,11 @@ export function buildIncomingStatewideRecords(input: {
     if (looksPersonal(officer.holder.full) || looksPersonal(officer.office)) continue;
 
     const keyNorm = officer.office.toLowerCase().trim();
-    const entry = input.entriesByOfficeTitle.get(keyNorm) ?? null;
+    const baseTitleNorm = stripSeatFromTitle(officer.office, officer.seat);
+    const entry =
+      input.entriesByOfficeTitle.get(keyNorm) ??
+      input.entriesByOfficeTitle.get(baseTitleNorm) ??
+      null;
     const resolved = resolveIncomingStartDate(officer, entry, input.electionYear, {
       electionDate: input.electionDate ?? null,
     });
@@ -265,7 +306,7 @@ export function buildIncomingStatewideRecords(input: {
       resolved.listedStartDate !== null
     ) {
       dateDiscrepancies.push({
-        entity_key: `${stateUpper}:${officeKey}`,
+        entity_key: statewideSeatKey(stateUpper, officeKey, officer.seat),
         field: 'incoming_term_start',
         source_a: resolved.statutorySourceUrl ?? resolved.statutoryCitation ?? 'cited_statute',
         value_a: resolved.startDate,
@@ -304,6 +345,8 @@ export type PrimaryStatewideSeatState = {
   readonly state: string;
   readonly officeKey: string;
   readonly officeTitle: string;
+  /** Distinguishing seat, district, place, or role on a multi-seat board; null/omitted for single-seat offices. */
+  readonly seat?: string | null;
   readonly holderName: string | null;
   readonly party: StatewideParty | null;
   readonly since: string | null;
@@ -350,13 +393,28 @@ export function reconcileStatewideSecondSource(input: {
   readonly associationHolders: readonly StatewideAssociationHolder[];
   readonly listedHolders: readonly StatewideListedHolder[];
 }): SecondSourceReconciliationResult {
-  const bySeatKey = new Map<string, PrimaryStatewideSeatState>(
-    input.primarySeats.map((seat) => [`${seat.state.toUpperCase()}:${seat.officeKey}`, seat]),
-  );
+  const bySeatKey = new Map<string, PrimaryStatewideSeatState>();
+  const ambiguousKeys = new Set<string>();
+  const primaryKeys: string[] = [];
+
+  for (const seat of input.primarySeats) {
+    const key = statewideSeatKey(seat.state, seat.officeKey, seat.seat);
+    primaryKeys.push(key);
+    if (bySeatKey.has(key)) {
+      // Never collapse multiple seats that share an unseated key into one person.
+      ambiguousKeys.add(key);
+    } else {
+      bySeatKey.set(key, seat);
+    }
+  }
+  for (const key of ambiguousKeys) {
+    bySeatKey.delete(key);
+  }
 
   type CandidateEvidence = {
     readonly state: string;
     readonly officeKey: string;
+    readonly seat: string | null;
     readonly holderName: string;
     readonly party: StatewideParty | null;
     readonly since: string | null;
@@ -369,6 +427,7 @@ export function reconcileStatewideSecondSource(input: {
     evidence.push({
       state: assoc.state.toUpperCase(),
       officeKey: ROLE_TO_OFFICE_KEY[assoc.role],
+      seat: null,
       holderName: assoc.holder.full,
       party: assoc.party,
       since: null,
@@ -380,6 +439,7 @@ export function reconcileStatewideSecondSource(input: {
     evidence.push({
       state: listed.state.toUpperCase(),
       officeKey: officeKeyFromTitle(listed.office),
+      seat: listed.seat,
       holderName: listed.holder.full,
       party: listed.party,
       since: listed.tookOffice,
@@ -392,8 +452,27 @@ export function reconcileStatewideSecondSource(input: {
   const conflicts: StatewideConflictRow[] = [];
 
   for (const item of evidence) {
-    const key = `${item.state}:${item.officeKey}`;
-    const seat = bySeatKey.get(key);
+    const primaryKey = statewideSeatKey(item.state, item.officeKey, item.seat);
+    let key = primaryKey;
+    let seat = bySeatKey.get(key);
+    if (!seat && item.seat !== null) {
+      // Support template keys that embed the seat segment with a hyphen (e.g. `board-of-education-district-2`)
+      // when primarySeats left `seat` unset. Never fall back to an unseated multi-member key.
+      const seatPart = normalizeSeatKeyPart(item.seat);
+      if (seatPart !== null) {
+        const suffix = `-${seatPart}`;
+        const baseOfficeKey =
+          item.officeKey.endsWith(suffix) && item.officeKey.length > suffix.length
+            ? item.officeKey.slice(0, -suffix.length)
+            : item.officeKey;
+        const dashKey = `${item.state}:${baseOfficeKey}-${seatPart}`;
+        const dashSeat = bySeatKey.get(dashKey);
+        if (dashSeat !== undefined) {
+          key = dashKey;
+          seat = dashSeat;
+        }
+      }
+    }
     if (!seat) continue;
 
     if (seat.holderName === null) {
@@ -442,9 +521,10 @@ export function reconcileStatewideSecondSource(input: {
   }
 
   return {
-    seats: input.primarySeats.map(
-      (s) => bySeatKey.get(`${s.state.toUpperCase()}:${s.officeKey}`) ?? s,
-    ),
+    seats: input.primarySeats.map((s, idx) => {
+      const key = primaryKeys[idx] ?? statewideSeatKey(s.state, s.officeKey, s.seat);
+      return ambiguousKeys.has(key) ? s : (bySeatKey.get(key) ?? s);
+    }),
     filledHolders,
     filledCells,
     conflicts,

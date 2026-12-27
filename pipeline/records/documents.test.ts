@@ -27,6 +27,7 @@ import {
   makeDocumentsStage,
   unknownFdCodes,
 } from './documents.ts';
+import { buildPeopleFacts } from './own-words-people.ts';
 import {
   ANN,
   CASEY,
@@ -514,6 +515,202 @@ describe('records-documents for WA', () => {
     expect(decisions).toEqual([
       [['Casey Fixturebrook'], true],
       [['Drew Fixturemont'], false],
+    ]);
+  });
+
+  it('links WA F-1 current and earlier yearly statements by seat + name and exact person_id while keeping enforcement alias-only', async () => {
+    const bucket = createMemoryBucket();
+    const waPeople = buildPeopleFacts({
+      fullVersion: 'fixture-wa',
+      people: [
+        {
+          source_key: 'roster:wa-duvall-council:sara-taylor',
+          name: 'Sara Taylor',
+          last_name: 'Taylor',
+          party: null,
+          website: null,
+        },
+        {
+          source_key: 'roster:wa-benton-pud:jeffrey-hall',
+          name: 'Jeffrey Hall',
+          last_name: 'Hall',
+          party: null,
+          website: null,
+        },
+      ],
+      jurisdictions: [
+        { source_key: 'census:wa-duvall', name: 'Duvall city', state: 'WA', kind: 'city' },
+        {
+          source_key: 'census:wa-benton-pud',
+          name: 'Benton PUD 01',
+          state: 'WA',
+          kind: 'special_district',
+        },
+      ],
+      offices: [
+        {
+          source_key: 'wa-duvall-city-council-pos-3',
+          office_type_id: 'city-council',
+          jurisdiction_key: 'census:wa-duvall',
+          title: 'Duvall City Council',
+        },
+        {
+          source_key: 'wa-benton-pud-pos-2',
+          office_type_id: 'public-power-board',
+          jurisdiction_key: 'census:wa-benton-pud',
+          title: 'Benton PUD Commissioner',
+        },
+      ],
+      officeholders: [
+        {
+          person_key: 'roster:wa-duvall-council:sara-taylor',
+          office_key: 'wa-duvall-city-council-pos-3',
+          seat_label: 'Position 3',
+          until: null,
+        },
+        {
+          person_key: 'roster:wa-benton-pud:jeffrey-hall',
+          office_key: 'wa-benton-pud-pos-2',
+          seat_label: 'Position 2',
+          until: null,
+          field_meta: {
+            person: {
+              source_url:
+                'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136547',
+            },
+          },
+        },
+      ],
+    });
+
+    const { deps } = fixtureDocumentsDeps({
+      over: {
+        people: () => Promise.resolve(waPeople),
+        aliases: () => [],
+        readWaEnforcement: () =>
+          Promise.resolve({
+            documents: [
+              {
+                publisher: 'wa-pdc-enforcement',
+                documentId: '1'.repeat(40),
+                kind: 'state_final_order',
+                title: 'Statement of understanding',
+                publishedOn: '2026-11-20',
+                documentUrl:
+                  'https://wapdc-document-images-prod.s3.us-west-2.amazonaws.com/enforcement/1.pdf',
+                sourceUrl:
+                  'https://www.pdc.wa.gov/rules-enforcement/enforcement/enforcement-cases/1',
+                textSha256: sha256('Sara Taylor resolved the enforcement matter.'),
+                disposition: 'Resolved through Statement of Understanding (SOU)',
+                namedPersons: ['Sara Taylor'],
+              },
+            ],
+            listings: [],
+            seen: [],
+            changed: true,
+            counts: {
+              cases: 1,
+              open: 0,
+              unknownStatus: 0,
+              noDocument: 0,
+              fetched: 1,
+              reused: 0,
+              scanned: 0,
+              unreadable: 0,
+              textNotRead: 0,
+              statements: 0,
+              statementsSkipped: 0,
+            },
+            faults: [],
+          }),
+        readWaStatements: () =>
+          Promise.resolve({
+            statements: [
+              // 2026 current filing linked by (state, seat/office, full name).
+              {
+                publisher: 'wa-pdc-f1',
+                kind: 'statement_of_economic_interest',
+                documentId: '136546',
+                personId: '51121',
+                filerName: 'Sara Taylor',
+                seats: [
+                  {
+                    state: 'WA',
+                    officeTypeId: 'city-council',
+                    officeTitle: 'City Council Member',
+                    jurisdictionName: 'Duvall',
+                    seatLabel: 'Position 3',
+                  },
+                ],
+                year: 2026,
+                filedOn: '2026-12-22',
+                documentUrl:
+                  'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136546',
+                sourceUrl: 'https://data.wa.gov/d/ehbc-shxw',
+              },
+              // Earlier 2019 filing (no offices array, www.pdc.wa.gov host, legacy surname-first)
+              // linked via exact person_id=51121 proven by the 2026 filing!
+              {
+                publisher: 'wa-pdc-f1',
+                kind: 'statement_of_economic_interest',
+                documentId: '10001',
+                personId: '51121',
+                filerName: 'TAYLOR SARA',
+                year: 2019,
+                filedOn: '2020-03-15',
+                documentUrl: 'https://www.pdc.wa.gov/browse/request-agency-records',
+                sourceUrl: 'https://data.wa.gov/d/ehbc-shxw',
+              },
+              // 2026 filing linked via exact statement URL proof on the officeholder.
+              {
+                publisher: 'wa-pdc-f1',
+                kind: 'statement_of_economic_interest',
+                documentId: '136547',
+                personId: '5987',
+                filerName: 'Jeffrey Hall',
+                year: 2025,
+                filedOn: '2026-12-23',
+                documentUrl:
+                  'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136547',
+                sourceUrl: 'https://data.wa.gov/d/ehbc-shxw',
+              },
+              // Earlier 2018 filing for person_id=5987.
+              {
+                publisher: 'wa-pdc-f1',
+                kind: 'statement_of_economic_interest',
+                documentId: '9001',
+                personId: '5987',
+                filerName: 'Jeffrey Hall',
+                year: 2018,
+                filedOn: '2019-04-01',
+                documentUrl: 'https://www.pdc.wa.gov/browse/request-agency-records',
+                sourceUrl: 'https://data.wa.gov/d/ehbc-shxw',
+              },
+            ],
+            listings: [],
+            changed: true,
+            counts: {},
+            faults: [],
+          }),
+      },
+    });
+
+    const run = await runStage(
+      makeDocumentsStage(deps, { ifChanged: false }),
+      context(bucket).ctx,
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    const rows = await rowsOf(bucket, 'WA');
+    // Enforcement order MUST NOT link without a reviewed alias!
+    expect(rows.filter((r) => r.family === 'ethics')).toEqual([]);
+    // All 4 F-1 statements (2 current + 2 earlier years) link cleanly to their exact holders!
+    expect(rows.map((r) => [r.source_key, r.person_key, r.report_year, r.match_basis])).toEqual([
+      ['doc:wa-pdc-f1:10001', 'roster:wa-duvall-council:sara-taylor', 2019, 'state_district_name'],
+      ['doc:wa-pdc-f1:136546', 'roster:wa-duvall-council:sara-taylor', 2026, 'state_district_name'],
+      ['doc:wa-pdc-f1:136547', 'roster:wa-benton-pud:jeffrey-hall', 2025, 'state_district_name'],
+      ['doc:wa-pdc-f1:9001', 'roster:wa-benton-pud:jeffrey-hall', 2018, 'state_district_name'],
     ]);
   });
 });

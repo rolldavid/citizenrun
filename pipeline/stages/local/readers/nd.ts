@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { ndTownships, readNdTownships } from '../../../sources/state-local-rosters/nd-townships.ts';
 import {
   ND_COURTS_OFFICERS,
@@ -45,6 +46,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'nd-republican-executive-committee'),
   ],
   ...ND_BATCH23_READERS,
+  ...countyLocalDirectoryReaders('ND'),
 ];
 
 export const GATED_READERS: readonly string[] = [

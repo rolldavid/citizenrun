@@ -3,29 +3,38 @@ import {
   CARRIED_DIRECTORY_OUTCOMES,
   DEFERRED_EDITION_EFFECTIVE_DATES,
   ROSTER_UNCONFIRMED_DAYS,
-  compareDirectoryEditionsByBody,
-  evaluateLocalTermHold,
-  evaluateRosterTurnover,
-  isDirectoryEditionCurrent,
-  isTermCurrentForElection,
-  normalizeTermEndIso,
-  normalizeTermEndWritten,
-  evaluateSpecialDistrictSeatRetention,
-  isDeferredNyCountyEdition,
-  isRosterAgeUnconfirmed,
-  isRosterReadKept,
-  isSourceDeferredByEditionDate,
-  isStaleRosterHeading,
-  parseRosterHeadingEndYear,
+  WV_CHARLESTON_SEAT_COUNT,
+  WV_CHARLESTON_TERM_END,
+  WV_CHARLESTON_TERM_STOP,
+  WV_CHARLESTON_UNIT_KEY,
   californiaHandoverDate,
   californiaSchoolBoardHandoverDate,
   californiaSpecialDistrictHandoverDate,
   californiaTermEndBoundary,
+  compareDirectoryEditionsByBody,
   evaluateCaliforniaTermGuard,
+  evaluateCountyDirectoryRefreshSchedule,
   evaluateCountyListSeatGuard,
+  evaluateLocalTermHold,
+  evaluateRosterTurnover,
+  evaluateSpecialDistrictSeatRetention,
+  evaluateWvCharlestonTermStop,
+  isDeferredNyCountyEdition,
+  isDirectoryEditionCurrent,
+  isRosterAgeUnconfirmed,
+  isRosterReadKept,
+  isSourceDeferredByEditionDate,
+  isStaleRosterHeading,
+  isTermCurrentForElection,
   isUnchangedEditionAfterElection,
+  isWvCharlestonUnit,
   mostRecentCaliforniaHandoverOnOrBefore,
+  normalizeTermEndIso,
+  normalizeTermEndWritten,
   nthWeekdayOfMonth,
+  parseRosterHeadingEndYear,
+  partitionAuditRosterRowsByTerm,
+  resolveBareYearTermEndIso,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
   resolveSpecialDistrictChangeDay,
@@ -1047,5 +1056,353 @@ describe('roster retention helpers', () => {
     const filtered = leagueFallback([...primary, county], [], [], fallbackKeys);
     expect(filtered).toHaveLength(5);
     expect(filtered.map((h) => h.name)).not.toContain('Six Extra');
+  });
+
+  it('resolves bare term-end years to full last-day ISO dates per state and body kind', () => {
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'school_district')).toBe('2026-12-11');
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'special_district')).toBe('2026-12-04');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'school_district')).toBe('2028-12-08');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'special_district')).toBe('2028-12-01');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'city')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'school_district', '11-30')).toBe('2027-11-30');
+    expect(resolveBareYearTermEndIso(2027, 'CO', 'special_district')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'NJ', 'borough')).toBe('2027-01-07');
+    expect(resolveBareYearTermEndIso(2027, 'WI', 'town')).toBe('2027-04-20');
+    expect(resolveBareYearTermEndIso(2027, 'OR', 'special_district')).toBe('2027-06-30');
+    expect(resolveBareYearTermEndIso(2027, 'ZZ', 'city')).toBeNull();
+
+    // Context-aware normalizeTermEndIso and evaluateLocalTermHold avoid premature Dec 31 holds.
+    expect(normalizeTermEndIso('2027', { state: 'TX', unitKind: 'city' })).toBe('2027-05-31');
+    expect(
+      evaluateLocalTermHold('2027', '2027-06-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'held',
+      termEndedOn: '2027-05-31',
+    });
+    expect(
+      evaluateLocalTermHold('2027', '2027-08-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'expired',
+    });
+  });
+
+  it('schedules county directory refreshes weekly in January and December and on change otherwise', () => {
+    // Future effectiveFrom (e.g. Warren NY 2027 edition) defers until 2027-01-01.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2026-12-27',
+        lastReadOn: null,
+        effectiveFrom: '2027-01-01',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'deferred_effective_from',
+      nextScheduledReadOn: '2027-01-01',
+    });
+
+    // January 6-31 2027 turnover round forces a re-read for any list last read before Jan 6.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-06',
+        lastReadOn: '2027-01-03',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'january_turnover_round',
+      nextScheduledReadOn: '2027-01-06',
+    });
+
+    // Within January, unchanged lists wait 7 days then re-read weekly.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-10',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-01-13',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-13',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-01-13',
+    });
+
+    // In February through November, unchanged lists skip until December 1, while changes read immediately.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-12-01',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+        linkChanged: true,
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'content_changed',
+      nextScheduledReadOn: '2027-03-15',
+    });
+
+    // In December, weekly cadence resumes automatically.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-12-08',
+        lastReadOn: '2027-12-01',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-12-08',
+    });
+  });
+
+  it('ends Charleston WV municipal seats cleanly on 2027-01-04 without dropping running sibling terms', () => {
+    expect(WV_CHARLESTON_UNIT_KEY).toBe('census:176983');
+    expect(WV_CHARLESTON_TERM_END).toBe('2027-01-03');
+    expect(WV_CHARLESTON_TERM_STOP).toBe('2027-01-04');
+    expect(WV_CHARLESTON_SEAT_COUNT).toBe(29);
+
+    // Strictly identifies Charleston, WV and never matches South Charleston or Charleston, SC.
+    expect(isWvCharlestonUnit({ state: 'WV', unitKey: 'census:176983' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'Charleston city' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'City of Charleston' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'South Charleston' })).toBe(false);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'South Charleston city' })).toBe(false);
+    expect(isWvCharlestonUnit({ state: 'SC', unitName: 'Charleston city' })).toBe(false);
+
+    // Through 2027-01-03, outgoing 2023-2027 officers (dated 1/04/2027 or undated council rows)
+    // remain current, while an already-expired earlier term on the same page is dropped.
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '1/04/2027',
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '6/30/2025',
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'expired' });
+
+    // On 2027-01-04, outgoing 1/04/2027 and undated council rows expire immediately (no 60-day
+    // hold), while a running 2027-2031 term or a certified 2026 winner stays current.
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '1/04/2027',
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '2031-01-06',
+        readOn: '2027-01-04',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+        certifiedWinnerMatch: true,
+      }),
+    ).toEqual({ status: 'current' });
+
+    // Mixed audit page: ended terms standing beside running ones drop per row without ever
+    // discarding officers whose terms are still running on today.
+    const auditPageRows = [
+      { id: 'charleston-mayor-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-treasurer-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-judge-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-council-undated', charleston: true, termEnd: null },
+      { id: 'charleston-mayor-new', charleston: true, termEnd: '2031-01-06' },
+      { id: 'belington-ended-2025', charleston: false, termEnd: '3/31/2025' },
+      { id: 'belington-running-2027', charleston: false, termEnd: '3/31/2027' },
+      { id: 'belington-running-2029', charleston: false, termEnd: '3/31/2029' },
+    ];
+    const partitioned = partitionAuditRosterRowsByTerm(auditPageRows, {
+      today: '2027-01-04',
+      getTermEnd: (r) => r.termEnd,
+      getReadOn: () => '2026-12-27',
+      isCharlestonRow: (r) => r.charleston,
+    });
+    expect(partitioned.running.map((r) => r.id)).toEqual([
+      'charleston-mayor-new',
+      'belington-running-2027',
+      'belington-running-2029',
+    ]);
+    expect(partitioned.ended.map((r) => r.id)).toEqual([
+      'charleston-mayor-outgoing',
+      'charleston-treasurer-outgoing',
+      'charleston-judge-outgoing',
+      'charleston-council-undated',
+      'belington-ended-2025',
+    ]);
+  });
+
+  it('drops outgoing Charleston WV directory rows on 2027-01-04 in placeDirectoryRows while keeping running terms', () => {
+    const charleston = rowJurisdiction('census:176983', {
+      state: 'WV',
+      kind: 'city',
+      name: 'Charleston city',
+      parent_key: 'census:176937',
+      population: 46482,
+      census_active: true,
+      website: 'https://www.charlestonwv.gov/',
+    });
+    const belington = rowJurisdiction('census:114897', {
+      state: 'WV',
+      kind: 'city',
+      name: 'Belington town',
+      parent_key: 'census:176918',
+      population: 1805,
+      census_active: true,
+      website: null,
+    });
+    const charlestonCouncil = rowOffice('wv-charleston-city-council-at-large', {
+      jurisdiction_key: charleston.source_key,
+      district_key: 'tiger:place:5414600',
+      office_type_id: 'city-council',
+      title: 'Charleston city Council At-Large',
+      placeholder: false,
+      seats: 6,
+      body_size: 26,
+      term_years: 4,
+      partisan: true,
+    });
+    const belingtonCouncil = rowOffice('wv-belington-town-council', {
+      jurisdiction_key: belington.source_key,
+      district_key: 'tiger:place:5405764',
+      office_type_id: 'city-council',
+      title: 'Belington town Council',
+      placeholder: false,
+      seats: 5,
+      body_size: 5,
+      term_years: 4,
+      partisan: null,
+    });
+    const baseRow: Omit<DirectoryHolder, 'unit_name' | 'name' | 'first' | 'last' | 'term_end'> = {
+      directory: 'wv-audit-fixture',
+      unit_kind: 'city',
+      office_title: 'Council Member',
+      body_name: 'City Council',
+      role: 'member',
+      seat: null,
+      middle: null,
+      suffix: null,
+      term_start: '2023-01-03',
+      body_size: null,
+      term_years: 4,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://www.wvsao.gov/ChiefInspector/Default',
+      quote: 'Elective: Council Members',
+      read_on: '2026-12-27',
+    };
+    const rows: DirectoryHolder[] = [
+      {
+        ...baseRow,
+        unit_name: 'Charleston city',
+        name: 'Becki Ceperley',
+        first: 'Becki',
+        last: 'Ceperley',
+        term_end: null,
+      },
+      {
+        ...baseRow,
+        unit_name: 'Charleston city',
+        name: 'Linda Bodie',
+        first: 'Linda',
+        last: 'Bodie',
+        term_end: '2031-01-06',
+      },
+      {
+        ...baseRow,
+        unit_name: 'Belington town',
+        name: 'Dana Running',
+        first: 'Dana',
+        last: 'Running',
+        term_end: '2027-03-31',
+      },
+    ];
+    const common = {
+      rows,
+      outcomes: { 'wv-audit-fixture': 'ok' },
+      units: [charleston, belington],
+      offices: [
+        {
+          slug: charlestonCouncil.slug,
+          jurisdictionKey: charleston.source_key,
+          officeTypeId: 'city-council',
+          seats: 6,
+          label: null,
+        },
+        {
+          slug: belingtonCouncil.slug,
+          jurisdictionKey: belington.source_key,
+          officeTypeId: 'city-council',
+          seats: 5,
+          label: null,
+        },
+      ],
+      records: new Map([
+        [charlestonCouncil.slug, charlestonCouncil],
+        [belingtonCouncil.slug, belingtonCouncil],
+      ]),
+    };
+
+    // On 2027-01-03, outgoing undated Charleston council row and running Belington row stay seated.
+    const jan3 = placeDirectoryRows({
+      ...common,
+      checkedAt: '2027-01-03T06:00:00.000Z',
+      today: '2027-01-03',
+    });
+    expect(jan3.holdings.map((h) => h.name).sort()).toEqual([
+      'Becki Ceperley',
+      'Dana Running',
+      'Linda Bodie',
+    ]);
+
+    // On 2027-01-04, outgoing Charleston row drops immediately (no 60-day hold) while both the
+    // running 2031 Charleston row and the running Belington row remain seated.
+    const jan4 = placeDirectoryRows({
+      ...common,
+      checkedAt: '2027-01-04T06:00:00.000Z',
+      today: '2027-01-04',
+    });
+    expect(jan4.holdings.map((h) => h.name).sort()).toEqual(['Dana Running', 'Linda Bodie']);
   });
 });

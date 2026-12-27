@@ -1,6 +1,9 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
+  IL_RETENTION_THRESHOLD_PCT,
   IL_SBE_COUNTY_PDF_URL,
   IL_SBE_JUDICIAL_PDF_URL,
   IL_SBE_OFFICIALS,
@@ -674,5 +677,144 @@ describe('Illinois State Board of Elections PDF readers', () => {
     expect(singlePartyMultiCounty.unread.some((u) => u.includes('single_party_book_refused'))).toBe(
       true,
     );
+  });
+
+  it('enforces the Ill. Const. art. VI, § 12(d) >= 60% YES retention threshold across (RTN), plain YES, and (NR) lines', () => {
+    expect(IL_RETENTION_THRESHOLD_PCT).toBe(60);
+
+    const bookPages = [
+      linesToPage([
+        'Last amendment made: April 21, 2026',
+        'THE CIRCUIT COURT',
+        'FIRST JUDICIAL CIRCUIT',
+        'PULASKI COUNTY',
+        'Threshold, Exact A. Term Ends: 2026',
+        'UNION COUNTY',
+        'Threshold, JustUnder B. Term Ends: 2026',
+        'MASSAC COUNTY',
+        'Threshold, Mislabeled C. Term Ends: 2026',
+        'SALINE COUNTY',
+        'Threshold, ExplicitNr D. Term Ends: 2026',
+      ]),
+    ];
+    const canvassPages = [
+      linesToPage([
+        'OFFICIAL CANVASS',
+        'November 3, 2026',
+        'JUDGE OF THE CIRCUIT COURT',
+        'FIRST JUDICIAL CIRCUIT',
+        'RETAIN Exact A. Threshold',
+        'YES 12,000 60.00 %',
+        'NO 8,000 40.00 %',
+        'JUDGE OF THE CIRCUIT COURT',
+        'FIRST JUDICIAL CIRCUIT',
+        'RETAIN JustUnder B. Threshold',
+        'YES 11,998 59.99 %',
+        'NO 8,002 40.01 %',
+        'JUDGE OF THE CIRCUIT COURT',
+        'FIRST JUDICIAL CIRCUIT',
+        'RETAIN Mislabeled C. Threshold',
+        '(RTN) YES 11,900 59.50 %',
+        'NO 8,100 40.50 %',
+        'JUDGE OF THE CIRCUIT COURT',
+        'FIRST JUDICIAL CIRCUIT',
+        'RETAIN ExplicitNr D. Threshold',
+        '(NR) YES 11,000 55.00 %',
+        'NO 9,000 45.00 %',
+      ]),
+    ];
+
+    const parsedCanvass = parseIlSbeCanvassPages(canvassPages);
+    expect(
+      parsedCanvass.contests.map((c) =>
+        c.kind === 'retention' ? [c.retainName, c.retained, c.yesPercent] : null,
+      ),
+    ).toEqual([
+      ['Exact A. Threshold', true, 60],
+      ['JustUnder B. Threshold', false, 59.99],
+      ['Mislabeled C. Threshold', false, 59.5],
+      ['ExplicitNr D. Threshold', false, 55],
+    ]);
+
+    const joined = parseIlSbeJudicialPages(bookPages, {
+      sourceUrl: IL_SBE_JUDICIAL_PDF_URL,
+      readOn: '2026-12-27',
+      canvass: parsedCanvass,
+    });
+    expect(joined.held).toBe(false);
+    expect(joined.vacant).toBe(3);
+    expect(joined.rows.map((r) => [r.holder?.full, r.termStart, r.termEnd])).toEqual([
+      ['Exact A. Threshold', '2026-12-07', '2032-12-06'],
+    ]);
+  });
+
+  it('verifies real saved official ISBE DownloadVoteTotals, judicial book, and Nov 2026 canvass excerpts with zero PII', async () => {
+    const fixtureDir = join(import.meta.dirname, '__fixtures__', 'il-sbe-officials');
+    const [vtSample, bookSample, canvassSample] = await Promise.all([
+      readSavedSample(join(fixtureDir, 'download-vote-totals-2026.html')),
+      readSavedSample(join(fixtureDir, 'judicialofficers.excerpt.txt')),
+      readSavedSample(join(fixtureDir, '2026GEOfficialVote.excerpt.txt')),
+    ]);
+
+    const vtHtml = new TextDecoder('utf-8').decode(vtSample.bytes);
+    const pdfUrl = parseIlOfficialVotePdfLink(vtHtml, IL_SBE_VOTE_TOTALS_URL, 2026);
+    expect(pdfUrl).not.toBeNull();
+    expect(pdfUrl?.startsWith('https://elections.il.gov/NewDocDisplay.aspx?')).toBe(true);
+
+    const bookText = new TextDecoder('utf-8').decode(bookSample.bytes);
+    const canvassText = new TextDecoder('utf-8').decode(canvassSample.bytes);
+    // Saved excerpts themselves must contain zero addresses, ZIPs, phone numbers, or emails.
+    for (const text of [bookText, canvassText]) {
+      expect(text).not.toMatch(/@|\b\d{3}[-.)\s]+\d{3}[-\s]+\d{4}\b|\bIL\s+\d{5}\b/iu);
+    }
+
+    const bookPages = [linesToPage(bookText.split('\n').filter((l) => l.trim() !== ''))];
+    const canvassPages = [linesToPage(canvassText.split('\n').filter((l) => l.trim() !== ''))];
+
+    const parsedCanvass = parseIlSbeCanvassPages(canvassPages);
+    expect(parsedCanvass.electionYear).toBe(2026);
+    expect(parsedCanvass.electionDate).toBe('2026-11-03');
+    expect(parsedCanvass.contests).toHaveLength(10);
+    const retentions = parsedCanvass.contests.filter((c) => c.kind === 'retention');
+    expect(retentions).toHaveLength(6);
+    expect(
+      retentions.every((c) => c.retained && typeof c.yesPercent === 'number' && c.yesPercent >= 60),
+    ).toBe(true);
+
+    const joined = parseIlSbeJudicialPages(bookPages, {
+      sourceUrl: bookSample.meta.url,
+      readOn: '2026-12-27',
+      canvass: parsedCanvass,
+      canvassUrl: canvassSample.meta.url,
+    });
+    expect(joined.held).toBe(false);
+    expect(joined.asOf).toBe('2026-04-21');
+    expect(joined.rows.every((r) => r.termEnd !== null && r.termEnd > '2026-12-27')).toBe(true);
+    expect(joined.vacant).toBe(7);
+    expect(joined.joinCounts).toEqual({
+      totalBookSeats: 21,
+      continuing: 6,
+      retained: 5,
+      replacedByWinner: 3,
+      convertedNewSeats: 1,
+      openEmpty: 7,
+    });
+
+    const byName = new Map(joined.rows.map((r) => [r.holder?.full ?? '', r]));
+    expect(byName.get('Bertina E. Lampkin')?.termEnd).toBe('2036-12-01');
+    expect(byName.get('Tara R. Cook')?.termEnd).toBe('2032-12-06');
+    expect(byName.get('Jody P. Gleason')?.termEnd).toBe('2032-12-06');
+    expect(byName.get('Chris Hitzemann')?.termEnd).toBe('2032-12-06');
+    expect(byName.get('James W. Campanella')?.termEnd).toBe('2032-12-06');
+    expect(byName.get('Steven Q. McKenzie')?.termEnd).toBe('2032-12-06');
+    expect(byName.get('Michael P. Vespa')?.officeTitle).toBe(
+      'Peoria County Resident Circuit Judge, Tenth Circuit',
+    );
+    expect(byName.get('Julian Sanchez Crozier')?.officeTitle).toBe(
+      'Judge of the Circuit Court of Cook County, Subcircuit 16',
+    );
+    expect(joined.rows.filter((r) => r.holder?.last === 'Rice')).toHaveLength(1);
+    expect(cleanRows(joined.rows).droppedContact).toBe(0);
+    expect(joined.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

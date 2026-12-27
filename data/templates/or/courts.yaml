@@ -2783,3 +2783,161 @@ county_sets:
     source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors003.html'
     quote: '(aa) The twenty-seventh judicial district consists of Tillamook County and has two judges.'
     citation: 'ORS 3.012(1)(aa)'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'justice-of-the-peace'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^(Baker|Clackamas|Columbia|Deschutes|Gilliam|Grant|Harney|Hood River|Jackson|Klamath|Lane|Linn|Malheur|Marion|Morrow|Sherman|Tillamook|Washington|Wheeler) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: 'Each justice of the peace district shall elect one justice of the peace, who shall hold office for six years and until a successor is elected and qualified.'
+            citation: 'ORS 51.210'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+          quote: 'Each justice of the peace district shall elect one justice of the peace, who shall hold office for six years and until a successor is elected and qualified.'
+          citation: 'ORS 51.210'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+          quote: 'Each justice of the peace district shall elect one justice of the peace, who shall hold office for six years and until a successor is elected and qualified.'
+          citation: 'ORS 51.210'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+          quote: 'The term of office of a justice of the peace shall commence on the first Monday in January next following election.'
+          citation: 'ORS 51.250'
+        retention: null
+        schedule: 'or_court_position'
+        track_set: 'or_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+          citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(1) Except as otherwise provided in this section, in addition to the criminal jurisdiction of justice courts already conferred upon and exercised by them, justice courts have jurisdiction of all offenses committed or triable in their respective counties.'
+            citation: 'ORS 51.050(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+            quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+            citation: 'ORS 105.110'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of Oregon'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(a) A justice of the peace must be a citizen of the United States and a resident of this state.'
+            citation: 'ORS 51.240(1)(a)'
+          - kind: 'residency'
+            value: 'resident of or principal office in the justice of the peace district, and Oregon resident for at least three years'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(b) A justice of the peace must be a resident of or have a principal office in the justice of the peace district in which the justice court is located.'
+            citation: 'ORS 51.240(1)(b)-(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Douglas County elects two justices of the peace: South Douglas (Canyonville) and Reedsport.
+      - key: 'douglas-county-justice-of-the-peace'
+        office_type: 'justice-of-the-peace'
+        applies_to:
+          name_pattern: '^Douglas County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://sos.oregon.gov/blue-book/government/Pages/douglas.aspx'
+            quote: 'Justices of the Peace Machelle Briggs-Mayfield (2031) & Kathleen Miller (2031)'
+            citation: 'Oregon Blue Book, Douglas County; ORS 51.210'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://sos.oregon.gov/blue-book/government/Pages/douglas.aspx'
+          quote: 'Justices of the Peace Machelle Briggs-Mayfield (2031) & Kathleen Miller (2031)'
+          citation: 'Oregon Blue Book, Douglas County; ORS 51.210'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+          quote: 'Each justice of the peace district shall elect one justice of the peace, who shall hold office for six years and until a successor is elected and qualified.'
+          citation: 'ORS 51.210'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+          quote: 'The term of office of a justice of the peace shall commence on the first Monday in January next following election.'
+          citation: 'ORS 51.250'
+        retention: null
+        schedule: 'or_court_position'
+        track_set: 'or_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+          citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(1) Except as otherwise provided in this section, in addition to the criminal jurisdiction of justice courts already conferred upon and exercised by them, justice courts have jurisdiction of all offenses committed or triable in their respective counties.'
+            citation: 'ORS 51.050(1)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+            quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+            citation: 'ORS 105.110'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of Oregon'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(a) A justice of the peace must be a citizen of the United States and a resident of this state.'
+            citation: 'ORS 51.240(1)(a)'
+          - kind: 'residency'
+            value: 'resident of or principal office in the justice of the peace district, and Oregon resident for at least three years'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors051.html'
+            quote: '(b) A justice of the peace must be a resident of or have a principal office in the justice of the peace district in which the justice court is located.'
+            citation: 'ORS 51.240(1)(b)-(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

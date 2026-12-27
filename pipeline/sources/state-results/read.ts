@@ -303,6 +303,7 @@ export class ContestAccumulator {
     readonly districtText: string | null;
     readonly partyText: string | null;
     readonly electionLabel: string | null;
+    readonly unitCode?: string | null | undefined;
   };
 
   constructor(contestName: string, fields: ContestAccumulator['fields']) {
@@ -404,6 +405,7 @@ export class ContestAccumulator {
       partyText: this.fields.partyText,
       electionLabel: this.fields.electionLabel,
       magnitude: magnitude ?? null,
+      ...(this.fields.unitCode !== undefined ? { unitCode: this.fields.unitCode } : {}),
       candidates: [...this.candidates]
         .map(([name, value]) => {
           const [only] = value.parties;
@@ -427,6 +429,7 @@ export function sortTallies(tallies: readonly ContestTally[]): readonly ContestT
     (a, b) =>
       byteOrder(a.contestName, b.contestName) ||
       byteOrder(a.jurisdictionText ?? '', b.jurisdictionText ?? '') ||
-      byteOrder(a.districtText ?? '', b.districtText ?? ''),
+      byteOrder(a.districtText ?? '', b.districtText ?? '') ||
+      byteOrder(a.unitCode ?? '', b.unitCode ?? ''),
   );
 }

@@ -434,6 +434,44 @@ function findUnit(
       agency.toLowerCase() + (college ? ' district' : ' school district'),
     ]);
   }
+  // Iowa townships frequently share identical names across 20-50 counties (Washington, Center,
+  // Jackson, Union, etc.). Require the reporting county and match strictly within that county so
+  // a missing township never cross-matches a namesake in another county.
+  if (rule.state === 'IA' && rule.unit_kind === 'township') {
+    const fips =
+      group.countyFips ??
+      (() => {
+        const j = collapse(group.jurisdictionText);
+        if (j === null) return null;
+        const want = foldUnitName(j, ['county']);
+        if (want === '') return null;
+        const counties = units.filter(
+          (u) =>
+            u.active &&
+            u.kind === 'county' &&
+            u.countyGeoids.length === 1 &&
+            foldUnitName(u.name, ['county']) === want,
+        );
+        return counties.length === 1 ? (counties[0]?.countyGeoids[0] ?? null) : null;
+      })();
+    if (fips === null || !/^19\d{3}$/u.test(fips)) return 'unit_not_found';
+    const rawUnit =
+      rule.unit_from === 'district'
+        ? group.districtText
+        : rule.unit_from === 'jurisdiction_name'
+          ? group.jurisdictionText
+          : match.groups?.[rule.unit_from];
+    const name = collapse(rawUnit);
+    if (name === null) return 'unit_not_found';
+    const folded = foldUnitName(name, rule.strip_words);
+    if (folded === '') return 'unit_not_found';
+    const inCounty = (unitsNamed(units, rule).get(folded) ?? []).filter((u) =>
+      u.countyGeoids.includes(fips),
+    );
+    const [only] = inCounty;
+    if (only === undefined) return 'unit_not_found';
+    return inCounty.length === 1 ? only : 'unit_ambiguous';
+  }
   if (group.source === 'ks-local-results' && rule.state === 'KS') {
     if (rule.unit_kind === 'city') {
       const cityRaw = collapse(match.groups?.[rule.unit_from]);

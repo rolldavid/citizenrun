@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/lakeforest/board/2026/lf_mbr2026_results_nocontest.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "df3ce2b4dc1928cca7c2e645dd5fd61a4973391dd13d0bf9fb6d04b36007ea86",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

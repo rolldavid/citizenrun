@@ -41,7 +41,7 @@ export const OR_BLUEBOOK_COUNTIES: DirectorySource = {
   },
   fields: ['officeTitle', 'holder', 'termEnd', 'unitSite'],
   notes:
-    'Official Oregon Blue Book directory covering all 36 Oregon counties; reads each county page for its official county website and sitting elected county officers carrying an explicit term-end year (County Judge, Assessor, Clerk, District Attorney, Sheriff, Treasurer), dropping all phones, emails, and addresses at parse.',
+    'Official Oregon Blue Book directory covering all 36 Oregon counties; reads each county page for its official county website and sitting elected county officers carrying an explicit term-end year (County Commissioner, County Judge, Assessor, Auditor, Clerk, District Attorney, Justice of the Peace, Legal Counsel, Sheriff, Surveyor, Treasurer), dropping all phones, emails, and addresses at parse.',
 };
 
 const MAX_PAGE_BYTES = 1_500_000;
@@ -76,7 +76,27 @@ export type OregonCountyTarget = {
 };
 
 type CanonicalOrRole =
-  'County Judge' | 'Assessor' | 'Clerk' | 'District Attorney' | 'Sheriff' | 'Treasurer';
+  | 'County Commissioner'
+  | 'County Judge'
+  | 'Assessor'
+  | 'Auditor'
+  | 'Clerk'
+  | 'District Attorney'
+  | 'Justice of the Peace'
+  | 'Legal Counsel'
+  | 'Sheriff'
+  | 'Surveyor'
+  | 'Treasurer';
+
+const COUNTY_COURT_COUNTIES: ReadonlySet<string> = new Set([
+  'Crook County',
+  'Gilliam County',
+  'Grant County',
+  'Harney County',
+  'Malheur County',
+  'Sherman County',
+  'Wheeler County',
+]);
 
 const ROLE_PATTERNS: readonly {
   readonly role: CanonicalOrRole;
@@ -84,42 +104,65 @@ const ROLE_PATTERNS: readonly {
 }[] = [
   {
     role: 'County Judge',
-    pattern: /^County\s+Court:\s*(?:County\s+)?Judge\s+(.+?)\s*\((\d{4})\)/iu,
+    pattern: /^County\s+Court:\s*(?:County\s+)?Judge\s+(.+?)\s*\((\d{4})\)+/iu,
   },
   {
     role: 'County Judge',
-    pattern: /^(?:County\s+)?Judge\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^(?:County\s+)?Judge\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
   {
     role: 'Assessor',
-    pattern: /^(?:County\s+)?Assessor\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^(?:County\s+)?Assessor\s+(.+?)\s*\((\d{4})\)+$/iu,
+  },
+  {
+    role: 'Auditor',
+    pattern: /^(?:County\s+)?Auditor\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
   {
     role: 'Clerk',
-    pattern: /^(?:County\s+)?Clerk\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^(?:County\s+)?Clerk\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
   {
     role: 'District Attorney',
-    pattern: /^District\s+Attorney\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^District\s+Attorney\s+(.+?)\s*\((\d{4})\)+$/iu,
+  },
+  {
+    role: 'Legal Counsel',
+    pattern: /^(?:County\s+)?(?:Legal\s+)?Counsel\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
   {
     role: 'Sheriff',
-    pattern: /^(?:County\s+)?Sheriff\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^(?:County\s+)?Sheriff\s+(.+?)\s*\((\d{4})\)+$/iu,
+  },
+  {
+    role: 'Surveyor',
+    pattern: /^(?:County\s+)?Surveyor\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
   {
     role: 'Treasurer',
-    pattern: /^(?:County\s+)?Treasurer\s+(.+?)\s*\((\d{4})\)$/iu,
+    pattern: /^(?:County\s+)?Treasurer\s+(.+?)\s*\((\d{4})\)+$/iu,
   },
 ];
 
-const CANONICAL_TITLE_SUFFIX: Readonly<Record<CanonicalOrRole, string>> = {
+const CANONICAL_TITLE_SUFFIX: Readonly<
+  Record<Exclude<CanonicalOrRole, 'County Commissioner'>, string>
+> = {
   'County Judge': 'Judge',
   Assessor: 'Assessor',
+  Auditor: 'Auditor',
   Clerk: 'Clerk',
   'District Attorney': 'District Attorney',
+  'Justice of the Peace': 'Justice of the Peace',
+  'Legal Counsel': 'Legal Counsel',
   Sheriff: 'Sheriff',
+  Surveyor: 'Surveyor',
   Treasurer: 'Treasurer',
 };
+
+const KNOWN_ROLE_PREFIX =
+  /^(?:Assessor|Auditor|Clerk|Counsel|County\s+(?:Administrator|Attorney|Manager|Judge|Court)|District\s+Attorney|Elections|Finance|Administrative|CFO|Justices?\s+of\s+the\s+Peace|Sheriff|Surveyor|Treasurer|Attorney)\b/iu;
+
+const PERSON_YEAR_RE = /((?:[^,;&()]|\([A-Za-z.' -]+\))+?)\s*\((\d{4})\)+(?:\s*\[([^\]]*)\])?/gu;
 
 function hostMatchesBlocked(host: string): boolean {
   for (const blocked of BLOCKED_HOSTS) {
@@ -140,6 +183,11 @@ function stripPrintHyphens(text: string): string {
 /** Canonical Oregon county officer title for exact placement against Oregon county templates. */
 export function oregonBlueBookTitle(unitName: string, role: string): string | null {
   if (!COUNTY_LABEL_RE.test(unitName)) return null;
+  if (role === 'County Commissioner') {
+    return COUNTY_COURT_COUNTIES.has(unitName)
+      ? `${unitName} Court, Commissioners`
+      : `${unitName} Board of Commissioners`;
+  }
   const suffix = (CANONICAL_TITLE_SUFFIX as Partial<Record<string, string>>)[role];
   if (suffix === undefined) return null;
   return `${unitName} ${suffix}`;
@@ -229,16 +277,100 @@ export function parseOregonBlueBookCountyPage(
 
   if (officialsText !== null) {
     const currentYear = Number(readOn.slice(0, 4));
-    const seenRoles = new Set<CanonicalOrRole>();
+    const seenSingleRoles = new Set<CanonicalOrRole>();
+    const seenMultiHolders = new Set<string>();
+    let inBoardList = false;
+
+    const pushMember = (
+      role: CanonicalOrRole,
+      rawMember: string,
+      termYearStr: string,
+      bracketNote: string | undefined,
+    ): void => {
+      const termYear = Number(termYearStr);
+      if (!Number.isInteger(termYear) || termYear < currentYear) return;
+      if (bracketNote !== undefined && NON_INCUMBENT_WORDS.test(bracketNote)) return;
+      const cleaned = words(rawMember)
+        .replace(/^(?:Chair|Vice\s+Chair|Hon\.?|Honorable)\s+/iu, '')
+        .trim();
+      if (cleaned === '' || NON_INCUMBENT_WORDS.test(cleaned)) return;
+      const parsed = holderName(cleaned);
+      if (parsed === null || hasUnsafeComma(parsed.full, parsed)) {
+        unread += 1;
+        return;
+      }
+      const dedupeKey = `${role}|${parsed.full.toLowerCase()}`;
+      if (seenMultiHolders.has(dedupeKey)) return;
+      seenMultiHolders.add(dedupeKey);
+      rows.push(
+        directoryRow({
+          directory: OR_BLUEBOOK_COUNTIES.key,
+          unit: { state: 'OR', name: countyName, kind: 'county', county: null },
+          officeTitle: role,
+          holder: parsed,
+          termEnd: termYearStr,
+          selection: 'elected',
+          unitSite: countySite,
+          sourceUrl: pageUrl,
+          quote: `${countyName} — ${role}: ${parsed.full} (${termYearStr})`,
+          readOn,
+        }),
+      );
+    };
 
     for (const rawSegment of officialsText.split(';')) {
       const segment = words(rawSegment);
       if (segment === '') continue;
 
+      const commPrefix = /^Commissioners:\s*(.+)$/iu.exec(segment);
+      if (commPrefix !== null) {
+        inBoardList = true;
+        const list = commPrefix[1] ?? '';
+        for (const m of list.matchAll(PERSON_YEAR_RE)) {
+          pushMember('County Commissioner', m[1] ?? '', m[2] ?? '', m[3]);
+        }
+        continue;
+      }
+
+      const courtPrefix = /^County\s+Court:\s*(.+)$/iu.exec(segment);
+      if (courtPrefix !== null) {
+        inBoardList = true;
+        const list = courtPrefix[1] ?? '';
+        for (const m of list.matchAll(PERSON_YEAR_RE)) {
+          const entry = words(m[1] ?? '');
+          const judgeMatch = /^(?:County\s+)?Judge\s+(.+)$/iu.exec(entry);
+          if (judgeMatch !== null && !seenSingleRoles.has('County Judge')) {
+            seenSingleRoles.add('County Judge');
+            pushMember('County Judge', judgeMatch[1] ?? '', m[2] ?? '', m[3]);
+          } else {
+            pushMember('County Commissioner', entry, m[2] ?? '', m[3]);
+          }
+        }
+        continue;
+      }
+
+      const jpPrefix = /^Justices?\s+of\s+the\s+Peace\s+(.+)$/iu.exec(segment);
+      if (jpPrefix !== null) {
+        inBoardList = false;
+        const list = jpPrefix[1] ?? '';
+        for (const m of list.matchAll(PERSON_YEAR_RE)) {
+          pushMember('Justice of the Peace', m[1] ?? '', m[2] ?? '', m[3]);
+        }
+        continue;
+      }
+
+      if (inBoardList && !KNOWN_ROLE_PREFIX.test(segment) && /\(\d{4}\)/u.test(segment)) {
+        for (const m of segment.matchAll(PERSON_YEAR_RE)) {
+          pushMember('County Commissioner', m[1] ?? '', m[2] ?? '', m[3]);
+        }
+        continue;
+      }
+      inBoardList = false;
+
       for (const { role, pattern } of ROLE_PATTERNS) {
         const match = pattern.exec(segment);
         if (match === null) continue;
-        if (seenRoles.has(role)) break;
+        if (seenSingleRoles.has(role)) break;
 
         const rawName = words(match[1] ?? '').replace(/^(?:Hon\.?|Honorable)\s+/iu, '');
         const termYearStr = match[2] ?? '';
@@ -252,7 +384,7 @@ export function parseOregonBlueBookCountyPage(
           break;
         }
 
-        seenRoles.add(role);
+        seenSingleRoles.add(role);
         rows.push(
           directoryRow({
             directory: OR_BLUEBOOK_COUNTIES.key,

@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.delaware.gov/school/results.html",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "a1580e65a08fce5522d0c2d2bd5781c57ebbc76918940f0aba769e3ec8f6ce20",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "6c12d826609fb7f536ccd6c07a7c4faad08fa9719e00c95b57078f70f04a392d",
+  "transformations": [
+    "cut to the 2021, 2022, and 2026 school board and referenda PDF anchor elements from results.html"
+  ]
+}
