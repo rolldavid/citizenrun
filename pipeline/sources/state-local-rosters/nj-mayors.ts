@@ -74,6 +74,14 @@ const counties = [
 // Individual mayors expire on their own printed term_end (checked in boroughFact);
 // keep the reviewed four-year cohort live through the 2029 term end.
 export const njPeriod = (today: string) => today >= '2026-12-20' && today < '2030-01-01';
+/** Active cohort window plus the 60-day post-term-end hold window for saved rows. */
+export function njHoldPeriod(today: string, holdDays = 60): boolean {
+  if (njPeriod(today)) return true;
+  if (today < '2026-12-20') return false;
+  const elapsed =
+    (Date.parse(`${today}T00:00:00.000Z`) - Date.parse('2029-12-31T00:00:00.000Z')) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
 const fields = z.strictObject({
   dlgs_muni_code: z.string().regex(/^\d{3,4}$/u),
   muni_name: z.string(),
@@ -84,8 +92,14 @@ const fields = z.strictObject({
   term_end: z.string(),
   form: z.string().optional(),
 });
-export function boroughFact(parts: readonly string[], day: string) {
+export function boroughFact(
+  parts: readonly string[],
+  day: string,
+  options?: { readonly holdDays?: number },
+) {
   const [code, municipality, county, name, start, end] = parts;
+  const inPeriod =
+    options?.holdDays !== undefined ? njHoldPeriod(day, options.holdDays) : njPeriod(day);
   if (
     parts.length !== 6 ||
     !code ||
@@ -94,7 +108,7 @@ export function boroughFact(parts: readonly string[], day: string) {
     !name ||
     !start ||
     !end ||
-    !njPeriod(day)
+    !inPeriod
   )
     return null;
   const index = Math.floor(Number(code) / 100);
@@ -110,10 +124,15 @@ export function boroughFact(parts: readonly string[], day: string) {
     !/^20\d\d-01-01$/u.test(start) ||
     !/^20\d\d-12-31$/u.test(end) ||
     Number(end.slice(0, 4)) - Number(start.slice(0, 4)) !== 3 ||
-    start > NJ_AS_OF ||
-    end < day
+    start > NJ_AS_OF
   )
     return null;
+  if (end < day) {
+    if (options?.holdDays === undefined) return null;
+    const elapsed =
+      (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${end}T00:00:00.000Z`)) / 86_400_000;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > options.holdDays) return null;
+  }
   const holder = holderName(name);
   if (!holder?.first || !holder.last || holder.full !== name) return null;
   return {

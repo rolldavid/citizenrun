@@ -879,11 +879,35 @@ export function parseLaUnopposedCsv(
   const groups = new Map<string, ExplicitGroup>();
 
   for (const row of rows) {
-    const officeRaw = lookupColumn(row, ['office', 'officetitle', 'officename', 'contest']);
-    const candidateRaw = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
-    const statusRaw = lookupColumn(row, ['status', 'qualifyingstatus', 'candidatestatus']);
+    const officeBase = lookupColumn(row, ['office', 'officetitle', 'officename', 'contest']);
+    const officeDesc = lookupColumn(row, ['officetitledescription', 'description']);
+    const officeRaw =
+      officeBase !== null && officeDesc !== null && officeDesc !== ''
+        ? `${officeBase}, ${officeDesc}`
+        : officeBase;
+    const candidateSingle = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
+    const firstPart = lookupColumn(row, ['ballotfirstname', 'firstname']);
+    const lastPart = lookupColumn(row, ['ballotlastname', 'lastname']);
+    const suffixPart = lookupColumn(row, ['ballotsuffix', 'suffix']);
+    const candidateRaw =
+      candidateSingle ??
+      (firstPart !== null && lastPart !== null
+        ? [firstPart, lastPart, suffixPart].filter(Boolean).join(' ')
+        : null);
+    const statusRaw = lookupColumn(row, [
+      'outcome',
+      'status',
+      'qualifyingstatus',
+      'candidatestatus',
+    ]);
     const partyRaw = lookupColumn(row, ['party', 'partyaffiliation', 'partycode']);
-    const voteForRaw = lookupColumn(row, ['seats', 'votefor', 'numtoelect', 'magnitude']);
+    const voteForRaw = lookupColumn(row, [
+      'numbertobeelected',
+      'seats',
+      'votefor',
+      'numtoelect',
+      'magnitude',
+    ]);
     const jurisdiction =
       lookupColumn(row, ['parish', 'jurisdiction', 'municipality']) ?? defaultJurisdiction;
 

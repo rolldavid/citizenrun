@@ -27,7 +27,10 @@ export const caCountySources = [
     template: 'county-sheriff',
     type: 'sheriff',
     earliest: '2026-10-30',
-    stop: '2027-03-01',
+    // Cal. Elec. Code § 1300(a),(d): sheriffs elected in 2022 serve a six-year term
+    // (next election 2028); successors take office the first Monday after Jan 1, 2029 (Cal. Gov. Code § 24200).
+    stop: '2029-01-08',
+    termEnd: '2029-01-07',
   },
   {
     key: 'ca-boe-assessors',
@@ -37,11 +40,20 @@ export const caCountySources = [
     type: 'county-assessor',
     earliest: '2026-09-01',
     stop: '2027-01-04',
+    termEnd: '2027-01-03',
   },
 ] as const;
 export type CaCountySource = (typeof caCountySources)[number];
 export const caCountyPeriod = (s: CaCountySource, day: string) =>
   day >= '2026-12-20' && day < s.stop;
+/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export function caCountyHoldPeriod(s: CaCountySource, day: string, holdDays = 60): boolean {
+  if (caCountyPeriod(s, day)) return true;
+  if (day < '2026-12-20') return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${s.termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
 const stamp = z.iso.datetime({ offset: true });
 // Hold consolidated San Francisco and unresolved turnover or local checks.
 // Never promote the winner of the November election here.

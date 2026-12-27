@@ -45,6 +45,7 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   grade: z.enum(['A', 'B']).optional(),
   as_of: z.int().min(1900).max(2100).optional(),
   includes_mayor: z.boolean().optional(),
+  mayor_in_number: z.boolean().optional(),
   adjust_for_elected_mayor: z.boolean().optional(),
 });
 
@@ -78,6 +79,7 @@ export type VerifiedBoardSizeEntry = {
   readonly grade?: 'A' | 'B' | undefined;
   readonly asOf?: number | undefined;
   readonly includesMayor?: boolean | undefined;
+  readonly mayorInNumber?: boolean | undefined;
   readonly adjustForElectedMayor?: boolean | undefined;
 };
 
@@ -232,6 +234,7 @@ export function verifiedBoardSizesForState(
       ...(row.grade !== undefined ? { grade: row.grade } : {}),
       ...(row.as_of !== undefined ? { asOf: row.as_of } : {}),
       ...(row.includes_mayor !== undefined ? { includesMayor: row.includes_mayor } : {}),
+      ...(row.mayor_in_number !== undefined ? { mayorInNumber: row.mayor_in_number } : {}),
       ...(row.adjust_for_elected_mayor !== undefined
         ? { adjustForElectedMayor: row.adjust_for_elected_mayor }
         : {}),
@@ -272,6 +275,24 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly skippedBoardChosenMayor: number;
 };
 
+/**
+ * Effective council seat count for a verified board-size entry:
+ * - returns null when `includesMayor: true` and the unit has an elected mayor (refused to prevent
+ *   double-counting);
+ * - subtracts 1 (minimum 1) when `mayorInNumber: true` and the unit has an elected mayor;
+ * - otherwise returns `entry.seats` unchanged.
+ */
+export function effectiveVerifiedBoardSize(
+  entry: VerifiedBoardSizeEntry,
+  hasElectedMayor: boolean,
+): number | null {
+  if (entry.officeTypeId === 'city-council' && hasElectedMayor) {
+    if (entry.includesMayor === true) return null;
+    if (entry.mayorInNumber === true) return Math.max(1, entry.seats - 1);
+  }
+  return entry.seats;
+}
+
 function isRefusedBoardChosenMayorRemoval(
   office: BOffice,
   removal: VerifiedBoardRemovalEntry | undefined,
@@ -294,6 +315,8 @@ function isRefusedBoardChosenMayorRemoval(
  *   `placeholder: false` with exact `seats` and `body_size` and cited proof;
  * - refuses to apply a `city-council` size with `includesMayor: true` when the unit already has
  *   a non-removed `mayor` office, preventing double-counting;
+ * - subtracts 1 (minimum 1) when `mayorInNumber: true` and the unit already has a non-removed
+ *   `mayor` office, keeping `seats` unchanged when no separate mayor office exists;
  * - adjusts an already-sized `city-council` down by one seat only when an explicit
  *   `adjustForElectedMayor: true` rule matches a unit with a non-removed `mayor` office;
  * - never otherwise alters an already-sized non-placeholder office.
@@ -367,22 +390,30 @@ export function applyVerifiedBoardSizes(
       unitsWithElectedMayor.has(office.jurisdiction_key) &&
       office.seats === entry.seats + 1;
     if (singleUnsized || shouldAdjustForElectedMayor) {
+      const hasElectedMayor = unitsWithElectedMayor.has(office.jurisdiction_key);
       if (
         singleUnsized &&
         entry !== undefined &&
         entry.includesMayor === true &&
         office.office_type_id === 'city-council' &&
-        unitsWithElectedMayor.has(office.jurisdiction_key)
+        hasElectedMayor
       ) {
         skippedMayorOverlap += 1;
         nextOffices.push(office);
         continue;
       }
+      const targetSeats =
+        entry === undefined
+          ? null
+          : shouldAdjustForElectedMayor
+            ? entry.seats
+            : effectiveVerifiedBoardSize(entry, hasElectedMayor);
       if (
         entry !== undefined &&
+        targetSeats !== null &&
         checkSeats({
-          seats: entry.seats,
-          body_size: entry.seats,
+          seats: targetSeats,
+          body_size: targetSeats,
           seats_up_next: office.seats_up_next,
         }) === null
       ) {
@@ -398,8 +429,8 @@ export function applyVerifiedBoardSizes(
         const next = BOfficeSchema.parse({
           ...rest,
           placeholder: false,
-          seats: entry.seats,
-          body_size: entry.seats,
+          seats: targetSeats,
+          body_size: targetSeats,
           field_meta: {
             ...office.field_meta,
             seats: meta,

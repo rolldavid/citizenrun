@@ -209,7 +209,7 @@ test('a photo post goes live and shows on the profile', async ({
     await expect.poll(() => new URL(page.url()).pathname, { message: 'Home' }).toBe('/');
     // Nothing is loaded again: Home follows the post until the server has finished it.
     const own = page.getByTestId(feed.ownPost);
-    await expect(own.getByTestId(feed.itemMedia)).toBeVisible({ timeout: LIVE_WITHIN_MS });
+    await expect(own.getByTestId(feed.itemMedia).first()).toBeVisible({ timeout: LIVE_WITHIN_MS });
     expect(Date.now() - postedAt, 'in the feed within ten seconds').toBeLessThanOrEqual(
       LIVE_WITHIN_MS,
     );

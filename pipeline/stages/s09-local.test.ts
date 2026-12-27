@@ -32,6 +32,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
+import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
@@ -3306,6 +3307,137 @@ describe('stage 9 beside stage 9b (B4)', () => {
     }
     expect(mixedReelected.counts['roster_held_superseded']).toBe(2);
   });
+
+  it('clears term_ended_on for fresh official pages or dated directories, not undated directories', () => {
+    const bookProof = {
+      source_url: 'https://www.sos.fixture.gov/official-manual',
+      quote: 'Official Manual County Clerk Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-20T06:00:00.000Z',
+    };
+    const liveProof = {
+      source_url: 'https://clerks.fixture.org/directory',
+      quote: 'County Clerks Directory Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-02T06:00:00.000Z',
+    };
+    const staleProof = {
+      source_url: 'https://clerks.fixture.org/directory',
+      quote: 'County Clerks Directory Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-30T06:00:00.000Z',
+    };
+    const bookRow: RosterHolding = {
+      kind: 'directory',
+      directory: 'zz-manual-book',
+      officeKey: R_COUNCIL(1),
+      name: 'Alex Rivera',
+      first: 'Alex',
+      middle: null,
+      last: 'Rivera',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      termEndedOn: '2026-12-31',
+      proof: bookProof,
+      sinceProof: null,
+      termEndProof: null,
+      termEndedProof: bookProof,
+      website: null,
+    };
+    const liveBodyRow: RosterHolding = {
+      kind: 'body_page',
+      officeKey: R_COUNCIL(1),
+      name: 'Alex Rivera',
+      first: 'Alex',
+      middle: null,
+      last: 'Rivera',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: liveProof,
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+    const undatedDirectoryRow: RosterHolding = {
+      ...liveBodyRow,
+      kind: 'directory',
+      directory: 'zz-live-clerks',
+    };
+
+    // Order 1: held book before fresh official page clears term_ended_on.
+    const bookFirst = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, liveBodyRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(bookFirst.officeholders).toHaveLength(1);
+    expect(bookFirst.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    expect(bookFirst.officeholders[0]?.field_meta['term_ended_on']).toBeUndefined();
+
+    // Order 2: fresh official page before held book also clears term_ended_on.
+    const liveFirst = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [liveBodyRow, bookRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(liveFirst.officeholders).toHaveLength(1);
+    expect(liveFirst.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    expect(liveFirst.officeholders[0]?.field_meta['term_ended_on']).toBeUndefined();
+
+    // A directory with an explicit later termEnd still clears term_ended_on.
+    const datedDirectory = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        bookRow,
+        { ...undatedDirectoryRow, termEnd: '2030-12-31', termEndProof: liveProof },
+      ],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(datedDirectory.officeholders).toHaveLength(1);
+    expect(datedDirectory.officeholders[0]?.term_ended_on ?? null).toBeNull();
+
+    // An undated directory re-read after term end must NOT clear term_ended_on.
+    const undatedDirAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, undatedDirectoryRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(undatedDirAfterBook.officeholders).toHaveLength(1);
+    expect(undatedDirAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+
+    // Carried rows or rows read on or before the ended date must not clear the mark.
+    const carriedAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, { ...liveBodyRow, carried: true }],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(carriedAfterBook.officeholders).toHaveLength(1);
+    expect(carriedAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+
+    const preEndAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, { ...liveBodyRow, proof: staleProof }],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(preEndAfterBook.officeholders).toHaveLength(1);
+    expect(preEndAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+  });
 });
 
 describe('contact values in roster holdings (D-084)', () => {
@@ -4157,6 +4289,172 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(tied.counts['roster_over_seats']).toBe(2);
     expect(tied.counts['roster_high']).toBe(0);
   });
+
+  it('keeps the newer-term holder on a single-seat office when an older undated directory disagrees with a verified term start, while holding unexplained conflicts', () => {
+    const office = 'sc-abbeville-county-probate-judge';
+    const olderProof = {
+      source_url: 'https://www.sccounties.org/county/abbeville-county/directory',
+      quote: 'Abbeville County … Probate Judge … Outgoing Incumbent',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-20T06:00:00.000Z',
+    };
+    const winnerProof = {
+      source_url: 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+      quote: '2026 Statewide General Election … Probate Judge … Abbeville … Newer Winner … Elected',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-05T06:00:00.000Z',
+    };
+
+    // Older undated directory row + newer elected-winner row with verified since: keeps newer winner.
+    const resolved = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Outgoing Incumbent', {
+          kind: 'directory',
+          directory: 'sc-ac-counties',
+          name: 'Outgoing Incumbent',
+          first: 'Outgoing',
+          last: 'Incumbent',
+          since: null,
+          sinceProof: null,
+          proof: olderProof,
+        }),
+        holding(office, 'Newer Winner', {
+          kind: 'directory',
+          directory: 'sc-ec-winners',
+          name: 'Newer Winner',
+          first: 'Newer',
+          last: 'Winner',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          termEnd: '2031-01-06',
+          termEndProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    const peopleByKey = new Map(resolved.people.map((p) => [p.source_key, p.name]));
+    expect(resolved.officeholders).toHaveLength(1);
+    expect(peopleByKey.get(resolved.officeholders[0]?.person_key ?? '')).toBe('Newer Winner');
+    expect(resolved.officeholders[0]?.since).toBe('2027-01-05');
+    expect(resolved.officeholders[0]?.field_meta['person']?.confidence).toBe('medium');
+    expect(resolved.officeholders[0]?.field_meta['person']?.conflict).toEqual([
+      {
+        value: 'Outgoing Incumbent',
+        source_url: olderProof.source_url,
+        quote: olderProof.quote,
+        checked_at: olderProof.checked_at,
+      },
+    ]);
+    expect(resolved.counts['roster_conflict_resolved']).toBe(1);
+    expect(resolved.counts['roster_over_seats']).toBe(1);
+
+    // Two rows with verified since dates where one is strictly newer: later term start wins cleanly.
+    const earlierProof = {
+      ...olderProof,
+      quote: '2022 Statewide General Election … Probate Judge … Outgoing Incumbent',
+    };
+    const newerBeatsOlder = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Outgoing Incumbent', {
+          kind: 'directory',
+          directory: 'sc-prior-dir',
+          name: 'Outgoing Incumbent',
+          first: 'Outgoing',
+          last: 'Incumbent',
+          since: '2023-01-03',
+          sinceProof: earlierProof,
+          proof: earlierProof,
+        }),
+        holding(office, 'Newer Winner', {
+          kind: 'directory',
+          directory: 'sc-ec-winners',
+          name: 'Newer Winner',
+          first: 'Newer',
+          last: 'Winner',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    const newerPeople = new Map(newerBeatsOlder.people.map((p) => [p.source_key, p.name]));
+    expect(newerBeatsOlder.officeholders).toHaveLength(1);
+    expect(newerPeople.get(newerBeatsOlder.officeholders[0]?.person_key ?? '')).toBe(
+      'Newer Winner',
+    );
+
+    // Two disagreeing rows with identical verified since dates still fail closed without guessing.
+    const sameSinceConflict = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Person Alpha', {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: 'Person Alpha',
+          first: 'Person',
+          last: 'Alpha',
+          since: '2027-01-05',
+          sinceProof: olderProof,
+          proof: olderProof,
+        }),
+        holding(office, 'Person Beta', {
+          kind: 'directory',
+          directory: 'dir-b',
+          name: 'Person Beta',
+          first: 'Person',
+          last: 'Beta',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    expect(sameSinceConflict.officeholders).toEqual([]);
+    expect(sameSinceConflict.counts['roster_over_seats']).toBe(2);
+
+    // Two disagreeing undated rows still fail closed without guessing.
+    const undatedConflict = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Person Alpha', {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: 'Person Alpha',
+          first: 'Person',
+          last: 'Alpha',
+          since: null,
+          sinceProof: null,
+          proof: olderProof,
+        }),
+        holding(office, 'Person Beta', {
+          kind: 'directory',
+          directory: 'dir-b',
+          name: 'Person Beta',
+          first: 'Person',
+          last: 'Beta',
+          since: null,
+          sinceProof: null,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    expect(undatedConflict.officeholders).toEqual([]);
+    expect(undatedConflict.counts['roster_over_seats']).toBe(2);
+  });
 });
 
 describe('live cloud drop and matching leak fixes', () => {
@@ -4680,6 +4978,54 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(txPlaced.holdings).toHaveLength(1);
     expect(txPlaced.holdings[0]?.officeKey).toBe('tx-denton-dem-pct-1001');
     expect(txPlaced.holdings[0]?.rosterParty).toBe('democratic');
+
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      for (const dayCheck of ['2026-12-31', '2027-02-21'] as const) {
+        const carried = placeDirectoryRows({
+          rows: txRow ? [txRow] : [],
+          units: [txParty],
+          offices: [bodyOfficeOf(txOffice)],
+          refs: [txRef],
+          records: new Map([[txOffice.slug, txOffice]]),
+          outcomes: { 'tx-denton-democratic-precinct-chairs': outcome },
+          retainedChecks: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+          attemptedAt: { 'tx-denton-democratic-precinct-chairs': `${dayCheck}T12:00:00.000Z` },
+          checkedAt: `${dayCheck}T12:00:00.000Z`,
+          today: dayCheck,
+        });
+        expect(carried.holdings, `${outcome}@${dayCheck}`).toHaveLength(1);
+        expect(carried.holdings[0]?.carried, `${outcome}@${dayCheck}`).toBe(true);
+        expect(carried.holdings[0]?.proof.checked_at, `${outcome}@${dayCheck}`).toBe(
+          '2026-12-23T12:00:00.000Z',
+        );
+      }
+      const expired = placeDirectoryRows({
+        rows: txRow ? [txRow] : [],
+        units: [txParty],
+        offices: [bodyOfficeOf(txOffice)],
+        refs: [txRef],
+        records: new Map([[txOffice.slug, txOffice]]),
+        outcomes: { 'tx-denton-democratic-precinct-chairs': outcome },
+        retainedChecks: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+        attemptedAt: { 'tx-denton-democratic-precinct-chairs': '2027-02-22T12:00:00.000Z' },
+        checkedAt: '2027-02-22T12:00:00.000Z',
+        today: '2027-02-22',
+      });
+      expect(expired.holdings, `${outcome}@2027-02-22`).toEqual([]);
+    }
+    expect(
+      placeDirectoryRows({
+        rows: txRow ? [txRow] : [],
+        units: [txParty],
+        offices: [bodyOfficeOf(txOffice)],
+        refs: [txRef],
+        records: new Map([[txOffice.slug, txOffice]]),
+        outcomes: { 'tx-denton-democratic-precinct-chairs': 'ok' },
+        attemptedAt: { 'tx-denton-democratic-precinct-chairs': '2026-12-23T12:00:00.000Z' },
+        checkedAt: '2026-12-31T12:00:00.000Z',
+        today: '2026-12-31',
+      }).holdings,
+    ).toEqual([]);
   });
 
   it('routes statewide prosecutors, Maine anchor-county DAs, Kentucky KACo, Missouri MCTA, Oregon SWCDs, and TX/WA precinct rosters', () => {
@@ -4945,6 +5291,50 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(kyPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
       ['ky-mccracken-sheriff', 'Taylor Brooks'],
       ['ky-mccracken-magistrate', 'Devon Lane'],
+      ['ky-cw-2', 'Jamie Carter'],
+    ]);
+
+    // From January 4, 2027 onward, KACo directory rows are accepted seat-by-seat only when they
+    // agree with the certified November 2026 winner (when one exists for that seat).
+    const kyCertifiedNov2026Winners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-mccracken-sheriff',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Taylor Brooks', party: 'republican', votes: 14200, winner: true },
+          { name: 'Outgoing Opponent', party: 'democratic', votes: 9100, winner: false },
+        ],
+      },
+      {
+        office_key: 'ky-mccracken-magistrate',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Jordan Lane', party: 'republican', votes: 8400, winner: true },
+          { name: 'Devon Lane', party: 'democratic', votes: 6100, winner: false },
+        ],
+      },
+    ]);
+    const kyPostTurnover = placeDirectoryRows({
+      rows: kyRows,
+      units: [kyState, kyCounty],
+      offices: [bodyOfficeOf(kySheriff), bodyOfficeOf(kyMag), bodyOfficeOf(kyCw)],
+      records: new Map([
+        [kySheriff.slug, kySheriff],
+        [kyMag.slug, kyMag],
+        [kyCw.slug, kyCw],
+      ]),
+      kyCertifiedNov2026Winners,
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      today: '2027-01-04',
+    });
+    // Sheriff matches certified winner (accepted); Magistrate is a defeated relative with the same
+    // surname (rejected); Commonwealth's Attorney has no Nov 2026 certified winner (accepted).
+    expect(kyPostTurnover.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ky-mccracken-sheriff', 'Taylor Brooks'],
       ['ky-cw-2', 'Jamie Carter'],
     ]);
 

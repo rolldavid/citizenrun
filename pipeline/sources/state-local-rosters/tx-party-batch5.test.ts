@@ -103,20 +103,20 @@ describe('tx-party-batch5', () => {
       quote: row.quote,
       read_on: row.readOn,
     };
-    expect(
-      txBatch5Unit(
-        holder,
-        [
-          {
-            source_key: 'party:TX:48113:democratic',
-            state: 'TX',
-            kind: 'party',
-            name: 'Dallas County Democratic Party',
-          },
-        ],
-        '2026-12-22',
-      ),
-    ).toBe('party:TX:48113:democratic');
+    const dallasUnits = [
+      {
+        source_key: 'party:TX:48113:democratic',
+        state: 'TX',
+        kind: 'party' as const,
+        name: 'Dallas County Democratic Party',
+      },
+    ];
+    expect(txBatch5Unit(holder, dallasUnits, '2026-12-22')).toBe('party:TX:48113:democratic');
+    expect(txBatch5Unit(holder, dallasUnits, '2026-12-29')).toBe('party:TX:48113:democratic');
+    expect(txBatch5Unit(holder, dallasUnits, '2026-12-30')).toBeNull();
+    expect(txBatch5Unit(holder, dallasUnits, '2026-12-30', true)).toBe('party:TX:48113:democratic');
+    expect(txBatch5Unit(holder, dallasUnits, '2027-02-20', true)).toBe('party:TX:48113:democratic');
+    expect(txBatch5Unit(holder, dallasUnits, '2027-02-21', true)).toBeNull();
   });
 
   it('parses Fort Bend GOP four-column table, skips vacant ellipses, and drops email hrefs', () => {

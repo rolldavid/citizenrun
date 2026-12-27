@@ -126,7 +126,9 @@ describe('Georgia sheriff register', () => {
       book(undefined, undefined, 18),
     ])
       expect(parseGaSheriffs(html(), pdf, today).kind).toBe('format');
-    expect(parseGaSheriffs(html(), book(), '2027-02-01').kind).toBe('format');
+    expect(parseGaSheriffs(html(), book(), '2027-02-01').kind).toBe('ok');
+    expect(parseGaSheriffs(html(), book(), '2028-12-31').kind).toBe('ok');
+    expect(parseGaSheriffs(html(), book(), '2029-01-01').kind).toBe('format');
   });
   it('excludes consolidated offices, vacancies, appointments and counties held for suspension review', () => {
     for (const area of [
@@ -232,7 +234,8 @@ describe('Georgia sheriff register', () => {
     const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
 
     expect((await readGaSheriffs(ctx)).kind).toBe('fetch_error');
-    expect((await readGaSheriffs({ ...ctx, today: '2027-02-01' })).kind).toBe('not_found');
-    expect(calls).toEqual([GA_SHERIFFS.url]);
+    expect((await readGaSheriffs({ ...ctx, today: '2027-02-01' })).kind).toBe('fetch_error');
+    expect((await readGaSheriffs({ ...ctx, today: '2029-01-01' })).kind).toBe('not_found');
+    expect(calls).toEqual([GA_SHERIFFS.url, GA_SHERIFFS.url]);
   });
 });

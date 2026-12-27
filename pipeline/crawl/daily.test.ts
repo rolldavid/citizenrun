@@ -18,6 +18,7 @@ import {
   crawlHostStateKey,
   crawlIndexKey,
   mainText,
+  makeDayPlan,
   readStateIndex,
   runShard,
 } from './daily.ts';
@@ -719,5 +720,44 @@ describe('template pages', () => {
       checked_at: '2026-12-01T05:00:00.000Z',
       last_changed_at: '2026-11-01T05:00:00.000Z',
     });
+  });
+
+  it('makeDayPlan splits a large state at 40 planned minutes into multiple shards', async () => {
+    const txSites = Array.from({ length: 700 }, (_, i) =>
+      site({
+        site_key: `census:zz-tx-${String(i)}`,
+        state: 'TX',
+        category: 'unit',
+        name: `Texas unit ${String(i)}`,
+        site: `https://www.zz-tx-${String(i)}.example.gov/`,
+        host: `www.zz-tx-${String(i)}.example.gov`,
+        pages: [{ url: `https://www.zz-tx-${String(i)}.example.gov/`, page_kind: 'site' }],
+      }),
+    );
+    const wySites = [
+      site({
+        site_key: 'census:zz-wy-0',
+        state: 'WY',
+        category: 'unit',
+        name: 'Wyoming unit 0',
+        site: 'https://www.zz-wy-0.example.gov/',
+        host: 'www.zz-wy-0.example.gov',
+        pages: [{ url: 'https://www.zz-wy-0.example.gov/', page_kind: 'site' }],
+      }),
+    ];
+    const h = await harness({
+      handler: () => ({ status: 404 }),
+      sites: [...txSites, ...wySites],
+    });
+
+    const plan = await makeDayPlan(h.ctx, ['TX', 'WY']);
+    const txShards = plan.shards.filter((shard) => shard.key.startsWith('TX-'));
+    expect(txShards.map((shard) => shard.key)).toEqual(['TX-0', 'TX-1', 'TX-2']);
+    expect(txShards.every((shard) => shard.parts === 3)).toBe(true);
+    expect(txShards.every((shard) => shard.estimated_minutes <= 40)).toBe(true);
+    expect(txShards.reduce((sum, shard) => sum + shard.sites, 0)).toBe(700);
+    expect(plan.shards.filter((shard) => shard.key.startsWith('WY-')).map((s) => s.key)).toEqual([
+      'WY-0',
+    ]);
   });
 });

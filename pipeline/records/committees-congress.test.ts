@@ -3,6 +3,7 @@ import { BCommitteeSeatSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   parseClerkAssignments,
+  parseClerkMemberRoster,
   parseCommittees,
   parseMembership,
   parseSenateMembership,
@@ -14,7 +15,7 @@ import type {
   SenateSeat,
 } from '../sources/congress-committees.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { buildCongressCommittees } from './committees-congress.ts';
+import { buildClerkHouseState, buildCongressCommittees } from './committees-congress.ts';
 import type { CongressCommitteesInput } from './committees-congress.ts';
 
 const NOW = '2026-12-13T06:43:00.000Z';
@@ -510,5 +511,58 @@ describe('buildCongressCommittees over the saved files', () => {
     expect(out.report.conflicts.senate_omits).toBe(0);
     expect(out.report.conflicts.clerk_role).toBe(0);
     expect(out.report.people_missing).toBe(0);
+    expect(out.vacancies).toEqual([
+      {
+        stateDistrict: 'CA34',
+        state: 'CA',
+        districtCode: '34',
+        predecessorBioguide: 'G000585',
+        cause: 'resignation',
+        vacatedOn: '2026-12-03',
+        publishDate: '2026-12-03',
+        congressNum: 119,
+      },
+    ]);
+    expect(JSON.stringify(out.vacancies)).not.toContain('Gomez');
+  });
+
+  it('buildClerkHouseState enforces the Congress-number guard across the January 3 rollover', async () => {
+    const roster119 = parseClerkMemberRoster(await text('MemberData-excerpt.xml'));
+    const decState = buildClerkHouseState(roster119, '2026-12-25');
+    expect(decState.accepted).toBe(true);
+    expect(decState.expectedCongress).toBe(119);
+    expect(decState.swornByBioguide.get('M001212')?.swornDate).toBe('2025-01-03');
+    expect(decState.vacanciesByDistrict.get('CA34')).toMatchObject({
+      predecessorBioguide: 'G000585',
+      cause: 'resignation',
+      vacatedOn: '2026-12-03',
+    });
+    expect(decState.vacanciesByPredecessor.get('G000585')?.stateDistrict).toBe('CA34');
+
+    // On January 3, 2027 (120th Congress), a 119th Congress XML file is refused.
+    const staleJan3 = buildClerkHouseState(roster119, '2027-01-03');
+    expect(staleJan3.accepted).toBe(false);
+    expect(staleJan3.reason).toBe('stale_congress');
+    expect(staleJan3.expectedCongress).toBe(120);
+    expect(staleJan3.fileCongress).toBe(119);
+    expect(staleJan3.swornByBioguide.size).toBe(0);
+    expect(staleJan3.vacanciesByDistrict.size).toBe(0);
+
+    // Once the 120th Congress XML is published, January 3 sworn-in dates are accepted.
+    const roster120 = parseClerkMemberRoster(
+      '<MemberData publish-date="January 3, 2027">' +
+        '<title-info><congress-num>120</congress-num></title-info>' +
+        '<members><member><statedistrict>CO04</statedistrict>' +
+        '<member-info><bioguideID>Z000404</bioguideID>' +
+        '<sworn-date date="20270103">January 3, 2027</sworn-date></member-info>' +
+        '</member></members></MemberData>',
+    );
+    const freshJan3 = buildClerkHouseState(roster120, '2027-01-03');
+    expect(freshJan3.accepted).toBe(true);
+    expect(freshJan3.swornByBioguide.get('Z000404')).toMatchObject({
+      stateDistrict: 'CO04',
+      swornDate: '2027-01-03',
+      congressNum: 120,
+    });
   });
 });

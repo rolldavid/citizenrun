@@ -1,7 +1,7 @@
 // The records build's cases on the memory bucket (the same cases run against the store in
 // build.int.test.ts), then the 30-day member-vote rule (D-945) and the merge of a state's daily rows.
 import { describe, expect, it } from 'vitest';
-import { BundlePointerSchema } from '@citizenrun/shared';
+import { BMemberAttendanceSchema, BundlePointerSchema } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { recordsAsOf } from '../bundle/coverage.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -391,5 +391,112 @@ describe('held_back preservation through asIngested', () => {
     expect(firstDecided.held_back).toBe(true);
     expect(firstDecided.held_back_reason).toBe('tally_mismatch');
     expect(bundleRollCall(firstDecided)).toBeNull();
+  });
+
+  it('excludes held_back roll calls from attendance figures and chamberRollCalls member totals', async () => {
+    const cleanBucket = createMemoryBucket();
+    const heldBucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(cleanBucket, inputs);
+    await writeFixtureHome(heldBucket, inputs);
+
+    const wa = washingtonIngest();
+    const firstRc = wa.rollCalls[0];
+    const firstVote = wa.memberVotes.find((v) => v.roll_call_key === firstRc?.source_key);
+    if (firstRc === undefined || firstVote === undefined) {
+      throw new Error('missing WA roll call fixture');
+    }
+    const extraKey = 'openstates:ocd-vote/00000000-0000-4000-8000-00000000f999';
+    const extraRc = {
+      ...firstRc,
+      source_key: extraKey,
+      roll_number: '999',
+      vote_date: '2025-03-11',
+    };
+    const extraVote = {
+      ...firstVote,
+      source_key: `${extraKey}|${firstVote.person_key}`,
+      roll_call_key: extraKey,
+      option: 'no' as const,
+    };
+    const waDatasets = {
+      'openstates-dump': {
+        edition: '2026-11',
+        downloaded_on: '2026-12-07',
+        source_url: 'https://data.openstates.org/postgres/monthly/2026-11-public.pgdump',
+      },
+    };
+    await writeIngest(
+      cleanBucket,
+      'WA',
+      {
+        ...wa,
+        rollCalls: [...wa.rollCalls, extraRc],
+        memberVotes: [...wa.memberVotes, extraVote],
+      },
+      waDatasets,
+    );
+    await writeIngest(
+      heldBucket,
+      'WA',
+      {
+        ...wa,
+        rollCalls: [
+          ...wa.rollCalls,
+          { ...extraRc, held_back: true, held_back_reason: 'tally_mismatch' as const },
+        ],
+        memberVotes: [...wa.memberVotes, extraVote],
+      },
+      waDatasets,
+    );
+
+    const cleanCtx = buildContext(cleanBucket);
+    const heldCtx = buildContext(heldBucket);
+    await runRecordsBuild(cleanCtx, 'WA', { inputs });
+    await runRecordsBuild(heldCtx, 'WA', { inputs });
+
+    const cleanOut = await readScopeOutput(cleanCtx, 'WA');
+    const heldOut = await readScopeOutput(heldCtx, 'WA');
+    if (cleanOut === null || heldOut === null) throw new Error('expected WA scope outputs');
+
+    expect(heldOut.rows.roll_calls.some((row) => row.source_key === extraKey)).toBe(false);
+    expect(heldOut.rows.member_votes.some((row) => row.roll_call_key === extraKey)).toBe(false);
+
+    const cleanMembers = new Map(
+      cleanOut.rows.record_body_members
+        .filter((m) => m.body_key === 'wa-house')
+        .map((m) => [m.person_key, m]),
+    );
+    const heldMembers = new Map(
+      heldOut.rows.record_body_members
+        .filter((m) => m.body_key === 'wa-house')
+        .map((m) => [m.person_key, m]),
+    );
+    expect(heldMembers.size).toBeGreaterThan(0);
+    for (const [personKey, cleanMember] of cleanMembers) {
+      const heldMember = heldMembers.get(personKey);
+      expect(heldMember?.roll_calls_in_service).toBe(cleanMember.roll_calls_in_service - 1);
+    }
+
+    const cleanSessionAtt = new Map(
+      cleanOut.service.member_attendance
+        .map((row) => BMemberAttendanceSchema.parse(row))
+        .filter((a) => a.body_key === 'wa-house' && a.period_kind === 'session')
+        .map((a) => [`${a.person_key}|${a.period_key}`, a]),
+    );
+    const heldSessionAtt = new Map(
+      heldOut.service.member_attendance
+        .map((row) => BMemberAttendanceSchema.parse(row))
+        .filter((a) => a.body_key === 'wa-house' && a.period_kind === 'session')
+        .map((a) => [`${a.person_key}|${a.period_key}`, a]),
+    );
+    expect(heldSessionAtt.size).toBeGreaterThan(0);
+    for (const [key, cleanAtt] of cleanSessionAtt) {
+      const heldAtt = heldSessionAtt.get(key);
+      expect(heldAtt?.roll_calls_held).toBe(cleanAtt.roll_calls_held - 1);
+      if (cleanAtt.person_key === firstVote.person_key) {
+        expect(heldAtt?.present).toBe(cleanAtt.present - 1);
+      }
+    }
   });
 });

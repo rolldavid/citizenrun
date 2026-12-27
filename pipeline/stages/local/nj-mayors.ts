@@ -1,4 +1,4 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { isRosterReadKept, LOCAL_TERM_END_HOLD_DAYS } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   boroughFact,
@@ -22,7 +22,9 @@ type Input = {
   >;
 };
 export function njBoroughSeat(row: DirectoryHolder, input: Input) {
-  const fact = boroughFact(row.quote.split(' … '), input.today);
+  const fact = boroughFact(row.quote.split(' … '), input.today, {
+    holdDays: LOCAL_TERM_END_HOLD_DAYS,
+  });
   if (
     !fact ||
     row.directory !== NJ_DCA ||
