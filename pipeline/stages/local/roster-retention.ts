@@ -16,9 +16,52 @@ export type LocalTermHoldResult =
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
 
-function normalizeTermEndIso(termEnd: string): string | null {
-  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd;
-  const ym = /^(\d{4})-(\d{2})$/u.exec(termEnd);
+/**
+ * Parses a slash-delimited or ISO term-end string into normalized written precision
+ * (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`). Recognizes `MM/YYYY` (e.g. `11/2024` -> `2024-11`)
+ * and `M/D/YYYY` (`12/11/2026` -> `2026-12-11`) in addition to ISO forms.
+ */
+export function normalizeTermEndWritten(termEnd: string): string | null {
+  const trimmed = termEnd.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) {
+    const year = Number(trimmed.slice(0, 4));
+    const month = Number(trimmed.slice(5, 7));
+    const day = Number(trimmed.slice(8, 10));
+    if (month < 1 || month > 12 || day < 1) return null;
+    const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return day <= maxDay ? trimmed : null;
+  }
+  const isoYm = /^(\d{4})-(\d{2})$/u.exec(trimmed);
+  if (isoYm !== null) {
+    const month = Number(isoYm[2]);
+    return month >= 1 && month <= 12 ? trimmed : null;
+  }
+  const slashMdy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u.exec(trimmed);
+  if (slashMdy !== null) {
+    const month = Number(slashMdy[1]);
+    const day = Number(slashMdy[2]);
+    const year = Number(slashMdy[3]);
+    if (month < 1 || month > 12 || day < 1) return null;
+    const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    if (day > maxDay) return null;
+    return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  const slashMy = /^(\d{1,2})\/(\d{4})$/u.exec(trimmed);
+  if (slashMy !== null) {
+    const month = Number(slashMy[1]);
+    const year = Number(slashMy[2]);
+    if (month < 1 || month > 12) return null;
+    return `${String(year)}-${String(month).padStart(2, '0')}`;
+  }
+  if (/^\d{4}$/u.test(trimmed)) return trimmed;
+  return null;
+}
+
+export function normalizeTermEndIso(termEnd: string): string | null {
+  const written = normalizeTermEndWritten(termEnd);
+  if (written === null) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(written)) return written;
+  const ym = /^(\d{4})-(\d{2})$/u.exec(written);
   if (ym !== null) {
     const year = Number(ym[1]);
     const month = Number(ym[2]);
@@ -27,8 +70,45 @@ function normalizeTermEndIso(termEnd: string): string | null {
     }
     return null;
   }
-  if (/^\d{4}$/u.test(termEnd)) return `${termEnd}-12-31`;
+  if (/^\d{4}$/u.test(written)) return `${written}-12-31`;
   return null;
+}
+
+/**
+ * True when a directory edition date is not strictly older than the office's last election date.
+ * Returns false (fail closed) whenever `editionDate` predates `lastElectionDate`.
+ */
+export function isDirectoryEditionCurrent(
+  editionDate: string | null,
+  lastElectionDate: string | null,
+): boolean {
+  if (lastElectionDate === null || editionDate === null) return true;
+  const editionEnd = normalizeTermEndIso(editionDate);
+  const electionIso = normalizeTermEndIso(lastElectionDate);
+  if (editionEnd === null || electionIso === null) return false;
+  return editionEnd >= electionIso;
+}
+
+/**
+ * True when an individual holder's printed term end (supporting `MM/YYYY` such as `11/2024`,
+ * `M/D/YYYY`, and ISO dates) is neither expired before `today` nor ended at/before the office's
+ * last election date.
+ */
+export function isTermCurrentForElection(
+  termEnd: string | null,
+  lastElectionDate: string | null,
+  today: string,
+): boolean {
+  if (termEnd === null) return true;
+  const endedOn = normalizeTermEndIso(termEnd);
+  if (endedOn === null) return false;
+  if (endedOn < today) return false;
+  if (lastElectionDate !== null) {
+    const electionIso = normalizeTermEndIso(lastElectionDate);
+    if (electionIso === null) return false;
+    if (endedOn <= electionIso) return false;
+  }
+  return true;
 }
 
 /**
@@ -97,6 +177,86 @@ export function shouldKeepPreviousDirectoryRows(
   if (previousCount <= 0) return false;
   if (acceptedCount === 0) return true;
   return previousCount >= 10 && acceptedCount * 2 < previousCount;
+}
+
+export type BodyEditionReduction = {
+  readonly bodyKey: string;
+  readonly previousCount: number;
+  readonly currentCount: number;
+  readonly retainedPrevious: boolean;
+};
+
+export type BodyEditionComparison<T> = {
+  readonly merged: readonly T[];
+  readonly retainedBodies: readonly string[];
+  readonly reducedBodies: readonly BodyEditionReduction[];
+  readonly addedBodies: readonly string[];
+};
+
+/**
+ * Compares two editions of a directory body by body so a single board or unit disappearing from a
+ * multi-hundred-row county directory is retained on its own and surfaced for alerting rather than
+ * masked by whole-list row counts.
+ */
+export function compareDirectoryEditionsByBody<T>(
+  previousRows: readonly T[],
+  currentRows: readonly T[],
+  bodyKeyOf: (row: T) => string,
+): BodyEditionComparison<T> {
+  const prevByBody = new Map<string, T[]>();
+  for (const row of previousRows) {
+    const key = bodyKeyOf(row);
+    const list = prevByBody.get(key) ?? [];
+    list.push(row);
+    prevByBody.set(key, list);
+  }
+
+  const currByBody = new Map<string, T[]>();
+  for (const row of currentRows) {
+    const key = bodyKeyOf(row);
+    const list = currByBody.get(key) ?? [];
+    list.push(row);
+    currByBody.set(key, list);
+  }
+
+  const merged: T[] = [];
+  const retainedBodies: string[] = [];
+  const reducedBodies: BodyEditionReduction[] = [];
+  const addedBodies: string[] = [];
+
+  const allBodyKeys = [...new Set([...prevByBody.keys(), ...currByBody.keys()])].sort();
+  for (const bodyKey of allBodyKeys) {
+    const prev = prevByBody.get(bodyKey) ?? [];
+    const curr = currByBody.get(bodyKey) ?? [];
+    if (prev.length === 0) {
+      merged.push(...curr);
+      addedBodies.push(bodyKey);
+      continue;
+    }
+    const keepPrev = shouldKeepPreviousDirectoryRows(prev.length, curr.length);
+    if (keepPrev) {
+      merged.push(...prev);
+      retainedBodies.push(bodyKey);
+      reducedBodies.push({
+        bodyKey,
+        previousCount: prev.length,
+        currentCount: curr.length,
+        retainedPrevious: true,
+      });
+    } else {
+      merged.push(...curr);
+      if (curr.length < prev.length) {
+        reducedBodies.push({
+          bodyKey,
+          previousCount: prev.length,
+          currentCount: curr.length,
+          retainedPrevious: false,
+        });
+      }
+    }
+  }
+
+  return { merged, retainedBodies, reducedBodies, addedBodies };
 }
 
 export type ResolvedDirectoryCheck = {

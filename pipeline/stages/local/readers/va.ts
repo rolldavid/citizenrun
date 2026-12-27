@@ -38,6 +38,10 @@ import {
   readVaVaswcdWebsites,
 } from '../../../sources/state-local-rosters/va-conservation-websites.ts';
 import {
+  VA_ELECTION_WINNERS,
+  readVirginiaElectionWinners,
+} from '../../../sources/state-local-rosters/va-election-winners.ts';
+import {
   VA_LOUDOUN_SUPERVISORS,
   readVaLoudounSupervisors,
 } from '../../../sources/state-local-rosters/va-loudoun-supervisors.ts';
@@ -55,6 +59,7 @@ export const READERS: readonly DirectoryReader[] = [
   [VA_LOUDOUN_SUPERVISORS.key, readVaLoudounSupervisors],
   [VA_FAIRFAX_SCHOOL_BOARD.key, readVaFairfaxSchoolBoard],
   [VA_DEMOCRATIC_STEERING_COMMITTEE.key, (ctx) => readVaDemocraticSteeringCommittee(ctx)],
+  [VA_ELECTION_WINNERS.key, (ctx) => readVirginiaElectionWinners(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [VA_CIRCUIT.key, VA_SHERIFFS.key];

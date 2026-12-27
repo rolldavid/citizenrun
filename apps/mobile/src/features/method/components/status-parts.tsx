@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { MethodTable } from '@/ui/components/method-table';
+import { MoreRows, QUIET_FOCUS, useFirstRows } from '@/ui/components/more-rows';
+import type { WebFocusProps } from '@/ui/components/more-rows';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { Text } from '@/ui/components/text';
@@ -16,8 +18,6 @@ import { space } from '@/ui/tokens';
 
 import { statusCount, statusCycles } from '../view-models/how-we-count.build';
 
-import { MoreRows, QUIET_FOCUS, useFirstRows } from './linked-rows';
-import type { WebFocusProps } from './linked-rows';
 import type { MethodWords } from './method-words';
 import { Paragraphs, PartTitle } from './prose-parts';
 
@@ -175,9 +175,9 @@ export function NotShownParts({
         </Text>
       )}
       <MoreRows
-        list={t('method:section.notShown')}
+        label={t('funding:ui.showMore')}
+        accessibilityLabel={t('funding:ui.showMoreOf', { list: t('method:section.notShown') })}
         onMore={onMore}
-        words={words}
         testID={`${testID}-more`}
       />
     </>

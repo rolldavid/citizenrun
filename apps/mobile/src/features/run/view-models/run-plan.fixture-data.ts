@@ -271,6 +271,7 @@ export const fixtureRunOffice = {
   ended: null,
   winPath: fixtureWinPathNotKnown,
   changedAt: FIXTURE_RUN_CHECKED_AT,
+  payYears: [],
 } satisfies OfficeDetail;
 
 function closesDeadline(time: string | null): RunPlanStep['deadline'] {

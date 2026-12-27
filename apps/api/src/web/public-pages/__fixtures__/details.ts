@@ -142,6 +142,7 @@ export const officeDetailFixture: OfficeDetail = {
   id: OFFICE_ID,
   slug: 'fixture-county-clerk',
   title: 'County Clerk',
+  payYears: [],
   officeTypeId: 'county-clerk',
   level: 'county',
   electorate: 'public',

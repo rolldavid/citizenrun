@@ -1129,6 +1129,8 @@ sources:
   - url: https://districtry.com/il/county-board/dupage.html
   - url: https://districtry.com/il/county-board/madison.html
   - url: https://electionresultsfiles.sos.mn.gov/20251104/local.txt
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf
+    quote: Charles City At Large ( Special Election in Nov 26 ) 1 1 District One 1 1 District Two 1 1 District Three 1 1
 sizes:
   - state: AL
     unit_key: census:122559
@@ -125248,11 +125250,12 @@ sizes:
   - state: VA
     unit_key: census:191744
     office_type_id: county-commission
-    seats: 3
+    seats: 4
     basis: official_source
-    source: 667
-    derived_from: 'county association count of 2015 plus the 1992 census: 3 in both; right in 153 of 162 counties with a newer source'
-    grade: B
+    source: 783
+    derived_from: 'Virginia Department of Elections County Board of Supervisors schedule (Rev 4/20/26) and November 2026 special election: At Large plus Districts One, Two, and Three (4 seats)'
+    arrangement: mixed
+    grade: A
   - state: VA
     unit_key: census:202738
     office_type_id: county-commission

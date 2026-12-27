@@ -396,6 +396,10 @@ export function parseNyMonroeTownsPdf(
         unread.push(`${currentTown} | ${officeTitle} | VACANT`);
         continue;
       }
+      if (/\b(?:acting|associate|interim|pro\s+tem)\b/iu.test(nameCol)) {
+        unread.push(`${currentTown} | ${officeTitle} | ${nameCol}`);
+        continue;
+      }
       const holder = parseRosterPerson(nameCol);
       if (holder === null) {
         unread.push(`${currentTown} | ${officeTitle} | ${nameCol}`);

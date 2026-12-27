@@ -9,27 +9,33 @@ import { InstantSchema } from './common.ts';
 const CentsSchema = z.number().int().min(0);
 const BasisPointsSchema = z.number().int().min(0).max(10_000);
 
-/** One published category of a breakdown, with its amount and its share of the base. */
+/** One published category of a breakdown, with its share of the base; no amount where the base has none. */
 export const MoneySourceLineSchema = z
   .strictObject({
     code: z.string(),
     kind: DonorCategoryKindSchema,
     name: z.string(),
-    cents: CentsSchema,
+    cents: CentsSchema.nullable(),
     shareBp: BasisPointsSchema,
   })
   .meta({ id: 'MoneySourceLine' });
 export type MoneySourceLine = z.infer<typeof MoneySourceLineSchema>;
 
-/** One giver kind's breakdown: the published lines, the smaller categories and the not-classified amount. */
+/**
+ * One giver kind's breakdown: the published lines, the smaller categories and the not-classified part.
+ * With `baseCents` null it is shares only: an amount in it, taken from another sum of the same gifts,
+ * would leave what a few people gave (INV-75).
+ */
 export const MoneySourceBreakdownSchema = z
   .strictObject({
     givers: z.enum(['individuals', 'committees']),
-    baseCents: CentsSchema,
+    baseCents: CentsSchema.nullable(),
     lines: z.array(MoneySourceLineSchema).max(64),
     smallerCents: CentsSchema.nullable(),
+    smallerShareBp: BasisPointsSchema.nullable(),
     smallerIncludesNotClassified: z.boolean(),
     notClassifiedCents: CentsSchema.nullable(),
+    notClassifiedShareBp: BasisPointsSchema.nullable(),
     classifiedShareBp: BasisPointsSchema.nullable(),
     agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
     secondSourceCents: CentsSchema.nullable(),
