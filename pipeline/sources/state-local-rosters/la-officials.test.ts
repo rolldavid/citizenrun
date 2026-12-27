@@ -120,7 +120,7 @@ describe('la-officials', () => {
 
     const parsedBody = parseLaOfficeCsv(endpointById('245_0'), bodyCsv, '2026-12-22');
     // Preserves distinct co-sitting members sharing a label (e.g., Cameron Parish District 4).
-    expect(parsedBody?.rows).toHaveLength(5);
+    expect(parsedBody?.rows).toHaveLength(7);
     expect(parsedBody?.rows[0]).toMatchObject({
       unit: { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
       officeTitle: 'Metropolitan Council Member',

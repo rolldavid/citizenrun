@@ -250,7 +250,6 @@ describe('CDM-14 place-name refusal, board closing, and Town Board Chair', () =>
         kind: 'school_district',
         name: 'Gratton Elementary School District',
         parent_key: 'county:06099',
-        county_geoid: '06099',
         census_active: true,
       }),
       rowJurisdiction('census:101400', {
@@ -258,25 +257,22 @@ describe('CDM-14 place-name refusal, board closing, and Town Board Chair', () =>
         kind: 'city',
         name: 'Waterford city',
         parent_key: 'county:06099',
-        county_geoid: '06099',
         census_active: true,
       }),
       // Unincorporated CDPs / post-office names present in the county (never cities with councils,
       // and must NEVER be accepted as person names).
       rowJurisdiction('census:101401', {
         state: 'CA',
-        kind: 'county_subdivision',
+        kind: 'township',
         name: 'West Modesto',
         parent_key: 'county:06099',
-        county_geoid: '06099',
         census_active: true,
       }),
       rowJurisdiction('census:101402', {
         state: 'CA',
-        kind: 'county_subdivision',
+        kind: 'township',
         name: 'Crows Landing',
         parent_key: 'county:06099',
-        county_geoid: '06099',
         census_active: true,
       }),
     ];

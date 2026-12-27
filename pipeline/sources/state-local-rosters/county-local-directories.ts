@@ -300,7 +300,10 @@ function resolveStatutoryBareYear(
  */
 export function parseCountyTermEnd(
   raw: string | null | undefined,
-  context: { readonly state?: string; readonly unitKind?: DirectoryUnitKind | null } = {},
+  context: {
+    readonly state?: string | undefined;
+    readonly unitKind?: DirectoryUnitKind | null | undefined;
+  } = {},
 ): string | null {
   if (!raw) return null;
   const text = words(
@@ -471,9 +474,7 @@ export function buildCountyPlaceIndex(
     if (isExcludedCensusUnit(u.name)) continue;
     const mappedKind = mapJurisdictionKind(u.kind);
     if (mappedKind === null || !expectedKinds.has(mappedKind)) continue;
-    const inCounty =
-      u.parent_key === countyParent ||
-      (u.county_geoid !== undefined && u.county_geoid === entry.county_geoid);
+    const inCounty = u.parent_key === countyParent;
     if (!inCounty) continue;
     const norm = normalizePlaceKey(u.name);
     const dedupKey = `${mappedKind}|${norm}`;
@@ -1113,7 +1114,7 @@ export function evaluateCountyDirectoryGuards(input: {
   readonly lines: readonly string[];
   readonly rows: readonly DirectoryRow[];
   readonly expectedPlaces: readonly ExpectedCensusPlace[];
-  readonly seatLimits?: ReadonlyMap<string, number>;
+  readonly seatLimits?: ReadonlyMap<string, number> | undefined;
 }): {
   readonly missingPlacesInText: readonly MissingPlaceAlarm[];
   readonly overSeatBodies: readonly OverSeatAlarm[];
@@ -1531,10 +1532,10 @@ export type ParseCountyDirectoryOptions = {
   readonly lines: readonly string[];
   readonly sourceUrl: string;
   readonly readOn: string;
-  readonly units?: readonly BJurisdiction[];
-  readonly extraPlaceNames?: readonly string[];
-  readonly expectedPlaces?: readonly ExpectedCensusPlace[];
-  readonly seatLimits?: ReadonlyMap<string, number>;
+  readonly units?: readonly BJurisdiction[] | undefined;
+  readonly extraPlaceNames?: readonly string[] | undefined;
+  readonly expectedPlaces?: readonly ExpectedCensusPlace[] | undefined;
+  readonly seatLimits?: ReadonlyMap<string, number> | undefined;
 };
 
 const MUNICIPAL_TURNOVER_KINDS: ReadonlySet<DirectoryUnitKind> = new Set([
@@ -2157,9 +2158,9 @@ export function extractPdfTextLines(
 // --- Networked reader entry point ---
 
 export type ReadCountyDirectoryOptions = {
-  readonly units?: readonly BJurisdiction[];
-  readonly previousRows?: readonly DirectoryRow[];
-  readonly seatLimits?: ReadonlyMap<string, number>;
+  readonly units?: readonly BJurisdiction[] | undefined;
+  readonly previousRows?: readonly DirectoryRow[] | undefined;
+  readonly seatLimits?: ReadonlyMap<string, number> | undefined;
 };
 
 /**

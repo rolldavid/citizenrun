@@ -185,7 +185,6 @@ export function stripPeachFileTitleLine(csvText: string): string | null {
     let parsedRow: string[][];
     try {
       parsedRow = parse<string[]>(trimmed, {
-        columns: false,
         relax_column_count: true,
         relax_quotes: true,
         trim: true,
@@ -637,13 +636,13 @@ export function shouldKeepPriorFilingYear(currentCount: number, priorCount: numb
 }
 
 export type GaLocalFilingsOptions = {
-  readonly filingYear?: number;
+  readonly filingYear?: number | undefined;
   /**
    * Optional existing Georgia municipal directory rows (e.g. from GMA or official city pages)
    * to corroborate with dated PeachFile receipt dates. When omitted, `readGaEthicsLocalFilings`
    * returns zero rows so PeachFile never seats a person by itself.
    */
-  readonly corroborateRows?: readonly DirectoryRow[];
+  readonly corroborateRows?: readonly DirectoryRow[] | undefined;
 };
 
 export type GaPeachFileFetchResult =
@@ -692,7 +691,10 @@ export async function fetchGaPeachFileProofs(
   );
 
   if (res.kind !== 'streamed') {
-    return readFailure(directory, failureOf(GA_PEACHFILE_LOCAL_GRID_URL, res));
+    const failed = readFailure(directory, failureOf(GA_PEACHFILE_LOCAL_GRID_URL, res));
+    return failed.kind === 'ok'
+      ? { kind: 'fetch_error', directory, url: GA_PEACHFILE_LOCAL_GRID_URL }
+      : failed;
   }
   if (res.aborted || res.status !== 200) {
     return { kind: 'fetch_error', directory, url: GA_PEACHFILE_LOCAL_GRID_URL };

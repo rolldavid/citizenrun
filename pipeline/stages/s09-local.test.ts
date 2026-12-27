@@ -8046,6 +8046,11 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       'Parker',
       'Quinn',
     ];
+    const mustHolder = (row: ReturnType<typeof directoryRow>) => {
+      const h = directoryHolderOf(row);
+      if (h === null) throw new Error(`expected DirectoryHolder for ${row.directory}`);
+      return h;
+    };
     const mkTxHolder = (
       directory: string,
       unitName: string,
@@ -8054,7 +8059,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       seat: string | null,
       idx: number,
     ) =>
-      directoryHolderOf(
+      mustHolder(
         directoryRow({
           directory,
           unit: {
@@ -8225,7 +8230,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     });
     const nyPlaced = placeDirectoryRows({
       rows: [
-        directoryHolderOf(
+        mustHolder(
           directoryRow({
             directory: 'ny-monroe-towns',
             unit: { state: 'NY', kind: 'county', name: 'Monroe County', county: null },
@@ -8244,7 +8249,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
             readOn: '2026-12-24',
           }),
         ),
-        directoryHolderOf(
+        mustHolder(
           directoryRow({
             directory: 'ny-chautauqua-officials',
             unit: { state: 'NY', kind: 'town', name: 'Ellington', county: 'Chautauqua' },
@@ -8263,7 +8268,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
             readOn: '2026-12-24',
           }),
         ),
-        directoryHolderOf(
+        mustHolder(
           directoryRow({
             directory: 'ny-chautauqua-officials',
             unit: { state: 'NY', kind: 'town', name: 'Ellington', county: 'Chautauqua' },

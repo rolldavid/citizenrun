@@ -1613,7 +1613,7 @@ export async function readVirginiaElectionWinners(
 
   // 1. Read the four certified general Election Winners CSV reports (2023-2026).
   const generalIds = new Set<string>(VA_ELECTION_WINNERS_IDS);
-  const targetGenerals = [...VA_ELECTION_WINNERS_IDS];
+  const targetGenerals: string[] = [...VA_ELECTION_WINNERS_IDS];
   for (const election of parsedIndex.elections) {
     if (
       election.electionDate >= '2023-11-01' &&

@@ -186,7 +186,12 @@ describe('Alabama League of Municipalities directory reader', () => {
 
   it('streams GET index + POST ShowAll with anonymousSession and select fields across 456 IDs', async () => {
     const bucket = createMemoryBucket();
-    const seen: { method: string; url: string; body: string; anonymousSession?: true }[] = [];
+    const seen: {
+      method: string;
+      url: string;
+      body: string;
+      anonymousSession?: true | undefined;
+    }[] = [];
     const indexAll456 = buildFullIndexHtml(456);
 
     const fetcher: Fetcher = {

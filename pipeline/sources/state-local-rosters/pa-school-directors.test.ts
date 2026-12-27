@@ -530,12 +530,13 @@ describe('Pennsylvania school directors reader', () => {
         requests.push(req);
         const body = pages[req.url];
         if (body === undefined) {
-          return { kind: 'error', status: 404, message: 'not found' };
+          return { kind: 'error', status: 404, reason: 'http_status' };
         }
         const buf = Buffer.from(body, 'utf8');
+        const contentType = req.url.endsWith('.xml') ? 'application/xml' : 'text/html';
         const outcome = await consume(Readable.from([buf]), {
           status: 200,
-          contentType: req.url.endsWith('.xml') ? 'application/xml' : 'text/html',
+          contentType,
           etag: null,
           lastModified: null,
           contentRange: null,
@@ -545,6 +546,7 @@ describe('Pennsylvania school directors reader', () => {
           kind: 'streamed',
           finalUrl: req.url,
           status: 200,
+          contentType,
           bytes: buf.length,
           aborted: outcome === 'abort',
         };

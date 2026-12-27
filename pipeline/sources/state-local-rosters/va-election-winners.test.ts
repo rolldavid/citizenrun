@@ -868,6 +868,7 @@ describe('readVirginiaElectionWinners end-to-end', () => {
       [`${VA_ENR_CDN_BASE}virginia/export-2024-Jan-9-Sp-Local.json`]: {
         kind: 'error',
         status: 404,
+        reason: 'http_status',
       },
     });
 
