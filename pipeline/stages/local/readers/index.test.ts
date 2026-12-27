@@ -167,6 +167,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-democratic-central-committee',
     'ca-san-mateo-democratic-central-committee',
     'ca-gov-judicial-appointments',
+    'ca-ceda-2024-winners',
+    'ca-cfmr009-unopposed',
     'ca-la-county-elections',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
   ],
@@ -474,6 +476,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'in-icaa-assessors',
     'in-carmel-council',
     'in-courts-judges',
+    'in-audit-officials',
+    'in-gateway-bonds',
   ],
   KS: [
     'ks-20015-townships',
@@ -652,6 +656,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-beltrami-townships',
     'mn-cfb-officials',
     'mn-sos-school-boards',
+    'mn-paper-town-notices',
+    'mn-town-board-pages',
   ],
   MO: [
     'mo-sos-county-officials',
@@ -1071,6 +1077,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-democratic-county-officers',
     'sd-sdsa-sheriffs',
     'sd-sdsaa-states-attorneys',
+    'sd-vacancy-notices',
   ],
   TN: [
     'tn-comptroller-assessors-trustees',
@@ -1178,6 +1185,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-municipal-websites',
     'vt-sas-states-attorneys',
     'vt-democratic-state-committee',
+    'vt-sos-town-meetings',
   ],
   WA: [
     'wa-sos-county-elections-offices',
@@ -1185,6 +1193,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wa-scc-conservation-districts',
     'wa-ospi-school-websites',
     'wa-pdc-officials',
+    'wa-scheduled-races',
     'wa-conservation-districts',
     'wa-seattle-council',
     'wa-tacoma-council',

@@ -7,9 +7,11 @@ import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { ElectRowSchema } from './output.ts';
 import {
+  GA_UNOPPOSED_PRIMARY_PROVENANCE,
   UNKNOWN_START_HOLD_DAYS,
   deriveHolders,
   requiresArkansasLocalRunoff,
+  requiresGeorgiaMayNonpartisanRunoff,
   seatClaim,
 } from './holders.ts';
 import type { HoldersInput } from './holders.ts';
@@ -985,6 +987,222 @@ describe('derived holders', () => {
       }),
     );
     expect(runoffSeated.people.map((p) => p.name)).toEqual(['Lee Morgan']);
+  });
+
+  it('seats Georgia May 2026 unopposed-party primary winners with explicit provenance and enforces >50% nonpartisan majority', () => {
+    const gaComm = 'ga-houston-commissioner-district-2';
+    const gaProbate = 'ga-upson-probate-judge';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map([
+      [gaComm, jan1],
+      [gaProbate, jan1],
+    ]);
+    const commOffice = office(gaComm, {
+      office_type_id: 'county-commission',
+      term_years: 4,
+      partisan: true,
+    });
+    const probateOffice = office(gaProbate, {
+      office_type_id: 'trial-judge',
+      term_years: 4,
+      partisan: false,
+    });
+
+    // Single major party (Republican) fielded candidates; winner took >50% in May 2026.
+    const repPrimaryWin = result(gaComm, '2026-05-19', {
+      source_key: `${gaComm}|2026-05-19|primary|republican`,
+      kind: 'primary',
+      party: 'republican',
+      total_votes: 6000,
+      candidates: [
+        { name: 'Jordan Blake', party: 'republican', votes: 4200, winner: true },
+        { name: 'Alex Reid', party: 'republican', votes: 1800, winner: false },
+      ],
+    });
+
+    // Before term start (Dec 27, 2026): recorded as elect, not yet seated.
+    const beforeStart = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-27',
+        offices: [commOffice],
+        termStarts,
+        results: [repPrimaryWin],
+      }),
+    );
+    expect(beforeStart.officeholders).toEqual([]);
+    expect(beforeStart.elects).toHaveLength(1);
+    expect(beforeStart.elects[0]?.name).toBe('Jordan Blake');
+    expect(beforeStart.elects[0]?.takes_office_on).toBe('2027-01-01');
+
+    // On term start (Jan 1, 2027): seated with explicit won-primary provenance.
+    const onStart = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2027-01-01',
+        offices: [commOffice],
+        termStarts,
+        results: [repPrimaryWin],
+      }),
+    );
+    expect(onStart.people.map((p) => p.name)).toEqual(['Jordan Blake']);
+    expect(onStart.officeholders).toHaveLength(1);
+    const holderMeta = onStart.officeholders[0]?.field_meta['person'];
+    expect(holderMeta?.quote).toContain(GA_UNOPPOSED_PRIMARY_PROVENANCE);
+    expect(holderMeta?.rule_citation).toContain('won the primary, no candidate of the other party');
+    expect(holderMeta?.rule_citation).toContain('independent');
+
+    // Without a cited term start, a May 2026 unopposed primary winner still stays elect until Jan 1, 2027.
+    const withoutRule = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-10-15',
+        offices: [commOffice],
+        results: [repPrimaryWin],
+      }),
+    );
+    expect(withoutRule.officeholders).toEqual([]);
+    expect(withoutRule.elects).toHaveLength(1);
+
+    // Contested race (both Democratic and Republican primaries exist): must NOT seat from primary!
+    const demPrimaryWin = result(gaComm, '2026-05-19', {
+      source_key: `${gaComm}|2026-05-19|primary|democratic`,
+      kind: 'primary',
+      party: 'democratic',
+      total_votes: 3500,
+      candidates: [{ name: 'Dana Fox', party: 'democratic', votes: 3500, winner: true }],
+    });
+    const contested = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2027-01-05',
+        offices: [commOffice],
+        termStarts,
+        results: [repPrimaryWin, demPrimaryWin],
+      }),
+    );
+    expect(contested.officeholders).toEqual([]);
+    expect(contested.elects).toEqual([]);
+
+    // Certified November general (e.g. an independent upsets the primary winner) supersedes May primary.
+    const novIndependentWin = result(gaComm, '2026-11-03', {
+      source_key: `${gaComm}|2026-11-03|general|`,
+      kind: 'general',
+      party: null,
+      total_votes: 9000,
+      candidates: [
+        { name: 'Samira Patel', party: 'independent', votes: 4700, winner: true },
+        { name: 'Jordan Blake', party: 'republican', votes: 4300, winner: false },
+      ],
+    });
+    const superseded = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2027-01-05',
+        offices: [commOffice],
+        termStarts,
+        results: [repPrimaryWin, novIndependentWin],
+      }),
+    );
+    expect(superseded.people.map((p) => p.name)).toEqual(['Samira Patel']);
+    expect(superseded.officeholders[0]?.field_meta['person']?.quote).not.toContain(
+      GA_UNOPPOSED_PRIMARY_PROVENANCE,
+    );
+
+    // Primary with <=50% leader does NOT seat unless June primary runoff resolves with >50%.
+    const repPlurality = result(gaComm, '2026-05-19', {
+      source_key: `${gaComm}|2026-05-19|primary|republican`,
+      kind: 'primary',
+      party: 'republican',
+      total_votes: 1000,
+      candidates: [
+        { name: 'Casey Quinn', party: 'republican', votes: 440, winner: true },
+        { name: 'Robin Hale', party: 'republican', votes: 360, winner: false },
+        { name: 'Pat Cole', party: 'republican', votes: 200, winner: false },
+      ],
+    });
+    expect(
+      deriveHolders(
+        input({
+          state: 'GA',
+          today: '2027-01-05',
+          offices: [commOffice],
+          termStarts,
+          results: [repPlurality],
+        }),
+      ).officeholders,
+    ).toEqual([]);
+    const junePrimaryRunoff = result(gaComm, '2026-06-16', {
+      source_key: `${gaComm}|2026-06-16|primary_runoff|republican`,
+      kind: 'primary_runoff',
+      party: 'republican',
+      total_votes: 1000,
+      candidates: [
+        { name: 'Robin Hale', party: 'republican', votes: 560, winner: true },
+        { name: 'Casey Quinn', party: 'republican', votes: 440, winner: false },
+      ],
+    });
+    const afterPrimaryRunoff = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2027-01-05',
+        offices: [commOffice],
+        termStarts,
+        results: [repPlurality, junePrimaryRunoff],
+      }),
+    );
+    expect(afterPrimaryRunoff.people.map((p) => p.name)).toEqual(['Robin Hale']);
+    expect(afterPrimaryRunoff.officeholders[0]?.field_meta['person']?.quote).toContain(
+      GA_UNOPPOSED_PRIMARY_PROVENANCE,
+    );
+
+    // Nonpartisan May 2026 contest with <=50% leader MUST NOT seat (goes to June runoff).
+    const npPlurality = result(gaProbate, '2026-05-19', {
+      source_key: `${gaProbate}|2026-05-19|general|`,
+      kind: 'general',
+      party: null,
+      total_votes: 1000,
+      candidates: [
+        { name: 'Morgan Lee', party: null, votes: 480, winner: true },
+        { name: 'Taylor Moss', party: null, votes: 320, winner: false },
+        { name: 'Alex Reed', party: null, votes: 200, winner: false },
+      ],
+    });
+    expect(requiresGeorgiaMayNonpartisanRunoff(npPlurality, probateOffice, 'GA')).toBe(true);
+    expect(
+      deriveHolders(
+        input({
+          state: 'GA',
+          today: '2027-01-05',
+          offices: [probateOffice],
+          termStarts,
+          results: [npPlurality],
+        }),
+      ).officeholders,
+    ).toEqual([]);
+
+    // Nonpartisan May 2026 contest with >50% majority wins outright and seats on Jan 1, 2027.
+    const npMajority = result(gaProbate, '2026-05-19', {
+      source_key: `${gaProbate}|2026-05-19|general|`,
+      kind: 'general',
+      party: null,
+      total_votes: 1000,
+      candidates: [
+        { name: 'Morgan Lee', party: null, votes: 540, winner: true },
+        { name: 'Taylor Moss', party: null, votes: 460, winner: false },
+      ],
+    });
+    expect(requiresGeorgiaMayNonpartisanRunoff(npMajority, probateOffice, 'GA')).toBe(false);
+    const npSeated = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2027-01-05',
+        offices: [probateOffice],
+        termStarts,
+        results: [npMajority],
+      }),
+    );
+    expect(npSeated.people.map((p) => p.name)).toEqual(['Morgan Lee']);
   });
 
   it('replaces a sourced holder only when all four replacement conditions hold', () => {

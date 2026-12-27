@@ -2201,3 +2201,238 @@ export function extractVacancyOrSpecialElectionNotice(
     nonSeatMeasureExcluded: false,
   };
 }
+
+// --- Minnesota Full-Notice Newspaper Township Clerk Extractor -----------------------------------
+
+/** Date of the March 2026 Minnesota annual town election (Minn. Stat. 205.075, subd. 1). */
+export const MN_MARCH_2026_ELECTION_DATE: IsoDate = '2026-03-10';
+
+/** Next even-year March town election date ending the two-year clerk term elected in March 2026. */
+export const MN_MARCH_2026_CLERK_TERM_END: IsoDate = '2028-03-14';
+
+export type MnPaperTownNoticeInput = {
+  readonly county: string;
+  readonly allowedTowns: ReadonlyMap<string, { readonly town: string; readonly censusKey: string }>;
+  readonly title: string;
+  readonly body: string;
+  readonly publishedDate: IsoDate | null | undefined;
+  readonly url: string | null;
+};
+
+export type MnPaperTownNoticeClerk = {
+  readonly state: 'MN';
+  readonly county: string;
+  readonly town: string;
+  readonly censusKey: string;
+  readonly office: 'Clerk' | 'Clerk-Treasurer';
+  readonly name: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+  readonly publishedDate: IsoDate;
+  readonly termEnd: IsoDate;
+  readonly sourceUrl: string | null;
+  readonly quote: string;
+};
+
+export type MnPaperTownNoticeHeld = {
+  readonly town: string;
+  readonly county: string;
+  readonly publishedDate: IsoDate | null;
+  readonly reason: 'printed_before_march_2026_election' | 'appointed_or_non_elected';
+};
+
+export type MnPaperTownNoticeResult = {
+  readonly records: readonly MnPaperTownNoticeClerk[];
+  readonly held: readonly MnPaperTownNoticeHeld[];
+};
+
+const MN_CLERK_SKIP_ROLE_RE =
+  /\b(?:deputy|assistant|acting|interim|appointed|planning|zoning|road|maintenance|attorney|notary|publisher|editor|chair(?:man|woman|person)?|supervisor|treasurer\s+only)\b/iu;
+
+const MN_CLERK_BEFORE_RE =
+  /(?:(?:[Tt]own(?:ship)?|TOWN(?:SHIP)?)\s+)?((?:[Cc]lerk|CLERK)(?:\s*\/\s*(?:[Tt]reasurer|TREASURER)|-(?:[Tt]reasurer|TREASURER))?)\s*[,:\-–—]?\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'.-]+){1,3})/gu;
+
+const MN_CLERK_AFTER_RE =
+  /([A-Z][A-Za-z'.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'.-]+){1,3})\s*(?:,|\s+-|\s+–|\s+—|\s+)\s*(?:(?:[Tt]own(?:ship)?|TOWN(?:SHIP)?)\s+)?((?:[Cc]lerk|CLERK)(?:\s*\/\s*(?:[Tt]reasurer|TREASURER)|-(?:[Tt]reasurer|TREASURER))?)\b/gu;
+
+const MN_TOWN_KEY = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/\b(?:township|town\s+of|twp\.?)\b/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+
+function matchAllowedMnTown(
+  heading: string,
+  allowedTowns: ReadonlyMap<string, { readonly town: string; readonly censusKey: string }>,
+): { readonly town: string; readonly censusKey: string } | null {
+  const normalized = heading.toLowerCase().replace(/[^a-z0-9]+/gu, ' ');
+  const matches: { readonly town: string; readonly censusKey: string; readonly len: number }[] = [];
+  for (const [key, spec] of allowedTowns) {
+    const cleanKey = MN_TOWN_KEY(key);
+    if (cleanKey === '') continue;
+    const escaped = cleanKey.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    const townRe = new RegExp(`\\b${escaped}(?:\\s+(?:township|twp|town))?\\b`, 'iu');
+    if (townRe.test(normalized)) {
+      matches.push({ ...spec, len: cleanKey.length });
+    }
+  }
+  if (matches.length === 0) return null;
+  matches.sort((a, b) => b.len - a.len);
+  const best = matches[0];
+  if (best === undefined) return null;
+  // Require a unique longest match so overlapping fragments never misassign a township.
+  const tied = matches.filter((m) => m.len === best.len && m.censusKey !== best.censusKey);
+  return tied.length === 0 ? { town: best.town, censusKey: best.censusKey } : null;
+}
+
+function cleanClerkCandidate(rawName: string): {
+  readonly name: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+} | null {
+  const trimmed = rawName
+    .replace(/^(?:signed|submitted|by|contact|attn|attention|clerk|township|town)\s+/giu, '')
+    .replace(/\s+(?:clerk|township|town|notice|meeting|at|on|for|the|is|will|has|of)$/giu, '')
+    .replace(/(?<!\b(?:Jr|Sr))\.+$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (trimmed === '' || trimmed.length > 80) return null;
+  if (looksPersonal(trimmed) || hasOrganisationWord(trimmed)) return null;
+  if (EXCLUDED_NON_ELECTED_ROLE_RE.test(trimmed) || MN_CLERK_SKIP_ROLE_RE.test(trimmed))
+    return null;
+  if (!PERSON_NAME_RE.test(trimmed)) return null;
+  const parts = parseName(trimmed, 'first_last');
+  if (!parts.first || !parts.last) return null;
+  // Reject month names, street suffixes, or notice words mistaken for a person name.
+  if (
+    /\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Notice|Annual|Meeting|Election|Board|Supervisors|County|State|Minnesota|Public|Township|Town\s+Hall|Road|Street|Avenue|Filing|Office|Polling|Place|Ballot|Voters|Tax|Levy|Equalization)\b/iu.test(
+      trimmed,
+    )
+  ) {
+    return null;
+  }
+  return {
+    name: trimmed,
+    first: parts.first,
+    middle: parts.middle ?? null,
+    last: parts.last,
+  };
+}
+
+/**
+ * Extracts sitting Minnesota town clerks from full-text newspaper township notices (such as Pope
+ * County Tribune WordPress posts and Lake City Graphic weekly township notice pages).
+ *
+ * Enforces:
+ * - Strict county-scoped township matching against `allowedTowns` (excluding neighboring-county
+ *   towns printed on the same regional page).
+ * - Strict post-election freshness guard: notices printed before `2026-03-10` (the March 2026
+ *   Minnesota annual town election) are returned in `held` and never seated.
+ * - Matches full clerk names printed either before or after the word `Clerk` (including
+ *   `Name, Clerk` and `Clerk: Name`), skipping deputy/interim/appointed roles and stripping PII.
+ * - Keeps the newest post-election notice per township when a clerk changes during the year.
+ */
+export function extractMnPaperTownNoticeClerks(
+  notices: readonly MnPaperTownNoticeInput[],
+  minPublishedDate: IsoDate = MN_MARCH_2026_ELECTION_DATE,
+): MnPaperTownNoticeResult {
+  const newestByTown = new Map<string, MnPaperTownNoticeClerk>();
+  const held: MnPaperTownNoticeHeld[] = [];
+
+  for (const notice of notices) {
+    const cleanTitle = stripNoticePii(unglueNoticeText(notice.title)).cleaned;
+    const cleanBody = stripNoticePii(unglueNoticeText(notice.body)).cleaned;
+    const matchedTown = matchAllowedMnTown(cleanTitle, notice.allowedTowns);
+    if (matchedTown === null) continue;
+
+    const pubDate = notice.publishedDate?.trim() ?? null;
+    if (pubDate === null || !isValidIsoDate(pubDate) || pubDate < minPublishedDate) {
+      held.push({
+        town: matchedTown.town,
+        county: notice.county,
+        publishedDate: pubDate !== null && isValidIsoDate(pubDate) ? pubDate : null,
+        reason: 'printed_before_march_2026_election',
+      });
+      continue;
+    }
+
+    if (/\b(?:clerk\s+is\s+appointed|appointed\s+(?:town(?:ship)?\s+)?clerk)\b/iu.test(cleanBody)) {
+      held.push({
+        town: matchedTown.town,
+        county: notice.county,
+        publishedDate: pubDate,
+        reason: 'appointed_or_non_elected',
+      });
+      continue;
+    }
+
+    const candidates: {
+      readonly parsed: NonNullable<ReturnType<typeof cleanClerkCandidate>>;
+      readonly office: 'Clerk' | 'Clerk-Treasurer';
+      readonly offset: number;
+    }[] = [];
+
+    const scan = (pattern: RegExp, nameIdx: 1 | 2, roleIdx: 1 | 2) => {
+      pattern.lastIndex = 0;
+      for (const match of cleanBody.matchAll(pattern)) {
+        const offset = match.index;
+        const start = Math.max(0, offset - 24);
+        const end = Math.min(cleanBody.length, offset + match[0].length + 24);
+        const context = cleanBody.slice(start, end);
+        if (
+          /\b(?:deputy|assistant|acting|interim|appointed)\s+(?:town(?:ship)?\s+)?clerk\b/iu.test(
+            context,
+          )
+        ) {
+          continue;
+        }
+        const rawName = match[nameIdx] ?? '';
+        const rawRole = match[roleIdx] ?? '';
+        const parsed = cleanClerkCandidate(rawName);
+        if (parsed === null) continue;
+        const office: 'Clerk' | 'Clerk-Treasurer' = /treasurer/iu.test(rawRole)
+          ? 'Clerk-Treasurer'
+          : 'Clerk';
+        candidates.push({ parsed, office, offset });
+      }
+    };
+
+    // Signature lines appear near the end of full township notices; order by text offset so the
+    // final valid signature occurrence wins regardless of whether "Clerk" comes before or after.
+    scan(MN_CLERK_AFTER_RE, 1, 2);
+    scan(MN_CLERK_BEFORE_RE, 2, 1);
+    candidates.sort((a, b) => a.offset - b.offset);
+
+    const chosen = candidates.at(-1);
+    if (chosen === undefined) continue;
+
+    const record: MnPaperTownNoticeClerk = {
+      state: 'MN',
+      county: notice.county,
+      town: matchedTown.town,
+      censusKey: matchedTown.censusKey,
+      office: chosen.office,
+      name: chosen.parsed.name,
+      first: chosen.parsed.first,
+      middle: chosen.parsed.middle,
+      last: chosen.parsed.last,
+      publishedDate: pubDate,
+      termEnd: MN_MARCH_2026_CLERK_TERM_END,
+      sourceUrl: notice.url,
+      quote: `${matchedTown.town} Township | ${chosen.office} | ${chosen.parsed.name} | ${pubDate}`,
+    };
+
+    const existing = newestByTown.get(matchedTown.censusKey);
+    if (existing === undefined || record.publishedDate >= existing.publishedDate) {
+      newestByTown.set(matchedTown.censusKey, record);
+    }
+  }
+
+  return {
+    records: [...newestByTown.values()].sort((a, b) => a.town.localeCompare(b.town)),
+    held,
+  };
+}

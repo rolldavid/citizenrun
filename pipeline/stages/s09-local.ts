@@ -155,6 +155,11 @@ import {
   stateJudgeSeatsBatch2,
 } from './local/state-judges-batch2.ts';
 import { holdStaleCaliforniaCityBlocks } from '../sources/state-local-rosters/ca.ts';
+import {
+  CA_CEDA_2024_WINNERS,
+  enrichCaliforniaRosterCitySeats,
+} from '../sources/state-local-rosters/ca-ceda-winners.ts';
+import { CA_CFMR009_UNOPPOSED } from '../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
 import { AR_CIRCUITS, circuitPeriod } from '../sources/state-local-rosters/ar-courts.ts';
 import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, AR_COUNTY_TERM_END } from '../sources/state-local-rosters/ar.ts';
@@ -2255,7 +2260,9 @@ function mdSchoolUnit(
 
 /** What a directory row's holder holds: the mayor, the county executive, a body seat, or another office. */
 export function directoryRole(
-  row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
+  row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'> & {
+    readonly unit_kind?: DirectoryHolder['unit_kind'];
+  },
   unitKind?: BJurisdiction['kind'],
   unitState?: string,
 ): 'mayor' | 'executive' | 'member' | null {
@@ -3000,7 +3007,12 @@ export function placeDirectoryRows(input: {
   };
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
-  for (const row of input.rows) {
+  const caCityEnriched = enrichCaliforniaRosterCitySeats(input.rows);
+  if (caCityEnriched.enriched > 0) {
+    counts['ca_roster_city_seats_enriched'] = caCityEnriched.enriched;
+  }
+  const placementRows = caCityEnriched.rows;
+  for (const row of placementRows) {
     if (row.directory === NYC_COUNCIL.key && row.seat)
       districtCounts.set(row.seat, 1 + (districtCounts.get(row.seat) ?? 0));
     const district = numberedPrecincts.get(row.directory)?.district(row);
@@ -3009,7 +3021,7 @@ export function placeDirectoryRows(input: {
       districtCounts.set(key, 1 + (districtCounts.get(key) ?? 0));
     }
   }
-  for (const row of input.rows) {
+  for (const row of placementRows) {
     // These registers are supplemental only after all current sources.
     if (
       isCtBook(row.directory) ||
@@ -3336,7 +3348,12 @@ export function placeDirectoryRows(input: {
     }
     const unitOffices = officesByUnit.get(unitKey) ?? [];
     const kind = unit?.kind ?? 'city';
-    const types = new Set(bodyTypes(kind, unitOffices));
+    const isCaCountyBoe =
+      unit?.state === 'CA' &&
+      kind === 'county' &&
+      (row.directory === CA_CEDA_2024_WINNERS.key || row.directory === CA_CFMR009_UNOPPOSED.key) &&
+      row.body_name === 'County Board of Education';
+    const types = new Set(isCaCountyBoe ? ['school-board'] : bodyTypes(kind, unitOffices));
     const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
     const manual = row.directory === MO_MANUAL.key;
     let periodHeldEndedOn: string | null = null;
@@ -3572,6 +3589,7 @@ export function placeDirectoryRows(input: {
     // or city council seat, nor may the board's facts transfer to that body.
     if (
       !exact &&
+      !isCaCountyBoe &&
       kind !== 'school_district' &&
       /\b(?:board of education|board of school commissioners|school (?:board|committee|district|trustees?))\b/i.test(
         [row.office_title, row.body_name].join(' '),
@@ -3580,7 +3598,9 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind, unit?.state);
+    const role = exact
+      ? null
+      : directoryRole(row, isCaCountyBoe ? 'school_district' : kind, unit?.state);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -5099,8 +5119,27 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const row of input.officeholders) {
     if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
   }
+  /**
+   * Directories whose rows lag behind current-year rosters or certified results (such as annual
+   * surety bond filings and prior-year audit schedules), or partial election-winner/vacancy lists
+   * that name only a subset of seats: they corroborate matching sitting holders and fill otherwise
+   * empty seats, but always yield when a full current roster or certified winner fills the board
+   * and never evict sitting members through whole-board list competition.
+   */
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
+    'in-gateway-bonds',
+    'in-audit-officials',
+    'vt-sos-town-meetings',
+    'ca-ceda-2024-winners',
+    'mn-town-results',
+    'sd-vacancy-notices',
+  ]);
+  const isFallbackHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
-    if (!row.carried) {
+    if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
     }
@@ -5134,7 +5173,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isFallbackHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5145,11 +5184,16 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current full-list holdings before carried ones, then partial/audit fallbacks, and
+  // surety-bond fallbacks (`in-gateway-bonds`) very last so newer directories and certified
+  // winners always take precedence while matching names still corroborate.
+  const isBondFallback = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' && holding.directory === 'in-gateway-bonds';
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h) && !isBondFallback(h)),
+    ...input.holdings.filter((h) => isBondFallback(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5222,14 +5266,26 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isFallbackHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
+    }
+    if (isFallbackHolding(holding)) {
+      const seat = normSeat(holding.seatLabel);
+      if (
+        currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1) ||
+        (seat !== null && nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true)
+      ) {
+        bump('roster_fallback_superseded');
+        continue;
+      }
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
     if (!people.has(personKey)) {
@@ -5289,11 +5345,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isFallbackHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
@@ -5687,6 +5745,76 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             current.get(office)?.delete(extra.source_key);
             bump('roster_over_seats');
           }
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Seat-by-seat resolution by later first day (`since`): when multiple rows compete for the
+      // same normalized seat label and every competing seat carries distinct `since` dates, keep
+      // the holder with the strictly later first day on each seat independently rather than
+      // letting a whole-board newest scrape date overwrite a sitting appointee.
+      const liveRows = currentOn(office);
+      const seatBuckets = new Map<string, BOfficeholder[]>();
+      let allLabeled = liveRows.length > 0;
+      for (const row of liveRows) {
+        const label = normSeat(row.seat_label);
+        if (label === null) {
+          allLabeled = false;
+          break;
+        }
+        const bucket = seatBuckets.get(label) ?? [];
+        bucket.push(row);
+        seatBuckets.set(label, bucket);
+      }
+      if (allLabeled && seatBuckets.size <= seats) {
+        const seatWinners = new Set<string>();
+        const seatDropped: BOfficeholder[] = [];
+        let resolvedAllSeats = true;
+        let hadDisputedSeat = false;
+        for (const bucket of seatBuckets.values()) {
+          if (bucket.length === 1) {
+            const only = bucket[0];
+            if (only !== undefined) seatWinners.add(only.source_key);
+            continue;
+          }
+          hadDisputedSeat = true;
+          const dated = bucket.filter((r) => r.since !== null);
+          if (dated.length !== bucket.length) {
+            resolvedAllSeats = false;
+            break;
+          }
+          const sorted = [...dated].sort((a, b) => (b.since ?? '').localeCompare(a.since ?? ''));
+          const top = sorted[0];
+          const second = sorted[1];
+          if (
+            top === undefined ||
+            second === undefined ||
+            (top.since ?? '') === (second.since ?? '')
+          ) {
+            resolvedAllSeats = false;
+            break;
+          }
+          seatWinners.add(top.source_key);
+          for (const loser of sorted.slice(1)) {
+            seatDropped.push(loser);
+          }
+        }
+        if (resolvedAllSeats && hadDisputedSeat && seatWinners.size <= seats) {
+          resolvedClashOffices.add(office);
+          bump('roster_conflict_resolved');
+          for (const dropped of seatDropped) {
+            rows.delete(dropped.source_key);
+            current.get(office)?.delete(dropped.source_key);
+            keys.delete(dropped.source_key);
+            bump('roster_over_seats');
+          }
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            liveRows
+              .filter((r) => seatWinners.has(r.source_key))
+              .map((r) => keyOf(r.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
         }
       }
     }

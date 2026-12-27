@@ -24,6 +24,14 @@ import {
   IN_IRA_RECORDERS,
   readInIraRecorders,
 } from '../../../sources/state-local-rosters/in-ira-recorders.ts';
+import {
+  IN_GATEWAY_BONDS,
+  readInGatewayBonds,
+} from '../../../sources/state-local-rosters/in-gateway-bonds.ts';
+import {
+  IN_AUDIT_OFFICIALS,
+  readInAuditOfficials,
+} from '../../../sources/state-local-rosters/in-audit-officials.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [IN_AIM.key, readInAim],
@@ -33,6 +41,8 @@ export const READERS: readonly DirectoryReader[] = [
   [IN_ICAA_ASSESSORS.key, readInIcaaAssessors],
   [IN_CARMEL_COUNCIL.key, readInCarmelCouncil],
   [IN_COURTS_JUDGES.key, (ctx) => readInCourtsJudges(ctx)],
+  [IN_AUDIT_OFFICIALS.key, (ctx) => readInAuditOfficials(ctx)],
+  [IN_GATEWAY_BONDS.key, (ctx) => readInGatewayBonds(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [IN_AIM.key];

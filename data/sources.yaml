@@ -8392,7 +8392,7 @@
   robots_checked_on: 2026-12-07
   ci_status: unknown
   state: WA
-  notes: 'The races scheduled for election, with the incumbent and filing fee of each. Robots, voter.votewa.gov: /robots.txt answered 404 to the pipeline''s fetcher on 2026-12-07, so every path is allowed (RFC 9309, 4xx); ScheduledRaces.aspx answered 200. Terms: the Secretary of State''s web sites privacy policy, as for wa-sos. The page is a grid with a Year and a County select and an Export to CSV control; the export, pressed on the page as loaded, returns the whole list (16,803 rows on 2026-12-07, every county), and choosing a year changes neither the grid nor the export, so the list carries no year: on 2026-12-07 every row was a 2026 race. Columns: District, Lead County, County, Office, Term (for example "4-year Regular term, Partisan", "2-year Unexpired term, Nonpartisan", "2-year Short & Full term, Partisan"), Incumbent, Filing Fee ("$676.88"). No personal data. Lead County "State" marks the 155 races the Secretary of State files (federal, legislative, Supreme Court, Court of Appeals, superior court); every other row is a county auditor''s race (precinct committee officers at $0.00, county, city, port, fire, public utility and other district offices). The Incumbent of a race decided at the November 2026 general names, once the results are certified, the winner (Congressional District 4: Amanda McKinney, whose term begins January 2027), so it is not the holder of the day between certification and the start of the term. The Filing Fee is one percent of the salary in force in the filing week (RCW 29A.24.091): $676.88 for a legislator in 2026, 1% of the commission''s salary from July 1, 2025 ($67,688), not of the current $72,494. The snapshot archiver stores the export each day (data/snapshot-sources.yaml); no stage reads it yet.'
+  notes: 'The races scheduled for election for years 2026 through 2032, with the incumbent, term, and filing fee of each. Robots, voter.votewa.gov: /robots.txt answered 404 to the pipeline''s fetcher on 2026-12-07, so every path is allowed (RFC 9309, 4xx); ScheduledRaces.aspx answered 200. Terms: the Secretary of State''s web sites privacy policy, as for wa-sos. Loading ScheduledRaces.aspx?y=YEAR and posting back that page''s hidden ASP.NET fields with the Export to CSV control returns the CSV for that scheduled year. Columns: District, Lead County, County, Office, Term (e.g. "4-year Regular term, Partisan", "6-year Regular term, Nonpartisan", "2-year Unexpired term, Nonpartisan", "4-year Short & Full term, Nonpartisan"), Incumbent, Filing Fee. No personal data. The local directory reader (wa-race-list.ts) excludes federal, precinct committee, and charter review rows, joins districts to Census units via data/wa-list-district-to-census.csv by lead county, unit kind, and number, withholds incoming winners before their statutory first day of term, respects printed 6-year and 4-year port terms, preserves Vacant answers, requires county-list corroboration before marking appointed, and reconciles seat-by-seat against disclosure rows.'
   cadence: daily
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
   recipe: wa-scheduled-races-export
@@ -63949,7 +63949,7 @@
   ci_status: unknown
   state: WA
   fetch_class: api
-  notes: 'Fetches portal.sao.wa.gov FIT LocalGovernments JSON with conditional ETag/Last-Modified caching, SHA-256 change detection, row-count drop alarm (<2,000 rows), and last-good retention; skips inactive and non-taxing agencies.'
+  notes: 'Fetches portal.sao.wa.gov FIT LocalGovernments JSON with conditional ETag/Last-Modified caching, SHA-256 change detection, row-count drop alarm (<2,000 rows), and last-good retention. Contacts matching skips inactive and non-taxing agencies; register parsing also extracts governingBodySize, governingBodyOriginsDesc, endDate, and entityDescription for verified board-size validation and ended-district filtering.'
   cadence: weekly
   schedule: { workflow: pipeline-base.yml, job: contacts, cron: '41 5 * * *' }
 
@@ -65463,3 +65463,331 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-ceda-2024-winners
+  kind: crawl_host
+  name: 'California Elections Data Archive — 2024 Local Election Winners'
+  publisher: 'California Secretary of State and California State University, Sacramento'
+  url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'The Secretary of State publishes the annual California Elections Data Archive for public use. The privacy policy cites the Public Records Act and places no limit on automated reading or reuse of public officeholder records.'
+  licence_spdx: null
+  attribution: 'California Secretary of State and California State University, Sacramento'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [elections.cdn.sos.ca.gov, www.sos.ca.gov]
+  fetch_class: adapter
+  notes: 'Table 2.1 full-term Elected=Yes winners from the reviewed 2024 school-district, county (community services districts), and city workbooks delivered as one directory list (not certified results). Excludes 2024 short terms that ended December 2026, deduplicates multi-county districts, isolates county boards of education, and uses city rows solely to attach missing district labels to the California Roster.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  publication: { name: 'Annual CEDA reports of local election outcomes', every_days: 365 }
+
+- id: ca-cfmr009-unopposed
+  kind: crawl_host
+  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama)'
+  publisher: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  url: https://www.sjgov.org/department/rov
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public county election clerk candidate rosters (CFMR009 reports and Elections Code 10515 appointment-in-lieu notices) for San Joaquin, San Luis Obispo, and Tehama counties. No restrictive terms published; all personal addresses, phones, emails, and websites are stripped in memory at parse time.'
+  licence_spdx: null
+  attribution: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sjgov.org, www.slocounty.ca.gov, www.tehama.gov]
+  fetch_class: adapter
+  notes: '2024 and 2026 CFMR009 county candidate rosters and Elections Code 10515 appointment-in-lieu notices for San Joaquin, San Luis Obispo, and Tehama counties under one directory key. Strips all personal contact data at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-county-pdfs
+  kind: crawl_host
+  name: 'Michigan County Clerks — Certified Statement of Votes Cast and Canvass PDFs'
+  publisher: 'Michigan County Clerks and Boards of County Canvassers'
+  url: https://www.alpenacounty.org/DocumentCenter/View/2229
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county canvass Statement of Votes Cast and summary PDFs certified by Michigan Boards of County Canvassers under MCL 168.307 and MCL 168.826 across the 53 counties without a live results portal.'
+  licence_spdx: null
+  attribution: 'Michigan County Clerks and Boards of County Canvassers'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts:
+    [
+      alconacountymi.com,
+      oceana.mi.us,
+      presqueislecounty.org,
+      wexfordcounty.org,
+      www.alpenacounty.org,
+      www.antrimcountymi.gov,
+      www.cheboygancounty.net,
+      www.gogebic.gov,
+      www.mackinaccounty.net,
+      www.menomineecountymi.gov,
+    ]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Parses Dominion Statement of Votes Cast table-header PDFs and official county summary PDFs across Michigan counties without a live results portal (Alcona, Alpena, Antrim, Cheboygan, Gogebic, Mackinac, Menominee, Oceana, Presque Isle, Wexford, and peers). Verifies per-candidate precinct sums against printed Total rows, holds city contests lacking a printed Vote-For count, and aggregates multi-county school districts across all participating counties before naming winners.'
+  cadence: on_publication
+  publication:
+    { name: 'Official Michigan county certified Statement of Votes Cast PDFs', every_days: 365 }
+  schedule:
+    {
+      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
+    }
+
+- id: mi-county-pdfs-south
+  kind: crawl_host
+  name: 'Michigan County and Municipal Clerks — Southern County and Odd-Year Canvass PDFs'
+  publisher: 'Michigan County and City Clerks'
+  url: https://elections.calhouncountymi.gov/November2026/docs/StatementOfVotesCast_OFFICIAL_11.12.26.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county canvass Statement of Votes Cast, Hart cumulative, Washtenaw archive, and Detroit odd-year municipal certified canvass PDFs under MCL 168.307 and MCL 168.826.'
+  licence_spdx: null
+  attribution: 'Michigan County and City Clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts:
+    [
+      detroitmi.gov,
+      electionarchive.washtenaw.org,
+      elections.calhouncountymi.gov,
+      hillsdalecounty.gov,
+      www.tuscolacounty.org,
+    ]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Companion host group for the Michigan official canvass PDF reader covering Calhoun, Hillsdale, Tuscola, Washtenaw 2022 archive, and Detroit official odd-year municipal canvass files.'
+  cadence: on_publication
+  publication:
+    { name: 'Official Michigan county and municipal certified canvass PDFs', every_days: 365 }
+  schedule:
+    {
+      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
+    }
+
+- id: mi-marquette-archive
+  kind: crawl_host
+  name: 'Marquette County, Michigan — Official Election Archive (2022-2026)'
+  publisher: 'Marquette County Clerk'
+  url: https://electionarchive.mqtco.org/eng/contests/search/year_from:2022/year_to:2026
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public historical election archive published by the Marquette County Clerk covering 2022 through 2026 school, city, township, and county contests.'
+  licence_spdx: null
+  attribution: 'Marquette County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts: [electionarchive.mqtco.org]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads Marquette County ElectionStats v1 HTML contest tables using th.year data-sort election dates to keep August primary nominees distinct from November general winners and extract printed seat counts.'
+  cadence: on_publication
+  publication: { name: 'Marquette County Clerk official election archive', every_days: 365 }
+  schedule:
+    {
+      none: 'Marquette County 2022-2026 election archive reader invoked for county election results.',
+    }
+
+- id: vt-sos-town-meetings
+  kind: crawl_host
+  name: 'Vermont Secretary of State Town Meeting Election Results Feed'
+  publisher: 'Vermont Secretary of State'
+  url: https://static.electionresults.vermont.gov/elections/elections.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal town meeting election results feed published by the Vermont Secretary of State; state portal policies place no restriction on automated access or reuse of public election records.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: VT
+  hosts: [static.electionresults.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://static.electionresults.vermont.gov/elections/elections.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads Vermont spring town meeting results from elections.json and per-election <guid>-t.json files (static.electionresults.vermont.gov/robots.txt answered 404 on 2026-12-27). Keeps only candidates with an explicit isWinner mark and positive votes, skips towns lacking winner marks, and computes termEnd from each contest title printed term length.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-vacancy-notices
+  kind: crawl_host
+  name: 'South Dakota Statutory Vacancy Notices'
+  publisher: 'South Dakota News Media Association / Local Government Auditors'
+  url: https://sdpublicnotices.com/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public statutory Notices of Vacancy published under SDCL §§ 9-13-6, 13-7-5, and 8-3-1 ahead of South Dakota local spring and June elections. Reads search grid previews only and never opens individual detail pages.'
+  licence_spdx: null
+  attribution: 'South Dakota News Media Association'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: SD
+  hosts: [sdpublicnotices.com]
+  robots_decisions:
+    - { url: 'https://sdpublicnotices.com/', decision: allowed, rule: null, checked_on: 2026-12-27 }
+  fetch_class: adapter
+  notes: 'Searches South Dakota winter Notice of Vacancy previews (sdpublicnotices.com/robots.txt answered 200 with Allow: / on 2026-12-27) for sitting incumbents named via Currently held by, Presently held by, Incumbent, or term lines. Enforces winter-cycle notice-date, statutory termEnd, ellipsis-truncation, and zero-PII guards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-gateway-bonds
+  kind: crawl_host
+  name: 'Indiana Gateway Public Official Surety Bonds'
+  publisher: 'Indiana State Board of Accounts / Indiana Gateway'
+  url: https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-27
+  basis: 'Public official surety bond filings published on Indiana Gateway under IC 5-4-1. Emits odd-year small-town Clerk-Treasurers and post-2026-election Township Trustees and county officers whose bonds start on or after 2027-01-01.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts (Indiana Gateway)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  robots_decisions:
+    - {
+        url: 'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-27
+  notes: 'Verified 2026-12-27: gateway.ifionline.org/robots.txt returns 404. Exports CSV via SSRS form session; never stores annual bond end dates as termEnd, never emits 2025 rows for sheriff, assessor, or trustee, and yields to newer entries or winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-audit-officials
+  kind: crawl_host
+  name: 'Indiana State Board of Accounts (SBOA) Audit Reports — Schedule of Officials'
+  publisher: 'Indiana State Board of Accounts'
+  url: https://audit.sboa.in.gov:8090/filings/search
+  terms_url: https://audit.sboa.in.gov/
+  terms_read_on: 2026-12-27
+  basis: 'Public audit reports and Schedule of Officials tables published by the Indiana State Board of Accounts for Indiana cities and towns.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [audit.sboa.in.gov]
+  robots_decisions:
+    - {
+        url: 'https://audit.sboa.in.gov:8090/filings/search',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: audit.sboa.in.gov/robots.txt returns 404. Queries 2026 city and town filings and parses Schedule of Officials PDFs without ever storing the audit report-year end date as termEnd.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-town-results
+  kind: crawl_host
+  name: 'Minnesota Local Newspaper and Radio March Township Election Results'
+  publisher: 'Local Minnesota newspapers and radio stations'
+  url: https://www.southernminn.com/faribault_daily_news/community/two-ties-and-a-date-change-2026-township-election-results/article_b7083caa-2629-4327-8b57-e7cdb47105b6.html
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public March 2024, 2025, and 2026 Minnesota township election winner facts reported by local newspapers and radio stations across Rice, Wright, Dakota, Chisago, and Houston counties; extracts officeholder facts and source links only without reproducing article text.'
+  licence_spdx: null
+  attribution: 'Faribault Daily News, Lonsdale Area News Review, KRWC Radio, Maple Lake Messenger, KYMN Radio, Chisago County Press, and Caledonia Argus'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts:
+    [
+      www.southernminn.com,
+      krwc1360.com,
+      kymnradio.net,
+      chisagocountypress.com,
+      www.hometownsource.com,
+      maplelakemessenger.com,
+    ]
+  fetch_class: adapter
+  notes: 'Reads March 2024, 2025, and 2026 Minnesota township winners outside the fixed county-register key pattern. Excludes Forest Township, holds Northfield Treasurer, skips verified appointed offices, drops unreliable Monticello seat letters, and sets exact March term-end dates.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-paper-town-notices
+  kind: crawl_host
+  name: 'Minnesota Newspaper Full Township Notices (Pope County Tribune and Lake City Graphic)'
+  publisher: 'Pope County Tribune and Lake City Graphic'
+  url: https://pctribune.com/wp-json/wp/v2/posts?search=township+notice&per_page=100
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Full-text statutory township notices published by Pope County Tribune (WordPress JSON) and Lake City Graphic (weekly Township Notices HTML pages); extracts sitting town clerk facts only and strips all personal contact details in memory.'
+  licence_spdx: null
+  attribution: 'Pope County Tribune and Lake City Graphic'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [pctribune.com, www.lakecitygraphic.com]
+  fetch_class: adapter
+  notes: 'Holds all notices printed before 2026-03-10, keeps the newest post-election notice per township, supports clerk names printed before or after the Clerk title, and restricts Wabasha pages strictly to Wabasha County townships.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-town-board-pages
+  kind: crawl_host
+  name: 'Minnesota Checked Township Official Board Pages'
+  publisher: 'Minnesota townships'
+  url: https://www.castlerocktownship.com/township-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota township board pages verified for Castle Rock, Marshan, Eureka, Waterford, Ida, and checked March-election townships; extracts sitting elected supervisors, clerks, and treasurers only while discarding contact details, deputies, planning/road staff, and expired terms.'
+  licence_spdx: null
+  attribution: 'Minnesota townships'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts:
+    [
+      www.castlerocktownship.com,
+      www.marshantownship.com,
+      eurekamn.gov,
+      waterfordtownshipmn.gov,
+      idatownshipmn.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Reads verified township official pages while skipping appointed or unproved clerk/treasurer posts, expired terms, and out-of-state namesake domains. Preserves December 2028 and 2030 terms for Eureka Township.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-rice-town-candidates
+  kind: crawl_host
+  name: 'Rice County, Minnesota Township Candidate Slate Stories'
+  publisher: 'Faribault Daily News (southernminn.com)'
+  url: https://www.southernminn.com/faribault_daily_news/news/2026-township-elections-just-weeks-away-slate-of-candidates-set/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Annual January Rice County township candidate filing slate stories listing candidates and unfiled offices by township prior to the March annual town election; extracts contest filing facts only and never seats candidates as incumbents.'
+  licence_spdx: null
+  attribution: 'Faribault Daily News'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [www.southernminn.com]
+  fetch_class: adapter
+  notes: 'Active strictly January 13 through January 31 each year. Extracts town, office, seat label, candidate names, and unfiled offices across all 14 Rice County townships while skipping appointed clerk and treasurer offices.'
+  cadence: daily
+  schedule:
+    { none: 'Seasonal January 13 to January 31 candidate-slate reader for Rice County townships.' }

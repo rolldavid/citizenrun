@@ -261,12 +261,16 @@ describe('unit-name and jurisdiction normalization', () => {
         units,
       ),
     ).toBe('census:260102');
-    // Direct county metadata on a unit also obeys county boundaries.
+    // Direct county metadata resolves in the same county or an adjacent neighbor county,
+    // and fails closed for a non-adjacent county.
     expect(
       matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Allegan' }, units),
     ).toBe('census:260301');
     expect(
       matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Barry' }, units),
+    ).toBe('census:260301');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Marquette' }, units),
     ).toBeNull();
     // Unit without county/parent_key fails closed when the row specifies a county.
     expect(

@@ -72,6 +72,7 @@ import {
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
 import { coDolaInactiveUnits } from './expand/co-dola-inactive.ts';
+import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
@@ -883,11 +884,12 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       );
       const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
       const coInactive = state === 'CO' ? await coDolaInactiveUnits(ctx, planned) : null;
+      const waEnded = state === 'WA' ? await waSaoEndedUnits(ctx, planned) : null;
       const units =
-        water?.size || coInactive?.size
+        water?.size || coInactive?.size || waEnded?.size
           ? planned.map((u) => {
               const match = water?.get(u.key);
-              const inactive = coInactive?.has(u.key) === true;
+              const inactive = coInactive?.has(u.key) === true || waEnded?.has(u.key) === true;
               if (match) return { ...u, txWater: match };
               if (inactive) return { ...u, censusActive: false };
               return u;

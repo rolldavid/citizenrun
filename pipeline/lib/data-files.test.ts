@@ -389,6 +389,9 @@ describe('the register files', () => {
       'md-sbe-results-np',
       'md-sbe-results-rep',
       'me-sos-results',
+      'mi-county-pdfs',
+      'mi-county-pdfs-south',
+      'mi-marquette-archive',
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
@@ -814,6 +817,7 @@ describe('sourceHostRules', () => {
       'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'alconacountymi.com',
       'api.danecounty.gov',
       'api.github.com',
       'api.resultsnd.sos.nd.gov',
@@ -833,8 +837,11 @@ describe('sourceHostRules', () => {
       'ctemspublic.tgstg.net',
       'data.capitol.texas.gov',
       'data.delaware.gov',
+      'detroitmi.gov',
       'elect.ky.gov',
+      'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
+      'electionarchive.washtenaw.org',
       'electionhistory.ct.gov',
       'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
@@ -846,6 +853,7 @@ describe('sourceHostRules', () => {
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
       'electionresults.utah.gov',
+      'elections.calhouncountymi.gov',
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
       'elections.delaware.gov',
@@ -860,6 +868,7 @@ describe('sourceHostRules', () => {
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
+      'hillsdalecounty.gov',
       'historical.elections.virginia.gov',
       'iroquoiscountyil.gov',
       'jaspercountyillinois.gov',
@@ -870,8 +879,10 @@ describe('sourceHostRules', () => {
       'montgomerycountyil.gov',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'oceana.mi.us',
       'platinumelectionresults.com',
       'pollresults.net',
+      'presqueislecounty.org',
       'raw.githubusercontent.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
@@ -912,14 +923,21 @@ describe('sourceHostRules', () => {
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
       'waynecountyil.gov',
+      'wexfordcounty.org',
+      'www.alpenacounty.org',
+      'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
+      'www.cheboygancounty.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.gogebic.gov',
       'www.livevoterturnout.com',
+      'www.mackinaccounty.net',
       'www.maine.gov',
+      'www.menomineecountymi.gov',
       'www.michigan.gov',
       'www.nj.gov',
       'www.nvsos.gov',
@@ -936,6 +954,7 @@ describe('sourceHostRules', () => {
       'www.sos.nd.gov',
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
+      'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
     ]);
@@ -1210,6 +1229,64 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+
+  it('accepts fips_state reassignments and added units while refusing malformed combinations', () => {
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '185785',
+        fips_state: '23',
+        reason: 'Unit is in Maine.',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        fips_county: '027',
+        reason: 'Consolidated school district.',
+      }).success,
+    ).toBe(true);
+    // Added units require name, fips_state, and tab; cannot combine add and exclude.
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        reason: 'Missing required fields.',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        exclude: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        reason: 'Contradictory flags.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('closes the five dissolved SC school units, keeps Barnwell (182724) open, moves 185785 to Maine, and adds Clarendon', async () => {
+    const overrides = await loadUnitOverrides();
+    const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+    for (const closedPid6 of ['182731', '187473', '118586', '112947', '182725']) {
+      expect(byPid6.get(closedPid6)?.exclude, closedPid6).toBe(true);
+    }
+    // Barnwell County School District (census:182724) MUST remain open.
+    expect(byPid6.get('182724')?.exclude).toBeUndefined();
+    expect(byPid6.get('185785')?.fips_state).toBe('23');
+    expect(byPid6.get('994527')).toMatchObject({
+      add: true,
+      tab: 'School District',
+      name: 'Clarendon County School District',
+      fips_state: '45',
+      fips_county: '027',
+    });
   });
 });
 
