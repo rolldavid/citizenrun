@@ -712,6 +712,13 @@ import {
   waRosterDistrict,
 } from './local/wa-elected.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
+import { savedOhioOfficials } from '../sources/state-local-rosters/oh-officials-save.ts';
+import {
+  ohioBoeOfficerTitle,
+  ohioBoeUnit,
+  oneCountyForEachOffice,
+  withoutReplacedOfficers,
+} from './local/oh-boe-unit.ts';
 import {
   NYC_BOE_ED,
   NYC_DCP_ED,
@@ -2843,7 +2850,12 @@ import {
   MO_CIRCUIT_JUDGES,
   readMoCircuitJudges,
 } from '../sources/state-local-rosters/mo-circuit-judges.ts';
-import { OH_BOE_LOOKUP, readOhioBoeLookup } from '../sources/state-local-rosters/oh-boe-lookup.ts';
+import {
+  OH_BOE_LOOKUP,
+  OH_BOE_LOOKUP_COUNTIES,
+  ohioBoeCountyUrl,
+  readOhioBoeLookup,
+} from '../sources/state-local-rosters/oh-boe-lookup.ts';
 import { MO_SOS_ROSTER, readMoSosRoster } from '../sources/state-local-rosters/mo-sos-roster.ts';
 import {
   MO_RECORDERS,
@@ -4616,6 +4628,7 @@ const fallbackExactTitles = new Map<
   [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
+  [OH_BOE_LOOKUP.key, (unitName, role) => ohioBoeOfficerTitle(unitName, role)],
 ]);
 
 /** Statewide judicial-circuit / prosecutorial-district directories whose offices live on `state:XX`. */
@@ -5286,7 +5299,9 @@ export function placeDirectoryRows(input: {
                                       : mdSchool
                                         ? (mdSchoolUnit(row, input.units) ??
                                           directoryUnit(unitMatchRow, directoryUnits))
-                                        : directoryUnit(unitMatchRow, directoryUnits);
+                                        : row.directory === OH_BOE_LOOKUP.key
+                                          ? ohioBoeUnit(unitMatchRow, directoryUnits)
+                                          : directoryUnit(unitMatchRow, directoryUnits);
     if (unitKey === null) {
       if (texasPrecinct) {
         noteDrop(row, 'directory_out_of_scope');
@@ -5551,7 +5566,11 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind);
+    // A president of council is elected to that office: the word council in it names no seat.
+    const ohioOfficer =
+      row.directory === OH_BOE_LOOKUP.key &&
+      ohioBoeOfficerTitle(unit?.name ?? row.unit_name, row.office_title ?? '') !== null;
+    const role = exact || ohioOfficer ? null : directoryRole(row, kind);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -9518,6 +9537,43 @@ async function runRosters(
         appendAll(listed, fromSave.listed);
         record(report.key, first, first.source_url);
       }
+      // The same boards' lists of all officials, for what a live read of the county did not bring.
+      const live = new Map<string, number>();
+      for (const row of directories.read.payload.rows) {
+        if (row.directory !== OH_BOE_LOOKUP.key) continue;
+        live.set(row.source_url, (live.get(row.source_url) ?? 0) + 1);
+      }
+      // An office a newer read of the same page has settled takes nobody from an older one.
+      const settled = new Set<string>();
+      const settledBy = (h: RosterHolding) => `${h.officeKey} ${h.proof.source_url ?? ''}`;
+      for (const h of placed.holdings) {
+        if (h.directory === OH_BOE_LOOKUP.key) settled.add(settledBy(h));
+      }
+      let newest: DirectoryHolder | null = null;
+      for (const report of await savedOhioOfficials(ctx, live)) {
+        const rows = report.rows.map(directoryHolderOf).filter((r) => r !== null);
+        const fromSave = placeDirectoryRows({
+          refs: input.refs,
+          records: titles,
+          rows,
+          outcomes: { [OH_BOE_LOOKUP.key]: 'ok' },
+          units: directoryUnits,
+          offices: bodyOffices,
+          checkedAt: report.checkedAt,
+          today: ctx.today,
+        });
+        add('officials_saved_', fromSave.counts);
+        const added = fromSave.holdings.filter((h) => !settled.has(settledBy(h)));
+        appendAll(holdings, added);
+        for (const h of added) settled.add(settledBy(h));
+        appendAll(facts, fromSave.facts);
+        appendAll(listed, fromSave.listed);
+        const first = rows[0];
+        if (first && (newest === null || first.read_on > newest.read_on)) newest = first;
+      }
+      if (newest !== null && live.size === 0) {
+        record(OH_BOE_LOOKUP.key, newest, newest.source_url);
+      }
     }
     add('directory_', placed.counts);
     if (placed.retainedDrops && placed.retainedDrops.length > 0) {
@@ -10254,6 +10310,21 @@ async function runRosters(
       counts['ca_roster_stale_cities_held'] = filtered.heldCities.length;
       counts['ca_roster_stale_rows_held'] = filtered.heldRows;
       mergeHoldings = filtered.holdings;
+    }
+  }
+  if (state === 'OH') {
+    const oneSeat = new Set(
+      [...seats].flatMap(([slug, n]) => (n === 1 && !placeholderBodies.has(slug) ? [slug] : [])),
+    );
+    const oneCounty = oneCountyForEachOffice(mergeHoldings, OH_BOE_LOOKUP.key, (slug) => {
+      const fips = refBySlug.get(slug)?.county_geoid ?? null;
+      const home = OH_BOE_LOOKUP_COUNTIES.find((county) => county.fips === fips);
+      return home === undefined ? null : ohioBoeCountyUrl(home.slug);
+    });
+    const kept = withoutReplacedOfficers(oneCounty, OH_BOE_LOOKUP.key, oneSeat);
+    if (kept.length < mergeHoldings.length) {
+      counts['officials_replaced'] = mergeHoldings.length - kept.length;
+      mergeHoldings = kept;
     }
   }
 

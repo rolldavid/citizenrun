@@ -1024,7 +1024,7 @@ const BODY_WORDS =
 const ALWAYS_OTHER_BODY_WORDS =
   /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|tax\s+commissioner|highway\s+commissioner)\b/iu;
 
-const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health)\b/iu;
+const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health|public\s+affairs)\b/iu;
 
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
 
