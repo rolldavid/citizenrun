@@ -74,7 +74,7 @@ describe('the native fixtures', () => {
     .map((entry) => join(entry.parentPath, entry.name));
 
   it('each match their sidecar, which names the URL they were read from', async () => {
-    expect(files.length).toBe(17);
+    expect(files.length).toBe(18);
     for (const file of files) {
       const saved = await readSavedSample(file);
       expect(saved.meta.url.startsWith('https://')).toBe(true);
