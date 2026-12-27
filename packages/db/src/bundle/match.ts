@@ -39,6 +39,7 @@ import type { FilingSourceEntry, StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings, historyWith } from './match-status.ts';
 import type { StatusStep } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
+import { releaseStaging } from './staging-room.ts';
 import { applyTakedowns } from './takedown.ts';
 import { electionStandsSql } from '../sql/ended-government.ts';
 
@@ -1482,6 +1483,7 @@ export async function matchFilings(
     totals,
     notified,
   });
+  await releaseStaging(db, 'bundle_rows', opts.log);
   return {
     status: holds.length > 0 ? 'held' : 'matched',
     holds,

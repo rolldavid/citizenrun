@@ -121,35 +121,72 @@ function columnTypeOf(table: LoaderTable, name: string) {
   return found.type;
 }
 
+const column = (alias: string, name: string): SQL =>
+  sql`${sql.identifier(alias)}.${sql.identifier(name)}`;
+
 /**
- * `(<live recorded columns>) is distinct from (<staged values>)` over a table's LOADER_COLUMNS but
- * `source_key` (the join key), or over `only` when given; a reference column takes its resolved id
- * from `refs`, and `retired_at` compares "is retired" with false (a staged row is live).
+ * `(<live values>) is distinct from (<staged values>)` over `names`, the staged ones read from
+ * `stagedRows`; a reference column takes its resolved id from `refs`, and `retired_at` compares "is
+ * retired" with false (a staged row is live).
  */
 function recordedDiffers(
-  table: LoaderTable,
   live: string,
   staged: string,
-  refs: Readonly<Record<string, SQL>>,
-  only?: readonly string[],
+  names: readonly string[],
+  refs: Readonly<Record<string, SQL>> = {},
 ): SQL {
-  const left: SQL[] = [];
-  const right: SQL[] = [];
-  for (const { name, type } of LOADER_COLUMNS[table]) {
-    if (name === 'source_key' || (only !== undefined && !only.includes(name))) {
-      continue;
-    }
-    const liveValue = sql`${sql.identifier(live)}.${sql.identifier(name)}`;
-    if (name === 'retired_at') {
-      left.push(sql`${liveValue} is not null`);
-      right.push(sql`false`);
-      continue;
-    }
-    left.push(liveValue);
-    right.push(refs[name] ?? stagedValue(staged, name, type));
-  }
-  return sql`(${sql.join(left, sql`, `)}) is distinct from (${sql.join(right, sql`, `)})`;
+  const pairs = names.map((name) =>
+    name === 'retired_at'
+      ? { left: sql`${column(live, name)} is not null`, right: sql`false` }
+      : { left: column(live, name), right: refs[name] ?? column(staged, name) },
+  );
+  return sql`(${sql.join(
+    pairs.map(({ left }) => left),
+    sql`, `,
+  )}) is distinct from (${sql.join(
+    pairs.map(({ right }) => right),
+    sql`, `,
+  )})`;
 }
+
+/**
+ * The staged rows of a file as `alias`: their key and the values of `columns`, read over `s`, alone.
+ * `offset 0` keeps it a query of its own, so a join takes these values with it and never the row's
+ * whole JSON, which a join too large for memory would write to disk. `where` is a condition on `s`.
+ */
+function stagedRows(
+  bundleId: string,
+  file: string,
+  alias: string,
+  columns: Readonly<Record<string, SQL>>,
+  where: SQL = sql`true`,
+): SQL {
+  const values = Object.entries(columns).map(
+    ([name, value]) => sql`, ${value} as ${sql.identifier(name)}`,
+  );
+  // `|| '{}'` decompresses the row's JSON once, and not again for each value read out of it.
+  // index: bundle_rows_key
+  return sql`(select s.source_key${sql.join(values)}
+    from (select s.id, s.source_key, s.data || '{}'::jsonb as data from staging.bundle_rows s
+          where s.bundle_id = ${bundleId}::uuid and s.file = ${nameLiteral(file)} and ${where}
+          offset 0) s
+    offset 0) ${sql.identifier(alias)}`;
+}
+
+/** The staged values of `names` but those in `not`, which a join resolves. */
+function stagedValues(
+  table: LoaderTable,
+  names: readonly string[],
+  not: readonly string[] = [],
+): Record<string, SQL> {
+  return Object.fromEntries(
+    names
+      .filter((name) => !not.includes(name))
+      .map((name) => [name, stagedValue('s', name, columnTypeOf(table, name))]),
+  );
+}
+
+const stagedText = (name: string): SQL => sql`s.data ->> ${nameLiteral(name)}`;
 
 /** Whether an admin has stated the number of seats of the office aliased `alias`. */
 export function seatsOverridden(alias: string): SQL {
@@ -170,88 +207,237 @@ export function closingDay(since: SQL, endedOn: SQL, today: SQL): SQL {
   return sql`case when ${endedOn} <= ${today} and (${since} is null or ${since} <= ${endedOn}) then ${endedOn} end`;
 }
 
-/** A staged office column as the load writes it: null when a suppression names it (PIPE-loader-suppressions). */
-function stagedOfficeValue(name: string): SQL {
-  const staged = stagedValue('so', name, columnTypeOf('offices', name));
-  if (name === 'seats_known') {
-    return seatsKnownValue(staged, seatsOverridden('o'));
+/** What of an office can change; each kind is found by a statement of its own (listChangedOffices). */
+type Change =
+  | 'own_columns'
+  | 'elections'
+  | 'new_results'
+  | 'restated_results'
+  | 'tracks'
+  | 'removed_tracks'
+  | 'holders'
+  | 'removed_holders';
+
+/** The changes that are material (T-offices). */
+const MATERIAL_CHANGES = [
+  'own_columns',
+  'elections',
+  'new_results',
+  'tracks',
+  'removed_tracks',
+  'holders',
+  'removed_holders',
+] as const satisfies readonly Change[];
+
+/** The changes of an office by something other than its holders, a restated result too. */
+const CHANGES_BESIDE_HOLDERS = [
+  'own_columns',
+  'elections',
+  'new_results',
+  'restated_results',
+  'tracks',
+  'removed_tracks',
+] as const satisfies readonly Change[];
+
+type ChangeInput = {
+  readonly bundleId: string;
+  /** The Pacific/Pago_Pago calendar date of the load. */
+  readonly today: string;
+  /** Whether the load leaves the office file out as unchanged (D-1135): its offices are the live ones. */
+  readonly officesLeftOut: boolean;
+};
+
+/**
+ * Lists in the temporary table `load_changed_offices`, which it creates for the transaction, every
+ * live office of the staged file with one of `changes`: by default a material one (T-offices). A
+ * suppression is never a material change: a suppressed column compares as the null the load writes,
+ * and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions). A holder of a
+ * government ended by `today` compares with the `until` the load writes. One the file lacks is
+ * removed when the file names another holder of the office, and otherwise closed (D-1111). When the
+ * load leaves the office file out, only the holders and results of an office can have changed.
+ *
+ * A nationwide edition's joins do not fit in memory. The temporary files of a statement stay until
+ * it ends, so each kind of change has a statement of its own.
+ */
+export async function listChangedOffices(
+  tx: Tx,
+  input: ChangeInput,
+  changes: readonly Change[] = MATERIAL_CHANGES,
+): Promise<void> {
+  // A utility statement takes no parameters: create first, then fill with inserts that do.
+  await tx.execute(
+    sql`create temp table load_changed_offices (office_id uuid primary key, state char(2) not null) on commit drop`,
+  );
+  const day = sql`${input.today}::date`;
+  const inFile = input.officesLeftOut
+    ? sql``
+    : sql`and exists (select 1 from staging.bundle_rows so
+                      where so.bundle_id = ${input.bundleId}::uuid and so.file = 'offices'
+                        and so.source_key = o.source_key
+                        and not ${rowSuppressed('offices', sql`so.source_key`)})`;
+  for (const change of changes) {
+    if (change === 'own_columns' && input.officesLeftOut) {
+      continue;
+    }
+    // index: offices_source_key_key; bundle_rows_key; jurisdictions_pkey
+    await tx.execute(
+      sql`insert into load_changed_offices (office_id, state)
+          select o.id, o.state
+          from (${CHANGED_KEYS[change](input)}) c
+          join offices o on o.source_key = c.office_key
+          -- An office retired with its government has a page that still changes (D-1111).
+          where (o.retired_at is null
+                 or exists (select 1 from jurisdictions oj
+                            where oj.id = o.jurisdiction_id and oj.ended_on <= ${day}))
+            ${inFile}
+          on conflict (office_id) do nothing`,
+    );
   }
-  return suppressionFieldOf('offices', name) === null
-    ? staged
-    : suppressedValue('offices', sql`so.source_key`, name, staged);
+}
+
+/** Each kind's query of the keys of the offices it finds, `office_key`. */
+const CHANGED_KEYS: { readonly [C in Change]: (input: ChangeInput) => SQL } = {
+  own_columns: changedOwnColumns,
+  elections: changedElections,
+  new_results: newResults,
+  restated_results: restatedResults,
+  tracks: changedTracks,
+  removed_tracks: removedTracks,
+  holders: changedHolders,
+  removed_holders: removedHolders,
+};
+
+/** The offices with a changed column no admin overrides. */
+function changedOwnColumns({ bundleId }: ChangeInput): SQL {
+  // A staged column as the load writes it: null when a suppression names it (PIPE-loader-suppressions).
+  const values = Object.fromEntries(
+    MATERIAL_OFFICE_COLUMNS.map((name) => {
+      const staged = stagedValue('s', name, columnTypeOf('offices', name));
+      return [
+        name,
+        suppressionFieldOf('offices', name) === null
+          ? staged
+          : suppressedValue('offices', sql`s.source_key`, name, staged),
+      ];
+    }),
+  );
+  const differs = MATERIAL_OFFICE_COLUMNS.map((name) => {
+    const staged =
+      name === 'seats_known'
+        ? seatsKnownValue(column('n', name), seatsOverridden('l'))
+        : column('n', name);
+    return sql`(${column('l', name)} is distinct from ${staged} and not l.overrides ? ${nameLiteral(name)})`;
+  });
+  // index: offices_source_key_key
+  return sql`select n.source_key as office_key
+    from ${stagedRows(bundleId, 'offices', 'n', values)}
+    join offices l on l.source_key = n.source_key
+    where ${sql.join(differs, sql` or `)}`;
+}
+
+function changedElections({ bundleId }: ChangeInput): SQL {
+  const values = stagedValues('elections', MATERIAL_ELECTION_COLUMNS, ['office_id', 'retired_at']);
+  // index: elections_source_key_key; offices_source_key_key
+  return sql`select n.office_key
+    from ${stagedRows(bundleId, 'elections', 'n', { office_key: stagedText('office_key'), ...values })}
+    left join elections l on l.source_key = n.source_key
+    left join offices lo on lo.source_key = n.office_key
+    where l.id is null
+       or ${recordedDiffers('l', 'n', MATERIAL_ELECTION_COLUMNS, { office_id: sql`lo.id` })}
+    group by 1`;
+}
+
+function newResults({ bundleId }: ChangeInput): SQL {
+  // index: results_pkey
+  return sql`select n.office_key
+    from ${stagedRows(bundleId, 'results', 'n', { id: sql`s.id`, office_key: stagedText('office_key') })}
+    where not exists (select 1 from results l where l.id = n.id)
+    group by 1`;
+}
+
+function restatedResults({ bundleId }: ChangeInput): SQL {
+  const values = stagedValues('results', MATERIAL_RESULT_COLUMNS, ['office_id']);
+  // index: results_pkey; offices_source_key_key
+  return sql`select n.office_key
+    from ${stagedRows(bundleId, 'results', 'n', { id: sql`s.id`, office_key: stagedText('office_key'), ...values })}
+    join results l on l.id = n.id
+    left join offices lo on lo.source_key = n.office_key
+    where ${recordedDiffers('l', 'n', MATERIAL_RESULT_COLUMNS, { office_id: sql`lo.id` })}
+    group by 1`;
+}
+
+/** The offices with a new or changed track, by the staged election it names, else by the live one. */
+function changedTracks({ bundleId }: ChangeInput): SQL {
+  const own = MATERIAL_TRACK_COLUMNS.filter((name) => name !== 'election_id');
+  const staged = {
+    election_key: stagedText('election_key'),
+    ...stagedValues('filing_tracks', own),
+  };
+  // The dates and texts are compared first, so that the join to the elections carries none of them.
+  // index: filing_tracks_source_key_key; elections_source_key_key; offices_pkey
+  return sql`with compared as (
+      select n.election_key, l.election_id,
+             (l.id is null or ${recordedDiffers('l', 'n', own)}) as differs
+      from ${stagedRows(bundleId, 'filing_tracks', 'n', staged)}
+      left join filing_tracks l on l.source_key = n.source_key
+      offset 0),
+    changed as materialized (
+      select c.election_key
+      from compared c
+      left join elections le on le.source_key = c.election_key
+      where c.differs or c.election_id is distinct from le.id
+      group by 1)
+    select coalesce(se.office_key, lo.source_key) as office_key
+    from changed c
+    left join ${stagedRows(bundleId, 'elections', 'se', { office_key: stagedText('office_key') })}
+      on se.source_key = c.election_key
+    left join elections le on le.source_key = c.election_key
+    left join offices lo on lo.id = le.office_id
+    group by 1`;
+}
+
+/** The offices of a staged election with a live track the file lacks. */
+function removedTracks({ bundleId }: ChangeInput): SQL {
+  const b = sql`${bundleId}::uuid`;
+  // index: bundle_rows_key; elections_pkey
+  return sql`with gone as materialized (
+      select l.election_id
+      from filing_tracks l
+      where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'filing_tracks')
+        and not exists (select 1 from staging.bundle_rows t
+                        where t.bundle_id = ${b} and t.file = 'filing_tracks' and t.source_key = l.source_key)
+      group by 1)
+    select se.office_key
+    from gone
+    join elections le on le.id = gone.election_id
+    join ${stagedRows(bundleId, 'elections', 'se', { office_key: stagedText('office_key') })}
+      on se.source_key = le.source_key
+    group by 1`;
 }
 
 /**
- * select office_id, state for every live office in the staged file with a material change
- * (T-offices). A suppression is never a material change: a suppressed column compares as the null
- * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
- * A holder of a government ended by `today` compares with the `until` the load writes. One the file
- * lacks is removed when the file names another holder of the office, and otherwise closed (D-1111).
- * When the load leaves the office file out as unchanged (`officesLeftOut`, D-1135), its offices are
- * the live ones, and only their holders and results can have changed.
+ * The common table expressions `so`, the offices the load has with their government's key, and
+ * `ended_offices`, those of a government ended by `today`; `was` is the last day the live row has,
+ * on which its holders were closed.
  */
-export function materialChangeQuery(bundleId: string, today: string, officesLeftOut = false): SQL {
-  return officeChangeQuery(bundleId, today, officesLeftOut, [
-    'changed_elections',
-    'new_results',
-    'changed_tracks',
-    'removed_tracks',
-    'changed_holders',
-    'removed_holders',
-  ]);
-}
-
-/** The same of the offices that something other than their holders changes, a restated result too. */
-function changeBesideHoldersQuery(bundleId: string, today: string, officesLeftOut: boolean): SQL {
-  return officeChangeQuery(bundleId, today, officesLeftOut, [
-    'changed_elections',
-    'new_results',
-    'restated_results',
-    'changed_tracks',
-    'removed_tracks',
-  ]);
-}
-
-type ChildChange =
-  | 'changed_elections'
-  | 'new_results'
-  | 'restated_results'
-  | 'changed_tracks'
-  | 'removed_tracks'
-  | 'changed_holders'
-  | 'removed_holders';
-
-/** The offices with a change of their own columns or one of `children`, which name office keys. */
-function officeChangeQuery(
-  bundleId: string,
-  today: string,
-  officesLeftOut: boolean,
-  children: readonly ChildChange[],
-): SQL {
+function endedOfficesOf({ bundleId, today, officesLeftOut }: ChangeInput): SQL {
   const b = sql`${bundleId}::uuid`;
   const day = sql`${today}::date`;
-  const own = sql.join(
-    MATERIAL_OFFICE_COLUMNS.map(
-      (name) =>
-        sql`case when o.overrides ? ${nameLiteral(name)} then false
-                 else o.${sql.identifier(name)} is distinct from ${stagedOfficeValue(name)} end`,
-    ),
-    sql` or `,
-  );
-  const direct = officesLeftOut ? sql`false` : own;
   const offices = officesLeftOut
-    ? sql`select o.source_key, null::jsonb as data, j.source_key as jurisdiction_key
+    ? sql`select o.source_key, j.source_key as jurisdiction_key
           from offices o join jurisdictions j on j.id = o.jurisdiction_id
           where o.retired_at is null or j.ended_on <= ${day}`
-    : sql`select s.source_key, s.data, s.data ->> 'jurisdiction_key' as jurisdiction_key
-          from staging.bundle_rows s
-          where s.bundle_id = ${b} and s.file = 'offices'
-            and not ${rowSuppressed('offices', sql`s.source_key`)}`;
-  // index: bundle_rows_key; <table>_source_key_key; elections_contest_key; officeholders_office;
-  // filing_tracks_track_key; results_pkey
-  return sql`with recursive
-    so as (${offices}),
-    ended_units as (   -- was: the last day the live row has, on which its holders were closed
+    : sql`select n.source_key, n.jurisdiction_key
+          from ${stagedRows(
+            bundleId,
+            'offices',
+            'n',
+            { jurisdiction_key: stagedText('jurisdiction_key') },
+            sql`not ${rowSuppressed('offices', sql`s.source_key`)}`,
+          )}`;
+  // index: bundle_rows_key; jurisdictions_source_key_key
+  return sql`so as (${offices}),
+    ended_units as (
       select j.source_key, (j.data ->> 'ended_on')::date as ended_on,
              case when lj.ended_on <= ${day} then lj.ended_on end as was
       from staging.bundle_rows j
@@ -266,145 +452,77 @@ function officeChangeQuery(
                         where j.bundle_id = ${b} and j.file = 'jurisdictions' and j.source_key = lj.source_key)),
     ended_offices as (
       select so.source_key as office_key, u.ended_on, u.was
-      from so join ended_units u on u.source_key = so.jurisdiction_key),
+      from so join ended_units u on u.source_key = so.jurisdiction_key)`;
+}
+
+/** The staged holders no '*' suppression names, with the values of `columns`. */
+function stagedHolders(bundleId: string, columns: Readonly<Record<string, SQL>>): SQL {
+  return stagedRows(
+    bundleId,
+    'officeholders',
+    'n',
+    columns,
+    sql`not ${rowSuppressed('officeholders', sql`s.source_key`)}`,
+  );
+}
+
+function changedHolders(input: ChangeInput): SQL {
+  const { bundleId, today } = input;
+  const until = sql`coalesce(n.until, ${closingDay(sql`n.since`, sql`eo.ended_on`, sql`${today}::date`)})`;
+  // index: people_source_key_key; people_pkey; bundle_rows_key; officeholders_source_key_key
+  return sql`with recursive ${endedOfficesOf(input)},
     pchain(person_key, cur_id, depth) as (
-      select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
-      from staging.bundle_rows h
-      left join people p on p.source_key = h.data ->> 'person_key'
-      left join staging.bundle_rows sp on sp.bundle_id = ${b} and sp.file = 'people'
-                                       and sp.source_key = h.data ->> 'person_key'
-      where h.bundle_id = ${b} and h.file = 'officeholders'
+      select h.person_key, coalesce(p.id, sp.id), 0
+      from (select distinct s.data ->> 'person_key' as person_key from staging.bundle_rows s
+            where s.bundle_id = ${bundleId}::uuid and s.file = 'officeholders') h
+      left join people p on p.source_key = h.person_key
+      left join staging.bundle_rows sp on sp.bundle_id = ${bundleId}::uuid and sp.file = 'people'
+                                       and sp.source_key = h.person_key
       union
       select c.person_key, p.merged_into, c.depth + 1
       from pchain c join people p on p.id = c.cur_id
       where p.merged_into is not null and c.depth < 10),
     ptarget as (select distinct on (person_key) person_key, cur_id as person_id
-                from pchain order by person_key, depth desc),
-    changed_elections as (
-      select e.data ->> 'office_key' as office_key
-      from staging.bundle_rows e
-      left join elections l on l.source_key = e.source_key
-      left join offices lo on lo.source_key = e.data ->> 'office_key'
-      where e.bundle_id = ${b} and e.file = 'elections'
-        and (l.id is null or ${recordedDiffers(
-          'elections',
-          'l',
-          'e',
-          { office_id: sql`lo.id` },
-          MATERIAL_ELECTION_COLUMNS,
-        )})
-      group by 1),
-    track_offices as (
-      select t.source_key, t.data,
-             coalesce(se.data ->> 'office_key', lo.source_key) as office_key
-      from staging.bundle_rows t
-      left join staging.bundle_rows se on se.bundle_id = ${b} and se.file = 'elections'
-                                       and se.source_key = t.data ->> 'election_key'
-      left join elections le on le.source_key = t.data ->> 'election_key'
-      left join offices lo on lo.id = le.office_id
-      where t.bundle_id = ${b} and t.file = 'filing_tracks'),
-    changed_tracks as (
-      select t.office_key
-      from track_offices t
-      left join filing_tracks l on l.source_key = t.source_key
-      left join elections le on le.source_key = t.data ->> 'election_key'
-      where l.id is null or ${recordedDiffers(
-        'filing_tracks',
-        'l',
-        't',
-        { election_id: sql`le.id` },
-        MATERIAL_TRACK_COLUMNS,
-      )}
-      group by 1),
-    removed_tracks as (
-      select se.data ->> 'office_key' as office_key
-      from staging.bundle_rows se
-      join elections le on le.source_key = se.source_key
-      join filing_tracks l on l.election_id = le.id
-      where se.bundle_id = ${b} and se.file = 'elections'
-        and exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'filing_tracks')
-        and not exists (select 1 from staging.bundle_rows t
-                        where t.bundle_id = ${b} and t.file = 'filing_tracks' and t.source_key = l.source_key)
-      group by 1),
-    changed_holders as (
-      select h.data ->> 'office_key' as office_key
-      from staging.bundle_rows h
-      left join officeholders l on l.source_key = h.source_key
-      left join ptarget pt on pt.person_key = h.data ->> 'person_key'
-      left join ended_offices eo on eo.office_key = h.data ->> 'office_key'
-      where h.bundle_id = ${b} and h.file = 'officeholders'
-        and not ${rowSuppressed('officeholders', sql`h.source_key`)}
-        and (l.id is null or ${recordedDiffers(
-          'officeholders',
-          'l',
-          'h',
-          {
-            person_id: sql`pt.person_id`,
-            until: sql`coalesce((h.data ->> 'until')::date, ${closingDay(
-              sql`(h.data ->> 'since')::date`,
-              sql`eo.ended_on`,
-              day,
-            )})`,
-          },
-          MATERIAL_HOLDER_COLUMNS,
-        )})
-      group by 1),
+                from pchain order by person_key, depth desc)
+    select n.office_key
+    from ${stagedHolders(bundleId, {
+      office_key: stagedText('office_key'),
+      person_key: stagedText('person_key'),
+      since: stagedValue('s', 'since', 'date'),
+      ...stagedValues('officeholders', MATERIAL_HOLDER_COLUMNS, ['person_id']),
+    })}
+    left join officeholders l on l.source_key = n.source_key
+    left join ptarget pt on pt.person_key = n.person_key
+    left join ended_offices eo on eo.office_key = n.office_key
+    where l.id is null
+       or ${recordedDiffers('l', 'n', MATERIAL_HOLDER_COLUMNS, { person_id: sql`pt.person_id`, until })}
+    group by 1`;
+}
+
+function removedHolders(input: ChangeInput): SQL {
+  const { bundleId, today } = input;
+  const b = sql`${bundleId}::uuid`;
+  // index: offices_source_key_key; officeholders_office; bundle_rows_key
+  return sql`with ${endedOfficesOf(input)},
     named_holders as (
-      select h.data ->> 'office_key' as office_key
-      from staging.bundle_rows h
-      where h.bundle_id = ${b} and h.file = 'officeholders'
-        and not ${rowSuppressed('officeholders', sql`h.source_key`)}
-      group by 1),
-    removed_holders as (
-      select so.source_key as office_key
-      from so
-      join offices lo on lo.source_key = so.source_key
-      join officeholders l on l.office_id = lo.id
-      left join ended_offices eo on eo.office_key = so.source_key
-      left join named_holders nh on nh.office_key = so.source_key
-      where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'officeholders')
-        and ((not exists (select 1 from staging.bundle_rows h
-                          where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
-              and (eo.office_key is null
-                   or nh.office_key is not null
-                   or ((l.until is null or l.until = eo.was)
-                       and l.until is distinct from ${closingDay(sql`l.since`, sql`eo.ended_on`, day)})))
-             or ${rowSuppressed('officeholders', sql`l.source_key`)})
-      group by 1),
-    new_results as (
-      select r.data ->> 'office_key' as office_key
-      from staging.bundle_rows r
-      where r.bundle_id = ${b} and r.file = 'results'
-        and not exists (select 1 from results l where l.id = r.id)
-      group by 1),
-    restated_results as (
-      select r.data ->> 'office_key' as office_key
-      from staging.bundle_rows r
-      join results l on l.id = r.id
-      left join offices lo on lo.source_key = r.data ->> 'office_key'
-      where r.bundle_id = ${b} and r.file = 'results'
-        and ${recordedDiffers(
-          'results',
-          'l',
-          'r',
-          { office_id: sql`lo.id` },
-          MATERIAL_RESULT_COLUMNS,
-        )}
-      group by 1),
-    child_changes as materialized (
-      ${sql.join(
-        children.map((name) => sql`select office_key from ${sql.identifier(name)}`),
-        sql` union `,
-      )})
-    select o.id as office_id, o.state
+      select n.office_key
+      from ${stagedHolders(bundleId, { office_key: stagedText('office_key') })}
+      group by 1)
+    select so.source_key as office_key
     from so
-    join offices o on o.source_key = so.source_key
-    left join child_changes c on c.office_key = so.source_key   -- union: one row per office key at most
-    -- An office retired with its government has a page that still changes (D-1111).
-    where (o.retired_at is null
-           or exists (select 1 from jurisdictions oj
-                      where oj.id = o.jurisdiction_id and oj.ended_on <= ${day}))
-      and ((${direct}) or c.office_key is not null)`;
+    join offices lo on lo.source_key = so.source_key
+    join officeholders l on l.office_id = lo.id
+    left join ended_offices eo on eo.office_key = so.source_key
+    left join named_holders nh on nh.office_key = so.source_key
+    where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'officeholders')
+      and ((not exists (select 1 from staging.bundle_rows h
+                        where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
+            and (eo.office_key is null
+                 or nh.office_key is not null
+                 or ((l.until is null or l.until = eo.was)
+                     and l.until is distinct from ${closingDay(sql`l.since`, sql`eo.ended_on`, sql`${today}::date`)})))
+           or ${rowSuppressed('officeholders', sql`l.source_key`)})
+    group by 1`;
 }
 
 async function futureDeadlines(
@@ -413,25 +531,27 @@ async function futureDeadlines(
   today: string,
 ): Promise<{ c: number; d: number }> {
   const b = sql`${bundleId}::uuid`;
+  const tracks = stagedRows(bundleId, 'filing_tracks', 't', {
+    election_key: stagedText('election_key'),
+    closes_on: stagedValue('s', 'closes_on', 'date'),
+    closes_time: stagedValue('s', 'closes_time', 'time'),
+  });
+  // The headline of an election is its first closing day and the first time stated for that day.
+  // index: elections_deadline; bundle_rows_key
   const [row] = await db.execute<{ c: number; d: number }>(
     sql`with head as (
-          select t.data ->> 'election_key' as election_key, min((t.data ->> 'closes_on')::date) as deadline
-          from staging.bundle_rows t where t.bundle_id = ${b} and t.file = 'filing_tracks' group by 1),
-        head_time as (
-          select h.election_key, min((t.data ->> 'closes_time')::time) as deadline_time
-          from head h join staging.bundle_rows t
-            on t.bundle_id = ${b} and t.file = 'filing_tracks' and t.data ->> 'election_key' = h.election_key
-           and (t.data ->> 'closes_on')::date = h.deadline
-          group by 1),
+          select distinct on (t.election_key) t.election_key, t.closes_on as deadline,
+                 case when t.closes_on is not null then t.closes_time end as deadline_time
+          from ${tracks}
+          order by t.election_key, t.closes_on nulls last, t.closes_time nulls last),
         live as (select e.id, e.source_key, e.filing_deadline, e.filing_deadline_time
-                 from elections e where e.retired_at is null and e.filing_deadline >= ${today}::date)   -- index: elections_deadline
+                 from elections e where e.retired_at is null and e.filing_deadline >= ${today}::date)
         select (select count(*) from live)::int as d,
                (count(*) filter (where (l.filing_deadline, l.filing_deadline_time)
-                                   is distinct from (h.deadline, ht.deadline_time)))::int as c
+                                   is distinct from (h.deadline, h.deadline_time)))::int as c
         from live l
-        join staging.bundle_rows s on s.bundle_id = ${b} and s.file = 'elections' and s.source_key = l.source_key   -- index: bundle_rows_key
-        left join head h on h.election_key = l.source_key
-        left join head_time ht on ht.election_key = l.source_key`,
+        join staging.bundle_rows s on s.bundle_id = ${b} and s.file = 'elections' and s.source_key = l.source_key
+        left join head h on h.election_key = l.source_key`,
     'objects',
   );
   return { c: row?.c ?? 0, d: row?.d ?? 0 };
@@ -456,12 +576,15 @@ async function turnoversAlone(
   if (turnovers.length === 0) {
     return [];
   }
-  const beside = await db.execute<{ id: string }>(
-    sql`select c.office_id as id
-        from (${changeBesideHoldersQuery(bundleId, today, officesLeftOut)}) c
-        where c.office_id = any(${sql.param(turnovers)}::uuid[])`,
-    'objects',
-  );
+  const beside = await db.transaction(async (tx) => {
+    await listChangedOffices(tx, { bundleId, today, officesLeftOut }, CHANGES_BESIDE_HOLDERS);
+    // index: load_changed_offices_pkey
+    return tx.execute<{ id: string }>(
+      sql`select c.office_id as id from load_changed_offices c
+          where c.office_id = any(${sql.param(turnovers)}::uuid[])`,
+      'objects',
+    );
+  });
   const others = new Set(beside.map(({ id }) => id));
   return turnovers.filter((id) => !others.has(id));
 }
@@ -474,19 +597,21 @@ async function officesChanged(
   officesLeftOut: boolean,
   turnovers: readonly string[],
 ): Promise<{ state: string; c: number; d: number }[]> {
-  // index: offices_state_rank (state, live offices)
-  return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as materialized (${materialChangeQuery(bundleId, today, officesLeftOut)})
-        select o.state::text as state,
-               (count(*) filter (where o.id in (select m.office_id from m)
-                                   and o.id <> all(${sql.param([...turnovers])}::uuid[])))::int as c,
-               count(*)::int as d
-        from offices o
-        where o.retired_at is null
-        group by o.state
-        order by o.state`,
-    'objects',
-  );
+  return db.transaction(async (tx) => {
+    await listChangedOffices(tx, { bundleId, today, officesLeftOut });
+    // index: offices_state_rank (state, live offices)
+    return tx.execute<{ state: string; c: number; d: number }>(
+      sql`select o.state::text as state,
+                 (count(*) filter (where o.id in (select m.office_id from load_changed_offices m)
+                                     and o.id <> all(${sql.param([...turnovers])}::uuid[])))::int as c,
+                 count(*)::int as d
+          from offices o
+          where o.retired_at is null
+          group by o.state
+          order by o.state`,
+      'objects',
+    );
+  });
 }
 
 /**

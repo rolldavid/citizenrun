@@ -68,7 +68,10 @@ type Node = {
   variables?: Record<string, Variable>;
   config?: Record<string, unknown>;
   networking?: { customDomains?: Record<string, unknown> };
-  volumeAttachments?: Record<string, { volumeConfig?: Record<string, unknown> }>;
+  volumeAttachments?: Record<
+    string,
+    { volumeConfig?: Record<string, unknown>; backupSchedules?: string[] }
+  >;
 };
 
 async function nodes(env: Env = 'staging'): Promise<Node[]> {
@@ -838,6 +841,10 @@ describe('.railway/railway.ts', () => {
         serviceNode(list, 'postgres').volumeAttachments?.pgdata?.volumeConfig?.sizeMB,
         env,
       ).toBe(50000);
+      // An apply turns off the backups of the volume that the file does not name.
+      expect(serviceNode(list, 'postgres').volumeAttachments?.pgdata?.backupSchedules, env).toEqual(
+        ['DAILY', 'WEEKLY'],
+      );
     }
   });
 

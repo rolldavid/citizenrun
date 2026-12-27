@@ -1,5 +1,5 @@
 import { BGeometrySchema, civicId, filingsReadOf, personalFields } from '@citizenrun/shared';
-import type { BGeometry, BundleManifest } from '@citizenrun/shared';
+import type { BGeometry, BundleManifest, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
@@ -11,6 +11,7 @@ import {
 import { checkCompatibility } from './gates.ts';
 import { geometryManifestRelPath, geometryManifestRelPathOf, joinRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
+import { emptyStaging } from './staging-room.ts';
 import {
   CIVIC_ID_TABLE,
   DEFERRED_FILES,
@@ -64,9 +65,9 @@ export function emptyStageReport(): StageReport {
 }
 
 /** Empties both staging tables, every bundle's rows. */
-export async function clearStaging(db: Db): Promise<void> {
-  await db.execute(sql`delete from staging.bundle_rows`);
-  await db.execute(sql`delete from staging.district_geometry`);
+export async function clearStaging(db: Db, log?: Logger): Promise<void> {
+  await emptyStaging(db, 'bundle_rows', log);
+  await emptyStaging(db, 'district_geometry', log);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

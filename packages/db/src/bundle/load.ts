@@ -35,6 +35,7 @@ import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
 import { dropStagedSeatless } from './result-changeover.ts';
 import { clearStaging } from './stage.ts';
+import { releaseStaging } from './staging-room.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
 import { MATCH_FILES, isFullFile, needsMatch } from './tables.ts';
@@ -401,6 +402,13 @@ async function record(
   });
 }
 
+/** Gives the room of the staged rows back, unless a match still reads some: it does so at its end. */
+async function releaseUnlessMatched(db: Db, prepared: PreparedLoad, log?: Logger): Promise<void> {
+  if (!needsMatch(prepared.published)) {
+    await releaseStaging(db, 'bundle_rows', log);
+  }
+}
+
 /**
  * Loads the bundle whose manifest is at `manifestPath` (relative to the reader's root) into the
  * live tables under `opts.bundleId`, which J-bundle.poll inserted as `loading`. Returns
@@ -418,6 +426,7 @@ export async function loadBundle(
     bundleId,
     media: opts.media,
     now: opts.now,
+    ...(opts.log === undefined ? {} : { log: opts.log }),
   });
   if (!outcome.ok) {
     return { status: 'rejected', stats: outcome.stats };
@@ -428,6 +437,7 @@ export async function loadBundle(
     // The filing steps only (PIPE-loader, last paragraph): no geometry, hold, asset or civic
     // table; the new-candidacy hold is J-filings.match's.
     const stats = await record(db, prepared, opts, null, null, null);
+    await releaseUnlessMatched(db, prepared, opts.log);
     return { status: 'loaded', stats };
   }
   // Freshly staged rows have no planner statistics; without them the hold and upsert joins over
@@ -457,7 +467,7 @@ export async function loadBundle(
       // Nothing is notified here: J-bundle.load sends the one bundle_held alert.
       const stats: BundleStats = { ...prepared.stats, holds };
       await writeStats(db, bundleId, 'held', stats, null);
-      await clearStaging(db);
+      await clearStaging(db, opts.log);
       return { status: 'held', stats };
     }
   }
@@ -480,7 +490,7 @@ export async function loadBundle(
     }
     const stats = withAssetFailure(prepared.stats, error.message);
     await recordRejection(db, bundleId, stats);
-    await clearStaging(db);
+    await clearStaging(db, opts.log);
     return { status: 'rejected', stats };
   }
 
@@ -549,5 +559,6 @@ export async function loadBundle(
   await analyzeLoadedTables(db);
 
   const stats = await record(db, prepared, opts, parties, pendingLinks, state);
+  await releaseUnlessMatched(db, prepared, opts.log);
   return { status: 'loaded', stats };
 }
