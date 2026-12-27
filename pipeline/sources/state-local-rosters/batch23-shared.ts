@@ -251,6 +251,11 @@ export function normalizeUnitName(raw: string): string {
  * notes, normalizing ALL-CAPS names, and rejecting vacancies, organizations, or contact tokens.
  */
 export function cleanHolder(raw: string): HolderName | null {
+  if (
+    /\b(?:resigned|vacant|deceased|retired|former|acting|interim|associate|pro\s+tem)\b/iu.test(raw)
+  ) {
+    return null;
+  }
   let text = words(raw)
     .replace(/^\*+\s*/u, '')
     .replace(
@@ -269,7 +274,6 @@ export function cleanHolder(raw: string): HolderName | null {
     .replace(/\s*[,;:]+$/u, '')
     .trim();
   if (text === '' || /\d/u.test(text) || /@/u.test(text) || REJECT_NAME.test(text)) return null;
-  if (/\b(?:resigned|vacant|deceased|retired|former)\b/iu.test(raw)) return null;
   text = normalizeCase(text);
   // Canonicalize trailing generational suffix spacing
   text = text.replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/u, ', $1');

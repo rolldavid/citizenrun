@@ -25,6 +25,7 @@ import {
   WI_MUNI_CITY,
   WI_MUNI_PAPERS,
   WI_MUNI_TOWN,
+  WI_MUNI_TOWN_STAGGERED,
   WI_MUNI_VILLAGE_OFFICERS,
   WI_MUNI_VILLAGE_TRUSTEES,
   caucusWindow,
@@ -95,6 +96,14 @@ const TOWN_SUPERVISORS = office({
   schedule: WI_MUNI_TOWN,
   trackSet: WI_MUNI_CAUCUS,
   population: 1_200,
+});
+const TOWN_SUPERVISORS_STAGGERED = office({
+  templateKey: 'wi-muni-town-board-5',
+  officeTypeId: 'township-board',
+  jurisdictionKind: 'township',
+  schedule: WI_MUNI_TOWN_STAGGERED,
+  trackSet: WI_MUNI_CAUCUS,
+  population: 6_400,
 });
 const VILLAGE_PRESIDENT = office({
   templateKey: 'wi-muni-village-president',
@@ -336,6 +345,21 @@ describe('Wisconsin municipal family', () => {
     expect(ballotLine?.note?.sourceUrl).toBe(
       'https://docs.legis.wisconsin.gov/statutes/statutes/8/05',
     );
+  });
+
+  it('staggered five-member town boards elect in both even and odd years (Wis. Stat. 60.21(1))', () => {
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2026)).toEqual([['2026-04-07', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2028)).toEqual([['2028-04-04', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2029)).toEqual([['2029-04-03', 'general', null]]);
+    expect(
+      rules.contests({ office: TOWN_SUPERVISORS_STAGGERED, year: 2026 })[0]?.dateCitation.sourceUrl,
+    ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/21');
+    const track2026 = trackOf(TOWN_SUPERVISORS_STAGGERED, SPRING_2026);
+    expect([track2026.closesOn.value, track2026.closesTime?.value]).toEqual([
+      '2026-01-06',
+      '17:00',
+    ]);
   });
 
   it('villages elect their officers in odd years, and in Milwaukee County in even years', () => {
