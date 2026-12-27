@@ -664,7 +664,7 @@ function officeOf(
             }
           }
         }
-            } else if (
+      } else if (
         state !== 'NC' &&
         state !== 'WA' &&
         state !== 'LA' &&

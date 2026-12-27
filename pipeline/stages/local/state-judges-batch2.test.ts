@@ -5,8 +5,6 @@ import {
   IL_SBE_JUDICIAL_PDF_URL,
   IL_SBE_OFFICIALS,
 } from '../../sources/state-local-rosters/il-sbe-officials.ts';
-import { describe, expect, it } from 'vitest';
-import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
 import {
   IN_COURTS_JUDGES,
   IN_COURTS_PDF_URL,
