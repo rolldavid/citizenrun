@@ -105,27 +105,44 @@ function FocusSource(): null {
   useLayoutEffect(() => {
     const root = document.documentElement;
     let keys = false;
+    let entered: { readonly from: Element | null } | null = null;
     const mark = (): void => {
       root.dataset.focus = keys ? 'keys' : 'pointer';
     };
     const onKey = (event: KeyboardEvent): void => {
-      // A shortcut of the browser or the system moves no focus in the page.
-      if (HELD_KEYS.has(event.key) || event.metaKey || event.ctrlKey || event.altKey) return;
+      const { altKey, ctrlKey, key, metaKey } = event;
+      // Safari on a Mac goes from control to control with Alt and Tab together.
+      if (key === 'Tab' && altKey) keys = true;
+      // Any other shortcut of the browser or the system moves no focus in the page.
+      if (HELD_KEYS.has(key) || metaKey || ctrlKey || altKey) return;
+      entered = null;
       if (!writes(event)) keys = true;
     };
     const onPointer = (): void => {
+      entered = null;
       keys = false;
+      mark();
+    };
+    // Tab from the address bar tells the page of no key: the window gets the focus, and then
+    // another element than the one that had it before. A click there comes with its pointer first.
+    const onFocus = (event: FocusEvent): void => {
+      if (!(event.target instanceof Element)) {
+        entered = { from: document.activeElement };
+      } else if (entered !== null && event.target !== entered.from) {
+        entered = null;
+        keys = true;
+      }
       mark();
     };
     // Before every listener in the page, so each reads the mark of the focus it is told of.
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('pointerdown', onPointer, true);
-    window.addEventListener('focus', mark, true);
+    window.addEventListener('focus', onFocus, true);
     mark();
     return () => {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('pointerdown', onPointer, true);
-      window.removeEventListener('focus', mark, true);
+      window.removeEventListener('focus', onFocus, true);
       delete root.dataset.focus;
     };
   }, []);

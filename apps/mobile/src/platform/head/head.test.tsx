@@ -74,6 +74,56 @@ describe('head.FocusSource', () => {
     expect(root.dataset.focus).toBeUndefined();
   });
 
+  it('takes Alt and Tab for the keyboard, and Control and Tab for the browser', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    press(button);
+    key('Tab', document.body, { ctrlKey: true });
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    button.blur();
+    key('Tab', document.body, { altKey: true });
+    button.focus();
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
+  it('takes a focus that enters with the window for the keyboard, unless a pointer brought it', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+        <button type="button">two</button>
+      </>,
+    );
+    const one = drawn.getByRole('button', { name: 'one' });
+    const two = drawn.getByRole('button', { name: 'two' });
+    const enter = (): void => {
+      window.dispatchEvent(new FocusEvent('focus'));
+    };
+    // Back to the window by a click on another control.
+    press(one);
+    one.focus();
+    enter();
+    press(two);
+    two.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    // Back to the window, which gives the focus to the control that had it.
+    enter();
+    two.dispatchEvent(new FocusEvent('focus'));
+    expect(root.dataset.focus).toBe('pointer');
+    // From the address bar by Tab.
+    enter();
+    one.focus();
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
   it('is nothing on a phone', () => {
     const drawn = render(<native.head.FocusSource />);
     expect(root.dataset.focus).toBeUndefined();
