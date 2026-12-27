@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { SC_DNR, readScDnr } from '../../../sources/state-local-rosters/sc-conservation.ts';
 import { SC_DIRECTORY, readScDirectory } from '../../../sources/state-local-rosters/sc-county.ts';
 import {
@@ -50,6 +51,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SC_SCATT_OFFICERS.key, readScScattOfficers],
   [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
   [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
+  ...countyLocalDirectoryReaders('SC'),
 ];
 
 export const GATED_READERS: readonly string[] = [

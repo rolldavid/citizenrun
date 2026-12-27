@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   MT_SUPREME_COURT,
   readMtSupremeCourt,
@@ -31,6 +32,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MACO_COUNTY_WEBSITES.key, readMtMacoCountyWebsites],
   [MT_DEMOCRATIC_COUNTY_OFFICERS.key, readMtDemocraticCountyOfficers],
   [MT_OPI_TRUSTEES.key, (ctx) => readMtOpiTrustees(ctx)],
+  ...countyLocalDirectoryReaders('MT'),
 ];
 
 export const GATED_READERS: readonly string[] = [];

@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../../../sources/state-local-rosters/ny.ts';
 import {
   NY_LOCALITY_WEBSITES,
@@ -96,6 +97,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [NY_PUTNAM_COUNTY_COMMITTEE.key, (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
+  ...countyLocalDirectoryReaders('NY'),
 ];
 
 export const GATED_READERS: readonly string[] = [

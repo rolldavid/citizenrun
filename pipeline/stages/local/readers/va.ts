@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   VA_DEMOCRATIC_STEERING_COMMITTEE,
   readVaDemocraticSteeringCommittee,
@@ -60,6 +61,7 @@ export const READERS: readonly DirectoryReader[] = [
   [VA_FAIRFAX_SCHOOL_BOARD.key, readVaFairfaxSchoolBoard],
   [VA_DEMOCRATIC_STEERING_COMMITTEE.key, (ctx) => readVaDemocraticSteeringCommittee(ctx)],
   [VA_ELECTION_WINNERS.key, (ctx) => readVirginiaElectionWinners(ctx)],
+  ...countyLocalDirectoryReaders('VA'),
 ];
 
 export const GATED_READERS: readonly string[] = [VA_CIRCUIT.key, VA_SHERIFFS.key];

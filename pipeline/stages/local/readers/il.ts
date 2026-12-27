@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   IL_SUPREME_COURT,
   readIlSupremeCourt,
@@ -225,6 +226,7 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
   ...IL_BATCH23_READERS,
+  ...countyLocalDirectoryReaders('IL'),
 ];
 
 export const GATED_READERS: readonly string[] = [

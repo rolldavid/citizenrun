@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   ID_TRIAL_JUDGES,
   readIdTrialJudges,
@@ -83,6 +84,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ID_BOISE_COUNCIL.key, readIdBoiseCouncil],
   [ID_EV_PRECINCT_COMMITTEEMEN.key, (ctx) => readIdEvPrecinctCommitteemen(ctx)],
   [ID_SOIL_WATER.key, (ctx) => readIdSoilWater(ctx)],
+  ...countyLocalDirectoryReaders('ID'),
 ];
 
 export const GATED_READERS: readonly string[] = [

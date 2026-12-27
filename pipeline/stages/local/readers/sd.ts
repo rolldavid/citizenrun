@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   SD_SUPREME_COURT,
   readSdSupremeCourt,
@@ -40,6 +41,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_DEMOCRATIC_COUNTY_OFFICERS.key, readSdDemocraticCountyOfficers],
   [SD_SDSA_SHERIFFS.key, readSdSdsaSheriffs],
   [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
+  ...countyLocalDirectoryReaders('SD'),
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

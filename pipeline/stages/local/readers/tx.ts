@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   TX_STATUTORY,
   readTexasStatutoryJudges,
@@ -219,6 +220,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_CONSTABLES.key, (ctx) => readTexasConstables(ctx)],
   [TX_TML_MUNICIPAL.key, (ctx) => readTexasTmlMunicipal(ctx)],
   [TX_TEA_SCHOOL_BOARDS.key, (ctx) => readTxTeaSchoolBoards(ctx)],
+  ...countyLocalDirectoryReaders('TX'),
 ];
 
 export const GATED_READERS: readonly string[] = [

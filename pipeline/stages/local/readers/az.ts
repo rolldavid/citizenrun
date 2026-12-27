@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   AZ_APPELLATE_JUDGES,
   readAzAppellateJudges,
@@ -59,6 +60,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),
   ],
   [AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key, (ctx) => readMaricopaRepublicanLdChairs(ctx)],
+  ...countyLocalDirectoryReaders('AZ'),
 ];
 
 export const GATED_READERS: readonly string[] = [
