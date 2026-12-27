@@ -491,6 +491,9 @@ import {
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
+import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import { NJ_SOMERSET_BOARD_SOURCES } from '../sources/state-local-rosters/nj-somerset-board.ts';
+import { PA_STATE_COMMITTEE_SOURCES } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
   officialPartyLabel,
@@ -4275,6 +4278,9 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     WA_PARTY_BATCH5_SOURCES.some((s) => s.key === row.directory) ||
     PA_PARTY_BATCH3_SOURCES.some((s) => s.key === row.directory) ||
     row.directory === CT_TOWN_COMMITTEE_CERTIFICATES.key ||
+    MA_WARD_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_SOMERSET_BOARD_SOURCES.some((s) => s.key === row.directory) ||
+    PA_STATE_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
     oregonCommittee(row.directory) ||
     (row.unit.kind === null &&
       ((row.party === 'democratic' &&

@@ -124,6 +124,12 @@ const EXCLUDED_PARTY_READERS: ReadonlySet<string> = new Set([
   'ma-republican-local-committee-chairs',
   'ma-republican-state-committee',
   'ma-democratic-state-committee',
+  'ma-boston-democratic-ward-committees',
+  'ma-boston-republican-ward-committees',
+  'ma-cambridge-democratic-ward-committees',
+  'nj-somerset-board-democratic-committee',
+  'nj-somerset-board-republican-committee',
+  'pa-state-committee',
 ]);
 
 /** True when `directory` is a public-office reader whose printed party passes the unified gate. */

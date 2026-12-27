@@ -64099,3 +64099,153 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: pa-state-committee
+  kind: crawl_host
+  name: 'Pennsylvania State Committee Members Elected May 19, 2026'
+  publisher: 'Pennsylvania Department of State'
+  url: https://www.pavoterservices.pa.gov/ElectionInfo/ElectionInfo.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Pennsylvania Department of State ElectionInfo candidate database export (May 19, 2026 General Primary, election 116) for Democratic and Republican State Committee members elected under 25 P.S. §§ 2831(a), 2834. Read solely from owner-saved exports because the live host sits behind an interstitial challenge; all candidate residence and contact columns are dropped in memory.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.pavoterservices.pa.gov]
+  owner_item: pa-dos-candidate-database
+  fetch_class: adapter
+  notes: 'Reads owner-saved ElectionInfo candidate database exports (JSON, XLSX, CSV, or HTML with embedded dataJson) from bucket item pa-dos-candidate-database without requesting the live host; holds Berks Republican State Committee pending certified county canvass reconciliation.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-boston-democratic-ward-committees
+  kind: crawl_host
+  name: 'Boston Democratic Ward Committee Results — March 5, 2024 Presidential Primary'
+  publisher: 'City of Boston Election Department'
+  url: https://www.boston.gov/sites/default/files/file/2024/04/014%20-%202024%20-%2003-05-24%20-%20Democratic%20Ward%20Committee%20-%20All%20wards.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official City of Boston Election Department March 5, 2024 Presidential Primary results PDF for all 22 Democratic ward committees (M.G.L. c. 52, §§ 2, 9). Public municipal election record with no reuse restriction found; enforces printed per-ward seat limits and carries zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'City of Boston Election Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MA
+  hosts: [www.boston.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boston.gov/sites/default/files/file/2024/04/014%20-%202024%20-%2003-05-24%20-%20Democratic%20Ward%20Committee%20-%20All%20wards.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.boston.gov/robots.txt allows /sites/default/files/ under User-agent: *. Reads all 22 wards, verifies precinct vote totals, enforces each ward VOTE FOR UP TO N seat cap, and drops GROUP/Write-In/blank rows.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-boston-republican-ward-committees
+  kind: crawl_host
+  name: 'Boston Republican Ward Committee Results — March 5, 2024 Presidential Primary'
+  publisher: 'City of Boston Election Department'
+  url: https://www.boston.gov/sites/default/files/file/2024/04/114%20-%202024%20-%2003-05-24%20-%20Republican%20Ward%20Committee%20-%20All%20wards.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official City of Boston Election Department March 5, 2024 Presidential Primary results PDF for all 22 Republican ward committees (M.G.L. c. 52, §§ 2, 9). Public municipal election record with no reuse restriction found; enforces printed per-ward seat limits and carries zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'City of Boston Election Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MA
+  hosts: [www.boston.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boston.gov/sites/default/files/file/2024/04/114%20-%202024%20-%2003-05-24%20-%20Republican%20Ward%20Committee%20-%20All%20wards.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.boston.gov/robots.txt allows /sites/default/files/ under User-agent: *. Reads all 22 wards, verifies precinct vote totals, enforces each ward VOTE FOR UP TO N seat cap, and drops GROUP/Write-In/blank rows.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-cambridge-democratic-ward-committees
+  kind: crawl_host
+  name: 'Cambridge Democratic Ward Committee Totals — March 5, 2024 Presidential Primary'
+  publisher: 'Cambridge Election Commission'
+  url: https://www.cambridgema.gov/-/media/files/electioncommission/2024presidentialprimary/democraticwardcommittee2024.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Cambridge Election Commission March 5, 2024 Presidential Primary totals PDF for all 11 Democratic ward committees (M.G.L. c. 52, §§ 2, 9). Public municipal election record with no reuse restriction found; enforces printed per-ward seat limits and carries zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Cambridge Election Commission'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MA
+  hosts: [www.cambridgema.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cambridgema.gov/-/media/files/electioncommission/2024presidentialprimary/democraticwardcommittee2024.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.cambridgema.gov/robots.txt disallows only /propertydatabase/ under User-agent: *. Reads all 11 wards, verifies precinct vote totals, enforces each ward elect N seat cap, and drops aggregate Write-in (all others) rows.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-somerset-board-democratic-committee
+  kind: crawl_host
+  name: 'Somerset County Democratic County Committee — Board of Elections'
+  publisher: 'Somerset County Board of Elections'
+  url: https://www.somersetcountyvotes.com/Dcom.html
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official live Somerset County Board of Elections Democratic County Committee roster page (N.J.S.A. 19:5-3; 21 municipalities, 267 districts, 534 seats including appointed members and dated vacant seats). Public county election board record with no reuse restriction found; streamed transiently without caching raw HTML and reads only municipality caption, district number, and member name while discarding all residential addresses.'
+  licence_spdx: null
+  attribution: 'Somerset County Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: NJ
+  hosts: [www.somersetcountyvotes.com]
+  robots_decisions:
+    - {
+        url: 'https://www.somersetcountyvotes.com/Dcom.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.somersetcountyvotes.com/robots.txt returns 404 (no disallow rules). Streams with transientStream: true so home addresses are never cached; replaces the earlier Somerset primary-ballot Democratic committee reader.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-somerset-board-republican-committee
+  kind: crawl_host
+  name: 'Somerset County Republican County Committee — Board of Elections'
+  publisher: 'Somerset County Board of Elections'
+  url: https://www.somersetcountyvotes.com/Rcom.html
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official live Somerset County Board of Elections Republican County Committee roster page (N.J.S.A. 19:5-3; 21 municipalities, 267 districts, 534 seats including appointed members and dated vacant seats). Public county election board record with no reuse restriction found; streamed transiently without caching raw HTML and reads only municipality caption, district number, and member name while discarding all residential addresses.'
+  licence_spdx: null
+  attribution: 'Somerset County Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: NJ
+  hosts: [www.somersetcountyvotes.com]
+  robots_decisions:
+    - {
+        url: 'https://www.somersetcountyvotes.com/Rcom.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.somersetcountyvotes.com/robots.txt returns 404 (no disallow rules). Streams with transientStream: true so home addresses are never cached.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

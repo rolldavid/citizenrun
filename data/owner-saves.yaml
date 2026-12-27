@@ -1077,10 +1077,10 @@
   folder: pa
   save_as: 'pa-dos-candidate-database.html'
   also_named: []
-  name_pattern: '^pa-dos-candidate-database(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  name_pattern: '^pa-dos-candidate-database(-[a-z0-9-]+)?\.(html|json|pdf|csv|xlsx|xls|zip|txt)$'
   seed:
     kind: none
-  consumer: null
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
   closed: true
 - id: ak-doe-results-precinct
   state: AK
