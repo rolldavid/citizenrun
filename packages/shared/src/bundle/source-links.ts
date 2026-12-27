@@ -7,7 +7,7 @@ import {
   sourceOf,
 } from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
-import { plainText } from './contact-text.ts';
+import { STATE_NAMES, plainText } from './contact-text.ts';
 import { isKnownWord } from './known-words.ts';
 
 // The page an answer for a seat without a name stands on (B-offices `unnamed_seats`). It is linked only
@@ -50,6 +50,14 @@ const ADDRESS_WORDS: ReadonlySet<string> = new Set(
     .trim()
     .split(/\s+/),
 );
+
+/** The words of two letters an address usually has. Any other can be a last name, as "Ma" can. */
+const SHORT_WORDS: ReadonlySet<string> = new Set([
+  ...'of to in on at by no id en us or as is wp ed gc lg gs vr ii iv vi ix xv xx'.split(' '),
+  ...Object.keys(STATE_NAMES)
+    .map((code) => code.toLowerCase())
+    .filter((code) => code !== 'ma'),
+]);
 
 /** A number, an id or a day in an address: "5123", "eb9d7cf8-04b4-4042-b843-22adc0876220", "t1409". */
 const IDS = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b(?=[a-f]*\d)[0-9a-f]{8,}\b/gi;
@@ -214,9 +222,11 @@ export function namelessSource(
   const isNameless = wordsOfAddress(`${url.pathname} ${url.search} ${url.hash}`).every(
     (written) => {
       const word = plainText(written).replaceAll("'", '');
-      // Two letters are a state, a part of a law or a form of address, and never a whole name.
+      if (word.length === 2) {
+        return SHORT_WORDS.has(word) || own.has(word) || word === unit.state?.toLowerCase();
+      }
       return (
-        word.length < 3 ||
+        word.length < 2 ||
         /^[ivxl]+$/.test(word) ||
         isKnownWord(word) ||
         own.has(word) ||

@@ -244,7 +244,7 @@ function generalBetweenSql(day: SQL): SQL {
 }
 
 /** The nickname pairs that name one of these words, on either side. */
-async function nicknamePairsOf(db: Db, words: readonly string[]): Promise<NicknamePairs> {
+export async function nicknamePairsOf(db: Db, words: readonly string[]): Promise<NicknamePairs> {
   // index: given_name_aliases_pkey, given_name_aliases_alias
   const rows = await db.execute<{ pair: string }>(
     sql`select canonical || '|' || alias as pair

@@ -6,13 +6,14 @@ import {
   namelessSource,
   saysNoName,
 } from '@citizenrun/shared';
-import type { BUnnamedSeat, HostUnit, LeftOut, SeatFacts } from '@citizenrun/shared';
+import type { BUnnamedSeat, HostUnit, LeftOut, NicknamePairs, SeatFacts } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { seatOfResultKeySql } from '../sql/result-seat.ts';
 import { liveSeatFactsSql, resultFactSql } from '../sql/seat-facts.ts';
 import type { SeatFactRow } from '../sql/seat-facts.ts';
+import { loadNicknamePairs } from './match-person.ts';
 import { SOURCE_HOSTS } from './source-hosts.ts';
 import { recordLeftOut } from './stage.ts';
 import type { StageReport } from './stage.ts';
@@ -197,9 +198,9 @@ async function withFacts(
   db: Db,
   bundleId: string,
   offices: readonly AskedOffice[],
-  input: { today: string; leftOut: LeftOutFiles },
+  input: { today: string; leftOut: LeftOutFiles; nicknames: NicknamePairs },
 ): Promise<(OfficeAnswers & { line: number })[]> {
-  const { today, leftOut } = input;
+  const { today, leftOut, nicknames } = input;
   const others = offices.flatMap(({ answers }) =>
     answers.flatMap(({ other_office_key: key }) => key ?? []),
   );
@@ -235,6 +236,7 @@ async function withFacts(
         seats: seats_known ? seats : null,
         termYears: office.term_years,
         today,
+        nicknames,
         holders: [
           ...holders.map((each) => ({ ...each, name: names.get(each.personKey) ?? null })),
           ...former.map((each) => ({ ...each, until: each.until ?? today, open: false })),
@@ -351,9 +353,14 @@ export async function fitUnnamedSeats(
   input: { today: string; leftOut: LeftOutFiles },
 ): Promise<void> {
   let after = 0;
+  let nicknames: NicknamePairs | null = null;
   for (;;) {
     const asked = await page(db, bundleId, after);
-    const offices = asked.length === 0 ? [] : await withFacts(db, bundleId, asked, input);
+    if (asked.length === 0) {
+      return;
+    }
+    nicknames ??= await loadNicknamePairs(db);
+    const offices = await withFacts(db, bundleId, asked, { ...input, nicknames });
     const changed = offices.flatMap((office) => {
       const { kept, leftOut } = fittingAnswers(office);
       recordLeftOut(report, 'offices', leftOut);

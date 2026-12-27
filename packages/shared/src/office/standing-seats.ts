@@ -2,7 +2,10 @@ import type { BUnnamedSeat } from '../bundle/unnamed-seats.ts';
 import { DATED_UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import type { UnnamedSeatReason } from '../constants/unnamed-seats.ts';
 import { lastDayOf } from '../freshness/part-day.ts';
-import { nameKey, namesShareKey } from '../names/name-key.ts';
+import { suffixConflict } from '../names/conflicts.ts';
+import { nameKey } from '../names/name-key.ts';
+import { nicknameHit } from '../names/nickname.ts';
+import type { NicknamePairs } from '../names/nickname.ts';
 import { parseName } from '../names/parse.ts';
 import type { ElectionKind } from '../scoring/turnout-class.ts';
 import { namesNoPerson } from './no-person.ts';
@@ -56,6 +59,8 @@ export type SeatFacts = {
   holders: readonly (SeatHolderFact & { personKey: string })[];
   results: readonly SeatResultFact[];
   votes: readonly SeatVoteFact[];
+  /** The known short forms of first names; without them only an equal name is one person's. */
+  nicknames?: NicknamePairs;
 };
 
 type Asked = Pick<BUnnamedSeat, 'seat_label' | 'seats' | 'reason' | 'as_of' | 'checked_at'>;
@@ -114,16 +119,32 @@ const decides = (vote: SeatVoteFact, votes: readonly SeatVoteFact[]): boolean =>
       next.electionDate <= moved(vote.electionDate, { days: FILING_LEAD_DAYS }),
   );
 
-/** Whether two names may be one person's: the same words, or one last name and a first name that begins the other. */
-function samePersonName(a: string, b: string): boolean {
+/** Whether one middle name is missing beside an initial, or is the other or its initial. */
+function middlesAgree(a: string | null, b: string | null): boolean {
+  const [x = '', y = ''] = [a, b].map((middle) => nameKey(middle, null) ?? '');
+  const isInitial = x.length <= 1 || y.length <= 1;
+  return x === y || (isInitial && (x.startsWith(y) || y.startsWith(x)));
+}
+
+/**
+ * Whether two names are one person's for sure: equal but for a middle initial, a suffix or a known short
+ * form of the first name. In doubt they are two, and the room is smaller.
+ */
+function samePersonName(a: string, b: string, nicknames: NicknamePairs): boolean {
   const wordsOf = (name: string) => (nameKey(name, null) ?? '').split(' ').sort().join(' ');
+  if (wordsOf(a) === wordsOf(b)) {
+    return true;
+  }
   const [one, other] = [parseName(a), parseName(b)];
-  const [x, y] = [nameKey(one.first, null), nameKey(other.first, null)];
-  const isOneLast = nameKey(null, one.last) === nameKey(null, other.last) && one.last !== null;
+  const [first, last] = [nameKey(one.first, null), nameKey(null, one.last)];
   return (
-    wordsOf(a) === wordsOf(b) ||
-    namesShareKey(one, other) ||
-    (isOneLast && x !== null && y !== null && (x.startsWith(y) || y.startsWith(x)))
+    first !== null &&
+    last !== null &&
+    last === nameKey(null, other.last) &&
+    (first === nameKey(other.first, null) ||
+      nicknameHit(one.first, other.first, one.nickname, other.nickname, nicknames)) &&
+    middlesAgree(one.middle, other.middle) &&
+    !suffixConflict(one.suffix, other.suffix)
   );
 }
 
@@ -132,12 +153,13 @@ const peopleOf = ({ winners }: SeatResultFact): string[] =>
 
 /** Whether the term somebody won in a vote has not ended, as far as anybody can tell. */
 function isInTerm(result: SeatResultFact, facts: SeatFacts): boolean {
-  const { electionDate, takesOfficeOn } = result;
   const months = Math.round((facts.termYears ?? LONGEST_USUAL_TERM_YEARS) * 12);
-  return (
-    moved(takesOfficeOn ?? moved(electionDate, { days: AFTER_VOTE_DAYS }), { months }) > facts.today
-  );
+  return moved(beganBy(result), { months }) > facts.today;
 }
+
+/** The winner's first day; with none known, the last one it can usually be. */
+const beganBy = ({ electionDate, takesOfficeOn }: SeatResultFact): string =>
+  takesOfficeOn ?? moved(electionDate, { days: AFTER_VOTE_DAYS });
 
 /**
  * Room: the seats that neither somebody who holds one now nor a named winner in term fills, each person
@@ -148,21 +170,23 @@ function roomOf(facts: SeatFacts, results: readonly SeatResultFact[]): number {
     facts.holders.filter(({ open }) => open).map(({ personKey, name }) => [personKey, name]),
   );
   const named = [...sitting.values()].filter((name) => name !== null);
+  const isOne = (a: string, b: string) => samePersonName(a, b, facts.nicknames ?? new Set());
   let coming = 0;
   for (const result of results) {
     if (!isInTerm(result, facts)) {
       continue;
     }
     for (const winner of peopleOf(result)) {
+      // A row that ended before the new term began is the old term of somebody who was elected again.
       const hasLeft = facts.holders.some(
         ({ open, until, name }) =>
           !open &&
           until !== null &&
-          until > result.electionDate &&
+          until > beganBy(result) &&
           name !== null &&
-          samePersonName(name, winner),
+          isOne(name, winner),
       );
-      if (!hasLeft && !named.some((name) => samePersonName(name, winner))) {
+      if (!hasLeft && !named.some((name) => isOne(name, winner))) {
         named.push(winner);
         coming += 1;
       }
@@ -287,21 +311,24 @@ function isOutlived(asked: {
     const isOfSeat = seat === 'same' || (seat === 'unknown' && seatLabel !== null);
     return result.electionDate >= vote && peopleOf(result).length > 0 && isOfSeat;
   });
-  // The vote after it, which the reason says nothing of. One inside the term is of the other seats of a
-  // staggered board, unless its result names this one.
+  // A vote after it, which the reason says nothing of. A regular one inside the term is of the other seats
+  // of a staggered board, unless its result names this one. Any other vote is of an empty seat, as this
+  // one is; of a board without labels the room counts the winners it names.
   const term = Math.round((facts.termYears ?? SHORTEST_TERM_YEARS) * 12);
   const turn = moved(vote, { months: term, days: -AFTER_VOTE_DAYS });
   const isOver =
     moved(vote, { months: term }) <= facts.today ||
-    votes.some(
-      ({ kind, electionDate: day }) =>
-        kind === 'general' &&
-        day > vote &&
-        day <= facts.today &&
-        (seatOfVote(day, results, seatOfResult) === 'same' ||
-          facts.seats === 1 ||
-          (day >= turn && seatOfVote(day, results, seatOfResult) !== 'other')),
-    );
+    votes.some(({ kind, electionDate: day }) => {
+      if (isPrimary({ kind }) || day <= vote || day > facts.today) {
+        return false;
+      }
+      const seat = seatOfVote(day, results, seatOfResult);
+      const isCounted =
+        seatLabel === null &&
+        results.some((result) => result.electionDate === day && peopleOf(result).length > 0);
+      const mayBeOfSeat = kind === 'general' ? day >= turn : !isCounted;
+      return seat === 'same' || facts.seats === 1 || (seat === 'unknown' && mayBeOfSeat);
+    });
   return isNamed || isOver;
 }
 

@@ -5,9 +5,16 @@ import {
   addressOf,
   isUnnamedSeatReason,
   judgeUnnamedSeats,
+  nameKey,
 } from '@citizenrun/shared';
-import type { OfficeDetail, OfficeSummary, UnnamedSeatReason } from '@citizenrun/shared';
+import type {
+  NicknamePairs,
+  OfficeDetail,
+  OfficeSummary,
+  UnnamedSeatReason,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { nicknamePairsOf } from './incoming-winners.ts';
 
 /** Why seats of the office have no name, each answer with its proof; null for no answer. */
 export type UnnamedSeats = OfficeDetail['unnamedSeats'];
@@ -21,17 +28,20 @@ export type UnnamedSeatsInput = {
   /** The holders the page lists. */
   holders: ReadonlyArray<{ person: { id: string } }>;
   /** What is on file of the seats now (loadSeatFacts). */
-  facts: SeatFactRow;
+  facts: OfficeSeatFacts;
   /** The offices the answers name, by key; one that is gone is missing. */
   otherOffices: Readonly<Record<string, { slug: string; title: string }>> | null;
 };
+
+/** What is on file, with the short forms of the first names in it. */
+export type OfficeSeatFacts = SeatFactRow & { nicknames?: NicknamePairs };
 
 /** The holders, results and votes on file of an office with stored answers; none is read for any other. */
 export async function loadSeatFacts(
   db: Db,
   input: { officeId: string; stored: unknown },
-): Promise<SeatFactRow> {
-  const none: SeatFactRow = { holders: [], results: [], votes: [] };
+): Promise<OfficeSeatFacts> {
+  const none: OfficeSeatFacts = { holders: [], results: [], votes: [] };
   if (!Array.isArray(input.stored) || input.stored.length === 0) {
     return none;
   }
@@ -40,7 +50,16 @@ export async function loadSeatFacts(
     sql`select ${liveSeatFactsSql(sql`${input.officeId}::uuid`)}`,
     'objects',
   );
-  return rows[0] ?? none;
+  const facts = rows[0] ?? none;
+  const winners = facts.results.flatMap((result) => result.winners);
+  if (winners.length === 0) {
+    return facts;
+  }
+  // A holder who was elected again is one person, also by a short form of the first name.
+  const words = [...winners, ...facts.holders.map(({ name }) => name)].flatMap(
+    (name) => nameKey(name, null)?.split(' ') ?? [],
+  );
+  return { ...facts, nicknames: await nicknamePairsOf(db, [...new Set(words)]) };
 }
 
 /**

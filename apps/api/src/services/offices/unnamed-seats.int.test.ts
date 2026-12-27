@@ -9,7 +9,7 @@ import {
 import { offices } from '@citizenrun/db';
 import { OfficeDetailSchema } from '@citizenrun/shared';
 import type { BUnnamedSeat, OfficeDetail } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -223,6 +223,33 @@ describe('unnamedSeats', () => {
     expect((await read(office.id)).unnamedSeats).toMatchObject([{ reason: 'tie' }]);
     await elect(['Eve Five'], '2024-11-05');
     expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 3 });
+  });
+
+  it('counts a holder who was elected again once, by a known short form of the name', async () => {
+    const { db } = testApp.deps;
+    await db.execute(sql`insert into given_name_aliases (canonical, alias, source)
+                         values ('fernanda', 'fern', 'admin') on conflict do nothing`);
+    const told = async (winner: string) => {
+      const office = await insertOffice(db, {
+        seats: 2,
+        bodySize: 2,
+        termYears: '4',
+        unnamedSeats: [answer({ reason: 'tie', as_of: '2026-11-17' })],
+      });
+      const person = await insertPerson(db, { name: 'Fern Okafor' });
+      await insertOfficeholder(db, { officeId: office.id, personId: person.id });
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2026-11-03',
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        candidates: [{ name: winner, party: null, votes: 90, winner: true }],
+        certified: true,
+      });
+      return (await read(office.id)).unnamedSeats?.map(({ reason }) => reason);
+    };
+    expect(await told('Fernanda Okafor')).toEqual(['tie']);
+    expect(await told('Ferdinand Okafor')).toBeUndefined();
   });
 
   it('shows a vacancy proved after the first day of the winner of its seat', async () => {

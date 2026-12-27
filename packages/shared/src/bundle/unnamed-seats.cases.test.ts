@@ -50,6 +50,7 @@ function shown({ says, seats = 1, term = 4, ...on }: Case): string | false {
       isWon: winners.length > 0,
     })),
     votes: (on.votes ?? []).map(([electionDate, kind]) => ({ electionDate, kind })),
+    nicknames: new Set(['daniel|dan']),
   };
   const asked = { reason, as_of, seat_label, seats: 1, checked_at: '2026-12-10T09:00:00.000Z' };
   const verdict = judgeUnnamedSeats([asked], facts)[0];
@@ -61,6 +62,11 @@ const FIVE = [ADA, BEA, CY, DEE, EVE];
 const TWO_SIT: Holder[] = [[null, '2023-01-02', DEE], [null, '2023-01-02', EVE]]; // prettier-ignore
 const NOV = '2026-11-03';
 const PROOF = '2026-11-17';
+const DEC = { starts: '2026-12-01' };
+/** Each with the row of the term that ended and the row of the new one. */
+const AGAIN: Holder[] = FIVE.flatMap((name): Holder[] => [[null, '2022-12-01', name, '2026-12-01'], [null, '2026-12-01', name]]); // prettier-ignore
+/** The same with the old rows alone. */
+const ENDED = AGAIN.filter(([, , , until]) => until !== undefined);
 const JAN = { starts: '2027-01-04' };
 
 // prettier-ignore
@@ -108,6 +114,26 @@ const CASES: [string, Case, string | false][] = [
   ['the same with a label that cannot be compared', { says: ['vacant', '2026-06-01', 'Ward 2'], seats: 2, holders: [['Ward 2 - North', '2025-01-06', BEA]], results: [['2024-11-05', [ADA], { starts: '2025-01-06', seat: 'ward-2' }]] }, false],
   ['a vacancy of a full board without labels', { says: ['vacant', '2026-06-01'], seats: 2, holders: [[null, '2025-01-06', BEA]], results: [['2024-11-05', [ADA], { starts: '2025-01-06' }]] }, false],
   ['a vacancy of a board of unknown size, a named winner in term', { says: ['vacant', '2026-06-01'], seats: null, results: [['2024-11-05', [ADA]]] }, false],
+  // The last look: who was elected again, whose names are one, and what comes after a vote.
+  ['a tie, five elected again whose old rows ended on their first day', { says: ['tie', PROOF], seats: 5, holders: ENDED, results: [[NOV, FIVE, DEC]] }, false],
+  ['the same with the new rows on file', { says: ['tie', PROOF], seats: 5, holders: AGAIN, results: [[NOV, FIVE, DEC]] }, false],
+  ['the same with no first day known', { says: ['tie', PROOF], seats: 5, holders: ENDED, results: [[NOV, FIVE]] }, false],
+  ['a vacancy, its winner left a month after the first day', { says: ['vacant', '2025-03-01'], seats: 5, holders: [[null, '2025-01-06', ADA, '2025-02-06']], results: [['2024-11-05', FIVE, { starts: '2025-01-06' }]] }, 'a seat'],
+  ['the same with no first day known', { says: ['vacant', '2025-03-01'], seats: 5, holders: [[null, '2025-01-06', ADA, '2025-02-06']], results: [['2024-11-05', FIVE]] }, false],
+  ['the same, and the winner left in the summer', { says: ['vacant', '2025-07-01'], seats: 5, holders: [[null, '2025-01-06', ADA, '2025-06-30']], results: [['2024-11-05', FIVE]] }, 'a seat'],
+  ['a tie on two seats, who sits was elected again: an equal name in capitals', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Smith']], results: [[NOV, ['SMITH, DAN'], JAN]] }, 'a seat'],
+  ['a tie on two seats, who sits was elected again: a middle initial', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Smith']], results: [[NOV, ['Dan J. Smith'], JAN]] }, 'a seat'],
+  ['a tie on two seats, who sits was elected again: a suffix', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Smith']], results: [[NOV, ['Dan Smith Jr.'], JAN]] }, 'a seat'],
+  ['a tie on two seats, who sits was elected again: a known short form', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Smith']], results: [[NOV, ['Daniel Smith'], JAN]] }, 'a seat'],
+  ['a tie on two seats, who sits was elected again: Jo and John', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Jo Smith']], results: [[NOV, ['John Smith'], JAN]] }, false],
+  ['a tie on two seats, who sits was elected again: an initial alone', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'J. Smith']], results: [[NOV, ['John Smith'], JAN]] }, false],
+  ['a tie on two seats, who sits was elected again: another middle name', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Lee Smith']], results: [[NOV, ['Dan Roy Smith'], JAN]] }, false],
+  ['a tie on two seats, who sits was elected again: Jr. and Sr.', { says: ['tie', PROOF], seats: 2, holders: [[null, '2023-01-02', 'Dan Smith Sr.']], results: [[NOV, ['Dan Smith Jr.'], JAN]] }, false],
+  ['a tie of 2025, a special vote of February 2026 without a result', { says: ['tie', '2025-11-18'], votes: [['2025-11-04', 'general'], ['2026-02-10', 'special']] }, false],
+  ['a tie of 2025 for Ward 2, the same special vote', { says: ['tie', '2025-11-18', 'Ward 2'], seats: 5, votes: [['2026-02-10', 'special']] }, false],
+  ['a tie of 2025 for Ward 2, a special vote for ward-3', { says: ['tie', '2025-11-18', 'Ward 2'], seats: 5, results: [['2026-02-10', [ADA], { seat: 'ward-3', kind: 'special' }]] }, 'Ward 2'],
+  ['a tie of 2025, a special vote ahead', { says: ['tie', '2025-11-18'], votes: [['2027-02-09', 'special']] }, 'a seat'],
+  ['a tie of 2025, a primary since', { says: ['tie', '2025-11-18'], votes: [['2026-08-04', 'primary']] }, 'a seat'],
   // The labels.
   ['District 3 is said empty, Dist. 3 is held', { says: ['vacant', '2026-06-01', 'District 3'], seats: 5, holders: [['Dist. 3', null, ADA]] }, false],
   ['District 3 is said empty, Council District 3 is held', { says: ['vacant', '2026-06-01', 'District 3'], seats: 5, holders: [['Council District 3', '2024-01-02', ADA]] }, false],
@@ -203,6 +229,13 @@ describe('the host of a source', () => {
     ['https://dalewhitcomb.blogspot.com/2026/03/news.html', false],
     ['https://www.facebook.com/dale.whitcomb/posts/12345', false],
     ['https://www.wrensco.example/staff/dale-whitcomb', false],
+    ['https://www.wrensco.example/minutes/list-of-members-in-pa.pdf', true],
+    ['https://www.wrensco.example/title-iv/members-ii.pdf', true],
+    ['https://www.wrensco.example/Ng-resignation.pdf', false],
+    ['https://www.wrensco.example/Resignation-Li-Wu.pdf', false],
+    ['https://www.wrensco.example/Li-resignation.pdf', false],
+    ['https://www.wrensco.example/Resignation-Ma.pdf', false],
+    ['https://www.wrensco.example/minutes?member=Do', false],
   ])('%s is shown: %s', (address, expected) => {
     const words = namedWords(['County Commissioner', 'Wren County', 'Pennsylvania']);
     expect(namelessSource(address, words, UNIT, REGISTRY).url !== null).toBe(expected);
