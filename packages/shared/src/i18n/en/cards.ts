@@ -91,7 +91,6 @@ export const cards = {
     captionMeeting: 'per meeting',
     captionDay: 'per day served',
     unpaid: 'Unpaid',
-    payAndVotes: '{{pay}} · {{votes}}',
     captionVotes: 'votes to win',
     captionTerm: 'a term',
     captionHour: 'an hour',
