@@ -1,0 +1,55 @@
+# Verified Virginia town council sizes grounded in official town charters on law.lis.virginia.gov.
+# Replaces prior schedule-derived mayor-included counts so Port Royal (5), Fries (7), and
+# Waverly (5) match their actual elected council seat counts.
+schema_version: 1
+sources:
+  - url: https://law.lis.virginia.gov/charters/port-royal/
+    quote: The Town shall be governed by a council composed of five members elected at large.
+  - url: https://law.lis.virginia.gov/charters/fries/
+    quote: The municipal authorities of the Town shall consist of a mayor, seven councilmen, who shall compose the council of the town
+  - url: https://law.lis.virginia.gov/charters/waverly/
+    quote: The municipal officers of the said town shall consist of a mayor, five councilmen, a treasurer, and a sergeant.
+  - url: https://law.lis.virginia.gov/charters/berryville/
+    quote: The town of Berryville shall be governed by a town council composed of the mayor, the vice mayor, and four council members.
+sizes:
+  - state: VA
+    unit_key: census:140656
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'Port Royal Town Charter: five at-large council members elected every two years (council selects mayor from its membership)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VA
+    unit_key: census:136032
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 1
+    derived_from: 'Fries Town Charter: seven at-large council members elected every two years'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VA
+    unit_key: census:209707
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 2
+    derived_from: 'Waverly Town Charter: five at-large council members elected every two years alongside the directly elected mayor'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VA
+    unit_key: census:136027
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 3
+    derived_from: 'Berryville Town Charter: vice mayor plus four ward council members (five non-mayor council seats alongside the directly elected mayor)'
+    arrangement: mixed
+    grade: A
+    replaces_default: true
+removals: []
