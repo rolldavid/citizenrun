@@ -47,6 +47,7 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   includes_mayor: z.boolean().optional(),
   mayor_in_number: z.boolean().optional(),
   adjust_for_elected_mayor: z.boolean().optional(),
+  override_template_size: z.boolean().optional(),
 });
 
 export const VerifiedBoardRemovalRowSchema = z.strictObject({
@@ -81,6 +82,7 @@ export type VerifiedBoardSizeEntry = {
   readonly includesMayor?: boolean | undefined;
   readonly mayorInNumber?: boolean | undefined;
   readonly adjustForElectedMayor?: boolean | undefined;
+  readonly overrideTemplateSize?: boolean | undefined;
 };
 
 export type VerifiedBoardRemovalEntry = {
@@ -129,9 +131,13 @@ export function mergeVerifiedBoardSizesFiles(
     }
   }
   const sizes = [...base.sizes];
-  const seenSizes = new Set(
-    sizes.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
-  );
+  const seenSizeIndex = new Map<string, number>();
+  for (let i = 0; i < sizes.length; i += 1) {
+    const row = sizes[i];
+    if (row !== undefined) {
+      seenSizeIndex.set(`${row.state}|${row.unit_key}|${row.office_type_id}`, i);
+    }
+  }
   const removals = [...base.removals];
   const seenRemovals = new Set(
     removals.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
@@ -151,14 +157,21 @@ export function mergeVerifiedBoardSizesFiles(
     }
     for (const row of file.sizes) {
       const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
-      if (seenSizes.has(key)) continue;
-      seenSizes.add(key);
       const mapped = remap[row.source];
       if (mapped === undefined) {
         throw new Error(
           `verified-board-sizes: invalid supplementary source index ${String(row.source)}`,
         );
       }
+      const existingIdx = seenSizeIndex.get(key);
+      if (existingIdx !== undefined) {
+        const existing = sizes[existingIdx];
+        if (row.override_template_size === true && existing?.override_template_size !== true) {
+          sizes[existingIdx] = { ...row, source: mapped };
+        }
+        continue;
+      }
+      seenSizeIndex.set(key, sizes.length);
       sizes.push({ ...row, source: mapped });
     }
     for (const row of file.removals) {
@@ -237,6 +250,9 @@ export function verifiedBoardSizesForState(
       ...(row.mayor_in_number !== undefined ? { mayorInNumber: row.mayor_in_number } : {}),
       ...(row.adjust_for_elected_mayor !== undefined
         ? { adjustForElectedMayor: row.adjust_for_elected_mayor }
+        : {}),
+      ...(row.override_template_size !== undefined
+        ? { overrideTemplateSize: row.override_template_size }
         : {}),
     });
   }
@@ -389,7 +405,13 @@ export function applyVerifiedBoardSizes(
       office.office_type_id === 'city-council' &&
       unitsWithElectedMayor.has(office.jurisdiction_key) &&
       office.seats === entry.seats + 1;
-    if (singleUnsized || shouldAdjustForElectedMayor) {
+    const shouldOverrideTemplateSize =
+      !unsized &&
+      (officesByUnitType.get(key) ?? 0) === 1 &&
+      entry !== undefined &&
+      entry.overrideTemplateSize === true &&
+      office.seats !== entry.seats;
+    if (singleUnsized || shouldAdjustForElectedMayor || shouldOverrideTemplateSize) {
       const hasElectedMayor = unitsWithElectedMayor.has(office.jurisdiction_key);
       if (
         singleUnsized &&

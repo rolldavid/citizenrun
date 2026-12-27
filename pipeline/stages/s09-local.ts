@@ -19,6 +19,7 @@ import {
   shouldKeepPreviousDirectoryRows,
   type LocalTermHoldResult,
 } from './local/roster-retention.ts';
+import type { CaliforniaTermCategory } from './local/roster-retention.ts';
 import {
   BElectionSchema,
   BResultSchema,
@@ -3687,6 +3688,37 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'not_current');
       continue;
     }
+    // California special-district terms end on the first Friday in December (Cal. Elections Code
+    // §§ 10507, 10554) and school/community-college board terms end on the second Friday in
+    // December (Cal. Education Code § 5017). Reject ended terms and pre-handover undated rows
+    // without post-handover proof rather than stretching December terms to Dec 31 or holding them.
+    const caTermCategory: CaliforniaTermCategory | null =
+      unit?.state !== 'CA'
+        ? null
+        : kind === 'special_district' || row.unit_kind === 'special_district'
+          ? 'special_district'
+          : kind === 'school_district' ||
+              row.unit_kind === 'school_district' ||
+              (kind === 'county' &&
+                /\b(?:board of education|school board)\b/iu.test(
+                  [row.office_title ?? '', row.body_name ?? ''].join(' '),
+                ))
+            ? 'school_board'
+            : null;
+    if (caTermCategory !== null) {
+      const caGuard = evaluateCaliforniaTermGuard({
+        category: caTermCategory,
+        today: input.today,
+        termStart: row.term_start,
+        termEnd: row.term_end,
+        listMadeOn: row.as_of ?? null,
+        readOn: row.read_on,
+      });
+      if (!caGuard.allow) {
+        noteDrop(row, 'not_current');
+        continue;
+      }
+    }
     const rowTermHold = evaluateLocalTermHold(row.term_end, input.today);
     if (rowTermHold.status === 'expired') {
       noteDrop(row, 'not_current');
@@ -4375,13 +4407,28 @@ export function bodyMemberHoldings(members: readonly BodyMemberRow[]): RosterHol
 }
 
 /** The holdings of the special-district directors linked to their offices. */
-export function districtHoldings(links: readonly SdLink[], checkedAt: string): RosterHolding[] {
-  return links.map((link) => {
+export function districtHoldings(
+  links: readonly SdLink[],
+  checkedAt: string,
+  today: string = checkedAt.slice(0, 10),
+): RosterHolding[] {
+  const holdings: RosterHolding[] = [];
+  for (const link of links) {
     const holder = link.holder;
+    if (link.officeSlug.startsWith('ca-')) {
+      const guard = evaluateCaliforniaTermGuard({
+        category: 'special_district',
+        today,
+        termStart: holder.term_start,
+        termEnd: holder.term_end,
+        readOn: checkedAt.slice(0, 10),
+      });
+      if (!guard.allow) continue;
+    }
     const proof = sdHolderProof(holder, checkedAt);
     const since = fullDate(holder.term_start);
     const termEnd = fullDate(holder.term_end);
-    return {
+    holdings.push({
       kind: 'special_district',
       directory: holder.source,
       officeKey: link.officeSlug,
@@ -4397,8 +4444,9 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
       sinceProof: since === null ? null : proof,
       termEndProof: termEnd === null ? null : proof,
       website: null,
-    };
-  });
+    });
+  }
+  return holdings;
 }
 
 /**
@@ -4501,9 +4549,30 @@ export function rosterPageHoldings(
       chosenRows = selected;
     }
     placedOffices.add(officeKey);
+    const caPageCategory: CaliforniaTermCategory | null = !officeKey.startsWith('ca-')
+      ? null
+      : ref.jurisdiction_kind === 'special_district'
+        ? 'special_district'
+        : ref.jurisdiction_kind === 'school_district' ||
+            ref.office_type_id === 'school-board' ||
+            ref.office_type_id === 'community-college-board'
+          ? 'school_board'
+          : null;
     for (const row of chosenRows.values()) {
       const parts = parseName(row.name.trim().replace(/\s+/g, ' '), 'auto');
       const termEnd = row.term_end === undefined ? null : termEndDate(row.term_end);
+      if (caPageCategory !== null && row.term_end !== undefined) {
+        const rawEnd = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/u.test(row.term_end.trim())
+          ? row.term_end.trim()
+          : termEnd;
+        const guard = evaluateCaliforniaTermGuard({
+          category: caPageCategory,
+          today: row.checked_at.slice(0, 10),
+          termEnd: rawEnd,
+          readOn: row.checked_at.slice(0, 10),
+        });
+        if (!guard.allow) continue;
+      }
       holdings.push({
         kind: 'roster_page',
         officeKey,
