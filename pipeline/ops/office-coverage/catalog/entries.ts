@@ -367,6 +367,27 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
     note: 'Of the office, its body or its unit, never of a person; an empty list is not known, and none is sent for a judge or a prosecutor.',
   }),
+  entry(
+    'office.election-office',
+    'collected',
+    ['OfficeDetail#electionOffice', 'RunPlan#electionOffice', 'ElectionOfficeView#**'],
+    {
+      owner: 'pipeline/s09-people',
+      grain: 'office',
+      upstream: [
+        'contact_points.owner_kind',
+        'contact_points.owner_key',
+        'contact_points.kind',
+        'contact_points.value',
+        'contact_points.label',
+        'contact_points.source_url',
+        'contact_points.checked_at',
+      ],
+      dimensions: ['run'],
+      freshness: 'reference',
+      note: 'The elections desk of the unit, or the clerk of a city or a town, else the elections desk of its one certain county; never said to be who takes the filing.',
+    },
+  ),
   proof('office.proof', ['OfficeSummary#fieldMeta.**', 'OfficeDetail#fieldMeta.**'], {
     ...OFFICES,
     upstream: ['offices.field_meta'],

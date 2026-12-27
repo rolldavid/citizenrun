@@ -9,6 +9,7 @@ import {
   DeclarationDetailSchema,
   DeclarationViewPageSchema,
   DeclarationViewSchema,
+  ElectionOfficeViewSchema,
   ElectionViewSchema,
   ElectoralSummarySchema,
   ElectorContestViewSchema,
@@ -267,6 +268,7 @@ describe('civic shapes', () => {
       DeclarationView: DeclarationViewSchema,
       PublicDeclarationView: PublicDeclarationViewSchema,
       DeclarationDetail: DeclarationDetailSchema,
+      ElectionOfficeView: ElectionOfficeViewSchema,
       RunPlan: RunPlanSchema,
       RunPlanStep: RunPlanStepSchema,
       FormView: FormViewSchema,
@@ -1291,6 +1293,35 @@ describe('the contact points of an office', () => {
   it('each has its source and the day it was checked', () => {
     for (const key of ['sourceUrl', 'checkedOn', 'desk'] as const) {
       expect(withPoints([without(point, key)]), key).toBe(false);
+    }
+  });
+});
+
+describe('the election office of an office and of its run plan', () => {
+  const view = {
+    desk: 'elections',
+    place: { name: 'Fixture County', kind: 'county', state: 'NC' },
+    phone: '(336) 555-2368',
+    pageUrl: null,
+    sourceUrl: 'https://county.example.test/elections',
+    checkedOn: '2026-12-20',
+  };
+
+  it('is always sent, as null where none is certain', () => {
+    for (const [schema, answer] of [
+      [OfficeDetailSchema, officeDetailWithTermEnd],
+      [RunPlanSchema, runPlanFixture],
+    ] as const) {
+      expect(schema.safeParse({ ...answer, electionOffice: view }).success).toBe(true);
+      expect(schema.safeParse({ ...answer, electionOffice: null }).success).toBe(true);
+      expect(schema.safeParse(without(answer, 'electionOffice')).success).toBe(false);
+    }
+  });
+
+  it('is of the elections desk or the clerk, and always has its source and day', () => {
+    expect(ElectionOfficeViewSchema.safeParse({ ...view, desk: 'clerk' }).success).toBe(true);
+    for (const wrong of [{ desk: 'main_office' }, { sourceUrl: null }, { checkedOn: null }]) {
+      expect(ElectionOfficeViewSchema.safeParse({ ...view, ...wrong }).success).toBe(false);
     }
   });
 });
