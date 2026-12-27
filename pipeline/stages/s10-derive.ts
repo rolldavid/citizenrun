@@ -77,7 +77,7 @@ import type { TermStartTemplate } from './shared/term-starts.ts';
 export { resolveTermStarts };
 export type { TermStartTemplate };
 import { VacancyRowSchema } from './local/holders.ts';
-import { LaterVoteRowSchema, ListDayRowSchema } from './local/later-vote.ts';
+import { LaterVoteRowSchema, ListDayRowSchema } from './local/later-vote-rows.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
@@ -476,8 +476,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ctx.log.warn('derive.baseline_missing', { state, period: baselinePeriod });
       }
 
-      // What stage 9b knows of the day of each list. A page's own day proves its names; the day it
-      // was read again does not.
+      // The holders of lists that stage 9b found to be of the new term, and the offices whose list is
+      // older than the last vote.
       const listDays =
         (await loadStageRows(
           ctx,

@@ -1,7 +1,7 @@
 // The winners of a vote that is later than a board's list take the seats the list leaves open,
 // beside the members it keeps. Pure.
 import type { BOfficeholder } from '@citizenrun/shared';
-import type { LaterVoteRow } from '../local/later-vote.ts';
+import type { LaterVoteRow } from '../local/later-vote-rows.ts';
 import { deriveHolders } from './holders.ts';
 import type { HoldersInput, HoldersOutput } from './holders.ts';
 import { namedAmong, nameParts } from './moved-seats.ts';
@@ -100,10 +100,4 @@ export function deriveHoldersWithOpenSeats(
     ),
     officeholders: [...first.officeholders, ...added].sort(byKey),
   };
-}
-
-/** The row of an older list a derived holder's proof names, or null for any other holder. */
-export function listRowOf(row: BOfficeholder): string | null {
-  const mark = row.field_meta['person']?.derived;
-  return mark?.rule === 'result_winner' ? (mark.inputs[1] ?? null) : null;
 }

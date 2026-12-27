@@ -2,18 +2,19 @@ import type { BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/share
 import { describe, expect, it } from 'vitest';
 import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
-import { deriveHoldersWithOpenSeats, listRowOf } from '../derive/open-seats.ts';
+import { nameParts, samePersonName } from '../derive/moved-seats.ts';
+import { deriveHoldersWithOpenSeats } from '../derive/open-seats.ts';
 import { applyWinnerHolds } from '../derive/winner-holds.ts';
 import { RESULTS_URL, result } from '../derive/zz-derive.fixtures.ts';
 import {
-  LaterVoteRowSchema,
-  ListNamesRowSchema,
   holdListsOlderThanVote,
   listDays,
   startedVotesByOffice,
   trackListNames,
 } from './later-vote.ts';
-import type { ListDay, ListNamesRow, ListReading } from './later-vote.ts';
+import type { ListDay, ListReading } from './later-vote.ts';
+import { LaterVoteRowSchema, ListNamesRowSchema, listRowOf } from './later-vote-rows.ts';
+import type { ListNamesRow } from './later-vote-rows.ts';
 
 const COUNCIL = 'zz-town-council';
 const MAYOR = 'zz-town-mayor';
@@ -64,6 +65,8 @@ function run(input: {
   readonly lists: Readonly<Record<string, Listed>>;
   readonly rule?: TermStartRule | null;
   readonly state?: string;
+  /** Who is known to have held an office before the new term. */
+  readonly heldBefore?: readonly string[];
 }) {
   const people: BPerson[] = [];
   const holders: BOfficeholder[] = [];
@@ -89,8 +92,8 @@ function run(input: {
       const stated = list.day === undefined ? MAY : list.day;
       days.set(row.source_key, [
         stated === null
-          ? { day: readOn, kind: list.kind ?? 'read' }
-          : { day: stated, kind: 'stated' },
+          ? { day: readOn, kind: list.kind ?? 'read', names: list.names }
+          : { day: stated, kind: 'stated', names: list.names },
       ]);
     }
   }
@@ -100,6 +103,7 @@ function run(input: {
   const state = input.state ?? 'ZZ';
   const after = holdListsOlderThanVote({
     state,
+    today: input.today,
     offices: input.offices,
     votesOf: startedVotesByOffice({
       state,
@@ -112,6 +116,8 @@ function run(input: {
     officeholders: holders,
     people,
     daysOf: (row) => days.get(row.source_key) ?? [],
+    heldBefore: (_office, name) =>
+      (input.heldBefore ?? []).some((held) => samePersonName(name, nameParts(held))),
   });
   const derived = deriveHoldersWithOpenSeats(
     {
@@ -192,21 +198,69 @@ describe('a list older than the last certified vote', () => {
     expect(at('2027-04-04', 'read', today)).toEqual(['New Nut']);
   });
 
-  it('seen between the vote and the first day loses where no rule states that day', () => {
-    const at = (readOn: string, kind: 'changed' | 'read') =>
+  it('read for the first time proves nothing while it names somebody the vote replaced', () => {
+    const at = (name: string, extra: { heldBefore?: string[]; results?: BResult[] } = {}) =>
       run({
         ...oneSeat,
-        rule: null,
-        lists: { [MAYOR]: { names: ['Old Oak'], day: null, readOn, kind } },
-        today: '2027-06-01',
+        lists: { [MAYOR]: { names: [name], day: null, readOn: '2027-04-10' } },
+        today: '2027-05-10',
+        ...extra,
       }).shown(MAYOR);
-    expect(at('2026-12-10', 'read')).toEqual(['Win Wood']);
-    expect(at('2026-12-10', 'changed')).toEqual(['Win Wood']);
-    // The page or item is read again every night and nothing in it is new.
-    expect(at('2027-03-01', 'read')).toEqual(['Win Wood']);
-    // The first day is then taken to be 1 January.
-    expect(at('2026-12-31', 'changed')).toEqual(['Win Wood']);
-    expect(at('2027-01-01', 'changed')).toEqual(['Old Oak']);
+    // Who lost, who won the vote before, and who is known to have held the office.
+    expect(at('Old Oak')).toEqual(['Win Wood']);
+    const earlier = vote(MAYOR, '2022-11-08', ['+Pat Elm']);
+    expect(at('Pat Elm', { results: [...oneSeat.results, earlier] })).toEqual(['Win Wood']);
+    expect(at('Pat Elm', { heldBefore: ['Pat Elm'] })).toEqual(['Win Wood']);
+    expect(at('Pat Elm')).toEqual(['Pat Elm']);
+  });
+
+  it('is no list of the new term by the name of somebody the vote replaced', () => {
+    const results = [
+      vote(COUNCIL, '2024-11-05', ['+Ben Birch', '+Cal Cedar', '+Dee Elder']),
+      vote(COUNCIL, VOTE, ['+Gus Hazel', '+Ivy Larch', 'Ann Ash', 'Eve Fir']),
+    ];
+    const at = (added: string[]) => {
+      const reading = (name: string): ListReading => ({
+        officeKey: COUNCIL,
+        name,
+        nameKey: name.toLowerCase(),
+        list: 'a',
+        listedOn: null,
+        firstSeenOn: null,
+        readOn: '2027-01-10',
+      });
+      const names = [...FIVE.slice(0, 4), ...added];
+      const readings = names.map(reading);
+      const first = trackListNames(FIVE.slice(0, 4).map(reading), [], '2026-12-28').map((row) => ({
+        ...row,
+        since: '2026-12-28',
+      }));
+      const days = listDays(readings, trackListNames(readings, first, '2027-01-10'));
+      const people = names.map((name) => {
+        const [first = '', last = ''] = name.split(' ');
+        return person(`roster:${COUNCIL}:${name}`, { name, first_name: first, last_name: last });
+      });
+      return holdListsOlderThanVote({
+        state: 'ZZ',
+        today: '2027-01-10',
+        offices: [council()],
+        votesOf: startedVotesByOffice({
+          state: 'ZZ',
+          today: '2027-01-10',
+          offices: [council()],
+          results,
+          elections: [],
+          termStarts: new Map([[COUNCIL, JAN_5]]),
+        }),
+        people,
+        officeholders: people.map((row) => holder(COUNCIL, row.source_key, { since: null })),
+        daysOf: (row) =>
+          days.get(row.person_key.replace(`roster:`, '').replace(':', '|').toLowerCase()) ?? [],
+      }).rows.map((row) => row.replaced);
+    };
+    // The page left Eve Fir out on the first night, and she lost.
+    expect(at(['Eve Fir'])).toEqual([['Ann Ash', 'Eve Fir']]);
+    expect(at(['New Nut'])).toEqual([]);
   });
 
   it('keeps the winner of the full term over who won the rest of the old one that day', () => {
@@ -217,23 +271,15 @@ describe('a list older than the last certified vote', () => {
         kind: 'special',
       }),
     ];
-    for (const rule of [undefined, null]) {
-      for (const [name, readOn] of [
-        ['Xia Short', '2026-11-20'],
-        ['Old Oak', '2026-12-10'],
-      ] as const) {
-        const lists = { [MAYOR]: { names: [name], day: null, readOn } };
-        for (const today of ['2027-02-11', '2027-06-01']) {
-          expect(
-            run({
-              offices: [mayor()],
-              results,
-              lists,
-              today,
-              ...(rule === undefined ? {} : { rule }),
-            }).shown(MAYOR),
-          ).toEqual(['Yan Full']);
-        }
+    for (const [name, readOn] of [
+      ['Xia Short', '2026-11-20'],
+      ['Old Oak', '2026-12-10'],
+    ] as const) {
+      const lists = { [MAYOR]: { names: [name], day: null, readOn } };
+      for (const today of ['2027-02-11', '2027-06-01']) {
+        expect(run({ offices: [mayor()], results, lists, today }).shown(MAYOR)).toEqual([
+          'Yan Full',
+        ]);
       }
     }
   });
@@ -300,11 +346,42 @@ describe('a list older than the last certified vote', () => {
     expect(placeholder.after.held).toEqual([]);
   });
 
-  it('waits for the winner 100 days where no rule states the first day', () => {
-    const lists = { [MAYOR]: { names: ['Old Oak'] } };
-    const at = (today: string) => run({ ...oneSeat, lists, today, rule: null }).shown(MAYOR);
-    expect(at('2027-02-10')).toEqual(['Old Oak']);
-    expect(at('2027-02-11')).toEqual(['Win Wood']);
+  it('stays where no rule states the first day, and the office is counted', () => {
+    const at = (today: string, list: Partial<Listed> = {}) =>
+      run({ ...oneSeat, rule: null, today, lists: { [MAYOR]: { names: ['Old Oak'], ...list } } });
+    expect(at('2027-02-10').after.counts).toEqual({});
+    for (const today of ['2027-02-11', '2027-06-01']) {
+      const out = at(today);
+      expect(out.shown(MAYOR)).toEqual(['Old Oak']);
+      expect(out.after.counts).toEqual({ first_day_unknown: 1, 'first_day_unknown:mayor': 1 });
+      expect(out.after.rows).toEqual([]);
+    }
+    // The member's own cited term end has passed, or a list names the winner.
+    const ends = (day: string) => ({
+      rows: { 'Old Oak': { term_end: day, field_meta: { person: proof(), term_end: proof() } } },
+    });
+    expect(at('2027-02-11', ends('2026-12-31')).shown(MAYOR)).toEqual(['Win Wood']);
+    expect(at('2027-02-11', ends('2027-09-30')).shown(MAYOR)).toEqual(['Old Oak']);
+    expect(at('2027-02-11', { names: ['Old Oak', 'Win Wood'] }).shown(MAYOR)).toEqual(['Win Wood']);
+  });
+
+  it('stays when the vote has more winners than the office has seats', () => {
+    const one = run({
+      offices: [mayor()],
+      results: [vote(MAYOR, VOTE, ['+Win Wood', '+Two Tied', 'Old Oak'])],
+      lists: { [MAYOR]: { names: ['Old Oak'] } },
+      today: FIRST_DAY,
+    });
+    expect(one.after.officeholders).toHaveLength(1);
+    expect(one.after.counts).toEqual({ older_list_seats_wrong: 1 });
+    const six = ['+Aa Bay', '+Bo Cork', '+Cy Dogwood', '+Di Ebony', '+Ed Fig', '+Flo Gum'];
+    const board = run({
+      offices: [council()],
+      results: [vote(COUNCIL, VOTE, six)],
+      lists: { [COUNCIL]: { names: FIVE } },
+      today: FIRST_DAY,
+    });
+    expect(board.shown(COUNCIL)).toEqual(FIVE);
   });
 });
 
@@ -403,7 +480,7 @@ describe('a board that elects in halves', () => {
     expect(out.shown(COUNCIL)).toEqual([...FIVE.slice(0, 4), 'Gus Hazel'].sort());
   });
 
-  it('counts a special vote of the same day as a seat taken', () => {
+  it('lets a special vote of the same day remove nobody', () => {
     const special = vote(COUNCIL, VOTE, ['+Kai Maple', 'Cal Cedar'], {
       source_key: `${COUNCIL}|${VOTE}|special|`,
       kind: 'special',
@@ -422,10 +499,26 @@ describe('a board that elects in halves', () => {
       'Gus Hazel',
       'Ivy Larch',
     ]);
-    // Then who lost the seat goes, and nobody is named for it.
+    // Nor does it later: who lost it stays until a list or a cited day says otherwise.
     expect(
       run({ offices: [council()], results, lists, today: '2027-02-20' }).shown(COUNCIL),
-    ).toEqual(['Dee Elder', 'Eve Fir', 'Gus Hazel', 'Ivy Larch']);
+    ).toEqual(['Cal Cedar', 'Dee Elder', 'Eve Fir', 'Gus Hazel', 'Ivy Larch']);
+  });
+
+  it('believes every name of a list that names all the winners', () => {
+    const names = ['Gus Hazel', 'Ivy Larch', 'Ben Birch', 'Cal Cedar', 'App Ointee'];
+    for (const kind of ['read', 'changed'] as const) {
+      const out = run({
+        offices: [council()],
+        results: [
+          vote(COUNCIL, '2022-11-08', ['+Ann Ash', '+Ben Birch']),
+          vote(COUNCIL, VOTE, ['+Gus Hazel', '+Ivy Larch', 'Ann Ash']),
+        ],
+        lists: { [COUNCIL]: { names, day: null, readOn: '2026-12-20', kind } },
+        today,
+      });
+      expect(out.shown(COUNCIL)).toEqual([...names].sort());
+    }
   });
 
   it('of three seats all filled that day keeps nobody who won only the rest of the old term', () => {
@@ -765,10 +858,11 @@ describe('the day of a list', () => {
       reading('Ben Birch', { list: 'b' }),
     ];
     const days = listDays(readings, trackListNames(readings, [], '2026-12-27'));
-    expect(days.get(`${COUNCIL}|ann ash`)).toEqual([{ day: MAY, kind: 'stated' }]);
+    const names = ['Ann Ash', 'Ben Birch'];
+    expect(days.get(`${COUNCIL}|ann ash`)).toEqual([{ day: MAY, kind: 'stated', names }]);
     expect(days.get(`${COUNCIL}|ben birch`)).toEqual([
-      { day: MAY, kind: 'stated' },
-      { day: '2026-12-27', kind: 'read' },
+      { day: MAY, kind: 'stated', names },
+      { day: '2026-12-27', kind: 'read', names: ['Ben Birch'] },
     ]);
   });
 });

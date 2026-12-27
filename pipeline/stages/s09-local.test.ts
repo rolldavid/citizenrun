@@ -10057,6 +10057,14 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
 });
 
 describe('a directory older than the last certified vote', () => {
+  const FIRST_MONDAY = {
+    term_start: {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    },
+  } as const;
   const seed = async (ref: Parameters<typeof officeRef>[1] = {}) => {
     const bucket = createMemoryBucket();
     const county = rowJurisdiction('census:42001', {
@@ -10158,8 +10166,11 @@ describe('a directory older than the last certified vote', () => {
           holders.push(`${row.source_key} ${row.since ?? 'no day'}`);
         }
       }
+      const checks = (await readStageMeta(bucket, 's09-local', 'PA'))?.checks ?? [];
       return {
         holders,
+        rosters: checks.find((check) => check.name === 'rosters')?.detail,
+        warnings: checks.filter((check) => !check.passed).map((check) => check.detail),
         listed: (await rows(bucket, 'people', BPersonSchema, 'PA')).map((row) => row.name),
         reasons: (await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'PA')).map(
           (row) => row.reason,
@@ -10169,18 +10180,17 @@ describe('a directory older than the last certified vote', () => {
       };
     };
 
-    return night;
+    return { night, bucket };
   };
 
   it('gives the office to the winner once the new term has begun, through stage 10', async () => {
-    const night = await seed();
-    // No rule states the first day here, so the winner is seated after the wait for an unknown one.
-    const before = await night('2027-02-10', '2026-05-20');
+    const { night } = await seed(FIRST_MONDAY);
+    const before = await night('2027-01-03', '2026-05-20');
     expect(before).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
     expect(before.files).toContain('list_names');
     expect(before.files).not.toContain('later_votes');
 
-    const after = await night('2027-02-20', '2026-05-20');
+    const after = await night('2027-01-04', '2026-05-20');
     expect(after).toMatchObject({
       listed: [],
       reasons: ['older_than_vote'],
@@ -10193,8 +10203,17 @@ describe('a directory older than the last certified vote', () => {
     expect(newer.files).toContain('list_days');
   });
 
+  it('keeps the sitting member where no rule states the first day, and counts the office', async () => {
+    const { night } = await seed();
+    await night('2026-12-28', null);
+    const after = await night('2027-02-20', null);
+    expect(after).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(after.rosters).toContain('first_day_unknown=1');
+    expect(after.rosters).toContain('first_day_unknown:county-row-other=1');
+  });
+
   it('knows a page without a day by its names from night to night', async () => {
-    const night = await seed();
+    const { night } = await seed(FIRST_MONDAY);
     await night('2026-12-28', null);
     expect(await night('2027-02-20', null)).toMatchObject({
       listed: [],
@@ -10213,15 +10232,35 @@ describe('a directory older than the last certified vote', () => {
     });
   });
 
+  it.each(['damaged', 'missing'] as const)(
+    'says that its names of the nights before are %s, and starts again',
+    async (loss) => {
+      const { night, bucket } = await seed(FIRST_MONDAY);
+      expect((await night('2026-12-28', null)).warnings).toEqual([]);
+      const key = bucketKeys.stageOut('s09-local', 'PA', 'list_names.ndjson.gz');
+      const broken = new TextEncoder().encode('broken');
+      if (loss === 'damaged') await bucket.putBytes(key, broken, 'application/gzip');
+      else await bucket.delete([key]);
+
+      // A first reading of the member the vote replaced proves nothing, also in April.
+      const after = await night('2027-04-10', null);
+      expect(after.warnings).toEqual([
+        `list_names_${loss}: every list counts as read for the first time`,
+      ]);
+      expect(after).toMatchObject({ listed: [], derived: ['Dana Q. Winner'] });
+      expect(await bucket.getBytes(key)).not.toEqual(broken);
+      const beside = await bucket.getBytes(
+        bucketKeys.stageOut('s09-local', 'PA', 'list_names_damaged_2027_04_10.ndjson.gz'),
+      );
+      expect(beside === null ? null : new TextDecoder().decode(beside)).toBe(
+        loss === 'damaged' ? 'broken' : null,
+      );
+      expect((await night('2027-04-11', null)).warnings).toEqual([]);
+    },
+  );
+
   it('shows the same holder from the same day when a new list names the winner', async () => {
-    const night = await seed({
-      term_start: {
-        month: 1,
-        day: null,
-        nth_weekday: { n: 1, weekday: 'mon' },
-        year_offset: 1,
-      },
-    });
+    const { night } = await seed(FIRST_MONDAY);
     await night('2027-01-03', null);
     const vote = await night('2027-01-04', null);
     const holder =

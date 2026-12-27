@@ -1,7 +1,6 @@
 // A list of officeholders that is older than the last certified vote for a seat never beats the
 // winner of that vote. From the first day of the new term the names the vote replaced are held
 // back, seat by seat, and stage 10 names the winners. Until that day the sitting members stay.
-import { IsoDateSchema, SlugSchema, SourceKeySchema } from '@citizenrun/shared';
 import type {
   BElection,
   BOffice,
@@ -10,7 +9,6 @@ import type {
   BResult,
   NameParts,
 } from '@citizenrun/shared';
-import { z } from 'zod';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { seatWinOf, startedVotes } from '../derive/holders.ts';
 import type { StartedVote } from '../derive/holders.ts';
@@ -24,6 +22,8 @@ import {
 import type { SeatWin } from '../derive/moved-seats.ts';
 import { addDays, byteOrder } from '../derive/output.ts';
 import { UNCONFIRMED_HOLDOVER_DAYS } from '../shared/turnover.ts';
+import type { LaterVoteRow, ListDayRow, ListNamesRow } from './later-vote-rows.ts';
+import { listedNameParts, namedBefore } from './same-on-list.ts';
 
 /** One name a list gives one office, as read tonight. */
 export type ListReading = {
@@ -40,19 +40,6 @@ export type ListReading = {
   /** The day the list was read. */
   readonly readOn: string;
 };
-
-/** One line of the stage's `list_names` file: since when a list names these people on an office. */
-export const ListNamesRowSchema = z.strictObject({
-  office_key: SlugSchema,
-  list: z.string().min(1).max(2100),
-  names: z.array(z.string().min(1).max(600)).min(1),
-  /** The day a new name came, or the day of the first reading while none has. */
-  since: IsoDateSchema,
-  /** False while `since` is only the day of the first reading: the names can be older. */
-  changed: z.boolean(),
-  read_on: IsoDateSchema,
-});
-export type ListNamesRow = z.infer<typeof ListNamesRowSchema>;
 
 /** How long a list that was not read again keeps its line. */
 const LIST_NAMES_KEEP_DAYS = 400;
@@ -96,26 +83,31 @@ export function trackListNames(
       const seen = list.flatMap((r) => (r.firstSeenOn === null ? [] : [r.firstSeenOn])).sort();
       const all = seen.length === list.length;
       const last = seen.at(-1);
+      const changed = all && last !== undefined && last !== seen[0];
       rows.push({
         ...line,
         names,
         since: all && last !== undefined ? last : readOn,
-        changed: all && last !== undefined && last !== seen[0],
+        changed,
+        ...(changed
+          ? {
+              added: list
+                .filter((r) => r.firstSeenOn === last)
+                .map((r) => r.name)
+                .sort(),
+            }
+          : {}),
       });
       continue;
     }
-    const parts = names.map(nameParts);
-    const old = prior.names.map(nameParts);
-    const added = parts.filter((name) => !namedAmong(name, parts, old));
+    const tonight = names.map((name) => ({ name, parts: listedNameParts(name) }));
+    const parts = tonight.map((entry) => entry.parts);
+    const old = prior.names.map(listedNameParts);
+    const added = tonight.filter((entry) => !namedBefore(entry.parts, parts, old));
     rows.push(
       added.length > 0
-        ? { ...line, names, since: readOn, changed: true }
-        : {
-            ...line,
-            names: [...new Set([...prior.names, ...names])].sort(),
-            since: prior.since,
-            changed: prior.changed,
-          },
+        ? { ...line, names, since: readOn, changed: true, added: added.map(({ name }) => name) }
+        : { ...prior, ...line, names: [...new Set([...prior.names, ...names])].sort() },
     );
   }
   const oldest = addDays(today, -LIST_NAMES_KEEP_DAYS);
@@ -130,6 +122,10 @@ export type ListDay = {
    * `read`: the first reading; the names can be older.
    */
   readonly kind: 'stated' | 'changed' | 'read';
+  /** Everybody the list names, or has named since it last changed. */
+  readonly names?: readonly string[];
+  /** Who came on `day`, when the list changed. */
+  readonly added?: readonly string[];
 };
 
 /** The days of the lists behind each name, by `<office>|<name key>`. */
@@ -141,12 +137,18 @@ export function listDays(
   const days = new Map<string, ListDay[]>();
   for (const [key, list] of byList(readings)) {
     const names = since.get(key);
+    const written = { names: names?.names ?? list.map((reading) => reading.name) };
     for (const reading of list) {
       const found = days.get(`${reading.officeKey}|${reading.nameKey}`) ?? [];
-      if (reading.listedOn !== null) found.push({ day: reading.listedOn, kind: 'stated' });
-      if (names?.changed === true) found.push({ day: names.since, kind: 'changed' });
-      else if (reading.listedOn === null) {
-        found.push({ day: names?.since ?? reading.readOn, kind: 'read' });
+      if (reading.listedOn !== null) {
+        found.push({ day: reading.listedOn, kind: 'stated', ...written });
+      }
+      if (names?.changed === true) {
+        const { added } = names;
+        const came = added === undefined ? {} : { added };
+        found.push({ day: names.since, kind: 'changed', ...written, ...came });
+      } else if (reading.listedOn === null) {
+        found.push({ day: names?.since ?? reading.readOn, kind: 'read', ...written });
       }
       days.set(`${reading.officeKey}|${reading.nameKey}`, found);
     }
@@ -154,41 +156,44 @@ export function listDays(
   return days;
 }
 
+/** What the last vote says of the names on a list. */
+type VoteView = {
+  readonly firstDay: string;
+  /** The winners of a board; empty for one seat, where a list of two names proves nothing. */
+  readonly board: readonly NameParts[];
+  readonly lost: (name: NameParts) => boolean;
+  /** Whether the vote replaced this person: who lost, or held the office before. */
+  readonly replaced: (name: NameParts) => boolean;
+};
+
 /**
- * Whether one of the lists behind a name can show the term that began on `firstDay`: it is from
- * that day or later. A first reading proves it only when the term was well under way, for a page
- * can stay as it was for weeks.
+ * Whether one of the lists behind a name shows the term that began on `firstDay`. A board's list
+ * does when it names every winner. Else its own day decides, or the day it named somebody new whom
+ * the vote had not replaced. A first reading proves nothing while the list names somebody the vote
+ * replaced, whatever the day; with other names it does when the term was well under way.
  */
-function showsTerm(days: readonly ListDay[], firstDay: string): boolean {
+function showsTerm(
+  days: readonly ListDay[],
+  { firstDay, board, lost, replaced }: VoteView,
+): boolean {
   const underWay = addDays(firstDay, UNCONFIRMED_HOLDOVER_DAYS);
-  return days.some(({ day, kind }) => day >= (kind === 'read' ? underWay : firstDay));
+  return days.some(({ day, kind, names = [], added }) => {
+    const parts = names.map(listedNameParts);
+    const sitting = parts.filter((name) => !lost(name));
+    if (board.length > 0 && board.every((winner) => namedAmong(winner, board, sitting)))
+      return true;
+    if (kind === 'stated') return day >= firstDay;
+    if (kind === 'read') return day >= underWay && !parts.some(replaced);
+    return (
+      day >= firstDay &&
+      (added === undefined || added.some((name) => !replaced(listedNameParts(name))))
+    );
+  });
 }
-
-/** One line of the stage's `list_days` file: a holder whose list is later than the last vote. */
-export const ListDayRowSchema = z.strictObject({
-  holder_key: SourceKeySchema,
-  listed_on: IsoDateSchema,
-});
-export type ListDayRow = z.infer<typeof ListDayRowSchema>;
-
-/** One line of the stage's `later_votes` file: an office whose list is older than its last vote. */
-export const LaterVoteRowSchema = z.strictObject({
-  office_key: SlugSchema,
-  /** The day of the office's last vote when the list is older and lacks a winner; else null. */
-  election_date: IsoDateSchema.nullable(),
-  /** A holder row of the older list. */
-  list_row: SourceKeySchema,
-  /** The winners of that vote: beside the holders kept, only they can sit there. */
-  winners: z.array(z.string().min(1).max(300)),
-  /** The names held back because the vote replaced them. */
-  replaced: z.array(z.string().min(1).max(300)),
-  /** The names held back because they took another seat of the body. */
-  moved: z.array(z.string().min(1).max(300)),
-});
-export type LaterVoteRow = z.infer<typeof LaterVoteRowSchema>;
 
 export type LaterVoteInput = {
   readonly state: string;
+  readonly today: string;
   readonly offices: readonly BOffice[];
   /** The certified votes whose winners have taken their seats, newest first. */
   readonly votesOf: (officeKey: string) => readonly StartedVote[];
@@ -196,6 +201,8 @@ export type LaterVoteInput = {
   readonly people: readonly BPerson[];
   /** The days of the lists behind a holder row; empty when nothing is known. */
   readonly daysOf: (holder: BOfficeholder) => readonly ListDay[];
+  /** Whether this person is known to have held the office at some day before `firstDay`. */
+  readonly heldBefore?: (officeKey: string, name: NameParts, firstDay: string) => boolean;
 };
 
 export type LaterVoteOutput = {
@@ -241,7 +248,8 @@ type Replaced = {
   readonly winners: readonly string[];
   /** The day of the last vote when the list lacks one of its winners. */
   readonly lacksWinner: string | null;
-  readonly undecided: boolean;
+  /** Why nobody is held back although the vote has other names than the list. */
+  readonly doubt: 'older_list_undecided' | 'older_list_seats_wrong' | 'first_day_unknown' | null;
   /** The members on a list that is later than the first day of the term. */
   readonly later: readonly Sitting[];
   readonly firstDay: string;
@@ -263,48 +271,66 @@ const winnerNames = (votes: readonly StartedVote[]): string[] =>
 
 /** Who of an office's members the last vote replaced; null when it has none that counts. */
 function replacedBy(
-  state: string,
+  input: LaterVoteInput,
   office: BOffice,
   members: readonly Sitting[],
-  votes: readonly StartedVote[],
 ): Replaced | null {
   const { seats } = office;
+  const votes = input.votesOf(office.slug);
   // Connecticut limits one party's seats on a board, so its counts alone name no winners.
-  if (state === 'CT' && seats > 1) return null;
+  if (input.state === 'CT' && seats > 1) return null;
   const last = seats === 1 ? lastVoteOfSeat(votes) : votes.find((vote) => !vote.special);
   if (last === undefined || last.term !== 'running') return null;
   const lastDay = last.result.election_date;
   const { firstDay } = last;
-  const older = members.filter((member) => !showsTerm(member.days, firstDay));
-  const later = members.filter((member) => !older.includes(member));
+  const names = members.map((member) => member.name);
+  const partsIn = (list: readonly StartedVote[]): NameParts[] => winnerNames(list).map(nameParts);
 
   const full = votes.filter((vote) => !vote.special);
   const lastVotes =
     seats === 1 ? [last] : full.filter((vote) => vote.result.election_date === lastDay);
-  const won = winnerNames(lastVotes);
-  const base = { winners: won, later, firstDay };
-  if (older.length === 0) return { ...base, gone: [], lacksWinner: null, undecided: false };
-
-  const names = members.map((member) => member.name);
-  const partsIn = (list: readonly StartedVote[]): NameParts[] => winnerNames(list).map(nameParts);
   const winners = partsIn(lastVotes);
-  // A board seat filled for the rest of a term on that day or later is taken too.
-  const rest =
-    seats === 1 ? [] : votes.filter((vote) => vote.special && vote.result.election_date >= lastDay);
   const running = partsIn(full.filter((vote) => vote.term === 'running'));
   const over = partsIn(full.filter((vote) => vote.term === 'over'));
-  const lost = [...lastVotes, ...rest].flatMap((vote) =>
+  const lost = lastVotes.flatMap((vote) =>
     vote.others.map((candidate) => nameParts(candidate.name)),
   );
   // A father and a son who both stood are told apart by the suffix.
   const isExactly = (name: NameParts, side: readonly NameParts[]): boolean =>
     side.some((other) => samePersonName(name, other) && sameSuffix(name, other));
   const onlyLost = (name: NameParts): boolean => isExactly(name, lost) && !isExactly(name, winners);
+  const isOneOf = (name: NameParts, side: readonly NameParts[]): boolean =>
+    namedAmong(name, [name], side);
+
+  const view: VoteView = {
+    firstDay,
+    board: seats === 1 ? [] : winners,
+    lost: onlyLost,
+    replaced: (name) =>
+      onlyLost(name) ||
+      (!isOneOf(name, winners) &&
+        (isOneOf(name, lost) ||
+          (!isOneOf(name, running) &&
+            (isOneOf(name, over) || input.heldBefore?.(office.slug, name, firstDay) === true)))),
+  };
+  const older = members.filter((member) => !showsTerm(member.days, view));
+  const later = members.filter((member) => !older.includes(member));
+  const kept = {
+    winners: winnerNames(lastVotes),
+    later,
+    firstDay,
+    gone: [],
+    lacksWinner: null,
+    doubt: null,
+  };
+  if (older.length === 0) return kept;
+  // More winners than seats: the number of seats is wrong, so nothing says who has left.
+  if (winners.length > seats) return { ...kept, doubt: 'older_list_seats_wrong' };
+
   // Where a newer list of the office was read too, it stands: it can leave a winner out.
-  const needed = [...winners, ...partsIn(rest)];
   const present = names.filter((name) => !onlyLost(name));
   const missing =
-    later.length > 0 ? 0 : needed.filter((winner) => !namedAmong(winner, needed, present)).length;
+    later.length > 0 ? 0 : winners.filter((winner) => !namedAmong(winner, winners, present)).length;
 
   const gone: Sitting[] = [];
   const ended: Sitting[] = [];
@@ -326,13 +352,26 @@ function replacedBy(
     else open.push(member);
   }
   const free = seats - staying - missing;
-  const lacksWinner = missing > 0 ? lastDay : null;
+  const isFull = ended.length + open.length > free;
   // A member whose term is over stays while no winner needs the seat.
-  if (ended.length + open.length <= free) return { ...base, gone, lacksWinner, undecided: false };
-  gone.push(...ended);
-  const undecided = free > 0 && open.length > free;
-  if (free <= 0) gone.push(...open);
-  return { ...base, gone, lacksWinner, undecided };
+  if (isFull) gone.push(...ended);
+  if (isFull && free <= 0) gone.push(...open);
+  // Without a cited first day the vote alone removes nobody: the member's own cited term end does,
+  // or a list of the new term, which names the winner.
+  const shown = seats === 1 ? names : later.map((member) => member.name);
+  const newList =
+    winners.length > 0 && winners.every((winner) => namedAmong(winner, winners, shown));
+  const mayGo = ({ row }: Sitting): boolean =>
+    row.term_end !== null &&
+    row.term_end <= input.today &&
+    row.field_meta['term_end'] !== undefined;
+  if (!last.cited && !newList && !gone.every(mayGo)) return { ...kept, doubt: 'first_day_unknown' };
+  return {
+    ...kept,
+    gone,
+    lacksWinner: missing > 0 ? lastDay : null,
+    doubt: isFull && free > 0 && open.length > free ? 'older_list_undecided' : null,
+  };
 }
 
 /** The started votes of each office (`startedVotes`), worked out once and only when asked for. */
@@ -382,7 +421,8 @@ export function startedVotesByOffice(input: {
  * On an office of one seat that is the whole list. On a board only the members the vote can have
  * replaced go: who stood and lost; when the winners need the room, whose term is over; and when no
  * seat is left beside them, everybody else. When only some of the others can have left and nothing
- * says who, all of them stay and the office is counted.
+ * says who, all of them stay and the office is counted. Nobody goes while the first day of the term
+ * is not cited, or when the vote has more winners than the office has seats.
  */
 export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
   const counts: Record<string, number> = {};
@@ -435,6 +475,10 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
     );
   };
 
+  /** True when a list of the other office names the person there. */
+  const holdsOther = (member: Sitting, win: SeatWin): boolean =>
+    (sittingByOffice.get(win.officeKey) ?? []).some((row) => samePersonName(row.name, member.name));
+
   const heldKeys = new Set<string>();
   const rows: LaterVoteRow[] = [];
   const laterDays: ListDayRow[] = [];
@@ -448,15 +492,15 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
       // unknown age, or one that counts the other office as a member, leaves the person on both.
       return (
         win?.running === true &&
+        win.winners.length <= (offices.get(win.officeKey)?.seats ?? 0) &&
+        (win.cited || holdsOther(member, win)) &&
         member.days.every(({ day }) => day < win.firstDay) &&
         !holdsBoth(member, everyone, win)
       );
     });
     const members = everyone.filter((member) => !moved.includes(member));
 
-    const replaced = seatsKnown(office)
-      ? replacedBy(input.state, office, members, votesOf(officeKey))
-      : null;
+    const replaced = seatsKnown(office) ? replacedBy(input, office, members) : null;
     for (const member of replaced?.later ?? []) {
       const day = newest(
         member.days.flatMap(({ day: known, kind }) => (kind === 'read' ? [] : [known])),
@@ -465,7 +509,9 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
         laterDays.push({ holder_key: member.row.source_key, listed_on: day });
       }
     }
-    bump('older_list_undecided', replaced?.undecided === true ? 1 : 0);
+    const doubt = replaced?.doubt ?? null;
+    if (doubt !== null) bump(doubt, 1);
+    if (doubt === 'first_day_unknown') bump(`${doubt}:${office.office_type_id}`, 1);
     const gone = replaced?.gone ?? [];
     const lacksWinner = replaced?.lacksWinner ?? null;
     bump('older_list_replaced', gone.length);

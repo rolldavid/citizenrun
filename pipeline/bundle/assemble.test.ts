@@ -1216,7 +1216,9 @@ describe('derived facts', () => {
           ...stateInputs({ expand: { offices: [office(slug, { seats })] } }),
           local: {
             meta: stageMeta('s09-local'),
-            people: names.map((key, i) => person(key, { name: ['Avery Quinn', 'Robin Hale'][i] })),
+            people: names.map((key, i) =>
+              person(key, { name: ['Avery Quinn', 'Robin Hale'][i] ?? key }),
+            ),
             person_aliases: [],
             officeholders: names.map((key) => holder(slug, key)),
             facts: [],

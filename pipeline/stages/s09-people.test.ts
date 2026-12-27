@@ -1,3 +1,5 @@
+import { HolderRowSchema } from '../extract/stage6-files.ts';
+import type { HolderRow } from '../extract/stage6-files.ts';
 import { BOfficeholderSchema, BPersonSchema, personSlug } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -189,6 +191,7 @@ describe('localHeld on an office whose list a later vote replaced', () => {
     laterVote: { winners?: string[]; replaced?: string[]; moved?: string[]; voted?: boolean },
     crawled: readonly string[],
     refused: readonly string[] = [],
+    holderRows: readonly HolderRow[] = [],
   ) => {
     const bucket = createMemoryBucket();
     const kept = makePerson('legistar:zz:1', 'Ben Birch', 'Ben', 'Birch');
@@ -235,18 +238,50 @@ describe('localHeld on an office whose list a later vote replaced', () => {
         people,
         people.map((person) => makeHolder(council, person.source_key)),
       ),
-      holderRows: [],
+      holderRows,
       officeRefs: [officeRef(council, { office_type_id: 'city-council', seats: 5 })],
       local: await localHeld(ctx, STATE),
     });
     return out.people.map((person) => person.name);
   };
 
-  it('brings in no name of an old page but the winners', async () => {
-    const vote = { winners: ['Gus Q. Hazel'], replaced: ['Lee Sitting'] };
+  const vote = { winners: ['Gus Q. Hazel', 'Ivy Larch'], replaced: ['Lee Sitting'] };
+
+  it('brings in no name but the winners from a page that lacks one of them', async () => {
     expect(await added(vote, ['Lee Sitting', 'Zed Past', 'Gus Hazel'], ['Zed Past'])).toEqual([
       'Gus Hazel',
     ]);
+  });
+
+  it('brings in every name of a page that names all the winners', async () => {
+    const page = ['Gus Hazel', 'Ivy Larch', 'Ben Birch', 'Cal Cedar', 'Dee Elder'];
+    // Ben Birch is held by stage 9b.
+    expect(await added(vote, page)).toEqual(['Gus Hazel', 'Ivy Larch', 'Cal Cedar', 'Dee Elder']);
+    // Of an office that the winners fill, they alone.
+    const all = { winners: ['Aa Bay', 'Bo Cork', 'Cy Dogwood', 'Di Ebony', 'Ed Fig'] };
+    expect(await added({ ...all, replaced: [] }, [...all.winners.slice(0, 4), 'Zed Past'])).toEqual(
+      all.winners.slice(0, 4),
+    );
+  });
+
+  it('judges each page by its own names', async () => {
+    const [oldPage, newPage] = ['https://example.test/old', 'https://example.test/new'];
+    const rows = [
+      ...['Gus Hazel', 'Zed Past'].map((name) => [name, oldPage] as const),
+      ...['Gus Hazel', 'Ivy Larch', 'Cal Cedar'].map((name) => [name, newPage] as const),
+    ].map(([name, url]) =>
+      HolderRowSchema.parse({
+        office_key: council,
+        name,
+        unit_sha256: 'a'.repeat(64),
+        url,
+        quote: `${name}, Council Member`,
+        evidence_kind: 'page',
+        checked_at: '2027-01-18T08:00:00.000Z',
+      }),
+    );
+    const names = ['Gus Hazel', 'Ivy Larch', 'Cal Cedar', 'Zed Past'];
+    expect(await added(vote, names, [], rows)).toEqual(['Gus Hazel', 'Ivy Larch', 'Cal Cedar']);
   });
 
   it('brings in no member who took another seat, nor a name stage 9b refused there', async () => {

@@ -910,6 +910,8 @@ export type StartedVote = {
   readonly startsOn: string | null;
   /** `startsOn`, the last day of a cited window, or an estimate (`estimatedFirstDay`). */
   readonly firstDay: string;
+  /** Whether a rule states the first day, or the last day it can be. */
+  readonly cited: boolean;
   /** `running`: the term lasts today. `over`: it has ended, or its length is not known. */
   readonly term: 'running' | 'over';
   /** A vote for the rest of a term: its first day is never known. */
@@ -939,7 +941,7 @@ export function startedVotes(input: {
   const votes: StartedVote[] = [];
   const add = (
     result: BResult,
-    rest: Pick<StartedVote, 'startsOn' | 'firstDay' | 'term' | 'special'>,
+    rest: Pick<StartedVote, 'startsOn' | 'firstDay' | 'cited' | 'term' | 'special'>,
   ): void => {
     const winners = resultWinners(result);
     if (winners.length === 0) return;
@@ -970,6 +972,7 @@ export function startedVotes(input: {
         claim.state === 'seated' && claim.basis !== 'unknown_start'
           ? claim.from
           : estimatedFirstDay(result.election_date),
+      cited: claim.state === 'seated' && claim.basis !== 'unknown_start',
       term: claim.state === 'seated' ? 'running' : 'over',
       special: false,
     });
@@ -982,7 +985,7 @@ export function startedVotes(input: {
       (GENERAL_KINDS.has(result.kind) && UNEXPIRED_KEY.test(result.source_key));
     const firstDay = addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
     if (!fillsRest || today < firstDay) continue;
-    add(result, { startsOn: null, firstDay, term: 'running', special: true });
+    add(result, { startsOn: null, firstDay, cited: false, term: 'running', special: true });
   }
   return votes.sort((a, b) => compareGeneralDesc(a.result, b.result));
 }
@@ -994,6 +997,7 @@ export function seatWinOf(vote: StartedVote): SeatWin {
     electionDate: vote.result.election_date,
     resultKey: vote.result.source_key,
     firstDay: vote.firstDay,
+    cited: vote.cited,
     running: vote.term === 'running',
     winners: vote.winners.map((winner) => nameParts(winner.name)),
   };

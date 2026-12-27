@@ -80,6 +80,8 @@ export type SeatWin = {
   readonly resultKey: string;
   /** The first day of the term, cited or estimated. */
   readonly firstDay: string;
+  /** Whether a rule states that day. */
+  readonly cited: boolean;
   /** Whether that term lasts today. */
   readonly running: boolean;
   readonly winners: readonly NameParts[];

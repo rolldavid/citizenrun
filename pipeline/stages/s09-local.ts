@@ -40,6 +40,7 @@ import {
   SafeUrlSchema,
   looksPersonal,
   nameKey,
+  nameKeyReadings,
   parseName,
   personSlug,
 } from '@citizenrun/shared';
@@ -53,6 +54,7 @@ import type {
   BResult,
   FieldMetaRow,
   MeetingTime,
+  NameParts,
   PhotoRecord,
 } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -79,7 +81,8 @@ import type { Fact } from '../lib/facts.ts';
 import { createCorpusLawClient } from '../lib/fetch/recipes/corpus-law.ts';
 import type { FetchRequest, Fetcher } from '../lib/fetch/types.ts';
 import { repoRoot } from '../lib/paths.ts';
-import { readStageMeta } from '../lib/runner.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { readStageMeta, stageFileObjectName } from '../lib/runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { loadSlugRegistry } from '../lib/slug.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
@@ -1449,19 +1452,17 @@ import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-in
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import {
-  ListNamesRowSchema,
   holdListsOlderThanVote,
-  startedVotesByOffice,
   listDays,
+  startedVotesByOffice,
   trackListNames,
 } from './local/later-vote.ts';
-import type {
-  LaterVoteRow,
-  ListDay,
-  ListDayRow,
-  ListNamesRow,
-  ListReading,
-} from './local/later-vote.ts';
+import type { ListDay, ListReading } from './local/later-vote.ts';
+import { ListNamesRowSchema } from './local/later-vote-rows.ts';
+import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
+import { shownBefore } from './local/crawled-winners.ts';
+import { nameParts, samePersonName } from './derive/moved-seats.ts';
+import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { keepWinnerFirstDays } from './local/winner-first-day.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
@@ -7185,6 +7186,50 @@ export function electorateFacts(
 
 // The state's roster run.
 
+/** What is left of the last run's `list_names`. */
+type ListNamesBefore = {
+  readonly rows: readonly ListNamesRow[];
+  /** Why the state's file is gone; every list then counts as read for the first time. */
+  readonly lost: 'damaged' | 'missing' | null;
+};
+
+/**
+ * Reads the last run's `list_names`. A file that cannot be read is kept under another name, since
+ * this run writes a new one, and either loss is told in the run's result.
+ */
+async function listNamesBefore(
+  ctx: RunContext,
+  state: string,
+  dryRun: boolean,
+): Promise<ListNamesBefore> {
+  const name = S09_LOCAL_FILES.listNames;
+  try {
+    const rows = await loadStageRows(ctx, 's09-local', state, name, ListNamesRowSchema);
+    return { rows: rows ?? [], lost: null };
+  } catch (error) {
+    // Bytes that are no gzip file fail in zlib, before a line or the hash is looked at.
+    const code = error instanceof Error && 'code' in error ? String(error.code) : '';
+    if (!(error instanceof StageFileInvalid) && !code.startsWith('Z_')) throw error;
+  }
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.stageOut('s09-local', state, stageFileObjectName(name)),
+  );
+  const lost = bytes === null ? 'missing' : 'damaged';
+  ctx.log.warn('local.list_names_lost', { state, reason: lost });
+  if (bytes !== null && !dryRun) {
+    await ctx.bucket.putBytes(
+      bucketKeys.stageOut(
+        's09-local',
+        state,
+        stageFileObjectName(`${name}_damaged_${ctx.today.replaceAll('-', '_')}`),
+      ),
+      bytes,
+      'application/gzip',
+    );
+  }
+  return { rows: [], lost };
+}
+
 type RosterInputs = {
   readonly vacancies: readonly VacancyRow[];
   readonly refs: readonly OfficeRefRow[];
@@ -7195,7 +7240,7 @@ type RosterInputs = {
   readonly previousOfficeholders?: readonly BOfficeholder[];
   readonly previousHolderNames?: ReadonlyMap<string, string>;
   /** Since when each list gave its names, as the run before wrote it. */
-  readonly listNames: readonly ListNamesRow[];
+  readonly listNames: ListNamesBefore;
 };
 
 /**
@@ -10029,7 +10074,19 @@ async function runRosters(
           ];
     }),
   ];
-  const listNames = trackListNames(readings, input.listNames, ctx.today);
+  const { rows: namesBefore, lost } = input.listNames;
+  if (lost !== null) {
+    checks.push({
+      name: 'list_names',
+      passed: false,
+      detail: `list_names_${lost}: every list counts as read for the first time`,
+    });
+  }
+  const listNames = trackListNames(
+    lost === null ? readings : readings.map((reading) => ({ ...reading, firstSeenOn: null })),
+    namesBefore,
+    ctx.today,
+  );
   const daysByName = listDays(readings, listNames);
   const daysOf = (row: BOfficeholder): readonly ListDay[] => {
     const person = mergedPeople.get(row.person_key);
@@ -10057,7 +10114,28 @@ async function runRosters(
     elections: stateResults.length === 0 ? [] : await loadStateElections(ctx, state),
     termStarts: resolveTermStarts(input.officeRows, input.refs, stateTemplate),
   });
+  // Who held an office before the new term: by the year-end holders, and by every list of then.
+  const yearEnd = priorYearEndPeriod(ctx.today);
+  const yearEndNames =
+    stateResults.length === 0 ? null : await readHolderBaseline(ctx, yearEnd, state);
+  const listsOf = new Map<string, ListNamesRow[]>();
+  for (const row of namesBefore) {
+    const list = listsOf.get(row.office_key) ?? [];
+    list.push(row);
+    listsOf.set(row.office_key, list);
+  }
+  const heldBefore = (officeKey: string, name: NameParts, firstDay: string): boolean => {
+    const held = yearEnd < firstDay ? yearEndNames?.get(officeKey) : undefined;
+    return (
+      (held !== undefined && nameKeyReadings(name).some((key) => held.has(key))) ||
+      (listsOf.get(officeKey) ?? []).some(
+        (row) =>
+          row.since < firstDay && row.names.some((old) => samePersonName(name, nameParts(old))),
+      )
+    );
+  };
   // A list that begins to name a winner the app already shows changes neither the person nor the day.
+  const crawledBefore = await shownBefore(ctx, state, 's09-people');
   const kept = keepWinnerFirstDays({
     officeholders: merged.officeholders,
     people: merged.people,
@@ -10065,8 +10143,8 @@ async function runRosters(
     votesOf,
     daysOf,
     listed: {
-      officeholders: input.previousOfficeholders ?? [],
-      people: input.previousPeople ?? [],
+      officeholders: [...(input.previousOfficeholders ?? []), ...crawledBefore.officeholders],
+      people: [...(input.previousPeople ?? []), ...crawledBefore.people],
     },
     voted: { officeholders: derivedRows, people: [...derivedPeople.values()] },
     checkedAt: ctx.now.toISOString(),
@@ -10075,6 +10153,8 @@ async function runRosters(
   for (const person of kept.people) mergedPeople.set(person.source_key, person);
   const afterVote = holdListsOlderThanVote({
     state,
+    today: ctx.today,
+    heldBefore,
     offices: voteOffices,
     votesOf,
     officeholders: kept.officeholders,
@@ -10994,13 +11074,7 @@ async function runState(
         previousPeople,
         previousOfficeholders,
         previousHolderNames,
-        listNames: await rowsOf(
-          ctx,
-          's09-local',
-          state,
-          S09_LOCAL_FILES.listNames,
-          ListNamesRowSchema,
-        ),
+        listNames: await listNamesBefore(ctx, state, opts.dryRun),
       },
       opts.dryRun,
     );

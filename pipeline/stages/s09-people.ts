@@ -34,8 +34,9 @@ import {
   loadPhotoTerms,
   loadSources,
   loadStatewideWikidata,
+  loadWinnerHolds,
 } from '../lib/data-files.ts';
-import type { PartiesFile } from '../lib/data-files.ts';
+import type { PartiesFile, WinnerHoldEntry } from '../lib/data-files.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
@@ -89,8 +90,8 @@ import type {
 } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { namedAmong, samePersonName } from './derive/moved-seats.ts';
-import { LaterVoteRowSchema } from './local/later-vote.ts';
-import type { LaterVoteRow } from './local/later-vote.ts';
+import { LaterVoteRowSchema, ListedNameSchema } from './local/later-vote-rows.ts';
+import type { LaterVoteRow, ListedName } from './local/later-vote-rows.ts';
 import { serviceHistory } from './people/history.ts';
 import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -108,8 +109,6 @@ import type { FilingInput, Holding, PartyEvidence } from './people/party.ts';
 import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
 import { ROSTER_COUNTS } from './people/roster.ts';
 import { replaceConflicts } from './s02-known.ts';
-import { ListedHolderRowSchema } from './s09-local.ts';
-import type { ListedHolderRow } from './s09-local.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -137,6 +136,8 @@ export type S09Deps = {
   readonly fecApiKey: (ctx: RunContext) => string | null;
   /** The `nicknames` entry's pinned `names.csv` URL. */
   readonly nicknamesUrl: () => Promise<string>;
+  /** The results a source corrects or withdraws; their winners are not kept. */
+  readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
 };
 
 /** One `assets.ndjson.gz` row: a photo file the output's people use. */
@@ -674,7 +675,7 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
 
 /** What stage 9b decided on an office whose list is older than its last certified vote. */
 type VotedOffice = {
-  /** The only names that can still join the holders 9b keeps; null when the vote seats nobody. */
+  /** The winners who can still join the holders 9b keeps; null when the vote seats nobody. */
   readonly winners: readonly NameParts[] | null;
   /** The names 9b held back or refused on the office. */
   readonly refused: readonly NameParts[];
@@ -698,19 +699,13 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
   let people: readonly BPerson[] | null;
   let holders: readonly BOfficeholder[] | null;
   let laterVotes: readonly LaterVoteRow[] | null;
-  let listed: readonly ListedHolderRow[] | null = null;
+  let listed: readonly ListedName[] | null = null;
   try {
     people = await loadStageRows(ctx, 's09-local', state, 'people', BPersonSchema);
     holders = await loadStageRows(ctx, 's09-local', state, 'officeholders', BOfficeholderSchema);
     laterVotes = await loadStageRows(ctx, 's09-local', state, 'later_votes', LaterVoteRowSchema);
     if (laterVotes !== null) {
-      listed = await loadStageRows(
-        ctx,
-        's09-local',
-        state,
-        'listed_holders',
-        ListedHolderRowSchema,
-      );
+      listed = await loadStageRows(ctx, 's09-local', state, 'listed_holders', ListedNameSchema);
     }
   } catch (error) {
     if (error instanceof StageFileInvalid) {
@@ -765,7 +760,8 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
  * populates from CourtListener or a court directory, uncited stage 9 `roster:` and `wikidata:`
  * rows are left to stage 9b (D-315) so they never stack above seat capacity. Likewise, unmatched
  * `roster:` rows that would push a stage 9b-held office over its seat count are withheld. On an
- * office whose list a later vote replaced, a name other than the winners' is withheld.
+ * office whose list a later vote replaced, a name other than the winners' is withheld, unless its
+ * page names them all.
  * A page quote holding a contact value keeps only its part before it that names the holder, and
  * with no such part the proof, and the term end it states, is not used (D-084).
  */
@@ -808,15 +804,51 @@ export function applyLocalRosters(input: {
       held.people.size > 0 && ref !== undefined && JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
     );
   };
-  // A crawled page says nothing of the day of its names. On an office whose list a later vote
-  // replaced, it brings in the winners alone, and never a name stage 9b refused.
+  // The names of each page of a crawled holder; a row without its page has the page's address.
+  const pageOf = (row: BOfficeholder): string => row.field_meta['person']?.source_url ?? '';
+  const pagesNaming = (row: BOfficeholder): readonly (readonly NameParts[])[] => {
+    const person = people.get(row.person_key);
+    const key = person === undefined ? null : personNameKey(person);
+    const pages = new Map<string, { names: NameParts[]; has: boolean }>();
+    for (const page of rowsByOffice.get(row.office_key) ?? []) {
+      const entry = pages.get(page.url) ?? { names: [], has: false };
+      entry.names.push(parseName(page.name, 'auto'));
+      entry.has ||= personNameKey({ name: page.name, first_name: null, last_name: null }) === key;
+      pages.set(page.url, entry);
+    }
+    const naming = [...pages.values()].filter((page) => page.has).map((page) => page.names);
+    if (naming.length > 0) return naming;
+    return [
+      input.built.officeholders.flatMap((other) => {
+        const named = people.get(other.person_key);
+        return other.until === null &&
+          other.office_key === row.office_key &&
+          other.person_key.startsWith('roster:') &&
+          pageOf(other) === pageOf(row) &&
+          named !== undefined
+          ? [parseName(named.name, 'auto')]
+          : [];
+      }),
+    ];
+  };
+  // On an office whose list a later vote replaced, a crawled page that names every winner is a list
+  // of the new board, and all its names count. Any other page brings in the winners alone, and
+  // never a name stage 9b refused.
   const refusedByVote = (row: BOfficeholder): boolean => {
     const voted = input.local.get(row.office_key)?.voted;
     const person = people.get(row.person_key);
     if (voted === undefined || row.until !== null || person === undefined) return false;
     const name = parseName(person.name, 'auto');
-    if (voted.winners !== null) return !namedAmong(name, [name], voted.winners);
-    return voted.refused.some((refused) => samePersonName(refused, name));
+    const { winners } = voted;
+    if (winners === null) return voted.refused.some((refused) => samePersonName(refused, name));
+    if (namedAmong(name, [name], winners)) return false;
+    const seats = refBySlug.get(row.office_key)?.seats ?? 1;
+    return !(
+      winners.length > 0 &&
+      winners.length < seats &&
+      row.person_key.startsWith('roster:') &&
+      pagesNaming(row).some((page) => winners.every((winner) => namedAmong(winner, winners, page)))
+    );
   };
   const remainingRosterByOffice = new Map<string, number>();
   for (const row of input.built.officeholders) {
@@ -1204,13 +1236,24 @@ async function runState(
     holderRows,
     photoTerms: await loadPhotoTerms(),
   });
-  const built = applyLocalRosters({
+  let built = applyLocalRosters({
     state,
     built: merged,
     holderRows,
     officeRefs,
     local: await localHeld(ctx, state),
   });
+  if (results.length > 0 && built.people.some(({ source_key: key }) => key.startsWith('roster:'))) {
+    const { keepCrawledWinners } = await import('./local/crawled-winners.ts');
+    built = await keepCrawledWinners(ctx, {
+      state,
+      built,
+      officeRefs,
+      results,
+      template: template?.template ?? null,
+      winnerHolds: deps.winnerHolds === undefined ? [] : await deps.winnerHolds(),
+    });
+  }
   const committeeAlarm = built.committeeUnknownMemberAlarm ?? null;
   if (committeeAlarm !== null) {
     ctx.log.warn('people.committee_members_unknown_alarm', {
@@ -1351,4 +1394,5 @@ export const s09People: StageModule = makeS09People({
     }
     return entry.url;
   },
+  winnerHolds: () => loadWinnerHolds(),
 });
