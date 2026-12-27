@@ -58,7 +58,7 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
 const LABEL_WORD =
   /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(?:POSITION|POS\.?)\s+(\d{1,2})$/;
+  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+(\d{1,2})$/;
 const LABEL_ORDINAL_NUM =
   /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
@@ -122,7 +122,26 @@ function expandLabelKind(raw: string): string {
   return LABEL_ABBREV[clean] ?? clean;
 }
 function normalizeSeatNumber(raw: string): string {
-  return /^\d+$/.test(raw) ? String(Number(raw)) : raw;
+  return /^0+\d+[A-Z]?$/.test(raw) ? raw.replace(/^0+(?=\d)/, '') : raw;
+}
+
+/**
+ * Folds leading zeros in a seat label (`District 04` -> `DISTRICT 4`, `Ward 02` -> `WARD 2`,
+ * `Seat 03` -> `SEAT 3`, `District 01A` -> `DISTRICT 1A`) while keeping `District 1` apart from
+ * `District 10` and `Ward 4` apart from `District 4`.
+ */
+export function foldSeatLabel(raw: string): string {
+  const collapsed = raw.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (collapsed === '') return '';
+  if (LABEL_NUMBER.test(collapsed)) return normalizeSeatNumber(collapsed);
+  const atLargePrefixed = LABEL_AT_LARGE_PREFIX.exec(collapsed);
+  if (atLargePrefixed?.[1] !== undefined) {
+    const inner = parseSeatLabel(atLargePrefixed[1]);
+    if (inner !== null && /\b(?:WARD|DISTRICT)\b/.test(inner)) {
+      return `AT-LARGE ${inner}`;
+    }
+  }
+  return parseSeatLabel(collapsed) ?? collapsed;
 }
 function normalizeCompass(raw: string): string {
   return COMPASS_DIRECTIONS[raw] ?? raw;
@@ -588,8 +607,13 @@ function parseSeatLabel(label: string): string | null {
     return `${expandLabelKind(word[1])} ${normalizeSeatNumber(word[2])}`;
   }
   const compound = LABEL_COMPOUND_POSITION.exec(label);
-  if (compound?.[1] !== undefined && compound[2] !== undefined && compound[3] !== undefined) {
-    return `${expandLabelKind(compound[1])} ${normalizeSeatNumber(compound[2])} POSITION ${normalizeSeatNumber(compound[3])}`;
+  if (
+    compound?.[1] !== undefined &&
+    compound[2] !== undefined &&
+    compound[3] !== undefined &&
+    compound[4] !== undefined
+  ) {
+    return `${expandLabelKind(compound[1])} ${normalizeSeatNumber(compound[2])} ${expandLabelKind(compound[3])} ${normalizeSeatNumber(compound[4])}`;
   }
   const ordinalNum = LABEL_ORDINAL_NUM.exec(label);
   if (ordinalNum?.[1] !== undefined && ordinalNum[2] !== undefined) {
@@ -708,7 +732,7 @@ export function seatToken(key: string): string {
     rest = tokens.slice(1);
   }
   const joined = rest.join('-');
-  return /^\d+$/.test(joined) ? String(Number(joined)) : joined;
+  return /^0+\d+[a-z]?$/.test(joined) ? joined.replace(/^0+(?=\d)/, '') : joined;
 }
 
 /** True when a kebab seat label is a bare number or single letter without a kind word (`003`, `3`, `a`). */
@@ -769,8 +793,9 @@ export function inventoryOfficeSlug(
   const parts = parseInventoryKey(key);
   if (parts === null) return null;
   const seat = seatToken(parts.label);
-  if (parts.label !== 'all' && (/^\d+$/.test(seat) || /^[a-z]$/.test(seat))) {
+  if (parts.label !== 'all' && (/^\d+[a-z]?$/.test(seat) || /^[a-z]$/.test(seat))) {
     const queryBare = isBareSeatLabelKey(parts.label);
+    const queryKind = seatKindPrefix(parts.label);
     const joinedContest = offices.filter((office) => {
       if (
         office.jurisdiction_key !== parts.unitKey ||
@@ -782,7 +807,8 @@ export function inventoryOfficeSlug(
       const officeKey = parseInventoryKey(office.identity.slice('contest:'.length));
       if (officeKey === null || officeKey.label === 'all') return false;
       if (seatToken(officeKey.label) !== seat) return false;
-      return queryBare || isBareSeatLabelKey(officeKey.label);
+      if (queryBare || isBareSeatLabelKey(officeKey.label)) return true;
+      return queryKind !== null && queryKind === seatKindPrefix(officeKey.label);
     });
     const [onlyJoined] = joinedContest;
     if (onlyJoined !== undefined && joinedContest.length === 1) return onlyJoined.slug;

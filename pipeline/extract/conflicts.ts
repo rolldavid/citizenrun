@@ -28,7 +28,8 @@ export type OfficeSeats = {
   readonly seats: number;
   readonly seats_up_next: number | null;
   readonly seats_known?: boolean | null | undefined;
-  readonly office_type_id?: string;
+  readonly office_type_id?: string | undefined;
+  readonly title?: string | undefined;
 };
 
 /** An office row with the stage that wrote it and that stage's finish time. */
@@ -77,6 +78,7 @@ export function officeSeats(inputs: OfficeInputs): ReadonlyMap<string, OfficeSea
         seats_up_next: row.seats_up_next,
         seats_known: row.seats_known ?? row.seat_count_known ?? null,
         office_type_id: row.office_type_id,
+        title: row.title,
       },
     ]),
   );
