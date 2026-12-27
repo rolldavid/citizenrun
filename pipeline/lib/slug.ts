@@ -157,7 +157,11 @@ function slugMatchesBase(slug: string, base: string): boolean {
 export async function loadPublishedOffices(
   bucket: DataBucket,
   state?: string,
+  onlyUnitKeys?: ReadonlySet<string>,
 ): Promise<ReadonlyMap<string, PriorOfficeMeta> | null> {
+  if (onlyUnitKeys !== undefined && onlyUnitKeys.size === 0) {
+    return new Map();
+  }
   const pointer = await bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer === null) {
     return null;
@@ -181,6 +185,9 @@ export async function loadPublishedOffices(
     if (found === null) continue;
     for await (const row of readNdjsonGz(found.body, PriorOfficeRowSchema)) {
       if (statePrefix !== null && entry.state === null && !row.slug.startsWith(statePrefix)) {
+        continue;
+      }
+      if (onlyUnitKeys !== undefined && !onlyUnitKeys.has(row.jurisdiction_key)) {
         continue;
       }
       bySlug.set(row.slug, {

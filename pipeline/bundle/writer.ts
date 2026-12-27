@@ -1305,6 +1305,17 @@ export async function runBundle(
     return stop('form_asset_missing', forms.missing.map(hashPrefix));
   }
 
+  // Release raw stage inputs, pre-merge assembly outputs and check indices before loading the
+  // nationwide slug registries so peak heap stays well below Node's limit.
+  const boundarySources = inputs.boundarySources;
+  let zipCentroids: readonly BZipCentroid[] = assembled.zipCentroids;
+  let reportState = reports?.state ?? null;
+  stateInputs.clear();
+  ramped = null;
+  assembled = null;
+  reports = null;
+  inputs = stripInputsForCoverage(inputs);
+
   // 6. Slugs. A person the registry holds keeps its registered slug whatever its name now gives
   // (PIPE-slugs); then the check. A geometry bundle publishes no office, so it registers no slug.
   enter('slugs');
@@ -1357,22 +1368,13 @@ export async function runBundle(
 
   const sha = await deps.gitSha(root);
   const sources = await loadSources();
-  const hosts = usedHosts(rows, inputs.boundarySources);
+  const hosts = usedHosts(rows, boundarySources);
   const write = async (key: string, body: Uint8Array, type: string) => {
     if (!opts.dryRun) await ctx.bucket.putBytes(key, body, type);
   };
 
-  // Release raw stage inputs, pre-merge assembly outputs and check indices before encoding geometry
-  // and full-bundle tables so the nationwide run stays well below Node's heap limit.
-  let zipCentroids: readonly BZipCentroid[] = assembled.zipCentroids;
-  let reportState = reports?.state ?? null;
   geometryIndex.clear();
   bundleOfficeRefs.clear();
-  stateInputs.clear();
-  ramped = null;
-  assembled = null;
-  reports = null;
-  inputs = stripInputsForCoverage(inputs);
 
   // 7. Geometry.
   enter('geometry');
