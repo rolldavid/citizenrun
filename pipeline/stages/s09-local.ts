@@ -28,6 +28,7 @@ import {
   type CaliforniaTermCategory,
   type LocalTermHoldResult,
 } from './local/roster-retention.ts';
+import { termEndHoldDays } from './derive/local-term-hold.ts';
 import {
   BElectionSchema,
   BResultSchema,
@@ -1245,13 +1246,10 @@ import {
 } from '../sources/state-local-rosters/ut-usa-sheriffs.ts';
 import { VA_VCCA_CLERKS, vaVccaClerkTitle } from '../sources/state-local-rosters/va-vcca-clerks.ts';
 import { WI_WCCA_CLERKS, wiWccaClerkTitle } from '../sources/state-local-rosters/wi-wcca-clerks.ts';
-import { AZ_LAPAZ_DISTRICT_BOARDS } from '../sources/state-local-rosters/az-lapaz-district-boards.ts';
 import {
   AZ_MARICOPA_JUSTICES,
   isAzMaricopaJusticesTermRefreshDue,
 } from '../sources/state-local-rosters/az-maricopa-justices.ts';
-import { AZ_MARICOPA_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-maricopa-school-boards.ts';
-import { AZ_MOHAVE_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-mohave-school-boards.ts';
 import {
   TN_CTAS_COUNTY_OFFICERS,
   tnCtasCountyOfficerTitle,
@@ -2386,16 +2384,6 @@ const SINGLE_COUNTY_DIRECTORY_COUNTY: Readonly<Record<string, string>> = {
   'az-mohave-school-boards': 'Mohave',
   'az-lapaz-district-boards': 'La Paz',
 };
-
-/**
- * Directories whose ended-term rows (such as Arizona class-of-2022 terms ending 2026-12-31)
- * must expire immediately on `term_end < today` without a 60-day turnover hold.
- */
-const NO_HOLD_PAST_TERM_END_DIRECTORIES: ReadonlySet<string> = new Set([
-  AZ_MARICOPA_SCHOOL_BOARDS.key,
-  AZ_MOHAVE_SCHOOL_BOARDS.key,
-  AZ_LAPAZ_DISTRICT_BOARDS.key,
-]);
 
 const SCHOOL_SUFFIX =
   /\s+(?:public\s+schools|school\s+(?:division|district|system|board)|schools)$/iu;
@@ -4119,7 +4107,7 @@ export function placeDirectoryRows(input: {
     const rowTermHold = evaluateLocalTermHold(
       effectiveTermEnd,
       input.today,
-      NO_HOLD_PAST_TERM_END_DIRECTORIES.has(row.directory) ? 0 : LOCAL_TERM_END_HOLD_DAYS,
+      termEndHoldDays(row.directory),
     );
     if (rowTermHold.status === 'expired') {
       noteDrop(row, 'not_current');

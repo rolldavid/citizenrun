@@ -36,7 +36,10 @@ import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { evaluateLocalTermHold } from '../stages/derive/local-term-hold.ts';
+import {
+  evaluateLocalTermHold,
+  termEndHoldDaysOfSource,
+} from '../stages/derive/local-term-hold.ts';
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
@@ -412,7 +415,8 @@ export const ENDED_TERM_CUT = 'holder long past the end of the term';
 
 /**
  * The rows of an older edition without the holders whose `term_end` is so long past on `today` that a
- * fresh row would no longer name them (`evaluateLocalTermHold`): who holds the seat is not known there.
+ * fresh row would no longer name them (`evaluateLocalTermHold`, with the days of the list that states
+ * the end): who holds the seat is not known there.
  * Until then the holder stays, who may have been elected again. A stated end stays, for it is a fact.
  * Only the holding goes, never its person: `people` are those who lost one.
  */
@@ -423,11 +427,13 @@ export function withoutEndedTerms(
 ): { readonly rows: AssembledRows; readonly people: readonly string[] } {
   const people: string[] = [];
   const officeholders = rows.officeholders.filter((row) => {
-    const { term_end: end, term_ended_on: endedOn, until } = row;
+    const { term_end: end, term_ended_on: endedOn, until, field_meta: proofs } = row;
+    const source = (proofs['term_end'] ?? proofs['person'])?.source_url ?? null;
     const stays =
       until !== null ||
       (endedOn ?? null) !== null ||
-      evaluateLocalTermHold(end ?? null, today).status !== 'expired';
+      evaluateLocalTermHold(end ?? null, today, termEndHoldDaysOfSource(source)).status !==
+        'expired';
     if (!stays) people.push(row.person_key);
     return stays;
   });
