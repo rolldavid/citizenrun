@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { repoRoot } from './lib/repo-root.ts';
+import { PRODUCTION_GITHUB_VALUES, readyVariable } from './railway-bootstrap.ts';
 
 const WORKFLOW = '.github/workflows/railway-config.yml';
 const PLAN_COMMAND = 'pnpm exec railway config plan --out railway-plan.json';
@@ -308,5 +309,51 @@ describe('the production jobs', () => {
     for (const file of WORKFLOWS) {
       expect(text(file), file).not.toMatch(/#\s*M\d/);
     }
+  });
+});
+
+const WORKFLOW_FOLDER = '.github/workflows';
+
+/** Read by a job that can run in the `production` Environment, and set by no production bootstrap run. */
+const SET_ELSEWHERE = [
+  'secrets.EXPO_TOKEN', // The owner sets it by hand in both Environments.
+  'secrets.RAILWAY_TOKEN_STAGING', // The dispatch jobs pick the token of the environment they are given.
+  'vars.RAILWAY_STAGING_READY', // A repository variable, set by staging's own bootstrap run.
+];
+
+/** The `vars.X` and `secrets.X` of every job whose Environment is, or can be, `production`. */
+function productionReads(): string[] {
+  const names = new Set<string>();
+  for (const file of readdirSync(join(repoRoot(), WORKFLOW_FOLDER))) {
+    if (!/\.ya?ml$/.test(file)) {
+      continue;
+    }
+    const path = `${WORKFLOW_FOLDER}/${file}`;
+    const shared = JSON.stringify(asMap(parse(text(path)) as unknown, path).env ?? {});
+    for (const [name, value] of Object.entries(jobsOf(path))) {
+      const entry = asMap(value, name);
+      const environment = isMap(entry.environment) ? entry.environment.name : entry.environment;
+      if (environment === undefined || environment === 'staging') {
+        continue;
+      }
+      for (const match of (shared + JSON.stringify(entry)).matchAll(/\b(?:vars|secrets)\.\w+/g)) {
+        names.add(match[0]);
+      }
+    }
+  }
+  return [...names].sort();
+}
+
+describe('the values of the production Environment', () => {
+  it('every value a production job reads is set by the bootstrap or listed as set elsewhere', () => {
+    const written = new Set([
+      ...PRODUCTION_GITHUB_VALUES.secrets.map((name) => `secrets.${name}`),
+      ...PRODUCTION_GITHUB_VALUES.variables.map((name) => `vars.${name}`),
+      `vars.${readyVariable('production')}`,
+    ]);
+    const reads = productionReads();
+    expect(reads.filter((name) => !written.has(name))).toEqual(SET_ELSEWHERE);
+    // The bootstrap writes nothing there that no job reads.
+    expect([...written].filter((name) => !reads.includes(name))).toEqual([]);
   });
 });

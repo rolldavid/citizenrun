@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 import { Rect } from '@citizenrun/cards/primitives';
-import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import { fitWrapped } from '../layout-text.ts';
@@ -8,12 +7,12 @@ import type { SharedPosterModel } from '../model/shared-card.ts';
 import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { layoutKicker } from '../regions/kicker.tsx';
-import { plateRoles } from './poster.tsx';
+import { PlatePicture } from './plate-picture.tsx';
 import { fitLines, layoutFoot, LEFT, RIGHT, stackText, TextLines } from './shared-parts.tsx';
 import type { TextLine } from './shared-parts.tsx';
 
 // CARD-shared, the poster: an office, an open seat or a result, the same in both themes. The title
-// stands largest under the kicker's pill; the office's drawing on its white plate stands at
+// stands largest under the kicker's pill; the office's drawing or its place on a white plate stands at
 // the right of the foot, and what else is known beside it.
 
 /** The title's cap top, the share of its size it moves left, and its line step as a share of its size. */
@@ -169,7 +168,6 @@ export function SharedPosterBody(props: {
 }): JSX.Element {
   const { model, colors, id } = props;
   const { title, second, picture, words, foot } = layoutSharedPoster(model);
-  const inset = picture.size * PLATE_INSET;
   const ink = colors.posterText;
   const secondary = colors.posterTextSecondary;
   return (
@@ -190,20 +188,15 @@ export function SharedPosterBody(props: {
         </CanvasText>
       ))}
       <TextLines lines={second} ink={ink} secondary={secondary} />
-      <Rect
-        x={round1(picture.x)}
-        y={round1(picture.y)}
-        width={round1(picture.size)}
-        height={round1(picture.size)}
-        fill={colors.onHero}
-        rx={CANVAS.radius.thumbPanel}
-      />
-      <OfficeArt
-        id={model.illustrationId}
-        x={picture.x + inset}
-        y={picture.y + inset}
-        size={picture.size - 2 * inset}
-        roles={plateRoles(colors)}
+      <PlatePicture
+        place={model.place}
+        illustrationId={model.illustrationId}
+        x={picture.x}
+        y={picture.y}
+        size={picture.size}
+        radius={CANVAS.radius.thumbPanel}
+        inset={picture.size * PLATE_INSET}
+        colors={colors}
         gradientId={`${id}a`}
       />
       <TextLines lines={words} ink={ink} secondary={secondary} />

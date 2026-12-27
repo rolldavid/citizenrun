@@ -2,14 +2,14 @@ import type { JSX, ReactNode } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 export type FieldFrameProps = {
   status: 'none' | 'error' | 'valid';
-  /** Draws the focus ring round the frame: the input inside it draws none of its own. */
+  /** Draws the line of the focus inside the frame's edge: the input in it draws none of its own. */
   focused: boolean;
   disabled?: boolean;
   /**
@@ -50,7 +50,7 @@ function times(value: number | undefined, factor: number): number | undefined {
 /**
  * The style of text typed into a field: the `body` role at the text size in use, in `text`, or in
  * `disabledText` where the field is off. It fills the frame's row and has no padding and no outline
- * of its own, so the frame alone draws the box and the focus ring.
+ * of its own, so the frame alone draws the box and the line of the focus.
  */
 export function useFieldTextStyle(disabled: boolean): TextStyle {
   const theme = useTheme();
@@ -111,7 +111,7 @@ export function FieldFrame({
           : theme.color.rule,
     paddingHorizontal: space.x4 - extra,
     paddingVertical: space.x1 - extra,
-    ...(focused ? focusRingStyle(theme, radius.control) : {}),
+    ...(focused ? fieldFocusStyle(theme, radius.control, status === 'error') : {}),
     ...(squareBottom
       ? { borderBottomLeftRadius: radius.none, borderBottomRightRadius: radius.none }
       : {}),

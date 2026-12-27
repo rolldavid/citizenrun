@@ -1,0 +1,44 @@
+import { assertNever, routeClassOf } from '@citizenrun/shared';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
+
+import { useMe } from '@/features/system';
+import { useSessionPresence } from '@/lib/session-state';
+
+import { followWaiting, openShare, resetShareStore, shareWindow, takeWaiting } from './share-store';
+
+/**
+ * Opens a visitor's share again, with their words, once they have an account and stand on a page of
+ * the app. One who leaves sign-in without an account gives it up, and signing out forgets it all.
+ */
+export function useWaitingShare(): void {
+  const path = usePathname();
+  const presence = useSessionPresence();
+  const { me } = useMe();
+  const before = useRef(presence);
+  const routeClass = routeClassOf(path);
+  const inSignIn = routeClass === 'auth' || routeClass === 'onboarding';
+  const landed = me?.onboardingStep === 'done' && !inSignIn;
+
+  useEffect(() => {
+    const last = before.current;
+    before.current = presence;
+    switch (presence) {
+      case 'absent':
+        // A session that ends under the open window asks for the account in it, with the words there.
+        if (last === 'present' && !shareWindow().open) resetShareStore();
+        else followWaiting(inSignIn);
+        return;
+      case 'present': {
+        if (!landed) return;
+        const waiting = takeWaiting(Date.now());
+        if (waiting !== null) openShare(waiting);
+        return;
+      }
+      case 'unknown':
+        return;
+      default:
+        assertNever(presence);
+    }
+  }, [presence, inSignIn, landed, path]);
+}

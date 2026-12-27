@@ -232,6 +232,17 @@ function nativeWords(part: HTMLElement): string {
   return copy.textContent;
 }
 
+/** How high a control can be pressed: its drawing and the reach above and below it. */
+function targetHeightOf(control: HTMLElement): number {
+  const drawn = control.querySelector<HTMLElement>('[style*="min-height"]');
+  const reach = control.firstElementChild;
+  const slop =
+    reach instanceof HTMLElement && reach.style.position === 'absolute'
+      ? -parseFloat(reach.style.top) - parseFloat(reach.style.bottom)
+      : 0;
+  return parseFloat(drawn?.style.minHeight ?? '0') + slop;
+}
+
 /** The grid, laid out as wide as its column. */
 function gridAt(width: number): HTMLElement {
   layOut(EXPLORE_TEST_IDS.grid, width, width);
@@ -1780,7 +1791,7 @@ describe('ExploreScreenView', () => {
       }
     });
 
-    it('says how many offices cover the ZIP code, that it is not exact, and the way on', () => {
+    it('says the ZIP code and its count once, that it is not exact, and the way on', () => {
       for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
         const onClear = vi.fn<() => void>();
         const ready = readyOf(fixtures.exploreVisitorZip);
@@ -1792,11 +1803,21 @@ describe('ExploreScreenView', () => {
         );
         gridAt(viewport[0]);
         const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
-        expect(card.textContent).toContain('38 elected offices cover');
+        expect(card.textContent).toBe(
+          'From the ZIP center, not\u00a0your\u00a0address.Sign up for yours',
+        );
+        // The way on is a button of its own, whose target is as high as every other.
+        const wayOn = screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp);
+        expect(wayOn.textContent).toBe('Sign up for yours');
+        expect(targetHeightOf(wayOn)).toBeGreaterThanOrEqual(44);
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
+          'Offices near 00000',
+        );
         fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipClear));
         expect(onClear).toHaveBeenCalledTimes(1);
-        fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp));
-        expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp).getAttribute('href')).toBe(
+          '/sign-in?next=%2Fexplore',
+        );
       }
     });
 

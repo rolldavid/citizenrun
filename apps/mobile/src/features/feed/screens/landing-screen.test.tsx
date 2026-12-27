@@ -113,7 +113,7 @@ describe('LandingScreenView', () => {
       expect(within(card).getByTestId(`landing.card-actions-${part}`), part).toBeTruthy();
     }
     // The words beside it are about the office on the card.
-    expect(screen.getByText(/That one is County Treasurer in/)).toBeTruthy();
+    expect(screen.getByText(/That is County Treasurer, /)).toBeTruthy();
   });
 
   it('a press on the card asks for what it says', () => {
@@ -178,7 +178,7 @@ describe('LandingScreenView', () => {
 
   it('never says more of the row than is known of it', () => {
     const page = draw(landingSample, DESKTOP).textContent;
-    expect(page).toContain('Offices with pay on record and a filing deadline ahead.');
+    expect(page).toContain('Pay on record, and time left to file.');
     expect(page).not.toMatch(/licen[cs]e/i);
     // A pay of the row may name no document here: its office page lists the sources.
     expect(page).not.toContain('Each figure names its document');

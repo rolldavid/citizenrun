@@ -1,7 +1,8 @@
 import { StartEmailSignInBodySchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TextInputInstance } from 'react-native';
 
 import { TextField } from '@/ui/components/text-field';
 
@@ -21,6 +22,7 @@ export type EmailFieldProps = {
   autoFocus?: boolean;
   /** Default false. True: what was typed and sent on is no address, which the field says. */
   notAnAddress?: boolean;
+  ref?: Ref<TextInputInstance>;
   testID: string;
 };
 
@@ -37,6 +39,7 @@ export function EmailField({
   errorCode,
   autoFocus = true,
   notAnAddress = false,
+  ref,
   testID,
 }: EmailFieldProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
@@ -55,6 +58,7 @@ export function EmailField({
       value={value}
       onChangeText={onChangeText}
       autoFocus={autoFocus}
+      {...(ref === undefined ? {} : { ref })}
       submitLabel="next"
       onSubmit={onSubmit}
       staysOnSubmit={true}

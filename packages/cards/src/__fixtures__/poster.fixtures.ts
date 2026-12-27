@@ -3,12 +3,23 @@ import type { ResultsData, SleeperWinData } from '../model/card-data.ts';
 import { FIXTURE_FIVE_DAYS, FIXTURE_OFFICE, FIXTURE_RESULT } from './office.fixtures.ts';
 
 // CARD-tests: the fixtures of the two posters. Every place, person and result here is invented:
-// place names start with "Fixture", ZZ is no state, and every link is on a reserved test host.
+// place names start with "Fixture", ZZ is no state, and every link is on a reserved test host. The
+// seat that is drawn in its state has a district that never was, laid in a real one.
 
 /** An invented district's outline: a seven-cornered shape on the 1,000-unit box an outline is drawn in. */
 const FIXTURE_OUTLINE: NonNullable<OfficeSummary['outline']> = {
   svg: 'M150 90 L610 0 L1000 250 L900 700 L540 1000 L170 870 L0 430 Z',
   bbox: [0, 0, 1000, 1000],
+};
+
+/** The same shape in the middle of Kansas: large enough to be seen, and a pin. */
+export const FIXTURE_AREA: NonNullable<OfficeSummary['outline']> = {
+  svg: FIXTURE_OUTLINE.svg,
+  bbox: [-11000000, 4500000, -10700000, 4800000],
+};
+export const FIXTURE_POINT: NonNullable<OfficeSummary['outline']> = {
+  svg: FIXTURE_OUTLINE.svg,
+  bbox: [-10640000, 4680000, -10600000, 4720000],
 };
 
 /** The fixture office as a poster shows it: data centers as its lead issue, with its district's outline. */
@@ -65,6 +76,18 @@ function sleeper(
   };
 }
 
+/** A seat of a state's house, which has no drawing of its own. */
+function legislator(outline: NonNullable<OfficeSummary['outline']>): Partial<OfficeSummary> {
+  return {
+    title: 'State House, District 41',
+    officeTypeId: 'state-house',
+    level: 'state',
+    state: 'KS',
+    district: { ...POSTER_OFFICE.district, name: 'Fixture House District 41', level: 'state' },
+    outline,
+  };
+}
+
 function results(result: Partial<ResultView> = {}): { kind: 'results'; data: ResultsData } {
   return { kind: 'results', data: { office: POSTER_OFFICE, result: { ...RESULTS_RESULT, ...result } } };
 }
@@ -78,11 +101,13 @@ export const POSTER_FIXTURES: Readonly<
     | 'resultsUnofficial'
     | 'longOfficeAndDistrict'
     | 'noOutline'
+    | 'inItsState'
+    | 'pinInItsState'
     | 'fiveDays',
     { kind: 'sleeper_win'; data: SleeperWinData } | { kind: 'results'; data: ResultsData }
   >
 > = {
-  // Nobody ran in 2023: the statement on two lines, the district at its largest.
+  // Nobody ran in 2023: the statement on two lines, the picture at its largest.
   sleeperUncontested: sleeper(),
   // Won by 61 of 4,210 votes.
   sleeperClose: sleeper({
@@ -111,8 +136,11 @@ export const POSTER_FIXTURES: Readonly<
       },
     },
   }),
-  // No outline for the district: the office's drawing stands in its place on a white plate.
+  // No outline for the district: the same drawing.
   noOutline: sleeper({ office: { outline: null } }),
+  // A seat whose type is lent its drawing: its district in its state on the plate.
+  inItsState: sleeper({ office: legislator(FIXTURE_AREA) }),
+  pinInItsState: sleeper({ office: legislator(FIXTURE_POINT) }),
   // Five days to file: the flag on the poster's days tile.
   fiveDays: sleeper({
     office: { filingDeadline: { date: FIXTURE_FIVE_DAYS, time: null, timezone: 'America/Los_Angeles' } },

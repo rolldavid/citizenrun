@@ -1,0 +1,17 @@
+export const SHARE_TEST_IDS = {
+  sheet: 'share.sheet',
+  close: 'share.close',
+  card: 'share.card',
+  retry: 'share.card-retry',
+  note: 'share.note',
+  main: 'share.main',
+  notice: 'share.notice',
+  earlier: 'share.see-earlier',
+  sendInMessage: 'share.message',
+  copy: 'share.copy',
+  more: 'share.more',
+  account: 'share.account',
+  accountBack: 'share.account-back',
+  done: 'share.done',
+  see: 'share.see',
+} as const;

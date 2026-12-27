@@ -31,6 +31,7 @@ const TOKEN_KEYS = [
   'artStart',
   'artEnd',
   'artTint',
+  'placeTint',
   'onHero',
   'onHeroSecondary',
   'heroInk',
@@ -53,6 +54,7 @@ describe('canvasColorsFrom', () => {
           'issue',
           'level',
           'posterStops',
+          'plateTint',
           'lightText',
           'lightTextSecondary',
         ].sort(),
@@ -61,6 +63,7 @@ describe('canvasColorsFrom', () => {
       for (const key of TOKEN_KEYS) {
         expect(colors[key], key).toBe(tokens[key]);
       }
+      expect(colors.plateTint).toBe(color.light.placeTint);
       expect(colors.lightText).toBe(color.light.text);
       expect(colors.lightTextSecondary).toBe(color.light.textSecondary);
       expect(Object.keys(colors.issue).sort()).toEqual(Object.keys(issue).sort());
@@ -99,6 +102,7 @@ describe('canvasColorsFrom', () => {
   it("a poster's colors are the same in both themes", () => {
     const POSTER_KEYS = [
       'posterBg',
+      'plateTint',
       'posterText',
       'posterTextSecondary',
       'onHero',

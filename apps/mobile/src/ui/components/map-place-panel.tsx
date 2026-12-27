@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { JSX, ReactNode, Ref, RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { JSX, ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type {
@@ -13,9 +13,8 @@ import type {
 } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
-import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 import type { LevelId } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -27,6 +26,7 @@ import { LevelMark } from './level-mark';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
 import { Rule } from './rule';
+import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
 
@@ -489,54 +489,6 @@ type ContentProps = Pick<
   onFirstHeight?: (height: number) => void;
 };
 
-// The scroll area fills the box that clips it, so its ring is drawn inside its edge.
-export const RING_INSET = -(rule.focus + rule.focusGap);
-
-/** What the web's scroll element has, and a phone's scroll view has not. */
-type FocusHost = {
-  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-};
-
-function isFocusHost(host: unknown): host is FocusHost {
-  return (
-    typeof host === 'object' &&
-    host !== null &&
-    'addEventListener' in host &&
-    typeof host.addEventListener === 'function' &&
-    'removeEventListener' in host &&
-    typeof host.removeEventListener === 'function'
-  );
-}
-
-/**
- * True while the list's scroll area itself has the focus (DS-focus). A browser makes an area that
- * scrolls and holds no control a Tab stop, so the keyboard can scroll it: the loading rows and the
- * empty line are such an area, and the stop shows the ring like any other. A phone's scroll view
- * hears no such event and stays as it is.
- */
-export function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>): boolean {
-  const [focused, setFocused] = useState(false);
-  useLayoutEffect(() => {
-    const host: unknown = scrollRef.current?.getScrollableNode();
-    if (!isFocusHost(host)) return undefined;
-    const focus = (): void => {
-      setFocused(true);
-    };
-    const blur = (): void => {
-      setFocused(false);
-    };
-    host.addEventListener('focus', focus);
-    host.addEventListener('blur', blur);
-    return () => {
-      host.removeEventListener('focus', focus);
-      host.removeEventListener('blur', blur);
-      setFocused(false);
-    };
-  }, [scrollRef]);
-  return focused;
-}
-
 /** Who to confirm with, at the foot of the place's offices. */
 function Caution({ text, gutter }: { text: string; gutter: number }): JSX.Element {
   return (
@@ -659,7 +611,12 @@ export function MapPlacePanel({
 }: MapPlaceProps): JSX.Element {
   const theme = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef);
+  const scrollNode = useCallback(
+    (): unknown => scrollRef.current?.getScrollableNode() ?? null,
+    [scrollRef],
+  );
+  // The browser alone makes the rows a stop: only while they hold no control of their own.
+  const scrollFocused = useScrollAreaFocus(scrollNode, true, null);
   const side = focusHeading === true;
   return (
     <View
@@ -684,11 +641,7 @@ export function MapPlacePanel({
       <Rule variant="soft" />
       <ScrollView
         ref={scrollRef}
-        style={
-          scrollFocused
-            ? [FILL, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
-            : FILL
-        }
+        style={[FILL, scrollAreaRing(theme, scrollFocused)]}
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}
       >

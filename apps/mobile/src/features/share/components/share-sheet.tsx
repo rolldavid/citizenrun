@@ -1,0 +1,280 @@
+import { LIMITS } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { useNow } from '@/lib/now';
+import { Button } from '@/ui/components/button';
+import { IconButton } from '@/ui/components/icon-button';
+import { Notice } from '@/ui/components/notice';
+import { Sheet } from '@/ui/components/sheet';
+import { SheetScroll } from '@/ui/components/sheet-scroll';
+import { Text } from '@/ui/components/text';
+import { TextField } from '@/ui/components/text-field';
+import { useKeptForm } from '@/ui/components/use-kept-form';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size, space } from '@/ui/tokens';
+
+import type { ShareSheetViewModel } from '../view-models/share-sheet.types';
+
+import { ShareAction } from './share-action';
+import type { ShareActionProps } from './share-action';
+import { ShareCard } from './share-card';
+import { SHARE_TEST_IDS } from './share-test-ids';
+import { earlierWords, problemWords, refusalWords } from './share-words';
+import { useShareT } from './use-share-t';
+
+const BODY: ViewStyle = { gap: space.x4 };
+const CARD: ViewStyle = { alignItems: 'center' };
+const FAILED: ViewStyle = { alignItems: 'center', gap: space.x3, paddingVertical: space.x12 };
+const FOOTER: ViewStyle = { gap: space.x4 };
+const ACTIONS: ViewStyle = { flexDirection: 'row', justifyContent: 'center', gap: space.x2 };
+const ACCOUNT: ViewStyle = { gap: space.x1 };
+const ACCOUNT_BUTTONS: ViewStyle = { gap: space.x2 };
+// The window's own bar on a wide screen; a phone's sheet has its grabber.
+const BAR: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginBottom: space.x3,
+};
+
+/** The count of the words shows for the last ones that fit. */
+const COUNT_WITHIN = 40;
+/** The most of the window's height the card takes, so the words and the main button stand under it. */
+const CARD_SHARE = 0.46;
+/** The most of it with larger text, whose words need the room. */
+const CARD_SHARE_LARGE = 0.4;
+/** A window lower than this, as a phone's on its side, scrolls as one: what stands still leaves no room. */
+const LOW_WINDOW = 420;
+/** The least the card is drawn wide, for a low window. */
+const CARD_MIN = size.personPhoto;
+/** The card is four wide by five high. */
+const BOX_RATIO = 4 / 5;
+
+/** As wide as the window leaves it, and never wider than followers see it on a phone. */
+function useCardWidth(): number {
+  const { width, height, gutter, fontScale } = useBreakpoint();
+  const share = fontScale > 1 ? CARD_SHARE_LARGE : CARD_SHARE;
+  const room = Math.max(CARD_MIN, height * share * BOX_RATIO);
+  return Math.round(Math.min(width - gutter * 2, room, size.actionCard));
+}
+
+/** The one sentence between the words and the button, or none: why not now, shared before, or what failed. */
+function Said({ vm, t, locale }: Words): JSX.Element | null {
+  const now = useNow();
+  const { problem, refusal, earlier } = vm;
+  if (problem !== null) {
+    return (
+      <Notice
+        kind={problem === 'offline' ? 'info' : 'error'}
+        text={problemWords(problem, t)}
+        testID={SHARE_TEST_IDS.notice}
+      />
+    );
+  }
+  if (refusal !== null) {
+    return <Notice kind="info" text={refusalWords(refusal, t)} testID={SHARE_TEST_IDS.notice} />;
+  }
+  return earlier === null ? null : (
+    <Notice
+      kind="info"
+      icon={earlier.replaceable ? 'repost' : 'check'}
+      text={earlierWords(earlier, t, { locale, now })}
+      testID={SHARE_TEST_IDS.notice}
+    />
+  );
+}
+
+type Words = { vm: ShareSheetViewModel; t: TFunction; locale: string };
+
+/** The one large button: share, or go to the share that stands already. None where the thing cannot be shared. */
+function Main({ vm, t }: Omit<Words, 'locale'>): JSX.Element | null {
+  if (vm.earlier !== null && !vm.earlier.replaceable) {
+    return (
+      <Button
+        variant="primary"
+        size="lg"
+        fullWidth={true}
+        label={t('share:earlier.see')}
+        onPress={vm.onSeeEarlier}
+        testID={SHARE_TEST_IDS.earlier}
+      />
+    );
+  }
+  if (vm.refusal !== null || vm.card.status === 'failed') return null;
+  return (
+    <Button
+      variant="primary"
+      size="lg"
+      fullWidth={true}
+      label={t('share:sheet.main')}
+      busy={vm.sending}
+      disabled={vm.card.status === 'loading'}
+      onPress={vm.onShare}
+      testID={SHARE_TEST_IDS.main}
+    />
+  );
+}
+
+/** The other ways, in their order. A further one takes its place at the end of the row. */
+function otherWays(vm: ShareSheetViewModel, t: TFunction): readonly ShareActionProps[] {
+  const ways: ShareActionProps[] = [];
+  if (vm.onMessage !== null) {
+    ways.push({
+      icon: 'messages',
+      label: t('share:sheet.message'),
+      onPress: vm.onMessage,
+      testID: SHARE_TEST_IDS.sendInMessage,
+    });
+  }
+  if (vm.onCopy !== null) {
+    ways.push({
+      icon: 'link',
+      label: t('share:sheet.copy'),
+      onPress: vm.onCopy,
+      testID: SHARE_TEST_IDS.copy,
+    });
+  }
+  if (vm.onMore !== null) {
+    ways.push({
+      icon: 'more',
+      label: t('share:sheet.more'),
+      onPress: vm.onMore,
+      testID: SHARE_TEST_IDS.more,
+    });
+  }
+  return ways;
+}
+
+/** Asked of a visitor at the main button, under the card and with the words kept. */
+function Account({ vm, t }: Omit<Words, 'locale'>): JSX.Element {
+  return (
+    <View style={FOOTER}>
+      <View style={ACCOUNT}>
+        <Text role="heading" heading={2} align="center">
+          {t('share:account.title')}
+        </Text>
+        <Text role="body" tone="secondary" align="center">
+          {vm.note === '' ? t('share:account.body') : t('share:account.bodyWords')}
+        </Text>
+      </View>
+      <View style={ACCOUNT_BUTTONS}>
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth={true}
+          label={t('share:account.main')}
+          onPress={vm.onAccount}
+          testID={SHARE_TEST_IDS.account}
+        />
+        <Button
+          variant="quiet"
+          fullWidth={true}
+          label={t('share:account.back')}
+          onPress={vm.onAccountBack}
+          testID={SHARE_TEST_IDS.accountBack}
+        />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The share window: a sheet on a phone and a small dialog on a wider screen. The card stands large
+ * at its head, one line for the person's own words under it, then the main button and the other
+ * ways. Opening it never brings up the keyboard: the line waits to be pressed.
+ */
+export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
+  const { t, locale } = useShareT();
+  const isSheet = useKeptForm(vm.open);
+  const width = useCardWidth();
+  const ways = otherWays(vm, t);
+  const canWrite =
+    vm.step === 'share' && vm.card.status !== 'failed' && (vm.refusal === null || vm.note !== '');
+
+  const low = useBreakpoint().height < LOW_WINDOW;
+  const footer =
+    vm.step === 'account' ? (
+      <Account vm={vm} t={t} />
+    ) : (
+      <View style={FOOTER}>
+        <Main vm={vm} t={t} />
+        {ways.length === 0 ? null : (
+          <View style={ACTIONS}>
+            {ways.map((way) => (
+              <ShareAction key={way.testID} {...way} />
+            ))}
+          </View>
+        )}
+      </View>
+    );
+
+  return (
+    <Sheet
+      open={vm.open}
+      onClose={vm.onClose}
+      label={t('share:sheet.label')}
+      dismissible={!vm.sending}
+      footer={low ? null : footer}
+      testID={SHARE_TEST_IDS.sheet}
+    >
+      {isSheet ? null : (
+        <View style={BAR}>
+          <Text role="heading" heading={2}>
+            {t('share:sheet.label')}
+          </Text>
+          <IconButton
+            icon="close"
+            label={t('common:ui.close')}
+            disabled={vm.sending}
+            onPress={vm.onClose}
+            testID={SHARE_TEST_IDS.close}
+          />
+        </View>
+      )}
+      <SheetScroll>
+        <View style={BODY}>
+          {vm.card.status === 'failed' ? (
+            <View style={FAILED}>
+              <Text role="body" tone="secondary" align="center">
+                {t('share:sheet.cardFailed')}
+              </Text>
+              <View style={CARD}>
+                <Button
+                  variant="secondary"
+                  label={t('common:ui.retry')}
+                  onPress={vm.card.onRetry}
+                  testID={SHARE_TEST_IDS.retry}
+                />
+              </View>
+            </View>
+          ) : (
+            <View style={CARD}>
+              <ShareCard
+                shared={vm.card.status === 'ready' ? vm.card.shared : null}
+                width={width}
+              />
+            </View>
+          )}
+          {canWrite ? (
+            <TextField
+              label={t('share:sheet.note')}
+              labelHidden={true}
+              placeholder={t('share:sheet.note')}
+              value={vm.note}
+              onChangeText={vm.onNote}
+              maxLength={LIMITS.repostNoteChars}
+              showCount={LIMITS.repostNoteChars - vm.note.length <= COUNT_WITHIN}
+              submitLabel="done"
+              testID={SHARE_TEST_IDS.note}
+            />
+          ) : null}
+          {vm.step === 'share' ? <Said vm={vm} t={t} locale={locale} /> : null}
+          {low ? footer : null}
+        </View>
+      </SheetScroll>
+    </Sheet>
+  );
+}

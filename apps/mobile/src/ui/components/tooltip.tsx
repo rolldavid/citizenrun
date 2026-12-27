@@ -3,6 +3,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { KEYBOARD_FOCUS } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useEscapeListener } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -65,7 +66,7 @@ function isKeyboardFocus(focused: unknown): boolean {
     return true;
   }
   try {
-    return focused.matches(':focus-visible');
+    return focused.matches(KEYBOARD_FOCUS);
   } catch {
     // A browser that does not know the selector: every focus counts, as before the mark existed.
     return true;

@@ -51,6 +51,7 @@ const CORE = {
     artStart: '#2747F5', // the start of gradient.art, the body of a drawing
     artEnd: '#6B3DF2', // the end of gradient.art
     artTint: '#C9D2FA', // the second surface of every drawing
+    placeTint: '#A9B8F7', // the state round a district in a picture of where it is
     posterBg: '#2747F5', // the flat stand-in for the featured gradient where a gradient cannot be drawn
     posterText: WHITE,
     posterTextSecondary: '#E4E8FF',
@@ -102,6 +103,7 @@ const CORE = {
     artStart: '#6F86FF',
     artEnd: '#A48BFF',
     artTint: '#343C78',
+    placeTint: '#414B94',
     posterBg: '#2747F5', // a poster is the same gradient in both themes
     posterText: WHITE,
     posterTextSecondary: '#E4E8FF',
@@ -602,6 +604,7 @@ export const size = {
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
+  placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead
   mapCard: 168, // the height of the map in a page's district card
   heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page
@@ -633,8 +636,8 @@ export const size = {
   messagesListMedium: 300, // the list of conversations beside a thread at medium
   settingsListMedium: 260, // the settings list beside its pane at medium
   besideMin: 320, // the least width of a pane beside a list; with less the two are screens of their own
-  authPanel: 420, // sign-in and the onboarding steps
-  authPanelWide: 560, // the issue picker and the reveal
+  authPanel: 420, // the block of a screen that says one thing, and a block's glow at its widest
+  authPanelWide: 560, // the reveal, less the room at its sides
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   // The landing's own measures: compact, medium and expanded where a value changes with the window.
   landing: {
@@ -644,7 +647,14 @@ export const size = {
     text: 560, // the hero's words at most
     field: 440, // the ZIP field at most
     fieldHeight: 60,
-    card: { min: 300, max: 440, besideCanvas: 232 }, // the window's height less this holds the canvas
+    card: {
+      min: 300,
+      max: 440,
+      besideCanvas: 232, // the window's height less this holds the canvas
+      // The canvas loses its empty room in at most this many steps, each in units of its 1080.
+      closeStep: 22,
+      closeMost: 5,
+    },
     fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
     tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways

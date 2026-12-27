@@ -25,6 +25,7 @@ export const signInMethods = {
   appleButton: FIXTURE_APPLE_BUTTON,
   googleButton: FIXTURE_GOOGLE_BUTTON,
   providersDrawn: true,
+  onlyEmail: false,
   notice: null,
   legalLinks: {
     terms: 'https://example.test/terms',
@@ -44,6 +45,7 @@ export const signInMethodsEmailOnly = {
   ...signInMethods,
   appleButton: null,
   googleButton: null,
+  onlyEmail: true,
 } satisfies SignInViewModel;
 
 export const signInMethodsBusy = {

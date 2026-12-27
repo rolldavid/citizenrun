@@ -1,11 +1,11 @@
 import type { JSX, ReactNode } from 'react';
-import { isIssueId, outlineViewBox } from '@citizenrun/shared';
+import { isIssueId } from '@citizenrun/shared';
 import type { IssueId } from '@citizenrun/shared';
 import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
-import { DistrictShape } from '../art/district-shape.tsx';
 import { IssueIcon } from '../art/issue-icon.tsx';
 import { LevelGlyph } from '../art/level-glyph.tsx';
 import { OfficeArt } from '../art/office-art.tsx';
+import { PlaceLocator } from '../art/place-locator.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
@@ -18,12 +18,12 @@ import {
   TILE_WORDS,
 } from '../model/thumbnail.ts';
 import type { OfficeThumbModel, ThumbFigure, ThumbModel } from '../model/thumbnail.ts';
-import { LinearGradientDef, paintOf, twoStops, useCanvasId } from '../primitives/gradients.tsx';
+import { twoStops, useCanvasId } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 
 // CARD-thumbnail: a card in a grid cell, on the same 4:5 box as the card with nothing smaller than
 // a cell can show. This file holds the office kind, led by its picture: the drawing whole on its
-// family's tint, or the district's shape, with the lead issue's tile and the filing date over it;
+// family's tint, or its place in its state, with the lead issue's tile and the filing date over it;
 // then the title, the level with the place, and the one strongest figure. The candidate's is in
 // thumbnail-candidate.tsx and is the app's too; the remaining kinds are the server's (D-1052).
 
@@ -33,12 +33,12 @@ const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 
 /** The picture: its height, and how far what stands on its corners keeps from the edges. */
 const PICTURE = { height: 756, inset: 54 } as const;
-/** The drawing's square and the shape's, each centered, with the room under it. */
+/** The drawing's square, centered, with the room under it, and the box of a place under the corners' tiles. */
 const DRAWING = { size: 540, foot: 22 } as const;
-const DISTRICT = { size: 454, foot: 65 } as const;
+const PLACE = { x: 54, y: 224, width: 972, height: 510 } as const;
 /** The same above the pill of an open seat, which has the picture's foot. */
 const DRAWING_OPEN = { size: 400, foot: 172 } as const;
-const DISTRICT_OPEN = { size: 340, foot: 202 } as const;
+const PLACE_OPEN = { ...PLACE, height: 356 } as const;
 /** The issue's tile and the icon on it. */
 const ISSUE = { size: 130, icon: 82 } as const;
 /** The pill at the picture's top right: its height, and the room inside its ends. */
@@ -187,7 +187,7 @@ export function TileTitle(props: { title: TileTitleLayout; fill: string }): JSX.
   );
 }
 
-/** The drawing, whole, or the district's shape in the drawings' own two blues. */
+/** The drawing, whole, or the office's place in its state in the drawings' own colors. */
 function Picture(props: {
   picture: OfficeThumbModel['picture'];
   /** Whether the pill of an open seat stands under it. */
@@ -197,38 +197,33 @@ function Picture(props: {
   gradientId: string;
 }): JSX.Element {
   const { picture, open, ground, colors, gradientId } = props;
-  if (picture.kind === 'drawing') {
-    const { size, foot } = open ? DRAWING_OPEN : DRAWING;
-    return (
-      <OfficeArt
-        id={picture.illustrationId}
-        x={(CANVAS.width - size) / 2}
-        y={PICTURE.height - foot - size}
-        size={size}
-        roles={artRoles(colors, ground)}
-        gradientId={gradientId}
-      />
-    );
-  }
-  // The gradient is written in the shape's own units, corner to corner as in a drawing.
-  const { width, height } = outlineViewBox(picture.outline.bbox);
-  const { size, foot } = open ? DISTRICT_OPEN : DISTRICT;
+  const { size, foot } = open ? DRAWING_OPEN : DRAWING;
+  const drawing = (
+    <OfficeArt
+      id={picture.illustrationId}
+      x={(CANVAS.width - size) / 2}
+      y={PICTURE.height - foot - size}
+      size={size}
+      roles={artRoles(colors, ground)}
+      gradientId={gradientId}
+    />
+  );
+  if (picture.kind === 'drawing') return drawing;
   return (
-    <>
-      <LinearGradientDef
-        id={gradientId}
-        line={{ x1: 0, y1: 0, x2: width, y2: height }}
-        stops={twoStops(colors.artStart, colors.artEnd)}
-      />
-      <DistrictShape
-        svg={picture.outline.svg}
-        bbox={picture.outline.bbox}
-        x={(CANVAS.width - size) / 2}
-        y={PICTURE.height - foot - size}
-        size={size}
-        fill={paintOf(gradientId)}
-      />
-    </>
+    <PlaceLocator
+      place={picture.place}
+      box={open ? PLACE_OPEN : PLACE}
+      colors={{
+        state: colors.placeTint,
+        place: colors.onTintBlue,
+        whole: twoStops(colors.artStart, colors.artEnd),
+        line: colors.rule,
+        pin: colors.accent,
+        edge: colors.onHero,
+      }}
+      gradientId={gradientId}
+      fallback={drawing}
+    />
   );
 }
 

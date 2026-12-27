@@ -186,8 +186,8 @@ export function layoutFoot(model: { note: string | null; sources: readonly strin
   };
 }
 
-/** How far the ground is painted past a picture's square, so no edge of the picture shows. */
-const CORNER_OVERLAP = 2;
+/** How far the ground is painted past a picture's square, so no edge of the picture shows on a small card. */
+const CORNER_OVERLAP = 12;
 
 /** The square of a round picture, a little larger, as a path with a round hole. */
 function cornersPath(x: number, y: number, size: number): string {

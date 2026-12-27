@@ -60,6 +60,12 @@ export {
   runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
+export { LandingCardCanvas } from './templates/landing-card.tsx';
+export {
+  buildLandingCardModel,
+  landingCanvasHeight,
+  landingCardSteps,
+} from './model/landing-card.ts';
 export { buildOfficeHeroModel } from './model/office-hero.ts';
 export type { OfficeTopModel } from './model/region-models.ts';
 export {
@@ -71,6 +77,10 @@ export {
 export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
 export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
+export { locatePlace, stateAlone } from './art/locate-place.ts';
+export type { LocatedPlace } from './art/locate-place.ts';
+export { PlaceLocatorSvg } from './art/place-locator.tsx';
+export type { PlaceLocatorSvgProps } from './art/place-locator.tsx';
 export {
   buildSleeperModel,
   altText as sleeperWinAltText,

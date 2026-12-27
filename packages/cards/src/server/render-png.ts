@@ -6,6 +6,8 @@ import { FONT_CSS, FONT_FILES } from '@citizenrun/shared';
 import type { FontFace } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { provideStatePaths } from '../art/state-path-store.ts';
+import { STATE_PATHS } from '../art/state-paths.ts';
 
 // CARD-render-png (D-270): the one function that turns a canvas element into PNG bytes.
 
@@ -145,6 +147,7 @@ export async function renderCardPng(
   element: ReactElement,
   options: RenderOptions,
 ): Promise<Uint8Array> {
+  provideStatePaths(STATE_PATHS);
   const rendered = renderToStaticMarkup(element);
   if (!/^<svg[\s/>]/.test(rendered)) {
     throw new CardMarkupError('the root element is not svg');

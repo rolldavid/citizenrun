@@ -75,6 +75,7 @@ import {
 import { RunPlanScreenView } from '@/features/run';
 import { runPlanFixtures } from '@/features/run/fixtures';
 import { safetyFixtures } from '@/features/safety/fixtures';
+import { SHARE_FIXTURE_NOW, shareSheetFixtures } from '@/features/share/fixtures';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
@@ -138,6 +139,7 @@ import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
+import { SharePreviewScreenView } from './screens/share-preview-screen';
 import { exploreMapStore, officeStore, runPlanStore } from './view-models/store.fixtures';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
@@ -619,6 +621,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   ),
   // The safety feature's overlays over a plain page: one state of a flow in each fixture.
   'dev-safety': defineScreen(SafetyPreviewScreenView, SAFETY_FLOW_FIXTURES, { mode: 'bare' }),
+  // Every state of the share window over a plain page.
+  'dev-share': defineScreen(
+    SharePreviewScreenView,
+    shareSheetFixtures,
+    { mode: 'bare' },
+    { now: SHARE_FIXTURE_NOW },
+  ),
   // The person's Funding and a committee's page: pushed pages, no navigation item lit.
   'c-slug-funding': defineScreen(PersonFundingScreenView, personFundingFixtures, {
     mode: 'app',
