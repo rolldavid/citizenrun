@@ -3581,14 +3581,25 @@ export function placeDirectoryRows(input: {
     const site = row.unit_site ?? null;
     if (!carried && site !== null && /^census:\d{6}$/.test(unitKey)) {
       const list = candidates[unitKey] ?? [];
-      if (!list.some((candidate) => candidate.url === site) && list.length < 8) {
-        const body = row.body_page;
+      const body = row.body_page;
+      const page =
+        body !== null && hostName(body) === hostName(site)
+          ? { url: body, role: 'members' as const }
+          : null;
+      const existingIdx = list.findIndex((candidate) => candidate.url === site);
+      if (existingIdx >= 0) {
+        const existing = list[existingIdx];
+        if (existing !== undefined && page !== null) {
+          const existingPages = existing.pages ?? [];
+          if (!existingPages.some((p) => p.url === page.url)) {
+            list[existingIdx] = { ...existing, pages: [...existingPages, page] };
+          }
+        }
+      } else if (list.length < 8) {
         list.push({
           url: site,
           found_via: 'state_directory',
-          ...(body !== null && hostName(body) === hostName(site)
-            ? { pages: [{ url: body, role: 'members' as const }] }
-            : {}),
+          ...(page !== null ? { pages: [page] } : {}),
         });
       }
       candidates[unitKey] = list;
@@ -6715,6 +6726,13 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[TX_TCEQ_WATER_REPORTS.key] ?? stored?.read_at;
     return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
   };
+  const azMaricopaJusticesDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'AZ') return false;
+    const status = stored?.payload.outcomes[AZ_MARICOPA_JUSTICES.key];
+    if (status === undefined || status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[AZ_MARICOPA_JUSTICES.key] ?? stored?.read_at;
+    return isAzMaricopaJusticesTermRefreshDue(checked, ctx.today);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -7122,6 +7140,7 @@ async function runRosters(
             (s) => stored?.payload.outcomes[s.key] === undefined,
           )) ||
         txWaterDailyDue(stored) ||
+        azMaricopaJusticesDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -7143,6 +7162,7 @@ async function runRosters(
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
+      if (azMaricopaJusticesDue(stored)) skip.delete(AZ_MARICOPA_JUSTICES.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -7576,8 +7596,23 @@ async function runRosters(
     for (const [unit, list] of Object.entries(placed.candidates)) {
       const known = candidates[unit] ?? [];
       for (const candidate of list) {
-        if (!known.some((row) => row.url === candidate.url) && known.length < 8)
+        const existingIdx = known.findIndex((row) => row.url === candidate.url);
+        if (existingIdx >= 0) {
+          const existing = known[existingIdx];
+          if (
+            existing !== undefined &&
+            candidate.pages !== undefined &&
+            candidate.pages.length > 0
+          ) {
+            const merged = [...(existing.pages ?? [])];
+            for (const page of candidate.pages) {
+              if (!merged.some((p) => p.url === page.url)) merged.push(page);
+            }
+            known[existingIdx] = { ...existing, pages: merged };
+          }
+        } else if (known.length < 8) {
           known.push(candidate);
+        }
       }
       candidates[unit] = known;
     }
