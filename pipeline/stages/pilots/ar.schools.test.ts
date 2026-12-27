@@ -314,10 +314,14 @@ describe('Arkansas statute pass, school', () => {
     ]);
   });
 
-  it('no term start is written for a board seat', () => {
-    // § 6-13-617(b)(1): a director assumes the duties when the county clerk commissions the
-    // director on receiving the oath's certification, a day no calendar rule states.
-    expect(boardEntry().term_start).toBeNull();
+  it('board seat uses the post-election qualification window', () => {
+    // Ark. Code 6-13-617(a)(1): oath within 10 days after receiving notice from the county clerk,
+    // expressed as a 1-to-45-day post-election window.
+    expect(boardEntry().term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 1 },
+      not_after: { kind: 'days_after_election', days: 45 },
+    });
   });
 
   it('no superintendent, regent or other school office of this family is elected', () => {

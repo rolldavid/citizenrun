@@ -54,7 +54,18 @@ government_types:
           quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
           citation: 'City of Fairbanks, City Council'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan:
@@ -100,7 +111,18 @@ government_types:
           quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
           citation: 'City of Fairbanks, City Council'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan:
@@ -187,7 +209,18 @@ government_types:
           quote: '1 Elected Mayor (full voting member-2 year term)'
           citation: 'City and Borough of Sitka, Assembly'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan:
@@ -233,7 +266,18 @@ government_types:
           quote: '6 Elected Assembly Members (3 year terms)'
           citation: 'City and Borough of Sitka, Assembly'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan:
@@ -324,7 +368,18 @@ government_types:
           quote: 'The mayor and councilmen shall be elected for terms of three years, and shall serve thereafter until their respective successors are elected and qualify;'
           citation: 'Ketchikan City Charter § 10-2'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_ketchikan'
         track_set: 'ak_muni_local'
         partisan:
@@ -402,7 +457,18 @@ government_types:
           quote: 'The mayor and councilmen shall be elected for terms of three years, and shall serve thereafter until their respective successors are elected and qualify;'
           citation: 'Ketchikan City Charter § 10-2'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_ketchikan'
         track_set: 'ak_muni_local'
         partisan:
@@ -500,7 +566,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_charter'
         track_set: 'ak_muni_local'
         partisan:
@@ -547,7 +624,18 @@ government_types:
           quote: 'The mayor of a borough or first class city is elected at large. The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
           citation: 'AS 29.20.230(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:
@@ -613,7 +701,18 @@ government_types:
           quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
           citation: 'AS 29.20.150(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:
@@ -710,7 +809,18 @@ government_types:
           quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
           citation: 'AS 29.20.150(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:
@@ -882,7 +992,18 @@ government_types:
           quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
           citation: 'AS 29.20.150(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:

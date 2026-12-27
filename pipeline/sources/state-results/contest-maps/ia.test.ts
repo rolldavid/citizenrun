@@ -24,6 +24,11 @@ function office(
 
 const POLK = 'census:190153';
 const LINN = 'census:190113';
+const DUBUQUE = 'census:190061';
+const ADAIR = 'census:190001';
+const GREENE = 'census:190073';
+const HENRY = 'census:190087';
+const KOSSUTH = 'census:190109';
 const DES_MOINES = 'census:190201';
 const DM_SCHOOL = 'census:190301';
 const DMACC = 'census:190401';
@@ -37,6 +42,11 @@ const PARSE: ParseContext = {
     { key: 'state:IA', name: 'Iowa', kind: 'state', parentKey: null },
     { key: POLK, name: 'Polk County', kind: 'county', parentKey: 'state:IA' },
     { key: LINN, name: 'Linn County', kind: 'county', parentKey: 'state:IA' },
+    { key: DUBUQUE, name: 'Dubuque County', kind: 'county', parentKey: 'state:IA' },
+    { key: ADAIR, name: 'Adair County', kind: 'county', parentKey: 'state:IA' },
+    { key: GREENE, name: 'Greene County', kind: 'county', parentKey: 'state:IA' },
+    { key: HENRY, name: 'Henry County', kind: 'county', parentKey: 'state:IA' },
+    { key: KOSSUTH, name: 'Kossuth County', kind: 'county', parentKey: 'state:IA' },
     { key: DES_MOINES, name: 'Des Moines city', kind: 'city', parentKey: POLK },
     {
       key: DM_SCHOOL,
@@ -165,6 +175,41 @@ const PARSE: ParseContext = {
       'Polk County Hospital Trustees',
       'tiger:county:19153',
       POLK,
+    ),
+    office(
+      'ia-dubuque-hospital',
+      'hospital-district-board',
+      'Dubuque County Hospital Trustees',
+      'tiger:county:19061',
+      DUBUQUE,
+    ),
+    office(
+      'ia-adair-hospital',
+      'hospital-district-board',
+      'Adair County Hospital Trustees',
+      'tiger:county:19001',
+      ADAIR,
+    ),
+    office(
+      'ia-greene-hospital',
+      'hospital-district-board',
+      'Greene County Hospital Trustees',
+      'tiger:county:19073',
+      GREENE,
+    ),
+    office(
+      'ia-henry-hospital',
+      'hospital-district-board',
+      'Henry County Hospital Trustees',
+      'tiger:county:19087',
+      HENRY,
+    ),
+    office(
+      'ia-kossuth-hospital',
+      'hospital-district-board',
+      'Kossuth County Hospital Trustees',
+      'tiger:county:19109',
+      KOSSUTH,
     ),
     office(
       'ia-dmacc-d4',
@@ -353,6 +398,40 @@ describe('ia results contest map', () => {
         PARSE,
       ),
     ).toBe('ia-polk-ag-extension');
+    expect(
+      resolveOffice(
+        row('County Agricultural Extension Council To Fill a Vacancy', {
+          jurisdiction: 'Polk County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ia-polk-ag-extension');
+    expect(resolveOffice(row('Adair County Hospital Trustee'), PARSE)).toBe('ia-adair-hospital');
+    expect(resolveOffice(row('County Hospital Trustee', { jurisdiction: 'Greene' }), PARSE)).toBe(
+      'ia-greene-hospital',
+    );
+    expect(
+      resolveOffice(
+        row('County Hospital Trustee To Fill a Vacancy', { jurisdiction: 'Adair' }),
+        PARSE,
+      ),
+    ).toBe('ia-adair-hospital');
+    expect(
+      resolveOffice(row('County Hospital Board of Truestees', { jurisdiction: 'Kossuth' }), PARSE),
+    ).toBe('ia-kossuth-hospital');
+    expect(resolveOffice(row('Broadlawns Trustee', { jurisdiction: 'Polk' }), PARSE)).toBe(
+      'ia-polk-hospital',
+    );
+    expect(resolveOffice(row('Broadlawns Trustee', { jurisdiction: 'Dubuque' }), PARSE)).toBeNull();
+    expect(
+      resolveOffice(row('Sunnycrest Manor Hospital Trustee', { jurisdiction: 'Dubuque' }), PARSE),
+    ).toBe('ia-dubuque-hospital');
+    expect(
+      resolveOffice(row('Sunnycrest Manor Hospital Trustee', { jurisdiction: 'Polk' }), PARSE),
+    ).toBeNull();
+    expect(resolveOffice(row('Henry County Health Center Trustee'), PARSE)).toBe(
+      'ia-henry-hospital',
+    );
     expect(resolveOffice(row('Des Moines City Council At-Large'), PARSE)).toBe(
       'ia-des-moines-council-at-large',
     );

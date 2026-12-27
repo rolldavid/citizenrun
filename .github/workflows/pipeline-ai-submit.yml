@@ -53,6 +53,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
       AI_MINUTES_BUDGET_USD: ${{ vars.AI_MINUTES_BUDGET_USD }}
@@ -96,6 +99,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
     steps:
@@ -122,6 +128,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
     steps:
@@ -148,6 +157,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
     steps:
@@ -181,6 +193,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
     steps:
@@ -210,6 +225,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+      AI_KEY_1_BUDGET_USD: ${{ vars.AI_KEY_1_BUDGET_USD }}
+      AI_KEY_2_BUDGET_USD: ${{ vars.AI_KEY_2_BUDGET_USD }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
       AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
       AI_SUMMARY_BUDGET_USD: ${{ vars.AI_SUMMARY_BUDGET_USD }}

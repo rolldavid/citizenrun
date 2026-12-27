@@ -3,8 +3,10 @@
 // results page links for each election date, stored on S3 (PIPE-results-state, LA row). The
 // workbook's parts carry namespace prefixes and inline strings, which the shared streaming reader
 // cannot read, so its sheets are read here from the archive's XML.
+import { stripLaSeatCountNote } from '../../lib/la-seat-label.ts';
 import { parseXml } from '../../lib/xml.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { downloadExport } from './store.ts';
 import {
   ContestAccumulator,
@@ -13,7 +15,6 @@ import {
   sortTallies,
   withZip,
 } from './read.ts';
-import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -216,9 +217,6 @@ function closedPrimaryParty(qualifier: string | null): string | null {
 /** The municipality a qualifier ends with: `Town of Arcadia`, `District 1, Town of Arcadia`. */
 const MUNICIPALITY = /(?:^|, )(?<place>(?:city|town|village) of .+)$/iu;
 
-/** Seat-count note printed on Louisiana workbook qualifiers (`(5 to be elected)`). */
-const SEAT_COUNT_NOTE = /\s*\(\s*\d{1,2}\s+to\s+be\s+elected\s*\)/giu;
-
 function checkHeader(sheet: Sheet, date: string): void {
   const opening = sheet.rows.filter((row) => filled(row).length > 0).slice(0, 3);
   const texts = opening.map((row) => filled(row)[0] ?? '');
@@ -255,10 +253,7 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
       places.push(place);
     }
     const { office, qualifier: rawQualifier } = titleParts(titleText);
-    const qualifier =
-      rawQualifier === null
-        ? null
-        : rawQualifier.replace(SEAT_COUNT_NOTE, '').replace(/\s+/gu, ' ').trim() || null;
+    const qualifier = rawQualifier === null ? null : stripLaSeatCountNote(rawQualifier) || null;
     const parish =
       sheet.name === MULTI_PARISH_SHEET ? (places.length === 1 ? places[0] : null) : sheet.name;
     const contestParty = closedPrimaryParty(qualifier);

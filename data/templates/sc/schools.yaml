@@ -232,6 +232,78 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'clarendon-board-of-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Clarendon County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm'
+            quote: 'The Clarendon County School District must be governed by a board of trustees consisting of nine members, one member elected from each of nine single-member election districts.'
+            citation: 'Act 234 of 2024 (S. 738)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm'
+          quote: 'The Clarendon County School District must be governed by a board of trustees consisting of nine members, one member elected from each of nine single-member election districts.'
+          citation: 'Act 234 of 2024 (S. 738)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm'
+          quote: 'Members of the board of trustees shall be elected in nonpartisan elections conducted at the time of the general election for terms of four years.'
+          citation: 'Act 234 of 2024 (S. 738)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 21
+          source_url: https://www.scstatehouse.gov/code/t59c019.php
+          quote: The term of office of every elected trustee of a school district must commence one week following the certification of his election
+          citation: S.C. Code 59-19-315
+        schedule: 'sc_school_general'
+        track_set: 'sc_school_statement'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm'
+          quote: 'Members of the board of trustees shall be elected in nonpartisan elections conducted at the time of the general election for terms of four years.'
+          citation: 'Act 234 of 2024 (S. 738)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools'
+            citation: 'S.C. Code § 59-19-90(7)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
+            citation: 'S.C. Code § 59-19-90(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the single-member election district'
+            source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm'
+            quote: 'Each member of the board of trustees must be a qualified elector of the single-member election district from which elected.'
+            citation: 'Act 234 of 2024 (S. 738)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 statewide:
   - key: 'state-superintendent-of-education'
     office_type: 'state-education-board'

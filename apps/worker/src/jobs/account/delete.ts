@@ -2,6 +2,8 @@ import {
   appEvents,
   authIdentities,
   clearSharedUserMessages,
+  earlyMedia,
+  earlyMediaKeys,
   emailCodes,
   feedEvents,
   feedFeatures,
@@ -571,7 +573,7 @@ async function deletePersonObjects(
 }
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
-// prefixes; a reported post keeps its media and loses its preview images, a reported profile
+// prefixes, and the early files of posts that never came; a reported post keeps its media and loses its preview images, a reported profile
 // keeps its current avatar, and a child-safety report the originals a legal hold would copy. Objects
 // an active legal hold names already left the bucket (D-281).
 async function deleteObjects(
@@ -599,6 +601,19 @@ async function deleteObjects(
     objects += await deleteAccountPrefix(ctx, prefix, (key) =>
       kept.some((start) => key.startsWith(start)),
     );
+  }
+  // index: uploads_user, early_media_pkey
+  const early = await ctx.db
+    .select({ postId: earlyMedia.postId, mediaId: earlyMedia.mediaId, kind: uploads.kind })
+    .from(earlyMedia)
+    .innerJoin(uploads, eq(uploads.id, earlyMedia.uploadId))
+    .where(eq(uploads.userId, userId))
+    .orderBy(asc(earlyMedia.uploadId));
+  const earlyKeys = early
+    .flatMap((row) => earlyMediaKeys({ ...row, kind: row.kind === 'video' ? 'video' : 'photo' }))
+    .filter((key) => !kept.some((start) => key.startsWith(start)));
+  if (earlyKeys.length > 0) {
+    objects += await deleteAccountKeys(ctx, earlyKeys);
   }
   return objects;
 }

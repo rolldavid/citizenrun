@@ -592,11 +592,16 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Three members (IC 36-6-6-2); the seven-member boards of Marion County's townships, elected in
-      # 2028, are local exceptions on this entry (their names are shared with other townships).
+      # Three members outside Marion County (IC 36-6-6-2(a)); Marion County's nine townships elect
+      # five-member boards in 2028 under IC 36-6-6-2(b) via the separate entry below.
       - key: township-board
         office_type: township-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - '18097'
         title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
@@ -612,6 +617,93 @@ government_types:
           source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
           quote: At the time of electing township trustees, the voters of the several townships shall elect a township board consisting of three residents and qualified voters of the township.
           citation: IC 3-10-2-13; IC 36-6-6-2
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+          quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
+          citation: IC 3-10-2-13; IC 36-6-6-3
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.in.gov/sboa/files/TWPCH-05-2021.pdf
+          quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
+          citation: IC 3-10-2-13
+        schedule: in_muni_township
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+          quote: A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/TWPCH-05-2021.pdf
+            quote: 'To make appropriations and establish tax rates and levies for the ensuing year (no later than November 1) with notice given by the trustee.'
+            citation: IC 6-1.1-17-5
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+            quote: 'The township board shall set the compensation of all officers and employees of the township.'
+            citation: IC 36-6-6-10
+        pay:
+          local: true
+          set_by: township_board
+          source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+          quote: 'The township board shall set the compensation of all officers and employees of the township.'
+          citation: IC 36-6-6-10
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+            quote: A member shall reside in the township in which he was elected.
+            citation: IC 36-6-6-3
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Five-member township boards in Marion County (FIPS 18097: Center, Decatur, Franklin,
+      # Lawrence, Perry, Pike, Warren, Washington, and Wayne townships), elected in 2028.
+      - key: marion-township-board
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - '18097'
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The township board in a county containing a consolidated city shall consist of five (5) members elected under IC 3-10-2-13 by the voters of each township.'
+            citation: IC 36-6-6-2(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The township board in a county containing a consolidated city shall consist of five (5) members elected under IC 3-10-2-13 by the voters of each township.'
+          citation: IC 36-6-6-2(b)
         stagger: []
         term_years:
           value: 4

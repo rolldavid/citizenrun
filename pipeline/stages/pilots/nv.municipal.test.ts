@@ -589,9 +589,14 @@ describe('Nevada statute pass, municipal', () => {
       'Yerington City Charter § 5.090(3)',
     ]);
     expect(yerington === null ? null : termStartDate(yerington.value, 2026)).toBe('2026-12-07');
-    // A term that begins at a council meeting has no rule: Las Vegas (Charter 5.100(3)) and the
-    // general-law cities (NRS 293C.387(8)).
-    expect(entry('las-vegas-mayor').term_start).toBeNull();
-    expect(entry('mayor').term_start).toBeNull();
+    // Las Vegas (Charter 5.100) and general-law cities (NRS 293C.387(8)) start at the first
+    // regular council meeting after the canvass, expressed as a post-election window through Dec 31.
+    const nvWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 8 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    };
+    expect(entry('las-vegas-mayor').term_start?.value).toEqual(nvWindow);
+    expect(entry('mayor').term_start?.value).toEqual(nvWindow);
   });
 });

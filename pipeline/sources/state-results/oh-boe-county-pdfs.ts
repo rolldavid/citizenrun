@@ -162,6 +162,8 @@ const TOTAL_VOTES_RE =
 const SKIP_SUMMARY_LINE_RE =
   /^(?:Overvotes?|Undervotes?|Cast\s+Votes|Registered\s+Voters|Ballots\s+Cast|Precincts\s+Reporting|Page\s+\d+|Summary\s+Results|Official\s+Results|Official\s+Canvass|Run\s+Time|Run\s+Date|STATISTICS|TURNOUT)\b/iu;
 const WRITE_IN_RE = /^(?:Write[\s-]?In(?:s|\s+Totals?)?|Unresolved\s+Write[\s-]?In)\b/iu;
+const NON_CANDIDATE_PLACEHOLDER_RE =
+  /^(?:No\s+Valid\s+Petitions?\s+Filed|No\s+Valid\s+Petition|No\s+Petitions?\s+Filed|No\s+Candidates?\s+Filed|No\s+Valid\s+Candidates?(?:\s+Filed)?|No\s+Certified\s+Candidates?|No\s+Candidate|No\s+One\s+Filed|None\s+Filed|No\s+Filing)\b/iu;
 
 // Candidate line: `<Name> [(D|R|I|NP)] <votes> [<pct>%]`
 const CANDIDATE_LINE_RE = /^(.+?)\s+([\d,]+)(?:\s+(\d{1,3}(?:\.\d{1,2})?%))?$/u;
@@ -351,6 +353,9 @@ export function parseOhBoeResultPages(
       const votes = parseIntVotes(candMatch[2]);
       if (WRITE_IN_RE.test(rawLabel)) {
         writeInVotes += votes;
+        continue;
+      }
+      if (NON_CANDIDATE_PLACEHOLDER_RE.test(rawLabel)) {
         continue;
       }
       if (BALLOT_ISSUE_CHOICE_RE.test(rawLabel)) {

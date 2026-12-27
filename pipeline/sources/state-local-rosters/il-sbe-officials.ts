@@ -165,7 +165,7 @@ const TOWN_STATE_ZIP_OR_COMMA_RE = /^(?:,|.+,\s*(?:IL|Il|Illinois)\s*\d{0,5}(?:-
 
 function canonicalPartyOfficerTitle(rawTitle: string): string {
   const cleaned = words(rawTitle);
-  if (/chair/iu.test(cleaned) && !/vice/iu.test(cleaned)) {
+  if (/^(?:county\s+)?chair(?:man|woman|person)?$/iu.test(cleaned)) {
     return 'County Party Chair';
   }
   return titleCasePlace(cleaned);

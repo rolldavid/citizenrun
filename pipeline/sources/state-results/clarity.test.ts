@@ -488,6 +488,15 @@ describe('the Clarity sources', () => {
     const list = await loadClarityElections();
     expect(list.length).toBeGreaterThan(0);
     expect(list.some((e) => e.state === 'CO' && e.county_fips === null)).toBe(true);
+    expect(
+      list.some(
+        (e) =>
+          e.state === 'TX' &&
+          e.county_fips === '48141' &&
+          e.election_date === '2026-12-12' &&
+          e.site_url === 'https://results.enr.clarityelections.com/TX/El_Paso/127876/',
+      ),
+    ).toBe(true);
     const today = new Date().toISOString().slice(0, 10);
     expect(list.every((e) => e.found_on_read <= today)).toBe(true);
     // The file lists Enhanced Voting sites beside Clarity's.
@@ -1089,6 +1098,36 @@ describe('a results source that serves several states', () => {
         'https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json',
       ),
     ).toBeNull();
+    expect(
+      clarityCountyFromUrl(
+        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
+      ),
+    ).toBe("O'Brien");
+    expect(
+      clarityCountyFromUrl(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/json/en/summary.json',
+      ),
+    ).toBe("O'Brien");
+    expect(isClaritySite("https://electionresults.iowa.gov/IA/O'Brien/127148/")).toBe(true);
+    expect(
+      clarityExportState(
+        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
+      ),
+    ).toBe('IA');
+    expect(
+      ClarityElectionsSchema.safeParse([
+        {
+          state: 'IA',
+          county_fips: '19141',
+          election_date: '2026-11-03',
+          kind: '2026 General Election',
+          site_url: "https://electionresults.iowa.gov/IA/O'Brien/127148/",
+          found_on:
+            'https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json',
+          found_on_read: '2026-12-26',
+        },
+      ]).success,
+    ).toBe(true);
 
     // End-to-end summary.json fallback for county sites preserves county jurisdiction (Arapahoe CO, Monmouth NJ).
     const arapahoeSite = 'https://results.enr.clarityelections.com/CO/Arapahoe/122424/';
@@ -1251,5 +1290,21 @@ describe('a results source that serves several states', () => {
     );
     const generalTallies = parseClarityDetailXml(generalXml, 'county');
     expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
+  });
+
+  it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
+    const nySource = enhancedVotingSource('NY');
+    expect(nySource.backfillListedDates).toBe(true);
+    const list = await loadClarityElections();
+    const ny2026 = new Set(
+      list
+        .filter((entry) => entry.state === 'NY' && entry.election_date === '2026-11-03')
+        .map((entry) => entry.county_fips),
+    );
+    for (const fips of ['36009', '36019', '36021', '36045', '36051', '36053', '36079', '36105']) {
+      expect(ny2026.has(fips), fips).toBe(true);
+    }
+    // Dutchess is unofficial on Enhanced Voting and must not be registered.
+    expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
   });
 });

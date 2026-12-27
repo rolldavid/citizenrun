@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
+  contestTitleWordMismatch,
   foldSeatLabel,
   foldUnitName,
   inventoryKey,
@@ -12,7 +13,7 @@ import {
   resolveInventoryContest,
   unitIndex,
 } from './resolve.ts';
-import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
+import type { ContestTitleMismatch, InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
 import { loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
 
@@ -1071,5 +1072,126 @@ describe('resolveInventoryContest', () => {
         'ZZ',
       ),
     ).toMatchObject({ reason: 'label_unreadable' });
+  });
+
+  it('cleans Louisiana justice of the peace and constable ballot labels and resolves consolidated parishes', () => {
+    const laJpRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Justices?(?:\\(s\\))? of the Peace$',
+      office_type_id: 'justice-of-the-peace',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Justice of the Peace',
+    });
+    const laConstableRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Constable(?:\\(s\\))?$',
+      office_type_id: 'county-row-other',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Constable',
+      match_title: true,
+    });
+    const laUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:105701',
+        kind: 'county',
+        name: 'Ascension Parish',
+        folded: 'ascension parish',
+        countyGeoids: ['22005'],
+        active: true,
+      },
+      {
+        key: 'census:166054',
+        kind: 'city',
+        name: 'Baton Rouge city',
+        folded: 'baton rouge city',
+        countyGeoids: ['22033'],
+        active: true,
+      },
+    ];
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Justice(s) of the Peace',
+          districtText: '1st Justice Court (2 to be elected)',
+          jurisdictionText: 'Ascension',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:105701|justice-of-the-peace|district-1',
+      label: 'DISTRICT 1',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Constable',
+          districtText: 'JOP Ward 2, District 1',
+          jurisdictionText: 'East Baton Rouge',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:166054|county-row-other|ward-2-district-1',
+      label: 'WARD 2, DISTRICT 1',
+    });
+  });
+
+  it('reports role-word mismatches without refusing the match', () => {
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Supervisor'),
+    ).toEqual({
+      contestRole: 'council',
+      officeRole: 'supervisor',
+    });
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Council'),
+    ).toBeNull();
+    expect(
+      contestTitleWordMismatch('ADAMS COUNTY CLERK', 'Adams County Clerk-Recorder'),
+    ).toBeNull();
+    expect(contestTitleWordMismatch('ADAMS COUNTY RECORDER', 'Adams County Clerk')).toBeNull();
+    expect(contestTitleWordMismatch('FIXTURE TOWN BOARD', 'Fixture town Supervisor')).toBeNull();
+
+    const wrongTarget = office({
+      slug: 'zz-fixtureville-supervisor',
+      identity: 'census:900010|town-supervisor|tiger:cousub:9900100001',
+      office_type_id: 'city-council',
+      title: 'Fixtureville Supervisor',
+    });
+    const reported: ContestTitleMismatch[] = [];
+    const resolved = resolveInventoryContest(group({}), {
+      rules: RULES,
+      units: UNITS,
+      offices: [wrongTarget],
+      state: 'ZZ',
+      onTitleMismatch: (m) => reported.push(m),
+    });
+    expect(resolved).toEqual({
+      officeSlug: 'zz-fixtureville-supervisor',
+      key: 'ZZ|census:900010|city-council|all',
+      titleMismatch: {
+        contestRole: 'council',
+        officeRole: 'supervisor',
+        contestText: 'CITY OF FIXTUREVILLE COUNCIL',
+        officeTitle: 'Fixtureville Supervisor',
+        officeSlug: 'zz-fixtureville-supervisor',
+        key: 'ZZ|census:900010|city-council|all',
+      },
+    });
+    expect(reported).toHaveLength(1);
   });
 });

@@ -92,6 +92,75 @@ const MT_NON_SEAT_CHOICE = /^(?:yes|no|for|against|retain|do not retain)$/iu;
 const MT_QUESTION_HEADING =
   /\b(?:ballot\s+issue|constitutional|initiative|referendum|mill\s+levy|levy|bond|study\s+commission|local\s+government\s+review|shall\s+|question\b)\b/iu;
 
+const MT_NON_ELECTED_POST = /^(?:county\s+)?elections?\s+administrator$/iu;
+const MT_TERM_TAIL =
+  /(?<tail>\s*(?:\((?:(?:\d+[- ]year\s+)?unexpired\s+term|partial\s+term|short\s+term|\d+[- ]year\s+term)\)|(?:-|–|—)?\s*(?:(?:\d+[- ]year\s+)?unexpired\s+term|partial\s+term|short\s+term)))$/iu;
+const MT_CLERK_AND_RECORDER = /\b(county\s+)?clerk\s+(?:and|&)\s+recorder\b/giu;
+const MT_ELECTED_POST_HINT =
+  /\b(?:sheriff|coroner|attorney|clerk|recorder|treasurer|assessor|surveyor|auditor|public\s+administrator|superintendent|supt\.?|commissioner|justice\s+of\s+the\s+peace)\b/iu;
+
+/**
+ * Splits a Montana consolidated county ballot heading (such as
+ * `COUNTY CLERK & RECORDER/AUDITOR/SURVEYOR` or `COUNTY TREASURER & SUPT OF SCHOOLS`) into its
+ * constituent elected office headings. Preserves `CLERK & RECORDER` / `CLERK AND RECORDER` as one
+ * post, drops non-elected `ELECTION ADMINISTRATOR` suffixes, and re-attaches any term qualifier
+ * (such as `(UNEXPIRED TERM)`) to each split office.
+ */
+export function splitMtJoinedCountyTitle(contestName: string): readonly string[] {
+  const cleaned = contestName.replace(/\s+/gu, ' ').trim();
+  if (cleaned === '' || (!cleaned.includes('/') && !cleaned.includes('&'))) {
+    return [cleaned];
+  }
+  const tailMatch = MT_TERM_TAIL.exec(cleaned);
+  const tail = tailMatch?.groups?.['tail'] ?? '';
+  const body = tail !== '' ? cleaned.slice(0, cleaned.length - tail.length).trim() : cleaned;
+
+  const placeholders: string[] = [];
+  const protectedBody = body.replace(MT_CLERK_AND_RECORDER, (match) => {
+    const idx = placeholders.push(match) - 1;
+    return `__MT_CAR_${String(idx)}__`;
+  });
+  const restore = (text: string): string =>
+    text.replace(/__MT_CAR_(\d+)__/gu, (_, rawIdx: string) => placeholders[Number(rawIdx)] ?? '');
+
+  const slashParts = protectedBody
+    .split(/\s*\/\s*/u)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+
+  const rawParts: string[] = [];
+  for (const part of slashParts) {
+    if (part.includes('&')) {
+      const ampParts = part
+        .split(/\s*&\s*/u)
+        .map((piece) => piece.trim())
+        .filter((piece) => piece !== '');
+      if (
+        ampParts.length >= 2 &&
+        ampParts.every((piece) => MT_ELECTED_POST_HINT.test(restore(piece)))
+      ) {
+        rawParts.push(...ampParts);
+        continue;
+      }
+    }
+    rawParts.push(part);
+  }
+
+  const expanded: string[] = [];
+  const seen = new Set<string>();
+  for (const part of rawParts) {
+    const restored = restore(part).replace(/\s+/gu, ' ').trim();
+    if (restored === '' || MT_NON_ELECTED_POST.test(restored)) continue;
+    const withTail = `${restored}${tail}`.replace(/\s+/gu, ' ').trim();
+    const key = withTail.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      expanded.push(withTail);
+    }
+  }
+  return expanded.length > 0 ? expanded : [cleaned];
+}
+
 /** The county-all results URL for one Montana county (`cty=01`..`56`). */
 export function mtCountyUrl(code: string): string {
   return `${MT_HOST}/ResultsSW.aspx?type=CTYALL&cty=${code}&map=CTY`;
@@ -227,8 +296,20 @@ export function parseMtHtml(
     ) {
       return;
     }
+    const expandedTitles =
+      countyName !== null ? splitMtJoinedCountyTitle(contestName) : [contestName];
+    const isJointSplit = expandedTitles.length > 1;
     for (const contest of byParty.values()) {
-      tallies.push(contest.tally(sourceId, countyName));
+      const base = contest.tally(sourceId, countyName);
+      for (const title of expandedTitles) {
+        tallies.push(
+          isJointSplit
+            ? { ...base, contestName: title, jointContestKey: contestName }
+            : title !== base.contestName
+              ? { ...base, contestName: title }
+              : base,
+        );
+      }
     }
   });
   return sortTallies(tallies);
@@ -320,7 +401,7 @@ export const mtCountyResults: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   countyScoped: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   expectedExportUrls(): readonly string[] {
     return MT_COUNTIES.map((county) => mtCountyUrl(county.code));

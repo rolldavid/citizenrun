@@ -77,6 +77,9 @@ describe('SmartResults URL & status helpers', () => {
   it('identifies livevoterturnout.com hosts and summary URLs', () => {
     expect(isSmartResultsHost('https://www.livevoterturnout.com/boone-mo/')).toBe(true);
     expect(isSmartResultsHost('https://livevoterturnout.com/sedgwick-ks/summary_1.xml')).toBe(true);
+    expect(
+      isSmartResultsHost('https://liveresults.boe.ohio.gov/ENR/starkohenr/7/summary_7.xml'),
+    ).toBe(true);
     expect(isSmartResultsHost('https://example.gov/summary_1.xml')).toBe(false);
 
     expect(

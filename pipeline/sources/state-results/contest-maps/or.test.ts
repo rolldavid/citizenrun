@@ -32,6 +32,30 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Central Lincoln People’s Utility District',
     parentKey: null,
   },
+  {
+    key: 'census:154595',
+    kind: 'special_district',
+    name: 'Baker Rural Fire Protection District',
+    parentKey: null,
+  },
+  {
+    key: 'census:154902',
+    kind: 'special_district',
+    name: 'Mount Angel Rural Fire Protection District',
+    parentKey: null,
+  },
+  {
+    key: 'census:182472',
+    kind: 'school_district',
+    name: 'North Wasco County School District 21',
+    parentKey: null,
+  },
+  {
+    key: 'census:111779',
+    kind: 'special_district',
+    name: 'Port of The Dalles',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -206,6 +230,42 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 5,
     placeholder: false,
   },
+  {
+    slug: 'or-baker-rfpd-pos-1',
+    title: 'Baker Rural Fire Protection District Board of Directors, Position 1',
+    jurisdictionKey: 'census:154595',
+    districtKey: 'parent_fallback:census:154595:position-1',
+    officeTypeId: 'fire-district-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'or-mount-angel-rfpd',
+    title: 'Mount Angel Rural Fire Protection District Board of Directors',
+    jurisdictionKey: 'census:154902',
+    districtKey: 'census:154902',
+    officeTypeId: 'fire-district-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'or-north-wasco-sd-21-zone-3',
+    title: 'North Wasco County School District 21 Board, Zone 3',
+    jurisdictionKey: 'census:182472',
+    districtKey: 'parent_fallback:census:182472:zone-3',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'or-port-of-the-dalles',
+    title: 'Port of The Dalles Board of Commissioners',
+    jurisdictionKey: 'census:111779',
+    districtKey: 'census:111779',
+    officeTypeId: 'special-district-other',
+    seats: 5,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -255,6 +315,41 @@ describe('OR results contest map', () => {
       'or-portland-council-2',
     );
     expect(resolveOffice(row('Central Lincoln PUD Director, Zone 3'), PARSE)).toBe('or-pud');
+  });
+
+  it('resolves Oregon special-district and school board May 2023/2025 contests and excludes Mount Angel RFPD', () => {
+    expect(
+      resolveOffice(
+        row('Baker Rural Fire Protection District Director Position 14 Year Term', {
+          election_date: '2023-05-16',
+        }),
+        PARSE,
+      ),
+    ).toBe('or-baker-rfpd-pos-1');
+    expect(
+      resolveOffice(
+        row('North Wasco County SD 21 Director, Zone 3', { election_date: '2023-05-16' }),
+        PARSE,
+      ),
+    ).toBe('or-north-wasco-sd-21-zone-3');
+    expect(
+      resolveOffice(
+        row('Port of The Dalles Commissioner, Position 2', { election_date: '2025-05-20' }),
+        PARSE,
+      ),
+    ).toBe('or-port-of-the-dalles');
+    // Mount Angel RFPD dissolves December 31, 2026 and must never map to an office.
+    expect(
+      resolveOffice(
+        row('Mount Angel Rural Fire Protection District Director, Position 1', {
+          election_date: '2023-05-16',
+        }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Mt. Angel RFPD, Position 3', { election_date: '2025-05-20' }), PARSE),
+    ).toBeNull();
   });
 
   it('rejects presidential, ballot measures, precinct committeepersons, and wrong state', () => {

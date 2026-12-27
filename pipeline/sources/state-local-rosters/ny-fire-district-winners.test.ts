@@ -1,0 +1,288 @@
+import { describe, expect, it } from 'vitest';
+import { looksPersonal } from '@citizenrun/shared';
+import {
+  NY_FIRE_DISTRICT_WINNERS_2026,
+  NyFireWinnersFileSchema,
+  SOURCE_IDS,
+  loadNyFireDistrictWinners2026,
+  readNyFireDistrictWinners2026,
+  rowsFromNyFireDistrictWinners2026,
+} from './ny-fire-district-winners.ts';
+import { placeDirectoryRows } from '../../stages/s09-local.ts';
+import type { DirectoryHolder } from '../../stages/local/state.ts';
+import type { BodyOffice } from '../../stages/local/bodies.ts';
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { jurisdiction as rowJurisdiction, office as rowOffice } from '../../bundle/testing/rows.ts';
+
+function toDirectoryHolder(
+  row: ReturnType<typeof rowsFromNyFireDistrictWinners2026>['rows'][number],
+): DirectoryHolder {
+  return {
+    directory: row.directory,
+    unit_name: row.unit.name,
+    unit_county: row.unit.county,
+    unit_kind: row.unit.kind,
+    office_title: row.officeTitle,
+    body_name: row.bodyName,
+    seat: row.seat,
+    name: row.holder?.full ?? null,
+    first: row.holder?.first ?? null,
+    middle: row.holder?.middle ?? null,
+    last: row.holder?.last ?? null,
+    suffix: row.holder?.suffix ?? null,
+    role: row.role,
+    term_start: row.termStart,
+    term_end: row.termEnd,
+    term_years: row.termYears,
+    body_size: row.bodySize,
+    meeting_schedule: row.meetingSchedule,
+    unit_site: row.unitSite,
+    body_page: row.bodyPage,
+    source_url: row.sourceUrl,
+    quote: row.quote,
+    read_on: row.readOn,
+    ...(row.asOf ? { as_of: row.asOf } : {}),
+  };
+}
+
+describe('New York December 8, 2026 fire district winners', () => {
+  it('loads and validates all 42 winners across 37 fire districts with first day 2027-01-01', async () => {
+    const file = await loadNyFireDistrictWinners2026();
+    expect(SOURCE_IDS).toEqual(['ny-fire-district-winners-2026']);
+    expect(file.state).toBe('NY');
+    expect(file.election_date).toBe('2026-12-08');
+    expect(file.winners).toHaveLength(42);
+    expect(new Set(file.winners.map((w) => w.census_key)).size).toBe(37);
+    expect(file.continuing_members).toHaveLength(4);
+    expect(file.held_undated.map((h) => h.district)).toEqual([
+      'West Crescent Fire District',
+      'Le Roy Fire District',
+      'Brewster-Southeast Joint Fire District',
+    ]);
+
+    for (const w of file.winners) {
+      expect(w.term_start, w.district).toBe('2027-01-01');
+      expect(looksPersonal(w.name), w.name).toBe(false);
+      expect(looksPersonal(w.quote), w.quote).toBe(false);
+    }
+
+    // North West Fire District's certificate prints 2032 in error; five years from 2027-01-01 end 2031-12-31.
+    const northWest = file.winners.find((w) => w.census_key === 'census:153133');
+    expect(northWest?.name).toBe('Edward Coakley');
+    expect(northWest?.term_end).toBe('2031-12-31');
+
+    // Unexpired terms preserve exact statutory end dates.
+    const termEnds = new Map(file.winners.map((w) => [`${w.district}|${w.name}`, w.term_end]));
+    expect(termEnds.get('Highland Fire District|Terry B. Elia')).toBe('2028-12-31');
+    expect(termEnds.get('Hughsonville Fire District|Thomas Gallman, Sr.')).toBe('2028-12-31');
+    expect(termEnds.get('Patchogue Fire District|Ryan McGarry')).toBe('2028-12-31');
+    expect(termEnds.get('Speigletown Fire District|Vincent DeRubertis')).toBe('2029-12-31');
+    expect(termEnds.get('New Castle Fire District 1|John Gonzalez')).toBe('2027-12-31');
+
+    // Districts whose notices omit term length keep term_end null rather than guessing.
+    expect(termEnds.get('Greenfield Fire District|Joe Russo')).toBeNull();
+    expect(termEnds.get('Montrose Fire District|Robert Lockwood')).toBeNull();
+    expect(termEnds.get('Brighton Fire District|Richard (Jamie) Garrett III')).toBeNull();
+  });
+
+  it('produces 46 clean contact-free rows and never emits held undated districts', async () => {
+    const read = await readNyFireDistrictWinners2026({ today: '2026-12-26' });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+
+    expect(read.directory).toBe(NY_FIRE_DISTRICT_WINNERS_2026.key);
+    expect(read.rows).toHaveLength(46);
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.counts.documents).toBe(37);
+    expect(read.counts.holders).toBe(46);
+
+    const emittedDistricts = new Set(read.rows.map((r) => r.unit.name));
+    expect(emittedDistricts.has('West Crescent Fire District')).toBe(false);
+    expect(emittedDistricts.has('Le Roy Fire District')).toBe(false);
+    expect(emittedDistricts.has('Brewster-Southeast Joint Fire District')).toBe(false);
+  });
+
+  it('rejects any winner row that collides with held_undated or leaks personal contact text', async () => {
+    const file = await loadNyFireDistrictWinners2026();
+    const sample = file.winners[0];
+    expect(sample).toBeDefined();
+    if (sample === undefined) return;
+    const withHeldWinner = {
+      ...file,
+      winners: [
+        ...file.winners,
+        {
+          ...sample,
+          census_key: 'census:206897',
+          district: 'West Crescent Fire District',
+          county: 'Saratoga',
+          name: 'Alex Sample',
+        },
+      ],
+    };
+    expect(NyFireWinnersFileSchema.safeParse(withHeldWinner).success).toBe(false);
+
+    const withContact = {
+      ...file,
+      winners: [
+        {
+          ...sample,
+          quote: 'Andrew Rice, 123 Main Street, Baldwinsville NY 13027, elected Fire Commissioner.',
+        },
+      ],
+    };
+    expect(NyFireWinnersFileSchema.safeParse(withContact).success).toBe(false);
+  });
+
+  it('holds all 42 winners before January 1, 2027 and seats all 42 onto Board of Fire Commissioners on January 1, 2027', async () => {
+    const file = await loadNyFireDistrictWinners2026();
+    const { rows } = rowsFromNyFireDistrictWinners2026(file);
+    const directoryRows = rows.map(toDirectoryHolder);
+
+    // Build Census county + fire district units (including the Montgomery County Fort Hunter
+    // namesake census:153066 alongside Albany County census:152862) and both fire-district offices.
+    const counties = [...new Set([...file.winners.map((w) => w.county), 'Montgomery'])];
+    const countyUnits = new Map<string, BJurisdiction>();
+    const units: BJurisdiction[] = [];
+    for (const [idx, county] of counties.entries()) {
+      const key = `census:360${String(idx + 10)}`;
+      const unit = rowJurisdiction(key, {
+        state: 'NY',
+        kind: 'county',
+        name: `${county} County`,
+        parent_key: 'state:NY',
+        population: 100_000,
+        census_active: true,
+      });
+      countyUnits.set(county, unit);
+      units.push(unit);
+    }
+
+    const districtEntries = new Map<string, { district: string; county: string }>();
+    for (const w of file.winners) {
+      districtEntries.set(w.census_key, { district: w.district, county: w.county });
+    }
+    // Namesake trap: Fort Hunter Fire District in Montgomery County must never receive Albany's winner.
+    districtEntries.set('census:153066', {
+      district: 'Fort Hunter Fire District',
+      county: 'Montgomery',
+    });
+
+    const offices: BodyOffice[] = [];
+    const records = new Map<string, BOffice>();
+    for (const [key, { district, county }] of districtEntries) {
+      const parentKey = countyUnits.get(county)?.source_key ?? 'state:NY';
+      units.push(
+        rowJurisdiction(key, {
+          state: 'NY',
+          kind: 'special_district',
+          name: district,
+          parent_key: parentKey,
+          population: null,
+          census_active: true,
+        }),
+      );
+      const slugBase = `ny-${key.slice(7)}`;
+      const boardSlug = `${slugBase}-board-of-fire-commissioners`;
+      const treasurerSlug = `${slugBase}-treasurer`;
+      const boardRecord = rowOffice(boardSlug, {
+        jurisdiction_key: key,
+        district_key: `county_approx:${key}`,
+        office_type_id: 'fire-district-board',
+        title: `${district} Board of Fire Commissioners`,
+        placeholder: false,
+        seats: 5,
+        body_size: 5,
+        term_years: 5,
+        partisan: false,
+      });
+      const treasurerRecord = rowOffice(treasurerSlug, {
+        jurisdiction_key: key,
+        district_key: `county_approx:${key}`,
+        office_type_id: 'special-district-other',
+        title: `${district} Treasurer`,
+        placeholder: false,
+        seats: 1,
+        body_size: 1,
+        term_years: 3,
+        partisan: false,
+      });
+      records.set(boardSlug, boardRecord);
+      records.set(treasurerSlug, treasurerRecord);
+      offices.push(
+        {
+          slug: boardSlug,
+          jurisdictionKey: key,
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          label: null,
+          title: boardRecord.title,
+        },
+        {
+          slug: treasurerSlug,
+          jurisdictionKey: key,
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          label: null,
+          title: treasurerRecord.title,
+        },
+      );
+    }
+
+    // On December 31, 2026: 0 winners seated prematurely; only the 4 continuing Mayfield FD 2
+    // commissioners are current.
+    const dec31 = placeDirectoryRows({
+      rows: directoryRows,
+      outcomes: { [NY_FIRE_DISTRICT_WINNERS_2026.key]: 'ok' },
+      attemptedAt: { [NY_FIRE_DISTRICT_WINNERS_2026.key]: '2026-12-26T14:00:00.000Z' },
+      units,
+      offices,
+      records,
+      checkedAt: '2026-12-26T14:00:00.000Z',
+      today: '2026-12-31',
+    });
+    expect(dec31.holdings).toHaveLength(4);
+    expect(
+      dec31.holdings.every((h) => h.officeKey === 'ny-183967-board-of-fire-commissioners'),
+    ).toBe(true);
+
+    // On January 1, 2027: all 42 winners + 4 continuing Mayfield FD 2 commissioners = 46 seated.
+    const jan1 = placeDirectoryRows({
+      rows: directoryRows,
+      outcomes: { [NY_FIRE_DISTRICT_WINNERS_2026.key]: 'ok' },
+      attemptedAt: { [NY_FIRE_DISTRICT_WINNERS_2026.key]: '2026-12-26T14:00:00.000Z' },
+      units,
+      offices,
+      records,
+      checkedAt: '2026-12-26T14:00:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(jan1.holdings).toHaveLength(46);
+    expect(jan1.listed).toEqual([]);
+
+    // Every holding targets a Board of Fire Commissioners, never a Treasurer office.
+    expect(jan1.holdings.every((h) => h.officeKey.endsWith('-board-of-fire-commissioners'))).toBe(
+      true,
+    );
+
+    // All 42 Dec 8 winners carry first day 2027-01-01.
+    const seatedWinners = jan1.holdings.filter((h) => h.since === '2027-01-01');
+    expect(seatedWinners).toHaveLength(42);
+
+    // Mayfield Fire District 2 seats all 5 of 5 commissioners (1 winner + 4 continuing members).
+    const mayfield = jan1.holdings.filter(
+      (h) => h.officeKey === 'ny-183967-board-of-fire-commissioners',
+    );
+    expect(mayfield).toHaveLength(5);
+
+    // Fort Hunter Albany (census:152862) receives Leonard Warner; Montgomery namesake (census:153066) gets 0.
+    expect(
+      jan1.holdings
+        .filter((h) => h.officeKey === 'ny-152862-board-of-fire-commissioners')
+        .map((h) => h.name),
+    ).toEqual(['Leonard Warner']);
+    expect(
+      jan1.holdings.filter((h) => h.officeKey === 'ny-153066-board-of-fire-commissioners'),
+    ).toEqual([]);
+  });
+});

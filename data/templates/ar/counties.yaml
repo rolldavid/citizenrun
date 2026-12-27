@@ -295,6 +295,15 @@ government_types:
           quote: 'County Judge: [Article 7, §29; Article 19, §4; A.C.A. §§14-14-1301, Amendment 95] Four year term of office'
           citation: 'Ark. Const. art. 7, § 29; Amendment 95; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -361,6 +370,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -422,6 +440,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -474,6 +501,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_quadrennial'
         track_set: 'ar_county_partisan'
         partisan:
@@ -605,6 +641,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -661,6 +706,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -786,6 +840,15 @@ government_types:
           quote: 'Surveyor; county surveyor for the term of two four (4) years, with such'
           citation: 'Ark. Const. art. 7, § 46, as amended by Amendment 95 (HJR 1027 of 2015)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -846,6 +909,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -921,6 +993,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -996,6 +1077,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -1071,6 +1161,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -1146,6 +1245,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -1210,6 +1318,15 @@ government_types:
           quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
           citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+          quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+          citation: 'Ark. Code § 21-1-102(a)(1)'
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:
@@ -1268,6 +1385,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1339,6 +1465,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1410,6 +1545,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1481,6 +1625,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1552,6 +1705,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1623,6 +1785,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1694,6 +1865,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1765,6 +1945,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1836,6 +2025,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1907,6 +2105,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -1978,6 +2185,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2049,6 +2265,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2120,6 +2345,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2191,6 +2425,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2262,6 +2505,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2333,6 +2585,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2404,6 +2665,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2475,6 +2745,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2546,6 +2825,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2617,6 +2905,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2688,6 +2985,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2759,6 +3065,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2830,6 +3145,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2901,6 +3225,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -2972,6 +3305,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -3043,6 +3385,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -3114,6 +3465,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:
@@ -3185,6 +3545,15 @@ statewide:
       quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
       citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://law.justia.com/codes/arkansas/title-21/chapter-1/subchapter-1/section-21-1-102/'
+      quote: 'The terms of office of the Justices of the Supreme Court, all district officers, except state senators, all county officers, except members of the lower house of the General Assembly, and all township officers and road overseers, when road overseers are elected, shall begin on January 1 following their election.'
+      citation: 'Ark. Code § 21-1-102(a)(1)'
     schedule: 'ar_county_prosecutor'
     track_set: 'ar_county_prosecutor'
     partisan:

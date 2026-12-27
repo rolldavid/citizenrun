@@ -61,6 +61,26 @@ import {
   readAzPinalPrecinctCommitteemen,
   readAzYumaPrecinctCommitteemen,
 } from '../../../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
+  AZ_MARICOPA_JUSTICES,
+  readAzMaricopaJustices,
+} from '../../../sources/state-local-rosters/az-maricopa-justices.ts';
+import {
+  AZ_MARICOPA_SCHOOL_BOARDS,
+  readAzMaricopaSchoolBoards,
+} from '../../../sources/state-local-rosters/az-maricopa-school-boards.ts';
+import {
+  AZ_MARICOPA_NEWLY_ELECTED_BOARDS,
+  readAzMaricopaNewlyElectedBoards,
+} from '../../../sources/state-local-rosters/az-maricopa-newly-elected-boards.ts';
+import {
+  AZ_MOHAVE_SCHOOL_BOARDS,
+  readAzMohaveSchoolBoards,
+} from '../../../sources/state-local-rosters/az-mohave-school-boards.ts';
+import {
+  AZ_LAPAZ_DISTRICT_BOARDS,
+  readAzLapazDistrictBoards,
+} from '../../../sources/state-local-rosters/az-lapaz-district-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -72,6 +92,11 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_ASA_SHERIFFS.key, readAzAsaSheriffs],
   [AZ_MESA_COUNCIL.key, readAzMesaCouncil],
   [AZ_AZLEAGUE_MUNICIPAL.key, readAzAzleagueMunicipal],
+  [AZ_MARICOPA_JUSTICES.key, readAzMaricopaJustices],
+  [AZ_MARICOPA_SCHOOL_BOARDS.key, readAzMaricopaSchoolBoards],
+  [AZ_MARICOPA_NEWLY_ELECTED_BOARDS.key, (ctx) => readAzMaricopaNewlyElectedBoards(ctx)],
+  [AZ_MOHAVE_SCHOOL_BOARDS.key, (ctx) => readAzMohaveSchoolBoards(ctx)],
+  [AZ_LAPAZ_DISTRICT_BOARDS.key, (ctx) => readAzLapazDistrictBoards(ctx)],
   [
     AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
     (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),

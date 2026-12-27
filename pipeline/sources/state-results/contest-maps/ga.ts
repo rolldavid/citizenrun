@@ -29,14 +29,17 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|lib|d|r|l|np)\))+$/u;
 const SPECIAL_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:unexpired term|special(?: election)?|runoff|to fill (?:a )?vacancy|to succeed [a-z .'-]+)\)?)+$/u;
+  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:unexpired term|special(?: election)?|runoff|to fill (?:a )?vacancy|to succeed [a-z .'-]+)\)?|\s*\(s\))+$/u;
+const SPECIAL_PREFIX = /^special(?:\s+election)?(?:\s*[-:]\s*|\s+)/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bcommision(er|ers)?\b/gu, 'commission$1')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
+    .replace(SPECIAL_PREFIX, '')
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
     .replace(SPECIAL_TAIL, '')
@@ -212,6 +215,8 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   surveyor: { type: 'county-row-other', suffix: 'surveyor' },
   'solicitor-general': { type: 'district-attorney', suffix: 'solicitor-general' },
   'solicitor general': { type: 'district-attorney', suffix: 'solicitor-general' },
+  'solicitor general state court': { type: 'district-attorney', suffix: 'solicitor-general' },
+  'solicitor-general state court': { type: 'district-attorney', suffix: 'solicitor-general' },
   'state court solicitor': { type: 'district-attorney', suffix: 'solicitor-general' },
   'chief executive officer': { type: 'county-executive', suffix: 'chief executive officer' },
   ceo: { type: 'county-executive', suffix: 'chief executive officer' },
@@ -410,7 +415,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'county-commission-chair',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:board of commissioners )?(?:chair(?:man|person|woman) (?:of the )?(?:board of )?commissioners?|board of commissioners chair(?:man|person|woman))`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:(?:board of )?commissioners? )?(?:chair(?:man|person|woman)? (?:of the )?(?:board of )?commissioners?|board of commissioners chair(?:man|person|woman)?|chairman)`,
     ),
     resolve: (m, row, parse) => {
       const county = gaCounty(m.groups?.['county'] ?? '', row, parse);
@@ -432,7 +437,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'county-commission',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:board of (?:county )?commissioners|county commission(?:er)?)(?: (?:district|dist|post) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:board of (?:county )?commissioners|county commission(?:er)?|commissioner)(?: (?:district|dist|post) (?<n>\d{1,2})(?: post \d{1,2})?| (?<bare>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const county = gaCounty(m.groups?.['county'] ?? '', row, parse);
@@ -443,7 +448,10 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
           office.jurisdictionKey === county.key &&
           office.officeTypeId === 'county-commission',
       );
-      const n = readNumber(m, row);
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['n'] || m.groups?.['bare'] || '' },
+      }) as RegExpExecArray;
+      const n = readNumber(merged, row);
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, county.key, 'district', n)),
@@ -457,7 +465,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>clerk of superior court|superior court clerk|tax commissioner|solicitor[- ]general|state court solicitor|chief executive officer|ceo|sheriff|coroner|surveyor)`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>clerk of superior court|superior court clerk|tax commissioner|solicitor[- ]general state court|solicitor[- ]general|state court solicitor|chief executive officer|ceo|sheriff|coroner|surveyor)`,
     ),
     resolve: (m, row, parse) => {
       const named = m.groups?.['county'] ?? '';
@@ -498,7 +506,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school>[a-z .'-]+?) )?(?:county )?(?:board of education|school board)(?: member)?(?: (?:district|dist|post) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<school>[a-z .'-]+?) )?(?:county )?(?:board of education|school board|boe)(?: member)?(?: (?:district|dist|post) (?<n>\d{1,2})(?: post \d{1,2})?| (?<bare>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const school = gaSchoolDistrict(m.groups?.['school'] ?? '', row, parse);
@@ -509,7 +517,10 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
           office.jurisdictionKey === school.key &&
           office.officeTypeId === 'school-board',
       );
-      const n = readNumber(m, row);
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['n'] || m.groups?.['bare'] || '' },
+      }) as RegExpExecArray;
+      const n = readNumber(merged, row);
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, school.key, 'district', n)),

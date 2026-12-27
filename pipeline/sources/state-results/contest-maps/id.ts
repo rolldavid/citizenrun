@@ -98,6 +98,48 @@ function stripCityName(raw: string): string {
     .trim();
 }
 
+/**
+ * Extracts a magistrate judge's name from an Idaho retention ballot title such as
+ * `Retain Magistrate Jane Doe`, `Retain Magistrate Judge John Smith`,
+ * `Shall Magistrate Judge Jane Doe be retained in office?`, or `Magistrate Retention - Jane Doe`.
+ */
+export function parseIdRetainMagistrateTitle(contestName: string): string | null {
+  const cleaned = contestName.replace(/\s+/gu, ' ').trim();
+  const patterns: readonly RegExp[] = [
+    /^retain\s+magistrate(?:\s+judge)?\s*[:\-\u2013\u2014]?\s*(?<name>[A-Za-z][A-Za-z.' -]{2,80}?)(?:\s*\?|\s+in\s+office\??)?$/iu,
+    /^shall\s+(?:magistrate(?:\s+judge)?|judge)\s+(?<name>[A-Za-z][A-Za-z.' -]{2,80}?)\s+be\s+retained(?:\s+in\s+office)?\??$/iu,
+    /^(?:[A-Za-z .'-]+?\s+county\s+)?magistrate(?:\s+judge)?\s+retention\s*[:\-\u2013\u2014]\s*(?<name>[A-Za-z][A-Za-z.' -]{2,80}?)$/iu,
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.exec(cleaned);
+    const raw = match?.groups?.['name']?.replace(/^(?:hon\.?|judge|magistrate)\s+/iu, '').trim();
+    if (raw && raw.includes(' ')) return raw;
+  }
+  return null;
+}
+
+/**
+ * Extracts a district judge seat label such as `Seat Ada A`, `Seat Canyon B`, or `Seat 1` from
+ * an Idaho district judge ballot heading.
+ */
+export function extractIdDistrictSeatLabel(contestName: string): string | null {
+  const cleaned = contestName.replace(/\s+/gu, ' ').trim();
+  const match =
+    /(?:^|[,;\-\u2013\u2014]|\s)(seat\s+(?:[A-Za-z][A-Za-z.'-]+(?:\s+[A-Za-z][A-Za-z.'-]+)?\s+[A-Z0-9]{1,3}|[A-Z]|\d{1,2}[A-Z]?))(?=$|\s*[-–—,(]|\s+to\s+succeed\b)/iu.exec(
+      cleaned,
+    );
+  const raw = match?.[1]?.trim() ?? '';
+  if (raw === '') return null;
+  return raw
+    .split(/\s+/u)
+    .map((token) =>
+      token.length === 1
+        ? token.toUpperCase()
+        : `${token.slice(0, 1).toUpperCase()}${token.slice(1).toLowerCase()}`,
+    )
+    .join(' ');
+}
+
 export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'us-senate',
@@ -153,7 +195,7 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'district-judge',
     test: new RegExp(
-      String.raw`^(?:(?:(?:district judge|judge of the district court)(?:,? | - )?(?:dist(?:rict|\.)? 0*(?<n1>[1-7])|0*(?<n2>[1-7])(?:st|nd|rd|th) (?:judicial )?district|(?<w1>first|second|third|fourth|fifth|sixth|seventh) (?:judicial )?district))|(?:0*(?<n3>[1-7])(?:st|nd|rd|th)|(?<w2>first|second|third|fourth|fifth|sixth|seventh)) (?:judicial )?district judge|district 0*(?<n4>[1-7]) judge)(?:(?:,? | - )(?:seat .+|to succeed:? .+))?$`,
+      String.raw`^(?:(?:(?:district judge|judge of the district court)(?:,? | - )?(?:dist(?:rict|\.)? 0*(?<n1>[1-7])|0*(?<n2>[1-7])(?:st|nd|rd|th) (?:judicial )?district|(?<w1>first|second|third|fourth|fifth|sixth|seventh) (?:judicial )?district))|(?:0*(?<n3>[1-7])(?:st|nd|rd|th)|(?<w2>first|second|third|fourth|fifth|sixth|seventh)) (?:judicial )?district judge|district 0*(?<n4>[1-7]) judge)(?:(?:,? | - | )(?:seat .+|to succeed:? .+))?$`,
       'u',
     ),
     officeText: (m) => {
@@ -162,6 +204,30 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
       const w = group(m, 'w1') || group(m, 'w2');
       const num = JUDICIAL_ORDINALS[w];
       return num === undefined ? null : `District Judge, District ${String(num)}`;
+    },
+  },
+  {
+    id: 'magistrate-retention',
+    test: new RegExp(
+      String.raw`^(?:retain magistrate(?: judge)?(?:[: -]+.+)?|shall magistrate(?: judge)? .+ be retained(?: in office)?\??|(?:[a-z .'-]+? county )?magistrate(?: judge)? retention[: -]+.+)$`,
+      'u',
+    ),
+    officeText: () => null,
+    resolve: (_m, row, parse) => {
+      if (parseIdRetainMagistrateTitle(row.office_text) === null) return null;
+      const county = countyOf(row.jurisdiction_text);
+      if (county === null) return null;
+      const wanted = `${normaliseOfficeText(county)} county magistrate judge`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'trial-judge' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
     },
   },
   {
@@ -213,20 +279,27 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'community-college',
     test: rx(
-      String.raw`(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)) (?:board of )?trustees?|community college(?: trustee)?,? (?<d2>.+?))(?:(?:,? | - )(?:zone|seat|district) 0*\d{1,2})?`,
+      String.raw`(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)(?: district)?) (?:board of )?trustees?|community college(?: trustee)?(?: - |,? )(?<d2>.+?)|(?:board of )?trustees?(?: - |,? )(?:trustee )?(?:zone|seat|district) 0*\d{1,2}(?: - |,? )(?<d3>(?:college of [a-z ]+|[a-z ]+? college)(?: district)?)|(?<bonn>college district)(?: (?:trustee )?(?:zone|seat|district))? 0*\d{1,2})(?:(?: - |,? )(?:trustee )?(?:zone|seat|district) 0*\d{1,2})?`,
     ),
-    officeText: (m) => {
-      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+    officeText: (m, county) => {
+      if (group(m, 'bonn') !== '') {
+        return county !== null && normaliseOfficeText(county) === 'bonneville'
+          ? 'Community College, College of Eastern Idaho'
+          : null;
+      }
+      const dist = (group(m, 'd1') || group(m, 'd2') || group(m, 'd3'))
+        .replace(/\s+district$/u, '')
+        .trim();
       return dist === '' ? null : `Community College, ${dist}`;
     },
   },
   {
     id: 'highway-district',
     test: rx(
-      String.raw`(?:(?<d1>.+? highway district) (?:board of )?commissioners?|highway district commissioner(?: \(county wide\))?,? (?<d2>.+?))(?:(?:,? | - )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
+      String.raw`(?:highway district commissioner(?: \(county wide\))?(?: - |,? )(?<d2>.+?)|(?<d1>.+? highway district)(?: (?:board of )?commissioners?(?: \(county wide\))?)?)(?:(?: - |,? )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
     ),
     officeText: (m) => {
-      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+      const dist = (group(m, 'd2') || group(m, 'd1')).trim();
       return dist === '' ? null : `Highway District Commissioner, ${dist}`;
     },
   },
@@ -272,6 +345,32 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
             !office.placeholder &&
             office.officeTypeId === 'city-council' &&
             normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-council',
+    test: rx(
+      String.raw`(?:(?:city of )?(?<c1>[a-z][a-z .'-]+?) (?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)|(?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)(?: - | of |,? )(?:city of )?(?<c2>[a-z][a-z .'-]+?))(?:(?: - |,? )(?:seat|dist(?:rict|\.)?|pos(?:ition)?) ?#?0*\d{1,2})?`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const wanted = stripCityName(group(m, 'c1') || group(m, 'c2'));
+      if (wanted === '') return null;
+      const units = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'city' && stripCityName(unit.name) === wanted,
+      );
+      const [unit] = units;
+      if (units.length !== 1 || unit === undefined) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'city-council',
         ),
         row,
         parse,

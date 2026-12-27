@@ -539,6 +539,51 @@ describe('the Louisiana adapter', () => {
     });
   });
 
+  it('resolves date-first on a day holding both primary and general elections and strips closed-primary party labels', () => {
+    // 10/09/2027 holds BOTH primary (Acadia Sheriff, Governor, Legislature) and general (BESE)
+    // in laParseContext; date-first matching finds the office first and keeps both rows.
+    const base = recordOf('Banks');
+    const sheriffOct = withField(
+      withField(
+        withField(
+          withField(withField(base, 'PartLabel', '10/09/2027'), 'OfficeTitle', 'Sheriff'),
+          'OfficeTitleDescription',
+          'Acadia Parish',
+        ),
+        'BallotFirstName',
+        'Alex',
+      ),
+      'BallotLastName',
+      'Boudreaux',
+    );
+    const beseOct = withField(
+      withField(
+        withField(
+          withField(withField(base, 'PartLabel', '10/09/2027'), 'OfficeTitle', 'BESE'),
+          'OfficeTitleDescription',
+          'District 1 - Democratic Party',
+        ),
+        'BallotFirstName',
+        'Blair',
+      ),
+      'BallotLastName',
+      'Landry',
+    );
+    const mixed = laSos.parse(body([sheriffOct, beseOct]), laParseContext);
+    expect(mixed.errors).toBe(0);
+    expect(mixed.rows).toHaveLength(2);
+    expect(mixed.rows[0]).toMatchObject({
+      officeHint: 'la-acadia-parish-sheriff',
+      electionKind: 'primary',
+      row: { election_date: '2027-10-09' },
+    });
+    expect(mixed.rows[1]).toMatchObject({
+      officeHint: 'la-louisiana-state-board-of-elementary-and-secondary-education-district-1',
+      electionKind: 'general',
+      row: { election_date: '2027-10-09' },
+    });
+  });
+
   it('declares the source', () => {
     expect(laSos).toMatchObject({
       id: 'la-sos',

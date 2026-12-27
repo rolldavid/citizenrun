@@ -207,7 +207,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_DALLAS_REPUBLICAN_CHAIRS.key, readDallasRepublicanChairs],
   [TX_GRAYSON_REPUBLICAN_CHAIRS.key, readGraysonRepublicanChairs],
   [TX_HAYS_REPUBLICAN_CHAIRS.key, readHaysRepublicanChairs],
-  [TX_COURTS, readTexasCountyCourts],
+  [TX_COURTS, (ctx) => readTexasCountyCourts(ctx)],
   [TX_DISTRICT, (ctx) => readTexasDistrictJudges(ctx)],
   [TX_STATUTORY, (ctx) => readTexasStatutoryJudges(ctx)],
   [TX_SOS_COUNTY_OFFICERS.key, readTxSosCountyOfficers],

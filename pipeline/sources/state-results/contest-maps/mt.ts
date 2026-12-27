@@ -27,7 +27,7 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|lib|grn|d|r|l|g|np)\))+$/u;
 const SPECIAL_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
+  /(?:\s*(?:\((?:(?:\d+[- ]year )?(?:unexpired|partial|short|full) term|\d+[- ]year term|special(?: election)?|to fill (?:a )?vacancy)\)|(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|(?:\d+[- ]year )?(?:unexpired|partial|short|full) term|\d+[- ]year term|unexpired|to fill (?:a )?vacancy)))+$/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
@@ -140,7 +140,11 @@ function mtCounty(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const fromNamed = countyBase(named);
-  const wanted = fromNamed !== '' ? fromNamed : countyBase(row.jurisdiction_text ?? '');
+  const fromRow = countyBase(row.jurisdiction_text ?? '');
+  if (fromNamed !== '' && fromRow !== '' && fromNamed !== fromRow) {
+    return null;
+  }
+  const wanted = fromNamed !== '' ? fromNamed : fromRow;
   if (wanted === '') return null;
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
@@ -173,14 +177,17 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   },
   commissioner: { type: 'county-commission', suffix: 'board of county commissioners' },
   'county attorney': { type: 'district-attorney', suffix: 'county attorney' },
+  attorney: { type: 'district-attorney', suffix: 'county attorney' },
   'clerk of the district court': {
     type: 'county-row-other',
     suffix: 'clerk of the district court',
   },
   'clerk of district court': { type: 'county-row-other', suffix: 'clerk of the district court' },
   'clerk of court': { type: 'county-row-other', suffix: 'clerk of the district court' },
+  'district court clerk': { type: 'county-row-other', suffix: 'clerk of the district court' },
   'clerk and recorder': { type: 'county-clerk', suffix: 'clerk and recorder' },
   'clerk & recorder': { type: 'county-clerk', suffix: 'clerk and recorder' },
+  'clerk/recorder': { type: 'county-clerk', suffix: 'clerk and recorder' },
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   'sheriff/coroner': { type: 'sheriff', suffix: 'sheriff' },
   treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
@@ -190,6 +197,38 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   coroner: { type: 'county-row-other', suffix: 'coroner' },
   'public administrator': { type: 'county-row-other', suffix: 'public administrator' },
   'superintendent of schools': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'superintendent of school': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'supt of schools': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'supt. of schools': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'supt of school': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'supt. of school': {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  superintendent: {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  supt: {
+    type: 'school-superintendent',
+    suffix: 'superintendent of schools',
+  },
+  'supt.': {
     type: 'school-superintendent',
     suffix: 'superintendent of schools',
   },
@@ -329,9 +368,12 @@ export const MT_RESULTS_CONTEST_RULES: readonly MtResultsContestRule[] = [
   {
     id: 'butte-silver-bow',
     test: rx(
-      String.raw`butte[- ]silver bow (?<role>chief executive|council of commissioners|commissioner)(?: district (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<bsb>butte[- ]silver bow) )?(?<role>chief executive|council of commissioners|commissioner)(?: (?:district|dist\.?) (?:# ?|no\.? )?(?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
+      const fromPlace = countyBase(row.jurisdiction_text ?? '');
+      const isBsbPlace = fromPlace === 'silver bow' || fromPlace === 'butte-silver bow';
+      if (!m.groups?.['bsb'] && !isBsbPlace) return null;
       const bsb = parse.jurisdictions.find(
         (unit) => normaliseOfficeText(unit.name) === 'butte-silver bow',
       );
@@ -365,9 +407,60 @@ export const MT_RESULTS_CONTEST_RULES: readonly MtResultsContestRule[] = [
     },
   },
   {
+    id: 'county-commissioner',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:board of county commissioners|commissioner)(?: (?:(?:commissioner )?(?:district|dist\.?) (?:# ?|no\.? )?(?:\d{1,2}|[ivx]{1,4}|[a-z]+(?: [a-z]+)?)|# ?\d{1,2}|[ivx]{1,3}|west end|east end|north end|south end|north|south|east|west|central))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = mtCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const wanted = `${normaliseOfficeText(county.name)} board of county commissioners`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === 'county-commission' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'justice-of-the-peace',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?justice of the peace(?: (?:dept\.?|department|court|district|dist\.?)? ?(?:# ?|no\.? )?(?<dept>\d{1,2}))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = mtCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const dept = m.groups?.['dept'] ? Number(m.groups['dept']) : null;
+      const candidates = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'trial-judge' &&
+          normaliseOfficeText(office.title).includes('justice of the peace'),
+      );
+      if (dept !== null && candidates.length > 1) {
+        const deptMatch = candidates.filter((office) =>
+          new RegExp(`(?:dept\\.?|department|court|district)\\s*#?0*${String(dept)}$`, 'u').test(
+            normaliseOfficeText(office.title),
+          ),
+        );
+        if (deptMatch.length === 1 && deptMatch[0] !== undefined) return deptMatch[0].slug;
+      }
+      const wanted = `${normaliseOfficeText(county.name)} justice of the peace`;
+      const exact = candidates.filter((office) => normaliseOfficeText(office.title) === wanted);
+      return pickOne(exact.length > 0 ? exact : candidates, row, parse);
+    },
+  },
+  {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>board of county commissioners|commissioner|county attorney|clerk of (?:the )?(?:district )?court|clerk (?:and|&) recorder|sheriff(?:/coroner)?|treasurer|auditor|surveyor|assessor|coroner|public administrator|superintendent of schools)`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>board of county commissioners|commissioner|county attorney|attorney|clerk of (?:the )?(?:district )?court|district court clerk|clerk (?:and|&|\/) recorder|sheriff(?:/coroner)?|treasurer|auditor|surveyor|assessor|coroner|public administrator|superintendent of schools?|supt\.? of schools?|superintendent|supt\.?)`,
     ),
     resolve: (m, row, parse) => {
       const county = mtCounty(m.groups?.['county'] ?? '', row, parse);

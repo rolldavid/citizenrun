@@ -146,8 +146,15 @@ function selectorExclusion(
 /** The district labels a by-district or mixed entry gives, as entryOffices fills them. */
 export function districtLabels(entry: OfficeEntry): readonly string[] {
   const districtCount = entry.seats.district_count;
+  const explicit = entry.seats.district_labels;
+  if (entry.seats.arrangement === 'at_large' || districtCount === null) {
+    return [];
+  }
+  if (explicit !== undefined) {
+    return explicit.map((item) => (typeof item === 'string' ? item : item.label));
+  }
   const pattern = entry.seats.label_pattern;
-  if (entry.seats.arrangement === 'at_large' || districtCount === null || pattern === null) {
+  if (pattern === null) {
     return [];
   }
   return Array.from({ length: districtCount.value }, (_, i) => fillLabel(pattern, i + 1));
@@ -172,13 +179,21 @@ function entryYield(entry: OfficeEntry): {
     bases.push('at_large');
   }
   const districtCount = entry.seats.district_count;
+  const explicit = entry.seats.district_labels;
   if (
     (arrangement === 'by_district' || arrangement === 'mixed') &&
     districtCount !== null &&
-    entry.seats.label_pattern !== null
+    (entry.seats.label_pattern !== null || explicit !== undefined)
   ) {
     offices += districtCount.value;
-    seats += districtCount.value * (entry.seats.per_district ?? 1);
+    seats +=
+      explicit !== undefined
+        ? explicit.reduce(
+            (sum, item) =>
+              sum + (typeof item === 'string' ? (entry.seats.per_district ?? 1) : item.seats),
+            0,
+          )
+        : districtCount.value * (entry.seats.per_district ?? 1);
     bases.push('by_district');
   }
   return { offices, seats, seatsStated, bases };

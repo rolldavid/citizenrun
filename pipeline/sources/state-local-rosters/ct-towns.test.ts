@@ -285,17 +285,17 @@ describe('Connecticut municipal registers', () => {
         .filter((h) => h.officeKey === registrar.key)
         .every((h) => h.carried === true && h.termEndedOn === '2027-01-05'),
     ).toBe(true);
-    // Day 61 past 2027-01-05 (2027-03-07) expires registrars while keeping the in-term town clerk.
+    // Day 61 past 2027-01-05 (2027-03-07) expires pre-turnover registrars while keeping the in-term town clerk.
     expect(ctHoldings({ ...f, today: '2027-03-07' }).map((h) => h.officeKey)).toEqual([clerk.key]);
+    // ctOfficer stays open past January 6 so new editions can be read; placement enforces holds/expiry.
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-01')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();
-    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-06-30')).not.toBeNull();
-    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-07-01')).toBeNull();
-    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2028-01-02')).not.toBeNull();
-    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2028-01-03')).toBeNull();
+    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-07-01')).not.toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2028-01-03')).not.toBeNull();
     expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
-    expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).toBeNull();
+    expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();
+    expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2026-12-19')).toBeNull();
     for (const change of [
       { quote: 'edited' },
       { as_of: '2026-12-20' },
@@ -330,74 +330,135 @@ describe('Connecticut municipal registers', () => {
       }),
     ).toHaveLength(2);
   });
-  it('streams only the registered file and rejects a changed edition', async () => {
+  it('accepts both books served one byte longer when form passes and rejects malformed bytes', async () => {
     const sources = await loadSources(),
       bucket = createMemoryBucket();
-    const fetcher: Fetcher = {
-      ...fakeFetcher(bucket, {}),
-      async stream(req, consume) {
-        expect(req.transientStream).toBe(true);
-        expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
-        const bytes = Buffer.from('%PDF-changed-fixture');
-        await consume(Readable.from([bytes]), {
-          status: 200,
-          contentType: 'application/pdf',
-          etag: null,
-          lastModified: null,
-          contentRange: null,
-          contentLength: bytes.length,
-        });
-        return {
-          kind: 'streamed',
-          bytes: bytes.length,
-          finalUrl: req.url,
-          status: 200,
-          aborted: false,
-        };
-      },
+    const makeCtx = (payload: Buffer, date = day) => {
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          expect(req.transientStream).toBe(true);
+          expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      return fixtureContext({ bucket, fetcher, now: new Date(`${date}T09:00:00Z`) });
     };
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    const badCtx = makeCtx(Buffer.from('%PDF-changed-fixture'));
     for (const book of ctBooks) {
       expect(sources.find((s) => s.id === book.key)).toMatchObject({
         url: book.url,
         state: 'CT',
         cadence: 'weekly',
       });
-      expect((await readCtTown(ctx, book)).kind).toBe('format');
-      expect((await readCtTown(ctx, { ...book })).kind).toBe('not_found');
+      expect((await readCtTown(badCtx, book)).kind).toBe('format');
+      expect((await readCtTown(badCtx, { ...book })).kind).toBe('not_found');
+
+      const base = await readCtTown(makeCtx(Buffer.from('%PDF-ct'), '2027-01-07'), book, () =>
+        Promise.resolve(pages(book)),
+      );
+      const longer = await readCtTown(makeCtx(Buffer.from('%PDF-ct\n'), '2027-01-07'), book, () =>
+        Promise.resolve(pages(book)),
+      );
+      expect(base.kind).toBe('ok');
+      expect(longer.kind).toBe('ok');
+      if (base.kind === 'ok' && longer.kind === 'ok') {
+        expect(longer.rows).toHaveLength(169 * book.size);
+        expect(longer.rows).toEqual(base.rows);
+      }
     }
   });
-  it('keeps odd-year town clerks live past 2027-01-01 and 2027-01-06 while stopping registrars on 2027-01-06', () => {
-    for (const checkDay of ['2027-01-01', '2027-01-06'] as const) {
-      const f = fixture('Example');
-      const checkAt = checkDay + 'T09:00:00Z';
-      const rows = [
-        ctOfficer(clerk, 'Example', 'River Test', 'Re-e', checkDay),
-        ctOfficer(registrar, 'Example', 'Avery Example', 'Elec', checkDay),
-        ctOfficer(registrar, 'Example', 'Parker Fixture', 'Appo', checkDay),
-      ]
-        .filter((r) => r !== null)
-        .map(directoryHolderOf)
-        .filter((r) => r !== null);
-      const found = ctHoldings({
+  it('holds stale 2026 registrar reads on Jan 6 while accepting a new 2027-dated registrar edition as current', () => {
+    const f = fixture('Example');
+    // Re-reading the unchanged September 2026 PDF on 2027-01-06 keeps clerks current and holds registrars.
+    const jan6At = '2027-01-06T09:00:00Z';
+    const staleJan6Rows = [
+      ctOfficer(clerk, 'Example', 'River Test', 'Re-e', '2027-01-06'),
+      ctOfficer(registrar, 'Example', 'Avery Example', 'Elec', '2027-01-06'),
+      ctOfficer(registrar, 'Example', 'Parker Fixture', 'Appo', '2027-01-06'),
+    ]
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const heldJan6 = ctHoldings({
+      ...f,
+      today: '2027-01-06',
+      read: {
+        ...f.read,
+        read_at: jan6At,
+        read_on: '2027-01-06',
+        payload: { ...f.read.payload, rows: staleJan6Rows },
+      },
+    });
+    expect(heldJan6).toHaveLength(3);
+    expect(heldJan6.find((h) => h.officeKey === clerk.key)?.termEndedOn).toBeUndefined();
+    expect(
+      heldJan6
+        .filter((h) => h.officeKey === registrar.key)
+        .every((h) => h.termEndedOn === '2027-01-05'),
+    ).toBe(true);
+    // Past day 60 (2027-03-07), the unedited 2026 registrar edition expires while the town clerk stays.
+    expect(
+      ctHoldings({
+        ...f,
+        today: '2027-03-07',
+        read: {
+          ...f.read,
+          read_at: jan6At,
+          read_on: '2027-01-06',
+          payload: { ...f.read.payload, rows: staleJan6Rows },
+        },
+      }).map((h) => h.officeKey),
+    ).toEqual([clerk.key]);
+
+    // A newly stamped January 7, 2027 registrar edition is accepted as current immediately and past March 7.
+    const jan7Edition = {
+      stamp: 'Thursday, January 7, 2027 at 9:15:00 AM',
+      asOf: '2027-01-07',
+    };
+    const updatedPages = pages(registrar).map((page) => [...page]);
+    if (updatedPages[0]?.[2]) {
+      updatedPages[0][2] = { ...updatedPages[0][2], str: jan7Edition.stamp };
+    }
+    expect(ctPages(registrar, updatedPages, '2027-01-07')).toHaveLength(169 * 2);
+    const freshJan7Rows = [
+      ctOfficer(clerk, 'Example', 'River Test', 'Re-e', '2027-01-07'),
+      ctOfficer(registrar, 'Example', 'Avery Example', 'Elec', '2027-01-07', null, jan7Edition),
+      ctOfficer(registrar, 'Example', 'Parker Fixture', 'Appo', '2027-01-07', null, jan7Edition),
+    ]
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    for (const checkDay of ['2027-01-07', '2027-03-10'] as const) {
+      const seated = ctHoldings({
         ...f,
         today: checkDay,
         read: {
           ...f.read,
-          read_at: checkAt,
-          read_on: checkDay,
-          payload: { ...f.read.payload, rows },
+          read_at: '2027-01-07T09:00:00Z',
+          read_on: '2027-01-07',
+          payload: { ...f.read.payload, rows: freshJan7Rows },
         },
       });
-      if (checkDay === '2027-01-01') {
-        expect(found.map((h) => h.officeKey).sort()).toEqual([
-          registrar.key,
-          registrar.key,
-          clerk.key,
-        ]);
-      } else {
-        expect(found.map((h) => h.officeKey)).toEqual([clerk.key]);
-      }
+      expect(seated, checkDay).toHaveLength(3);
+      expect(
+        seated.every((h) => h.termEndedOn === undefined),
+        checkDay,
+      ).toBe(true);
     }
   });
 });

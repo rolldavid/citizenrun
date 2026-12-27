@@ -180,6 +180,24 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'wv-kan-clerk',
+    title: 'Kanawha County Clerk',
+    jurisdictionKey: 'census:540001',
+    districtKey: 'tiger:county:54039',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-kan-surveyor',
+    title: 'Kanawha County Surveyor',
+    jurisdictionKey: 'census:540001',
+    districtKey: 'tiger:county:54039',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'wv-kan-pros',
     title: 'Kanawha County Prosecuting Attorney',
     jurisdictionKey: 'census:540001',
@@ -272,6 +290,27 @@ describe('WV results contest map', () => {
     expect(
       resolveOffice(row('County Commissioner', { jurisdiction_text: 'Kanawha County' }), PARSE),
     ).toBe('wv-kan-comm');
+    for (const commVariant of [
+      'For County Commissioner - Eastern District',
+      'County Commisioner',
+      'County Commissioner - 6 Year Term',
+      'County Commissioner - Magisterial District 2',
+      'Commissioner of the County Commission (Unexpired Term)',
+    ]) {
+      expect(
+        resolveOffice(row(commVariant, { jurisdiction_text: 'Kanawha County' }), PARSE),
+        commVariant,
+      ).toBe('wv-kan-comm');
+    }
+    expect(
+      resolveOffice(
+        row('Clerk of the County Commission', { jurisdiction_text: 'Kanawha County' }),
+        PARSE,
+      ),
+    ).toBe('wv-kan-clerk');
+    expect(
+      resolveOffice(row('Surveyor of Lands', { jurisdiction_text: 'Kanawha County' }), PARSE),
+    ).toBe('wv-kan-surveyor');
     expect(
       resolveOffice(row('Prosecuting Attorney', { jurisdiction_text: 'Kanawha County' }), PARSE),
     ).toBe('wv-kan-pros');

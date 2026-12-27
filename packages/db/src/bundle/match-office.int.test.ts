@@ -392,4 +392,62 @@ describe('resolveElection', () => {
       await resolveElection(db, zz.officeId, filing({ raw: { party: 'republican' } })),
     ).toEqual({ reason: 'no_election' });
   });
+
+  it('matches stripped office title before mixed-type aliases so Clerk of Court never lands on Coroner', async () => {
+    const parish = await insertJurisdiction(db, {
+      state: 'LA',
+      kind: 'county',
+      name: 'Beauregard Parish',
+    });
+    const district = await insertDistrict(db, {
+      jurisdictionId: parish.id,
+      name: 'Beauregard Parish',
+    });
+    const clerk = await insertOffice(db, {
+      jurisdictionId: parish.id,
+      districtId: district.id,
+      officeTypeId: 'county-clerk',
+      title: 'Beauregard Parish Clerk of Court',
+      slug: 'la-beauregard-parish-clerk-of-court',
+    });
+    await insertOffice(db, {
+      jurisdictionId: parish.id,
+      districtId: district.id,
+      officeTypeId: 'county-row-other',
+      title: 'Beauregard Parish Coroner',
+      slug: 'la-beauregard-parish-coroner',
+    });
+
+    // Clerk of Court matches Beauregard Parish Clerk of Court (not Coroner via county-row-other alias).
+    expect(
+      await resolveOffice(
+        db,
+        filing({
+          state: 'LA',
+          office_hint: null,
+          raw: {
+            jurisdiction_text: 'Beauregard Parish',
+            office_text: 'Clerk of Court',
+            district_text: null,
+          },
+        }),
+      ),
+    ).toEqual({ officeId: clerk.id });
+
+    // Constable with no Constable office on the parish does not fall onto Coroner.
+    expect(
+      await resolveOffice(
+        db,
+        filing({
+          state: 'LA',
+          office_hint: null,
+          raw: {
+            jurisdiction_text: 'Beauregard Parish',
+            office_text: 'Constable',
+            district_text: null,
+          },
+        }),
+      ),
+    ).toEqual({ reason: 'no_office' });
+  });
 });

@@ -216,6 +216,7 @@ import {
   settleRegistryShapes,
 } from './base/registry-boundaries.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
+import { applyWaEndedJurisdictions } from './expand/wa-sao-inactive.ts';
 import {
   buildWardDistricts,
   filterBalancedWardDistricts,
@@ -866,20 +867,26 @@ export async function runState(
   const plFileUrl = `${PL_ROOT}${plStateFolder(state)}${state.toLowerCase()}2020.pl.zip`;
 
   // Units of the state, corrected by data/unit-overrides.yaml.
-  // Units are placed by FIPS_STATE, the code the joins use: a row's STATE can disagree with it
-  // (the 2026 file has a Wisconsin town listed with STATE WA).
-  const listedRows = listing.rows.filter((row) => row.fips_state === fips);
-  const mismatched = listedRows.filter((row) => row.state !== state).length;
+  // Overrides run before state filtering so state-reassignment overrides move a unit to its
+  // target FIPS state and added units appear in their state.
+  const listedByPid6 = new Map(listing.rows.map((row) => [row.pid6, row]));
+  const overridesByPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+  const overriddenRows = applyUnitOverrides(listing.rows, overrides).filter(
+    (row) => row.fips_state === fips,
+  );
+  const mismatched = overriddenRows.filter((row) => row.state !== state).length;
   if (mismatched > 0) {
     ctx.log.warn('listing.state_mismatch', { state, count: mismatched });
   }
-  const listedByPid6 = new Map(listedRows.map((row) => [row.pid6, row]));
   const overrideNames = new Map(
     overrides.flatMap((row) => (row.name === undefined ? [] : [[row.pid6, row.name] as const])),
   );
-  const units: Unit[] = applyUnitOverrides(listedRows, overrides).map((row) => ({
+  const units: Unit[] = overriddenRows.map((row) => ({
     row,
-    listed: listedByPid6.get(row.pid6) ?? row,
+    listed:
+      overridesByPid6.get(row.pid6)?.fips_state !== undefined
+        ? row
+        : (listedByPid6.get(row.pid6) ?? row),
     kind: unitKind(row),
   }));
   for (const kind of UNIT_KINDS) {
@@ -1427,14 +1434,16 @@ export async function runState(
 
   const staffed = attachEmployees(aspep, state, jurisdictions, ctx.now);
   coverage.set(EMPLOYEES_COUNTER, staffed.withValue);
+  const finalJurisdictions =
+    state === 'WA' ? applyWaEndedJurisdictions(staffed.rows, ctx.now.toISOString()) : staffed.rows;
 
   // Writing, in the stage's order, each file sorted by its key.
-  staffed.rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  finalJurisdictions.sort((a, b) => byteOrder(a.source_key, b.source_key));
   districts.sort((a, b) => byteOrder(a.source_key, b.source_key));
   fallbacks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   geometryRows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   const files = [
-    await opts.out.writeRows('jurisdictions', staffed.rows),
+    await opts.out.writeRows('jurisdictions', finalJurisdictions),
     await opts.out.writeRows('districts', districts),
     await opts.out.writeRows('district_fallbacks', fallbacks),
     await opts.out.writeRows('geometry', geometryRows),
@@ -2100,9 +2109,8 @@ export async function refreshWebsites(
     }
   }
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
-  const listed = applyUnitOverrides(
-    (await parsedListingOnce(ctx)).filter((row) => row.fips_state === fips),
-    overrides,
+  const listed = applyUnitOverrides(await parsedListingOnce(ctx), overrides).filter(
+    (row) => row.fips_state === fips,
   );
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
   const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);

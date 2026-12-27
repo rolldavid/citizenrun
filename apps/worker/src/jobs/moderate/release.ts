@@ -1,7 +1,7 @@
+import { decidePost } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import type { JobPayload } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
-import { decidePost } from '../../lib/media/decide-post.ts';
 import { decideContextOf } from '../../lib/media/post-media.ts';
 import {
   commentToLive,

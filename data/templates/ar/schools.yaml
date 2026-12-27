@@ -34,6 +34,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://law.onecle.com/arkansas/title-6/6-13-617.html'
+          quote: 'within ten (10) days after receiving notice from the county clerk or his or her designee of his or her election'
+          citation: 'Ark. Code 6-13-617(a)(1)'
         schedule: 'ar_school_board'
         track_set: 'ar_school_petition'
         partisan:

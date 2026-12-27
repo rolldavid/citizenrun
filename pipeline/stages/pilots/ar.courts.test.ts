@@ -759,11 +759,19 @@ describe('Arkansas statute pass, court', () => {
     }
   });
 
-  it('term starts no readable source states stay unset', () => {
-    // The day a judicial term begins is in the Constitution and the Code, neither on a readable
-    // government host; the handbook and the judicial elections guide do not state it.
+  it('supreme court justices start on January 1 and other courts stay unset', () => {
+    // Ark. Code 21-1-102(a)(1): Supreme Court justices begin on January 1 following election.
     for (const entry of familyEntries()) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (entry.key.startsWith('supreme-court-')) {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          month: 1,
+          day: 1,
+          nth_weekday: null,
+          year_offset: 1,
+        });
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
   });
 

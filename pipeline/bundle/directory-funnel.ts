@@ -18,7 +18,10 @@ export const DIRECTORY_FUNNEL_FILE = 'directory_funnel';
 /** Default threshold for warning on unexpected per-state officeholder drops. */
 export const STATE_HOLDER_DROP_MIN_PERCENT = 1;
 
-/** Minimum absolute per-state drop required before raising a drop warning. */
+/** Threshold for raising a structured overnight per-state officeholder drop alarm. */
+export const STATE_HOLDER_DROP_ALARM_PERCENT = 5;
+
+/** Minimum absolute per-state drop required before raising a drop warning or alarm. */
 export const STATE_HOLDER_DROP_MIN_COUNT = 10;
 
 const MANIFEST_FILE = 'manifest.json';
@@ -134,6 +137,13 @@ export type PreviousStateHolderCountsResult =
       readonly version?: string;
     };
 
+/** Non-blocking manifest check surfaced when a state drops past the overnight alarm threshold. */
+export type StateHolderDropAlarmCheck = {
+  readonly name: string;
+  readonly passed: true;
+  readonly detail: string;
+};
+
 /** Aggregate post-bundle directory funnel summary and state-level drop warnings. */
 export type BundleDirectoryFunnelSummary = {
   readonly directories: readonly BundleDirectoryFunnelRow[];
@@ -151,6 +161,7 @@ export type BundleDirectoryFunnelSummary = {
   };
   readonly currentHoldersByState: Readonly<Record<string, number>>;
   readonly stateDrops: readonly StateHolderDrop[];
+  readonly stateDropAlarms: readonly StateHolderDrop[];
   readonly baselineVersion: string | null;
   readonly comparisonUnavailableReason: PreviousStateHolderUnavailableReason | null;
 };
@@ -446,6 +457,45 @@ export function detectStateHolderDrops(input: {
   return drops.sort((a, b) => b.dropped - a.dropped || byteOrder(a.state, b.state));
 }
 
+/**
+ * Detects states whose landed current officeholders fell by strictly more than
+ * `STATE_HOLDER_DROP_ALARM_PERCENT` (5% by default) and at least `minDropCount` (default 10)
+ * holders compared to the previous accepted edition.
+ */
+export function detectStateHolderDropAlarms(input: {
+  readonly currentByState: ReadonlyMap<string, number> | Readonly<Record<string, number>>;
+  readonly previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly minDropPercent?: number;
+  readonly minDropCount?: number;
+}): readonly StateHolderDrop[] {
+  return detectStateHolderDrops({
+    ...input,
+    minDropPercent: input.minDropPercent ?? STATE_HOLDER_DROP_ALARM_PERCENT,
+  });
+}
+
+/**
+ * Builds non-blocking structured alarm checks for states exceeding the overnight holder drop
+ * alarm threshold (>5% drop vs. the previous accepted edition).
+ */
+export function stateHolderDropAlarmChecks(
+  summary: Pick<BundleDirectoryFunnelSummary, 'stateDropAlarms' | 'baselineVersion'>,
+): readonly StateHolderDropAlarmCheck[] {
+  return summary.stateDropAlarms.map((drop) => ({
+    name: `state_holder_drop_alarm:${drop.state}`,
+    passed: true as const,
+    detail: [
+      'warning',
+      `previous=${String(drop.previous)}`,
+      `current=${String(drop.current)}`,
+      `dropped=${String(drop.dropped)}`,
+      `drop_percent=${String(drop.drop_percent)}`,
+      ...(summary.baselineVersion !== null ? [`baseline_version=${summary.baselineVersion}`] : []),
+    ].join(' '),
+  }));
+}
+
 export type BundleStateFunnelInput = {
   readonly state: string;
   readonly offices: readonly Pick<BOffice, 'source_key'>[];
@@ -466,6 +516,8 @@ export function summarizeBundleDirectoryFunnel(input: {
   readonly expectedTurnoverStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
+  readonly alarmDropPercent?: number;
+  readonly alarmDropMinCount?: number;
 }): BundleDirectoryFunnelSummary {
   const reconciled: BundleDirectoryFunnelRow[] = [];
   const currentHoldersByState: Record<string, number> = {};
@@ -544,6 +596,19 @@ export function summarizeBundleDirectoryFunnel(input: {
     ...(input.minDropPercent !== undefined ? { minDropPercent: input.minDropPercent } : {}),
     ...(input.minDropCount !== undefined ? { minDropCount: input.minDropCount } : {}),
   });
+  const stateDropAlarms = detectStateHolderDropAlarms({
+    currentByState: currentHoldersByState,
+    previousByState,
+    ...(input.expectedTurnoverStates !== undefined
+      ? { expectedTurnoverStates: input.expectedTurnoverStates }
+      : {}),
+    ...(input.alarmDropPercent !== undefined ? { minDropPercent: input.alarmDropPercent } : {}),
+    ...(input.alarmDropMinCount !== undefined
+      ? { minDropCount: input.alarmDropMinCount }
+      : input.minDropCount !== undefined
+        ? { minDropCount: input.minDropCount }
+        : {}),
+  });
 
   return {
     directories: reconciled,
@@ -561,6 +626,7 @@ export function summarizeBundleDirectoryFunnel(input: {
     },
     currentHoldersByState,
     stateDrops,
+    stateDropAlarms,
     baselineVersion,
     comparisonUnavailableReason,
   };
@@ -597,6 +663,17 @@ export function emitBundleDirectoryFunnelLogs(
       current: drop.current,
       dropped: drop.dropped,
       drop_percent: drop.drop_percent,
+      ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
+    });
+  }
+  for (const drop of summary.stateDropAlarms) {
+    log.warn('bundle.state_holder_drop_alarm', {
+      state: drop.state,
+      previous: drop.previous,
+      current: drop.current,
+      dropped: drop.dropped,
+      drop_percent: drop.drop_percent,
+      threshold_percent: STATE_HOLDER_DROP_ALARM_PERCENT,
       ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
     });
   }

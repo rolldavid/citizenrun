@@ -211,6 +211,12 @@ describe('Nevada counties fragment', () => {
       ['county-commission-douglas', 'county-commission', NV_COUNTY_COMMISSION, NV_COUNTY_PARTISAN],
       ['county-commission-lyon', 'county-commission', NV_COUNTY_COMMISSION, NV_COUNTY_PARTISAN],
       [
+        'county-commission-five-adopted',
+        'county-commission',
+        NV_COUNTY_COMMISSION,
+        NV_COUNTY_PARTISAN,
+      ],
+      [
         'county-commission-five-districts',
         'county-commission',
         NV_COUNTY_COMMISSION_DISTRICT,
@@ -253,6 +259,7 @@ describe('Nevada counties fragment', () => {
       'county-commission',
       'county-commission-douglas',
       'county-commission-lyon',
+      'county-commission-five-adopted',
       'county-commission-five-districts',
       'county-commission-seven-districts',
       'county-clerk',
@@ -287,6 +294,7 @@ describe('Nevada counties fragment', () => {
     expect(offices.filter((o) => o.elected_in_part !== undefined).map((o) => o.key)).toEqual([
       'county-commission-douglas',
       'county-commission-lyon',
+      'county-commission-five-adopted',
     ]);
   });
 
@@ -305,30 +313,70 @@ describe('Nevada counties fragment', () => {
       [1, 2, 3, 4, 5].map((n) => [`Washoe County Commissioner, District ${String(n)}`, 1, false]),
     );
     // 244.010: three at large in a county under 100,000 that did not adopt five (244.011).
-    for (const [run, key, name, geoid] of [
-      [small, ESMERALDA, 'Esmeralda County', '32009'],
-      [small, HUMBOLDT, 'Humboldt County', '32013'],
+    expect(unitOffices(small, ESMERALDA).filter((row) => row[1] === 'county-commission')).toEqual([
+      [
+        'Esmeralda County Board of County Commissioners',
+        'county-commission',
+        3,
+        false,
+        'tiger:county:32009',
+      ],
+    ]);
+    // Five-member boards adopted under NRS 244.011 (Douglas, Lyon, and the six counties Elko,
+    // Humboldt, Lander, Lincoln, Nye, and White Pine).
+    for (const [key, name, geoid] of [
+      [DOUGLAS, 'Douglas County', '32005'],
+      [HUMBOLDT, 'Humboldt County', '32013'],
     ] as const) {
-      expect(unitOffices(run, key).filter((row) => row[1] === 'county-commission')).toEqual([
+      expect(unitOffices(small, key).filter((row) => row[1] === 'county-commission')).toEqual([
         [
           `${name} Board of County Commissioners`,
           'county-commission',
-          3,
+          5,
           false,
           `tiger:county:${geoid}`,
         ],
       ]);
     }
-    // Douglas County's board of five (its own page, under 244.011).
-    expect(unitOffices(small, DOUGLAS).filter((row) => row[1] === 'county-commission')).toEqual([
-      [
-        'Douglas County Board of County Commissioners',
-        'county-commission',
-        5,
-        false,
-        'tiger:county:32005',
-      ],
-    ]);
+    // Verify all 16 Nevada counties match exactly one commission entry totaling 70 seats.
+    const countyEntries =
+      large.template.template.government_types
+        .find((t) => t.kind === 'county')
+        ?.offices.filter((o) => o.office_type === 'county-commission') ?? [];
+    const expectedSeats: readonly [string, number, number][] = [
+      ['Churchill County', 26000, 3],
+      ['Clark County', 2398871, 7],
+      ['Douglas County', 49564, 5],
+      ['Elko County', 54000, 5],
+      ['Esmeralda County', 720, 3],
+      ['Eureka County', 1900, 3],
+      ['Humboldt County', 17116, 5],
+      ['Lander County', 5700, 5],
+      ['Lincoln County', 4500, 5],
+      ['Lyon County', 62000, 5],
+      ['Mineral County', 4500, 3],
+      ['Nye County', 54000, 5],
+      ['Pershing County', 6700, 3],
+      ['Storey County', 4200, 3],
+      ['Washoe County', 507280, 5],
+      ['White Pine County', 9100, 5],
+    ];
+    let totalSeats = 0;
+    for (const [name, pop, expected] of expectedSeats) {
+      const matched = countyEntries.filter((entry) => {
+        const a = entry.applies_to;
+        if (!a) return true;
+        if (a.name_pattern !== null && !new RegExp(a.name_pattern).test(name)) return false;
+        if (a.population_min !== null && pop < a.population_min) return false;
+        if (a.population_max !== null && pop > a.population_max) return false;
+        return true;
+      });
+      expect(matched, name).toHaveLength(1);
+      const seats = matched[0]?.seats.count?.value ?? matched[0]?.seats.district_count?.value ?? 0;
+      expect(seats, name).toBe(expected);
+      totalSeats += seats;
+    }
+    expect(totalSeats).toBe(70);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -565,7 +613,7 @@ describe('Nevada statute pass, county', () => {
         mergedSmall,
         HUMBOLDT,
         'Humboldt County Board of County Commissioners',
-        'county-commission',
+        'county-commission-five-adopted',
         BOARD,
       ],
       [

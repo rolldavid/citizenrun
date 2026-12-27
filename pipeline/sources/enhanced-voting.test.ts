@@ -453,4 +453,71 @@ describe('reading through the fetcher', () => {
     await expect(readEnhancedVotingData(ctx, site)).rejects.toThrow(ResultsFetchError);
     await expect(readEnhancedVotingElection(ctx, site)).rejects.toThrow(ResultsFetchError);
   });
+
+  it('sums NY cross-endorsed fusion lines and routes qualified-flagged Scattering to writeInTotal', () => {
+    const payload = Buffer.from(
+      JSON.stringify({
+        jurisdiction: { name: [{ languageId: 'en', text: 'Sullivan County' }] },
+        election: {
+          name: [{ languageId: 'en', text: '2026 General Election' }],
+          electionDate: '2026-11-03T00:00:00',
+          isOfficialResults: true,
+        },
+        ballotItems: [
+          {
+            name: [{ languageId: 'en', text: 'Town of Bethel Supervisor' }],
+            voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+            contestType: 'Candidate',
+            partyName: '',
+            summaryResults: {
+              ballotOptions: [
+                {
+                  name: [{ languageId: 'en', text: 'Fixture Candidate' }],
+                  voteCount: 1055,
+                  party: { abbreviation: 'DEM' },
+                  isWriteIn: false,
+                  isQualifiedWriteIn: false,
+                },
+                {
+                  name: [{ languageId: 'en', text: 'Fixture Candidate' }],
+                  voteCount: 196,
+                  party: { abbreviation: 'POP' },
+                  isWriteIn: false,
+                  isQualifiedWriteIn: false,
+                },
+                {
+                  name: [{ languageId: 'en', text: 'Scattering' }],
+                  voteCount: 36,
+                  party: { abbreviation: null },
+                  isWriteIn: true,
+                  isQualifiedWriteIn: true,
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const parsed = parseEnhancedVotingData(payload, 'county');
+    expect(parsed.certified).toBe(true);
+    expect(parsed.tallies).toEqual([
+      {
+        contestName: 'Town of Bethel Supervisor',
+        jurisdictionText: 'Sullivan County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          {
+            name: 'Fixture Candidate',
+            partyText: null,
+            votes: 1251,
+            writeIn: false,
+          },
+        ],
+        writeInTotal: 36,
+      },
+    ]);
+  });
 });

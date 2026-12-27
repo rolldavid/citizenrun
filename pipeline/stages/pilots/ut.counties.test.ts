@@ -180,7 +180,7 @@ describe('Utah counties fragment', () => {
     const offices = whole.template.government_types
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices);
-    expect(offices).toHaveLength(12);
+    expect(offices).toHaveLength(56);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([UT_COUNTY_PARTISAN]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([UT_COUNTY_PARTISAN]);
     expect(utCountiesPart.schedules).toEqual([UT_COUNTY_PARTISAN]);
@@ -200,18 +200,31 @@ describe('Utah counties fragment', () => {
         [[`${name} Commission`, 'county-commission', 3, false], ...rowOffices(name)].sort(byTitle),
       );
     }
-    // Morgan County runs under an optional plan: its legislative body is the placeholder entry's.
+    // Morgan County runs under an optional plan: five commission seats (At-Large A/B, Districts 1-3).
     expect(countyOffices(MORGAN_COUNTY)).toEqual(
       [
-        ['Morgan County Legislative Body', 'county-commission', 1, true],
+        ['Morgan County Commission, At-Large A', 'county-commission', 1, false],
+        ['Morgan County Commission, At-Large B', 'county-commission', 1, false],
+        ['Morgan County Commission, District 1', 'county-commission', 1, false],
+        ['Morgan County Commission, District 2', 'county-commission', 1, false],
+        ['Morgan County Commission, District 3', 'county-commission', 1, false],
         ...rowOffices('Morgan County'),
       ].sort(byTitle),
     );
-    // Salt Lake County: an elected county executive (17-62-203(2)(a)(ii)) and a district attorney.
+    // Salt Lake County: an elected county executive (17-62-203(2)(a)(ii)), a nine-member council
+    // (At-Large A-C and Districts 1-6), and a district attorney.
     expect(countyOffices(SALT_LAKE_COUNTY)).toEqual(
       [
+        ['Salt Lake County Council, At-Large A', 'county-commission', 1, false],
+        ['Salt Lake County Council, At-Large B', 'county-commission', 1, false],
+        ['Salt Lake County Council, At-Large C', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 1', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 2', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 3', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 4', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 5', 'county-commission', 1, false],
+        ['Salt Lake County Council, District 6', 'county-commission', 1, false],
         ['Salt Lake County Executive', 'county-executive', 1, false],
-        ['Salt Lake County Legislative Body', 'county-commission', 1, true],
         ...rowOffices('Salt Lake County', 'District Attorney'),
       ].sort(byTitle),
     );
@@ -220,8 +233,24 @@ describe('Utah counties fragment', () => {
   it('county forms differ', () => {
     const commission = officeByTitle(UTAH_COUNTY, 'Utah County Commission');
     expect([commission.seats, commission.body_size, commission.term_years]).toEqual([3, 3, 4]);
-    const body = officeByTitle(SALT_LAKE_COUNTY, 'Salt Lake County Legislative Body');
-    expect([body.placeholder, body.body_size, body.term_years]).toEqual([true, null, null]);
+    const slAtLarge = officeByTitle(SALT_LAKE_COUNTY, 'Salt Lake County Council, At-Large A');
+    expect([slAtLarge.placeholder, slAtLarge.body_size, slAtLarge.term_years]).toEqual([
+      false,
+      9,
+      6,
+    ]);
+    const slDistrict = officeByTitle(SALT_LAKE_COUNTY, 'Salt Lake County Council, District 1');
+    expect([slDistrict.placeholder, slDistrict.body_size, slDistrict.term_years]).toEqual([
+      false,
+      9,
+      4,
+    ]);
+    const morganDist = officeByTitle(MORGAN_COUNTY, 'Morgan County Commission, District 1');
+    expect([morganDist.placeholder, morganDist.body_size, morganDist.term_years]).toEqual([
+      false,
+      5,
+      4,
+    ]);
     expect(officesOf(run, MORGAN_COUNTY).some((o) => o.office_type_id === 'county-executive')).toBe(
       false,
     );
@@ -255,11 +284,71 @@ describe('Utah counties fragment', () => {
     ]);
   });
 
-  it('bodies whose years no source gives have no elections', () => {
-    // Which seat of a commission is up in which year, and an optional plan's years: not known yet.
-    expect(electionDates(PIUTE_COUNTY, 'Piute County Commission')).toEqual([]);
+  it('county commissions and optional-plan council seats are elected on their cycles', () => {
+    const elected2030 = elected('2030-06-25', '2030-11-05');
+    const elected2032 = elected('2032-06-22', '2032-11-02');
+    // 17-62-201(4)(b): 2 commission seats in 2026/2030, 1 seat in 2024/2028.
+    expect(electionDates(PIUTE_COUNTY, 'Piute County Commission')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2028,
+    ]);
+    // Morgan County Commission: Districts 1-3 in 2028, At-Large A and B in 2026/2030.
+    expect(electionDates(MORGAN_COUNTY, 'Morgan County Commission, District 1')).toEqual(
+      ELECTED_2028,
+    );
+    expect(electionDates(MORGAN_COUNTY, 'Morgan County Commission, At-Large A')).toEqual([
+      ...ELECTED_2026,
+      ...elected2030,
+    ]);
+    // Salt Lake County Council: At-Large seats serve six-year terms (B in 2028, C in 2030, A in 2032);
+    // odd districts vote in 2026/2030, even districts in 2028.
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Council, At-Large A')).toEqual([
+      ...ELECTED_2026,
+      ...elected2032,
+    ]);
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Council, At-Large B')).toEqual(
+      ELECTED_2028,
+    );
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Council, At-Large C')).toEqual(
+      elected2030,
+    );
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Council, District 1')).toEqual([
+      ...ELECTED_2026,
+      ...elected2030,
+    ]);
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Council, District 2')).toEqual(
+      ELECTED_2028,
+    );
+    // County executive years are left to the optional plan: not known yet.
     expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Executive')).toEqual([]);
-    expect(electionDates(MORGAN_COUNTY, 'Morgan County Legislative Body')).toEqual([]);
+  });
+
+  it('all seven optional-plan county boards carry verified sizes and seat entries totaling 45 seats', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const boardEntries = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.office_type === 'county-commission' && o.placeholder !== true);
+    const seatsFor = (countyName: string) =>
+      boardEntries
+        .filter(
+          (o) =>
+            o.applies_to?.name_pattern !== null &&
+            o.applies_to?.name_pattern !== undefined &&
+            new RegExp(o.applies_to.name_pattern).test(countyName),
+        )
+        .reduce(
+          (sum, o) => sum + (o.seats.count?.value ?? 0) + (o.seats.district_count?.value ?? 0),
+          0,
+        );
+    expect(seatsFor('Cache County')).toBe(7);
+    expect(seatsFor('Grand County')).toBe(7);
+    expect(seatsFor('Morgan County')).toBe(5);
+    expect(seatsFor('Salt Lake County')).toBe(9);
+    expect(seatsFor('Summit County')).toBe(5);
+    expect(seatsFor('Tooele County')).toBe(5);
+    expect(seatsFor('Wasatch County')).toBe(7);
+    expect(seatsFor('Utah County')).toBe(3);
   });
 
   it('the declaration and the unaffiliated window', () => {
@@ -293,7 +382,7 @@ describe('Utah counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2025-10-12', office.title).toBe(true);
-          expect(election.election_date <= '2030-11-15', office.title).toBe(true);
+          expect(election.election_date <= '2032-11-15', office.title).toBe(true);
           expect(['primary', 'general']).toContain(election.kind);
         }
       }
@@ -475,8 +564,8 @@ describe('Utah statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // An optional-plan legislative body is a placeholder: no rows until its plan is read.
-    expect(powersOf(MORGAN_COUNTY, 'Morgan County Legislative Body')).toEqual([]);
+    // Morgan County's modeled commission seats carry all seven statutory legislative body powers.
+    expect(powersOf(MORGAN_COUNTY, 'Morgan County Commission, District 1')).toHaveLength(7);
   });
 
   it('terms start as the law says', () => {
@@ -489,6 +578,13 @@ describe('Utah statute pass, county', () => {
     };
     for (const key of [
       'county-commission',
+      'cache-council-logan-1',
+      'grand-commission-at-large',
+      'morgan-commission-district-1',
+      'salt-lake-council-at-large-a',
+      'summit-council-district-1',
+      'tooele-council-district-1',
+      'wasatch-council-seat-a',
       'county-assessor',
       'county-attorney',
       'district-attorney',

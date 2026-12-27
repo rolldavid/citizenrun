@@ -5,6 +5,7 @@
 // street addresses, cities, states, ZIP codes, phone numbers, race, and gender columns are ignored
 // at parse and every output row passes `cleanRows`.
 import { parse } from 'csv-parse/sync';
+import { LA_FOUR_YEAR_TERM_END_MAX } from '../../lib/la-seat-label.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   LA_MUNICIPAL_MAYORS_KEY,
@@ -211,8 +212,11 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
       continue;
     }
 
-    const termEnd = parseExpiryDate(expRaw);
-    if (termEnd !== null && termEnd < holdFloor) continue;
+    const parsedTermEnd = parseExpiryDate(expRaw);
+    if (parsedTermEnd !== null && parsedTermEnd < holdFloor) continue;
+    // Hold suspect four-year term ends later than 2031-01-15: keep the mayor without the date.
+    const termEnd =
+      parsedTermEnd !== null && parsedTermEnd > LA_FOUR_YEAR_TERM_END_MAX ? null : parsedTermEnd;
 
     const holder = parseLaName(first, last, suffix);
     if (holder === null) {

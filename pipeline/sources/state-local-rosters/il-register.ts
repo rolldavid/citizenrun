@@ -195,6 +195,7 @@ export function parseIllinoisRegister(
 export async function readIllinoisRegister(
   ctx: RunContext,
   book: IllinoisRegister,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
 ): Promise<DirectoryRead> {
   const { key: directory, url } = book;
   if (book !== rockIsland || !registerPeriod(book, ctx.today))
@@ -223,8 +224,11 @@ export async function readIllinoisRegister(
     if (res.aborted || res.status !== 200 || res.finalUrl !== url)
       return { kind: 'fetch_error', directory, url };
     const bytes = Buffer.concat(parts);
-    if (createHash('sha256').update(bytes).digest('hex') !== book.digest) return bad;
-    const rows = parseIllinoisRegister(book, await pdfItems(bytes), ctx.today);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (digest !== book.digest) {
+      ctx.log.info('local.il_register_edition_changed', { directory, digest });
+    }
+    const rows = parseIllinoisRegister(book, await parsePdf(bytes), ctx.today);
     if (!rows) return bad;
     return {
       kind: 'ok',
