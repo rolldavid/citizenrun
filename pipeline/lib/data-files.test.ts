@@ -83,9 +83,11 @@ import {
   loadBundleWithholds,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
+  UNOPPOSED_RULES_FILE,
   WINNER_HOLDS_FILE,
   WinnerHoldsFileSchema,
   loadSpecialElections,
+  loadUnopposedRules,
   loadWinnerHolds,
 } from './data-files.ts';
 import type {
@@ -3562,6 +3564,53 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/unopposed-rules.csv', () => {
+  it('validates the committed unopposed rules table covering all 50 states and DC', async () => {
+    const rules = await loadUnopposedRules();
+    expect(rules.length).toBeGreaterThanOrEqual(70);
+    const states = new Set(rules.map((r) => r.state));
+    expect(states.size).toBe(51);
+    expect(Object.isFrozen(rules)).toBe(true);
+    expect(Object.isFrozen(rules[0])).toBe(true);
+
+    // California school boards are seated without a board of supervisors appointment resolution.
+    const caSchools = rules.find((r) => r.state === 'CA' && r.office_levels.includes('school'));
+    expect(caSchools).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_declared',
+      on_ballot: 'no',
+    });
+    // Mississippi requires every race on the ballot to be unopposed (off_ballot_if_local_vote).
+    const ms = rules.find((r) => r.state === 'MS');
+    expect(ms).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_if_local_vote',
+    });
+    // Class C town rows never allow off-ballot seating.
+    const ncTowns = rules.find((r) => r.state === 'NC' && r.office_levels.includes('municipal'));
+    expect(ncTowns).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+    const nyLocal = rules.find((r) => r.state === 'NY' && r.office_levels.includes('municipal'));
+    expect(nyLocal).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+  });
+
+  it('rejects Class C/D rows that permit off-ballot seating and returns empty when absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-unopposed-rules-'));
+    try {
+      await expect(loadUnopposedRules(dir)).resolves.toEqual([]);
+      expect(UNOPPOSED_RULES_FILE).toBe('unopposed-rules.csv');
+
+      const badCsv = [
+        'state,scope,office_levels,rule_class,policy,on_ballot,write_in_rule,winner_is_certain_from,minimum_votes,exceptions,statute,statute_url,verification_status,evidence_paper,publisher',
+        'NC,municipal,municipal,C,off_ballot_declared,yes,any write-in,canvass,one_vote,,G.S. 163-123,https://www.ncleg.gov/,verified_statute,results,SBE',
+      ].join('\n');
+      await writeFile(join(dir, UNOPPOSED_RULES_FILE), badCsv);
+      await expect(loadUnopposedRules(dir)).rejects.toThrow(/Class C\/D/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

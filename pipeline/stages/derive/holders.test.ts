@@ -985,6 +985,45 @@ describe('derived holders', () => {
       }),
     );
     expect(runoffSeated.people.map((p) => p.name)).toEqual(['Lee Morgan']);
+
+    // Off-ballot unopposed Arkansas winner (contested: false, total_votes: null, 1 winner with 0 votes):
+    // must NOT be held back as needing a runoff, while 2 names with null votes or 1 name with votes <= 50% still hold.
+    const unopposedCounty = result(arSheriff, '2026-11-03', {
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      candidates: [{ name: 'Sandy Carter', party: 'republican', votes: 0, winner: true }],
+    });
+    expect(requiresArkansasLocalRunoff(unopposedCounty, sheriffOffice, 'AR')).toBe(false);
+    const unopposedSeated = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [sheriffOffice],
+        termStarts,
+        results: [unopposedCounty],
+      }),
+    );
+    expect(unopposedSeated.people.map((p) => p.name)).toEqual(['Sandy Carter']);
+
+    const twoNamesNullVotes = result(arSheriff, '2026-11-03', {
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      candidates: [
+        { name: 'Sandy Carter', party: 'republican', votes: 0, winner: true },
+        { name: 'Pat Cole', party: 'democratic', votes: 0, winner: false },
+      ],
+    });
+    expect(requiresArkansasLocalRunoff(twoNamesNullVotes, sheriffOffice, 'AR')).toBe(true);
+
+    const soleWithRecordedZeroTotal = result(arSheriff, '2026-11-03', {
+      contested: false,
+      total_votes: 0,
+      winner_votes: 0,
+      candidates: [{ name: 'Sandy Carter', party: 'republican', votes: 0, winner: true }],
+    });
+    expect(requiresArkansasLocalRunoff(soleWithRecordedZeroTotal, sheriffOffice, 'AR')).toBe(true);
   });
 
   it('replaces a sourced holder only when all four replacement conditions hold', () => {
