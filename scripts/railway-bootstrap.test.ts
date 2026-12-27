@@ -436,7 +436,7 @@ function usageStatus(options: UsageStatusOptions = {}): string {
       currentUsageDollars: 3.5,
       usageLimit:
         options.usageLimit === undefined
-          ? { softLimit: 80, hardLimit: 110, isOverLimit: false }
+          ? { softLimit: 80, hardLimit: 150, isOverLimit: false }
           : options.usageLimit,
     },
     agentUsage: {
@@ -533,7 +533,7 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       },
       // The rule above answers a staging run's own read; this one a production run's.
       { args: HOME_READ, stdout: JSON.stringify(HOME_CREDENTIALS) },
-      { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'] },
+      { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '150'] },
       { args: ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'] },
       { args: ['usage', 'limit', 'status', '--json'], stdout: usageStatus() },
     ],
@@ -2064,12 +2064,23 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
     expect(result.lines).toContain('report environment staging');
   });
 
+  it('the usage limits are set to 80, 150 and the agent limit 0, and read back', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'usage-limits']);
+    expect(result.code).toBe(0);
+    const calls = result.calls.map(joined);
+    expect(calls).toContain('railway usage limit set --target workspace --soft 80 --hard 150');
+    expect(calls).toContain('railway usage limit set --target agent --hard 0');
+    expect(result.lines).toContain('usage-limits ok workspace soft 80 and hard 150, agent hard 0');
+  });
+
   it('usage limits that do not show the three values fail', async () => {
     const differing: UsageStatusOptions[] = [
       { hardLimitCents: null },
       { hardLimitCents: 500 },
       { usageLimit: null },
       { usageLimit: { softLimit: 80, hardLimit: null, isOverLimit: false } },
+      // The limit before it was raised.
+      { usageLimit: { softLimit: 80, hardLimit: 110, isOverLimit: false } },
     ];
     for (const options of differing) {
       const stdout = usageStatus(options);
@@ -2078,7 +2089,7 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
       });
       expect(result.code).toBe(1);
       expect(result.lines).toContain(
-        'usage-limits fail usage limit status does not show 80, 110 and the agent limit 0',
+        'usage-limits fail usage limit status does not show 80, 150 and the agent limit 0',
       );
       expect(result.output).not.toContain(stdout);
     }
@@ -2086,7 +2097,7 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
 
   it('usage limit status that is not the expected JSON is unexpected output', async () => {
     const text =
-      'Usage limits\nWorkspace: fixture\n\nWorkspace\n  Soft limit:  $80.00\n  Hard limit:  $110.00\n' +
+      'Usage limits\nWorkspace: fixture\n\nWorkspace\n  Soft limit:  $80.00\n  Hard limit:  $150.00\n' +
       '\nAgent\n  Soft limit:  not set\n  Hard limit:  $0.00 (blocked)\n';
     const answers: FakeRule[] = [
       { args: ['usage', 'limit', 'status', '--json'], stdout: text },

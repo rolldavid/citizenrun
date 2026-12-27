@@ -2602,9 +2602,22 @@ const UsageLimitStatus = z.looseObject({
   agentUsage: z.looseObject({ hardLimitCents: z.number().nullable() }),
 });
 
+/** The Railway workspace's hard monthly spending limit in US dollars (D-027). */
+export const WORKSPACE_HARD_LIMIT_USD = 150;
+
 async function stepUsageLimits(ctx: Ctx, out: StepPrinter): Promise<void> {
   const commands = [
-    ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'],
+    [
+      'usage',
+      'limit',
+      'set',
+      '--target',
+      'workspace',
+      '--soft',
+      '80',
+      '--hard',
+      String(WORKSPACE_HARD_LIMIT_USD),
+    ],
     ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'],
   ];
   for (const args of commands) {
@@ -2629,14 +2642,17 @@ async function stepUsageLimits(ctx: Ctx, out: StepPrinter): Promise<void> {
   const workspace = limits.workspaceUsage?.usageLimit ?? null;
   if (
     workspace?.softLimit !== 80 ||
-    workspace.hardLimit !== 110 ||
+    workspace.hardLimit !== WORKSPACE_HARD_LIMIT_USD ||
     limits.agentUsage.hardLimitCents !== 0
   ) {
-    out.line('fail', 'usage limit status does not show 80, 110 and the agent limit 0');
+    out.line(
+      'fail',
+      `usage limit status does not show 80, ${String(WORKSPACE_HARD_LIMIT_USD)} and the agent limit 0`,
+    );
     return;
   }
   ctx.limitsVerified = true;
-  out.line('ok', 'workspace soft 80 and hard 110, agent hard 0');
+  out.line('ok', `workspace soft 80 and hard ${String(WORKSPACE_HARD_LIMIT_USD)}, agent hard 0`);
 }
 
 async function stepServiceConfigFallbacks(ctx: Ctx, out: StepPrinter): Promise<void> {
