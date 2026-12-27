@@ -66,6 +66,13 @@ import {
 } from './expand/board-sizes.ts';
 import type { StateVerifiedBoardSizes } from './expand/board-sizes.ts';
 import {
+  applyNcMunicipalTerms,
+  loadNcMunicipalTerms,
+  ncMunicipalDerivedCycles,
+  ncMunicipalTermsByUnit,
+} from './expand/nc-municipal-terms.ts';
+import type { NcMunicipalTermEntry } from './expand/nc-municipal-terms.ts';
+import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
   applyCharterOffices,
@@ -696,6 +703,7 @@ async function applyDerivedCycles(
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
     readonly results?: readonly BResult[] | null;
+    readonly ncMunicipalTerms?: ReadonlyMap<string, NcMunicipalTermEntry> | null;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -746,6 +754,24 @@ async function applyDerivedCycles(
         }
         pageOrRegisterCycles = combined;
       }
+    }
+  } else if (
+    state === 'NC' &&
+    frame.ncMunicipalTerms !== null &&
+    frame.ncMunicipalTerms !== undefined
+  ) {
+    const registerCycles = ncMunicipalDerivedCycles({
+      data: frame.ncMunicipalTerms,
+      refs: allRefs,
+      resultCycles,
+      checkedAt: ctx.now.toISOString(),
+    });
+    if (registerCycles.size > 0) {
+      const combined = new Map(registerCycles);
+      for (const [slug, cycle] of pages.cycles) {
+        combined.set(slug, cycle);
+      }
+      pageOrRegisterCycles = combined;
     }
   }
   const merged = mergeCycles({
@@ -1130,24 +1156,45 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const ncMunicipalTerms =
+        state === 'NC' ? ncMunicipalTermsByUnit(await loadNcMunicipalTerms()) : null;
+      const afterNcTerms: ExpandOutput =
+        ncMunicipalTerms === null
+          ? afterBoardSizes
+          : (() => {
+              const applied = applyNcMunicipalTerms({
+                data: ncMunicipalTerms,
+                offices: afterBoardSizes.offices,
+                officeRefs: afterBoardSizes.officeRefs,
+                checkedAt: ctx.now.toISOString(),
+              });
+              return applied.termsApplied === 0 && applied.schedulesApplied === 0
+                ? afterBoardSizes
+                : {
+                    ...afterBoardSizes,
+                    offices: applied.offices,
+                    officeRefs: applied.officeRefs,
+                  };
+            })();
       const graduatedPowers = attachGraduatedPowers({
         state,
         template,
-        offices: afterBoardSizes.offices,
-        officeRefs: afterBoardSizes.officeRefs,
-        officePowers: afterBoardSizes.officePowers,
+        offices: afterNcTerms.offices,
+        officeRefs: afterNcTerms.officeRefs,
+        officePowers: afterNcTerms.officePowers,
         relevanceDefaults,
       });
       const withGraduatedPowers: ExpandOutput =
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
-          ? afterBoardSizes
-          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
+          ? afterNcTerms
+          : { ...afterNcTerms, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
       const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
+        ncMunicipalTerms,
       });
       const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({
