@@ -9585,7 +9585,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         directories: () =>
           Promise.resolve([
             {
-              kind: 'ok',
+              kind: 'ok' as const,
               directory: 'pa-pacourts-clerks',
               rows: [
                 makeDirectoryRow({
@@ -9627,13 +9627,13 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
                   readOn: DAY_1.slice(0, 10),
                 }),
               ],
-              counts: { rows: 2, holders: 2, documents: 1, dropped_contact: 0, unread: 0 },
+              counts: { rows: 2, holders: 2, documents: 1, droppedContact: 0, unread: 0 },
               refused: [],
               failed: [],
               unreadLines: [],
             },
             {
-              kind: 'ok',
+              kind: 'ok' as const,
               directory: 'pa-proda-recorders',
               rows: [
                 makeDirectoryRow({
@@ -9672,7 +9672,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
                   readOn: DAY_1.slice(0, 10),
                 }),
               ],
-              counts: { rows: 2, holders: 2, documents: 1, dropped_contact: 0, unread: 0 },
+              counts: { rows: 2, holders: 2, documents: 1, droppedContact: 0, unread: 0 },
               refused: [],
               failed: [],
               unreadLines: [],

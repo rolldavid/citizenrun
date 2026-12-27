@@ -54,6 +54,12 @@ function mockFetcher(
         bytes: bytes.byteLength,
       };
     },
+    download() {
+      return Promise.resolve({ kind: 'error' as const, status: null, reason: 'network' as const });
+    },
+    stream() {
+      return Promise.resolve({ kind: 'error' as const, status: null, reason: 'network' as const });
+    },
   };
 }
 
