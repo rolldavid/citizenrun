@@ -1422,7 +1422,6 @@ import {
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-index.ts';
-import { loadSlugRegistry } from '../lib/slug.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';

@@ -4,6 +4,30 @@
   "entries": [
     {
       "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/az-precinct-committeemen.ts",
+      "state": "AZ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Arizona precinct committeemen."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
+      "state": "MA",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Massachusetts ward committees."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/nj-somerset-board.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Somerset County committee boards."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-29",
       "target": "packages/rules/src/states/mo/municipal.ts",
       "state": "MO",
@@ -173,6 +197,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "packages/rules/src/states/ri/special-districts.ts",
+      "state": "RI",
+      "status": "law",
+      "notes": "Statutory closing date for Rhode Island Watch Hill / Westerly fire district filing window."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "packages/rules/src/states/sc/counties.ts",
       "state": "SC",
       "status": "law",
@@ -225,6 +257,14 @@
       "state": "UT",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/va.run-plan.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Virginia campaign finance reporting period end date for 2026 cycle."
     },
     {
       "finder": "line",
@@ -357,6 +397,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/tx-tceq-water-reports.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas TCEQ zero-count water district term cutoff at year end."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/wv-officers.ts",
       "state": "WV",
       "status": "law",
@@ -457,6 +505,14 @@
       "state": "GA",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/hi/municipal.ts",
+      "state": "HI",
+      "status": "law",
+      "notes": "Hawaii Honolulu municipal contest schedule boundary starting 2027."
     },
     {
       "finder": "line",
@@ -621,6 +677,14 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "packages/rules/src/states/va.run-plan.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Virginia 2027 candidate bulletin effective start date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "packages/rules/src/states/va.ts",
       "state": "US",
       "status": "law",
@@ -677,6 +741,22 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/ar-aac-county-officers.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Arkansas statutory county tax collector/sheriff office split effective January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/ar-county-unopposed-notices.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Arkansas statutory county officer term start date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/az-maricopa-newly-elected-boards.ts",
       "state": "AZ",
       "status": "law",
@@ -697,6 +777,14 @@
       "state": "DC",
       "status": "law",
       "notes": "District of Columbia Advisory Neighborhood Commission term boundary."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/il-clerk-feed.ts",
+      "state": "IL",
+      "status": "law",
+      "notes": "Minimum 2027 next-vote boundary for Illinois county clerk feed."
     },
     {
       "finder": "line",
@@ -769,6 +857,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/maine.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Maine statutory county officer term start date January 1, 2027."
     },
     {
       "finder": "line",
@@ -1585,6 +1681,14 @@
       "state": "MS",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/va.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Virginia statutory 2027 candidate filing opening date (first business day of January)."
     },
     {
       "finder": "line",

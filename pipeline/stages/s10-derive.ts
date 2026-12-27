@@ -40,7 +40,6 @@ import { readYamlFile } from '../lib/yaml.ts';
 import { CONGRESS_DATASET } from '../sources/congress.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { readTemplateOutput } from '../templates/output.ts';
-import type { TermStartRule } from '../templates/schema.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
