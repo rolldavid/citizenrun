@@ -1301,6 +1301,9 @@ export async function runState(
         kind: unit.kind,
         feature: owned ? { layer: ref.layer, geoid: ref.geoid } : null,
         listed: webAddress !== null || site !== null,
+        city: unit.row.city,
+        county: unit.row.county_area_name,
+        zip: unit.row.zip,
         webAddress,
         nces: site,
       };
@@ -1770,7 +1773,9 @@ function bodyRecorder(fetcher: Fetcher): {
       async fetch(req) {
         const result = await fetcher.fetch(req);
         if (result.kind === 'ok') {
-          bodies.set(req.url, { cacheKey: result.cacheKey, contentType: result.contentType });
+          const entry = { cacheKey: result.cacheKey, contentType: result.contentType };
+          bodies.set(req.url, entry);
+          bodies.set(result.finalUrl, entry);
         }
         return result;
       },
@@ -1881,7 +1886,7 @@ async function websiteStep(
     coverage.add(outcome.counter);
     if (outcome.website === null) {
       websites.set(unit.pid6, null);
-      if (verdict.kind === 'invalid' && verdict.needsDiscovery === true) {
+      if (verdict.kind === 'invalid') {
         clearedForDiscovery.add(unit.pid6);
       }
     } else if (outcome.kept && before !== null) {

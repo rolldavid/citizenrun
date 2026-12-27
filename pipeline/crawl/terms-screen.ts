@@ -3,9 +3,32 @@
 // word near a prohibition. A held host is not crawled until its decision is recorded.
 import { extractLinks } from '../crawlers/discover.ts';
 
-/** A terms page by its anchor or path, the alternatives in order of preference. */
-export const TERMS_LINK_RULE = /terms|legal|disclaimer|policies|privacy/i;
-const PREFERENCE = ['terms', 'legal', 'disclaimer', 'policies', 'privacy'] as const;
+/** A legal/terms page by its anchor words, excluding generic board or rate policies. */
+export const TERMS_LINK_RULE =
+  /\b(?:terms\s+of\s+(?:use|service)|terms\s*(?:and|&)\s*conditions?|legal\s+notices?|disclaimer|copyright|privacy|terms)\b/i;
+
+/** Non-terms documents (rate sheets, fee schedules, board rule books, terms of office) that must never stop a unit. */
+const NOT_SITE_LEGAL =
+  /\b(?:rate\s*sheets?|rates?\s+(?:and|&)\s+fees?|fee\s*schedules?|amenity\s+rates?|utility\s+rates?|water\s+rates?|board\s+polic(?:y|ies)|district\s+polic(?:y|ies)|school\s+polic(?:y|ies)|employee\s+polic(?:y|ies)|personnel\s+polic(?:y|ies)|policy\s+manual|rule\s*books?|rules?\s+(?:and|&)\s+(?:rates?|regulations?)|bylaws?|terms?\s+of\s+office|member\s+terms?|council\s+terms?|board\s+terms?|public\s+hearing|ordinances?)\b/i;
+
+const ANCHOR_PREFERENCE: readonly RegExp[] = [
+  /\b(?:terms\s+of\s+(?:use|service)|terms\s*(?:and|&)\s*conditions?|site\s+terms|website\s+terms|legal\s+terms)\b/i,
+  /\bterms\b/i,
+  /\b(?:legal\s+notices?|legal\s+disclaimer|legal\s+information)\b/i,
+  /\blegal\b/i,
+  /\b(?:disclaimer|copyright|site\s+polic(?:y|ies)|website\s+polic(?:y|ies))\b/i,
+  /\bprivacy\b/i,
+];
+
+const EXPLICIT_PDF_ANCHOR =
+  /\b(?:terms\s+of\s+(?:use|service)|terms\s*(?:and|&)\s*conditions?|legal\s+notices?|disclaimer|copyright|privacy\s+policy|website\s+polic(?:y|ies))\b/i;
+
+const PATH_PREFERENCE: readonly RegExp[] = [
+  /(?:^|[/._-])(?:terms[-_]?of[-_]?(?:use|service)|terms[-_]?(?:and[-_]?)?conditions?)(?:$|[/._-])/i,
+  /(?:^|[/._-])legal[-_]?notices?(?:$|[/._-])/i,
+  /(?:^|[/._-])(?:disclaimer|copyright)(?:$|[/._-])/i,
+  /(?:^|[/._-])privacy[-_]?policy(?:$|[/._-])/i,
+];
 
 /** The automation words, each with its plural or verb endings. */
 const AUTOMATION =
@@ -39,16 +62,49 @@ function pathOf(url: string): string {
   }
 }
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function isPdfPath(path: string): boolean {
+  return /\.pdf$/i.test(path);
+}
+
 /**
- * The URL of the site's terms page among the page's same-domain links: a link whose anchor or path
- * names terms, else legal, else a disclaimer, else policies, else privacy; the first such link in
- * the page. Null when the page has none, which is not a refusal.
+ * The URL of the site's legal/terms page among the page's same-domain links, chosen by explicit
+ * anchor words first (terms of use, terms and conditions, legal notice, disclaimer, copyright,
+ * privacy), preferring pages on the same host. Rejects rate sheets, fee schedules, board rule
+ * books, and generic `/policies/` paths so non-legal files never stop a unit. Null when the page
+ * has no site legal link, which is not a refusal.
  */
 export function findTermsLink(html: string, pageUrl: string): string | null {
-  const links = extractLinks(html, pageUrl).filter((link) => link.url !== pageUrl);
-  for (const word of PREFERENCE) {
-    const pattern = new RegExp(word, 'i');
-    const found = links.find((link) => pattern.test(link.anchor) || pattern.test(pathOf(link.url)));
+  const pageHost = hostOf(pageUrl);
+  const links = extractLinks(html, pageUrl).filter((link) => {
+    if (link.url === pageUrl) return false;
+    const path = pathOf(link.url);
+    if (NOT_SITE_LEGAL.test(link.anchor) || NOT_SITE_LEGAL.test(path)) return false;
+    if (isPdfPath(path) && !EXPLICIT_PDF_ANCHOR.test(link.anchor)) return false;
+    return true;
+  });
+  const sameHost = links.filter((link) => hostOf(link.url) === pageHost);
+  const otherHost = links.filter((link) => hostOf(link.url) !== pageHost);
+  const ordered = [...sameHost, ...otherHost];
+
+  for (const pattern of ANCHOR_PREFERENCE) {
+    const found = ordered.find((link) => pattern.test(link.anchor));
+    if (found !== undefined) {
+      return found.url;
+    }
+  }
+  for (const pattern of PATH_PREFERENCE) {
+    const found = ordered.find((link) => {
+      const path = pathOf(link.url);
+      return !isPdfPath(path) && pattern.test(path);
+    });
     if (found !== undefined) {
       return found.url;
     }

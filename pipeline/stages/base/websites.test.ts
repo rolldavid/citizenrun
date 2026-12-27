@@ -633,4 +633,53 @@ describe('website discovery', () => {
     expect(sites.get('995002')).toBeNull();
     expect(counters.get('website_discovered:civicpatch')).toBe(1);
   });
+
+  it('rescues an official-list site via confirmSiteIdentity address/ZIP proof and refuses a surrounding city site for a school district', async () => {
+    const portalCity: DiscoveryUnit = {
+      pid6: '996001',
+      name: 'Fixtureville city',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9960001' },
+      listed: false,
+      city: 'Fixtureville',
+      zip: '99001',
+      address1: '100 Main St',
+    };
+    const schoolDist: DiscoveryUnit = {
+      pid6: '996002',
+      name: 'Jefferson City Sch Dist',
+      kind: 'school_district',
+      feature: { layer: 'unsd', geoid: '9960002' },
+      listed: false,
+      city: 'Jefferson City',
+      zip: '99002',
+    };
+    const { result, counters } = run(
+      {
+        units: [portalCity, schoolDist],
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            dotgovRow('fixturevillezz.gov', 'City of Fixtureville', 'City'),
+            dotgovRow('jeffersoncityzz.gov', 'Jefferson City Sch Dist', 'School District'),
+          ],
+        },
+      },
+      {
+        'https://fixturevillezz.gov': {
+          verdict: { kind: 'valid', website: 'https://www.fixturevillezz.gov/' },
+          html: '<html><head><title>Official Portal</title></head><body><p>100 Main St, Fixtureville, ZZ 99001</p></body></html>',
+        },
+        'https://jeffersoncityzz.gov': {
+          verdict: { kind: 'valid', website: 'https://www.jeffersoncityzz.gov/' },
+          html: '<html><head><title>City of Jefferson, ZZ</title></head><body><h1>City Hall</h1><p>City Council agendas and minutes. ZZ 99002.</p></body></html>',
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('996001')?.url).toBe('https://www.fixturevillezz.gov/');
+    expect(sites.get('996002')).toBeNull();
+    expect(counters.get('website_discovered:dotgov')).toBe(1);
+    expect(counters.get('website_discovery_unconfirmed')).toBe(1);
+  });
 });

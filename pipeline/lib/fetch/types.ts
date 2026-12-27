@@ -32,6 +32,12 @@ export type FetchRequest = {
   readonly headersTimeoutMs?: number;
   /** Optional expected payload format; guards against caching disguised HTML or soft-block responses. */
   readonly expectedKind?: ExpectedPayloadKind;
+  /**
+   * When true for an `http://` URL, probe the `http://` endpoint without prematurely upgrading it
+   * and accept it ONLY if it responds with a 3xx redirect directly to `https://` on the same
+   * domain. Any plain-HTTP response or cross-domain/non-HTTPS redirect returns `not_https`.
+   */
+  readonly allowHttpToHttpsRedirect?: true;
 };
 
 export type FetchResult =

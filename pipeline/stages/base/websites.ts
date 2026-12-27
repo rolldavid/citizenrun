@@ -5,10 +5,12 @@
 import type { FieldMetaRow } from '@citizenrun/shared';
 import {
   canonicalDistrictKey,
+  evaluateSiteIdentity,
   namesUnit,
   normalizeLocalAbbreviations,
   unitNameKey,
 } from '../../crawlers/website-confirm.ts';
+import type { SiteIdentityUnitKind } from '../../crawlers/website-confirm.ts';
 import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import {
@@ -49,6 +51,12 @@ export type DiscoveryUnit = {
    * directory gives a web address: never discovered.
    */
   readonly listed: boolean;
+  /** Optional in-memory place/ZIP evidence for strict site confirmation; never persisted or logged. */
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
+  readonly address1?: string | null;
+  readonly address2?: string | null;
 };
 
 export type DiscoveredSite = { readonly url: string; readonly meta: FieldMetaRow };
@@ -76,6 +84,7 @@ export type DiscoveryInput = {
 type Candidate = {
   readonly address: string;
   readonly source: 'dotgov' | 'wikidata' | 'civicpatch';
+  readonly requireStrictIdentity?: boolean;
   readonly meta: (checkedAt: string) => FieldMetaRow;
 };
 
@@ -495,13 +504,32 @@ async function pool<T>(
   await Promise.all(runners);
 }
 
+function siteIdentityKind(unit: DiscoveryUnit): SiteIdentityUnitKind {
+  if (unit.kind !== undefined) return unit.kind;
+  const family = unitFamily(unit, normalizeLabel(unit.name));
+  switch (family) {
+    case 'County':
+      return 'county';
+    case 'School District':
+      return 'school_district';
+    case 'Special District':
+      return 'special_district';
+    case 'City':
+    case null:
+      return /\btownship\b/iu.test(unit.name) ? 'township' : 'city';
+  }
+}
+
 /**
  * The discovered website of each unit with no listed address, candidates in order: the first one
- * that validates and whose home page names the unit is kept with its registry as the source. A
- * candidate that validates but does not name the unit counts `website_discovery_unconfirmed`. A
- * unit none of whose candidates reached a verdict (refused or deferred by the crawl policy, a
- * challenge, an unreadable home page, or a source that could not be read) keeps the website of the
- * state's last good output; otherwise it has none. Every unit with no listed address is in the map.
+ * that validates and passes site identity confirmation is kept with its registry as the source.
+ * Official-list candidates may pass via `namesUnit` OR strict `confirmSiteIdentity` (while still
+ * refusing parked pages and surrounding city/county pages for school and special districts); any
+ * unverified guess requires strict `confirmSiteIdentity`. A candidate that validates but fails
+ * ownership confirmation counts `website_discovery_unconfirmed`. A unit none of whose candidates
+ * reached a verdict (refused or deferred by the crawl policy, a challenge, an unreadable home
+ * page, or a source that could not be read) keeps the website of the state's last good output;
+ * otherwise it has none. Every unit with no listed address is in the map.
  */
 export async function discoverWebsites(
   input: DiscoveryInput,
@@ -520,12 +548,32 @@ export async function discoverWebsites(
         continue;
       }
       if (verdict.kind === 'invalid') continue;
-      const html = await input.fetchHome(candidate.address);
+      let html = await input.fetchHome(candidate.address);
+      if (html === null && verdict.website !== candidate.address) {
+        html = await input.fetchHome(verdict.website);
+      }
       if (html === null) {
         undecided = true;
         continue;
       }
-      if (!namesUnit(html, unit.name)) {
+      const identity = evaluateSiteIdentity({
+        unit: {
+          id: unit.pid6,
+          name: unit.name,
+          kind: siteIdentityKind(unit),
+          state: input.state,
+          city: unit.city ?? null,
+          county: unit.county ?? null,
+          zip: unit.zip ?? null,
+          address1: unit.address1 ?? null,
+          address2: unit.address2 ?? null,
+        },
+        finalUrl: verdict.website,
+        homeHtml: html,
+        engineNameOk: namesUnit(html, unit.name),
+        origin: candidate.requireStrictIdentity === true ? 'unverified_guess' : 'official_list',
+      });
+      if (!identity.accept) {
         input.count('website_discovery_unconfirmed');
         continue;
       }
