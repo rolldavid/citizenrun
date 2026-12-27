@@ -602,6 +602,10 @@ export type OwnSiteRollCallSummary = {
   readonly sourceUrl: string;
   /** The dump's `dedupe_key` for this roll call where its scraper writes one, else null. */
   readonly dedupeKey: string | null;
+  /** Floor vs committee venue when the parser distinguishes them. */
+  readonly venue?: 'floor' | 'committee';
+  /** Committee name (or parent committee for subcommittees) when `venue === 'committee'`. */
+  readonly committeeName?: string | null;
   /** True when the roll call is stored for review/retry but held back from publication. */
   readonly heldBack?: boolean;
   readonly heldBackReason?: 'tally_mismatch' | null;
@@ -651,6 +655,10 @@ export type ParsedRollCall = {
   }[];
   readonly sourceUrl: string;
   readonly dedupeKey: string | null;
+  /** Floor vs committee venue when the parser distinguishes them. */
+  readonly venue?: 'floor' | 'committee';
+  /** Committee name (or parent committee for subcommittees) when `venue === 'committee'`. */
+  readonly committeeName?: string | null;
 };
 
 /** The namespace of the own-site vote-event ids (RFC 9562 version 5). */
@@ -772,6 +780,8 @@ export function assembleRows(
       motionText: rc.motionText,
       sourceUrl: rc.sourceUrl,
       dedupeKey: rc.dedupeKey,
+      ...(rc.venue === undefined ? {} : { venue: rc.venue }),
+      ...(rc.committeeName === undefined ? {} : { committeeName: rc.committeeName }),
       ...(heldBack ? { heldBack: true, heldBackReason: 'tally_mismatch' as const } : {}),
     });
   }
