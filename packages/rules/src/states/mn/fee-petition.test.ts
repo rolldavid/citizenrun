@@ -35,7 +35,7 @@ describe('Minnesota local filing fee alternatives', () => {
       expect(audit).toMatchObject({
         id: 'prepare_declaration',
         note: {
-          ruleCitation: 'Minn. Stat. 205.13, subd. 1(a)',
+          ruleCitation: 'Minn. Stat. 205.13, subd. 1(a); Minn. Stat. § 204B.06, subd. 1(b)',
           quote: expect.stringContaining(
             'Subject to the approval of the county auditor, the town clerk may authorize',
           ),

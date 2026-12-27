@@ -554,7 +554,7 @@ describe('CA run plans', () => {
       ['confirm_on_ballot', null],
     ]);
     expect(t.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'Cal. Elections Code § 10510(a)',
+      'Cal. Elections Code § 10510(a); Cal. Elections Code § 13106',
     );
   });
 
@@ -671,7 +671,7 @@ describe('CA run plans', () => {
     expect(byId.get('collect_signatures')?.ruleCitation).toBe('Cal. Elections Code § 8020');
     expect(byId.get('file_paperwork')?.note?.quote).toContain('E-113 – E-88');
     expect(byId.get('prepare_declaration')?.note?.ruleCitation).toBe(
-      'Cal. Elections Code § 8023(a)',
+      'Cal. Elections Code § 8023(a); Cal. Elections Code § 13106',
     );
     expect(byId.get('pay_filing_fee')?.note?.ruleCitation).toBe('Cal. Elections Code § 8105(b)');
     // Before the cited guide's text, no state template.

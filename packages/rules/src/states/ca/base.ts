@@ -39,6 +39,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { withBallotNameRule } from '../../ballot-name.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
@@ -1657,5 +1658,12 @@ export const caBaseRules: StateRules = {
   // county_pay is local: the Government Code leaves each county officer's pay to the board of
   // supervisors (Cal. Const. art. XI, § 1(b)), so no statute amount is computed (D-317).
   countyPay: () => null,
-  runPlan: (officeTypeId, track, on) => selectRunPlan(CA_RUN_PLANS, officeTypeId, track, on),
+  runPlan: (officeTypeId, track, on) =>
+    withBallotNameRule(
+      selectRunPlan(CA_RUN_PLANS, officeTypeId, track, on),
+      STATE,
+      officeTypeId,
+      track,
+      on,
+    ),
 };

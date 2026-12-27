@@ -223,7 +223,14 @@ describe('Indiana courts part', () => {
     ];
     for (const track of tracks) {
       const plan = rules.runPlan('trial-judge', track, '2026-01-01');
-      expect(plan, String(track)).toBe(IN_COURT_RUN_PLAN);
+      if (track === 'write_in') {
+        expect(plan, track).toBe(IN_COURT_RUN_PLAN);
+      } else {
+        expect(plan, String(track)).not.toBeNull();
+        expect(plan?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
+          'IC 3-5-7-5',
+        );
+      }
       if (plan !== null) {
         assertRunPlanTemplate(plan, 'IN');
         expect(plan.steps.map((s) => s.id)).toEqual([

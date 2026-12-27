@@ -262,7 +262,7 @@ describe('IN school and education rules', () => {
         ['confirm_on_ballot', 'always', null, []],
       ]);
       expect(template.steps[1]?.note?.ruleCitation).toBe('IC 3-8-2.5-2.5');
-      expect(template.steps[3]?.note?.ruleCitation).toBe('IC 3-8-2.5-2');
+      expect(template.steps[3]?.note?.ruleCitation).toBe('IC 3-8-2.5-2; IC 3-5-7-5');
     }
     // No other track is filed for a school board, no other type is this part's, and no plan is
     // given before the text took effect.

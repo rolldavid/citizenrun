@@ -744,7 +744,7 @@ describe('Indiana composed rules', () => {
       ['confirm_on_ballot', 'always', null, []],
     ]);
     expect(plan.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'IC 3-8-2.5-2',
+      'IC 3-8-2.5-2; IC 3-5-7-5',
     );
   });
 
