@@ -2121,4 +2121,90 @@ describe('derived holders', () => {
     );
     expect(out.officeholders.map((h) => h.person_key)).toEqual([`result:${WARD_4}:mike conway`]);
   });
+
+  it('seats the November regular winner on term start even when a December short-term special filled the old term, while still quarantining specials on or after term start', () => {
+    const IA_SENATE_11 = 'ia-iowa-state-senator-district-11';
+    const SECOND_MONDAY_JAN: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const senate11 = office(IA_SENATE_11, {
+      jurisdiction_key: 'state:IA',
+      district_key: 'tiger:sldu:19011',
+      office_type_id: 'state-senate',
+      title: 'Iowa State Senator, District 11',
+      seats: 1,
+      term_years: 4,
+    });
+    const nov2026 = result(IA_SENATE_11, '2026-11-03', {
+      source_key: `${IA_SENATE_11}|2026-11-03|general|`,
+      candidates: [{ name: 'November Winner', party: 'republican', votes: 14200, winner: true }],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const decShortSpecial = result(IA_SENATE_11, '2026-12-15', {
+      source_key: `${IA_SENATE_11}|2026-12-15|special|`,
+      kind: 'special',
+      candidates: [{ name: 'December Short Term', party: 'republican', votes: 3100, winner: true }],
+      checked_at: '2026-12-20T00:00:00.000Z',
+    });
+    const termStarts = new Map([[IA_SENATE_11, SECOND_MONDAY_JAN]]);
+
+    // Before the January 11, 2027 term start, the November winner still appears as elect.
+    const jan5 = deriveHolders(
+      input({
+        today: '2027-01-05',
+        state: 'IA',
+        offices: [senate11],
+        results: [nov2026, decShortSpecial],
+        termStarts,
+      }),
+    );
+    expect(jan5.elects).toEqual([
+      expect.objectContaining({
+        office_key: IA_SENATE_11,
+        name: 'November Winner',
+        takes_office_on: '2027-01-11',
+        basis: 'cited_term_start',
+      }),
+    ]);
+
+    // On January 11, 2027 (second Monday of January), the November winner takes office on time.
+    const jan11 = deriveHolders(
+      input({
+        today: '2027-01-11',
+        state: 'IA',
+        offices: [senate11],
+        results: [nov2026, decShortSpecial],
+        termStarts,
+      }),
+    );
+    expect(jan11.officeholders).toHaveLength(1);
+    expect(jan11.officeholders[0]).toMatchObject({
+      office_key: IA_SENATE_11,
+      person_key: `result:${IA_SENATE_11}:november winner`,
+      since: '2027-01-11',
+    });
+
+    // A certified special election AFTER the new term begins still quarantines the November winner.
+    const marPostStartSpecial = result(IA_SENATE_11, '2027-03-02', {
+      source_key: `${IA_SENATE_11}|2027-03-02|special|`,
+      kind: 'special',
+      candidates: [
+        { name: 'Spring Special Winner', party: 'democratic', votes: 5400, winner: true },
+      ],
+      checked_at: '2027-03-10T00:00:00.000Z',
+    });
+    const mar15 = deriveHolders(
+      input({
+        today: '2027-03-15',
+        state: 'IA',
+        offices: [senate11],
+        results: [nov2026, marPostStartSpecial],
+        termStarts,
+      }),
+    );
+    expect(mar15.officeholders).toEqual([]);
+  });
 });

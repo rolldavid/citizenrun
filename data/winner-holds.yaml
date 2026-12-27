@@ -84,3 +84,59 @@
   verified_on: 2026-12-27
   next_look: 2027-01-15
   notes: 'Richland Township (Monroe County) dissolves into the reorganized Town of Ellettsville on January 1, 2027; hold prevents the November 3, 2026 township board winner from being seated in a terminated office while keeping Stage 7 election results intact.'
+
+# Nevada: post-election resignations and judicial retirement verified from Clark County Election
+# Department Candidates Elected in the 2026 Elections (12/21/2026) and the 84th (2027) Session
+# Nevada Legislature rosters.
+- id: nv-2026-assembly-3
+  state: NV
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32003'
+  winner_name: 'Selena Torres-Fossett'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 3: Selena Torres-Fossett resigned after being elected. Jordan (appointed) Natalia DEM 2-Year Unexpired Term.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Resigned November 16, 2026 per 84th (2027) Assembly roster; Clark County Commission appointed Natalia Jordan to the two-year unexpired term.'
+
+- id: nv-2026-assembly-37
+  state: NV
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32037'
+  winner_name: 'Shea M. Backus'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 37: Shea M. Backus was elected this office but vacated it after being appointed to the State Senate District 6 vacancy. Warnke (appointed) Richmond DEM 2-Year Unexpired Term.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Vacated Assembly 37 upon appointment to Senate District 6; Clark County Commission appointed Richmond Warnke to Assembly 37.'
+
+- id: nv-2024-senate-6
+  state: NV
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:32006'
+  winner_name: 'Nicole Cannizzaro'
+  election_date: 2024-11-05
+  reason: resigned
+  source_url: https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027
+  quote: 'Senator Nicole Cannizzaro resigned from the Senate on November 20th, 2026. Backus, Shea M. Democratic No. 6 Clark (Part) Term Ends: 2028.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Resigned Senate District 6 on November 20, 2026 after winning Attorney General; person-level hold keeps her 2024 Senate win from displacing appointee Shea M. Backus.'
+
+- id: nv-2026-district-court-8-dept-6
+  state: NV
+  office_slug: nv-district-court-judge-8-department-6
+  office_type_id: trial-judge
+  winner_name: 'Jacqueline M. Bluth'
+  election_date: 2026-11-03
+  effective_on: 2027-01-05
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'District Court Judge Department 6: Jacqueline M. Bluth will retire effective Jan. 5, 2027. The Governor will then make an appointment for the vacancy.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Retires effective January 5, 2027; person-level hold activates on retirement day while the Eighth Judicial District Department 6 seat awaits gubernatorial appointment.'

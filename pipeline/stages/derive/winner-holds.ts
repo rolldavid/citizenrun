@@ -35,11 +35,18 @@ function matchesOffice(office: BOffice, hold: WinnerHoldEntry): boolean {
  */
 export function applyWinnerHolds(input: {
   readonly state: string;
+  readonly today?: string;
   readonly offices: readonly BOffice[];
   readonly results: readonly BResult[];
   readonly holds: readonly WinnerHoldEntry[];
 }): WinnerHoldsResult {
-  const stateHolds = input.holds.filter((hold) => hold.state === input.state);
+  const stateHolds = input.holds.filter(
+    (hold) =>
+      hold.state === input.state &&
+      (input.today === undefined ||
+        hold.effective_on === undefined ||
+        input.today >= hold.effective_on),
+  );
   if (stateHolds.length === 0 || input.results.length === 0) {
     return { results: input.results, heldCount: 0 };
   }

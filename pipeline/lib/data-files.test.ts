@@ -87,8 +87,11 @@ import {
   SpecialElectionsFileSchema,
   WINNER_HOLDS_FILE,
   WinnerHoldsFileSchema,
+  VERIFIED_HOLDER_CHANGES_FILE,
+  VerifiedHolderChangesFileSchema,
   loadSpecialElections,
   loadWinnerHolds,
+  loadVerifiedHolderChanges,
   COUNTY_LOCAL_DIRECTORIES_FILE,
   CountyLocalDirectoriesFileSchema,
   loadCountyLocalDirectories,
@@ -3595,7 +3598,7 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(63);
+    expect(entries).toHaveLength(75);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
   });
@@ -3659,7 +3662,7 @@ describe('campaign finance source register entries', () => {
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();
-    expect(entries).toHaveLength(6);
+    expect(entries).toHaveLength(10);
     expect(entries.map((entry) => entry.id)).toEqual([
       'ar-2026-boone-county-assessor',
       'tx-2026-house-93',
@@ -3667,6 +3670,10 @@ describe('data/winner-holds.yaml', () => {
       'in-2026-richland-township-monroe-board-thrasher',
       'in-2026-richland-township-monroe-board-thomsen',
       'in-2026-richland-township-monroe-board-willibey',
+      'nv-2026-assembly-3',
+      'nv-2026-assembly-37',
+      'nv-2024-senate-6',
+      'nv-2026-district-court-8-dept-6',
     ]);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
@@ -3699,6 +3706,60 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/verified-holder-changes.yaml', () => {
+  it('validates the committed verified holder changes register across NV, MS, and DC', async () => {
+    const entries = await loadVerifiedHolderChanges();
+    expect(entries).toHaveLength(17);
+    expect(entries.filter((e) => e.state === 'NV')).toHaveLength(4);
+    expect(entries.filter((e) => e.state === 'MS')).toHaveLength(12);
+    expect(entries.filter((e) => e.state === 'DC')).toHaveLength(1);
+    expect(entries.filter((e) => e.kind === 'appointment')).toHaveLength(3);
+    expect(entries.filter((e) => e.kind === 'special_winner')).toHaveLength(11);
+    expect(entries.filter((e) => e.kind === 'vacancy')).toHaveLength(3);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(DATA_FILE_LOADERS['verifiedHolderChanges']).toBe(loadVerifiedHolderChanges);
+    expect(VERIFIED_HOLDER_CHANGES_FILE).toBe('verified-holder-changes.yaml');
+  });
+
+  it('rejects duplicate ids, vacancy with holder_name, appointment without holder_name, and invalid date ranges', () => {
+    const valid = [
+      '- id: zz-2027-sample-appointee',
+      '  state: ZZ',
+      '  kind: appointment',
+      '  office_slug: zz-sample-seat',
+      "  holder_name: 'Sample Appointee'",
+      "  effective_on: '2027-01-04'",
+      '  source_url: https://elections.example.gov/order-2027',
+      "  quote: 'Official appointment notice.'",
+      "  verified_on: '2026-12-27'",
+      "  next_look: '2027-02-01'",
+    ].join('\n');
+    expect(problemsOf(valid, VerifiedHolderChangesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, VerifiedHolderChangesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('kind: appointment', 'kind: vacancy'),
+        VerifiedHolderChangesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("  holder_name: 'Sample Appointee'\n", ''),
+        VerifiedHolderChangesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when verified-holder-changes.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-holder-changes-'));
+    try {
+      await expect(loadVerifiedHolderChanges(dir)).resolves.toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

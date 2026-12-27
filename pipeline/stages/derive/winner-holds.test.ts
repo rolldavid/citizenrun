@@ -294,4 +294,76 @@ describe('winner holds before holder derivation', () => {
     expect(onJan1.officeholders.map((h) => h.office_key)).toEqual([bentonTrustee.slug]);
     expect(onJan1.people.map((p) => p.name)).toEqual(['Other County Trustee']);
   });
+
+  it('holds resigned Nevada November winners and activates the Department 6 judge hold on January 5, 2027', async () => {
+    const holds = await loadWinnerHolds();
+    const assembly3 = office('nv-assembly-district-3', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldl:32003',
+      title: 'Nevada State Assembly, District 3',
+      seats: 1,
+      term_years: 2,
+    });
+    const assembly37 = office('nv-assembly-district-37', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldl:32037',
+      title: 'Nevada State Assembly, District 37',
+      seats: 1,
+      term_years: 2,
+    });
+    const senate6 = office('nv-senate-district-6', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldu:32006',
+      title: 'Nevada State Senate, District 6',
+      seats: 1,
+      term_years: 4,
+    });
+    const dept6 = office('nv-district-court-judge-8-department-6', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:NV',
+      district_key: 'county_union:NV:court-district-8',
+      title: 'Nevada District Court Judge, Eighth Judicial District, Department 6',
+      seats: 1,
+      term_years: 6,
+    });
+
+    const results = [
+      makeResult(assembly3.slug, '2026-11-03', [
+        { name: 'Selena Torres-Fossett', party: 'democratic', votes: 14100, winner: true },
+      ]),
+      makeResult(assembly37.slug, '2026-11-03', [
+        { name: 'Shea M. Backus', party: 'democratic', votes: 16200, winner: true },
+      ]),
+      makeResult(senate6.slug, '2024-11-05', [
+        { name: 'Nicole Cannizzaro', party: 'democratic', votes: 37171, winner: true },
+      ]),
+      makeResult(dept6.slug, '2026-11-03', [
+        { name: 'Jacqueline M. Bluth', party: null, votes: 486175, winner: true },
+      ]),
+    ];
+
+    // On January 4, 2027 (before Judge Bluth retires effective January 5), the 3 legislative holds apply.
+    const onJan4 = applyWinnerHolds({
+      state: 'NV',
+      today: '2027-01-04',
+      offices: [assembly3, assembly37, senate6, dept6],
+      results,
+      holds,
+    });
+    expect(onJan4.heldCount).toBe(3);
+
+    // On January 5, 2027, all 4 Nevada holds apply while leaving Stage 7 results unmutated.
+    const onJan5 = applyWinnerHolds({
+      state: 'NV',
+      today: '2027-01-05',
+      offices: [assembly3, assembly37, senate6, dept6],
+      results,
+      holds,
+    });
+    expect(onJan5.heldCount).toBe(4);
+    expect(results.every((r) => r.candidates?.[0]?.winner === true)).toBe(true);
+  });
 });

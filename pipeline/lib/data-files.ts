@@ -2508,6 +2508,7 @@ export const WinnerHoldEntrySchema = z
     district_key: SourceKeySchema.optional(),
     winner_name: text(200),
     election_date: CalendarDateSchema,
+    effective_on: CalendarDateSchema.optional(),
     reason: WinnerHoldReasonSchema,
     source_url: SafeUrlSchema,
     quote: text(2000),
@@ -2548,6 +2549,109 @@ export async function loadWinnerHolds(
     return Object.freeze([]);
   }
   const rows = await readYamlFile(path, WinnerHoldsFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/verified-holder-changes.yaml ---
+
+export const VERIFIED_HOLDER_CHANGES_FILE = 'verified-holder-changes.yaml';
+
+export const VerifiedHolderChangeKindSchema = z.enum(['appointment', 'special_winner', 'vacancy']);
+export type VerifiedHolderChangeKind = z.infer<typeof VerifiedHolderChangeKindSchema>;
+
+export const VerifiedHolderChangeEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    kind: VerifiedHolderChangeKindSchema,
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema.optional(),
+    office_template: RefIdSchema.optional(),
+    district_key: SourceKeySchema.optional(),
+    seat_label: text(120).nullable().default(null),
+    holder_name: text(200).nullable().default(null),
+    party: PartySchema.nullable().default(null),
+    effective_on: CalendarDateSchema,
+    term_end: CalendarDateSchema.nullable().default(null),
+    until: CalendarDateSchema.nullable().default(null),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    rule_citation: text(300).nullable().default(null),
+    verified_on: CalendarDateSchema,
+    next_look: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (
+      entry.office_slug === undefined &&
+      entry.district_key === undefined &&
+      entry.office_template === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['office_slug'],
+        message: 'set at least one of office_slug, district_key, or office_template',
+      });
+    }
+    if (entry.kind === 'vacancy') {
+      if (entry.holder_name !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['holder_name'],
+          message: 'vacancy entries must leave holder_name null',
+        });
+      }
+    } else if (entry.holder_name === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['holder_name'],
+        message: 'appointment and special_winner entries require holder_name',
+      });
+    }
+    if (entry.until !== null && entry.until < entry.effective_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['until'],
+        message: 'until must be on or after effective_on',
+      });
+    }
+    if (entry.term_end !== null && entry.term_end < entry.effective_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['term_end'],
+        message: 'term_end must be on or after effective_on',
+      });
+    }
+  });
+export type VerifiedHolderChangeEntry = z.infer<typeof VerifiedHolderChangeEntrySchema>;
+
+export const VerifiedHolderChangesFileSchema = z
+  .array(VerifiedHolderChangeEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate verified holder change id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type VerifiedHolderChangesFile = z.infer<typeof VerifiedHolderChangesFileSchema>;
+
+/** Loads `<dir>/verified-holder-changes.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadVerifiedHolderChanges(
+  dir: string = dataDir(),
+): Promise<readonly VerifiedHolderChangeEntry[]> {
+  const path = join(dir, VERIFIED_HOLDER_CHANGES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, VerifiedHolderChangesFileSchema);
   return deepFreeze(rows);
 }
 
@@ -2765,6 +2869,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
+    verifiedHolderChanges: loadVerifiedHolderChanges,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
   });
