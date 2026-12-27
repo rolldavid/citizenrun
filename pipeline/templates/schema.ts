@@ -207,6 +207,13 @@ const NextPaySchema = PayEntrySchema.options[0]
   })
   .optional();
 
+/** Cited partisan flag; `default: true` marks a statutory default that a local ordinance may override. */
+export const PartisanSchema = cited(z.boolean())
+  .extend({
+    default: z.literal(true).optional(),
+  })
+  .nullable();
+
 export const OfficeEntrySchema = z.strictObject({
   key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // unique in the state; part of the office identity (PIPE-slugs)
   office_type: RefIdSchema,
@@ -243,7 +250,7 @@ export const OfficeEntrySchema = z.strictObject({
   retention: RetentionSchema, // O-E: only on a judge's entry (rule 11)
   schedule: z.string().regex(/^[a-z0-9_]+$/), // a schedule id the state's rules module exports
   track_set: z.string().regex(/^[a-z0-9_]+$/), // a track-set id the state's rules module exports
-  partisan: cited(z.boolean()).nullable(),
+  partisan: PartisanSchema,
   powers: z.array(PowerEntrySchema).max(20), // empty: the national defaults apply (D-319)
   powers_local: LocalPowersDelegationSchema.optional(),
   pay: PayEntrySchema.nullable(), // null: not known yet
@@ -392,7 +399,7 @@ export const ChamberEntrySchema = z.strictObject({
   term_years: cited(z.number().positive().max(15)).nullable(),
   term_limit_terms: cited(z.int().min(1)).nullable(),
   term_start: TermStartSchema, // O-D: when a term begins
-  partisan: cited(z.boolean()).nullable(),
+  partisan: PartisanSchema,
   pay: z.union([PayEntrySchema, ChamberDaySalary]).nullable(),
   next_pay: NextPaySchema,
   schedule: z.string().regex(/^[a-z0-9_]+$/),
@@ -404,7 +411,7 @@ export const ChamberEntrySchema = z.strictObject({
 
 export const FederalEntrySchema = z.strictObject({
   // U.S. House and Senate contests in the state
-  partisan: cited(z.boolean()).nullable(),
+  partisan: PartisanSchema,
   schedule: z.string().regex(/^[a-z0-9_]+$/),
   track_set: z.string().regex(/^[a-z0-9_]+$/),
 });

@@ -21,8 +21,13 @@ import { discoveryDue, fnv1a32 } from './watch.ts';
  * host is in one shard only, so the shards never share a host's two-second lane.
  */
 export const MAX_SHARDS = 20;
-/** A shard's run budget; its job's `timeout-minutes` stays 345 (11.2). */
+/** A shard's run budget; its job's `timeout-minutes` is 150. */
 export const SHARD_MINUTES = 105;
+/**
+ * Planned minutes at which a state splits into multiple host-group shards so large states finish
+ * well within the job's run budget (`SHARD_MINUTES`).
+ */
+export const SHARD_PLAN_MINUTES = 40;
 /** The matrix's window, 04:32 to 06:17 UTC, beside the other scheduled workflows. */
 export const CRAWL_WINDOW_MINUTES = 105;
 

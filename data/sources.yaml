@@ -1577,7 +1577,17 @@
   cadence: daily
   fetch_class: adapter
   fields:
+    - MemberData/@publish-date
+    - MemberData/title-info/congress-num
+    - MemberData/members/member/statedistrict
     - MemberData/members/member/member-info/bioguideID
+    - MemberData/members/member/member-info/sworn-date/@date
+    - MemberData/members/member/member-info/elected-date/@date
+    - MemberData/members/member/member-info/footnote
+    - MemberData/members/member/predecessor-info/@cause
+    - MemberData/members/member/predecessor-info/pred-memindex
+    - MemberData/members/member/predecessor-info/pred-vacate-date/@date
+    - MemberData/members/member/predecessor-info/pred-footnote
     - MemberData/members/member/committee-assignments/committee/@comcode
     - MemberData/members/member/committee-assignments/committee/@rank
     - MemberData/members/member/committee-assignments/committee/@leadership

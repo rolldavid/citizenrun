@@ -2,11 +2,16 @@
 // (PIPE-money-state step 2). Pure: it reads nothing and writes nothing. Names are compared as whole
 // tokens and name keys, never as substrings or similarity scores; a proposal is never a link
 // (D-583), and a nickname hit only proposes (D-291).
-import { nameKey, parseName } from '@citizenrun/shared';
+import { kebab, nameKey, parseName } from '@citizenrun/shared';
 import { nameTokens } from '../inputs.ts';
 import { cycleOfDate } from '../period.ts';
 import type { StatePerson } from './inputs.ts';
-import { jurisdictionKeyOf, jurisdictionMatches, seatLabelKey } from './local.ts';
+import {
+  jurisdictionKeyOf,
+  jurisdictionMatches,
+  jurisdictionNameKey,
+  seatLabelKey,
+} from './local.ts';
 import type { JurisdictionName } from './local.ts';
 import { STATE_MONEY_FIRST_YEAR, datedCyclesSince } from './scope.ts';
 import type {
@@ -889,6 +894,180 @@ export function usedLinks(input: {
   };
 }
 
+function normalizedRegisterId(id: string | null | undefined): string | null {
+  const trimmed = id?.trim() ?? '';
+  return trimmed === '' ? null : trimmed;
+}
+
+/**
+ * True when both filer and person carry the same non-empty source register identifier. A
+ * differing identifier never disproves identity because registers sometimes assign one person two
+ * numbers.
+ */
+function sameRegisterId(filer: StateFiler, person: StatePerson): boolean {
+  const filerId = normalizedRegisterId(filer.registerId);
+  const personId = normalizedRegisterId(person.registerId);
+  return filerId !== null && personId !== null && filerId === personId;
+}
+
+function rosterOfficeSlug(personKey: string): string | null {
+  if (!personKey.startsWith('roster:')) return null;
+  const parts = personKey.split(':');
+  if (parts.length < 3) return null;
+  const slug = parts[1]?.trim() ?? '';
+  return slug === '' ? null : slug;
+}
+
+function legistarClient(personKey: string): string | null {
+  if (!personKey.startsWith('legistar:')) return null;
+  const parts = personKey.split(':');
+  if (parts.length < 3) return null;
+  const client = parts[1]?.trim().toLowerCase() ?? '';
+  return client === '' ? null : client;
+}
+
+function slugJurisdictionCandidates(jurisdiction: JurisdictionName): string[] {
+  const full = kebab(jurisdiction.name);
+  const core = kebab(jurisdictionNameKey(jurisdiction.name));
+  const candidates = new Set<string>();
+  if (full !== '') candidates.add(full);
+  if (core !== '') {
+    candidates.add(core);
+    if (jurisdiction.kind === 'city' || full.startsWith('city-of-') || full.endsWith('-city')) {
+      candidates.add(`${core}-city`);
+      candidates.add(`city-of-${core}`);
+    }
+    if (jurisdiction.kind === 'county' || full.endsWith('-county')) {
+      candidates.add(`${core}-county`);
+    }
+    if (
+      jurisdiction.kind === 'township' ||
+      full.startsWith('town-of-') ||
+      full.endsWith('-town') ||
+      full.endsWith('-township')
+    ) {
+      candidates.add(`${core}-township`);
+      candidates.add(`${core}-town`);
+      candidates.add(`town-of-${core}`);
+    }
+    if (jurisdiction.kind === 'school_district' || full.endsWith('-school-district')) {
+      candidates.add(`${core}-school-district`);
+      candidates.add(`${core}-school`);
+    }
+  }
+  return [...candidates];
+}
+
+function jurisdictionKeyFromRosterSlug(
+  slug: string,
+  jurisdictions: readonly JurisdictionName[],
+): string | null {
+  const normalized = kebab(slug);
+  const withoutState = /^[a-z]{2}-/u.test(normalized) ? normalized.slice(3) : normalized;
+  if (withoutState === '') return null;
+  let bestLength = 0;
+  const bestKeys = new Set<string>();
+  for (const jurisdiction of jurisdictions) {
+    let matchedLength = 0;
+    for (const prefix of slugJurisdictionCandidates(jurisdiction)) {
+      if (
+        (withoutState === prefix || withoutState.startsWith(`${prefix}-`)) &&
+        prefix.length > matchedLength
+      ) {
+        matchedLength = prefix.length;
+      }
+    }
+    if (matchedLength === 0) continue;
+    if (matchedLength > bestLength) {
+      bestLength = matchedLength;
+      bestKeys.clear();
+      bestKeys.add(jurisdiction.source_key);
+    } else if (matchedLength === bestLength) {
+      bestKeys.add(jurisdiction.source_key);
+    }
+  }
+  return bestKeys.size === 1 ? ([...bestKeys][0] ?? null) : null;
+}
+
+function jurisdictionKeyFromLegistarClient(
+  client: string,
+  jurisdictions: readonly JurisdictionName[],
+): string | null {
+  const compact = client.replace(/[^a-z0-9]/gu, '');
+  if (compact === '') return null;
+  let bestLength = 0;
+  const bestKeys = new Set<string>();
+  for (const jurisdiction of jurisdictions) {
+    let matchedLength = 0;
+    for (const candidate of slugJurisdictionCandidates(jurisdiction)) {
+      const compactCandidate = candidate.replace(/-/gu, '');
+      if (compact === compactCandidate && compactCandidate.length > matchedLength) {
+        matchedLength = compactCandidate.length;
+      }
+    }
+    if (matchedLength === 0) continue;
+    if (matchedLength > bestLength) {
+      bestLength = matchedLength;
+      bestKeys.clear();
+      bestKeys.add(jurisdiction.source_key);
+    } else if (matchedLength === bestLength) {
+      bestKeys.add(jurisdiction.source_key);
+    }
+  }
+  return bestKeys.size === 1 ? ([...bestKeys][0] ?? null) : null;
+}
+
+/**
+ * When a filer states no known office, requires a matching place/jurisdiction between the filer's
+ * filed jurisdiction (or the prior roster/legistar key) and the candidate person; returns false
+ * whenever no unambiguous place match can be established.
+ */
+function placeMatchesWithoutOffice(input: {
+  readonly oldPersonKey: string;
+  readonly filer: StateFiler;
+  readonly person: StatePerson;
+  readonly jurisdictions: readonly JurisdictionName[];
+}): boolean {
+  const filerJurisdictionText = input.filer.jurisdictionText?.trim() ?? '';
+  if (filerJurisdictionText !== '') {
+    const filerJurisdictionKey = jurisdictionKeyOf(filerJurisdictionText, input.jurisdictions);
+    return (
+      filerJurisdictionKey !== null &&
+      input.person.jurisdictionKey !== undefined &&
+      input.person.jurisdictionKey !== null &&
+      input.person.jurisdictionKey === filerJurisdictionKey
+    );
+  }
+  const oldSlug = rosterOfficeSlug(input.oldPersonKey);
+  if (oldSlug !== null) {
+    if (oldSlug === input.person.officeKey) {
+      return true;
+    }
+    const oldJurisdictionKey = jurisdictionKeyFromRosterSlug(oldSlug, input.jurisdictions);
+    return (
+      oldJurisdictionKey !== null &&
+      input.person.jurisdictionKey !== undefined &&
+      input.person.jurisdictionKey !== null &&
+      input.person.jurisdictionKey === oldJurisdictionKey
+    );
+  }
+  const oldClient = legistarClient(input.oldPersonKey);
+  if (oldClient !== null) {
+    const newClient = legistarClient(input.person.personKey);
+    if (newClient !== null) {
+      return oldClient === newClient;
+    }
+    const oldJurisdictionKey = jurisdictionKeyFromLegistarClient(oldClient, input.jurisdictions);
+    return (
+      oldJurisdictionKey !== null &&
+      input.person.jurisdictionKey !== undefined &&
+      input.person.jurisdictionKey !== null &&
+      input.person.jurisdictionKey === oldJurisdictionKey
+    );
+  }
+  return false;
+}
+
 function rosterNameSuffix(personKey: string): string | null {
   if (!personKey.startsWith('roster:')) return null;
   const parts = personKey.split(':');
@@ -900,9 +1079,11 @@ function rosterNameSuffix(personKey: string): string | null {
 /**
  * Resolves reviewed `state_rule` links whose stored `personKey` disappeared after a key migration
  * (e.g., an updated office slug in a `roster:` key or a `legistar:` id change) to the single
- * current person in `persons` whose exact full name (and, when available, office and prior roster
- * name suffix) matches the linked filer. Departed officials not present in `persons`, successors
- * with different names, and ambiguous names are never rebound and remain absent.
+ * current person in `persons` whose exact full name, prior roster name suffix, and office match
+ * the linked filer. When the filer states no known office, a matching place/jurisdiction or source
+ * register identifier is required; otherwise the link remains absent so a namesake in another
+ * county or jurisdiction is never linked by name alone. Departed officials not present in
+ * `persons`, successors with different names, and ambiguous names are never rebound.
  */
 export function recoverChangedPersonLinks(input: {
   readonly links: readonly UsedLink[];
@@ -983,8 +1164,18 @@ export function recoverChangedPersonLinks(input: {
       ) {
         return false;
       }
-      if (filerHasOffice && !officeAgrees(person, view)) return false;
-      return true;
+      if (filerHasOffice) {
+        return officeAgrees(person, view);
+      }
+      return (
+        sameRegisterId(filer, person) ||
+        placeMatchesWithoutOffice({
+          oldPersonKey: link.personKey,
+          filer,
+          person,
+          jurisdictions,
+        })
+      );
     });
     if (matches.length !== 1 || matches[0] === undefined) {
       absent += 1;

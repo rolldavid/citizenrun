@@ -1003,6 +1003,33 @@ describe('ci.yml', () => {
     expect(checkCiJobs('.github/workflows/ci.yml', text)).toEqual([]);
   });
 
+  it('runs static lint through the cached parallel runner with full git history', () => {
+    const staticSteps = (workflow.jobs.static?.steps ?? []) as {
+      uses?: string;
+      with?: Record<string, unknown>;
+      env?: Record<string, unknown>;
+      run?: string;
+    }[];
+    const checkout = staticSteps.find((step) => step.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with).toMatchObject({ 'fetch-depth': 0, filter: 'blob:none' });
+    const lintCache = staticSteps.find(
+      (step) =>
+        step.uses?.startsWith('actions/cache@') &&
+        step.with?.path === '${{ runner.temp }}/lint-cache',
+    );
+    expect(lintCache).toBeDefined();
+    expect(String(lintCache?.with?.key)).toContain('eslint.config.ts');
+    expect(String(lintCache?.with?.key)).toContain('.prettierrc.json');
+    const lintStep = staticSteps.find((step) => step.run?.includes('scripts/ci-timing/lint.ts'));
+    expect(lintStep?.run).toBe(
+      'pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache"',
+    );
+    expect(lintStep?.env).toEqual({
+      PR_BASE_SHA: '${{ github.event.pull_request.base.sha }}',
+      EVENT_NAME: '${{ github.event_name }}',
+    });
+  });
+
   it('runs images on the plan images output, and web and e2e on its scope', () => {
     expect(workflow.jobs.plan?.outputs).toMatchObject({
       scope: '${{ steps.plan.outputs.scope }}',

@@ -1,6 +1,7 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   existsSync,
@@ -15,8 +16,13 @@ import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
 import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
-import type { LogLevel, Logger } from '@citizenrun/shared';
+import {
+  BJurisdictionSchema,
+  BResultSchema,
+  SafeUrlSchema,
+  createLogger,
+} from '@citizenrun/shared';
+import type { BResult, LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import {
@@ -309,7 +315,7 @@ import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money, s07MoneyDue } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
-import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
+import { isResultsState, makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
 import {
   discoverWards,
   nextWardJournal,
@@ -719,6 +725,36 @@ const PART_COMMANDS: ReadonlySet<string> = new Set([
   'spike-donors',
 ]);
 const HISTORY_DATE = 'date';
+const CERTIFIED_OUT = 'certified-out';
+
+/**
+ * Deterministic digest of a state's certified results rows, excluding `checked_at` so re-reading
+ * unchanged certified results does not look like a new certified edition.
+ */
+export function certifiedResultsDigest(rows: readonly BResult[]): {
+  readonly count: number;
+  readonly sha256: string | null;
+} {
+  const certified = rows
+    .filter((row) => row.certified)
+    .sort((a, b) => (a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0));
+  if (certified.length === 0) {
+    return { count: 0, sha256: null };
+  }
+  const hash = createHash('sha256');
+  for (const row of certified) {
+    hash.update(`${JSON.stringify({ ...row, checked_at: null })}\n`);
+  }
+  return { count: certified.length, sha256: hash.digest('hex') };
+}
+
+async function certifiedResultsSnapshot(
+  ctx: RunContext,
+  state: string,
+): Promise<{ readonly count: number; readonly sha256: string | null }> {
+  const rows = await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema);
+  return rows === null ? { count: 0, sha256: null } : certifiedResultsDigest(rows);
+}
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
 function historyDate(value: string | undefined): string | null {
@@ -744,7 +780,7 @@ function resultsCommand(
   forDate: (date: string) => StageModule = (date) =>
     makeS07Results({ withScratchDb, historyDate: date }),
 ): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state]`;
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state] [--certified-out <path>]`;
   return {
     name: 'results',
     usage,
@@ -756,12 +792,19 @@ function resultsCommand(
       const date = historyDate(dateFlag);
       const fromYear = fromYearOf(args);
       const stage = fromYear === undefined ? null : historyStage(module, fromYear);
+      const certifiedOut = args.flags.get(CERTIFIED_OUT);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM && flag !== HISTORY_DATE,
+          (flag) =>
+            flag !== PLAN_OUT &&
+            flag !== PART &&
+            flag !== FROM &&
+            flag !== HISTORY_DATE &&
+            flag !== CERTIFIED_OUT,
         ) ||
         known === undefined ||
         stage === null ||
+        (certifiedOut !== undefined && args.flags.has(PLAN_OUT)) ||
         (dateFlag !== undefined &&
           (date === null ||
             known !== 'state' ||
@@ -782,12 +825,43 @@ function resultsCommand(
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(
-        date === null ? stage : forDate(date),
-        ctx,
-        args.states ?? 'all',
-        { dryRun: args.dryRun, part: known },
-      );
+      const activeStage = date === null ? stage : forDate(date);
+      const beforeCertified = new Map<
+        string,
+        { readonly count: number; readonly sha256: string | null }
+      >();
+      if (certifiedOut !== undefined && !args.dryRun) {
+        const requested =
+          args.states === null || args.states === 'all'
+            ? await activeStage.states(ctx)
+            : args.states;
+        const candidates = requested.filter(
+          (code) => code !== 'US' && (known !== 'state' || isResultsState(code)),
+        );
+        for (const state of candidates) {
+          beforeCertified.set(state, await certifiedResultsSnapshot(ctx, state));
+        }
+      }
+      const { exitCode, summaries } = await runResults(activeStage, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+        part: known,
+      });
+      if (certifiedOut !== undefined) {
+        const certifiedStates: string[] = [];
+        if (!args.dryRun) {
+          for (const summary of summaries) {
+            if (summary.status !== 'done' || summary.state === 'US') continue;
+            const after = await certifiedResultsSnapshot(ctx, summary.state);
+            const before = beforeCertified.get(summary.state) ?? { count: 0, sha256: null };
+            if (after.count > 0 && after.sha256 !== before.sha256) {
+              certifiedStates.push(summary.state);
+            }
+          }
+        }
+        const path = isAbsolute(certifiedOut) ? certifiedOut : resolve(repoRoot(), certifiedOut);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ states: certifiedStates })}\n`);
+      }
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');

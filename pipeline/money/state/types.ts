@@ -53,6 +53,8 @@ export type StateFiler = {
   readonly electionYear: number | null;
   /** The jurisdiction the filer's office belongs to, as filed; absent or null when not filed. */
   readonly jurisdictionText?: string | null;
+  /** Optional source register person identifier when the filing source provides one. */
+  readonly registerId?: string | null;
 };
 
 /** A spending row; `date` (YYYY-MM-DD) is null when the source gives none. */

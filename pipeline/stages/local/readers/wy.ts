@@ -1,0 +1,76 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  WY_COUNTY_CLERKS,
+  readWyomingCountyClerks,
+} from '../../../sources/state-local-rosters/wy-clerks.ts';
+import {
+  WY_PARK_PRECINCT_COMMITTEE,
+  readWyParkPrecinctCommittee,
+} from '../../../sources/state-local-rosters/county-primary-party-batch21.ts';
+import {
+  WY_SWEETWATER_PRECINCT_COMMITTEE,
+  readWySweetwaterPrecinctCommittee,
+} from '../../../sources/state-local-rosters/county-primary-party-batch23.ts';
+import {
+  WY_LARAMIE_REPUBLICAN_PRECINCT_COMMITTEE,
+  readWyLaramieRepublicanPrecinctCommittee,
+  WY_LARAMIE_DEMOCRATIC_PRECINCT_COMMITTEE,
+  readWyLaramieDemocraticPrecinctCommittee,
+} from '../../../sources/state-local-rosters/county-primary-party-batch20.ts';
+import {
+  WY_CAMPBELL_PRECINCT_COMMITTEE,
+  readWyCampbellPrecinctCommittee,
+  WY_CARBON_PRECINCT_COMMITTEE,
+  readWyCarbonPrecinctCommittee,
+  WY_TETON_DEMOCRATIC_PRECINCT_COMMITTEE,
+  readWyTetonDemocraticPrecinctCommittee,
+  WY_TETON_REPUBLICAN_PRECINCT_COMMITTEE,
+  readWyTetonRepublicanPrecinctCommittee,
+} from '../../../sources/state-local-rosters/county-primary-party-batch22-west.ts';
+import {
+  WY_WAM_MUNICIPAL,
+  readWyWamMunicipal,
+} from '../../../sources/state-local-rosters/wy-wam-municipal.ts';
+import { WY_JUDGES, readWyJudges } from '../../../sources/state-local-rosters/wy-judges.ts';
+import {
+  WY_CONSERVATION_WEBSITES,
+  readWyConservationWebsites,
+} from '../../../sources/state-local-rosters/wy-conservation-websites.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
+  [WY_JUDGES.key, readWyJudges],
+  [WY_CONSERVATION_WEBSITES.key, readWyConservationWebsites],
+  [WY_WAM_MUNICIPAL.key, (ctx) => readWyWamMunicipal(ctx)],
+  [
+    WY_LARAMIE_REPUBLICAN_PRECINCT_COMMITTEE.key,
+    (ctx) => readWyLaramieRepublicanPrecinctCommittee(ctx),
+  ],
+  [
+    WY_LARAMIE_DEMOCRATIC_PRECINCT_COMMITTEE.key,
+    (ctx) => readWyLaramieDemocraticPrecinctCommittee(ctx),
+  ],
+  [WY_PARK_PRECINCT_COMMITTEE.key, (ctx) => readWyParkPrecinctCommittee(ctx)],
+  [WY_CAMPBELL_PRECINCT_COMMITTEE.key, (ctx) => readWyCampbellPrecinctCommittee(ctx)],
+  [WY_CARBON_PRECINCT_COMMITTEE.key, (ctx) => readWyCarbonPrecinctCommittee(ctx)],
+  [
+    WY_TETON_DEMOCRATIC_PRECINCT_COMMITTEE.key,
+    (ctx) => readWyTetonDemocraticPrecinctCommittee(ctx),
+  ],
+  [
+    WY_TETON_REPUBLICAN_PRECINCT_COMMITTEE.key,
+    (ctx) => readWyTetonRepublicanPrecinctCommittee(ctx),
+  ],
+  [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [
+  WY_LARAMIE_REPUBLICAN_PRECINCT_COMMITTEE.key,
+  WY_LARAMIE_DEMOCRATIC_PRECINCT_COMMITTEE.key,
+  WY_PARK_PRECINCT_COMMITTEE.key,
+  WY_CAMPBELL_PRECINCT_COMMITTEE.key,
+  WY_CARBON_PRECINCT_COMMITTEE.key,
+  WY_TETON_DEMOCRATIC_PRECINCT_COMMITTEE.key,
+  WY_TETON_REPUBLICAN_PRECINCT_COMMITTEE.key,
+  WY_SWEETWATER_PRECINCT_COMMITTEE.key,
+];
