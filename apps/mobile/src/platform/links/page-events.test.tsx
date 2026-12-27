@@ -264,3 +264,94 @@ describe('page events', () => {
     listen.mockRestore();
   });
 });
+
+describe('work for a quiet page', () => {
+  type Idle = (work: () => void) => number;
+
+  function stubIdle(): { run: () => void; cancelled: () => boolean } {
+    let waiting: (() => void) | null = null;
+    vi.stubGlobal('requestIdleCallback', ((work) => {
+      waiting = work;
+      return 7;
+    }) satisfies Idle);
+    vi.stubGlobal('cancelIdleCallback', () => {
+      waiting = null;
+    });
+    return {
+      run: () => {
+        const work = waiting;
+        waiting = null;
+        work?.();
+      },
+      cancelled: () => waiting === null,
+    };
+  }
+
+  function stubLoading(state: DocumentReadyState): void {
+    Object.defineProperty(document, 'readyState', { configurable: true, value: state });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    Reflect.deleteProperty(document, 'readyState');
+    Reflect.deleteProperty(navigator, 'connection');
+  });
+
+  it.each([
+    ['the web', web],
+    ['a phone', phone],
+  ])('runs when %s is idle, unless it was called off', (_name, links) => {
+    const idle = stubIdle();
+    const work = vi.fn();
+    links.whenQuiet(work);
+    expect(work).not.toHaveBeenCalled();
+    idle.run();
+    expect(work).toHaveBeenCalledOnce();
+    links.whenQuiet(work)();
+    expect(idle.cancelled()).toBe(true);
+  });
+
+  it('waits for the page to load first', () => {
+    const idle = stubIdle();
+    stubLoading('interactive');
+    const work = vi.fn();
+    web.whenQuiet(work);
+    idle.run();
+    expect(work).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('load'));
+    idle.run();
+    expect(work).toHaveBeenCalledOnce();
+
+    web.whenQuiet(work)();
+    window.dispatchEvent(new Event('load'));
+    idle.run();
+    expect(work).toHaveBeenCalledOnce();
+  });
+
+  it('waits a moment in a browser that cannot tell when it is idle', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestIdleCallback', undefined);
+    const work = vi.fn();
+    web.whenQuiet(work)();
+    vi.runAllTimers();
+    expect(work).not.toHaveBeenCalled();
+    web.whenQuiet(work);
+    expect(work).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(work).toHaveBeenCalledOnce();
+  });
+
+  it('does nothing where the browser saves data', () => {
+    const idle = stubIdle();
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true },
+    });
+    const work = vi.fn();
+    web.whenQuiet(work)();
+    web.whenQuiet(work);
+    idle.run();
+    expect(work).not.toHaveBeenCalled();
+  });
+});

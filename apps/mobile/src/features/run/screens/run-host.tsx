@@ -4,11 +4,13 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { onDemand } from '@/lib/on-demand';
-import { askToRun, endRun, useRunMoment } from '@/lib/run-request';
+import { askToRun, endRun, useRunMoment, useRunOffered } from '@/lib/run-request';
+import { useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
 
-// Loaded on the first press on Run, so the question, the celebration, the drawings of the offices
-// and all that decides when they stand stay off every route's first load.
+// Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
+// question, the celebration, the drawings of the offices and all that decides when they stand stay
+// off every route's first load.
 const hostCode = onDemand(async () => {
   const { loadRunMomentHost } = await import('./run-moment-loader');
   return loadRunMomentHost();
@@ -20,14 +22,18 @@ export type RunHostProps = {
 };
 
 /**
- * What every route loads of the question before a run and of the celebration after it. Where their
- * code does not arrive the press is let go and a toast offers it again.
+ * What every route loads of the question before a run and of the celebration after it. Their code is
+ * fetched ahead of the press for a person with an account; a visitor's press opens the sign-up
+ * instead. Where it does not arrive the press is let go and a toast offers it again.
  */
 export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
   const moment = useRunMoment();
   const path = usePathname();
   const { parts, failed, retry } = hostCode.useParts(moment !== null);
+  const offered = useRunOffered();
+  const present = useSessionPresence() === 'present';
+  hostCode.useAhead(offered && present);
 
   // The person left before the code was there: nothing opens when they come back.
   useEffect(() => {

@@ -1,7 +1,7 @@
 // The office a person asked to run for, from the press until the plan opens. Memory only: a page load
 // starts with nothing asked.
 import type { DeclarationView, ErrorCode, OfficeSummary } from '@citizenrun/shared';
-import { useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { currentPath } from '@/lib/navigation';
 import type { Href } from '@/lib/view-models/common.types';
@@ -40,13 +40,19 @@ export type RunMoment = {
 };
 
 let moment: RunMoment | null = null;
+/** The Run buttons on the screen that can be pressed. */
+let offers = 0;
 const listeners = new Set<() => void>();
 
-function set(next: RunMoment | null): void {
-  moment = next;
+function notify(): void {
   for (const listener of [...listeners]) {
     listener();
   }
+}
+
+function set(next: RunMoment | null): void {
+  moment = next;
+  notify();
 }
 
 /** The moment as it stands, for code outside React. */
@@ -110,6 +116,48 @@ function subscribe(listener: () => void): () => void {
 
 export function useRunMoment(): RunMoment | null {
   return useSyncExternalStore(subscribe, runMoment, runMoment);
+}
+
+function isRunOffered(): boolean {
+  return offers > 0;
+}
+
+/** True while a Run button that can be pressed is on the screen. */
+export function useRunOffered(): boolean {
+  return useSyncExternalStore(subscribe, isRunOffered, isRunOffered);
+}
+
+function offerRun(): () => void {
+  offers += 1;
+  if (offers === 1) notify();
+  return () => {
+    offers -= 1;
+    if (offers === 0) notify();
+  };
+}
+
+export type RunPress = {
+  /** From this button's press until its question stands: its code loads and the runs are read. */
+  waiting: boolean;
+  press: () => void;
+};
+
+/**
+ * What a Run button knows of its own press. `offered` is false where the button cannot be pressed
+ * or the office is run for already.
+ */
+export function useRunPress(onRun: () => void, offered: boolean): RunPress {
+  const [ask, setAsk] = useState<RunAsk | null>(null);
+  const isWaiting = (): boolean =>
+    ask !== null && moment?.ask === ask && moment.step.at === 'opening';
+  const waiting = useSyncExternalStore(subscribe, isWaiting, isWaiting);
+  useEffect(() => (offered ? offerRun() : undefined), [offered]);
+  const press = useCallback(() => {
+    onRun();
+    // A visitor's press asks for an account instead, and leaves no ask.
+    setAsk(moment?.ask ?? null);
+  }, [onRun]);
+  return { waiting, press };
 }
 
 /** Restores the module's default. Called by tests. */
