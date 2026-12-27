@@ -1804,11 +1804,11 @@ describe('ExploreScreenView', () => {
         gridAt(viewport[0]);
         const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
         expect(card.textContent).toBe(
-          'Based on the ZIP center, not your\u00a0address.Sign up to see yours',
+          'From the ZIP center, not\u00a0your\u00a0address.Sign up for yours',
         );
         // The way on is a button of its own, whose target is as high as every other.
         const wayOn = screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp);
-        expect(wayOn.textContent).toBe('Sign up to see yours');
+        expect(wayOn.textContent).toBe('Sign up for yours');
         expect(targetHeightOf(wayOn)).toBeGreaterThanOrEqual(44);
         expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
           'Offices near 00000',

@@ -142,8 +142,8 @@ export const explore = {
     // The list holds the districts at the center of the ZIP code: a person who lives elsewhere in it
     // can miss an office of theirs and meet one that is not. The heading over this line has the code
     // and the count, and the line is true for any count, none included.
-    zipCenter: 'Based on the ZIP center, not your\u00a0address.',
-    seeMine: 'Sign up to see yours',
+    zipCenter: 'From the ZIP center, not\u00a0your\u00a0address.',
+    seeMine: 'Sign up for yours',
     listEnd: 'Sign up to see more offices',
     listEndBody: 'Without an account, a list stops here.',
   },
