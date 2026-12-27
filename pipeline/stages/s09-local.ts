@@ -5410,6 +5410,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     'sd-vacancy-notices',
     'az-maricopa-newly-elected-boards',
     'ny-fire-district-winners-2026',
+    'va-election-winners',
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -5562,13 +5563,31 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       continue;
     }
     if (isFallbackHolding(holding)) {
+      const officeSeats = input.seats.get(holding.officeKey) ?? 1;
+      const isPlaceholder =
+        input.placeholderBodies?.has(holding.officeKey) === true && officeSeats === 1;
       const seat = normSeat(holding.seatLabel);
-      if (
-        currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1) ||
-        (seat !== null && nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true)
-      ) {
-        bump('roster_fallback_superseded');
-        continue;
+      const labeledVacancies = labeledVacanciesByOffice.get(holding.officeKey);
+      const unlabeledVacancies = unlabeledVacanciesByOffice.get(holding.officeKey) ?? 0;
+      if (isPlaceholder) {
+        if (occupied.has(holding.officeKey)) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
+      } else {
+        const maxNamedSeats = Math.max(
+          0,
+          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+        );
+        if (
+          currentOn(holding.officeKey).length >= maxNamedSeats ||
+          (seat !== null &&
+            (labeledVacancies?.has(seat) === true ||
+              nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true))
+        ) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
       }
     }
     const primaryMatches =

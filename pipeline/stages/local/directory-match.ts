@@ -1445,7 +1445,7 @@ const BODY_WORDS =
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
-  /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|tax\s+commissioner|highway\s+commissioner)\b/iu;
+  /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|commissioner\s+of\s+(?:the\s+)?revenue|tax\s+commissioner|highway\s+commissioner)\b/iu;
 
 const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health|(?:hwy\.?|road)\s+commissioner)\b/iu;
 

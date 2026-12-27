@@ -5042,4 +5042,80 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ).toBeNull();
     }
   });
+
+  it('routes Virginia Commissioner of the Revenue to county-assessor and never to county-commission or city-council', () => {
+    for (const title of [
+      'Commissioner of the Revenue',
+      'Commissioner of Revenue',
+      'County Commissioner of the Revenue',
+      'City Commissioner of the Revenue',
+    ]) {
+      expect(
+        classifyDirectoryRole({ office_title: title, body_name: null, role: null }, 'county', 'VA'),
+        title,
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole({ office_title: title, body_name: null, role: null }, 'city', 'VA'),
+        title,
+      ).toBeNull();
+      expect(canonicalRowOfficerFamily(title), title).toBe('assessor');
+    }
+
+    const countyUnit = 'census:176667';
+    const countyBoard = rowOffice('va-albemarle-board-of-supervisors', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'county-commission',
+      title: 'Albemarle County Board of Supervisors',
+      seats: 6,
+      placeholder: false,
+    });
+    const countyRevenue = rowOffice('va-albemarle-commissioner-of-the-revenue', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'county-assessor',
+      title: 'Albemarle County Commissioner of the Revenue',
+      seats: 1,
+      placeholder: false,
+    });
+    const cityUnit = 'census:176787';
+    const cityCouncil = rowOffice('va-roanoke-city-council', {
+      jurisdiction_key: cityUnit,
+      office_type_id: 'city-council',
+      title: 'Roanoke city Council',
+      seats: 6,
+      placeholder: false,
+    });
+    const cityRevenue = rowOffice('va-roanoke-commissioner-of-the-revenue', {
+      jurisdiction_key: cityUnit,
+      office_type_id: 'county-assessor',
+      title: 'Roanoke city Commissioner of the Revenue',
+      seats: 1,
+      placeholder: false,
+    });
+    const records = new Map(
+      [countyBoard, countyRevenue, cityCouncil, cityRevenue].map((o) => [
+        o.slug,
+        { title: o.title, placeholder: o.placeholder },
+      ]),
+    );
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Commissioner of the Revenue',
+        seat: null,
+        unitName: 'Albemarle County',
+        unitOffices: [countyBoard, countyRevenue].map(bodyOfficeOf),
+        records,
+      }),
+    ).toEqual({ slug: countyRevenue.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Commissioner of the Revenue',
+        seat: null,
+        unitName: 'Roanoke city',
+        unitOffices: [cityCouncil, cityRevenue].map(bodyOfficeOf),
+        records,
+      }),
+    ).toEqual({ slug: cityRevenue.slug, seat: null });
+  });
 });

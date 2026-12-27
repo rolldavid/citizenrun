@@ -1185,6 +1185,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'va-loudoun-supervisors',
     'va-fairfax-school-board',
     'va-democratic-steering-committee',
+    'va-election-winners',
   ],
   VT: [
     'vt-sos-selectboard',
