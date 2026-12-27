@@ -189,6 +189,7 @@ export const ROSTER_SOURCES = [
   'special_districts',
   'tx_water',
   'co_notices',
+  'co_district_sites',
   'charters',
   'elections',
   'site_candidates',

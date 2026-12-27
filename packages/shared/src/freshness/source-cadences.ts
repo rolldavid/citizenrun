@@ -2012,6 +2012,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.surreytownship.com/government/board_members.php',
     'https://www.susqco.com/getmedia/5227690b-109d-4533-b0d8-61a6bf243605/2026-Primary-Official-Canvass-Report.pdf',
     'https://www.sussexcountyclerk.org/217/Party-County-Committee',
+    'https://www.tailholtdistrict.com/board-members',
     'https://www.tampa.gov/city-council',
     'https://www.tarrantcountytx.gov/en/commissioners-court.html',
     'https://www.tcole.texas.gov/content/racial-profiling-reports',
