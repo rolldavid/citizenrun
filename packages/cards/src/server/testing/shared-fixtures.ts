@@ -1,16 +1,12 @@
 import type { OfficeSummary, SharedThing } from '@citizenrun/shared';
 import { sharedFixtures } from '@citizenrun/shared/testing';
+import { FIXTURE_AREA } from '../../__fixtures__/poster.fixtures.ts';
 import type { CardContext } from '../../feed.ts';
 
 // The shares the card tests draw: the wire's own fixtures, and the cases only a card tells apart.
 
 /** Inside the fixtures' own weeks: 49 days before the filing deadline they name. */
 export const SHARED_CTX: CardContext = { locale: 'en', now: new Date('2027-01-15T17:00:00Z') };
-
-const OUTLINE: NonNullable<OfficeSummary['outline']> = {
-  svg: 'M150 90 L610 0 L1000 250 L900 700 L540 1000 L170 870 L0 430 Z',
-  bbox: [0, 0, 1000, 1000],
-};
 
 const { officeOpen, officeThin, resultWon } = sharedFixtures;
 const soonOn = '2027-01-20';
@@ -33,12 +29,25 @@ export const SHARED_CARD_FIXTURES = {
   },
   /** No deadline: what the office pays and the votes that win it. */
   officePay: { ...officeThin, details: { office: paid } },
-  /** A result in a district whose outline is known: the card still shows the office's drawing. */
+  /** A result in a district whose outline is known: an office with a drawing of its own keeps it. */
   resultDistrict: {
     ...resultWon,
     details: {
       ...resultWon.details,
-      office: { ...resultWon.details.office, outline: OUTLINE },
+      office: { ...resultWon.details.office, state: 'KS', outline: FIXTURE_AREA },
+    },
+  },
+  /** The same of a seat whose type is lent its drawing: its place in its state. */
+  resultSeat: {
+    ...resultWon,
+    details: {
+      ...resultWon.details,
+      office: {
+        ...resultWon.details.office,
+        officeTypeId: 'state-house',
+        state: 'KS',
+        outline: FIXTURE_AREA,
+      },
     },
   },
 } satisfies Record<string, SharedThing>;

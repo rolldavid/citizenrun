@@ -199,14 +199,15 @@ describe('thumbnail checks', () => {
         }
       }
     }
-    // An office's tile holds no photo, and one gradient: its picture's.
+    // An office's tile holds no photo, and one gradient at most: its drawing's.
     for (const name of FIXTURE_NAMES) {
       const markup = markupOf(THUMBNAIL_FIXTURES[name], 'light');
       expect(
         scanTags(markup).map((tag) => tag.name),
         name,
       ).not.toContain('image');
-      expect(gradientIds(markup).linear.length, name).toBe(1);
+      const { kind } = modelOf(THUMBNAIL_FIXTURES[name]).picture;
+      expect(gradientIds(markup).linear.length, name).toBe(kind === 'drawing' ? 1 : 0);
     }
   });
 
@@ -394,9 +395,11 @@ describe('thumbnail checks', () => {
     expect(rects(modelOf(THUMBNAIL_FIXTURES.nothingKnown))).toBe(3);
   });
 
-  it('a district stands in for a drawing its type does not have', () => {
+  it('a place in its state stands in for a drawing its type does not have', () => {
     const root = canvasOf(modelOf(THUMBNAIL_FIXTURES.farDeadline));
-    expect(placedGroups(root)[0]?.props.transform).toBe('translate(313 237) scale(0.454)');
+    const [state, district] = placedGroups(root).map((group) => elementsOf([group], 'path')[0]);
+    expect(state?.props.fill).toBe('c-place-tint');
+    expect(district?.props.fill).toBe('c-on-tint-blue');
   });
 
   it('a title cuts no word, and never leaves a number alone', () => {
@@ -752,7 +755,7 @@ describe('checks of the other kinds', () => {
     }
   });
 
-  it('a poster: the ground and its glow, the tile on a white plate, the statement, the district, the office', () => {
+  it('a poster: the ground and its glow, the tile on a white plate, the statement, the picture, the office', () => {
     const model = { ...ofKind(kindModelOf('poster'), 'poster'), issueId: TILE_ISSUE };
     const root = canvasOf(model);
     const rects = elementsOf([root], Rect).map((rect) => rect.props);
@@ -770,10 +773,20 @@ describe('checks of the other kinds', () => {
     ]);
     expect(rects[1]).toMatchObject({ x: 760, y: 0, width: 320, height: 320 });
     expect(String(rects[1]?.fill)).toMatch(/^url\(#/);
-    // The plate, then the tile with the light theme's pair in both themes.
+    // The plate, then the tile with the light theme's pair in both themes; then the picture's plate,
+    // 44 under the statement, standing on its foot against the right margin.
+    const size = 351;
     expect(rects.slice(2)).toEqual([
       { x: 54, y: 54, width: 144, height: 144, fill: 'c-on-hero', rx: 46 },
       { x: 66, y: 66, width: 120, height: 120, fill: 'c-issue-tint-light', rx: 36 },
+      {
+        x: RIGHT - size,
+        y: 1074 - size,
+        width: size,
+        height: size,
+        fill: 'c-on-hero',
+        rx: CANVAS.radius.plate,
+      },
     ]);
     const [glow] = elementsOf([root], 'radialGradient');
     expect(glow?.props).toMatchObject({ cx: 1080, cy: 0, r: 320 });
@@ -801,16 +814,12 @@ describe('checks of the other kinds', () => {
       fill: 'c-poster-text',
     });
 
-    // The tile's glyph in the issue's light color, then the district: whole, 44 under the
-    // statement, standing on its foot against the right margin.
-    const size = Math.floor(1074 - round1(first + 326) - 44);
-    expect(size).toBe(351);
+    expect(size).toBe(Math.floor(1074 - round1(first + 326) - 44));
+    // The tile's glyph in the issue's light color, then the drawing whole on its plate, 28 units in.
     expect(placedGroups(root).map((group) => group.props.transform)).toEqual([
       'translate(87.6 87.6) scale(3.2)',
-      `translate(${String(RIGHT - size)} ${String(1074 - size)}) scale(${String(size / 1000)})`,
+      `translate(${String(RIGHT - size + 28)} ${String(1074 - size + 28)}) scale(${String(Math.round(((size - 56) / 96) * 1000) / 1000)})`,
     ]);
-    const [district] = elementsOf([placedGroups(root)[1] ?? root], 'path');
-    expect(district?.props).toMatchObject({ fill: 'c-poster-text' });
     // A poster's thumbnail draws its ground's gradient and its glow, and no other.
     expect(elementsOf([root], 'linearGradient')).toHaveLength(1);
   });
@@ -824,8 +833,8 @@ describe('checks of the other kinds', () => {
   it('a poster with no tile starts its statement on the first line the glow leaves clear', () => {
     const model = { ...ofKind(kindModelOf('poster'), 'poster'), issueId: null };
     const root = canvasOf(model);
-    // The ground and its glow only: no plate and no tile.
-    expect(elementsOf([root], Rect).length).toBe(2);
+    // The ground, its glow and the picture's plate: no tile and no plate under one.
+    expect(elementsOf([root], Rect).length).toBe(3);
     expect(lineWith([root], 'Nobody').props.y).toBe(round1(172 + CAP_HEIGHT * 170));
     expect(glowClear(RIGHT, 172)).toBe(true);
     expect(glowClear(RIGHT, 80)).toBe(false);
@@ -836,7 +845,7 @@ describe('checks of the other kinds', () => {
 
   it('a poster with no outline stands the office’s drawing on a white plate', () => {
     const model = buildPosterThumb(POSTER_FIXTURES.noOutline, tEn, FIXTURE_CTX);
-    expect(model.outline).toBeNull();
+    expect(model.place).toBeNull();
     const root = canvasOf({ ...model, issueId: null });
     const plate = elementsOf([root], Rect).at(-1);
     // With no tile the statement starts higher, and the plate takes the district's largest square.

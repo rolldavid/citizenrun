@@ -5,6 +5,7 @@ import {
   FIXTURE_OFFICE,
   runAgainstPayAtLeast,
 } from '../__fixtures__/office.fixtures.ts';
+import { FIXTURE_AREA } from '../__fixtures__/poster.fixtures.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { t } from '../regions/testing/support.ts';
 import type { SleeperWinData } from './card-data.ts';
@@ -80,7 +81,7 @@ describe('buildSleeperModel', () => {
       office: 'County Treasurer',
       placeLine: 'Election Apr 6, 2027',
       districtName: 'Fixture Wren County',
-      outline: null,
+      place: null,
       illustrationId: 'county-treasurer',
       facts: [
         {
@@ -230,21 +231,12 @@ describe('buildSleeperModel', () => {
     expect(Array.from(line ?? '')).toHaveLength(39);
   });
 
-  it('an outline that fails the outline rule is not drawn', () => {
-    const bad = {
-      svg: 'M0 0C1 1 2 2 3 3Z',
-      bbox: [0, 0, 10, 10] as [number, number, number, number],
-    };
-    expect(
-      buildSleeperModel(data({ office: { outline: bad } }), t, FIXTURE_CTX).outline,
-    ).toBeNull();
-    const good = {
-      svg: 'M0 0L10 0L10 10Z',
-      bbox: [0, 0, 10, 10] as [number, number, number, number],
-    };
-    expect(buildSleeperModel(data({ office: { outline: good } }), t, FIXTURE_CTX).outline).toEqual(
-      good,
-    );
+  it('a district is placed in its state, and an outline that fails the outline rule is not', () => {
+    const seat = { officeTypeId: 'state-house', state: 'KS' };
+    const placeOf = (outline: OfficeSummary['outline']) =>
+      buildSleeperModel(data({ office: { ...seat, outline } }), t, FIXTURE_CTX).place;
+    expect(placeOf({ ...FIXTURE_AREA, svg: 'M0 0C1 1 2 2 3 3Z' })).toBeNull();
+    expect(placeOf(FIXTURE_AREA)).toMatchObject({ kind: 'area', state: 'KS' });
   });
 });
 

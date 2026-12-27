@@ -39,6 +39,8 @@ export const COLORS: CanvasColors = {
   artStart: 'c-art-start',
   artEnd: 'c-art-end',
   artTint: 'c-art-tint',
+  placeTint: 'c-place-tint',
+  plateTint: 'c-plate-tint',
   onHero: 'c-on-hero',
   onHeroSecondary: 'c-on-hero-secondary',
   heroInk: 'c-hero-ink',

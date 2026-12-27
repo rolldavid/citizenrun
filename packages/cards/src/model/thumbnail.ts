@@ -7,8 +7,8 @@ import {
   openSeatCertainty,
 } from '@citizenrun/shared';
 import type { LevelId, OfficeSort, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { validOutline } from '../art/district-shape.tsx';
 import { illustrationFor } from '../art/illustration.ts';
+import type { LocatedPlace } from '../art/locate-place.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { fitNumber, measureText } from '../layout-text.ts';
@@ -22,6 +22,7 @@ import {
   YEAR_FROM_DAYS,
 } from './office-facts.ts';
 import type { OfficePay } from './office-facts.ts';
+import { officePlace } from './office-place.ts';
 import { leadIssueId, levelLabel, officeTitleText, placeText } from './office-text.ts';
 import { hourlyCents, orderValueOf } from './order-value.ts';
 import type { OrderValue } from './order-value.ts';
@@ -33,8 +34,6 @@ import type { RunAgainstData } from './run-against.ts';
 // said only where the grid is ordered by it. The candidate's builder is in
 // thumbnail-candidate.ts, and the builders of the kinds only the server draws are in
 // thumbnail-kinds.ts (D-1052).
-
-type Outline = { svg: string; bbox: [number, number, number, number] };
 
 /** The tints an office's picture may stand on: decoration, and never the coral that says Run (D-909). */
 export type ThumbTint = (typeof OFFICE_FAMILY_TINT)[keyof typeof OFFICE_FAMILY_TINT];
@@ -54,7 +53,7 @@ export type ThumbModel =
       kind: 'office';
       /** The lead issue, whose tile stands on the picture; null for none. */
       issueId: string | null;
-      picture: { kind: 'drawing'; illustrationId: string } | { kind: 'district'; outline: Outline };
+      picture: { kind: 'drawing'; illustrationId: string } | { kind: 'place'; place: LocatedPlace };
       tint: ThumbTint;
       /**
        * When filing closes, or in a list of the votes to come the day of the vote; null when filing has
@@ -92,9 +91,9 @@ export type ThumbModel =
       issueId: string | null;
       statement: string;
       office: string;
-      /** Drawn in the district's place when there is no outline. */
       illustrationId: string;
-      outline: Outline | null;
+      /** Where the office is in its state; null where its drawing is the picture. */
+      place: LocatedPlace | null;
     }
   | {
       kind: 'deadline';
@@ -408,17 +407,12 @@ function voteDateOf(
   return { text: text ?? month, soon: false };
 }
 
-/** True when the drawing of an office's type was made for that type, and not lent by another. */
-function hasOwnDrawing(officeTypeId: string): boolean {
-  return illustrationFor(officeTypeId) === officeTypeId;
-}
-
-/** The office's own drawing; else the shape of its district; else the drawing its type is lent. */
+/** The office's own drawing; else its place in its state; else the drawing its type is lent. */
 function pictureOf(office: OfficeSummary): OfficeThumbModel['picture'] {
-  const { outline } = office;
-  return !hasOwnDrawing(office.officeTypeId) && outline !== null && validOutline(outline.svg)
-    ? { kind: 'district', outline }
-    : { kind: 'drawing', illustrationId: illustrationFor(office.officeTypeId) };
+  const place = officePlace(office);
+  return place === null
+    ? { kind: 'drawing', illustrationId: illustrationFor(office.officeTypeId) }
+    : { kind: 'place', place };
 }
 
 /** The tint of the family an office's drawing belongs to, as C-OfficeTile takes it. */

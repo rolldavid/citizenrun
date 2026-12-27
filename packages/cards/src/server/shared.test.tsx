@@ -46,6 +46,7 @@ const DRAWN: readonly SharedFixtureName[] = [
   'resultWon',
   'resultChanged',
   'resultRetention',
+  'resultSeat',
   'personHolds',
   'personLong',
   'voteYes',
@@ -62,6 +63,7 @@ const TILES: readonly SharedFixtureName[] = [
   'moneyRaised',
   'resultChanged',
   'resultWon',
+  'resultSeat',
 ];
 const PHOTO = `data:image/jpeg;base64,${readFileSync(
   new URL('../__fixtures__/photo.jpg', import.meta.url),
@@ -297,11 +299,14 @@ describe('shared card checks', () => {
     expect(paints(no)).toEqual(paints(yes));
   });
 
-  it('draws the office, never the bare shape of its district', () => {
+  it('draws the office, or its seat in its state, never the bare shape of its district', () => {
     for (const draw of [cardOf, tileOf]) {
-      expect(renderToStaticMarkup(draw(modelOf('resultDistrict'))(CARD_COLORS.light))).toBe(
-        renderToStaticMarkup(draw(modelOf('resultWon'))(CARD_COLORS.light)),
-      );
+      const markupOf = (name: SharedFixtureName): string =>
+        renderToStaticMarkup(draw(modelOf(name))(CARD_COLORS.light));
+      expect(markupOf('resultDistrict')).toBe(markupOf('resultWon'));
+      const seat = markupOf('resultSeat');
+      expect(seat).toContain(`fill="${CARD_COLORS.light.plateTint}"`);
+      expect(seat.split('M150 90 L610 0').length - 1).toBe(1);
     }
   });
 

@@ -47,6 +47,9 @@ export type CanvasColors = {
   artStart: string;
   artEnd: string;
   artTint: string;
+  /** The state round a place, and the light theme's, which a poster's white plate takes in both themes. */
+  placeTint: string;
+  plateTint: string;
   /** On a gradient: text, secondary text, and the words on a white pill. */
   onHero: string;
   onHeroSecondary: string;
@@ -66,7 +69,7 @@ export type CanvasColors = {
 
 type CoreColorName = Exclude<
   keyof CanvasColors,
-  'theme' | 'issue' | 'level' | 'posterStops' | 'lightText' | 'lightTextSecondary'
+  'theme' | 'issue' | 'level' | 'posterStops' | 'plateTint' | 'lightText' | 'lightTextSecondary'
 >;
 
 function levelColorsOf(theme: CardTheme, value: LevelColor): LevelCanvasColors {
@@ -77,8 +80,8 @@ function levelColorsOf(theme: CardTheme, value: LevelColor): LevelCanvasColors {
 
 /**
  * Builds the colors of one theme from the token module's values. Pure. `light` is the light
- * theme's text pair, which a poster needs in both themes; left out, it is the pair of `core`, which
- * is right for the light theme and for a caller that draws no poster.
+ * theme's text pair and place tint, which a poster needs in both themes; left out, they are those
+ * of `core`, which is right for the light theme and for a caller that draws no poster.
  */
 export function canvasColorsFrom(
   theme: CardTheme,
@@ -86,7 +89,7 @@ export function canvasColorsFrom(
   issues: Readonly<
     Record<string, { light: string; dark: string; tintLight: string; tintDark: string }>
   >,
-  light: Readonly<Record<'text' | 'textSecondary', string>> = core,
+  light: Readonly<Record<'text' | 'textSecondary' | 'placeTint', string>> = core,
 ): CanvasColors {
   const issue = Object.fromEntries(
     Object.entries(issues).map(([id, value]): [string, IssueCanvasColors] => [
@@ -126,6 +129,8 @@ export function canvasColorsFrom(
     artStart: core.artStart,
     artEnd: core.artEnd,
     artTint: core.artTint,
+    placeTint: core.placeTint,
+    plateTint: light.placeTint,
     onHero: core.onHero,
     onHeroSecondary: core.onHeroSecondary,
     heroInk: core.heroInk,

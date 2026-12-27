@@ -71,6 +71,10 @@ export {
 export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
 export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
+export { locatePlace } from './art/locate-place.ts';
+export type { LocatedPlace } from './art/locate-place.ts';
+export { PlaceLocatorSvg } from './art/place-locator.tsx';
+export type { PlaceLocatorSvgProps } from './art/place-locator.tsx';
 export {
   buildSleeperModel,
   altText as sleeperWinAltText,

@@ -29,3 +29,4 @@ resultGone: No longer in the public record we hold.
 officeSoon: Filing for Treasurer, Fixture County, ZZ, closes January 20, 2027. Confirm with your election office.
 officePay: Treasurer, Fixture County, ZZ. See what it does and how to run for it.
 resultDistrict: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
+resultSeat: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.

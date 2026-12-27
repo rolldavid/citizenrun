@@ -1,10 +1,7 @@
 import type { JSX } from 'react';
 import { assertNever, isIssueId } from '@citizenrun/shared';
 import { Rect } from '@citizenrun/cards/primitives';
-import { DistrictShape } from '../art/district-shape.tsx';
 import { IssueIcon } from '../art/issue-icon.tsx';
-import { OfficeArt } from '../art/office-art.tsx';
-import type { OfficeArtBodyRoles } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import {
@@ -26,6 +23,7 @@ import {
 import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { IssueTile } from '../regions/kicker.tsx';
+import { PlatePicture } from './plate-picture.tsx';
 import { Frame, OfficeThumb, tileIssue } from './thumbnail.tsx';
 import type { KindProps } from './thumbnail.tsx';
 import { CandidateThumbnailCanvas } from './thumbnail-candidate.tsx';
@@ -36,7 +34,7 @@ export { layoutStatementThumb } from './thumbnail-statement.tsx';
 export type { StatementThumbLayout } from './thumbnail-statement.tsx';
 
 // CARD-thumbnail, the kinds the app does not draw (D-1052): a poster: the statement on the
-// poster's ground over the district and the office. A deadline: the count in a wash panel, then the
+// poster's ground over its picture and the office. A deadline: the count in a wash panel, then the
 // closing date and the office. A title page: its sentence over its tile. A filing and a story are
 // the statement kind, in thumbnail-statement.tsx. The office kind, in thumbnail.tsx, and the
 // candidate kind, in thumbnail-candidate.tsx, are the app's too. This file reaches the server only,
@@ -51,9 +49,9 @@ const FOOT = CANVAS.height - CANVAS.margin;
 /**
  * A poster: the room its white plate adds round the tile and to the tile's radius; how far the
  * statement starts left of the margin, its cap top with no tile over it (the first line a poster's
- * glow leaves clear), and its line step as a share of its size; the district's square, which stands
+ * glow leaves clear), and its line step as a share of its size; the plate of its picture, which stands
  * on its foot against the right margin and is as large as the statement leaves room for; the room
- * round a drawing on the plate that stands in for a district; and the office's lines.
+ * round a drawing on it; and the office's lines.
  */
 const POSTER = {
   plateOutset: 12,
@@ -102,7 +100,7 @@ function stack(lines: readonly string[], first: number, step: number): Line[] {
 
 export type PosterThumbLayout = {
   statement: { size: number; x: number; lines: Line[]; cut: boolean };
-  /** The district's square, or the plate's when the drawing stands in its place. */
+  /** The square of the plate. */
   district: { x: number; y: number; size: number };
   office: { lines: Line[]; cut: boolean };
 };
@@ -140,22 +138,9 @@ export function layoutPosterThumb(
 }
 
 /**
- * The roles of a drawing on a poster's white plate: the same in both themes, so no color of the
- * paper theme reaches the poster. Its body is flat, in the poster's own blue.
- */
-function plateRoles(colors: CanvasColors): OfficeArtBodyRoles {
-  return {
-    ink: colors.posterBg,
-    paper: colors.onHero,
-    tone: colors.onHeroSecondary,
-    spot: colors.accent,
-  };
-}
-
-/**
  * A poster's thumbnail, the same in both themes: the poster's ground under its coral glow, the
- * issue's tile on a white plate with the light theme's pair, the statement, the district whole (or
- * the office's drawing on a white plate where there is no outline), and the office.
+ * issue's tile on a white plate with the light theme's pair, the statement, the office's drawing or
+ * its place in its state on a white plate, and the office.
  */
 function PosterThumb(props: KindProps<'poster'>): JSX.Element {
   const { model, colors, width, id } = props;
@@ -195,35 +180,17 @@ function PosterThumb(props: KindProps<'poster'>): JSX.Element {
         tracking={CANVAS.track.statement}
         fill={colors.posterText}
       />
-      {model.outline === null ? (
-        <>
-          <Rect
-            x={district.x}
-            y={district.y}
-            width={district.size}
-            height={district.size}
-            fill={colors.onHero}
-            rx={CANVAS.radius.plate}
-          />
-          <OfficeArt
-            id={model.illustrationId}
-            x={district.x + POSTER.platePadding}
-            y={district.y + POSTER.platePadding}
-            size={district.size - 2 * POSTER.platePadding}
-            roles={plateRoles(colors)}
-            gradientId={`${id}a`}
-          />
-        </>
-      ) : (
-        <DistrictShape
-          svg={model.outline.svg}
-          bbox={model.outline.bbox}
-          x={district.x}
-          y={district.y}
-          size={district.size}
-          fill={colors.posterText}
-        />
-      )}
+      <PlatePicture
+        place={model.place}
+        illustrationId={model.illustrationId}
+        x={district.x}
+        y={district.y}
+        size={district.size}
+        radius={CANVAS.radius.plate}
+        inset={POSTER.platePadding}
+        colors={colors}
+        gradientId={`${id}a`}
+      />
       <Lines
         lines={office.lines}
         face="medium"

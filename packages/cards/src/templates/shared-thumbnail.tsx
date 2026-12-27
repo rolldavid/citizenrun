@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
-import { Rect } from '@citizenrun/cards/primitives';
 import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
@@ -17,7 +16,7 @@ import type {
 import { paintOf, useCanvasId } from '../primitives/gradients.tsx';
 import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
-import { plateRoles } from './poster.tsx';
+import { PlatePicture } from './plate-picture.tsx';
 import { RoundPicture, SharedRoot, stackText, TextLines, WashGround } from './shared-parts.tsx';
 import type { TextLine } from './shared-parts.tsx';
 
@@ -114,7 +113,6 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
   const size = Math.floor(Math.min(PICTURE.size, room));
   const x = CANVAS.width - EDGE - size;
   const y = BOTTOM - size;
-  const inset = size * PLATE_INSET;
   return (
     <>
       <PosterGround colors={colors} id={id} />
@@ -126,24 +124,17 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
         secondary={colors.posterTextSecondary}
       />
       {size < PICTURE.min ? null : (
-        <>
-          <Rect
-            x={x}
-            y={y}
-            width={size}
-            height={size}
-            fill={colors.onHero}
-            rx={CANVAS.radius.thumbPanel}
-          />
-          <OfficeArt
-            id={model.illustrationId}
-            x={x + inset}
-            y={y + inset}
-            size={size - 2 * inset}
-            roles={plateRoles(colors)}
-            gradientId={`${id}a`}
-          />
-        </>
+        <PlatePicture
+          place={model.place}
+          illustrationId={model.illustrationId}
+          x={x}
+          y={y}
+          size={size}
+          radius={CANVAS.radius.thumbPanel}
+          inset={size * PLATE_INSET}
+          colors={colors}
+          gradientId={`${id}a`}
+        />
       )}
     </>
   );

@@ -16,6 +16,7 @@ import {
   THUMBNAIL_FIXTURES,
   THUMBNAIL_NOW,
 } from '../__fixtures__/thumbnail.fixtures.ts';
+import { locatePlace } from '../art/locate-place.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
@@ -304,22 +305,26 @@ describe('buildOfficeThumb', () => {
     expect(thumbOf(dataWith({ headlineIssueId: null, issues: [] })).issueId).toBeNull();
   });
 
-  it('its own drawing, else its district, else the drawing its type is lent', () => {
-    const { outline } = THUMBNAIL_FIXTURES.farDeadline.office;
+  it('its own drawing, else its place in its state, else the drawing its type is lent', () => {
+    const { outline, state } = THUMBNAIL_FIXTURES.farDeadline.office;
     expect(outline).not.toBeNull();
     // A type with a drawing of its own keeps it, outline or not.
-    expect(thumbOf(dataWith({ outline })).picture).toEqual({
+    expect(thumbOf(dataWith({ outline, state })).picture).toEqual({
       kind: 'drawing',
       illustrationId: 'county-treasurer',
     });
-    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).picture).toEqual({ kind: 'district', outline });
-    // With no outline, or with one the canvas would not draw, the drawing it is lent stands.
-    const lent = { officeTypeId: 'state-house', level: 'state' } as const;
-    for (const each of [null, { svg: 'M0 0 <script>', bbox: [0, 0, 1, 1] as const }]) {
-      const model = thumbOf(
-        dataWith({ ...lent, outline: each === null ? null : { ...each, bbox: [0, 0, 1, 1] } }),
-      );
-      expect(model.picture.kind).toBe('drawing');
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).picture).toEqual({
+      kind: 'place',
+      place: locatePlace(state, outline),
+    });
+    // With no outline, with one the canvas would not draw, or out of its state, the drawing it is lent.
+    const lent = { officeTypeId: 'state-house', level: 'state', state } as const;
+    for (const each of [
+      { outline: null },
+      { outline: { svg: 'M0 0 <script>', bbox: outline?.bbox ?? [0, 0, 1, 1] } },
+      { outline, state: 'OK' },
+    ] as Partial<OfficeSummary>[]) {
+      expect(thumbOf(dataWith({ ...lent, ...each })).picture.kind).toBe('drawing');
     }
     // A type this build does not know is drawn as every canvas draws it.
     expect(thumbOf(dataWith({ officeTypeId: 'not-a-type' })).picture.kind).toBe('drawing');
@@ -611,7 +616,7 @@ describe('buildCandidateThumb', () => {
 });
 
 describe('buildPosterThumb', () => {
-  it('a sleeper win takes its poster’s statement, office, drawing and outline', () => {
+  it('a sleeper win takes its poster’s statement, office and drawing', () => {
     const input = POSTER_FIXTURES.sleeperUncontested;
     const thumb = buildPosterThumb(input, t, ctx);
     expect(thumb).toEqual({
@@ -620,9 +625,10 @@ describe('buildPosterThumb', () => {
       statement: 'Nobody ran last time.',
       office: 'County Treasurer',
       illustrationId: 'county-treasurer',
-      outline: input.data.office.outline,
+      place: null,
     });
-    expect(thumb.outline).not.toBeNull();
+    const seat = buildPosterThumb(POSTER_FIXTURES.inItsState, t, ctx);
+    expect(seat.place).toMatchObject({ kind: 'area', state: 'KS' });
     // Nothing is computed again: each part is the poster's own.
     if (input.kind !== 'sleeper_win') {
       throw new Error('The fixture is a sleeper win.');
@@ -634,7 +640,7 @@ describe('buildPosterThumb', () => {
       statement: poster.statement,
       office: poster.office,
       illustrationId: poster.illustrationId,
-      outline: poster.outline,
+      place: poster.place,
     });
     expect(buildPosterThumb(KIND_THUMBNAIL_FIXTURES.poster, t, ctx)).toEqual(thumb);
   });
@@ -657,10 +663,10 @@ describe('buildPosterThumb', () => {
 
   it('with no outline the drawing stands in', () => {
     const thumb = buildPosterThumb(POSTER_FIXTURES.noOutline, t, ctx);
-    expect(thumb.outline).toBeNull();
+    expect(thumb.place).toBeNull();
     expect(thumb.illustrationId).toBe('county-treasurer');
     // An outline that is no path data a canvas may draw is no outline.
-    const { data } = POSTER_FIXTURES.sleeperUncontested;
+    const { data } = POSTER_FIXTURES.inItsState;
     const bad = buildPosterThumb(
       {
         kind: 'results',
@@ -672,7 +678,7 @@ describe('buildPosterThumb', () => {
       t,
       ctx,
     );
-    expect(bad.outline).toBeNull();
+    expect(bad.place).toBeNull();
   });
 
   it('an office with no lead issue has no tile', () => {

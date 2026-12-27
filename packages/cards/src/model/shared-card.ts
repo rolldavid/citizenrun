@@ -17,12 +17,14 @@ import type {
 } from '@citizenrun/shared';
 import { CANVAS } from '../canvas.ts';
 import { hasOfficeType, illustrationFor } from '../art/illustration.ts';
+import type { LocatedPlace } from '../art/locate-place.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { checkedDate, officeSourceLines } from '../text/source-line.ts';
 import { filingCount, FLAG_DAYS, isFarDeadline, officePay } from './office-facts.ts';
 import type { OfficePay } from './office-facts.ts';
+import { officePlace } from './office-place.ts';
 import { levelLabel, partyWords } from './office-text.ts';
 import { publisherSourceLine } from './poster-parts.ts';
 import {
@@ -71,6 +73,8 @@ export type SharedPosterModel = Common & {
   tileLine: string | null;
   /** The drawing of the office, on a white plate. */
   illustrationId: string;
+  /** Where the office is in its state, in the drawing's place; null where the drawing stands. */
+  place: LocatedPlace | null;
   /** At the foot, beside the picture. */
   lines: readonly SharedLine[];
   /** Filing closes in seven days or fewer: the kicker says so on coral. */
@@ -254,6 +258,7 @@ function officeModel(
     third: null,
     tileLine: place,
     illustrationId: illustrationFor(office.officeTypeId),
+    place: officePlace(office),
     soon: false,
   } as const;
   if (statement.template === 'share.office_ended') {
@@ -364,6 +369,7 @@ function resultModel(
     third: null,
     tileLine: certified ? second : t('cards:sharedKicker.unofficial'),
     illustrationId: illustrationFor(office.officeTypeId),
+    place: officePlace(office),
     lines: [
       strong(titleOf(office, t)),
       ...(place === null ? [] : [quiet(place)]),
