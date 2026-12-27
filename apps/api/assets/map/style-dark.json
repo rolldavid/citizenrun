@@ -309,7 +309,7 @@
       "paint": {
         "text-color": "#A9AFD0",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "water_name",
@@ -348,7 +348,7 @@
       "paint": {
         "text-color": "#A9AFD0",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "place",
@@ -386,7 +386,7 @@
       "paint": {
         "text-color": "#F2F4FF",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "place",
@@ -424,7 +424,7 @@
       "paint": {
         "text-color": "#F2F4FF",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "place",
@@ -462,7 +462,7 @@
       "paint": {
         "text-color": "#F2F4FF",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "place",
@@ -512,7 +512,7 @@
       "paint": {
         "text-color": "#F2F4FF",
         "text-halo-color": "#0C0F24",
-        "text-halo-width": 3
+        "text-halo-width": 2
       },
       "source": "openmaptiles",
       "source-layer": "place",

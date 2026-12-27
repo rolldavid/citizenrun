@@ -31,6 +31,8 @@ export const EXPLORE_TEST_IDS = {
   listEndSignUp: 'explore.list-end-sign-up',
   emptyClear: 'explore.empty-clear',
   emptyAllLevels: 'explore.empty-all-levels',
+  controlRow: 'explore.control-row',
+  listRows: 'explore.list-rows',
   searchField: 'explore.search-field',
   searchCancel: 'explore.search-cancel',
   searchResults: 'explore.search-results',

@@ -13,7 +13,7 @@ import {
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
-import { mapStyle, space } from '@/ui/tokens';
+import { mapStyle, size, space } from '@/ui/tokens';
 
 import {
   MAX_ZOOM,
@@ -127,6 +127,18 @@ export function cameraPadding(layout: MapLayout): MapPadding {
       layout.insets.bottom + inset + Math.max(layout.legendHeight, layout.controlsHeight) + inset,
     left: layout.insets.left + inset,
   };
+}
+
+/** The least height a place is shown whole in. */
+const LEAST_FREE = 2 * size.target;
+
+/**
+ * The padding on a map this high. Where the controls leave a very low one no room, as a phone on its
+ * side does, a place is shown whole behind them: cut at the map's edges it would say less.
+ */
+export function paddingOn(height: number | null, padding: MapPadding): MapPadding {
+  if (height === null || height - padding.top - padding.bottom >= LEAST_FREE) return padding;
+  return { ...padding, top: mapStyle.controlInset, bottom: mapStyle.controlInset };
 }
 
 /**

@@ -774,6 +774,73 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId('explore.level')).toBeTruthy();
   });
 
+  describe('the top of a phone while its list or its map is read', () => {
+    /** How far the box around this part is moved up. */
+    const movedBy = (testID: string): string => {
+      let part: HTMLElement | null = screen.getByTestId(testID);
+      while (part !== null && !part.style.transform.startsWith('translateY')) {
+        part = part.parentElement;
+      }
+      return part?.style.transform ?? 'nowhere';
+    };
+    const drag = (x: number, y: number): void => {
+      act(() => {
+        mapFake.emitDrag({ x: 0, y: 0 });
+        mapFake.emitDrag({ x, y });
+      });
+    };
+
+    it('goes with a drag of the map, the level bar up in its place, and comes with a pull back', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      const before = mapFake.lastProps();
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+      drag(0, -40);
+      for (const part of [
+        EXPLORE_TEST_IDS.controlRow,
+        'explore.mode-map',
+        EXPLORE_TEST_IDS.level,
+      ]) {
+        expect(movedBy(part), part).toBe('translateY(-52px)');
+      }
+      // The map itself stands still under it: its size and the room its camera keeps are the same.
+      expect(mapFake.lastProps()?.initialPadding).toEqual(before?.initialPadding);
+      expect(mapFake.lastProps()?.maxBounds).toEqual(before?.maxBounds);
+      drag(0, 30);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('comes back when the keyboard reaches it', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      drag(-40, 0);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(-52px)');
+      act(() => {
+        screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).focus();
+      });
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('stays where it is on a wider screen', () => {
+      draw(fixtures.exploreMap, MEDIUM);
+      mapAt(MEDIUM[0]);
+      drag(0, -200);
+      expect(movedBy(EXPLORE_TEST_IDS.level)).toBe('nowhere');
+    });
+
+    it('the list lies under its rows, and starts below them', () => {
+      draw(fixtures.exploreGrid);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.controlRow).style.position).toBe('absolute');
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.listRows).style.top).toBe('60px');
+      const grid = gridAt(COMPACT[0]);
+      expect(grid.querySelector('[style*="height: 172px"]')).not.toBeNull();
+    });
+  });
+
   it('asks for a closer look where the area holds too many offices', () => {
     draw(fixtures.exploreMapSheetTooLarge);
     layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);

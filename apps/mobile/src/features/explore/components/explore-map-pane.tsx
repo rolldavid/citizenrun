@@ -40,6 +40,8 @@ export type ExploreMapPaneProps = {
   sheet: 'over' | 'beside' | 'side';
   /** How far the screen's own controls reach over the map from its top. Default 0. */
   top?: number;
+  /** On a phone, how the controls over the map move out of its way. */
+  topAway?: OfficeMapProps['topAway'];
   /** The wide-map button's state; null where the map has no list beside it to hide. */
   wide: OfficeMapProps['wide'];
 };
@@ -206,6 +208,7 @@ export function ExploreMapPane({
   ctx,
   sheet,
   top = 0,
+  topAway,
   wide,
 }: ExploreMapPaneProps): JSX.Element {
   const { height: windowHeight } = useBreakpoint();
@@ -255,6 +258,7 @@ export function ExploreMapPane({
           testID={EXPLORE_TEST_IDS.map}
           insets={insets}
           coveredBy={coveredBy}
+          {...(topAway === undefined ? {} : { topAway })}
           wide={wide}
         />
       ) : mounts ? (

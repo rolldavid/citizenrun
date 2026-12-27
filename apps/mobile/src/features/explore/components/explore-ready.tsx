@@ -2,14 +2,17 @@ import type { CardContext } from '@citizenrun/cards';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
-import type { TextInstance, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, TextInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useNow } from '@/lib/now';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
+import { ListUnderContext } from '@/ui/components/list-under';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
 import { useFocusOnMount } from '@/ui/focus';
+import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -27,10 +30,13 @@ import { ExploreSearchResults } from './explore-search-results';
 import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { MeasuredRow } from './measured-row';
 import { phoneGrid } from './phone-grid';
 import { useExploreT } from './use-explore-t';
 import { useLeavingSheet } from './use-leaving-sheet';
 import type { useSearchFieldFocus } from './use-search-field-focus';
+import { useTopAway } from './use-top-away';
+import type { TopAway } from './use-top-away';
 import { useWideMap } from './wide-map-session';
 
 // What Explore draws once its offices have answered: the rows of controls, the grid, the map's
@@ -55,8 +61,14 @@ type LayoutProps = {
   field: ExploreFieldState;
   headingRef: RefObject<TextInstance | null>;
   ctx: CardContext;
-  /** How high the row of the search field is, where it floats over a phone's map. */
+  /** How high the row of the search field is. */
   controlsHeight: number;
+  /** On a phone, how the header and the search row go out of the way. */
+  top: TopAway;
+  /** The list lies under the rows over it, as the map does, and those move out of its way. */
+  listUnder: boolean;
+  onRowsHeight: (height: number) => void;
+  rowsHeight: number;
 };
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
@@ -66,11 +78,12 @@ const CUT: ViewStyle = { overflow: 'hidden' };
 // Over a phone's map the screen's controls float, on one line with the map's own at both sides.
 const FLOATING: ViewStyle = {
   position: 'absolute',
-  top: 0,
   left: mapStyle.controlInset,
   right: mapStyle.controlInset,
   zIndex: z.sticky,
 };
+// Over a phone's list they stand on a ground of their own.
+const OVER_LIST: ViewStyle = { position: 'absolute', left: 0, right: 0, zIndex: z.sticky };
 // The issues scroll out at the left edge of the screen; the switch keeps its place at the right.
 const FLOATING_ROW: ViewStyle = {
   position: 'absolute',
@@ -141,6 +154,10 @@ function PhoneBody({
   headingRef,
   ctx,
   controlsHeight,
+  top,
+  listUnder,
+  onRowsHeight,
+  rowsHeight,
 }: LayoutProps): JSX.Element {
   const layout = useBreakpoint();
   const { data } = vm;
@@ -150,6 +167,9 @@ function PhoneBody({
   const theme = useTheme();
   const [rowHeight, setRowHeight] = useState<number>(size.target);
   const tiles = phoneGrid(layout);
+  const under = listUnder
+    ? { room: top.room + controlsHeight + rowsHeight, onScroll: top.onScroll }
+    : null;
 
   let body: JSX.Element;
   if (search.active) {
@@ -171,10 +191,10 @@ function PhoneBody({
           />
         </View>
         {issuesShown ? (
-          <View
-            style={[FLOATING_ROW, { top: controlsHeight }]}
+          <Animated.View
+            style={[FLOATING_ROW, { top: top.room + controlsHeight }, top.style]}
             pointerEvents="box-none"
-            onLayout={(event) => {
+            onLayout={(event: LayoutChangeEvent) => {
               setRowHeight(event.nativeEvent.layout.height);
             }}
           >
@@ -184,7 +204,7 @@ function PhoneBody({
             <View style={[MODE_OVER, elevationStyle(theme.name, 'card')]}>
               <ExploreModeSwitch data={data} short={true} />
             </View>
-          </View>
+          </Animated.View>
         ) : null}
         {/* The map is no child of a scroll view: its sheet scrolls and the map pans. */}
         <View style={[FILL, bleed]}>
@@ -195,7 +215,8 @@ function PhoneBody({
             stale={vm.stale}
             ctx={ctx}
             sheet="over"
-            top={controlsHeight + (issuesShown ? rowHeight : 0)}
+            top={top.room + controlsHeight + (issuesShown ? rowHeight : 0)}
+            topAway={{ distance: top.distance, style: top.style, onDrag: top.onDrag }}
             wide={null}
           />
         </View>
@@ -204,13 +225,15 @@ function PhoneBody({
   } else {
     body = (
       <View style={[FILL, tiles.box]}>
-        <ExploreGrid
-          data={data}
-          refreshing={vm.refreshing}
-          ctx={ctx}
-          columns={2}
-          form={tiles.form}
-        />
+        <ListUnderContext.Provider value={under}>
+          <ExploreGrid
+            data={data}
+            refreshing={vm.refreshing}
+            ctx={ctx}
+            columns={2}
+            form={tiles.form}
+          />
+        </ListUnderContext.Provider>
       </View>
     );
   }
@@ -218,13 +241,27 @@ function PhoneBody({
   return (
     <>
       {search.active ? null : (
-        <>
+        <MeasuredRow
+          onHeight={onRowsHeight}
+          style={
+            listUnder
+              ? {
+                  ...OVER_LIST,
+                  top: top.room + controlsHeight,
+                  paddingHorizontal: layout.gutter,
+                  backgroundColor: theme.color.bg,
+                }
+              : null
+          }
+          moved={listUnder ? top.style : null}
+          testID={EXPLORE_TEST_IDS.listRows}
+        >
           {/* The chips scroll sideways from edge to edge. */}
           <View style={bleed}>
             <ExploreChipRow data={data} />
           </View>
           <ExploreResultsBar data={data} headingRef={headingRef} switches={true} />
-        </>
+        </MeasuredRow>
       )}
       {body}
     </>
@@ -457,15 +494,29 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
 
   const appBar = useExploreAppBar();
   const expanded = layout.breakpoint === 'expanded';
-  const floats = layout.breakpoint === 'compact' && mapFills(vm.data);
+  const theme = useTheme();
+  const { banner } = useShell();
+  const compact = layout.breakpoint === 'compact';
+  const floats = compact && mapFills(vm.data);
   const [controlsHeight, setControlsHeight] = useState(0);
+  const [rowsHeight, setRowsHeight] = useState(0);
+  // What stands above the screen's own content keeps the header where it is.
+  const folds = compact && !search.active && !vm.stale && appBar === null && banner === null;
+  const top = useTopAway(folds, !screenFocused, controlsHeight);
+  const listUnder = folds && !floats && controlsHeight > 0 && rowsHeight > 0;
+  // The whole map, and the other of the two views, open with everything in its place.
+  const { back } = top;
+  const whole = sheet === null;
+  useEffect(() => {
+    if (whole) back();
+  }, [back, whole, vm.data.mode]);
   const Body = layout.breakpoint === 'compact' ? PhoneBody : PairBody;
   // Up to a desktop the screen from edge to edge: what a row lays out past an edge is cut there.
   const edges: ViewStyle | null = expanded
     ? null
     : { marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter };
   return (
-    <>
+    <View style={[FILL, top.reach > 0 ? { marginTop: -top.reach } : null]}>
       <Screen
         width={expanded ? 'split' : 'full'}
         appBar={appBar}
@@ -475,15 +526,28 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
       >
         <View style={[FILL, CUT, edges]}>
           {/* One element in every layout, so the field keeps its focus from one to the other. */}
-          <View
-            style={floats ? FLOATING : expanded ? { paddingHorizontal: layout.gutter } : null}
-            pointerEvents="box-none"
-            onLayout={(event) => {
-              setControlsHeight(event.nativeEvent.layout.height);
-            }}
+          <MeasuredRow
+            onHeight={setControlsHeight}
+            style={
+              floats
+                ? { ...FLOATING, top: top.room }
+                : listUnder
+                  ? {
+                      ...OVER_LIST,
+                      top: top.room,
+                      paddingHorizontal: layout.gutter,
+                      backgroundColor: theme.color.bg,
+                    }
+                  : expanded
+                    ? { paddingHorizontal: layout.gutter }
+                    : null
+            }
+            moved={floats || listUnder ? top.style : null}
+            onFocus={back}
+            testID={EXPLORE_TEST_IDS.controlRow}
           >
             <ExploreControls data={vm.data} field={field} />
-          </View>
+          </MeasuredRow>
           <KeptTextsContext.Provider value={keptTexts}>
             <Body
               vm={vm}
@@ -493,6 +557,10 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
               headingRef={headingRef}
               ctx={ctx}
               controlsHeight={controlsHeight}
+              top={top}
+              listUnder={listUnder}
+              onRowsHeight={setRowsHeight}
+              rowsHeight={rowsHeight}
             />
           </KeptTextsContext.Provider>
         </View>
@@ -511,6 +579,6 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
         )}
       </View>
       {headingTakesFocus ? <HeadingFocus target={headingRef} /> : null}
-    </>
+    </View>
   );
 }

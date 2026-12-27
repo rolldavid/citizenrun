@@ -1078,6 +1078,25 @@ describe('the web map surface', () => {
     expect(said).toEqual(['3', 'none', 'move', '3']);
   });
 
+  it('a drag says how far the pointer or the one finger has gone, and a pinch says nothing', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    const { glMap } = await mount(map, surfaceProps({ onDrag }));
+    const pointer = (clientX: number, clientY: number) => ({
+      originalEvent: new MouseEvent('mousemove', { clientX, clientY }),
+    });
+    fire(glMap, 'dragstart', pointer(100, 300));
+    fire(glMap, 'drag', pointer(104, 260));
+    expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+      { x: 0, y: 0 },
+      { x: 4, y: -40 },
+    ]);
+    // A move with no pointer in it, as the end of a pinch gives one.
+    fire(glMap, 'dragstart', { originalEvent: undefined });
+    fire(glMap, 'drag', pointer(104, 200));
+    expect(onDrag).toHaveBeenCalledTimes(2);
+  });
+
   it('the pointer leaving the map over a feature reports null once', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];

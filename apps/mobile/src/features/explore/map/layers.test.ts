@@ -1138,7 +1138,7 @@ describe('layers', () => {
         }
         expect(contrastRatio(ink, halo), `${theme} ${id}`).toBeGreaterThanOrEqual(4.5);
         // The map library cuts a halo at a quarter of the text's size.
-        expect(paint['text-halo-width'], `${theme} ${id}`).toBe(3);
+        expect(paint['text-halo-width'], `${theme} ${id}`).toBe(2);
         expect(Number(layout['text-size']) / 4, `${theme} ${id}`).toBeGreaterThanOrEqual(3);
       }
     }

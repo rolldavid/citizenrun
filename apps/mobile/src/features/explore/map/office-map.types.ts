@@ -3,7 +3,8 @@
 import type { Coverage, Level, MapArea, MapMeta, OfficeType, Outline } from '@citizenrun/shared';
 import type { Ref } from 'react';
 
-import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
+import type { LngLat, LngLatBounds, MapPadding, ScreenPoint } from '@/platform/map';
+import type { AnimatedStyle } from '@/ui/motion';
 
 import type { CoverRect } from './cover';
 import type { MapLevel } from './layers';
@@ -108,6 +109,13 @@ export type OfficeMapProps = {
   highlight: { tileId: number; level: MapLevel } | null; // a list row hovered on a desktop
   cameraRequest: MapCameraRequest | null; // acted on once, when its seq changes
   insets: MapPadding; // what lies over the map: the sheet, and a phone's floating controls
+  /** A phone: the screen's controls and the level bar move up together while the map is dragged. */
+  topAway?: {
+    /** How far they are moved up now. The camera keeps the room they take where they stand. */
+    distance: number;
+    style: AnimatedStyle;
+    onDrag: (by: ScreenPoint) => void;
+  };
   /** What else the screen lays over a part of the map, in points from its top left corner. */
   coveredBy?: readonly CoverRect[];
   isOffline: boolean; // from the view-model

@@ -17,6 +17,7 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useAppFocused } from '@/lib/app-activity';
 import { appVariant } from '@/lib/i18n';
@@ -50,6 +51,7 @@ import {
   controlsRoom,
   boundsCentre,
   cameraPadding,
+  paddingOn,
   decideCameraRequest,
   drawnCentre,
   durationOf,
@@ -357,6 +359,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     cameraRequest,
     insets,
     coveredBy = NOTHING_OVER,
+    topAway,
     isOffline,
     firstOpenSequence,
     testID,
@@ -543,9 +546,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // Over a phone's map the chosen place's sheet says what matters now: the notes make room for the place.
   const notesShown = wide !== null || selection === null;
   const legendHeight = notesShown ? legend.height + lift : 0;
+  const mapHeight = size?.height ?? null;
   const padding = useMemo(
-    () => cameraPadding({ insets, topRowHeight, legendHeight, controlsHeight }),
-    [insets, topRowHeight, legendHeight, controlsHeight],
+    () =>
+      paddingOn(mapHeight, cameraPadding({ insets, topRowHeight, legendHeight, controlsHeight })),
+    [mapHeight, insets, topRowHeight, legendHeight, controlsHeight],
   );
   // The box the camera is held in only grows: made smaller while a place is chosen, it would move the map.
   // Nor does the sheet over a chosen place count: the country is not shown above it.
@@ -587,12 +592,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }),
     [meta.sources],
   );
+  const awayBy = topAway?.distance ?? 0;
   const { x: controlsX, y: controlsY, width: controlsWidth } = controls;
   // The numbers and the names keep clear of all that lies over the map, and of its edges.
   const cover = useMemo(() => {
     if (size === null || coverView === null) return NO_COVER;
     const inset = mapStyle.controlInset;
-    const top = insets.top + inset;
+    const top = insets.top + inset - awayBy;
     const right = size.width - inset;
     const creditTop = size.height - insets.bottom - inset - credit.height;
     // The rows over a phone's map stand on a ground of their own, down to the end of the level bar.
@@ -633,6 +639,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     size,
     coverView,
     insets,
+    awayBy,
     levelBar,
     barShown,
     controlsX,
@@ -1622,6 +1629,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             }}
             onHover={onHover}
             onMoveStart={onMoveStart}
+            {...(topAway === undefined ? {} : { onDrag: topAway.onDrag })}
             onCameraIdle={onCameraIdle}
             onSettled={() => {
               void onSettled();
@@ -1682,18 +1690,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       </View>
       {insets.top > 0 ? (
         // Between a phone's rows of controls no number shows cut, and a press chooses nothing unseen.
-        <View
+        <Animated.View
           style={[
             TOP_GROUND,
             {
               height: insets.top + mapStyle.controlInset + topRowHeight,
               backgroundColor: theme.color.bg,
             },
+            topAway?.style,
           ]}
           testID="explore.map-top-ground"
         />
       ) : null}
-      <View style={[TOP_ROW, { top: insets.top + mapStyle.controlInset }]} pointerEvents="box-none">
+      <Animated.View
+        style={[TOP_ROW, { top: insets.top + mapStyle.controlInset }, topAway?.style]}
+        pointerEvents="box-none"
+      >
         <View style={[TOP_LEFT, wordsBeside ? null : WHOLE_ROW]} pointerEvents="box-none">
           <View
             style={[SWITCH_BOX, wordsBeside ? null : WHOLE_ROW]}
@@ -1745,7 +1757,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             )}
           </View>
         )}
-      </View>
+      </Animated.View>
       <View
         style={[
           LEGEND_CORNER,

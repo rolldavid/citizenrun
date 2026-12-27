@@ -21,7 +21,12 @@ import { requireNativeView } from 'expo';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ComponentType, JSX } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import type { LayoutChangeEvent, NativeSyntheticEvent, ViewProps } from 'react-native';
+import type {
+  GestureResponderEvent,
+  LayoutChangeEvent,
+  NativeSyntheticEvent,
+  ViewProps,
+} from 'react-native';
 
 import { PlatformError } from '@/platform/shared';
 
@@ -277,6 +282,7 @@ type Live = {
   onStatus: (status: MapStatus) => void;
   onPress: ((hit: MapHit) => void) | undefined;
   onMoveStart: (() => void) | undefined;
+  onDrag: MapSurfaceProps['onDrag'];
   onCameraIdle: ((camera: MapCamera) => void) | undefined;
   /** Whether a gesture or an animated move is under way: no view is settled until it ends. */
   moving: boolean;
@@ -325,6 +331,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     onStatus,
     onPress: props.onPress,
     onMoveStart: props.onMoveStart,
+    onDrag: props.onDrag,
     onCameraIdle: props.onCameraIdle,
     moving: false,
     onSettled: props.onSettled,
@@ -343,6 +350,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onStatus = onStatus;
     live.current.onPress = props.onPress;
     live.current.onMoveStart = props.onMoveStart;
+    live.current.onDrag = props.onDrag;
     live.current.onCameraIdle = props.onCameraIdle;
     live.current.onSettled = props.onSettled;
     live.current.settleAgain = props.settleAgain ?? false;
@@ -503,6 +511,21 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     });
   };
 
+  // Read from the finger, not from the camera, which stands still where the map holds it.
+  const dragFrom = useRef<ScreenPoint | null>(null);
+  const onTouchStart = (event: GestureResponderEvent): void => {
+    const { pageX, pageY, touches } = event.nativeEvent;
+    dragFrom.current = touches.length > 1 ? null : { x: pageX, y: pageY };
+    if (dragFrom.current !== null) live.current.onDrag?.({ x: 0, y: 0 });
+  };
+  const onTouchMove = (event: GestureResponderEvent): void => {
+    const { pageX, pageY, touches } = event.nativeEvent;
+    const from = dragFrom.current;
+    if (from === null) return;
+    if (touches.length > 1) dragFrom.current = null;
+    else live.current.onDrag?.({ x: pageX - from.x, y: pageY - from.y });
+  };
+
   const onRegionWillChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
     const { animated, userInteraction } = event.nativeEvent;
     // Neither: a jump or another size of the map, over at once. Android reports a drag twice.
@@ -585,6 +608,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       {...(quiet && focusable ? { accessible: true } : {})}
       style={styles.root}
       onLayout={onLayout}
+      {...(props.onDrag === undefined ? {} : { onTouchStart, onTouchMove })}
     >
       <MapView
         mapStyle={styleUrl}

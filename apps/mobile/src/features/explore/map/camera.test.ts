@@ -23,6 +23,7 @@ import {
   durationOf,
   fittedZoom,
   isWholeIn,
+  paddingOn,
   controlsRoom,
   regionAtOpen,
   regionMaxBounds,
@@ -441,6 +442,16 @@ describe('where a region opens and comes back to', () => {
         }
       }
     }
+  });
+});
+
+describe('paddingOn', () => {
+  it('keeps the controls clear, but not where they would leave a place no room at all', () => {
+    const padding = { top: 180, right: 12, bottom: 60, left: 12 };
+    expect(paddingOn(null, padding)).toBe(padding);
+    expect(paddingOn(836, padding)).toBe(padding);
+    expect(paddingOn(328, padding)).toBe(padding);
+    expect(paddingOn(154, padding)).toEqual({ top: 12, right: 12, bottom: 12, left: 12 });
   });
 });
 

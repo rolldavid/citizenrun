@@ -37,9 +37,11 @@ import { radius, rule, size, space } from '@/ui/tokens';
 import { FeedRule } from './feed-rule';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
+import { ListUnderContext } from './list-under';
 import { createListVideoTracker } from './list-video';
 import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
+import { isElement } from './focus-rest';
 import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
@@ -676,7 +678,16 @@ export function List<T>({
   const { t } = useTranslation(['common', 'errors']);
   const reducedMotion = useReducedMotion();
   // What the screen draws above its content and lets scroll away: null on most screens.
-  const top = useScreenTop();
+  const screenTop = useScreenTop();
+  // What the screen lays over the list's top, and the room it takes there.
+  const under = useContext(ListUnderContext);
+  const covered = under?.room ?? 0;
+  const top = (
+    <>
+      {covered > 0 ? <View style={{ height: covered }} /> : null}
+      {screenTop}
+    </>
+  );
   const listRef = useRef<FlashListRef<T>>(null);
   // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
   // one-column list that is the feed column widens the scroller by that much on each side and
@@ -731,6 +742,11 @@ export function List<T>({
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
   const scrollNode = useCallback((): unknown => listRef.current?.getScrollableNode() ?? null, []);
+  // An item the keyboard goes to is brought into view clear of what lies over the list.
+  useLayoutEffect(() => {
+    const host = scrollNode();
+    if (isElement(host)) host.style.scrollPaddingTop = `${String(covered)}px`;
+  }, [scrollNode, covered, drawn]);
   const focused = useScrollAreaFocus(scrollNode, drawn, t('ui.list.label'));
   // A pull is a gesture of phones; the refresh action is for every screen reader.
   const pull = useGestureParts(onRefresh !== undefined && isPullToRefreshSupported());
@@ -1007,6 +1023,7 @@ export function List<T>({
           if (restoreKey !== undefined) {
             rememberOffset(restoreKey, contentOffset.y);
           }
+          under?.onScroll(contentOffset.y, contentSize.height - layoutMeasurement.height);
         }
         activation.scrolled();
       }}
