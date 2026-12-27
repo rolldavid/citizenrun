@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
 import { rewriteOfficeSearch } from '../sql/office-search.ts';
+import { seatOfResultKeySql } from '../sql/result-seat.ts';
 import { refreshChangedPowerTops } from '../sql/search.ts';
 import { nearDeadline, writesDiffering } from './check-dates.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
@@ -689,11 +690,12 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
 async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // The office and election ids: the staged row's, else the live row's of that source_key. A
-  // result is upserted and never removed by a load (T-results).
+  // result is upserted and never removed by a load (T-results). The seat is read from the key.
   // index: bundle_rows_key; offices_source_key_key; elections_source_key_key
   const source = sql`select s.id, ${stagedColumns('results', {
     office_id: sql`coalesce(so.id, lo.id)`,
     election_id: sql`case when s.data ->> 'election_key' is null then null else coalesce(se.id, le.id) end`,
+    seat: seatOfResultKeySql(sql`s.source_key`),
   })}
     from staging.bundle_rows s
     left join staging.bundle_rows so on so.bundle_id = ${b} and so.file = 'offices'

@@ -156,6 +156,52 @@ describe('the winners on an office page who do not hold the office yet', () => {
     expect(await incoming(both)).toBeNull();
   });
 
+  it('two seats of one day announce the winners of both, each once', async () => {
+    const id = await office(5);
+    await result(id, ['Teo Reyes'], { seat: 'ward-10' });
+    await result(id, ['Fern Okafor'], {
+      seat: 'ward-2',
+      checkedAt: new Date('2026-12-29T12:00:00.000Z'),
+    });
+    expect(await incoming(id)).toMatchObject({
+      names: ['Fern Okafor', 'Teo Reyes'],
+      checkedAt: '2026-12-29T12:00:00.000Z',
+    });
+    // The same contest on file with no seat as well names nobody twice.
+    await result(id, ['FERN OKAFOR']);
+    expect((await incoming(id))?.names).toEqual(['Fern Okafor', 'Teo Reyes']);
+    // A seat that is not certified is of nobody yet.
+    await result(id, ['Ada Lund'], { seat: 'ward-3', certified: false });
+    expect((await incoming(id))?.names).toEqual(['Fern Okafor', 'Teo Reyes']);
+  });
+
+  it('two seats that one line cannot speak for announce nobody', async () => {
+    for (const other of [
+      { takesOfficeBasis: null },
+      { takesOfficeOn: '2027-01-12', takesOfficeBasis: 'cited_term_start' as const },
+      { sourceUrl: 'https://results.example.test/another-county' },
+    ]) {
+      const id = await office(5);
+      await result(id, ['Fern Okafor'], { seat: 'ward-1' });
+      await result(id, ['Teo Reyes'], { seat: 'ward-2', ...other });
+      expect(await incoming(id)).toBeNull();
+    }
+    const single = await office();
+    await result(single, ['Fern Okafor'], { seat: 'seat-1' });
+    await result(single, ['Teo Reyes'], { seat: 'seat-2' });
+    expect(await incoming(single)).toBeNull();
+  });
+
+  it('a short term is an unexpired term, beside the full term of the same day', async () => {
+    const id = await office(5);
+    await result(id, ['Fern Okafor'], { seat: 'seat-1' });
+    await result(id, ['Teo Reyes'], { seat: 'seat-2-short-term' });
+    expect((await incoming(id))?.names).toEqual(['Fern Okafor']);
+    const alone = await office(5);
+    await result(alone, ['Teo Reyes'], { seat: 'short-term' });
+    expect(await incoming(alone)).toBeNull();
+  });
+
   it('a holder who was elected again is not announced, whatever short name the seat has', async () => {
     const id = await office(3);
     await hold(id, 'Robert', 'Lund');

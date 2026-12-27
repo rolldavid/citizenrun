@@ -1,7 +1,9 @@
+import { shortTermSeatSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   daysUntil,
   displayPersonName,
+  nameKey,
   parseSafeUrl,
   sendableAddress,
   SOURCE_URL_MAX,
@@ -135,9 +137,50 @@ export function incomingWinnersOf(input: {
   };
 }
 
-/** SQL: whether a result is of an unexpired term, as its key says. */
-function unexpiredSql(key: SQL): SQL {
-  return sql`${key} ~* '\\munexpired\\M'`;
+/**
+ * The certified results of one day as one: a board that filled two seats in contests of their own has
+ * the winners of both, each once. Votes are of one contest and are never added up. Null where the
+ * contests differ in the first day or in the source, which one line cannot say of all of them.
+ */
+export function oneDayOf(rows: readonly IncomingResult[]): IncomingResult | null {
+  const [first, ...rest] = rows;
+  if (first === undefined || rest.length === 0) {
+    return first ?? null;
+  }
+  const same = rest.every(
+    (row) =>
+      row.takesOfficeOn === first.takesOfficeOn &&
+      row.takesOfficeBasis === first.takesOfficeBasis &&
+      row.sourceUrl === first.sourceUrl,
+  );
+  if (!same) {
+    return null;
+  }
+  const winners = new Map<string, NonNullable<IncomingResult['candidates']>[number]>();
+  for (const candidate of rows.flatMap((row) => row.candidates ?? [])) {
+    const key = nameKey(candidate.name, null) ?? candidate.name;
+    if (candidate.winner && !winners.has(key)) {
+      winners.set(key, candidate);
+    }
+  }
+  // The line is as old as the oldest reading it rests on.
+  const checked = rows.map((row) => row.checkedAt);
+  return {
+    ...first,
+    totalVotes: null,
+    winnerVotes: null,
+    candidates: [...winners.values()],
+    checkedAt: checked.includes(null)
+      ? null
+      : checked.reduce((a, b) => (a !== null && b !== null && b < a ? b : a)),
+    runoffCounted: rows.some((row) => row.runoffCounted),
+    runoffDue: rows.some((row) => row.runoffDue),
+  };
+}
+
+/** SQL: whether the result `r` is of an unexpired term, as its key says. */
+function unexpiredSql(r: SQL): SQL {
+  return sql`(${r}.source_key ~* '\\munexpired\\M' or ${shortTermSeatSql(r)})`;
 }
 
 /** SQL: whether a general of the office was held, or is due, after the result `r` and before a day. */
@@ -224,8 +267,16 @@ export async function loadIncomingWinners(
   // A runoff belongs to this general unless another general lies between them. A retired election
   // counts: a load that no longer names a runoff does not say who won it.
   // index: offices_pkey; results_contest_key (office prefix, backward), elections_contest_key
-  const [row] = await db.execute<IncomingResult & { sourceKey: string }>(
-    sql`select o.source_key as "sourceKey",
+  const rows = await db.execute<IncomingResult & { sourceKey: string }>(
+    sql`with newest as (
+          select r.election_date, r.kind
+          from results r
+          where r.office_id = ${office.id}::uuid and r.certified and r.party is null
+            and r.kind in ('general', 'general_runoff')
+            and not ${unexpiredSql(sql`r`)}
+          order by r.election_date desc, r.kind desc
+          limit 1)
+        select o.source_key as "sourceKey",
                r.election_date::text as "electionDate",
                r.takes_office_on::text as "takesOfficeOn",
                r.takes_office_basis as "takesOfficeBasis",
@@ -245,18 +296,18 @@ export async function loadIncomingWinners(
                (select max(s.election_date)::text from results s
                 where s.office_id = r.office_id and s.certified
                   and s.election_date > r.election_date
-                  and (s.kind = 'special' or ${unexpiredSql(sql`s.source_key`)})) as "specialOn"
-        from results r
+                  and (s.kind = 'special' or ${unexpiredSql(sql`s`)})) as "specialOn"
+        from newest
+        join results r on r.election_date = newest.election_date and r.kind = newest.kind
         join offices o on o.id = r.office_id and o.retired_at is null
         where r.office_id = ${office.id}::uuid and r.certified and r.party is null
-          and r.kind in ('general', 'general_runoff')
-          and not ${unexpiredSql(sql`r.source_key`)}
-        order by r.election_date desc, r.kind desc
-        limit 1`,
+          and not ${unexpiredSql(sql`r`)}
+        order by length(r.seat) nulls first, r.seat`,
     'objects',
   );
+  const [row] = rows;
   const read = {
-    result: row ?? null,
+    result: oneDayOf(rows),
     seats: office.seats,
     seatsKnown: office.seatsKnown,
     timezone,

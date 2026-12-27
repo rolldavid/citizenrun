@@ -192,6 +192,17 @@ describe('certified winners who take their seats', { timeout: TIMEOUT_MS }, () =
     expect(await holdsOf(rows, seated(rows, FIVE))).toEqual([]);
   });
 
+  it('are the winners of either of two seats of one day', async () => {
+    const rows = before();
+    const other = rowsOf(rows, 'results').map((row) => ({
+      ...row,
+      source_key: `${String(row.source_key)}|ward-1`,
+      candidates: [{ name: 'Fixture Other', party: null, votes: 9, winner: true }],
+    }));
+    const both = { ...rows, results: [...other, ...rowsOf(rows, 'results')] };
+    expect(await holdsOf(both, seated(both, FIVE))).toEqual([]);
+  });
+
   it('leave the other changed offices counted: four pass and five hold', async () => {
     const rows = before();
     const others = (n: number): FixtureRows => ({

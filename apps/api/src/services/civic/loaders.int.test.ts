@@ -1491,6 +1491,30 @@ describe('loadResultViews', () => {
     });
     expect(views.get(unknown.id)?.turnoutPct).toBeNull();
   });
+
+  it('turnout is not known for a seat of a part of the voters', async () => {
+    const db = testApp.deps.db;
+    const { id: districtId } = await insertDistrict(db, { population18: 5000 });
+    const office = await insertOffice(db, { districtId });
+    const turnout: Record<string, number | null> = {};
+    for (const seat of [
+      'seat-3',
+      'place-1-short-term',
+      'at-large',
+      'ward-1',
+      'district-2-place-1',
+    ]) {
+      const { id } = await insertResult(db, { officeId: office.id, seat, totalVotes: 1000 });
+      turnout[seat] = (await loadResultViews(db, { ids: [id] })).get(id)?.turnoutPct ?? null;
+    }
+    expect(turnout).toEqual({
+      'seat-3': 20,
+      'place-1-short-term': 20,
+      'at-large': 20,
+      'ward-1': null,
+      'district-2-place-1': null,
+    });
+  });
 });
 
 describe('loadCandidacyViews', () => {

@@ -94,7 +94,7 @@ export async function readCertifiedResults(
           group by 1
         ),
         fresh as materialized (
-          select r.office_id, r.election_date, r.kind, r.party, o.state, ot.level
+          select r.office_id, r.election_date, r.kind, r.party, r.seat, o.state, ot.level
           from recent
           join results r on r.id = recent.id and r.certified and r.source_url is not null
           join offices o on o.id = r.office_id and o.retired_at is null
@@ -107,7 +107,7 @@ export async function readCertifiedResults(
             and not ${officeIsNew(input.bundleId, sql`o.id`)}
         ),
         standing as materialized (   -- certified before this load; joined once, never per office
-          select e.office_id, e.election_date, e.kind, e.party
+          select e.office_id, e.election_date, e.kind, e.party, e.seat
           from results e left join recent on recent.id = e.id
           where e.certified and recent.id is null
         ),
@@ -123,6 +123,7 @@ export async function readCertifiedResults(
           join standing s on s.office_id = f.office_id
           where s.election_date = f.election_date
              or (s.kind = f.kind and s.party is not distinct from f.party
+                 and (s.seat is null or f.seat is null or s.seat = f.seat)
                  and abs(f.election_date - s.election_date) <= ${NEWS_MAX_AGE_DAYS}::int)
         )
         select distinct f.office_id, f.election_date::text as election_date

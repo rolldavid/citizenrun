@@ -53,6 +53,7 @@ async function resultBundle(
     recorded?: boolean;
     kind?: 'general' | 'primary';
     electionId?: string;
+    seat?: string;
   } = {},
 ): Promise<{ bundleId: string; sourceKey: string }> {
   const bundle = await insertDataBundle(db);
@@ -62,6 +63,7 @@ async function resultBundle(
     electionId: options.electionId ?? zz.electionId,
     electionDate: ELECTION_DATE,
     kind,
+    seat: options.seat ?? null,
     certified: options.certified ?? true,
     candidates: [...entries],
     sourceUrl: RESULTS_URL,
@@ -122,6 +124,37 @@ describe('closeFromResults', () => {
       status_history: [{ status: 'lost', on: ELECTION_DATE, source_url: RESULTS_URL }],
     });
     expect(await changeCount(bundleId, 'candidacies')).toBe(2);
+  });
+
+  it('two seats of one day close the candidacies of both, and who won either has won', async () => {
+    const both = await candidate('Jane Winner');
+    const other = await candidate('Rosa Second');
+    const neither = await candidate('John Loser');
+    const votes = (name: string, winner: boolean): Entry => ({
+      name,
+      party: null,
+      votes: winner ? 900 : 400,
+      winner,
+    });
+    const full = await resultBundle([votes('Jane Winner', true), votes('John Loser', false)], {
+      seat: 'seat-1',
+    });
+    const short = await resultBundle(
+      [votes('Rosa Second', true), votes('Jane Winner', false), votes('John Loser', false)],
+      { seat: 'short-term' },
+    );
+    expect(await closeFromResults(db, full.bundleId, { now: NOW, today: TODAY })).toBe(2);
+    expect(await closeFromResults(db, short.bundleId, { now: NOW, today: TODAY })).toBe(1);
+    expect((await statusOf(both))?.status).toBe('won');
+    expect((await statusOf(other))?.status).toBe('won');
+    expect((await statusOf(neither))?.status).toBe('lost');
+    // Corrected: the other contest no longer names them, so the loss stands.
+    await db.execute(
+      sql`update results set candidates = '[]' where source_key = ${full.sourceKey}`,
+      'objects',
+    );
+    expect(await closeFromResults(db, short.bundleId, { now: NOW, today: TODAY })).toBe(1);
+    expect((await statusOf(both))?.status).toBe('lost');
   });
 
   it('an unofficial result changes nothing', async () => {

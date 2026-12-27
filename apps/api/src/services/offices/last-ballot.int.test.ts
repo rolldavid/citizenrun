@@ -108,6 +108,14 @@ describe('the people of the last ballot on an office page', () => {
     expect(await lastBallot('2026-12-02T17:00:00.000Z')).toBeNull();
   });
 
+  it('are replaced by the result of one seat of two: nothing says whose seat each ran for', async () => {
+    const id = await election();
+    await runs(id, 'Alma Reyes');
+    await runs(id, 'Wren Tate');
+    await insertResult(testApp.deps.db, { officeId, electionDate: ELECTION_DAY, seat: 'ward-1' });
+    expect(await lastBallot(DAY_AFTER)).toBeNull();
+  });
+
   it('are those whose place on the ballot was not lost, each once, and nobody taken down', async () => {
     const { db } = testApp.deps;
     const id = await election();
