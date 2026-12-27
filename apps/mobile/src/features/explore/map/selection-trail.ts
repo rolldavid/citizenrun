@@ -3,7 +3,13 @@
 import type { MapSelection, MapViewport } from './office-map.types';
 
 /** What was chosen, and what the map showed, when a smaller place was chosen; a null selection is the map with nothing chosen. */
-export type TrailStep = { selection: MapSelection | null; view: MapViewport | null };
+export type TrailStep = {
+  selection: MapSelection | null;
+  /** Null for a place that was left before the map had shown it. */
+  view: MapViewport | null;
+  /** The filters its number on the map was counted under; null where no number said anything. */
+  toldUnder: string | null;
+};
 export type Trail = readonly TrailStep[];
 
 export const NO_TRAIL: Trail = [];

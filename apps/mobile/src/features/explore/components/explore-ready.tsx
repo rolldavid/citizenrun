@@ -21,7 +21,7 @@ import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreAppBar } from './explore-app-bar';
 import { ExploreChipRow } from './explore-chip-row';
 import { ExploreGrid } from './explore-grid';
-import { ExploreMapPane, ExploreSheet, mapIssueOf } from './explore-map-pane';
+import { ExploreMapPane, ExploreSheet, mapIssueOf, placeToSay } from './explore-map-pane';
 import { ExploreModeSwitch, ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
 import { ExploreSearchResults } from './explore-search-results';
 import { ExploreControls } from './explore-search-row';
@@ -29,6 +29,7 @@ import type { ExploreFieldState } from './explore-search-row';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { phoneGrid } from './phone-grid';
 import { useExploreT } from './use-explore-t';
+import { useLeavingSheet } from './use-leaving-sheet';
 import type { useSearchFieldFocus } from './use-search-field-focus';
 import { useWideMap } from './wide-map-session';
 
@@ -105,6 +106,13 @@ const MAP_CARD_SHARE = 0.4;
 // Under a tablet's rows of controls and over its map.
 const CHIPS_OVER_MAP: ViewStyle = { paddingBottom: space.x3 };
 const UNDER_MAP: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x2 };
+const OVER_RESULTS: ViewStyle = {
+  position: 'absolute',
+  top: space.x2,
+  right: 0,
+  bottom: 0,
+  left: 0,
+};
 /** A tile's width in a grid that has the whole screen: as wide as beside the map. */
 const ALONE_TILE = size.explore.fieldMin;
 
@@ -266,8 +274,11 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
     screenFocused && mapShown && (sheet !== null || wide),
   );
 
-  // A selected place puts its offices where the grid stands, in the map's own order.
+  // A selected place puts its offices where the grid stands, in the map's own order. On a tablet they
+  // lie over the results as a sheet, which slides away over the grid that is back under it.
   const place = mapShown && sheet !== null ? sheet : null;
+  const slides = mapShown && !expanded && !wide && !search.active;
+  const { drawn, leaving, onLeft } = useLeavingSheet(place, slides);
   const unseenHeading = (
     <View style={UNSEEN} pointerEvents="none">
       <ExploreResultsHeading
@@ -284,6 +295,18 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
       ? layout.gridColumns
       : columnsIn(alone, size.canvasMinCell);
 
+  const placeSheet =
+    drawn === null ? null : (
+      <ExploreSheet
+        sheet={drawn}
+        issueId={mapIssueOf(map, data.selectedIssueId)}
+        ctx={ctx}
+        initialDetent="full"
+        leaving={leaving}
+        onLeft={onLeft}
+      />
+    );
+
   let results: JSX.Element;
   if (search.active) {
     results = <ExploreSearchResults search={search} field={field} ctx={ctx} />;
@@ -292,14 +315,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
       <>
         {/* The panel's own head names the place and gives the whole map back. */}
         {unseenHeading}
-        <View style={FILL}>
-          <ExploreSheet
-            sheet={place}
-            issueId={mapIssueOf(map, data.selectedIssueId)}
-            ctx={ctx}
-            initialDetent="full"
-          />
-        </View>
+        {expanded ? <View style={FILL}>{placeSheet}</View> : null}
       </>
     );
   } else {
@@ -360,7 +376,18 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
         </View>
       )}
       {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}
-      {wide ? unseenHeading : <View style={UNDER_MAP}>{results}</View>}
+      {wide ? (
+        unseenHeading
+      ) : (
+        <View style={UNDER_MAP}>
+          {results}
+          {slides && drawn !== null ? (
+            <View style={OVER_RESULTS} pointerEvents="box-none">
+              {placeSheet}
+            </View>
+          ) : null}
+        </View>
+      )}
     </>
   );
 }
@@ -379,6 +406,17 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
     if (seq > previousClear.current && screenFocused) mapRef.current?.focusCanvas?.();
     previousClear.current = seq;
   }, [mapRef, seq, screenFocused]);
+
+  const { sheet } = vm.data.map;
+  const opened = sheet === null ? null : placeToSay(sheet);
+  const said =
+    opened === null
+      ? sheet === null && seq > 0
+        ? t('explore:map.selectionCleared')
+        : null
+      : opened.count === null
+        ? opened.name
+        : t('explore:map.placeOpened', { place: opened.name, count: opened.count });
 
   /** What is typed in the search field. It is held here and never leaves the screen. */
   const [text, setTyped] = useState('');
@@ -466,11 +504,11 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
         pointerEvents="none"
         style={UNSEEN}
       >
-        {seq > 0 ? (
-          <Text key={seq} role="caption">
-            {t('explore:map.selectionCleared')}
+        {said === null ? null : (
+          <Text key={`${String(seq)}-${said}`} role="caption">
+            {said}
           </Text>
-        ) : null}
+        )}
       </View>
       {headingTakesFocus ? <HeadingFocus target={headingRef} /> : null}
     </>

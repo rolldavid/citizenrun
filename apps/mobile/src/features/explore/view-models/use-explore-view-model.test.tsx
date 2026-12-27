@@ -1311,6 +1311,108 @@ describe('useExploreViewModel', () => {
     expect(propsOf(hook).cameraRequest?.seq).toBe(2);
   });
 
+  it('goes back to where the map was going, and to a place it had not shown yet', async () => {
+    const hook = await withMap();
+    const place = (id: string, kind: string): MapSelection => ({
+      kind: 'district',
+      districtId: id,
+      tileId: null,
+      level: kind === 'state' ? 'state' : 'county',
+      districtKind: kind,
+      name: `Fixture ${kind}`,
+      officeCount: null,
+      listCount: 90,
+      outline: null,
+    });
+    const view = (zoom: number): MapViewport => ({
+      bounds: [-90, 30, -80, 40],
+      zoom,
+      area: 'lower48',
+    });
+    const choose = (next: MapSelection): void => {
+      act(() => {
+        propsOf(hook).onSelectionChange(next, 'press');
+      });
+    };
+    const back = (): void => {
+      act(() => {
+        dataOf(hook).map.sheet?.onClose();
+      });
+    };
+    act(() => {
+      propsOf(hook).onViewportChange(view(4));
+    });
+    choose(place('d-fixture-state', 'state'));
+    // A county pressed before the map has said where the state's view is.
+    choose(place('d-fixture-county', 'county'));
+    back();
+    expect(dataOf(hook).map.sheet?.place?.name).toBe('Fixture state');
+    expect(propsOf(hook).cameraRequest).toEqual({ seq: 1, kind: 'chosen' });
+    back();
+    expect(propsOf(hook).cameraRequest).toEqual({ seq: 2, kind: 'view', view: view(4) });
+
+    // A place pressed on the way back leads back to the view that way was going to.
+    choose(place('d-fixture-state', 'state'));
+    act(() => {
+      propsOf(hook).onViewportChange(view(6));
+    });
+    back();
+    choose(place('d-fixture-county', 'county'));
+    back();
+    expect(propsOf(hook).cameraRequest).toEqual({ seq: 4, kind: 'view', view: view(4) });
+  });
+
+  it('a number of the map stands only while its filters do, on the way back too', async () => {
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': (request) =>
+        request.query.issue === undefined ? { kind: 'hang' } : apiError(500, 'internal'),
+      'GET /v1/map/places/d-fixture-state': { kind: 'hang' },
+    });
+    const hook = await withMap();
+    const choose = (id: string, kind: 'state' | 'county', listCount: number): void => {
+      act(() => {
+        propsOf(hook).onSelectionChange(
+          {
+            kind: 'district',
+            districtId: id,
+            tileId: null,
+            level: kind,
+            districtKind: kind,
+            name: `Fixture ${kind}`,
+            officeCount: listCount,
+            listCount,
+            outline: null,
+          },
+          'press',
+        );
+      });
+    };
+    const sheet = (): ExploreMapSheet | null => dataOf(hook).map.sheet;
+    choose('d-fixture-state', 'state', 7281);
+    choose('d-fixture-county', 'county', 312);
+    expect(sheet()?.listCount).toBe(312);
+
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    expect(sheet()?.listCount).toBeNull();
+    expect(sheet()?.place).toMatchObject({ officeCount: null, of: 0 });
+    // And no old number once the answer has failed.
+    await until(() => sheet()?.byLevel?.status === 'error');
+    expect(sheet()?.listCount).toBeNull();
+    expect(sheet()?.place).toMatchObject({ officeCount: null, of: 0 });
+
+    act(() => {
+      sheet()?.onClose();
+    });
+    expect(sheet()?.place?.name).toBe('Fixture state');
+    expect(sheet()?.listCount).toBeNull();
+    act(() => {
+      dataOf(hook).onSelectIssue(null);
+    });
+    expect(sheet()?.listCount).toBe(7281);
+  });
+
   it("the list of one district's offices takes the filters the map draws by", async () => {
     useRoutes({ 'GET /v1/offices': json(200, officePage([TREASURER], 1)) });
     const hook = await withMap();

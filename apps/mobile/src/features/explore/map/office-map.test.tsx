@@ -16,7 +16,7 @@ import { mapFake } from '@/test/platform/map';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
-import { ReducedMotionOverride } from '@/ui/motion';
+import { motion, ReducedMotionOverride } from '@/ui/motion';
 
 import { RENT_PAID } from './__fixtures__/layer-states.fixtures';
 import {
@@ -1859,7 +1859,7 @@ describe('OfficeMap', () => {
     });
   });
 
-  it('shows the chosen place whole again when the wide map gives it another room', async () => {
+  it('shows the chosen place whole again when the map gets another width', async () => {
     const onToggle = vi.fn();
     const drawn = draw({ ...FEDERAL, wide: { on: false, onToggle } }, { size: [640, 820] });
     ready();
@@ -1875,15 +1875,95 @@ describe('OfficeMap', () => {
       drawn.redraw({ ...chosen, wide: { on: true, onToggle } });
     });
     expect(callsOf('fitBounds')).toHaveLength(1);
-    await settle(() => {
-      layOut(document.body, [1120, 820]);
-    });
+    const widen = async (width: number): Promise<void> => {
+      await settle(() => {
+        layOut(document.body, [width, 820]);
+      });
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, motion.duration.sheet + 50);
+        });
+      });
+    };
+    await widen(1120);
     expect(callsOf('fitBounds')).toHaveLength(2);
-    // A window made larger is no wide map: the person keeps the view.
-    await settle(() => {
-      layOut(document.body, [1340, 820]);
+    // Another window too, as long as the map stands where it was put.
+    const shown = { ...CAMERA, center: [-80, 35.5] as const, zoom: 9.5 };
+    act(() => {
+      mapFake.emitCameraIdle(shown);
     });
-    expect(callsOf('fitBounds')).toHaveLength(2);
+    await widen(1240);
+    expect(callsOf('fitBounds')).toHaveLength(3);
+    // A person who has moved the map since keeps the view.
+    act(() => {
+      mapFake.emitCameraIdle(shown);
+      mapFake.emitCameraIdle({ ...shown, center: [-80.3, 35.2] });
+    });
+    await widen(1340);
+    expect(callsOf('fitBounds')).toHaveLength(3);
+  });
+
+  it('a map made again in another size shows the chosen place whole, once', async () => {
+    const chosen: Partial<OfficeMapProps> = {
+      ...FEDERAL,
+      selection: DISTRICT,
+      sessionViewport: { bounds: [-81, 34, -79, 37], zoom: 8, area: 'lower48' },
+    };
+    draw(chosen, { size: [932, 430] });
+    ready();
+    mapFake.scriptCamera({ ...CAMERA, zoom: 8 });
+    mapFake.scriptFeatures([district(7, 'Fixture District 7')]);
+    expect(callsOf('fitBounds')).toHaveLength(0);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([[-80.5, 35.2, -79.5, 35.8]]);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(callsOf('fitBounds')).toHaveLength(1);
+  });
+
+  it('says where a move goes when it starts, and shows a place come back to before that', async () => {
+    const onViewportChange = vi.fn<OfficeMapProps['onViewportChange']>();
+    const drawn = draw({ ...FEDERAL, onViewportChange });
+    ready();
+    mapFake.scriptCamera(CAMERA);
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 4 });
+    });
+    onViewportChange.mockClear();
+    await settle(() => {
+      mapFake.emitPress(hitOn([district(7, 'Fixture District 7')], [-80.1, 35.3]));
+    });
+    // Both at once: the view the place was chosen from, and then where the map goes.
+    expect(onViewportChange).toHaveBeenCalledTimes(2);
+    expect(onViewportChange.mock.calls[0]?.[0].zoom).toBe(4);
+    const [going] = onViewportChange.mock.calls[1] ?? [];
+    const [west = 0, south = 0, east = 0, north = 0] = going?.bounds ?? [];
+    expect(west).toBeLessThan(-80.5);
+    expect(east).toBeGreaterThan(-79.5);
+    expect(south).toBeLessThan(35.2);
+    expect(north).toBeGreaterThan(35.8);
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+      });
+    });
+    expect(onViewportChange).toHaveBeenCalledTimes(2);
+
+    // The way back to a place the map had not shown yet: that place, whole.
+    const before = callsOf('fitBounds').length;
+    await settle(() => {
+      drawn.redraw({
+        ...FEDERAL,
+        onViewportChange,
+        selection: DISTRICT,
+        cameraRequest: { seq: 1, kind: 'chosen' },
+      });
+    });
+    expect(callsOf('fitBounds')).toHaveLength(before + 1);
+    expect(callsOf('fitBounds').at(-1)?.bounds).toEqual([-80.5, 35.2, -79.5, 35.8]);
   });
 
   it('opens the place that was searched for, once the map is there', async () => {

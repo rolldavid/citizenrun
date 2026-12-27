@@ -463,6 +463,25 @@ describe('MAP-controller', () => {
     expect(report).toHaveBeenCalledTimes(1);
   });
 
+  it('a view held back is told before what comes next, and not at all once the camera is sent on', () => {
+    const core = make();
+    const report = vi.fn<(viewport: MapViewport) => void>();
+    const at = (zoom: number): MapViewport => ({
+      bounds: [-80, 35, -78, 36],
+      zoom,
+      area: 'lower48',
+    });
+    core.reportViewport();
+    expect(report).not.toHaveBeenCalled();
+    core.cameraIdle(at(4), report);
+    core.reportViewport();
+    expect(report.mock.calls).toEqual([[at(4)]]);
+    core.cameraIdle(at(5), report);
+    core.cameraSent(at(7), report);
+    vi.advanceTimersByTime(1000);
+    expect(report.mock.calls).toEqual([[at(4)], [at(7)]]);
+  });
+
   it('tooltip delay', () => {
     const core = make();
     const target = {

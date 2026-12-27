@@ -47,6 +47,7 @@ const gl = vi.hoisted(() => {
     readonly sources = new Set<string>();
     readonly touchZoomRotate = { disableRotation: vi.fn() };
     readonly keyboard = { disableRotation: vi.fn() };
+    readonly doubleClickZoom = { enable: vi.fn(), disable: vi.fn() };
     /** What every rendered-feature query answers; null: the query throws. */
     answer: Feature[] | null = [];
     /** What `coveringTiles` answers. */
@@ -949,6 +950,51 @@ describe('the web map surface', () => {
     fire(glMap, 'click', { ...at, originalEvent: { detail: 2 } });
     fire(glMap, 'click', { ...at, originalEvent: { detail: 3 } });
     expect(presses).toHaveLength(1);
+  });
+
+  it('a double press on something it hit does not zoom, and one on nothing does', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onPress: (hit) => {
+          presses.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    const { enable, disable } = glMap.doubleClickZoom;
+    const at = { point: { x: 10, y: 20 }, lngLat: { lng: -78.6, lat: 35.7 } };
+    vi.useFakeTimers();
+    try {
+      fire(glMap, 'click', at);
+      expect(disable).not.toHaveBeenCalled();
+      expect(presses).toHaveLength(1);
+
+      glMap.answer = [
+        { id: 7, layer: { id: 'cr-local-fill-a' }, source: 's', properties: {}, geometry: null },
+      ];
+      fire(glMap, 'click', at);
+      expect(disable).toHaveBeenCalledTimes(1);
+      expect(enable).not.toHaveBeenCalled();
+      expect(presses).toHaveLength(2);
+      // A finger's second tap says nothing of being one: it is known by its place and its time.
+      vi.advanceTimersByTime(300);
+      fire(glMap, 'click', { ...at, point: { x: 14, y: 22 } });
+      expect(presses).toHaveLength(2);
+      // Another number pressed as quickly is a press.
+      fire(glMap, 'click', { ...at, point: { x: 90, y: 22 } });
+      expect(presses).toHaveLength(3);
+      vi.advanceTimersByTime(499);
+      expect(enable).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(enable).toHaveBeenCalledTimes(1);
+      fire(glMap, 'click', { ...at, point: { x: 90, y: 22 } });
+      expect(presses).toHaveLength(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('hover is reported when the feature under the pointer changes, and the cursor follows', async () => {

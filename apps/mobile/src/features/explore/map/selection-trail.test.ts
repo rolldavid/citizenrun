@@ -41,7 +41,7 @@ function choose(...selections: readonly MapSelection[]): Trail {
   let trail = NO_TRAIL;
   let now: MapSelection | null = null;
   selections.forEach((next, index) => {
-    trail = trailAfter(trail, { selection: now, view: view(3 + index) }, next);
+    trail = trailAfter(trail, { selection: now, view: view(3 + index), toldUnder: null }, next);
     now = next;
   });
   return trail;
@@ -49,7 +49,7 @@ function choose(...selections: readonly MapSelection[]): Trail {
 
 describe('the way back', () => {
   it('leads from the first place to the map as it was', () => {
-    expect(choose(STATE)).toEqual([{ selection: null, view: view(3) }]);
+    expect(choose(STATE)).toEqual([{ selection: null, view: view(3), toldUnder: null }]);
     expect(backTo(choose(STATE))).toBeNull();
     expect(backTo(NO_TRAIL)).toBeNull();
   });
@@ -74,12 +74,18 @@ describe('the way back', () => {
 
   it('a place of the same size takes the last one’s place, and a larger one shortens the way', () => {
     expect(backTo(choose(STATE, COUNTY, place('county', 'Next county')))).toBe('State');
-    expect(choose(STATE, COUNTY, OTHER_STATE)).toEqual([{ selection: null, view: view(3) }]);
-    expect(choose(STATE, OTHER_STATE)).toEqual([{ selection: null, view: view(3) }]);
+    expect(choose(STATE, COUNTY, OTHER_STATE)).toEqual([
+      { selection: null, view: view(3), toldUnder: null },
+    ]);
+    expect(choose(STATE, OTHER_STATE)).toEqual([
+      { selection: null, view: view(3), toldUnder: null },
+    ]);
   });
 
   it('the same place again changes nothing', () => {
     const trail = choose(STATE, COUNTY);
-    expect(trailAfter(trail, { selection: COUNTY, view: view(9) }, COUNTY)).toBe(trail);
+    expect(trailAfter(trail, { selection: COUNTY, view: view(9), toldUnder: null }, COUNTY)).toBe(
+      trail,
+    );
   });
 });

@@ -10,6 +10,7 @@ import { usePresence } from '@/ui/components/dialog';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade, useReducedMotion } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { mapStyle, radius, size } from '@/ui/tokens';
 
@@ -21,6 +22,7 @@ import { useExploreMapLoad } from './explore-map-loader';
 import { ExploreMapStandIn } from './explore-map-stand-in';
 import { presentSheet } from './present-explore';
 import { useExploreT } from './use-explore-t';
+import { useLeavingSheet } from './use-leaving-sheet';
 import { useNearMeToast } from './use-near-me-toast';
 
 export type ExploreMapPaneProps = {
@@ -52,7 +54,23 @@ export type ExploreSheetProps = {
   /** Where the sheet form first stands. Default 'half'. */
   initialDetent?: 'peek' | 'half' | 'full';
   onCoveredHeightChange?: (height: number) => void;
+  /** The most the sheet form covers of its box at its half detent. */
+  halfHeight?: number;
+  /** The sheet slides away: its place is no longer chosen. */
+  leaving?: boolean;
+  onLeft?: () => void;
 };
+
+/** The least of the window's height a chosen place leaves the map over the sheet. */
+const MAP_SHARE = 0.45;
+/** And the least of its own box the sheet takes on a very low window. */
+const SHEET_SHARE = 0.3;
+
+/** How high a sheet first stands in a box of `room`: half of it, or less where the map would have too little. */
+function sheetHeight(room: number, windowHeight: number): number {
+  const spare = Math.max(room - MAP_SHARE * windowHeight, room * SHEET_SHARE);
+  return Math.round(Math.min(room / 2, spare));
+}
 
 const PANE: ViewStyle = { flex: 1, overflow: 'hidden' };
 const SHEET_ROOM: ViewStyle = { position: 'absolute', right: 0, bottom: 0, left: 0 };
@@ -95,6 +113,22 @@ export function mapIssueOf(map: ExploreMap, selectedIssueId: string | null): str
 }
 
 /**
+ * What a screen reader is told of the place that was chosen: its name and how many offices its list holds,
+ * once either the map or the list has said so. Null while nothing is known to say.
+ */
+export function placeToSay(sheet: ExploreMapSheet): { name: string; count: number | null } | null {
+  const name = sheet.place?.name ?? null;
+  if (name === null) return null;
+  const { byLevel, offices } = sheet;
+  const read = byLevel === null ? offices.status !== 'loading' : byLevel.status === 'ready';
+  const failed = (sheet.errorCode ?? byLevel?.errorCode ?? null) !== null;
+  if (failed) return { name, count: null };
+  if (read) return { name, count: byLevel === null ? (sheet.place?.of ?? null) : byLevel.total };
+  const told = sheet.listCount ?? null;
+  return told === null ? null : { name, count: told };
+}
+
+/**
  * The offices of the selected place, as C-MapSheet: a sheet over the map on a phone, a sheet over
  * the results on a tablet, a panel in the results column on a desktop. It draws once the sheet's code has loaded.
  */
@@ -105,6 +139,9 @@ export function ExploreSheet({
   focusHeading = false,
   initialDetent,
   onCoveredHeightChange,
+  halfHeight,
+  leaving = false,
+  onLeft,
 }: ExploreSheetProps): JSX.Element | null {
   const { t } = useExploreT();
   const parts = useGestureParts(true);
@@ -137,6 +174,9 @@ export function ExploreSheet({
       testID={EXPLORE_TEST_IDS.mapSheet}
       {...(initialDetent === undefined ? {} : { initialDetent })}
       {...(onCoveredHeightChange === undefined ? {} : { onCoveredHeightChange })}
+      {...(halfHeight === undefined ? {} : { halfHeight })}
+      leaving={leaving}
+      {...(onLeft === undefined ? {} : { onLeft })}
     />
   );
 }
@@ -156,16 +196,21 @@ export function ExploreMapPane({
   top = 0,
   wide,
 }: ExploreMapPaneProps): JSX.Element {
+  const { height: windowHeight } = useBreakpoint();
   const over = sheet === 'over';
   const side = sheet === 'side' && map.sheet !== null;
   /** What the sheet last said it covers; 0 while there is none. */
   const [coveredHeight, setCoveredHeight] = useState(0);
   const [height, setHeight] = useState(0);
-  // A sheet opens to half of its box. The camera is given that room with the press, not once the
-  // sheet has come to rest, so it flies once.
-  const room = Math.max(0, height - top);
+  const { drawn, leaving, onLeft } = useLeavingSheet(map.sheet, over);
+  // The screen's controls come back with the whole map: the sheet that slides away keeps its box.
+  const [sheetTop, setSheetTop] = useState(top);
+  if (!leaving && sheetTop !== top) setSheetTop(top);
+  // The camera is given the sheet's room with the press, not once the sheet has come to rest, so it
+  // flies once.
+  const halfHeight = sheetHeight(Math.max(0, height - top), windowHeight);
   const covered =
-    over && map.sheet !== null && coveredHeight === 0 ? room - Math.round(room / 2) : coveredHeight;
+    !over || map.sheet === null ? 0 : coveredHeight === 0 ? halfHeight : coveredHeight;
   const insets = useMemo<MapPadding>(
     () => (over ? { ...NO_INSETS, top, bottom: covered } : side ? SIDE_INSETS : NO_INSETS),
     [over, side, top, covered],
@@ -202,14 +247,17 @@ export function ExploreMapPane({
           onRetry={map.onRetry}
         />
       )}
-      {over && map.sheet !== null ? (
+      {over && drawn !== null ? (
         // At its highest the sheet stands below the screen's controls.
-        <View style={[SHEET_ROOM, { top }]} pointerEvents="box-none">
+        <View style={[SHEET_ROOM, { top: sheetTop }]} pointerEvents="box-none">
           <ExploreSheet
-            sheet={map.sheet}
+            sheet={drawn}
             issueId={mapIssueOf(map, selectedIssueId)}
             ctx={ctx}
             onCoveredHeightChange={setCoveredHeight}
+            halfHeight={halfHeight}
+            leaving={leaving}
+            onLeft={onLeft}
           />
         </View>
       ) : null}

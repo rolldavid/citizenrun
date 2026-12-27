@@ -156,6 +156,8 @@ export const explore = {
     touchHint: 'The list shows the same offices.',
     districtMapAlt: 'Map with {{place}} highlighted',
     selectionCleared: 'Showing the whole map.',
+    placeOpened_one: '{{place}}, {{count, number}} office',
+    placeOpened_other: '{{place}}, {{count, number}} offices',
     miniOpen: 'Show {{place}} on the map',
     miniApproximate: 'Check which district you live in.',
     levelSwitchLabel: 'Level of government',

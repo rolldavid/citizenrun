@@ -126,6 +126,9 @@ export type MapSurfaceProps = {
   /** 'composited' when the map sits inside an animated container (a sheet, a tab transition): Android draws through
    *  a texture view (D-203: `androidView="texture"`); iOS and the web ignore it. */
   renderMode: 'default' | 'composited';
+  /** One press, once: the second of a double press is none. After a press that hit something a double press
+   *  does not zoom on the web, so it cannot cut the caller's own move short; on phones a double tap zooms
+   *  and is no press at all. */
   onPress?: (hit: MapHit) => void;
   /** Web only (hoverSupported); never called on phones. null when the pointer leaves every interactive feature,
    *  and when the camera starts to move: what was under the pointer is not any more. */

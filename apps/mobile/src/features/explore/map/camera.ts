@@ -48,12 +48,17 @@ function eastOf(bounds: LngLatBounds): number {
  * The library zooms in until the map is inside the box, so for the lower 48 a map of `mapHeight` taller
  * than the box at the least zoom has a taller box: the opening view then shows the country's width.
  * `lowered` is how far down the middle of what the controls leave free lies under the map's own middle:
- * the box is that much taller at both ends, so the country can stand clear of the controls.
+ * every box is that much taller at both ends, so a region can stand clear of the controls.
  */
 export function regionMaxBounds(area: MapArea, mapHeight = 0, lowered = 0): LngLatBounds {
-  if (area === 'alaska') return ALASKA_MAX_CLAMPED;
-  const { max } = REGIONS[area];
-  return area === 'lower48' ? asTallAs(max, mapHeight + 2 * lowered) : max;
+  const max = area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
+  const least = area === 'lower48' ? mapHeight : lowered > 0 ? heightAtLeastZoom(max) : 0;
+  return asTallAs(max, least + 2 * lowered);
+}
+
+/** How high a box is drawn at the least zoom, in points. */
+function heightAtLeastZoom([west, south, , north]: LngLatBounds): number {
+  return pointsBetween([west, north], [west, south], MIN_ZOOM).y;
 }
 
 /** How far the middle of what `padding` leaves free lies under the middle of the map, in points. */
@@ -143,6 +148,13 @@ export function boundsCentre(bounds: LngLatBounds): LngLat {
   return [(west + eastOf(bounds)) / 2, (south + north) / 2];
 }
 
+/** The middle of a box as it is drawn, which is where a camera fitted to it stands. */
+export function drawnCentre(bounds: LngLatBounds): LngLat {
+  const [left, bottom] = lngLatToMercator([bounds[0], bounds[1]]);
+  const [right, top] = lngLatToMercator([eastOf(bounds), bounds[3]]);
+  return mercatorToLngLat([(left + right) / 2, (bottom + top) / 2]);
+}
+
 export function unionBounds(list: readonly LngLatBounds[]): LngLatBounds | null {
   const [first, ...rest] = list;
   if (first === undefined) return null;
@@ -154,6 +166,25 @@ export function unionBounds(list: readonly LngLatBounds[]): LngLatBounds | null 
     east = Math.max(east, eastOf(bounds));
     north = Math.max(north, bounds[3]);
   }
+  return [west, south, east, north];
+}
+
+/** What a map of `size` shows once `center` stands in the middle of what `padding` leaves free of it. */
+export function viewAround(
+  center: LngLat,
+  zoom: number,
+  size: { width: number; height: number },
+  padding: MapPadding,
+): LngLatBounds {
+  const metresPerPoint = WEB_MERCATOR_WORLD_M / (TILE_SIZE * 2 ** zoom);
+  const [x, y] = lngLatToMercator(center);
+  const left = (size.width + padding.left - padding.right) / 2;
+  const top = (size.height + padding.top - padding.bottom) / 2;
+  const [west, north] = mercatorToLngLat([x - left * metresPerPoint, y + top * metresPerPoint]);
+  const [east, south] = mercatorToLngLat([
+    x + (size.width - left) * metresPerPoint,
+    y - (size.height - top) * metresPerPoint,
+  ]);
   return [west, south, east, north];
 }
 
@@ -186,6 +217,7 @@ export function regionAtOpen(
 
 export type RequestDecision =
   | { kind: 'ignore' }
+  | { kind: 'show-chosen' }
   | { kind: 'fly-point'; point: LngLat; zoom: number }
   | { kind: 'fly-bounds'; bounds: LngLatBounds; maxZoom: number }
   | { kind: 'fly-view'; bounds: LngLatBounds; zoom: number }
@@ -206,6 +238,7 @@ export function decideCameraRequest(
       ? { kind: 'change-region', area: request.area, target: null }
       : { kind: 'ignore' };
   }
+  if (request.kind === 'chosen') return { kind: 'show-chosen' };
   if (request.kind === 'view') {
     const { area, bounds, zoom } = request.view;
     if (!coveredAreas.includes(area)) return { kind: 'ignore' };
@@ -291,6 +324,8 @@ export function selectionMove(input: {
   leastZoom: number | null;
   /** The box the camera is held in. */
   limit: LngLatBounds;
+  /** The place is come back to: it is shown whole, however close the map stands. */
+  whole?: boolean;
 }): SelectionMove {
   const { point, box, pressed, view, zoom } = input;
   if (input.kind === 'place') return { kind: 'fly', center: point ?? pressed, zoom };
@@ -301,7 +336,8 @@ export function selectionMove(input: {
       zoom: Math.min(Math.max(zoom, input.leastZoom ?? zoom), SELECT_MAX_ZOOM),
     };
   }
-  if (boundsInside(view, box)) return { kind: 'fly', center: pressed, zoom };
+  if (input.whole !== true && boundsInside(view, box))
+    return { kind: 'fly', center: pressed, zoom };
   return {
     kind: 'fit',
     bounds: wholeBox(box, view, point, input.limit),

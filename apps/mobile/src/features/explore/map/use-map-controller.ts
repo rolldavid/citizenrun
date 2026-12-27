@@ -116,6 +116,10 @@ export type MapControllerCore = {
   getSnapshot(): ControllerSnapshot; // the same object until something changes
   subscribe(listener: () => void): () => void;
   cameraIdle(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
+  /** Reports a view that is still held back: what comes next is told after it. */
+  reportViewport(): void;
+  /** The camera has been sent to `viewport`: reported at once, in the place of any view not reported yet. */
+  cameraSent(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
   hover(target: HoverTarget | null, point: ScreenPoint | null, clear?: number): void;
   // MAP-first-open-sequence: what the surface did, as FirstOpenControls words it.
   flightStarted(start: MapCamera): void;
@@ -572,6 +576,12 @@ export function createMapControllerCore(
       // A trailing throttle: the newest viewport, once, VIEWPORT_THROTTLE_MS after the first unreported one.
       pendingViewport = { viewport, report };
       viewportTimer ??= time.setTimeout(flushViewport, VIEWPORT_THROTTLE_MS);
+    },
+    reportViewport: flushViewport,
+    cameraSent(viewport, report) {
+      viewportTimer = stopTimeout(viewportTimer);
+      pendingViewport = null;
+      report(viewport);
     },
     hover(target, point, clear = 0) {
       if (target === null && tooltip === null && tooltipTimer === null) return;

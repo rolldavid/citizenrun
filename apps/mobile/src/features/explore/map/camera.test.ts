@@ -22,12 +22,13 @@ import {
   durationOf,
   fittedZoom,
   loweredBy,
-  pointsBetween,
   regionAtOpen,
   regionMaxBounds,
   numbersZoom,
   selectionMove,
+  pointsBetween,
   unionBounds,
+  viewAround,
   wholeBox,
 } from './camera';
 import { MIN_ZOOM } from './map-constants';
@@ -359,7 +360,27 @@ describe('the room a phone’s controls take', () => {
       (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
     const [, south, , north] = regionMaxBounds('lower48', 640, 60);
     expect(y(north) - y(south)).toBeCloseTo(760, 6);
-    expect(regionMaxBounds('hawaii', 640, 60)).toEqual(REGIONS.hawaii.max);
+    // So do the other regions: at the least zoom each has that much room at both ends.
+    for (const area of ['alaska', 'hawaii', 'puerto_rico'] as const) {
+      const flat = regionMaxBounds(area, 640);
+      const room = regionMaxBounds(area, 640, 60);
+      expect([room[0], room[2]], area).toEqual([flat[0], flat[2]]);
+      expect(y(room[3]) - y(flat[3]), area).toBeCloseTo(60, 6);
+      expect(y(flat[1]) - y(room[1]), area).toBeCloseTo(60, 6);
+    }
+  });
+});
+
+describe('viewAround', () => {
+  it('stands the center in the middle of what the padding leaves free', () => {
+    const size = { width: 400, height: 800 };
+    const padding = { top: 100, right: 20, bottom: 300, left: 60 };
+    const view = viewAround([-98, 38], 6, size, padding);
+    const from = pointsBetween([view[0], view[3]], [-98, 38], 6);
+    expect(from.x).toBeCloseTo((60 + 380) / 2, 6);
+    expect(from.y).toBeCloseTo((100 + 500) / 2, 6);
+    const across = pointsBetween([view[0], view[3]], [view[2], view[1]], 6);
+    expect([across.x, across.y].map(Math.round)).toEqual([400, 800]);
   });
 });
 

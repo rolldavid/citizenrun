@@ -369,13 +369,30 @@ afterEach(() => {
 });
 
 describe('ExploreScreenView', () => {
-  it('announces a cleared selection without announcing an initial selection', () => {
+  it('announces the chosen place with its number, and a cleared selection', () => {
     draw(fixtures.exploreMapOpenedOnOffice);
-    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('');
+    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('Fixture County, 6 offices');
     draw(fixtures.exploreMapClearedFromOffice);
     const region = screen.getByTestId('explore.map-cleared');
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('Showing the whole map.');
+  });
+
+  it('says a place once its number is known, and its name alone where it cannot be', () => {
+    const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    const said = (change: Partial<typeof sheet>): string => {
+      const vm = withMap(ready, { sheet: { ...sheet, ...change } });
+      draw(vm);
+      return screen.getByTestId('explore.map-cleared').textContent;
+    };
+    const { offices } = sheet;
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: null })).toBe('');
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: 7281 })).toBe(
+      'Fixture County, 7,281 offices',
+    );
+    expect(said({ errorCode: 'internal', listCount: 7281 })).toBe('Fixture County');
   });
 
   it('has a fixture for every state', () => {

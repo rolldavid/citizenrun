@@ -154,6 +154,8 @@ type State = {
   clearedSeq: number;
   selection: MapSelection | null;
   trail: Trail; // how the chosen place was come to: the way back
+  toldUnder: string | null; // the filters under which the chosen place's number was read on the map
+  shown: boolean; // the map has said where it stands with this place chosen
   highlight: OfficeMapProps['highlight'];
   markedCells: readonly string[]; // the tiles of the district under the pointer on the map
   cameraRequest: MapCameraRequest | null;
@@ -188,6 +190,8 @@ function initialState(view: 'map' | null): State {
     clearedSeq: 0,
     selection: null,
     trail: NO_TRAIL,
+    toldUnder: null,
+    shown: true,
     highlight: null,
     markedCells: NO_CELLS,
     cameraRequest: null,
@@ -210,6 +214,8 @@ const NO_OFFICE_TYPES: readonly OfficeType[] = [];
 const NO_SELECTION: Partial<State> = {
   selection: null,
   trail: NO_TRAIL,
+  toldUnder: null,
+  shown: true,
   highlight: null,
   hoveredIndex: null,
 };
@@ -563,6 +569,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [filters, selectedIssueId],
   );
   const sheetFiltered = Object.keys(sheetFilters).length > 0;
+  // The filters a number on the map is counted under, to tell whether it is still the list's. Impact is
+  // the list's alone: with it no number says what the list holds.
+  const countsNow = sheetFilters.minImpact === undefined ? JSON.stringify(sheetFilters) : null;
   const sheetQuery = usePlaceSheet(
     flat ? (readSelection?.districtId ?? null) : null,
     filters.sort,
@@ -679,6 +688,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     update((current) => ({
       ...NO_SELECTION,
       selection: next,
+      toldUnder: countsNow,
+      shown: next === null,
       trail:
         next === null
           ? NO_TRAIL
@@ -686,7 +697,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             ? current.trail
             : trailAfter(
                 current.trail,
-                { selection: current.selection, view: current.sessionViewport },
+                {
+                  selection: current.selection,
+                  // A place left before the map had moved to it has no view of its own.
+                  view: current.shown ? current.sessionViewport : null,
+                  toldUnder: current.toldUnder,
+                },
                 next,
               ),
       clearedSeq: current.clearedSeq + (current.selection !== null && next === null ? 1 : 0),
@@ -708,16 +724,22 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         ...NO_SELECTION,
         selection,
         trail: current.trail.slice(0, -1),
-        // Before the camera has moved, and on a link to an office, that is the view the map opens on.
+        toldUnder: step?.toldUnder ?? null,
+        shown: view !== null || selection === null,
+        // Where the map is going, so a place pressed on the way there leads back to it.
+        sessionViewport: view ?? current.sessionViewport,
         cameraRequest:
-          view === null
-            ? {
-                seq,
-                kind: 'bounds',
-                bounds: home ?? REGIONS[current.sessionViewport?.area ?? 'lower48'].fit,
-                maxZoom: AUTO_MAX_ZOOM,
-              }
-            : { seq, kind: 'view', view },
+          view !== null
+            ? { seq, kind: 'view', view }
+            : selection !== null
+              ? { seq, kind: 'chosen' }
+              : // On a link to an office, and before the map said where it stands: what it opens on.
+                {
+                  seq,
+                  kind: 'bounds',
+                  bounds: home ?? REGIONS[current.sessionViewport?.area ?? 'lower48'].fit,
+                  maxZoom: AUTO_MAX_ZOOM,
+                },
         clearedSeq: current.clearedSeq + (selection === null ? 1 : 0),
       };
     });
@@ -981,7 +1003,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         onNearMe,
         // Kept in memory and sent nowhere.
         onViewportChange: (viewport) => {
-          update({ sessionViewport: viewport });
+          update({ sessionViewport: viewport, shown: true });
         },
         // Done with: the next mount of the map must not make the same move again.
         onCameraRequestEnd: (seq) => {
@@ -1007,14 +1029,19 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         ? 'loading'
         : state.mapStatus;
 
-  // What the number on the map said, until the place's own list answers.
-  const listCount = selection?.kind === 'district' ? (selection.listCount ?? null) : null;
+  // What the number on the map said, until the place's own list answers. Under other filters it says nothing.
+  const numbered = selection?.kind === 'district' && selection.listCount != null;
+  const outdated = numbered && (countsNow === null || state.toldUnder !== countsNow);
+  const counted: MapSelection | null = outdated
+    ? { ...selection, officeCount: null, listCount: null }
+    : selection;
+  const listCount = counted?.kind === 'district' ? (counted.listCount ?? null) : null;
   const sheet: ExploreMap['sheet'] =
-    selection === null
+    counted === null
       ? null
       : {
           place: sheetPlaceOf(
-            selection,
+            counted,
             sheetQuery.data?.pages[0]?.total ?? listCount,
             sheetOffices.length,
             hoveredIndex,

@@ -256,6 +256,10 @@ function isRepeatClick(event: { detail?: number } | undefined): boolean {
   return typeof event?.detail === 'number' && event.detail > 1;
 }
 
+/** How long after a press a second one still belongs to it, and how near: the library's own measure of a double tap. */
+const DOUBLE_PRESS_MS = 500;
+const DOUBLE_PRESS_POINTS = 30;
+
 /** A pointer event as a hit on the caller's interactive layers, topmost first. */
 function hitOf(map: GlMap, event: MapLibre.MapMouseEvent, layerIds: readonly string[]): MapHit {
   const point: ScreenPoint = { x: event.point.x, y: event.point.y };
@@ -311,6 +315,10 @@ type Track = {
   tileRetries: TileRetries | null;
   /** Whether something changed since the view was last reported as settled. */
   unsettled: boolean;
+  /** The last press that hit something, on the map and in time. */
+  lastPress: { x: number; y: number; time: number } | null;
+  /** Gives the library its double-click zoom back. */
+  zoomAgain: ReturnType<typeof setTimeout> | null;
 };
 
 /** Something else may be in view from the next frame on, which is asked for in case nothing else does. */
@@ -386,6 +394,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     hoverKey: null,
     tileRetries: null,
     unsettled: false,
+    lastPress: null,
+    zoomAgain: null,
   });
   const [surface, setSurface] = useState<Attached | null>(null);
   // Counts the caller's sources and layers being added on `style.load`; the change effects run again after it.
@@ -569,10 +579,32 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       });
 
       // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
-      // selects nothing. The second click of a double click is the library's zoom, not a press.
+      // selects nothing. The second click of a double click is the library's zoom, not a press. Where the
+      // first one hit something, the caller answers it with a move of its own: the zoom would cut that
+      // short, so for as long as a second press can follow there is none, by mouse or by finger.
       map.on('click', (event: MapLibre.MapMouseEvent) => {
-        if (isRepeatClick(event.originalEvent)) return;
-        latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
+        const at = { x: event.point.x, y: event.point.y };
+        const now = performance.now();
+        const { lastPress } = t;
+        if (
+          isRepeatClick(event.originalEvent) ||
+          (lastPress !== null &&
+            now - lastPress.time < DOUBLE_PRESS_MS &&
+            Math.hypot(at.x - lastPress.x, at.y - lastPress.y) < DOUBLE_PRESS_POINTS)
+        ) {
+          return;
+        }
+        const hit = hitOf(map, event, latest.current.interactiveLayerIds);
+        if (hit.features.length > 0) {
+          t.lastPress = { ...at, time: now };
+          map.doubleClickZoom.disable();
+          if (t.zoomAgain !== null) clearTimeout(t.zoomAgain);
+          t.zoomAgain = setTimeout(() => {
+            t.zoomAgain = null;
+            map.doubleClickZoom.enable();
+          }, DOUBLE_PRESS_MS);
+        }
+        latest.current.onPress?.(hit);
       });
 
       const leaveHover = (): void => {
@@ -683,6 +715,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     return () => {
       cancelled = true;
       releasePinch?.();
+      if (t.zoomAgain !== null) clearTimeout(t.zoomAgain);
+      t.zoomAgain = null;
+      t.lastPress = null;
       t.tileRetries?.clear();
       t.tileRetries = null;
       created?.remove();

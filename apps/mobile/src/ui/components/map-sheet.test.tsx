@@ -994,7 +994,7 @@ describe('MapSheet', () => {
     await open({ ...STATES.full, onCoveredHeightChange, onClose }, COMPACT, reducedMotion);
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX]]);
 
-    // The close button dismisses the selection: the sheet goes under its box, reports nothing covered, then closes.
+    // The close button says so at the press. The sheet stands until its place is gone, and slides then.
     cleanup();
     onCoveredHeightChange.mockClear();
     const closing = await open(
@@ -1004,13 +1004,22 @@ describe('MapSheet', () => {
     );
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(part(STATES.half.testID, 'close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const onLeft = vi.fn<() => void>();
+    closing.rerender(
+      <MapSheet
+        {...STATES.half}
+        onCoveredHeightChange={onCoveredHeightChange}
+        onLeft={onLeft}
+        leaving
+      />,
+    );
+    // Nothing is covered from the press on.
+    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
     await land();
     expect(topOf(STATES.half.testID)).toBe(BOX);
-    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
+    expect(onLeft).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onCoveredHeightChange.mock.invocationCallOrder[1]).toBeLessThan(
-      onClose.mock.invocationCallOrder[0] ?? 0,
-    );
     // Nothing is covered any more, so unmounting says nothing.
     closing.unmount();
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
@@ -1023,6 +1032,70 @@ describe('MapSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     panel.unmount();
     expect(onCoveredHeightChange).not.toHaveBeenCalled();
+  });
+
+  it('another place raises a sheet that is sliding away, and it has not left', async () => {
+    const { testID } = STATES.half;
+    const onLeft = vi.fn<() => void>();
+    const onCoveredHeightChange = vi.fn<(height: number) => void>();
+    const props = { ...STATES.half, onLeft, onCoveredHeightChange };
+    const drawn = await open(props);
+    drawn.rerender(<MapSheet {...props} leaving />);
+    run(ONE_FRAME_MS * 5);
+    const sliding = topOf(testID) ?? Number.NaN;
+    expect(sliding).toBeGreaterThan(TOPS.half);
+    expect(sliding).toBeLessThan(BOX);
+    // What slides away takes no press and is read to nobody.
+    expect(screen.getByTestId(testID).getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(screen.getByTestId(testID)).pointerEvents).toBe('none');
+
+    drawn.rerender(<MapSheet {...props} />);
+    await land();
+    expect(topOf(testID)).toBe(TOPS.half);
+    expect(onLeft).not.toHaveBeenCalled();
+    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0], [BOX / 2]]);
+    expect(screen.getByTestId(testID).getAttribute('aria-hidden')).not.toBe('true');
+
+    // And it closes like the first time.
+    drawn.rerender(<MapSheet {...props} leaving />);
+    await land();
+    expect(topOf(testID)).toBe(BOX);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+  });
+
+  it('another place raises a sheet that was dragged away', async () => {
+    const { testID } = STATES.half;
+    const onLeft = vi.fn<() => void>();
+    const onDismiss = vi.fn<() => void>();
+    const props = { ...STATES.half, onLeft, onDismiss };
+    const drawn = await open(props);
+    activate(0, 8);
+    move(0, 40);
+    act(() => {
+      pan().config.onDeactivate?.({ ...at(0, 40, 2000), canceled: false });
+    });
+    await answer();
+    // Told at the release, while the sheet is still in sight.
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(topOf(testID)).toBeLessThan(BOX);
+    drawn.rerender(<MapSheet {...props} leaving />);
+    run(ONE_FRAME_MS * 3);
+    drawn.rerender(<MapSheet {...props} />);
+    await land();
+    expect(topOf(testID)).toBe(TOPS.half);
+    expect(onLeft).not.toHaveBeenCalled();
+  });
+
+  it('its half detent covers no more than the caller lets it', async () => {
+    const onCoveredHeightChange = vi.fn<(height: number) => void>();
+    const { testID } = STATES.half;
+    const drawn = await open({ ...STATES.half, onCoveredHeightChange, halfHeight: 220 });
+    expect(topOf(testID)).toBe(BOX - 220);
+    expect(onCoveredHeightChange.mock.calls).toEqual([[220]]);
+    // More than half of the box is never taken.
+    drawn.unmount();
+    await open({ ...STATES.half, halfHeight: BOX });
+    expect(topOf(testID)).toBe(TOPS.half);
   });
 
   it('the peek is never more than half of the box', async () => {
@@ -1124,12 +1197,12 @@ describe('MapSheet', () => {
     expect(topOf(testID)).toBe(TOPS.peek);
     expect(onClose).not.toHaveBeenCalled();
 
-    // Past it, it leaves: nothing covered, then closed.
+    // Past it, it leaves. What it covers is the caller's to say, whose place it is.
     activate(0, 8);
     move(0, PEEK / 2 + 10);
     await release(0, PEEK / 2 + 10);
     expect(topOf(testID)).toBe(BOX);
-    expect(onCoveredHeightChange.mock.calls).toEqual([[PEEK], [PEEK], [0]]);
+    expect(onCoveredHeightChange.mock.calls).toEqual([[PEEK], [PEEK]]);
     expect(onClose).toHaveBeenCalledTimes(1);
 
     // A flick down from half closes too.

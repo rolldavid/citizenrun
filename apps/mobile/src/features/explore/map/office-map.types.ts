@@ -18,7 +18,8 @@ export type MapCameraRequest =
   | { seq: number; kind: 'point'; point: LngLat; zoom: number; choose?: PlaceAsked } // place search, "Near me"
   | { seq: number; kind: 'bounds'; bounds: LngLatBounds; maxZoom: number } // open on a district
   | { seq: number; kind: 'region'; area: MapArea }
-  | { seq: number; kind: 'view'; view: MapViewport }; // back to a view the map showed before
+  | { seq: number; kind: 'view'; view: MapViewport } // back to a view the map showed before
+  | { seq: number; kind: 'chosen' }; // the chosen place, whole: back to one the map had not shown yet
 
 export type MapViewport = { bounds: LngLatBounds; zoom: number; area: MapArea };
 
@@ -102,7 +103,7 @@ export type OfficeMapProps = {
   /** The district under the pointer, each time it changes; null where there is none. */
   onHoverDistrict?: (district: OfficeMapProps['highlight']) => void;
   onNearMe: () => void; // the view-model reads the position and answers with a cameraRequest
-  onViewportChange: (viewport: MapViewport) => void; // at camera idle
+  onViewportChange: (viewport: MapViewport) => void; // at camera idle, and where a move of the map's own goes
   onCameraRequestEnd: (seq: number) => void; // the request's camera move has ended
   onStateChange: (state: 'loading' | 'ready' | 'error' | 'unsupported') => void;
   onRetry: () => void; // "Try again": the view-model refetches MapMeta; the surface remounts
