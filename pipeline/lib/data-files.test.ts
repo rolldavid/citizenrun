@@ -91,6 +91,10 @@ import {
   CountyLocalDirectoriesFileSchema,
   loadCountyLocalDirectories,
   loadCountyLocalDirectoriesSync,
+  COUNTY_DIRECTORY_UNIT_ALIASES_FILE,
+  CountyDirectoryUnitAliasesFileSchema,
+  loadCountyDirectoryUnitAliases,
+  loadCountyDirectoryUnitAliasesSync,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3573,20 +3577,186 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register with 9 California and 31 Wisconsin lists', async () => {
+  it('validates the committed county local directories register across all 278 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
-    const ca = entries.filter((entry) => entry.state === 'CA');
-    const wi = entries.filter((entry) => entry.state === 'WI');
-    expect(entries).toHaveLength(40);
-    expect(ca).toHaveLength(9);
-    expect(wi).toHaveLength(31);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(40);
+    const byState = (st: string) => entries.filter((entry) => entry.state === st);
+    const ca = byState('CA');
+    const wi = byState('WI');
+    const ny = byState('NY');
+    const wa = byState('WA');
+    const tx = byState('TX');
+    const mi = byState('MI');
+    const il = byState('IL');
+    const mn = byState('MN');
+    const nd = byState('ND');
+    const sd = byState('SD');
+    const ks = byState('KS');
+    expect(entries).toHaveLength(278);
+    expect(ca).toHaveLength(10);
+    expect(wi).toHaveLength(39);
+    expect(ny).toHaveLength(33);
+    expect(mi).toHaveLength(28);
+    expect(il).toHaveLength(43);
+    expect(mn).toHaveLength(47);
+    expect(nd).toHaveLength(19);
+    expect(sd).toHaveLength(8);
+    expect(ks).toHaveLength(25);
+    expect(wa).toHaveLength(6);
+    expect(tx).toHaveLength(6);
+    expect(byState('OR')).toHaveLength(2);
+    expect(byState('GA')).toHaveLength(2);
+    expect(byState('MT')).toHaveLength(2);
+    expect(byState('SC')).toHaveLength(2);
+    expect(byState('VA')).toHaveLength(2);
+    expect(byState('WY')).toHaveLength(2);
+    expect(byState('AZ')).toHaveLength(1);
+    expect(byState('ID')).toHaveLength(1);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(278);
+    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(52);
+    expect(entries.map((entry) => entry.directory)).toContain('nd-williams-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-divide-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-ransom-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('sd-yankton-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-cowley-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-chase-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-price-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-trempealeau-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-eau-claire-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-iowa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-oconto-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-adams-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-barron-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-antrim-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-chippewa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(19);
+    expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-peoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-tazewell-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-henry-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-livingston-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-macon-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-lasalle-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-quad-cities-regional-directory');
+    expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(29);
+    expect(
+      il
+        .filter(
+          (entry) =>
+            entry.shape === 'il_county_book' &&
+            entry.expected_kinds.some((k) => k === 'village' || k === 'city'),
+        )
+        .every((entry) => entry.turnover_hold_on === '2027-05-01'),
+    ).toBe(true);
+    expect(entries.map((entry) => entry.directory)).toContain('mn-martin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mn-pennington-local-directory');
+    expect(il.find((entry) => entry.county === 'Tazewell')).toMatchObject({
+      column_split: true,
+      max_bytes: 40000000,
+    });
+    expect(mn.find((entry) => entry.county === 'Martin')?.edition_date).toBe('2027');
+    expect(
+      mn.filter((entry) => entry.effective_from === '2027-01-05').map((e) => e.directory),
+    ).toEqual([
+      'mn-cottonwood-local-directory',
+      'mn-swift-local-directory',
+      'mn-itasca-cities-directory',
+      'mn-chippewa-cities-directory',
+      'mn-rock-cities-directory',
+      'mn-crow-wing-cities-directory',
+      'mn-freeborn-cities-directory',
+      'mn-clay-cities-directory',
+      'mn-mower-cities-directory',
+      'mn-morrison-cities-directory',
+      'mn-stevens-cities-directory',
+      'mn-fillmore-cities-directory',
+      'mn-polk-cities-directory',
+      'mn-kandiyohi-cities-directory',
+    ]);
+    expect(
+      mn
+        .filter((entry) => entry.expected_kinds.includes('township'))
+        .every((entry) => entry.turnover_hold_on === '2027-03-09'),
+    ).toBe(true);
+    expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
+      'Otter Tail',
+      'Aitkin',
+      'McLeod',
+      'Grant',
+      'Todd',
+      'Stearns',
+    ]);
+    expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Alcona',
+      'Cass',
+      'Eaton',
+      'Lenawee',
+      'Oakland',
+      'Shiawassee',
+      'Wayne',
+    ]);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('wi-columbia-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('wi-waukesha-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('or-umatilla-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wa-skagit-dike-drainage-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('tx-brazoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-monroe-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-niagara-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-tioga-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-warren-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cortland-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-seneca-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-otsego-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-franklin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-fulton-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-wayne-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(27);
+    expect(
+      ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
+    ).toEqual(['Clinton', 'Warren', 'Wayne']);
+    expect(ny.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Broome',
+      'Delaware',
+      'Essex',
+      'Oswego',
+    ]);
+    expect(ny.find((entry) => entry.county === 'Cayuga')?.edition_date).toBe('2026-04-15');
+    expect(ny.find((entry) => entry.county === 'Erie')?.format).toBe('xlsx');
+    expect(ny.find((entry) => entry.directory === 'ny-cattaraugus-local-directory')).toMatchObject({
+      edition_date: '2026-04-15',
+      format: 'pdf',
+      landing_url:
+        'https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf',
+      column_split: false,
+    });
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-local-directory')?.expected_kinds,
+    ).toEqual(['town']);
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-councils-directory')?.expected_kinds,
+    ).toEqual(['city', 'village']);
+    expect(
+      entries.find((e) => e.directory === 'or-umatilla-local-directory')?.voter_report_kind,
+    ).toBe('or_dp012a');
+    expect(
+      entries.find((e) => e.directory === 'ca-ventura-local-directory')?.voter_report_kind,
+    ).toBe('ca_oimr011');
+    expect(entries.find((e) => e.directory === 'tx-brazoria-local-directory')?.name_order).toBe(
+      'last_first',
+    );
+    expect(entries.find((e) => e.directory === 'tx-ellis-local-directory')?.term_end_day).toEqual({
+      city: '05-31',
+      school_district: '05-31',
+      special_district: '05-31',
+    });
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(loadCountyLocalDirectoriesSync()).toEqual(entries);
@@ -3594,7 +3764,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(COUNTY_LOCAL_DIRECTORIES_FILE).toBe('county-local-directories.yaml');
   });
 
-  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, and missing link rules', () => {
+  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, mismatched voter_report_kind, and missing link rules', () => {
     const valid = [
       '- directory: ca-fixture-local-directory',
       '  state: CA',
@@ -3630,6 +3800,9 @@ describe('data/county-local-directories.yaml', () => {
       problemsOf(valid.replace('shape: block', 'shape: unknown'), CountyLocalDirectoriesFileSchema),
     ).not.toEqual([]);
     expect(
+      problemsOf(`${valid}\n  voter_report_kind: or_dp012a`, CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
       problemsOf(
         valid.replace("href_pattern: 'elected.*\\\\.pdf'", 'href_pattern: null'),
         CountyLocalDirectoriesFileSchema,
@@ -3642,6 +3815,75 @@ describe('data/county-local-directories.yaml', () => {
     try {
       await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
       expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-directory-unit-aliases.yaml', () => {
+  it('validates the committed county-scoped alias table and enforces county + kind isolation', async () => {
+    const aliases = await loadCountyDirectoryUnitAliases();
+    expect(aliases.length).toBeGreaterThanOrEqual(45);
+    expect(Object.isFrozen(aliases)).toBe(true);
+    expect(Object.isFrozen(aliases[0])).toBe(true);
+    expect(loadCountyDirectoryUnitAliasesSync()).toEqual(aliases);
+    expect(DATA_FILE_LOADERS['countyDirectoryUnitAliases']).toBe(loadCountyDirectoryUnitAliases);
+    expect(COUNTY_DIRECTORY_UNIT_ALIASES_FILE).toBe('county-directory-unit-aliases.yaml');
+    expect(
+      aliases.find((a) => a.county_geoid === '41059' && a.printed_name === 'Echo Fire District')
+        ?.census_unit_key,
+    ).toBe('census:111770');
+    expect(
+      aliases.find((a) => a.county_geoid === '48139' && a.printed_name === 'MIDLOTHIAN ISD')
+        ?.unit_kind,
+    ).toBe('school_district');
+  });
+
+  it('rejects duplicate county-scoped aliases, invalid census keys, and school/water districts tagged as towns', () => {
+    const valid = [
+      '- state: OR',
+      "  county_geoid: '41059'",
+      '  printed_name: Echo Fire District',
+      '  unit_kind: special_district',
+      '  census_unit_key: census:111770',
+      '  census_name: Echo Rural Fire Protection District',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyDirectoryUnitAliasesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyDirectoryUnitAliasesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('census:111770', 'bad:111770'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('unit_kind: special_district', 'unit_kind: town'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        [
+          '- state: TX',
+          "  county_geoid: '48139'",
+          '  printed_name: MIDLOTHIAN ISD',
+          '  unit_kind: city',
+          '  census_unit_key: census:182930',
+          '  census_name: Midlothian Independent School District',
+        ].join('\n'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-directory-unit-aliases.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-unit-aliases-'));
+    try {
+      await expect(loadCountyDirectoryUnitAliases(dir)).resolves.toEqual([]);
+      expect(loadCountyDirectoryUnitAliasesSync(dir)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

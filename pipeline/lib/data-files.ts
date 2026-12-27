@@ -2489,10 +2489,14 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'inline',
   'place_blocks',
   'staff_cards',
+  'town_pages',
+  'il_county_book',
+  'mi_wi_county_book',
+  'plains_county_book',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 
-export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf'] as const;
+export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf', 'xlsx', 'xls', 'doc', 'csv'] as const;
 export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
 
 export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;
@@ -2546,6 +2550,11 @@ export const CountyBoardDistrictConfigSchema = z.strictObject({
 });
 export type CountyBoardDistrictConfig = z.infer<typeof CountyBoardDistrictConfigSchema>;
 
+export const COUNTY_VOTER_REPORT_KINDS = ['or_dp012a', 'ca_oimr011'] as const;
+export type CountyVoterReportKind = (typeof COUNTY_VOTER_REPORT_KINDS)[number];
+
+const MonthDaySchema = z.string().regex(/^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, 'not MM-DD');
+
 export const CountyLocalDirectoryEntrySchema = z
   .strictObject({
     directory: RegisterIdSchema,
@@ -2557,7 +2566,12 @@ export const CountyLocalDirectoryEntrySchema = z
     edition_link: CountyDirectoryEditionLinkRuleSchema,
     format: z.enum(COUNTY_DIRECTORY_FORMATS),
     shape: z.enum(COUNTY_DIRECTORY_SHAPES),
+    voter_report_kind: z.enum(COUNTY_VOTER_REPORT_KINDS).nullable().default(null),
     term_date_order: z.enum(COUNTY_TERM_DATE_ORDERS),
+    term_end_day: z
+      .partialRecord(z.enum(COUNTY_DIRECTORY_UNIT_KINDS), MonthDaySchema)
+      .nullable()
+      .default(null),
     skip_words: z.array(text(120)).max(200).default([]),
     expected_refresh_by: IsoDateSchema,
     turnover_hold_on: IsoDateSchema.nullable().default(null),
@@ -2568,6 +2582,7 @@ export const CountyLocalDirectoryEntrySchema = z
     county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
     column_split: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
+    max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {
@@ -2577,6 +2592,13 @@ export const CountyLocalDirectoryEntrySchema = z
         code: 'custom',
         path: ['directory'],
         message: `directory key must start with ${prefix}`,
+      });
+    }
+    if (entry.voter_report_kind !== null && entry.shape !== 'voter_report') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['voter_report_kind'],
+        message: 'voter_report_kind requires shape voter_report',
       });
     }
   });
@@ -2622,6 +2644,102 @@ export function loadCountyLocalDirectoriesSync(
   }
   const raw = readFileSync(path, 'utf8');
   const rows = parseYamlWith(raw, dataFileLabel(path), CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/county-directory-unit-aliases.yaml ---
+
+export const COUNTY_DIRECTORY_UNIT_ALIASES_FILE = 'county-directory-unit-aliases.yaml';
+
+const MUNICIPAL_ALIAS_KINDS: ReadonlySet<CountyDirectoryUnitKind> = new Set([
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+]);
+
+const ALIAS_SCHOOL_NAME_RE =
+  /\b(?:school\s+district|community\s+college|board\s+of\s+education|isd|usd|esd|jusd|uhsd)\b/iu;
+
+const ALIAS_SPECIAL_DISTRICT_NAME_RE =
+  /\b(?:water\s+(?:control\s+|conservation\s+)?district|irrigation\s+district|fire\s+(?:protection\s+)?district|rural\s+fire\s+district|hospital\s+district|sanitary\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|dike\s+district|diking\s+district|drainage\s+district|community\s+services\s+district|municipal\s+utility\s+district|public\s+utility\s+district|radio\s*&\s*data\s+district|harbor\s+district|port\s+of\b|library\s+district|mud\b|csd\b|fpd\b)\b/iu;
+
+export const CountyDirectoryUnitAliasEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    county_geoid: GeoidCountySchema,
+    printed_name: text(200),
+    unit_kind: z.enum(COUNTY_DIRECTORY_UNIT_KINDS),
+    census_unit_key: z.string().regex(/^census:\d{6}$/, 'not a census:<pid6> unit key'),
+    census_name: text(200),
+    notes: text(500).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    // Prevent cross-kind namesake collisions: a school or special district alias can never
+    // be tagged as a municipality (city/town/village/township/borough).
+    if (MUNICIPAL_ALIAS_KINDS.has(entry.unit_kind)) {
+      if (ALIAS_SCHOOL_NAME_RE.test(entry.printed_name)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['unit_kind'],
+          message: 'school district printed_name must have unit_kind school_district',
+        });
+      }
+      if (ALIAS_SPECIAL_DISTRICT_NAME_RE.test(entry.printed_name)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['unit_kind'],
+          message: 'special district printed_name must have unit_kind special_district',
+        });
+      }
+    }
+  });
+export type CountyDirectoryUnitAliasEntry = z.infer<typeof CountyDirectoryUnitAliasEntrySchema>;
+
+export const CountyDirectoryUnitAliasesFileSchema = z
+  .array(CountyDirectoryUnitAliasEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      const key = `${row.state}|${row.county_geoid}|${row.unit_kind}|${row.printed_name.trim().toLowerCase()}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'printed_name'],
+          message:
+            'duplicate county-scoped printed_name alias for state, county_geoid, and unit_kind',
+        });
+      }
+      seen.add(key);
+    });
+  });
+export type CountyDirectoryUnitAliasesFile = z.infer<typeof CountyDirectoryUnitAliasesFileSchema>;
+
+/** Loads `<dir>/county-directory-unit-aliases.yaml`, or an empty list when absent. */
+export async function loadCountyDirectoryUnitAliases(
+  dir: string = dataDir(),
+): Promise<readonly CountyDirectoryUnitAliasEntry[]> {
+  const path = join(dir, COUNTY_DIRECTORY_UNIT_ALIASES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, CountyDirectoryUnitAliasesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/county-directory-unit-aliases.yaml`. */
+export function loadCountyDirectoryUnitAliasesSync(
+  dir: string = dataDir(),
+): readonly CountyDirectoryUnitAliasEntry[] {
+  const path = join(dir, COUNTY_DIRECTORY_UNIT_ALIASES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), CountyDirectoryUnitAliasesFileSchema);
   return deepFreeze(rows);
 }
 
@@ -2672,6 +2790,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
+    countyDirectoryUnitAliases: loadCountyDirectoryUnitAliases,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

@@ -30,6 +30,7 @@ import {
   directoryPlaceKey,
   effectiveDirectorySeat,
   matchCanonicalRowOfficer,
+  matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
@@ -3970,6 +3971,64 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(placeMember({ role: 'executive', seat: null }, [laParishBody], [laParishBody])).toEqual({
       listed: 'no_office',
     });
+  });
+
+  it('resolves a combined Clerk-Treasurer row onto both separate Clerk and Treasurer township offices', () => {
+    const clerkOffice = bodyOfficeOf({
+      slug: 'nd-aliceton-township-clerk',
+      jurisdiction_key: 'census:380731',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Aliceton township Clerk',
+      district_key: 'tiger:cousub:3807301420',
+    });
+    const treasurerOffice = bodyOfficeOf({
+      slug: 'nd-aliceton-township-treasurer',
+      jurisdiction_key: 'census:380731',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Aliceton township Treasurer',
+      district_key: 'tiger:cousub:3807301420',
+    });
+    const combinedOffice = bodyOfficeOf({
+      slug: 'wi-town-clerk-treasurer',
+      jurisdiction_key: 'census:550001',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Example town Clerk-Treasurer',
+      district_key: 'tiger:cousub:5500100001',
+    });
+    const records = new Map([
+      ['nd-aliceton-township-clerk', { title: 'Aliceton township Clerk', placeholder: false }],
+      [
+        'nd-aliceton-township-treasurer',
+        { title: 'Aliceton township Treasurer', placeholder: false },
+      ],
+      ['wi-town-clerk-treasurer', { title: 'Example town Clerk-Treasurer', placeholder: false }],
+    ]);
+
+    expect(
+      matchCombinedClerkTreasurerOffices({
+        officeTitle: 'Clerk/Treasurer',
+        unitName: 'Aliceton township',
+        unitOffices: [clerkOffice, treasurerOffice],
+        records,
+      }),
+    ).toEqual([
+      { slug: 'nd-aliceton-township-clerk', seat: null },
+      { slug: 'nd-aliceton-township-treasurer', seat: null },
+    ]);
+
+    // When the unit already models a single combined Clerk-Treasurer office, return [] so
+    // standard single-office matching places it once without duplicating.
+    expect(
+      matchCombinedClerkTreasurerOffices({
+        officeTitle: 'Clerk-Treasurer',
+        unitName: 'Example town',
+        unitOffices: [combinedOffice],
+        records,
+      }),
+    ).toEqual([]);
   });
 
   it('expands Texas CISD abbreviations to Consolidated Independent School District', () => {
