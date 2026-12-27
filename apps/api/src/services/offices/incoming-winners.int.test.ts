@@ -101,6 +101,7 @@ describe('the winners on an office page who do not hold the office yet', () => {
       electionDate: '2026-12-28',
       sourceUrl: SOURCE,
       checkedAt: '2026-12-30T12:00:00.000Z',
+      earlier: [],
     });
     expect(await incoming(id, '2027-04-07T17:00:00.000Z')).not.toBeNull();
     expect(await incoming(id, '2027-04-08T17:00:00.000Z')).toBeNull();
@@ -173,6 +174,113 @@ describe('the winners on an office page who do not hold the office yet', () => {
     // A seat that is not certified is of nobody yet.
     await result(id, ['Ada Lund'], { seat: 'ward-3', certified: false });
     expect((await incoming(id))?.names).toEqual(['Fern Okafor', 'Teo Reyes']);
+  });
+
+  describe('one seat won in the general and another in a runoff', () => {
+    const GENERAL = '2026-11-03';
+    const RUNOFF = '2026-12-01';
+    const RUNOFF_PAGE = 'https://results.example.test/fixture-runoff';
+
+    /** Ward 1 won outright, Ward 2 with a leader short of half, and the runoff on the calendar. */
+    async function board(wardOne: Partial<NewResultRow> = {}, seats = 5): Promise<string> {
+      const id = await office(seats);
+      const general = { electionDate: GENERAL, winnerVotes: 900 };
+      await result(id, ['Fern Okafor'], {
+        ...general,
+        seat: 'ward-1',
+        totalVotes: 1200,
+        ...wardOne,
+      });
+      await result(id, ['Gus Marrow'], { ...general, seat: 'ward-2', totalVotes: 2000 });
+      await insertElection(testApp.deps.db, {
+        officeId: id,
+        kind: 'general_runoff',
+        electionDate: RUNOFF,
+      });
+      return id;
+    }
+
+    const runoff = (id: string, values: Partial<NewResultRow> = {}) =>
+      result(id, ['Teo Reyes'], {
+        kind: 'general_runoff',
+        electionDate: RUNOFF,
+        seat: 'ward-2',
+        sourceUrl: RUNOFF_PAGE,
+        ...values,
+      });
+
+    it('names the winners of both, each with the page of its day', async () => {
+      const id = await board();
+      // Until the runoff is certified nothing is said of its seat.
+      const alone = { names: ['Fern Okafor'], electionDate: GENERAL, earlier: [] };
+      expect(await incoming(id)).toMatchObject(alone);
+      await runoff(id, { certified: false });
+      expect(await incoming(id)).toMatchObject(alone);
+
+      const both = await board();
+      await runoff(both, { takesOfficeOn: '2027-01-12', takesOfficeBasis: 'cited_term_start' });
+      expect(await incoming(both)).toEqual({
+        names: ['Teo Reyes'],
+        takesOfficeOn: '2027-01-12',
+        electionDate: RUNOFF,
+        sourceUrl: RUNOFF_PAGE,
+        checkedAt: '2026-12-30T12:00:00.000Z',
+        earlier: [
+          {
+            names: ['Fern Okafor'],
+            takesOfficeOn: null,
+            electionDate: GENERAL,
+            sourceUrl: SOURCE,
+            checkedAt: '2026-12-30T12:00:00.000Z',
+          },
+        ],
+      });
+      // Whoever sits on the board by now is no longer announced, on either day.
+      await hold(both, 'Teo', 'Reyes');
+      expect(await incoming(both)).toMatchObject(alone);
+      await hold(both, 'Fern', 'Okafor');
+      expect(await incoming(both)).toBeNull();
+    });
+
+    it('says nothing of a seat that can still be in the runoff', async () => {
+      const short = await board({ totalVotes: 1900 });
+      expect(await incoming(short)).toBeNull();
+      await runoff(short);
+      expect(await incoming(short)).toMatchObject({ names: ['Teo Reyes'], earlier: [] });
+      // A runoff that names no seat can be of any.
+      const unnamed = await board();
+      await runoff(unnamed, { seat: null });
+      expect(await incoming(unnamed)).toMatchObject({ names: ['Teo Reyes'], earlier: [] });
+    });
+
+    it('names nobody twice, and nobody who still stands under another name of the seat', async () => {
+      for (const winners of [['Fern Okafor'], ['Teo Reyes']]) {
+        const id = await board();
+        await result(id, winners, {
+          kind: 'general_runoff',
+          electionDate: RUNOFF,
+          seat: 'position-1',
+          candidates: [
+            { name: 'FERN OKAFOR', party: null, votes: 500, winner: winners[0] === 'Fern Okafor' },
+            { name: 'Teo Reyes', party: null, votes: 400, winner: winners[0] === 'Teo Reyes' },
+          ],
+        });
+        const said = await incoming(id);
+        expect(said?.names.map((name) => name.toUpperCase())).toEqual([winners[0]?.toUpperCase()]);
+        expect(said?.earlier).toEqual([]);
+      }
+    });
+
+    it('leaves out the general before the last one, and more winners than seats', async () => {
+      const id = await office(5);
+      await result(id, ['Fern Okafor'], { electionDate: '2026-10-06', seat: 'ward-1' });
+      await result(id, ['Ada Lund'], { electionDate: GENERAL, seat: 'ward-3', certified: false });
+      await runoff(id);
+      expect(await incoming(id)).toMatchObject({ names: ['Teo Reyes'], earlier: [] });
+      const crowded = await board({}, 1);
+      await runoff(crowded);
+      expect(await incoming(crowded)).toBeNull();
+    });
   });
 
   it('two seats that one line cannot speak for announce nobody', async () => {

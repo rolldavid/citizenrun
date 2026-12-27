@@ -1132,6 +1132,7 @@ type ResultDbRow = {
   electionDate: string;
   kind: ElectionKind;
   party: string | null;
+  seat: string | null;
   turnoutClass: TurnoutClass;
   totalVotes: number | null;
   winnerVotes: number | null;
@@ -1185,6 +1186,7 @@ export async function loadResultViews(
                r.election_date::text as "electionDate",
                r.kind,
                r.party,
+               r.seat,
                r.turnout_class as "turnoutClass",
                r.total_votes as "totalVotes",
                r.winner_votes as "winnerVotes",
@@ -1214,6 +1216,7 @@ export async function loadResultViews(
       electionDate: row.electionDate,
       kind: row.kind,
       party: row.party,
+      seat: row.seat,
       turnoutClass: row.turnoutClass,
       totalVotes: row.totalVotes,
       turnoutPct: known === null ? null : roundDiv(100 * known.votes, known.population),

@@ -1484,6 +1484,7 @@ describe('loadResultViews', () => {
     const views = await loadResultViews(db, { ids: [known.id, unknown.id] });
     expect(ResultViewSchema.parse(views.get(known.id))).toEqual(views.get(known.id));
     expect(views.get(known.id)).toMatchObject({
+      seat: null,
       totalVotes: 1234,
       turnoutPct: 25,
       candidates: [{ name: 'Fixture Winner', party: null, votes: 700, winner: true }],
@@ -1505,7 +1506,9 @@ describe('loadResultViews', () => {
       'district-2-place-1',
     ]) {
       const { id } = await insertResult(db, { officeId: office.id, seat, totalVotes: 1000 });
-      turnout[seat] = (await loadResultViews(db, { ids: [id] })).get(id)?.turnoutPct ?? null;
+      const view = (await loadResultViews(db, { ids: [id] })).get(id);
+      expect(view?.seat).toBe(seat);
+      turnout[seat] = view?.turnoutPct ?? null;
     }
     expect(turnout).toEqual({
       'seat-3': 20,
