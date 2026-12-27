@@ -12,6 +12,7 @@ import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
@@ -958,6 +959,15 @@ export function unitOffices(
   const none = { drafts: [], fallbacks: [], staggerUnmapped: 0 };
   if (unit.censusActive === false) {
     return { ...none, outcome: 'inactive' };
+  }
+  // Iowa Code § 39.22(1): townships that adopted county-supervisor appointment carry zero
+  // elected seats and zero open seats.
+  if (
+    ctx.state === 'IA' &&
+    unit.kind === 'township' &&
+    isIowaAppointedTownship(unit.countyGeoid, unit.name)
+  ) {
+    return { ...none, outcome: 'not_elected' };
   }
   const placeholder = (): UnitOffices => ({
     drafts: [placeholderOffice(unit)],

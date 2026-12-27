@@ -173,6 +173,7 @@ import {
   JOIN_KINDS,
   cityCousubs,
   featureId,
+  iowaTownshipCousubs,
   joinRateCheck,
   joinUnits,
   refusedPlaceOverrides,
@@ -181,6 +182,7 @@ import {
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
+  cousubTownshipJurisdictionRow,
   jurisdictionName,
   stateJurisdictionRow,
   stateKey,
@@ -994,6 +996,26 @@ export async function runState(
   if (townRefs.length > 0) {
     ctx.log.info('districts.unjoined_towns', { state, count: townRefs.length });
   }
+  const iaTownships = iowaTownshipCousubs(
+    state,
+    layers.features.get('cousub') ?? [],
+    joined.owners,
+  );
+  for (const township of iaTownships) {
+    const key = districtKey('cousub', township.geoid);
+    if (exact.has(key)) continue;
+    exact.set(key, {
+      key,
+      layer: 'cousub',
+      geoid: township.geoid,
+      jurisdictionKey: key,
+      level: 'local',
+    });
+  }
+  if (iaTownships.length > 0) {
+    coverage.set('units:ia_township_cousub', iaTownships.length);
+    ctx.log.info('districts.ia_townships', { state, count: iaTownships.length });
+  }
 
   // Approximate and fallback districts, and the county districts they stand in through.
   const unitNames = new Map<string, string>();
@@ -1380,6 +1402,25 @@ export async function runState(
     );
   }
   coverage.set('parent_unmatched', parentUnmatched);
+  for (const township of iaTownships) {
+    const key = districtKey('cousub', township.geoid);
+    const district = districtByKey.get(key);
+    const popMeta = district?.field_meta['population'];
+    jurisdictions.push(
+      cousubTownshipJurisdictionRow({
+        state,
+        geoid: township.geoid,
+        name: township.namelsad,
+        population:
+          district !== undefined && district.population !== null && popMeta !== undefined
+            ? { value: district.population, meta: popMeta }
+            : null,
+        register,
+        label: labelOf(key),
+        checkedAt,
+      }),
+    );
+  }
   const stateDistrict = districtKey('state', fips);
   const statePopulation =
     acs.fileUrl === null ? null : acsPopulation(index, 'state', fips, acs.fileUrl, checkedAt);

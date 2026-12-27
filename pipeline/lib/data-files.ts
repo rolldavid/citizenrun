@@ -32,6 +32,11 @@ import {
   phraseProblem,
 } from './data-files-phrases.ts';
 import {
+  IA_APPOINTED_TOWNSHIPS_FILE,
+  IowaAppointedTownshipsFileSchema,
+} from './ia-appointed-townships.ts';
+import type { IowaAppointedTownshipsFile } from './ia-appointed-townships.ts';
+import {
   loadFecMappingSource,
   loadMotionRules,
   loadRubricFiles,
@@ -2456,6 +2461,18 @@ export async function loadWinnerHolds(
   return deepFreeze(rows);
 }
 
+/** Loads `<dir>/ia-appointed-townships.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadIowaAppointedTownships(
+  dir: string = dataDir(),
+): Promise<IowaAppointedTownshipsFile | null> {
+  const path = join(dir, IA_APPOINTED_TOWNSHIPS_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, IowaAppointedTownshipsFileSchema);
+  return deepFreeze(file);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2501,6 +2518,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
+    iaAppointedTownships: loadIowaAppointedTownships,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
