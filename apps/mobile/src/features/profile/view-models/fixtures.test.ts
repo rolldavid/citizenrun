@@ -50,6 +50,7 @@ describe("a user's profile fixtures", () => {
         'userStale',
         'userAllUnknown',
         'userLongText',
+        'userShares',
         'userHelp',
         'userHelpOffered',
         'userHelpError',

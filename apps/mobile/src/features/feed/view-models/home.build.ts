@@ -105,6 +105,7 @@ export function homeItemKind(type: string): HomeItem['kind'] | null {
   switch (type) {
     case 'post':
     case 'repost':
+    case 'share':
       return 'post';
     case 'run_against':
     case 'sleeper_win':
@@ -412,6 +413,7 @@ function homeItemOf(
 ): HomeItem | null {
   switch (item.type) {
     case 'post':
+    case 'share':
       return { kind: 'post', item, post: bind.post(item.post, item) };
     case 'repost':
       // PostEntry.post of a repost is its original.
@@ -466,7 +468,6 @@ function homeItemOf(
     case 'set_location':
     case 'confirm_districts':
       return { kind: 'prompt', item, ...bind.prompt() };
-    case 'share':
     default:
       // A type this build does not know is dropped.
       return null;

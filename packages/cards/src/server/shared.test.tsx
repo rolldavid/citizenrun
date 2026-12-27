@@ -75,6 +75,17 @@ const TILES: readonly SharedFixtureName[] = [
   'resultWon',
   'resultSeat',
 ];
+/** The tile of a grid of squares, which leaves out what the taller one has room for. */
+const SQUARE = { width: 270, height: 270 };
+const SQUARES: readonly SharedFixtureName[] = [
+  'officeOpen',
+  'personLong',
+  'voteYes',
+  'voteCandidate',
+  'moneyLong',
+  'resultChanged',
+  'voteUnderReview',
+];
 const PHOTO = `data:image/jpeg;base64,${readFileSync(
   new URL('../__fixtures__/photo.jpg', import.meta.url),
 ).toString('base64')}`;
@@ -106,6 +117,12 @@ function cardOf(model: SharedCardModel): (colors: CanvasColors) => ReactElement 
 function tileOf(model: SharedCardModel): (colors: CanvasColors) => ReactElement {
   return function render(colors) {
     return <SharedThumbnailCanvas model={model} colors={colors} width={TILE.width} />;
+  };
+}
+
+function squareOf(model: SharedCardModel): (colors: CanvasColors) => ReactElement {
+  return function render(colors) {
+    return <SharedThumbnailCanvas model={model} colors={colors} width={SQUARE.width} square />;
   };
 }
 
@@ -164,6 +181,11 @@ describe('the card of a shared thing renders to PNG', () => {
       await expectCardGolden(`thing-tile.${name}`, tileOf(modelOf(name)), TILE);
     });
   }
+  for (const name of SQUARES) {
+    it(`${name} matches its golden square in both themes`, async () => {
+      await expectCardGolden(`thing-square.${name}`, squareOf(modelOf(name)), SQUARE);
+    });
+  }
 });
 
 describe('the words of a shared thing', () => {
@@ -211,6 +233,7 @@ describe('the words of a shared thing', () => {
       const light = CARD_COLORS.light;
       expect(wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(light))), name).toContain(card);
       expect(wordsOf(renderToStaticMarkup(tileOf(modelOf(name))(light))), name).toContain(cell);
+      expect(wordsOf(renderToStaticMarkup(squareOf(modelOf(name))(light))), name).toContain(cell);
       expect(buildSharedRow(sharedOf(name), tEn, SHARED_CTX).lines.join(' '), name).toContain(card);
       expect(sharedCardAlt(sharedOf(name), tEn, SHARED_CTX), name).toContain(card);
     }
@@ -267,8 +290,10 @@ describe('the words of a shared thing', () => {
       const words = wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light)));
       expect(words, name).toContain(card);
       expect(words, name).toContain('through Sep 30, 2026');
-      const cell = wordsOf(renderToStaticMarkup(tileOf(modelOf(name))(CARD_COLORS.light)));
-      expect(cell, name).toContain('Through Sep 30, 2026');
+      for (const draw of [tileOf, squareOf]) {
+        const cell = wordsOf(renderToStaticMarkup(draw(modelOf(name))(CARD_COLORS.light)));
+        expect(cell, name).toContain('Through Sep 30, 2026');
+      }
     }
   });
 });
@@ -278,7 +303,7 @@ describe('shared card checks', () => {
     for (const name of NAMES) {
       for (const theme of THEMES) {
         const colors = CARD_COLORS[theme];
-        for (const draw of [cardOf(modelOf(name)), tileOf(modelOf(name))]) {
+        for (const draw of [cardOf, tileOf, squareOf].map((each) => each(modelOf(name)))) {
           const markup = renderToStaticMarkup(draw(colors));
           expect(plainCanvasProblems(markup, colors, false), `${name} ${theme}`).toEqual([]);
           expect(ruleProblems(markup), `${name} ${theme}`).toEqual([]);
@@ -299,6 +324,8 @@ describe('shared card checks', () => {
       const tile = renderToStaticMarkup(tileOf(modelOf(name))(CARD_COLORS.light));
       expect(smallest(card), name).toBeGreaterThanOrEqual(CANVAS.type.small);
       expect(smallest(tile), name).toBeGreaterThanOrEqual(CANVAS.type.shared.thumbLine);
+      const square = renderToStaticMarkup(squareOf(modelOf(name))(CARD_COLORS.light));
+      expect(smallest(square), name).toBeGreaterThanOrEqual(CANVAS.thumbnailMinType);
     }
   });
 
@@ -414,7 +441,7 @@ describe('shared card checks', () => {
   });
 
   it('draws the office, or its seat in its state, never the bare shape of its district', () => {
-    for (const draw of [cardOf, tileOf]) {
+    for (const draw of [cardOf, tileOf, squareOf]) {
       const markupOf = (name: SharedFixtureName): string =>
         renderToStaticMarkup(draw(modelOf(name))(CARD_COLORS.light));
       expect(markupOf('resultDistrict')).toBe(markupOf('resultWon'));
@@ -459,7 +486,7 @@ describe('shared card checks', () => {
   });
 
   it('says that a result is not final, on the card and in a cell', () => {
-    for (const draw of [cardOf, tileOf]) {
+    for (const draw of [cardOf, tileOf, squareOf]) {
       const words = wordsOf(
         renderToStaticMarkup(draw(modelOf('resultChanged'))(CARD_COLORS.light)),
       );

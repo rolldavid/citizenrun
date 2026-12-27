@@ -2,6 +2,8 @@ import type { PostView, SharedItem, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 
+import type { SharedWords } from '@/features/share';
+import { sharedOf } from '@/lib/shared-of';
 import type { Href } from '@/lib/view-models/common.types';
 import { Avatar } from '@/ui/components/avatar';
 import { SharedItemThumb } from '@/ui/components/shared-item-card';
@@ -65,9 +67,33 @@ function postLeading(post: PostView, t: TFunction): ReactElement {
   });
 }
 
+/** The lines a card has under its title. */
+const LINES = 3;
+
+/**
+ * A post that shares a thing: the thing's own words and picture, and who shared it where a line is
+ * left for that. The lines that make the words true always come first.
+ */
+function sharedPost(
+  post: PostView,
+  words: SharedWords,
+  t: TFunction,
+): Pick<SharedItemCardProps, 'leading' | 'title' | 'lines'> | null {
+  const thing = sharedOf(post);
+  if (thing === null) return null;
+  const { title, lines, leading } = words.row(thing);
+  const by = t('share:by', { handle: post.author.handle });
+  return {
+    title,
+    lines: lines.length < LINES ? [...lines, by] : lines,
+    leading,
+  };
+}
+
 /**
  * C-SharedItemCard's props for an item shared in a message: an office as its row card, a post by
- * its picture, its author's handle and the first line of its caption, a person or an account by
+ * its picture, its author's handle and the first line of its caption, a post that shares a thing by
+ * the thing's words once `words` has them, a person or an account by
  * its avatar and name. `href` is where the card leads, null when it leads nowhere. An item that is
  * no longer available, or of a type this version does not know, is one sentence.
  */
@@ -76,6 +102,7 @@ export function presentSharedItem(
   href: Href | null,
   t: TFunction,
   ctx: { locale: string; now: Date },
+  words: SharedWords | null = null,
 ): SharedItemCardProps {
   switch (shared.type) {
     case 'office': {
@@ -93,6 +120,7 @@ export function presentSharedItem(
         leading: postLeading(post, t),
         title: AT + post.author.handle,
         lines: firstLine === '' ? [] : [firstLine],
+        ...(words === null ? null : sharedPost(post, words, t)),
         href,
         testID: TEST_ID,
       };

@@ -198,6 +198,7 @@ export const CANVAS = {
         [72, 6],
       ],
       thumbLine: 72,
+      squareLine: [110, 100, 92, 84], // the words at the foot of a square tile
     },
     preview: {
       wordmarkCap: 30,

@@ -1,10 +1,12 @@
 import { createI18n } from '@citizenrun/shared';
 import type { PersonSummary, SharedItem, TFunction } from '@citizenrun/shared';
-import { isValidElement } from 'react';
+import { createElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { SharedWords } from '@/features/share';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureSharePost, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { Avatar } from '@/ui/components/avatar';
 import { OfficeTile } from '@/ui/components/office-tile';
@@ -107,6 +109,30 @@ describe('presentSharedItem', () => {
     // Without a name the photo is named by the handle.
     const named = presentSharedItem({ type: 'post', post: blank }, null, t, ctx);
     expect(propsOf(named.leading)['alt']).toBe('Photo from test_bell');
+  });
+
+  it("a post that shares a thing is the thing's words, with who shared it where a line is left", () => {
+    const author = fixtureUser({ handle: 'test_bell', name: 'Bell Fixture', avatar: null });
+    const leading = createElement('i');
+    const words = (lines: readonly string[]): SharedWords => ({
+      alt: () => 'read aloud',
+      row: () => ({ title: 'Voted yes on SB 12', lines, leading }),
+    });
+    const post = fixtureSharePost(fixturePost().id, sharedVote, { author, caption: 'Look.' });
+    const present = (known: SharedWords | null) =>
+      presentSharedItem({ type: 'post', post }, `/p/${post.id}`, t, ctx, known);
+    expect(present(words(['Fixture Holder', 'Candidate for Mayor']))).toMatchObject({
+      kind: 'post',
+      title: 'Voted yes on SB 12',
+      lines: ['Fixture Holder', 'Candidate for Mayor', 'Shared by @test_bell'],
+      leading,
+      href: `/p/${post.id}`,
+    });
+    // What makes the words true is never given up for who shared them.
+    const three = ['Fixture Holder', 'Candidate for Mayor', 'Through Sep 30, 2026'];
+    expect(present(words(three)).lines).toEqual(three);
+    // Until the words have loaded it is a post like any other.
+    expect(present(null)).toMatchObject({ title: '@test_bell', lines: ['Look.'] });
   });
 
   it('a person is an avatar and a name', () => {

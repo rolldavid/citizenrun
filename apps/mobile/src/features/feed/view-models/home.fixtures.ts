@@ -8,10 +8,18 @@ import type {
   PostView,
   ResultView,
   SuggestionView,
+  SharedThing,
   UserSummary,
 } from '@citizenrun/shared';
 
 import type { PostUploadViewModel, RepostFlow } from '@/features/post';
+import {
+  fixtureSharePost,
+  sharedHeld,
+  sharedMoney,
+  sharedPerson,
+  sharedVote,
+} from '@/ui/present/shared-thing.fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -391,6 +399,20 @@ function candidacyOf(number: number, summary: OfficeSummary, who: PersonSummary)
 
 function postItem(post: PostView, reason: FeedReasonView): Variant<'post'> {
   return { ...common(`post:${post.id}`, reason), type: 'post', post };
+}
+
+function shareItem(
+  number: number,
+  shared: SharedThing,
+  author: UserSummary,
+  caption: string | null,
+): Variant<'share'> {
+  const post = fixtureSharePost(fid(number), shared, { author, caption });
+  return {
+    ...common(`share:${post.id}`, followsUser(author.name ?? author.handle)),
+    type: 'share',
+    post,
+  };
 }
 
 function repostItem(
@@ -860,6 +882,17 @@ export const homeError = {
   code: 'internal',
   onRetry: noop,
 } satisfies HomeViewModel;
+
+/** What the people one follows shared: a vote, a period's money, a person, and a vote being checked. */
+export const homeShares = ready(
+  dataOf([
+    shareItem(120, sharedVote, BELL, 'This is the bridge on my way to work.'),
+    shareItem(121, sharedMoney, DIAZ, null),
+    shareItem(122, sharedPerson, EVANS, 'She answers every letter.'),
+    shareItem(123, sharedHeld, FORD, null),
+    ...FEED_ITEMS,
+  ]),
+) satisfies HomeViewModel;
 
 export const homePostStates = withOwnPost('processing') satisfies HomeViewModel;
 

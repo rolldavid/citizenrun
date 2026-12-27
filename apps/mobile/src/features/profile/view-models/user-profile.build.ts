@@ -2,6 +2,7 @@ import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
 import type { FeedOriginEvent } from '@/lib/navigation';
+import { sharedOf } from '@/lib/shared-of';
 import type {
   BlockFlow,
   Href,
@@ -41,10 +42,13 @@ export function redirectFor(profile: UserProfile): Href | null {
   return profile.claimedPerson === null ? null : `/c/${profile.claimedPerson.slug}`;
 }
 
-/** The cells of a post grid: posts with a finished first media item (the author's processing posts have none). */
+/**
+ * The cells of a post grid: posts with a finished first media item (the author's processing posts
+ * have none), and shares, which draw the card of the thing.
+ */
 export function postCells(posts: readonly PostView[]): PostCell[] {
   return posts
-    .filter((post) => post.media.length > 0)
+    .filter((post) => post.media.length > 0 || sharedOf(post) !== null)
     .map((post) => ({ post, href: `/p/${post.id}` }));
 }
 

@@ -156,6 +156,8 @@ describe('the post fixtures', () => {
         'postRepostDialog',
         'postReposted',
         'postRepostError',
+        'postShared',
+        'postSharedHeld',
       ].sort(),
     );
   });

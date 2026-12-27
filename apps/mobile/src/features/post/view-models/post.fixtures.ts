@@ -1,5 +1,6 @@
 import type { CommentView, PostView } from '@citizenrun/shared';
 
+import { fixtureSharePost, sharedHeld, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
@@ -417,6 +418,19 @@ export const postRepostError = ready(PHOTO_POST, {
     errorCode: 'daily_limit_reached',
   },
 }) satisfies PostViewModel;
+
+/** The post of a shared vote: its card opens the vote in the person's record. */
+export const postShared = ready(
+  fixtureSharePost(FIXTURE_POST_ID, sharedVote, {
+    author: BELL,
+    caption: 'This is the bridge on my way to work.',
+  }),
+) satisfies PostViewModel;
+
+/** The same share while the vote is being checked. */
+export const postSharedHeld = ready(
+  fixtureSharePost(FIXTURE_POST_ID, sharedHeld, { author: BELL, caption: null }),
+) satisfies PostViewModel;
 
 const LONG_CAPTION = (() => {
   const links =

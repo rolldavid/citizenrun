@@ -1,12 +1,12 @@
 import type { TFunction } from '@citizenrun/shared';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { usePostSquares } from '@/features/share';
 import type { Paged } from '@/lib/view-models/common.types';
 import { MediaGrid } from '@/ui/components/media-grid';
-import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -36,8 +36,8 @@ const END_ROOM: ViewStyle = { height: space.x6 };
 
 /**
  * The posts of a profile or of a person's page as C-MediaGrid's squares: three columns that make one
- * shape, to the window's edges on a phone, each cell a post's first photo or its video's poster and
- * a link to the post. Nothing is drawn over a cell. The grid scrolls the page: what stands above it
+ * shape, to the window's edges on a phone, each cell a post's first photo, its video's poster or
+ * the card of what it shares, and a link to the post. Nothing is drawn over a cell. The grid scrolls the page: what stands above it
  * is its first item, and what the page holds after it is its last.
  */
 export function PostGrid({
@@ -51,10 +51,7 @@ export function PostGrid({
   restoreKey,
   testID,
 }: PostGridProps): JSX.Element {
-  const cells = useMemo(
-    () => posts.items.map((cell) => presentPostCell(cell, t)),
-    [posts.items, t],
-  );
+  const cells = usePostSquares(posts.items, t);
   // The grid draws nothing in the frame it takes to learn its width: `top` stands above it until
   // the box round them is laid out, and from then on the grid draws it. The box and the grid are
   // told their sizes apart, so the one switch moves `top`: it is never drawn in both places.

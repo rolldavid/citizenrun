@@ -2,6 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
 import type { PostData } from '@/features/post/view-models/post.types';
+import { SharedThingBox } from '@/features/share';
+import { sharedOf } from '@/lib/shared-of';
 import { MediaCarousel } from '@/ui/components/media-carousel';
 import { PostStateBlock } from '@/ui/components/post-state-block';
 import { VideoPlayer } from '@/ui/components/video-player';
@@ -15,13 +17,18 @@ import { usePostT } from './use-post-t';
 const AHEAD = 3;
 
 /**
- * What stands in the post's box: its photos, its video, or the state its author alone sees. The
+ * What stands in the post's box: its photos, its video, the card of what it shares, or the state
+ * its author alone sees. The
  * video plays only while `active`: the screen is in front and nothing is open over it, so no two
  * players ever play. A post that failed offers the one way to try again.
  */
 export function PostMedia({ data, active }: { data: PostData; active: boolean }): JSX.Element {
   const { t } = usePostT();
-  const look = presentPostMedia(data.entry.post, t);
+  const { post } = data.entry;
+  const look = presentPostMedia(post, t);
+  const shared = sharedOf(post);
+  if (shared !== null && look.kind !== 'state')
+    return <SharedThingBox shared={shared} testID="post.media" />;
   switch (look.kind) {
     case 'photos':
       return (

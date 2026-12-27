@@ -27,6 +27,7 @@ const NAMES = [
   'threadCollapsed',
   'threadRevealed',
   'threadSharedKinds',
+  'threadShares',
   'threadSharedUnavailable',
   'threadSharing',
   'threadAttachment',

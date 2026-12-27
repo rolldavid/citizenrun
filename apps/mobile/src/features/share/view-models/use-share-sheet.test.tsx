@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
+import { sharedOffice, sharedPerson } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
@@ -13,7 +14,6 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import { ANSWER_WAIT_MS } from '../data/share-requests';
 
-import { sharedOffice, sharedPerson } from './share-sheet.fixtures';
 import type { ShareTarget } from './share-sheet.types';
 import {
   keepWords,

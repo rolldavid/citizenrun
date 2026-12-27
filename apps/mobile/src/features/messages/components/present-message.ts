@@ -2,6 +2,8 @@ import { formatInstant } from '@citizenrun/shared';
 import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
+import type { SharedWords } from '@/features/share';
+import { sharedOf } from '@/lib/shared-of';
 import type { MessageBubbleProps } from '@/ui/components/message-bubble';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
@@ -19,6 +21,8 @@ export type BubbleCtx = {
   /** The other member, as the bubble's name says who wrote. */
   otherName: string;
   linksAllowed: boolean;
+  /** The words of shared things; null until they have loaded, or where the thread holds none. */
+  sharedWords: SharedWords | null;
   onOpenMenu: (messageId: string) => void;
   /** Blocks the other member: offered on a hidden message. */
   onBlock: () => void;
@@ -84,6 +88,7 @@ function contentOf(
   text: string | null,
   hasPhoto: boolean,
   card: SharedItemCardProps | null,
+  thing: string | null,
   t: TFunction,
 ): string {
   if (state === 'collapsed' || state === 'removed' || state === 'blocked') {
@@ -91,6 +96,8 @@ function contentOf(
   }
   if (text !== null && text !== '') return text;
   if (hasPhoto || state === 'processing') return t('messages:preview.photo');
+  // The large words of a shared thing leave out whose they are; what its card is read as does not.
+  if (thing !== null) return thing;
   if (card !== null) return card.title === '' ? (card.unavailableText ?? '') : card.title;
   return '';
 }
@@ -109,12 +116,21 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
   const full = whole ? (message.photo?.full ?? null) : null;
   const card =
     whole && message.shared !== null
-      ? presentSharedItem(message.shared, m.sharedHref, t, { locale: ctx.locale, now: ctx.now })
+      ? presentSharedItem(
+          message.shared,
+          m.sharedHref,
+          t,
+          { locale: ctx.locale, now: ctx.now },
+          ctx.sharedWords,
+        )
       : null;
+  const post = card !== null && message.shared?.type === 'post' ? message.shared.post : null;
+  const shared = post === null ? null : sharedOf(post);
+  const thing = shared === null ? null : (ctx.sharedWords?.alt(shared) ?? null);
   const statusText = statusTextOf(m, state, t);
 
   const time = formatInstant(message.createdAt, ctx.zone, ctx.locale, 'time');
-  const content = contentOf(state, statusText, text, full !== null, card, t);
+  const content = contentOf(state, statusText, text, full !== null, card, thing, t);
   const said = message.isOwn
     ? t('messages:bubble.labelYours', { time, content })
     : t('messages:bubble.labelTheirs', { name: ctx.otherName, time, content });

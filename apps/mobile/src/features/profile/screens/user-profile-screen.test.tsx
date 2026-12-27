@@ -266,7 +266,7 @@ beforeAll(async () => {
 
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(31);
+    expect(Object.keys(FIXTURES)).toHaveLength(32);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.

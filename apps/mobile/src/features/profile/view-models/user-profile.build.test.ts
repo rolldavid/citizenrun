@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { fixtureSharePost, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import {
   fixtureBlockFlow,
   fixturePost,
@@ -12,7 +13,7 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 
-import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
+import { buildUserProfile, postCells, redirectFor, userFollowEvent } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
 
 const VIEWER_ID = '01890000-0000-7000-8000-000000000001';
@@ -70,6 +71,13 @@ describe('buildUserProfile', () => {
       { post: live, href: '/p/01890000-0000-7000-8000-000000009101' },
     ]);
     expect(data.posts.status).toBe('end');
+  });
+
+  it('the grid holds shares, which have no media of their own', () => {
+    const share = fixtureSharePost(fixturePost().id, sharedVote);
+    expect(postCells([share, fixturePost({ media: [], mediaCount: 0 })])).toEqual([
+      { post: share, href: `/p/${share.id}` },
+    ]);
   });
 
   it('Running links to each office', () => {

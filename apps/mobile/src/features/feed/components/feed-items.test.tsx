@@ -1,6 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
@@ -26,6 +26,7 @@ import {
   homeItemVideo,
   homeLongText,
   homeNoLocation,
+  homeShares,
   homeSuggestionsPerson,
 } from '../view-models/home.fixtures';
 import { FeedItemView, useFeedCanvases } from './feed-items';
@@ -98,6 +99,22 @@ it('keeps the office link and its alt text while the canvas waits for fonts', ()
   expect(view.container.querySelector('[role="progressbar"]')).toBeNull();
   expect(screen.getByTestId('feed.canvas-live').querySelector('svg')).toBeTruthy();
   expect(screen.getByTestId('feed.item-box').getAttribute('aria-label')).toBe(alt);
+});
+
+it('draws the card of a share, whose box opens the thing and tells the feed where it goes', async () => {
+  const row = homeShares.data.items[0];
+  if (row?.kind !== 'post') throw new Error('missing share');
+  const open = vi.fn();
+  renderWithProviders(<Item row={row} onOpenItem={open} />);
+  const href = row.post.post.shared?.href;
+  const card = await screen.findByRole('link', { name: /Voted yes|voted yes/u });
+  fireEvent.click(card);
+  // A second press would be a like, so the first one waits for it.
+  await waitFor(() => {
+    expect(open.mock.calls).toEqual([[row.item.id, null, href]]);
+  });
+  // The words of the share stand under its card, and its comments open the post.
+  expect(screen.getAllByText('This is the bridge on my way to work.').length).toBeGreaterThan(0);
 });
 
 it('opens comments once with the feed item before following the post link', () => {

@@ -26,6 +26,7 @@ import {
   userSuggestion,
 } from '@/lib/optimistic-feed.fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { fixtureSharePost, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 
 import { createHomeBinders } from './home-binders';
@@ -120,6 +121,7 @@ describe('home.build', () => {
     const rows: [string, ReturnType<typeof homeItemKind>][] = [
       ['post', 'post'],
       ['repost', 'post'],
+      ['share', 'post'],
       ['office_share', 'office'],
       ['run_against', 'office'],
       ['sleeper_win', 'office'],
@@ -154,6 +156,16 @@ describe('home.build', () => {
     };
     const built = buildHomeItems([open, closed], VIEWER_ID, NO_BLOCKS, BINDERS);
     expect(built.map((each) => each.item)).toEqual([open]);
+  });
+
+  it('a share is a post, whose card opens the thing and whose own page is the post', () => {
+    const post = fixtureSharePost(postBy(31).id, sharedVote, { author: AUTHOR });
+    const item: FeedItem = { ...postItem(0, post), type: 'share' };
+    const [built] = buildHomeItems([item], VIEWER_ID, NO_BLOCKS, BINDERS);
+    if (built?.kind !== 'post') throw new Error('expected a post');
+    expect(built.post.post).toBe(post);
+    expect(openPathFor(item, null)).toBe(`/p/${post.id}`);
+    expect(boxHrefFor(item)).toBe(sharedVote.href);
   });
 
   it('drops an office share with no office', () => {

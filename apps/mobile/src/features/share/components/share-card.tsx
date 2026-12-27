@@ -1,12 +1,5 @@
-import { canvasColorsFrom } from '@citizenrun/cards';
-import {
-  APP_PICTURES,
-  buildSharedCard,
-  sharedCardAlt,
-  SharedCardCanvas,
-} from '@citizenrun/cards/shared';
 import type { SharedThing } from '@citizenrun/shared';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -18,9 +11,10 @@ import { elevationStyle } from '@/ui/elevation';
 import { useFontsReady } from '@/ui/fonts';
 import { motion, useRise, useSpringScale } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { color, issue, radius } from '@/ui/tokens';
+import { radius } from '@/ui/tokens';
 
 import { SHARE_TEST_IDS } from './share-test-ids';
+import { SharedCanvas, sharedAlt } from './shared-look';
 import { useShareT } from './use-share-t';
 
 /** Every card is four wide by five high. */
@@ -29,23 +23,12 @@ const CLIP: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 
 /** The card as followers will see it. A canvas is never drawn in a fallback face. */
 function Drawn({ shared, width }: { shared: SharedThing; width: number }): JSX.Element {
-  const theme = useTheme();
   const { t, locale } = useShareT();
   const now = useNow();
-  const { model, alt } = useMemo(() => {
-    const ctx = { locale, now };
-    return {
-      model: buildSharedCard(shared, t, ctx, APP_PICTURES),
-      alt: sharedCardAlt(shared, t, ctx),
-    };
-  }, [shared, t, locale, now]);
-  const colors = useMemo(
-    () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
-    [theme],
-  );
+  const alt = sharedAlt(shared, t, { locale, now });
   return (
     <View role="img" aria-label={alt} testID={SHARE_TEST_IDS.card} style={CLIP}>
-      <SharedCardCanvas model={model} colors={colors} width={width} />
+      <SharedCanvas shared={shared} width={width} drawing="card" />
     </View>
   );
 }

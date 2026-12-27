@@ -17,6 +17,8 @@ import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
+import { SharedThingBox } from '@/features/share';
+import { sharedOf } from '@/lib/shared-of';
 import type { OfficeEntry, PostEntry, SuggestionEntry } from '@/lib/view-models/common.types';
 import { useIsActiveVideo } from '@/ui/components/list';
 import { MediaCarousel } from '@/ui/components/media-carousel';
@@ -135,14 +137,20 @@ function PostMedia({
   canPlay,
   data,
   t,
+  onOpenThing,
 }: {
   entry: PostEntry;
   canPlay: boolean;
   data: HomeData;
   t: TFunction;
+  /** Told that the page of a shared thing is opened, before it is. */
+  onOpenThing: (href: string) => void;
 }): JSX.Element {
   const media = presentPostMedia(entry.post, t);
   const active = useIsActiveVideo(media.kind === 'video' ? media.source.key : '');
+  const shared = sharedOf(entry.post);
+  if (shared !== null && media.kind !== 'state')
+    return <SharedThingBox shared={shared} onOpenThing={onOpenThing} testID="feed.item-media" />;
   switch (media.kind) {
     case 'photos':
       return (
@@ -197,7 +205,17 @@ export function FeedItemView({
   };
   if (row.kind === 'own' || row.kind === 'post') {
     const props = presentPostCard(row.post, t, ctx, {
-      media: <PostMedia entry={row.post} canPlay={canPlay} data={data} t={t} />,
+      media: (
+        <PostMedia
+          entry={row.post}
+          canPlay={canPlay}
+          data={data}
+          t={t}
+          onOpenThing={(href) => {
+            if (row.kind === 'post') data.onOpenItem(key, null, href);
+          }}
+        />
+      ),
       onOpenMenu,
       place: 'feed',
       testID: 'feed.item',

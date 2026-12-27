@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
+import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { shareFake } from '@/test/platform/share';
@@ -12,7 +13,6 @@ import { WithTestClient } from '@/test/render-hook';
 import { ToastHost } from '@/ui/components/toast';
 
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { sharedOffice } from '../view-models/share-sheet.fixtures';
 import { openShare, resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';

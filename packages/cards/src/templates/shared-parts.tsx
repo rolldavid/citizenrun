@@ -19,7 +19,6 @@ import { capitals } from '../regions/kicker.tsx';
 
 export const LEFT = CANVAS.margin;
 export const RIGHT = CANVAS.width - CANVAS.margin;
-const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 const GROUND = { x: 0, y: 0, width: CANVAS.width, height: CANVAS.height } as const;
 
 /** The last baseline of the small lines, and the step between them. */
@@ -36,12 +35,18 @@ export type TextLine = {
 };
 
 /** The root of a card, `width` wide, at 4:5. */
-export function SharedRoot(props: { width: number; children: ReactNode }): JSX.Element {
+export function SharedRoot(props: {
+  width: number;
+  /** In canvas units; the whole canvas without it. */
+  height?: number;
+  children: ReactNode;
+}): JSX.Element {
+  const { height = CANVAS.height } = props;
   return (
     <Svg
       width={props.width}
-      height={round1((props.width * CANVAS.height) / CANVAS.width)}
-      viewBox={VIEW_BOX}
+      height={round1((props.width * height) / CANVAS.width)}
+      viewBox={`0 0 ${String(CANVAS.width)} ${String(height)}`}
       {...svgRootProps()}
     >
       {props.children}

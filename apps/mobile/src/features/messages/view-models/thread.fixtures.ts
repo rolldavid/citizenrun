@@ -8,6 +8,14 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
+import {
+  fixtureSharePost,
+  sharedHeld,
+  sharedMoney,
+  sharedOffice,
+  sharedPerson,
+  sharedVote,
+} from '@/ui/present/shared-thing.fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -588,6 +596,25 @@ export const threadSharedKinds: ThreadViewModel = ready(
         index % 2 === 0 ? DANA : JO,
         {
           shared,
+        },
+      ),
+    ),
+  ),
+);
+
+/** Posts that share a thing: each is the thing's own words and picture. */
+export const threadShares: ThreadViewModel = ready(
+  data(
+    conversation(SHARED_ID, DANA),
+    DANA,
+    [sharedVote, sharedMoney, sharedPerson, sharedOffice, sharedHeld].map((shared, index) =>
+      message(
+        SHARED_ID,
+        `2026-11-16T18:2${String(index)}:00.000Z`,
+        81 + index,
+        index % 2 === 0 ? DANA : JO,
+        {
+          shared: { type: 'post', post: fixtureSharePost(fixtureId(470 + index), shared) },
         },
       ),
     ),

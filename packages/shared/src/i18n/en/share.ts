@@ -46,6 +46,10 @@ export const share = {
   offline: 'You are offline. Nothing is lost.',
   // No answer came in time.
   unknown: "We don't know yet if it was shared. Try again to find out. It is never shared twice.",
+  // Names a tile of a grid until its card's own words have come.
+  tile: 'What {{name}} shared',
+  // In a thread, under the words of a shared card.
+  by: 'Shared by @{{handle}}',
   // In a thread, for something shared that this version of the app does not know.
   unknownItem: 'This version of the app cannot show this yet.',
   done: 'Shared with your followers',

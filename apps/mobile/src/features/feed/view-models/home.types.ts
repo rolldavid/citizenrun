@@ -17,7 +17,11 @@ import type { ViewState } from '@/lib/view-state';
 // SCR-home: the feed.
 
 export type HomeItem =
-  | { kind: 'post'; item: Extract<FeedItem, { type: 'post' | 'repost' }>; post: PostEntry }
+  | {
+      kind: 'post';
+      item: Extract<FeedItem, { type: 'post' | 'repost' | 'share' }>;
+      post: PostEntry;
+    }
   | {
       kind: 'office';
       item: Extract<

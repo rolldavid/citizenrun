@@ -1,7 +1,8 @@
 import type { SharePreview } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { sharedOffice, sharedPerson } from './share-sheet.fixtures';
+import { sharedOffice, sharedPerson } from '@/ui/present/shared-thing.fixtures';
+
 import { initialShareSheetState, shareSheetReducer } from './share-sheet.state';
 
 const ANSWER: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };

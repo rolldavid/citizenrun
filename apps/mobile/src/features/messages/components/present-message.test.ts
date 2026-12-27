@@ -89,6 +89,7 @@ function ctx(fields: Partial<BubbleCtx> = {}): BubbleCtx {
     zone: ZONE,
     otherName: 'Dana Okafor',
     linksAllowed: true,
+    sharedWords: null,
     onOpenMenu: noop,
     onBlock: noop,
     ...fields,

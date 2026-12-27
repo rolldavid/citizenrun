@@ -15,7 +15,14 @@ import { paintOf, useCanvasId } from '../primitives/gradients.tsx';
 import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { PlatePicture } from './plate-picture.tsx';
-import { RoundPicture, SharedRoot, stackText, TextLines, WashGround } from './shared-parts.tsx';
+import {
+  fitLines,
+  RoundPicture,
+  SharedRoot,
+  stackText,
+  TextLines,
+  WashGround,
+} from './shared-parts.tsx';
 import type { TextLine } from './shared-parts.tsx';
 import { Sign } from './shared-statement.tsx';
 
@@ -24,7 +31,6 @@ import { Sign } from './shared-statement.tsx';
 
 const EDGE = 84;
 const WIDTH = CANVAS.width - 2 * EDGE;
-const BOTTOM = CANVAS.height - EDGE;
 /** The title's cap top, and its line step as a share of its size. */
 const TITLE = { capTop: 100, leading: 1.02 } as const;
 /** The line under a title: the room over it and its line step. */
@@ -32,14 +38,19 @@ const LINE = { gap: 58, leading: 1.14 } as const;
 /** The picture at the foot, the least it is drawn at, and the room over it. */
 const PICTURE = { size: 560, min: 300, over: 64 } as const;
 const PLATE_INSET = 0.09;
-/** The most height a poster's title takes, so the line under it always has its place. */
-const POSTER_ROOM = 960;
+/** What a poster keeps free under its title, so the line under it always has its place. */
+const POSTER_KEEPS = 390;
 /** The round picture at the head of a statement, the gap to the words, the room between two, and the sign at its foot. */
 const BYLINE = { size: 240, gap: 44, under: 34, sign: 240 } as const;
 /** The least room over and under a statement's sentence. */
 const SAY_CLEAR = 64;
 /** A person's own round picture. */
-const PORTRAIT = { size: 520, under: 84 } as const;
+const PORTRAIT = { size: 520, square: 400, under: 84 } as const;
+/**
+ * A statement in a square, which a phone draws three of beside each other: the picture and the sign
+ * at the two upper corners, the room round the sentence, and the words at the foot.
+ */
+const SQUARE = { picture: 260, clear: 48, under: 44 } as const;
 
 type Placed = {
   size: number;
@@ -105,16 +116,22 @@ function Title(props: { title: Placed; fill: string }): JSX.Element {
   );
 }
 
-type ThumbProps<M> = { model: M; colors: CanvasColors; id: string };
+/** `height` is the cell's in canvas units: 4:5, or as tall as it is wide. */
+type ThumbProps<M> = { model: M; colors: CanvasColors; id: string; height: number };
+
+function movedBy<L extends { baseline: number }>(lines: readonly L[], shift: number): L[] {
+  return lines.map((each) => ({ ...each, baseline: round1(each.baseline + shift) }));
+}
 
 function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
-  const { model, colors, id } = props;
-  const title = layoutTitle(model.title, 'bold', TITLE.capTop, POSTER_ROOM);
+  const { model, colors, id, height } = props;
+  const bottom = height - EDGE;
+  const title = layoutTitle(model.title, 'bold', TITLE.capTop, height - POSTER_KEEPS);
   const under = model.tileLine === null ? null : lineUnder(model.tileLine, title.foot, 1);
-  const room = BOTTOM - (under?.foot ?? title.foot) - PICTURE.over;
+  const room = bottom - (under?.foot ?? title.foot) - PICTURE.over;
   const size = Math.floor(Math.min(PICTURE.size, room));
   const x = CANVAS.width - EDGE - size;
-  const y = BOTTOM - size;
+  const y = bottom - size;
   return (
     <>
       <PosterGround colors={colors} id={id} />
@@ -144,7 +161,8 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
 
 /** The person and how they stand to the office, then the sentence, then what it is about. */
 function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
-  const { model, colors, id } = props;
+  const { model, colors, id, height } = props;
+  const bottom = height - EDGE;
   const { person, tile, matter } = model;
   const picture = { x: EDGE, y: EDGE, size: BYLINE.size };
   const besideX = EDGE + BYLINE.size + BYLINE.gap;
@@ -169,7 +187,7 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
         );
   const who = [...name.lines, ...(standing?.lines ?? [])];
   const whoAt = picture.y + (picture.size - (standing?.foot ?? name.foot)) / 2;
-  const sign = { x: EDGE, y: BOTTOM - BYLINE.sign, size: BYLINE.sign };
+  const sign = { x: EDGE, y: bottom - BYLINE.sign, size: BYLINE.sign };
   const line =
     tile.line === null
       ? null
@@ -179,8 +197,6 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
   const said = layoutTitle(model.title, 'title', 0, sign.y - SAY_CLEAR - from);
   const saidAt = from + (sign.y - SAY_CLEAR - from - said.foot) / 2;
   const ink = { ink: colors.text, secondary: colors.textSecondary };
-  const moved = (lines: readonly TextLine[], shift: number): TextLine[] =>
-    lines.map((each) => ({ ...each, baseline: round1(each.baseline + shift) }));
   return (
     <>
       <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.behindHead} />
@@ -191,17 +207,8 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
         ground={paintOf(`${id}w`)}
         gradientId={`${id}f`}
       />
-      <TextLines lines={moved(who, whoAt)} x={besideX} {...ink} />
-      <Title
-        title={{
-          ...said,
-          lines: said.lines.map((each) => ({
-            ...each,
-            baseline: round1(each.baseline + saidAt),
-          })),
-        }}
-        fill={colors.text}
-      />
+      <TextLines lines={movedBy(who, whoAt)} x={besideX} {...ink} />
+      <Title title={{ ...said, lines: movedBy(said.lines, saidAt) }} fill={colors.text} />
       <Sign
         sign={matter.sign}
         at={sign}
@@ -209,16 +216,79 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
         ground={colors.surface}
         gradientId={`${id}a`}
       />
-      <TextLines lines={moved(line?.lines ?? [], lineAt)} x={besideX} {...ink} />
+      <TextLines lines={movedBy(line?.lines ?? [], lineAt)} x={besideX} {...ink} />
+    </>
+  );
+}
+
+/** The person and what it is about side by side, the sentence, and what makes it true at the foot. */
+function StatementSquare(props: ThumbProps<SharedStatementModel>): JSX.Element {
+  const { model, colors, id, height } = props;
+  const { person, tile, matter, figure } = model;
+  const size = SQUARE.picture;
+  const words: TextLine[] = [];
+  let foot = 0;
+  // The day of a vote is left to the card; the last day of a sum's reports is not.
+  for (const text of [tile.standing, figure ? tile.line : null]) {
+    if (text === null) continue;
+    const block = stackText(
+      text,
+      {
+        size: fitLines(text, 'medium', CANVAS.type.shared.squareLine, WIDTH, 1),
+        face: 'medium',
+        tone: 'strong',
+        leading: LINE.leading,
+      },
+      foot === 0 ? 0 : foot + SQUARE.under,
+      WIDTH,
+      1,
+    );
+    words.push(...block.lines);
+    foot = block.foot;
+  }
+  const wordsAt = height - EDGE - foot;
+  const from = EDGE + size + SQUARE.clear;
+  const room = (foot === 0 ? height - EDGE : wordsAt - SQUARE.clear) - from;
+  const said = layoutTitle(model.title, 'title', 0, room);
+  return (
+    <>
+      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.behindHead} />
+      <RoundPicture
+        face={person}
+        x={EDGE}
+        y={EDGE}
+        size={size}
+        colors={colors}
+        ground={paintOf(`${id}w`)}
+        gradientId={`${id}f`}
+      />
+      <Sign
+        sign={matter.sign}
+        at={{ x: CANVAS.width - EDGE - size, y: EDGE, size }}
+        colors={colors}
+        ground={colors.surface}
+        gradientId={`${id}a`}
+      />
+      <Title
+        title={{ ...said, lines: movedBy(said.lines, from + (room - said.foot) / 2) }}
+        fill={colors.text}
+      />
+      <TextLines
+        lines={movedBy(words, wordsAt)}
+        x={EDGE}
+        ink={colors.textSecondary}
+        secondary={colors.textSecondary}
+      />
     </>
   );
 }
 
 function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
-  const { model, colors, id } = props;
-  const title = layoutTitle(model.face.name, 'title', EDGE + PORTRAIT.size + PORTRAIT.under);
+  const { model, colors, id, height } = props;
+  const size = height < CANVAS.height ? PORTRAIT.square : PORTRAIT.size;
+  const title = layoutTitle(model.face.name, 'title', EDGE + size + PORTRAIT.under);
   const step = LINE.leading * CANVAS.type.shared.thumbLine;
-  const lines = Math.min(2, Math.floor((BOTTOM - title.foot - LINE.gap) / step));
+  const lines = Math.min(2, Math.floor((height - EDGE - title.foot - LINE.gap) / step));
   const under =
     model.tileLine === null || lines < 1 ? null : lineUnder(model.tileLine, title.foot, lines);
   return (
@@ -228,7 +298,7 @@ function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
         face={model.face}
         x={EDGE}
         y={EDGE}
-        size={PORTRAIT.size}
+        size={size}
         colors={colors}
         ground={paintOf(`${id}w`)}
         gradientId={`${id}f`}
@@ -255,32 +325,41 @@ function QuietThumb(props: ThumbProps<SharedQuietModel>): JSX.Element {
 }
 
 function Body(props: ThumbProps<SharedCardModel>): JSX.Element {
-  const { model, colors, id } = props;
+  const { model, ...rest } = props;
   switch (model.kind) {
     case 'poster':
-      return <PosterThumb model={model} colors={colors} id={id} />;
+      return <PosterThumb model={model} {...rest} />;
     case 'statement':
-      return <StatementThumb model={model} colors={colors} id={id} />;
+      return rest.height < CANVAS.height ? (
+        <StatementSquare model={model} {...rest} />
+      ) : (
+        <StatementThumb model={model} {...rest} />
+      );
     case 'person':
-      return <PersonThumb model={model} colors={colors} id={id} />;
+      return <PersonThumb model={model} {...rest} />;
     case 'quiet':
-      return <QuietThumb model={model} colors={colors} id={id} />;
+      return <QuietThumb model={model} {...rest} />;
     default:
       return assertNever(model);
   }
 }
 
-/** A shared thing's tile in a grid, as a 4:5 canvas `width` wide. Its cell carries the description. */
+/**
+ * A shared thing's tile in a grid, `width` wide: 4:5, or a square for a grid of squares. Its cell
+ * carries the description.
+ */
 export const SharedThumbnailCanvas = memo(function SharedThumbnailCanvas(props: {
   model: SharedCardModel;
   colors: CanvasColors;
   width: number;
+  square?: boolean;
 }): JSX.Element {
-  const { model, colors, width } = props;
+  const { model, colors, width, square = false } = props;
+  const height = square ? CANVAS.width : CANVAS.height;
   const id = useCanvasId();
   return (
-    <SharedRoot width={width}>
-      <Body model={model} colors={colors} id={id} />
+    <SharedRoot width={width} height={height}>
+      <Body model={model} colors={colors} id={id} height={height} />
     </SharedRoot>
   );
 });

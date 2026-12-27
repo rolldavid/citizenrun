@@ -48,6 +48,9 @@
     "node_modules/maplibre-gl/",
     "node_modules/@cantoo/pdf-lib/",
     "packages/shared/src/forms/",
+    "packages/cards/src/shared.ts",
+    "packages/cards/src/model/shared-card.ts",
+    "apps/mobile/src/features/share/components/share-sheet.tsx",
     "apps/mobile/src/ui/components/composer.tsx",
     "apps/mobile/src/ui/components/cropper.tsx",
     {

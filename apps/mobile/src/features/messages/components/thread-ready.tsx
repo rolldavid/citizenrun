@@ -5,8 +5,10 @@ import type { JSX, ReactElement, RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { useSharedWords } from '@/features/share';
 import { SafetyOverlays } from '@/features/safety';
 import { useNow } from '@/lib/now';
+import { sharedOf } from '@/lib/shared-of';
 import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
@@ -174,6 +176,11 @@ export function ReadyThread({
   const otherId = other.user.id;
   const otherHandle = other.user.handle;
   const openBlock = block.onOpen;
+  const sharedWords = useSharedWords(
+    messages.items.some(({ message: { shared } }) =>
+      shared?.type === 'post' && shared.post !== null ? sharedOf(shared.post) !== null : false,
+    ),
+  );
   const ctx = useMemo<BubbleCtx>(
     () => ({
       t,
@@ -182,6 +189,7 @@ export function ReadyThread({
       zone,
       otherName,
       linksAllowed: composer.linksAllowed,
+      sharedWords,
       onOpenMenu: openBubbleMenu,
       onBlock: () => {
         openBlock({ userId: otherId, handle: otherHandle });
@@ -194,6 +202,7 @@ export function ReadyThread({
       zone,
       otherName,
       composer.linksAllowed,
+      sharedWords,
       openBubbleMenu,
       openBlock,
       otherId,
