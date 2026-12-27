@@ -184,7 +184,8 @@ export function stripPeachFileTitleLine(csvText: string): string | null {
 
     let parsedRow: string[][];
     try {
-      parsedRow = parse<string[]>(trimmed, {
+      parsedRow = parse(trimmed, {
+        columns: false,
         relax_column_count: true,
         relax_quotes: true,
         trim: true,
