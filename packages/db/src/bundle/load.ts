@@ -33,6 +33,7 @@ import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
+import { dropStagedSeatless } from './result-changeover.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
@@ -433,6 +434,8 @@ export async function loadBundle(
   // staging fall back to nested loops that scan the staged file once per row.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
 
+  await dropStagedSeatless(db, bundleId);
+
   // Before anything is written: the live rows are still the old ones (PIPE-loader-change-events).
   const notices = await detectDeadlineChanges(db, bundleId, prepared.manifest, opts.now, opts.log);
   const ends = await detectGovernmentEnds(db, bundleId, prepared.manifest, opts.log);
@@ -443,6 +446,7 @@ export async function loadBundle(
       db,
       bundleId,
       today,
+      localDateTimeIn('UTC', opts.now).date,
       contactPointCounts(prepared),
       officesLeftOut,
     );

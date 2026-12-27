@@ -463,6 +463,35 @@ describe('the open-seat rule', () => {
     expect(said).toEqual(OPEN_SEAT_CASES.map(({ name, reason }) => [name, reason]));
   });
 
+  it('a holder who won either of two seats of the last day awaits the next choice', async () => {
+    const db = getTestDb();
+    const { id: officeId } = await insertOffice(db, { seats: 1, seatsKnown: true, bodySize: null });
+    const names = { name: 'Tim Fixture', firstName: 'Tim', lastName: 'Fixture' };
+    const { id: personId } = await insertPerson(db, names);
+    await insertOfficeholder(db, { officeId, personId, since: '2019-01-07', notRunning: true });
+    const wonBy = (seat: string, name: string) =>
+      insertResult(db, {
+        officeId,
+        electionDate: '2026-11-03',
+        seat,
+        candidates: [{ name, party: null, votes: 60, winner: true }],
+      });
+    const openSeat = async () => {
+      const [row] = await officeSummaryRows(db, {
+        officeIds: [officeId],
+        viewerId: null,
+        singleIssueId: null,
+        todayPagoPago: PAGO_PAGO,
+        now: NOW,
+      });
+      return row?.openSeat;
+    };
+    await wonBy('ward-1', 'Someone Else');
+    expect(await openSeat()).toBeNull();
+    await wonBy('ward-2', 'Tim Fixture');
+    expect(await openSeat()).toBe('not_running');
+  });
+
   it('every read of the list holds the offices whose own answer says open, and no other', async () => {
     const db = getTestDb();
     const { offices, districtId, state } = await world(db);

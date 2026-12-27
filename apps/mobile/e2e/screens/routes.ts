@@ -4155,6 +4155,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-incoming-runoff',
+    path: '/dev/screens/office-slug/officeIncomingRunoff',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-result-seats',
+    path: '/dev/screens/office-slug/officeResultSeats',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-incoming-alone',
     path: '/dev/screens/office-slug/officeIncomingAlone',
     auth: 'none',

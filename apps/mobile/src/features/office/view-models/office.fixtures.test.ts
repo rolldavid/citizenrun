@@ -71,6 +71,8 @@ describe('the office fixtures', () => {
         'officeIncoming',
         'officeIncomingBegan',
         'officeIncomingBoard',
+        'officeIncomingRunoff',
+        'officeResultSeats',
         'officeIncomingAlone',
         'officeContactPoints',
         'officeContactMany',

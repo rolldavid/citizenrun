@@ -168,6 +168,24 @@ describe('a holder who is not in the next race', () => {
     expect(await leaving()).toBeNull();
   });
 
+  it('is said of the winner of either of two seats of one day', async () => {
+    await holder({ termEnd: null });
+    const day = { officeId, electionDate: LAST_VOTE, kind: 'general' as const };
+    const won = (name: string) => [{ name, party: null, votes: 90, winner: true }];
+    await insertResult(testApp.deps.db, {
+      ...day,
+      seat: 'ward-1',
+      candidates: won('WREN TATE'),
+    });
+    expect(await leaving()).toBeNull();
+    await insertResult(testApp.deps.db, {
+      ...day,
+      seat: 'ward-2',
+      candidates: won('ALMA B. REYES'),
+    });
+    expect(await leaving()).toMatchObject({ reason: 'term_limited' });
+  });
+
   it('is said nothing of by a count of ours that is past the limit', async () => {
     await holder({ since: '2011-01-03' });
     expect(await leaving()).toBeNull();
