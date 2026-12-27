@@ -214,7 +214,7 @@ describe('Utah, the merged template', () => {
       ['state-house', 'ut_legislature', 'ut_qpp', 2, [['A', 2, 2022]]],
     ]);
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 56],
+      ['county', 'county', 61],
       ['municipality', 'city', 6],
       ['school-district', 'school_district', 1],
     ]);
@@ -288,13 +288,17 @@ describe('Utah, the merged template', () => {
       [`${county} County Surveyor`, 'county-row-other', 1, false],
       [`${county} County Treasurer`, 'county-treasurer', 1, false],
     ];
-    // 17-62-201(2): three commissioners; 17-66-102: the elected officers.
+    // 17-62-201(2): three commissioners; 17-66-104: Piute consolidates Clerk/Auditor and
+    // Recorder/Treasurer and elects no standalone auditor, surveyor, or treasurer.
     expect(rows(r, PIUTE_COUNTY)).toEqual(
       (
         [
-          ...officers('Piute'),
+          ['Piute County Assessor', 'county-assessor', 1, false],
           ['Piute County Attorney', 'district-attorney', 1, false],
+          ['Piute County Clerk/Auditor', 'county-clerk', 1, false],
           ['Piute County Commission', 'county-commission', 3, false],
+          ['Piute County Recorder/Treasurer', 'county-row-other', 1, false],
+          ['Piute County Sheriff', 'sheriff', 1, false],
         ] as Row[]
       ).sort(byTitle),
     );
@@ -318,17 +322,22 @@ describe('Utah, the merged template', () => {
         ] as Row[]
       ).sort(byTitle),
     );
-    // Morgan County: five commission seats (At-Large A/B and Districts 1-3), no executive.
+    // Morgan County: five commission seats (At-Large A/B and Districts 1-3), no executive,
+    // consolidated Clerk/Auditor, and no surveyor.
     expect(rows(r, MORGAN_COUNTY)).toEqual(
       (
         [
-          ...officers('Morgan'),
+          ['Morgan County Assessor', 'county-assessor', 1, false],
           ['Morgan County Attorney', 'district-attorney', 1, false],
+          ['Morgan County Clerk/Auditor', 'county-clerk', 1, false],
           ['Morgan County Commission, At-Large A', 'county-commission', 1, false],
           ['Morgan County Commission, At-Large B', 'county-commission', 1, false],
           ['Morgan County Commission, District 1', 'county-commission', 1, false],
           ['Morgan County Commission, District 2', 'county-commission', 1, false],
           ['Morgan County Commission, District 3', 'county-commission', 1, false],
+          ['Morgan County Recorder', 'county-row-other', 1, false],
+          ['Morgan County Sheriff', 'sheriff', 1, false],
+          ['Morgan County Treasurer', 'county-treasurer', 1, false],
         ] as Row[]
       ).sort(byTitle),
     );
@@ -473,14 +482,25 @@ describe('Utah, the merged template', () => {
     // 17-66-202(2)(b): the clerk, auditor, sheriff and attorneys from 2014, the treasurer,
     // recorder, surveyor and assessor from 2020 (one six-year term from 2014), each every fourth
     // year; the commissions' seat years are each county's (no contest).
-    for (const office of ['Sheriff', 'Clerk', 'Auditor', 'Attorney']) {
+    for (const office of ['Sheriff', 'Clerk/Auditor', 'Attorney']) {
       expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
         ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
         ...elected(COUNTY_PARTIES, '2030-06-25', '2030-11-05'),
       ]);
     }
-    for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
+    for (const office of ['Recorder/Treasurer', 'Assessor']) {
       expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(
+        elected(COUNTY_PARTIES, '2028-06-27', '2028-11-07'),
+      );
+    }
+    for (const office of ['Sheriff', 'Clerk', 'Auditor', 'District Attorney']) {
+      expect(datesOf(counties, SALT_LAKE_COUNTY, `Salt Lake County ${office}`), office).toEqual([
+        ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
+        ...elected(COUNTY_PARTIES, '2030-06-25', '2030-11-05'),
+      ]);
+    }
+    for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
+      expect(datesOf(counties, SALT_LAKE_COUNTY, `Salt Lake County ${office}`), office).toEqual(
         elected(COUNTY_PARTIES, '2028-06-27', '2028-11-07'),
       );
     }

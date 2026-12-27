@@ -206,15 +206,16 @@ describe('Oregon, the merged template', () => {
       ['Oregon State Treasurer', 'state-treasurer', 1, false, STATE_DISTRICT],
     ]);
 
-    // Counties: Marion's board of three (203.240(1)(b)) and the four officers of 204.005(1) with
-    // the district attorney (8.610); Harney's county court (a judge and two commissioners, 203.111);
-    // Multnomah's charter board on the placeholder entry, and only the district attorney beside it.
+    // Counties: Marion's board of three (203.240(1)(b)), the four officers of 204.005(1), district
+    // attorney (8.610), and justice of the peace (51.210); Harney's county court plus justice of
+    // the peace; Multnomah's charter board placeholder plus Auditor, District Attorney, and Sheriff.
     const marion = 'tiger:county:41047';
     expect(rows(capture('counties'), MARION)).toEqual([
       ['Marion County Assessor', 'county-assessor', 1, false, marion],
       ['Marion County Board of Commissioners', 'county-commission', 3, false, marion],
       ['Marion County Clerk', 'county-clerk', 1, false, marion],
       ['Marion County District Attorney', 'district-attorney', 1, false, marion],
+      ['Marion County Justice of the Peace', 'justice-of-the-peace', 1, false, marion],
       ['Marion County Sheriff', 'sheriff', 1, false, marion],
       ['Marion County Treasurer', 'county-treasurer', 1, false, marion],
     ]);
@@ -225,13 +226,16 @@ describe('Oregon, the merged template', () => {
       ['Harney County Court, Commissioners', 'county-commission', 2, false, harney],
       ['Harney County District Attorney', 'district-attorney', 1, false, harney],
       ['Harney County Judge', 'county-executive', 1, false, harney],
+      ['Harney County Justice of the Peace', 'justice-of-the-peace', 1, false, harney],
       ['Harney County Sheriff', 'sheriff', 1, false, harney],
       ['Harney County Treasurer', 'county-treasurer', 1, false, harney],
     ]);
     const multnomah = 'tiger:county:41051';
     expect(rows(capture('counties'), MULTNOMAH)).toEqual([
+      ['Multnomah County Auditor', 'county-row-other', 1, false, multnomah],
       ['Multnomah County Board of Commissioners', 'county-commission', 1, true, multnomah],
       ['Multnomah County District Attorney', 'district-attorney', 1, false, multnomah],
+      ['Multnomah County Sheriff', 'sheriff', 1, false, multnomah],
     ]);
 
     // Municipal: Portland's charter offices (four districts of three councilors, charter 2-102);
