@@ -515,7 +515,11 @@ function findUnit(
       (rule.unit_kind === 'city' || rule.unit_kind === 'township')
     ) {
       const altKind: InventoryUnitKind = rule.unit_kind === 'city' ? 'township' : 'city';
-      const rawText = `${group.officeText} ${name}`;
+      // Slash-combined "City/Town" labels apply to both consolidated cities and towns.
+      const rawText = `${group.officeText} ${name}`.replace(
+        /\b(?:city\s*\/\s*town|town\s*\/\s*city)\b/giu,
+        ' ',
+      );
       const explicitConflict =
         (altKind === 'township' && /\bcity\b/iu.test(rawText)) ||
         (altKind === 'city' && /\btown(?:ship)?\b/iu.test(rawText));

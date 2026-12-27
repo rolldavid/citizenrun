@@ -274,4 +274,75 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     const result = await readCtSotsRegister(ctx, { slugs: ['towns---a-b'] });
     expect(result.kind).toBe('refused');
   });
+
+  it('parses newly modeled elected CT town boards including library, police/fire, sewer/water, and town council', () => {
+    const html = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <h2>KENT. Litchfield County.</h2>
+      <p>TOWN OFFICERS.--Board of Selectmen 1st.--First Selectman, Martin Lindenmayer [R]; Glenn Sanchez [D]; Lynn Harrington [D].
+      Town Plan and Zoning.--Wesley Wyrick [D]; Darrell Cherniske [R].
+      Zoning Board of Appeals.--Anne Bisenius [D]; Daniel Murray [R].
+      Water Pollution Control Authority.--John Casey [R]; Vincent Roberti [D].</p>
+      <h2>ASHFORD. Windham County.</h2>
+      <p>TOWN OFFICERS.--Library Directors.--Alice Brown [D]; David Clark [R].
+      Police Commissioners.--Ellen Diaz [R]; Frank Evans [D].</p>
+      <h2>GLASTONBURY. Hartford County.</h2>
+      <p>TOWN OFFICERS.--Town Council.--Thomas Gullotta [D]; Kurt Cavanaugh [R]; Jennifer Wang [D].</p>
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(html, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---k-l`,
+      readOn: '2026-12-27',
+    });
+    const summary = parsed.rows.map((r) => [
+      r.unit.name,
+      r.officeTitle,
+      r.bodyName,
+      r.holder?.full,
+    ]);
+
+    expect(summary).toContainEqual([
+      'Kent',
+      'First Selectman',
+      'Board of Selectmen',
+      'Martin Lindenmayer',
+    ]);
+    expect(summary).toContainEqual(['Kent', 'Selectman', 'Board of Selectmen', 'Glenn Sanchez']);
+    expect(summary).toContainEqual([
+      'Kent',
+      'Planning and Zoning Commission Member',
+      'Planning and Zoning Commission',
+      'Wesley Wyrick',
+    ]);
+    expect(summary).toContainEqual([
+      'Kent',
+      'Zoning Board of Appeals Member',
+      'Zoning Board of Appeals',
+      'Anne Bisenius',
+    ]);
+    expect(summary).toContainEqual([
+      'Kent',
+      'Sewer and Water Commission Member',
+      'Sewer and Water Commission',
+      'John Casey',
+    ]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Library Board Member',
+      'Library Board',
+      'Alice Brown',
+    ]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Police and Fire Commission Member',
+      'Police and Fire Commission',
+      'Ellen Diaz',
+    ]);
+    expect(summary).toContainEqual([
+      'Glastonbury',
+      'Council Member',
+      'Town Council',
+      'Thomas Gullotta',
+    ]);
+  });
 });

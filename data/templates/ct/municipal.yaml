@@ -791,6 +791,237 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Elected planning and zoning commissions in consolidated cities and Naugatuck
+      # verified from the Connecticut SOTS Register Section VII and 2021-2025 ballots.
+      - key: city-planning-and-zoning-8
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161438
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: &ct-planning-zoning-powers
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any municipality may, by vote of its legislative body, adopt the provisions of this chapter and exercise through a zoning commission the powers granted hereunder.'
+            citation: 'Conn. Gen. Stat. § 8-1(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-planning-and-zoning-9
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:193131
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-planning-and-zoning-10
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:183887
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-planning-and-zoning-15
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161446
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       # Every other city or borough: its council, board of aldermen or warden and burgesses is its
       # charter's or special act's, with no general-law size, so it takes this entry's placeholder
       # office (PIPE-expand step 2).
@@ -931,6 +1162,9 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: 9999
+          # Prospect elects a town council rather than selectmen.
+          exclude_unit_keys:
+            - census:124058
         title: 'Selectman, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -993,6 +1227,223 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Elected boards of selectmen in the 40 towns of 10,000 or more residents whose ballots
+      # elect selectmen beside the first selectman (Conn. Gen. Stat. § 9-188: not more than six
+      # other selectmen); exact charter counts await ballot confirmation.
+      - key: town-selectmen-large
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101706
+            - census:101713
+            - census:101718
+            - census:101730
+            - census:101746
+            - census:124045
+            - census:124047
+            - census:124056
+            - census:124062
+            - census:161455
+            - census:161456
+            - census:161457
+            - census:161459
+            - census:161461
+            - census:161462
+            - census:161464
+            - census:161466
+            - census:161470
+            - census:161474
+            - census:161485
+            - census:161493
+            - census:161495
+            - census:161497
+            - census:161498
+            - census:161500
+            - census:161507
+            - census:161518
+            - census:183944
+            - census:183945
+            - census:183947
+            - census:183950
+            - census:183953
+            - census:184676
+            - census:193133
+            - census:193135
+            - census:193139
+            - census:207640
+            - census:207641
+            - census:211228
+            - census:211229
+        title: 'Selectman, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_147.htm
+            quote: 'The board of selectmen in each town, unless otherwise provided by law, shall provide or may authorize the registrars to provide a suitable room or rooms and voting tabulator booths for holding all elections.'
+            citation: 'Conn. Gen. Stat. § 9-240'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Where the legislative body is the town meeting, approval of the agreement by a majority of the selectmen shall make the agreement valid and binding upon the town and the board of finance shall appropriate or provide whatever funds are necessary to comply with such collective bargaining agreement.'
+            citation: 'Conn. Gen. Stat. § 7-474(b)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      # Elected town councils in the 43 towns whose ballots elect a charter council or legislative
+      # council (Conn. Gen. Stat. §§ 7-193, 9-164); exact seat counts and charter terms vary by
+      # town and await ballot confirmation.
+      - key: town-council
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101706
+            - census:101709
+            - census:101732
+            - census:124046
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124052
+            - census:124057
+            - census:124058
+            - census:124059
+            - census:124060
+            - census:124063
+            - census:161463
+            - census:161466
+            - census:161467
+            - census:161468
+            - census:161470
+            - census:161471
+            - census:161472
+            - census:161473
+            - census:161484
+            - census:161486
+            - census:161487
+            - census:161489
+            - census:161494
+            - census:161496
+            - census:161502
+            - census:161503
+            - census:161509
+            - census:161511
+            - census:161513
+            - census:161519
+            - census:183944
+            - census:183948
+            - census:183954
+            - census:183955
+            - census:189779
+            - census:193134
+            - census:193135
+            - census:201543
+            - census:204164
+            - census:207639
+        title: 'Town council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers:
+          - power: 'rent-tenant-rules'
+            relevance: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_098.htm'
+            quote: 'Any town, city or borough may, and any town, city or borough with a population of twenty-five thousand or more, as determined by the most recent decennial census, shall, through its legislative body, adopt an ordinance that creates a fair rent commission.'
+            citation: 'Conn. Gen. Stat. § 7-148b(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_203.htm'
+            quote: 'Any municipality may, by affirmative vote of its legislative body or, pursuant to subdivision (2) of this subsection, by its board of selectmen, enter into a written agreement, for a period of not more than thirty years, with any party (A) owning or proposing to acquire an interest in real property in such municipality, (B) owning personal property in such municipality, (C) owning or proposing to acquire an interest in air space in such municipality, or (D) who is the lessee of, or who proposes to be the lessee of, air space in such municipality in such a manner that the air space leased or proposed to be leased shall be assessed to the lessee pursuant to section 12-64, fixing the assessment of the personal property, real property or air space which is the subject of the agreement, and all improvements on such real property or in such air space and to be constructed on such real property or in such air space, subject to the provisions of subsection (b) of this section.'
+            citation: 'Conn. Gen. Stat. § 12-65b(a)(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
       # Two to six years, as each town sets (§ 9-189(a)): no term is written.
       - key: town-clerk
         office_type: township-officer
@@ -1628,7 +2079,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Elected board of finance in the 106 November towns whose Register entry lists one
+      # Elected board of finance in the 107 November towns whose Register entry lists one
       # (Conn. Gen. Stat. §§ 7-340, 9-202); board size and stagger vary by town.
       - key: town-board-of-finance
         office_type: township-officer
@@ -1741,6 +2192,7 @@ government_types:
             - census:207640
             - census:207641
             - census:207642
+            - census:207643
             - census:211228
             - census:211229
         title: 'Board of finance member, {jurisdiction}'
@@ -1852,7 +2304,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Elected constables in the 38 November towns whose Register entry lists them
+      # Elected constables in the 39 November towns whose Register entry lists them
       # (Conn. Gen. Stat. § 9-200: not more than seven constables; exact count varies by town).
       - key: town-constables
         office_type: township-officer
@@ -1899,6 +2351,7 @@ government_types:
             - census:183955
             - census:193135
             - census:207642
+            - census:207643
         title: 'Constable, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -1982,6 +2435,2218 @@ government_types:
           quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
           citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected constables in Monroe (2 regular seats; Conn. Gen. Stat. § 9-200).
+      - key: town-constables-2
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:189779
+        title: 'Constable, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town shall elect, at its regular municipal election, unless otherwise provided by law and except as provided in section 9-185, not more than seven constables, except that the town of Groton may elect fourteen constables.'
+            citation: 'Conn. Gen. Stat. § 9-200; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected planning and zoning commissions in 88 towns verified from the
+      # Connecticut SOTS Register Section VII and 2021-2025 municipal ballots.
+      - key: town-planning-and-zoning-3
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:183952
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-4
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124058
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-5
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101709
+            - census:101720
+            - census:101723
+            - census:101727
+            - census:101746
+            - census:124053
+            - census:124061
+            - census:124063
+            - census:124065
+            - census:161475
+            - census:161481
+            - census:161482
+            - census:161497
+            - census:161501
+            - census:161504
+            - census:161508
+            - census:161510
+            - census:161518
+            - census:183943
+            - census:183947
+            - census:184676
+            - census:189779
+            - census:204161
+            - census:207641
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-6
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101718
+            - census:124051
+            - census:161462
+            - census:161465
+            - census:161480
+            - census:161488
+            - census:161490
+            - census:161514
+            - census:207643
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-7
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101730
+            - census:101741
+            - census:101750
+            - census:124048
+            - census:161456
+            - census:161461
+            - census:161472
+            - census:161479
+            - census:161506
+            - census:161516
+            - census:183941
+            - census:183942
+            - census:183946
+            - census:183949
+            - census:184677
+            - census:193133
+            - census:193135
+            - census:193137
+            - census:193139
+            - census:204162
+            - census:204165
+            - census:211229
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-8
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124045
+            - census:161455
+            - census:161511
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-9
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101725
+            - census:124047
+            - census:124064
+            - census:161459
+            - census:161478
+            - census:161486
+            - census:161487
+            - census:161494
+            - census:161515
+            - census:183940
+            - census:183956
+            - census:193136
+            - census:204163
+            - census:207642
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-10
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101716
+            - census:124046
+            - census:124052
+            - census:124056
+            - census:124066
+            - census:161458
+            - census:161492
+            - census:161505
+            - census:183944
+            - census:183945
+            - census:201539
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-11
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161498
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-and-zoning-12
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161500
+            - census:183950
+        title: 'Planning and zoning commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 12
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'Any town, city or borough, unless otherwise provided by special act, may by ordinance or by vote of its legislative body designate its zoning commission or its planning commission as the planning and zoning commission for such municipality, and such commission shall thereupon have all the powers and duties of both a planning commission and a zoning commission and shall supersede any previous planning commission or zoning commission, as the case may be.'
+            citation: 'Conn. Gen. Stat. § 8-4a; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-planning-zoning-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected zoning boards of appeals in 91 towns verified from the
+      # Connecticut SOTS Register Section VII and 2021-2025 municipal ballots.
+      - key: town-zoning-board-of-appeals-4
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101746
+            - census:124045
+            - census:124060
+            - census:161461
+            - census:161480
+            - census:161492
+            - census:161510
+            - census:193138
+            - census:207642
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: &ct-zba-powers
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-zoning-board-of-appeals-5
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101703
+            - census:101709
+            - census:101713
+            - census:101716
+            - census:101720
+            - census:101723
+            - census:101725
+            - census:101727
+            - census:101730
+            - census:101750
+            - census:124046
+            - census:124047
+            - census:124048
+            - census:124052
+            - census:124056
+            - census:124058
+            - census:124061
+            - census:124063
+            - census:124064
+            - census:124065
+            - census:124066
+            - census:161456
+            - census:161458
+            - census:161459
+            - census:161462
+            - census:161465
+            - census:161468
+            - census:161474
+            - census:161478
+            - census:161479
+            - census:161481
+            - census:161483
+            - census:161486
+            - census:161487
+            - census:161489
+            - census:161490
+            - census:161491
+            - census:161494
+            - census:161497
+            - census:161499
+            - census:161501
+            - census:161504
+            - census:161505
+            - census:161506
+            - census:161508
+            - census:161509
+            - census:161511
+            - census:161515
+            - census:161516
+            - census:161518
+            - census:161519
+            - census:183939
+            - census:183940
+            - census:183941
+            - census:183942
+            - census:183945
+            - census:183946
+            - census:183949
+            - census:183952
+            - census:184676
+            - census:184677
+            - census:193133
+            - census:193136
+            - census:193137
+            - census:201539
+            - census:204161
+            - census:204163
+            - census:204165
+            - census:207639
+            - census:207640
+            - census:207643
+            - census:211229
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-zba-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-zoning-board-of-appeals-6
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124051
+            - census:161467
+            - census:161476
+            - census:161482
+            - census:161498
+            - census:183950
+            - census:183953
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-zba-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-zoning-board-of-appeals-7
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:193139
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-zba-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-zoning-board-of-appeals-10
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:183944
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-zba-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-zoning-board-of-appeals-12
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161463
+        title: 'Zoning board of appeals member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 12
+            source_url: https://www.cga.ct.gov/current/pub/chap_124.htm
+            quote: 'In each municipality having a zoning commission there shall be a zoning board of appeals consisting of five regular members and three alternate members, unless otherwise provided by special act.'
+            citation: 'Conn. Gen. Stat. § 8-5(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-zba-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected library boards in 35 towns verified from the
+      # Connecticut SOTS Register Section VII and 2021-2025 municipal ballots.
+      - key: town-library-board-5
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101703
+            - census:161480
+            - census:193139
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-6
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124048
+            - census:124061
+            - census:124066
+            - census:161471
+            - census:161475
+            - census:161515
+            - census:161516
+            - census:183939
+            - census:183943
+            - census:183945
+            - census:183949
+            - census:183951
+            - census:201542
+            - census:204163
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-7
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:207641
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-9
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101750
+            - census:124053
+            - census:124054
+            - census:124062
+            - census:124064
+            - census:161469
+            - census:161488
+            - census:161492
+            - census:161501
+            - census:161517
+            - census:183948
+            - census:184677
+            - census:189781
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-10
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:183950
+            - census:204165
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-11
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:189780
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-board-13
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:207643
+        title: 'Library board member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+            citation: 'Conn. Gen. Stat. § 9-207; seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'Any municipality, after establishing a library under the provisions of sections 11-20 and 11-21, shall at the first regular municipal election after the establishment of such library, elect one-third of the directors to hold office until the next such election, one-third until the second such election and one-third until the third such election, and, at all such elections of such municipality thereafter, one-third of the directors shall be elected to hold office for six years.'
+          citation: 'Conn. Gen. Stat. § 9-207'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected police and fire commissions in 19 towns verified from the
+      # Connecticut SOTS Register Section VII and 2021-2025 municipal ballots.
+      - key: town-police-fire-commission-3
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124050
+            - census:161490
+            - census:183943
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-5
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101713
+            - census:124045
+            - census:161459
+            - census:161486
+            - census:161518
+            - census:183944
+            - census:193134
+            - census:201542
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-6
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161468
+            - census:189780
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-7
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124056
+            - census:161461
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-9
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161474
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-10
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161497
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-11
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101718
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-police-fire-commission-32
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:207641
+        title: 'Police and fire commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 32
+            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
+            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
+            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected sewer and water commissions in 5 towns verified from the
+      # Connecticut SOTS Register Section VII and 2021-2025 municipal ballots.
+      - key: town-sewer-water-commission-5
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:124066
+            - census:201542
+        title: 'Sewer and water commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_103.htm
+            quote: 'Any municipality may, by ordinance, designate its legislative body, except where the legislative body is the town meeting, or any existing board or commission, or create a new board or commission to be designated, as the water pollution control authority for such municipality.'
+            citation: 'Conn. Gen. Stat. § 7-246(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-sewer-water-commission-6
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:161472
+            - census:161479
+        title: 'Sewer and water commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_103.htm
+            quote: 'Any municipality may, by ordinance, designate its legislative body, except where the legislative body is the town meeting, or any existing board or commission, or create a new board or commission to be designated, as the water pollution control authority for such municipality.'
+            citation: 'Conn. Gen. Stat. § 7-246(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-sewer-water-commission-11
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101718
+        title: 'Sewer and water commission member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.cga.ct.gov/current/pub/chap_103.htm
+            quote: 'Any municipality may, by ordinance, designate its legislative body, except where the legislative body is the town meeting, or any existing board or commission, or create a new board or commission to be designated, as the water pollution control authority for such municipality.'
+            citation: 'Conn. Gen. Stat. § 7-246(a); seat count from Connecticut SOTS Register Section VII'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
           value: true

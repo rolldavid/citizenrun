@@ -111,7 +111,7 @@ const VACANT_OR_PLACEHOLDER_RE =
   /\b(?:vacant|vacancy|none|unknown|unfilled|acting|interim|pending|tbd|open|resigned|deceased|former)\b/iu;
 
 const APPOINTED_OR_SKIPPED_BODY_RE =
-  /\b(?:regional\s+board\s+of\s+education|town\s+manager|city\s+manager|chief\s+of\s+police|police\s+chief|fire\s+chief|fire\s+marshal|town\s+attorney|city\s+attorney|borough\s+attorney|corporation\s+counsel|legal\s+counsel|assessor|building\s+(?:official|inspector)|director\s+of|superintendent|town\s+engineer|city\s+engineer|sanitarian|health\s+director|tree\s+warden|animal\s+control|civil\s+preparedness|emergency\s+management|librarian|library\s+director|recreation|social\s+services|human\s+services|purchasing|finance\s+director|comptroller|controller|inland\s+wetlands|conservation\s+commission|economic\s+development|historic\s+district|housing\s+authority|water\s+pollution|sewer\s+authority|parks?\s+and\s+recreation|justices?\s+of\s+the\s+peace|probate\s+judge|representative\s+town\s+meeting|town\s+meeting|registrar\s+of\s+vital|tax\s+assessor|public\s+works|highway\s+superintendent|harbor\s+master|shellfish|ethics|charter\s+revision|youth\s+services|aging|veterans|pension|retirement|redevelopment|port\s+authority|transit|parking|golf|cemetery|cable|energy|sustainability|blight|fair\s+rent|human\s+rights|civil\s+service|personnel|pension|dog\s+warden|zoning\s+enforcement|wetlands|flood)\b/iu;
+  /\b(?:regional\s+board\s+of\s+education|town\s+manager|city\s+manager|chief\s+of\s+police|police\s+chief|fire\s+chief|fire\s+marshal|town\s+attorney|city\s+attorney|borough\s+attorney|corporation\s+counsel|legal\s+counsel|assessor|building\s+(?:official|inspector)|director\s+of|superintendent|town\s+engineer|city\s+engineer|sanitarian|health\s+director|tree\s+warden|animal\s+control|civil\s+preparedness|emergency\s+management|librarian|library\s+director|recreation|social\s+services|human\s+services|purchasing|finance\s+director|comptroller|controller|inland\s+wetlands|conservation\s+commission|economic\s+development|historic\s+district|housing\s+authority|parks?\s+and\s+recreation|justices?\s+of\s+the\s+peace|probate\s+judge|representative\s+town\s+meeting|town\s+meeting|registrar\s+of\s+vital|tax\s+assessor|public\s+works|highway\s+superintendent|harbor\s+master|shellfish|ethics|charter\s+revision|youth\s+services|aging|veterans|pension|retirement|redevelopment|port\s+authority|transit|parking|golf|cemetery|cable|energy|sustainability|blight|fair\s+rent|human\s+rights|civil\s+service|personnel|pension|dog\s+warden|zoning\s+enforcement|wetlands|flood)\b/iu;
 
 type CtOfficeRule = {
   readonly pattern: RegExp;
@@ -134,14 +134,14 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
     maxSeats: 1,
   },
   {
-    pattern: /^(?:Board\s+of\s+Selectmen|Selectmen|First\s+Selectman)$/iu,
+    pattern: /^(?:Board\s+of\s+Selectmen(?:\s+1st)?|Selectmen|First\s+Selectman)$/iu,
     officeTitle: 'Selectman',
     bodyName: 'Board of Selectmen',
-    maxSeats: 7,
+    maxSeats: 9,
   },
   {
     pattern:
-      /^(?:Town\s+Council|City\s+Council|Common\s+Council|Board\s+of\s+Alder(?:men|persons)|Board\s+of\s+Representatives|Legislative\s+Council)$/iu,
+      /^(?:Town\s+Council|City\s+Council(?:\s*:\s*Council\s+Members)?|Common\s+Council|Council\s+Members|Board\s+of\s+Alder(?:men|persons)|Board\s+of\s+Representatives|Legislative\s+Council)$/iu,
     officeTitle: 'Council Member',
     bodyName: 'Town Council',
     maxSeats: 40,
@@ -172,16 +172,37 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
   },
   {
     pattern:
-      /^(?:Planning\s+and\s+Zoning\s+Commission|Zoning\s+Commission|Planning\s+Commission)$/iu,
+      /^(?:(?:Town\s+)?Plan(?:ning)?\s+(?:and|&)\s+Zoning(?:\s+Commission)?|Zoning\s+Commission|Planning\s+Commission)$/iu,
     officeTitle: 'Planning and Zoning Commission Member',
     bodyName: 'Planning and Zoning Commission',
-    maxSeats: 12,
+    maxSeats: 16,
   },
   {
     pattern: /^Zoning\s+Board\s+of\s+Appeals$/iu,
     officeTitle: 'Zoning Board of Appeals Member',
     bodyName: 'Zoning Board of Appeals',
-    maxSeats: 10,
+    maxSeats: 12,
+  },
+  {
+    pattern:
+      /^(?:(?:Public\s+)?Library\s+(?:Board(?:\s+of\s+(?:Directors|Trustees))?|Trustees|Directors)|Board\s+of\s+(?:Public\s+)?Library\s+(?:Directors|Trustees)|(?:Public\s+)?Library\s+Directors|Board\s+of\s+Library\s+Trustees)$/iu,
+    officeTitle: 'Library Board Member',
+    bodyName: 'Library Board',
+    maxSeats: 15,
+  },
+  {
+    pattern:
+      /^(?:(?:Board\s+of\s+)?(?:Police|Fire)(?:\s+(?:and|&)\s+(?:Fire|Police))?\s+Commission(?:ers?)?|Public\s+Safety\s+Commission)$/iu,
+    officeTitle: 'Police and Fire Commission Member',
+    bodyName: 'Police and Fire Commission',
+    maxSeats: 35,
+  },
+  {
+    pattern:
+      /^(?:Water\s+Pollution\s+Control\s+Authority|(?:Water\s+(?:and|&)\s+)?Sewer\s+(?:Commission|Authority)|Sewer\s+(?:and|&)\s+Water\s+(?:Commission|Authority)|Water\s+Commission)$/iu,
+    officeTitle: 'Sewer and Water Commission Member',
+    bodyName: 'Sewer and Water Commission',
+    maxSeats: 15,
   },
   {
     pattern: /^(?:Town\s+Clerk|City\s+Clerk|Borough\s+Clerk|Clerk)$/iu,
