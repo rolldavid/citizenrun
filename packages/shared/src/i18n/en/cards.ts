@@ -392,7 +392,7 @@ export const cards = {
     checking: 'This is being checked.',
     checkingMore: 'It is hidden until the check is done.',
     gone: 'No longer in the public record we hold.',
-    goneMore: 'Only you still see this share.',
+    goneMore: 'You still see this share. Your followers do not.',
     source: 'Source: {{publisher}}, {{date}}.',
     sourceNoDay: 'Source: {{publisher}}.',
     sourceChecked: 'Checked {{date}}.',
