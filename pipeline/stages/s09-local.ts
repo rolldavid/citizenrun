@@ -3520,7 +3520,7 @@ export function placeDirectoryRows(input: {
     }
     const kansasTermEnd = kansas?.get(row)?.termEnd;
     if (kansasTermEnd !== undefined) {
-      const ksHold = heldForTermEnd(kansasTermEnd);
+      const ksHold = evaluateLocalTermHold(kansasTermEnd, input.today);
       if (ksHold.status === 'held') {
         periodHeldEndedOn = ksHold.termEndedOn;
       }

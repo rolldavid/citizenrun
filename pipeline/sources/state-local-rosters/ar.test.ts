@@ -145,15 +145,25 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
   const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
   expect(heldJan1).toHaveLength(2);
   expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
-  // Fresh reads on Jan 1-10 remain held under the 60-day term hold and expire on Mar 2.
+  // Incumbents first seen before handover remain held on Jan 5 and expire on Mar 2;
+  // newly sworn officers first appearing after Dec 31 are seated as current on Jan 5.
   const jan5Book = arJudiciary(judges, clerks);
   if (!jan5Book) throw new Error('Missing fixture');
   const jan5Parsed = arProfile(html, site, jan5Book, '2027-01-05');
   if (jan5Parsed.kind !== 'ok') throw new Error(jan5Parsed.kind);
   const jan5Rows = jan5Parsed.rows.map(directoryHolderOf).filter((r) => r !== null);
-  const heldJan5 = placeDirectoryRows({
+  const currentNewJan5 = placeDirectoryRows({
     ...m,
     rows: jan5Rows,
+    today: '2027-01-05',
+    checkedAt: '2027-01-05T12:00:00.000Z',
+  }).holdings;
+  expect(currentNewJan5).toHaveLength(2);
+  expect(currentNewJan5.every((h) => h.termEndedOn === undefined)).toBe(true);
+  const priorIncumbentJan5Rows = jan5Rows.map((r) => ({ ...r, first_seen_on: '2026-12-28' }));
+  const heldJan5 = placeDirectoryRows({
+    ...m,
+    rows: priorIncumbentJan5Rows,
     today: '2027-01-05',
     checkedAt: '2027-01-05T12:00:00.000Z',
   }).holdings;
@@ -162,7 +172,7 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
   expect(
     placeDirectoryRows({
       ...m,
-      rows: jan5Rows,
+      rows: priorIncumbentJan5Rows,
       today: '2027-03-02',
       checkedAt: '2027-03-02T12:00:00.000Z',
     }).holdings,
