@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ME_MCCA_COUNTY_OFFICIALS,
   ME_MCCA_DIRECTORY_PAGE_URL,
+  extractMeMccaPdfEditionDate,
   findMeMccaPdfUrl,
   parseMeMccaDirectoryPages,
 } from './me-mcca-county-officials.ts';
@@ -47,10 +49,18 @@ describe('Maine MCCA county officials adapter', () => {
 
     const parsed = parseMeMccaDirectoryPages(
       pages,
-      { sourceUrl: 'https://www.mainecounties.org/2026.pdf', readOn: '2026-12-23' },
+      {
+        sourceUrl: 'https://www.mainecounties.org/2026.pdf',
+        readOn: '2026-12-23',
+        asOf: '2026-03-09',
+      },
       2,
     );
     expect(parsed).not.toBeNull();
+    expect(ME_MCCA_COUNTY_OFFICIALS.fields).toContain('asOf');
+    expect(
+      parsed?.rows.filter((r) => r.holder !== null).every((r) => r.asOf === '2026-03-09'),
+    ).toBe(true);
     expect(
       parsed?.rows.map((r) => [
         r.unit.name,
@@ -77,5 +87,47 @@ describe('Maine MCCA county officials adapter', () => {
       ['York County', 'Sheriff', null, null, 'Parker J. Cole', null],
     ]);
     expect(parsed?.unread).toEqual(['York County Judge of Probate | Vacant']);
+  });
+
+  it('extracts PDF edition dates from ModDate, CreationDate, Title, or URL year without accepting future dates', () => {
+    expect(
+      extractMeMccaPdfEditionDate(
+        {
+          ModDate: "D:20260309162655-04'00'",
+          CreationDate: "D:20260309150116-04'00'",
+          Title: 'Microsoft Word - Directory Draft 3-6-2026.docx',
+        },
+        'https://www.mainecounties.org/uploads/1/4/3/2/143228552/2026_directory_complete.pdf',
+        '2026-12-27',
+      ),
+    ).toBe('2026-03-09');
+    expect(
+      extractMeMccaPdfEditionDate(
+        { Title: 'Directory Draft 3-6-2026.docx' },
+        'https://www.mainecounties.org/directory.pdf',
+        '2026-12-27',
+      ),
+    ).toBe('2026-03-06');
+    expect(
+      extractMeMccaPdfEditionDate(
+        null,
+        'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+        '2026-12-27',
+      ),
+    ).toBe('2026-01-01');
+    expect(
+      extractMeMccaPdfEditionDate(
+        { ModDate: "D:20270310120000-04'00'" },
+        'https://www.mainecounties.org/uploads/2027_directory_complete.pdf',
+        '2027-03-15',
+      ),
+    ).toBe('2027-03-10');
+    expect(
+      extractMeMccaPdfEditionDate(
+        { ModDate: "D:20280101120000-04'00'" },
+        'https://www.mainecounties.org/uploads/directory.pdf',
+        '2026-12-27',
+      ),
+    ).toBeNull();
   });
 });

@@ -1613,6 +1613,21 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       peopleCount: z.number().int().min(1),
     })
     .nullable(),
+  /**
+   * The pay in each year a source states, newest first, one row for each period it is stated in
+   * (T-office_pay_years); empty where no source states one.
+   */
+  payYears: z.array(
+    z.object({
+      year: z.number().int(),
+      period: z.enum(['year', 'month', 'meeting', 'day']),
+      amountCents: z.number().int().min(0),
+      /** Whether the law sets it or a register of what was paid states it. */
+      basis: z.enum(['statute', 'register']),
+      sourceUrl: nullableText,
+      checkedAt: InstantSchema,
+    }),
+  ),
   boardControl: z
     .object({
       /** Null when the number of seats is not known (D-1111). */

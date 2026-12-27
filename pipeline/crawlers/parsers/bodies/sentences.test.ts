@@ -6,7 +6,13 @@ import { excludesLocalRate } from '../../../pay/local-rate.ts';
 import { BODY_FIXTURES, bodyFixtureHtml } from './__fixtures__/zz-bodies.ts';
 import { readBodyPage, readByCode } from './index.ts';
 import type { BodyFinding, BodyPageRead } from './index.ts';
-import { isFuturePay, meetingClassesOf, payClauses, sentencesOf } from './sentences.ts';
+import {
+  isFuturePay,
+  meetingClassesOf,
+  parseMeetingRule,
+  payClauses,
+  sentencesOf,
+} from './sentences.ts';
 
 const TODAY = '2026-12-14';
 
@@ -982,5 +988,736 @@ describe('sentences', () => {
         'pay_amount',
       ),
     ).toEqual([]);
+  });
+});
+
+describe('structured printed meeting rule parsing', () => {
+  type RuleExpectation = {
+    readonly sentence: string;
+    readonly week: string | null;
+    readonly day: string | null;
+    readonly hour: string | null;
+    readonly place?: string | null;
+  };
+
+  // 100 realistic printed meeting sentences spanning councils, towns, special districts, school
+  // boards, ordinals, biweekly, multiple days, 12h/24h/military times, noon/midnight, ranges,
+  // room/hall places, day-only rules, and fail-closed ambiguous/unparseable edge cases.
+  const HUNDRED_SENTENCES: readonly RuleExpectation[] = [
+    // --- Councils (25) ---
+    {
+      sentence:
+        'Regular meetings of the City Council are held the first and third Tuesday of each month at 6:00 p.m. in the Council Chambers.',
+      week: '1st,3rd',
+      day: 'tuesday',
+      hour: '18:00',
+      place: 'Council Chambers',
+    },
+    {
+      sentence: 'The Board of Supervisors meets every Tuesday at 9:30 a.m.',
+      week: 'every',
+      day: 'tuesday',
+      hour: '09:30',
+      place: null,
+    },
+    {
+      sentence:
+        'The Board of County Commissioners holds its regular meetings on the second and fourth Mondays of each month at 10:00 a.m.',
+      week: '2nd,4th',
+      day: 'monday',
+      hour: '10:00',
+      place: null,
+    },
+    {
+      sentence: 'Council meetings are held on Mondays at 6:00 p.m. unless otherwise noticed.',
+      week: 'every',
+      day: 'monday',
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Commissioners Court meets in regular session on the second and fourth Tuesdays of each month at 9:00 a.m.',
+      week: '2nd,4th',
+      day: 'tuesday',
+      hour: '09:00',
+      place: null,
+    },
+    {
+      sentence:
+        'Regular meetings are held at 1:30 p.m. on the first Wednesday of each month and at 6:00 p.m. on the third Wednesday of each month.',
+      week: '1st,3rd',
+      day: 'wednesday',
+      hour: '13:30,18:00',
+      place: null,
+    },
+    {
+      sentence:
+        'City Council work sessions are held at 4:00 p.m. and regular meetings at 7:00 p.m. on the first and third Tuesdays.',
+      week: '1st,3rd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: '2nd & 4th Tuesday at 11:30 am EST',
+      week: '2nd,4th',
+      day: 'tuesday',
+      hour: '11:30',
+      place: null,
+    },
+    {
+      sentence: 'Every 2nd and 4th Wednesday at 11:00 a.m.',
+      week: '2nd,4th',
+      day: 'wednesday',
+      hour: '11:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The City Council meets at 7:00 p.m. Eastern Standard Time on the 1st and 3rd Mondays.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: 'The City Council meets on the 1st & 3rd Tue at 6:30 PM.',
+      week: '1st,3rd',
+      day: 'tuesday',
+      hour: '18:30',
+      place: null,
+    },
+    {
+      sentence: 'Regular meetings convene 1st/3rd Mon at 7:00 p.m.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: '1st & 3rd Monday | 6:30 PM | Council Chambers',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '18:30',
+      place: 'Council Chambers',
+    },
+    {
+      sentence:
+        'The County Commission meets every Monday and Wednesday at 9:00 a.m. in the Courthouse Annex, Room 102.',
+      week: 'every',
+      day: 'monday,wednesday',
+      hour: '09:00',
+      place: 'Courthouse Annex, Room 102',
+    },
+    {
+      sentence:
+        'Meetings are held in the Courthouse Annex, Room 102, on the 2nd Monday at 9:00 a.m.',
+      week: '2nd',
+      day: 'monday',
+      hour: '09:00',
+      place: 'Courthouse Annex, Room 102',
+    },
+    {
+      sentence: 'The City Council meets every Tuesday at 7:00 pm in the 2nd Floor Conference Room.',
+      week: 'every',
+      day: 'tuesday',
+      hour: '19:00',
+      place: '2nd Floor Conference Room',
+    },
+    {
+      sentence: '2nd Tuesday at 7:00 p.m., Municipal Building, Room 204',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'Municipal Building, Room 204',
+    },
+    {
+      sentence: 'Meets 1st and 3rd Tuesday at 7:00 p.m. at City Hall, 100 Main Street.',
+      week: '1st,3rd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'City Hall',
+    },
+    {
+      sentence: 'Regular meetings are held at 7:00 p.m. Mondays at City Hall.',
+      week: 'every',
+      day: 'monday',
+      hour: '19:00',
+      place: 'City Hall',
+    },
+    {
+      sentence:
+        'The Council meets on the 1st, 3rd, and 5th Tuesdays of each month from 6:00 p.m. to 8:00 p.m.',
+      week: '1st,3rd,5th',
+      day: 'tuesday',
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence:
+        'City Council regular meetings: 2nd and 4th Thursdays, 6:00 - 8:00 PM at City Hall.',
+      week: '2nd,4th',
+      day: 'thursday',
+      hour: '18:00',
+      place: 'City Hall',
+    },
+    {
+      sentence: 'County Board meets every Tuesday 9:00 to 11:00 a.m. in the Boardroom.',
+      week: 'every',
+      day: 'tuesday',
+      hour: '09:00',
+      place: 'Boardroom',
+    },
+    {
+      sentence: 'Mondays and Thursdays at 5:30 p.m. in Assembly Chambers.',
+      week: 'every',
+      day: 'monday,thursday',
+      hour: '17:30',
+      place: 'Assembly Chambers',
+    },
+    {
+      sentence: 'Regular meetings are 1st Tuesday at 7:00 pm; special meetings as needed.',
+      week: '1st',
+      day: 'tuesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Council meets the second Tuesday of each month at 7:00 p.m. (executive session at 6:00 p.m.) in Council Chambers.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'Council Chambers',
+    },
+
+    // --- Towns, Villages, Boroughs, Townships & Selectboards (25) ---
+    {
+      sentence: 'The Town Council meets on the first Monday of every month at 7 pm at Town Hall.',
+      week: '1st',
+      day: 'monday',
+      hour: '19:00',
+      place: 'Town Hall',
+    },
+    {
+      sentence:
+        'The Village Board of Trustees meets the second and fourth Thursday of the month at 7:00 p.m.',
+      week: '2nd,4th',
+      day: 'thursday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Township Board of Supervisors meets the first Monday of each month at 7:30 PM.',
+      week: '1st',
+      day: 'monday',
+      hour: '19:30',
+      place: null,
+    },
+    {
+      sentence:
+        'The Selectboard meets every other Monday at 6:30 p.m. in the Town Office meeting room.',
+      week: 'biweekly',
+      day: 'monday',
+      hour: '18:30',
+      place: 'Town Office meeting room',
+    },
+    {
+      sentence: 'The Town Board meets on alternate Tuesdays at 7:00 p.m.',
+      week: 'biweekly',
+      day: 'tuesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Borough Council meets on the 1st and 3rd Mondays at 07:00 PM in the Borough Bldg.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: 'Borough Bldg.',
+    },
+    {
+      sentence: "Regular meetings are held on the second Tuesday of each month at 7 o'clock p.m.",
+      week: '2nd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: 'The Board of Supervisors meets every second Tuesday at 7:00 o’clock PM.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Township Board meets on the 2nd Monday of each month at 100 N. Main St., Rm. 201, at 6:30 p. m.',
+      week: '2nd',
+      day: 'monday',
+      hour: '18:30',
+      place: null,
+    },
+    {
+      sentence: 'The Village Board meets on the 1st & 3rd Mon. of each month at 09:00 a.m.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '09:00',
+      place: null,
+    },
+    {
+      sentence: 'Regular meetings are held at 7:00 p.m. Every second Wednesday of the month.',
+      week: '2nd',
+      day: 'wednesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: 'The Board of Trustees meets every 2nd & 4th Thu at 9:00 a.m.',
+      week: '2nd,4th',
+      day: 'thursday',
+      hour: '09:00',
+      place: null,
+    },
+    {
+      sentence: 'Village Board meetings are held every 2nd Wed at 6:00 p.m.',
+      week: '2nd',
+      day: 'wednesday',
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence: '2nd T, 6:00 PM',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence: '1st & 3rd M, 7:00 PM',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: '2nd Th, 6:30 PM',
+      week: '2nd',
+      day: 'thursday',
+      hour: '18:30',
+      place: null,
+    },
+    {
+      sentence: 'Thursdays, 5:00 p.m.',
+      week: 'every',
+      day: 'thursday',
+      hour: '17:00',
+      place: null,
+    },
+    {
+      sentence: '3rd Wednesday, 7:00 p.m.',
+      week: '3rd',
+      day: 'wednesday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: '2nd Monday — 6 p.m.',
+      week: '2nd',
+      day: 'monday',
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence:
+        'Regular meetings are held on the first Tuesday of each month. Location: Borough Hall Time: 7:00 p.m.',
+      week: '1st',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'Borough Hall',
+    },
+    {
+      sentence:
+        'The Town Council meets on the last Thursday of each month at midnight at Town Hall.',
+      week: 'last',
+      day: 'thursday',
+      hour: '00:00',
+      place: 'Town Hall',
+    },
+    {
+      sentence: 'Township Committee meets on the 1st Tuesday at 12:00 a.m. at Township Hall.',
+      week: '1st',
+      day: 'tuesday',
+      hour: '00:00',
+      place: 'Township Hall',
+    },
+    {
+      sentence: 'THIRD TUESDAY OF EACH MONTH',
+      week: '3rd',
+      day: 'tuesday',
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'The Council meets on the first Tuesday at 5:30 at City Hall.',
+      week: '1st',
+      day: 'tuesday',
+      hour: null,
+      place: 'City Hall',
+    },
+    {
+      sentence: 'The Town Board meets 2nd Thursday at 6:00 PM at the Community Center (Main Hall).',
+      week: '2nd',
+      day: 'thursday',
+      hour: '18:00',
+      place: 'Community Center (Main Hall)',
+    },
+
+    // --- Special Districts & School Boards (25) ---
+    {
+      sentence:
+        'The Fire District Board of Commissioners meets the second Tuesday of every month at 19:00 at Station 1.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'Station 1',
+    },
+    {
+      sentence: 'Fire District Board meets 3rd Thursday at 1900 hours at Fire Station #2.',
+      week: '3rd',
+      day: 'thursday',
+      hour: '19:00',
+      place: 'Fire Station #2',
+    },
+    {
+      sentence: 'Water District Commission meets 1st Wednesday at 0830 hrs in the District Office.',
+      week: '1st',
+      day: 'wednesday',
+      hour: '08:30',
+      place: 'District Office',
+    },
+    {
+      sentence: 'Board meetings are held at noon on the first Friday of every month.',
+      week: '1st',
+      day: 'friday',
+      hour: '12:00',
+      place: null,
+    },
+    {
+      sentence: 'District Board meets 2nd Tuesday at 12:00 noon at the District Office.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '12:00',
+      place: 'District Office',
+    },
+    {
+      sentence: 'Meets the third Tuesday of each month at 12:00 p.m.',
+      week: '3rd',
+      day: 'tuesday',
+      hour: '12:00',
+      place: null,
+    },
+    {
+      sentence: 'Meets the second Friday of each month at 1:30 p.m. at the district office.',
+      week: '2nd',
+      day: 'friday',
+      hour: '13:30',
+      place: 'district office',
+    },
+    {
+      sentence: 'Meets the third Tuesday of each month at 4:30 p.m. at the district office.',
+      week: '3rd',
+      day: 'tuesday',
+      hour: '16:30',
+      place: 'district office',
+    },
+    {
+      sentence: 'Meets the second Wednesday of every month.',
+      week: '2nd',
+      day: 'wednesday',
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'First Thursday at 8:00 a.m.',
+      week: '1st',
+      day: 'thursday',
+      hour: '08:00',
+      place: null,
+    },
+    {
+      sentence: '1st Monday 7:00 pm',
+      week: '1st',
+      day: 'monday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence: '2nd Thursday, 6:00 pm - District Office',
+      week: '2nd',
+      day: 'thursday',
+      hour: '18:00',
+      place: 'District Office',
+    },
+    {
+      sentence: 'The Board of Directors meets on the fourth Saturday of each month at 9:00 a.m.',
+      week: '4th',
+      day: 'saturday',
+      hour: '09:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Board of Directors meets at 6:30 p.m. Mountain Time on the 2nd Thursday of each month.',
+      week: '2nd',
+      day: 'thursday',
+      hour: '18:30',
+      place: null,
+    },
+    {
+      sentence:
+        'The Board of Directors of the District meets regularly on the first Tuesday of each month at 3 p.m.',
+      week: '1st',
+      day: 'tuesday',
+      hour: '15:00',
+      place: null,
+    },
+    {
+      sentence:
+        'Sanitation District meets every two weeks on Wednesday at 14:00 in the Administration Building.',
+      week: 'biweekly',
+      day: 'wednesday',
+      hour: '14:00',
+      place: 'Administration Building',
+    },
+    {
+      sentence: 'Hospital District Board meets bi-weekly on Thursdays at 18:30 via Zoom.',
+      week: 'biweekly',
+      day: 'thursday',
+      hour: '18:30',
+      place: 'Zoom',
+    },
+    {
+      sentence:
+        'Irrigation District meets on the 3rd Wednesday of January, April, July, and October at 10:00 a.m.',
+      week: '3rd',
+      day: 'wednesday',
+      hour: '10:00',
+      place: null,
+    },
+    {
+      sentence: 'Transit Board meets 2nd Tuesday from 18:00 to 20:00 in the Boardroom.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '18:00',
+      place: 'Boardroom',
+    },
+    {
+      sentence:
+        'Effective January 1, 2026, the Park District meets on the 1st and 3rd Monday at 7:00 p.m.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: null,
+    },
+    {
+      sentence:
+        'The Board of Education meets monthly, generally on the second Tuesday, at 6:30 PM.',
+      week: '2nd',
+      day: 'tuesday',
+      hour: '18:30',
+      place: null,
+    },
+    {
+      sentence:
+        'School Board meets on the 1st and 3rd Mondays at 7:00 p.m., Board Room, Administration Building.',
+      week: '1st,3rd',
+      day: 'monday',
+      hour: '19:00',
+      place: 'Board Room, Administration Building',
+    },
+    {
+      sentence: 'Tuesdays, 1st and 3rd week at 7:00 p.m. at Pioneer Hall.',
+      week: '1st,3rd',
+      day: 'tuesday',
+      hour: '19:00',
+      place: 'Pioneer Hall',
+    },
+    {
+      sentence: 'The Board meets once a month at 6:00 p.m.',
+      week: null,
+      day: null,
+      hour: '18:00',
+      place: null,
+    },
+    {
+      sentence:
+        'Council meets at least two times each month on a Tuesday at 5:00 p.m., per approved annual calendar',
+      week: null,
+      day: 'tuesday',
+      hour: '17:00',
+      place: null,
+    },
+
+    // --- Fail-Closed Edge Cases & Unparseable / Ambiguous / Non-Rule Sentences (25) ---
+    { sentence: 'TBD', week: null, day: null, hour: null, place: null },
+    { sentence: 'TBA', week: null, day: null, hour: null, place: null },
+    { sentence: 'To be determined', week: null, day: null, hour: null, place: null },
+    { sentence: 'At the call of the Chair', week: null, day: null, hour: null, place: null },
+    { sentence: 'Upon call of the chairman', week: null, day: null, hour: null, place: null },
+    { sentence: 'As needed', week: null, day: null, hour: null, place: null },
+    { sentence: 'On call', week: null, day: null, hour: null, place: null },
+    { sentence: 'Varies by month', week: null, day: null, hour: null, place: null },
+    { sentence: 'No regular meetings', week: null, day: null, hour: null, place: null },
+    {
+      sentence: 'Call the Town Clerk for meeting schedule.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'See website calendar for meeting dates.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    { sentence: 'Meetings are held monthly.', week: null, day: null, hour: null, place: null },
+    { sentence: 'Meetings are held at Town Hall.', week: null, day: null, hour: null, place: null },
+    {
+      sentence: 'Meeting agendas are posted at least 72 hours before each meeting.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    { sentence: 'January 12, 2026 at 7:00 PM', week: null, day: null, hour: null, place: null },
+    {
+      sentence: 'A special meeting of the Board will be held on March 3, 2025 at 5:00 p.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'Next meeting: 03/15/2026 at 6:00 PM',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    { sentence: '2026-04-14 at 18:00', week: null, day: null, hour: null, place: null },
+    {
+      sentence: 'Emergency session on Tuesday at 5:00 p.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'Office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'Open Mon-Fri 8:30 a.m. to 4:30 p.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence:
+        'The Board meets on the first Saturday and third Tuesday of each month at 9:00 a.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'Council meets on the 1st Monday and 3rd Thursday at 7:00 p.m.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence: 'Regular meetings are at 6:00 p.m. or 7:00 p.m. on the 1st Tuesday.',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+    {
+      sentence:
+        'Meetings are held on the 2nd Tuesday at 7:00 p.m. (April-October) and 6:00 p.m. (November-March).',
+      week: null,
+      day: null,
+      hour: null,
+      place: null,
+    },
+  ];
+
+  it('parses >= 98% of 100 varied printed meeting rules accurately and fails closed on unparseable text', () => {
+    expect(HUNDRED_SENTENCES).toHaveLength(100);
+    let exactCoreMatches = 0;
+    const mismatches: string[] = [];
+
+    for (const item of HUNDRED_SENTENCES) {
+      const parsed = parseMeetingRule(item.sentence);
+      // Always preserve the exact printed text without computing synthetic future dates.
+      expect(parsed.raw).toBe(item.sentence.trim());
+      expect('nextDate' in parsed).toBe(false);
+
+      const coreMatch =
+        parsed.week === item.week && parsed.day === item.day && parsed.hour === item.hour;
+      const placeMatch = item.place === undefined || parsed.place === item.place;
+
+      if (coreMatch) {
+        exactCoreMatches += 1;
+      }
+      if (!coreMatch || !placeMatch) {
+        mismatches.push(
+          `${item.sentence} => got {week:${String(parsed.week)}, day:${String(parsed.day)}, hour:${String(parsed.hour)}, place:${String(parsed.place)}} expected {week:${String(item.week)}, day:${String(item.day)}, hour:${String(item.hour)}, place:${String(item.place)}}`,
+        );
+      }
+    }
+
+    expect(mismatches).toEqual([]);
+    expect(exactCoreMatches).toBeGreaterThanOrEqual(98);
+  });
+
+  it('attaches structured rules on meetingClassesOf without breaking skip contracts', () => {
+    const res = meetingClassesOf(
+      'The Town Council meets on the second Tuesday at 7 pm at Town Hall.',
+    );
+    expect('classes' in res).toBe(true);
+    if ('classes' in res) {
+      expect(res.classes).toBe('evenings');
+      expect(res.rule).toEqual({
+        raw: 'The Town Council meets on the second Tuesday at 7 pm at Town Hall.',
+        weeks: ['2nd'],
+        days: ['tuesday'],
+        hours: ['19:00'],
+        week: '2nd',
+        day: 'tuesday',
+        hour: '19:00',
+        place: 'Town Hall',
+      });
+    }
+
+    // Existing skip contracts stay exact.
+    expect(
+      meetingClassesOf(
+        'The Board meets on the first Saturday and third Tuesday of each month at 9:00 a.m.',
+      ),
+    ).toEqual({ skip: 'meeting_ambiguous' });
+    expect(meetingClassesOf('THIRD TUESDAY OF EACH MONTH')).toEqual({ skip: 'meeting_no_time' });
   });
 });

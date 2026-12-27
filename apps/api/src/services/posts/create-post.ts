@@ -1,11 +1,19 @@
-import { moderationFlags, postMedia, postTags, posts, uploads } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import {
+  decidePost,
+  moderationFlags,
+  postMedia,
+  postTags,
+  posts,
+  takeEarlyMedia,
+  uploads,
+} from '@citizenrun/db';
+import type { MediaRowUpdate, Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
 import type { CreatePostBody, PostView, SlideDesign } from '@citizenrun/shared';
 import { postWords } from '@citizenrun/shared/slide';
 import { postMediaKeys } from '@citizenrun/shared/storage';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { enqueueOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
@@ -21,7 +29,8 @@ import type { TagInput } from './tags.ts';
 
 // E-POST-01: a photo or video post with a client-generated id. The post is written `processing`
 // with its media rows, and every media and screening job is enqueued in the same transaction, so
-// a rollback leaves neither (D-238). A photo may carry the design of the words on it, which are
+// a rollback leaves neither (D-238). A file that was checked and converted before the post comes in
+// finished; a post of nothing but such files is decided here, and its answer can already be live. A photo may carry the design of the words on it, which are
 // screened with the caption (D-1084). The caption, those words, the keys and the tag ids are never
 // logged.
 
@@ -31,7 +40,13 @@ export type CreatePostWrite = {
   id: string;
   authorId: string;
   caption: string | null;
-  uploads: ReadonlyArray<{ id: string; kind: 'photo' | 'video'; slide?: SlideDesign | null }>;
+  uploads: ReadonlyArray<{
+    id: string;
+    kind: 'photo' | 'video';
+    slide?: SlideDesign | null;
+    /** The medium's id fixed when the file arrived, and its result when it is finished. */
+    early?: { mediaId: string; result: MediaRowUpdate | null };
+  }>;
   tags: readonly TagInput[];
   keywordList: KeywordListName | null;
   needsScreen: boolean;
@@ -80,7 +95,12 @@ async function existingPost(
   return { created: false, post: await authorView(deps, viewerId, id, now) };
 }
 
-type LockedUpload = { id: string; kind: 'photo' | 'video' };
+type LockedUpload = {
+  id: string;
+  kind: 'photo' | 'video';
+  platform: 'ios' | 'android' | 'web';
+  createdAt: Date;
+};
 
 /** The viewer's unconsumed post uploads of `keys`, locked, in the request's order. */
 async function lockUploads(
@@ -90,7 +110,13 @@ async function lockUploads(
 ): Promise<LockedUpload[]> {
   // index: uploads_key_key
   const rows = await tx
-    .select({ id: uploads.id, key: uploads.key, kind: uploads.kind })
+    .select({
+      id: uploads.id,
+      key: uploads.key,
+      kind: uploads.kind,
+      platform: uploads.platform,
+      createdAt: uploads.createdAt,
+    })
     .from(uploads)
     .where(
       and(
@@ -99,10 +125,11 @@ async function lockUploads(
         eq(uploads.purpose, 'post'),
         isNull(uploads.consumedAt),
         isNull(uploads.objectDeletedAt),
+        isNull(uploads.discardedAt),
       ),
     )
     .for('update');
-  // Another user's key, an avatar key, a consumed or a deleted key: one code (D-248, D-472).
+  // Another user's key, an avatar key, a consumed, discarded or deleted key: one code (D-248, D-472).
   if (rows.length < keys.length) {
     throw new ApiError('upload_invalid');
   }
@@ -112,10 +139,14 @@ async function lockUploads(
     if (row === undefined) {
       throw new ApiError('upload_invalid');
     }
-    if (row.kind === 'photo' || row.kind === 'video') {
-      return { id: row.id, kind: row.kind };
+    const { kind, platform } = row;
+    if (kind !== 'photo' && kind !== 'video') {
+      throw new Error('An uploads row has an unknown kind');
     }
-    throw new Error('An uploads row has an unknown kind');
+    if (platform !== 'ios' && platform !== 'android' && platform !== 'web') {
+      throw new Error('An uploads row has an unknown platform');
+    }
+    return { id: row.id, kind, platform, createdAt: row.createdAt };
   });
   // 1 to 10 photos, or exactly one video.
   const allPhotos = ordered.every((upload) => upload.kind === 'photo');
@@ -151,7 +182,7 @@ export async function createPostInTx(
     return 'exists';
   }
   const media = write.uploads.map((upload, position) => {
-    const mediaId = newId();
+    const mediaId = upload.early?.mediaId ?? newId();
     const kind = upload.kind === 'video' ? 'video' : 'image';
     const keys = postMediaKeys(id, mediaId, kind);
     return {
@@ -165,6 +196,7 @@ export async function createPostInTx(
       posterKey: keys.poster,
       slide: upload.slide ?? null,
       createdAt: now,
+      ...(upload.early?.result ?? {}),
     };
   });
   if (media.length > 0) {
@@ -203,7 +235,8 @@ export async function createPostInTx(
       createdAt: now,
     });
   }
-  // Payloads hold the media id only (D-238).
+  // Payloads hold the media id only (D-238). A finished medium has its job too, which deletes the
+  // original and notes an outside account's upload.
   for (const row of media) {
     if (row.kind === 'video') {
       await enqueue('media.process.video', { target: 'post_media', mediaId: row.id }, { tx });
@@ -275,6 +308,8 @@ export async function createPost(
   // 5 to 7. One transaction.
   const keys = body.media.map((item) => item.uploadKey);
   const tags = lowerCaseTags(body.tags ?? []);
+  // Read before the transaction, which holds its one connection.
+  const flags = await flagsOf(deps).readAhead();
   const outcome = await db.transaction(async (tx) => {
     const locked = await lockUploads(tx, viewerId, keys);
     // Words go on a photo: a video has no slide.
@@ -282,16 +317,37 @@ export async function createPost(
       throw new ApiError('media_invalid');
     }
     await checkTags(tx, viewerId, tags);
-    return createPostInTx(tx, deps, {
+    const early = await takeEarlyMedia(tx, id, locked, now);
+    const made = await createPostInTx(tx, deps, {
       id,
       authorId: viewerId,
       caption,
-      uploads: locked.map((upload, index) => ({ ...upload, slide: slides[index] ?? null })),
+      uploads: locked.map((upload, index) => {
+        const taken = early.taken.get(upload.id);
+        return {
+          id: upload.id,
+          kind: upload.kind,
+          slide: slides[index] ?? null,
+          ...(taken === undefined ? {} : { early: taken }),
+        };
+      }),
       tags,
       keywordList: gate.keywordList,
       needsScreen: gate.needsScreen,
       now,
     });
+    if (made === 'exists') {
+      return made;
+    }
+    const enqueue = enqueueOf(deps);
+    for (const uploadId of early.strays) {
+      await enqueue('uploads.cleanup', { scope: 'upload', uploadId }, { tx });
+    }
+    const [first] = locked;
+    if (first !== undefined && locked.every(({ id: at }) => early.taken.get(at)?.result)) {
+      await decidePost(tx, id, { now, log: deps.logger, enqueue, flags, platform: first.platform });
+    }
+    return made;
   });
   if (outcome === 'exists') {
     // Another request inserted the id first: answer as the lookup above would.
@@ -301,6 +357,7 @@ export async function createPost(
     }
     return raced;
   }
-  // 8. The author's view: processing, with no media until J-media.process writes the sizes.
+  // 8. The author's view: live when every file was finished, else mostly processing, with no media
+  // until J-media.process writes the sizes.
   return { created: true, post: await authorView(deps, viewerId, id, now) };
 }

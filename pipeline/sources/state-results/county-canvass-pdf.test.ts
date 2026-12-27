@@ -592,4 +592,68 @@ describe('county-canvass-pdf', () => {
       ]);
     });
   });
+
+  describe('Dominion Statement of Votes Cast table-header layout', () => {
+    it('parses candidate names in table headers across vertical page breaks and verifies Total rows', () => {
+      const lines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - 2026 General Election',
+        'November 3, 2026',
+        'Alpena County, Michigan',
+        'County Commissioner District 1 (Vote for 1)',
+        'Precinct\tReg. Voters\tTimes Counted\tAlice Mercer (REP)\tDavid Ortiz (DEM)\tWrite-in\tTotal Votes',
+        'Precinct 1\t1,000\t650\t360\t270\t5\t635',
+        'Page 2 of 4',
+        'Statement of Votes Cast',
+        'County Commissioner District 1 (Vote for 1)',
+        'Precinct\tReg. Voters\tTimes Counted\tAlice Mercer (REP)\tDavid Ortiz (DEM)\tWrite-in\tTotal Votes',
+        'Precinct 2\t900\t580\t310\t255\t7\t572',
+        'Total\t1,900\t1,230\t670\t525\t12\t1,207',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Alpena County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(1);
+      expect(parsed.tallies[0]).toEqual({
+        contestName: 'County Commissioner District 1',
+        jurisdictionText: 'Alpena County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Alice Mercer', partyText: 'REP', votes: 670, writeIn: false },
+          { name: 'David Ortiz', partyText: 'DEM', votes: 525, writeIn: false },
+        ],
+        writeInTotal: 12,
+      });
+    });
+
+    it('holds city contests lacking a Vote-For count when holdCityWithoutVoteFor is enabled', () => {
+      const lines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - 2026 General Election',
+        'City of Cadillac Council Member',
+        'Precinct\tTimes Counted\tJane Doe\tJohn Smith\tTotal Votes',
+        'Ward 1\t500\t280\t210\t490',
+        'Total\t500\t280\t210\t490',
+        'School District of the City of Cadillac Board Member (Vote for 2)',
+        'Precinct\tTimes Counted\tAlice Brown\tBob Green\tTotal Votes',
+        'Ward 1\t500\t260\t220\t480',
+        'Total\t500\t260\t220\t480',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Wexford County',
+        holdCityWithoutVoteFor: true,
+      });
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'School District of the City of Cadillac Board Member',
+      ]);
+      expect(parsed.withheld).toHaveLength(1);
+      expect(parsed.withheld[0]).toMatchObject({
+        contestName: 'City of Cadillac Council Member',
+        verification: 'withheld_missing_vote_for',
+      });
+    });
+  });
 });

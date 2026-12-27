@@ -1,0 +1,10 @@
+{
+  "url": "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Nov26%20CG2%20RCV%20Summary%20Report%2020261112_0.csv",
+  "fetchedAt": "2026-12-27T05:40:00.000Z",
+  "sha256": "d57ae2b53278ccee89c61ec5114cecb385c06261fab246026a2409e12edd58a2",
+  "contentType": "text/csv",
+  "originalSha256": "5e7f838bf13ce49fdc7796b9beb9202af8f0d69cc4e363764771df363eeb52bb",
+  "transformations": [
+    "Normalized CRLF line endings to LF for repository storage"
+  ]
+}

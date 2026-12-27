@@ -10,6 +10,7 @@ import {
   BElectionSchema,
   BElectorContestSchema,
   BGeometrySchema,
+  BJurisdictionSchema,
   BOfficeSchema,
   RefIdSchema,
   text,
@@ -94,18 +95,28 @@ import type { PastLayer } from '../sources/tiger-past.ts';
 import {
   ContestTally,
   ModeCheck,
+  StateFileFederalAccumulator,
   TOTAL_MODE,
+  assessStateFileCompleteness,
   buildContestResult,
   candidatesCut,
   contestMagnitude,
   countedVotes,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
+  markIncompleteFileContests,
   medslCandidateParty,
   medslKind,
   resultKey,
 } from './s07-results-aggregate.ts';
-import type { BuiltContest, ModeConflict, ModeSums } from './s07-results-aggregate.ts';
+import type {
+  BuiltContest,
+  HouseClerkBenchmark,
+  ModeConflict,
+  ModeSums,
+  StateFileCompleteness,
+  StateFileFederalSummary,
+} from './s07-results-aggregate.ts';
 import { medslLabelRule } from '../sources/medsl-labels/index.ts';
 import type { LabelFeature } from '../sources/medsl-labels/index.ts';
 import {
@@ -163,6 +174,11 @@ import {
   type DistrictHistory,
 } from './shared/district-history.ts';
 import { SEAT_VOTES, SeatVotes, loadSeatVotes, type SeatVoteRow } from './shared/seat-votes.ts';
+import {
+  buildJurisdictionMatchMap,
+  loadUncontestedWinnersForState,
+} from './derive/unopposed-holders.ts';
+import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -215,6 +231,10 @@ export type S07ResultsDeps = {
   readonly historyDate?: string;
   /** One source's past election; runHistory unless a test gives another. */
   readonly runHistory?: typeof runHistory;
+  /** Optional supplier of verified off-ballot unopposed winners merged with ballot precedence. */
+  readonly loadUnopposedWinners?: typeof loadUncontestedWinnersForState;
+  /** Optional official House Clerk top federal contest benchmarks for precinct file completeness checks. */
+  readonly houseClerkBenchmarks?: readonly HouseClerkBenchmark[];
 };
 
 /** The check of a history run, with its counts as JSON (`results_history:<ST>` and per source). */
@@ -298,6 +318,8 @@ type YearRead = {
   modeConflicts: readonly ModeConflict[];
   /** Who won the seats of the legislature, by the district numbers of the year. */
   seats: SeatVotes;
+  /** Summed top federal contest totals and distinct county count for this state-year file. */
+  federal: StateFileFederalSummary;
   rows: number;
 };
 
@@ -680,6 +702,7 @@ function sourceKind(datasetId: string, item: MedslRow): ElectionKind | null {
 async function readYear(
   source: Extract<MedslYearSource, { status: 'ok' }>,
   x: {
+    year: MedslYear;
     state: string;
     map: MapContext;
     levels: ReadonlyMap<string, string>;
@@ -688,9 +711,16 @@ async function readYear(
     retention: ReadonlyMap<string, RetentionOffice>;
     /** The office of a LOCAL row through the contest inventory (D-942 O-B). */
     local: (row: MedslLocalRow) => LocalOffice;
+    /** True when a presidential completeness benchmark is active for this state and year. */
+    scanPresident?: boolean;
   },
 ): Promise<YearRead> {
   const scan = await scanPrecincts(source.lines(), x.state);
+  const presidentScan =
+    x.scanPresident === true
+      ? await scanPrecincts(source.lines(), x.state, PRESIDENT_DATAVERSES)
+      : null;
+  const federalAcc = new StateFileFederalAccumulator(x.state, x.year);
   const read: YearRead = {
     contests: new Map(),
     unmapped: new Map(),
@@ -698,6 +728,7 @@ async function readYear(
     dates: new Map(),
     modeConflicts: scan.modes.conflicts,
     seats: new SeatVotes(),
+    federal: federalAcc.summary(),
     rows: 0,
   };
   // A1: the year is read whatever its modes; a conflicting contest alone is skipped.
@@ -707,6 +738,7 @@ async function readYear(
   // The national local file has no federal or state ballot to scan a second time.
   if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
     await readLocalRows(source, scan, x, read);
+    read.federal = federalAcc.summary();
     return read;
   }
   let hasLocal = false;
@@ -716,9 +748,19 @@ async function readYear(
       bump(read.counts, `rows_skipped:${item.skip}`);
       continue;
     }
+    if (item.precinctKey !== null) {
+      federalAcc.noteCounty(item.precinctKey.split('|')[0]);
+    }
     const seen = read.dates.get(item.date) ?? emptyDateOffices();
     noteDateOffice(seen, item, x.map.officeMap, x.levels);
     read.dates.set(item.date, seen);
+    if (
+      presidentScan !== null &&
+      item.dataverse === PRESIDENT_DATAVERSE &&
+      presidentScan.verdict(item) === 'count'
+    ) {
+      federalAcc.addRow(item);
+    }
     // LOCAL rows are read below, with their place columns.
     if (!READ_DATAVERSES.has(item.dataverse) || item.dataverse === MEDSL_LOCAL_DATAVERSE) {
       hasLocal ||= readsAsLocal(item);
@@ -729,6 +771,7 @@ async function readYear(
       bump(read.counts, `rows_skipped:${verdict}`);
       continue;
     }
+    federalAcc.addRow(item);
     const medsl = sourceKind(source.datasetId, item);
     if (medsl === null) {
       bump(read.counts, `rows_skipped:stage:${item.stage}`);
@@ -748,6 +791,7 @@ async function readYear(
     accumulate(read, item, kind, resolved.slug, source, x);
   }
   if (hasLocal) await readLocalRows(source, scan, x, read);
+  read.federal = federalAcc.summary();
   return read;
 }
 
@@ -1638,6 +1682,83 @@ async function runPart(
     datasets,
   });
 
+  const appendUnopposedResults = async (
+    rows: readonly Readonly<Record<string, unknown>>[],
+    coverage: readonly Readonly<Record<string, unknown>>[],
+  ): Promise<{
+    readonly results: readonly Readonly<Record<string, unknown>>[];
+    readonly coverage: readonly Readonly<Record<string, unknown>>[];
+  }> => {
+    const loader = deps.loadUnopposedWinners ?? loadUncontestedWinnersForState;
+    const winners = await loader(ctx, state);
+    if (winners.length === 0) {
+      return { results: rows, coverage };
+    }
+    const allOffices = [
+      ...((await loadStageRows(ctx, 's02-known', state, 'offices', BOfficeSchema)) ?? []),
+      ...((await loadStageRows(ctx, 's02-coops', state, 'offices', BOfficeSchema)) ?? []),
+      ...((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []),
+    ];
+    if (allOffices.length === 0) {
+      return { results: rows, coverage };
+    }
+    const allRefs = [
+      ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+      ...((await loadStageRows(ctx, 's02-coops', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+      ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+    ];
+    const jurisdictions =
+      (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
+    const jMap = buildJurisdictionMatchMap(jurisdictions, allRefs);
+    const jurisdictionNames = new Map<string, string>();
+    const jurisdictionCounties = new Map<string, string>();
+    for (const [key, info] of jMap) {
+      jurisdictionNames.set(key, info.name);
+      if (info.county !== undefined && info.county !== null && info.county !== '') {
+        jurisdictionCounties.set(key, info.county);
+      }
+    }
+    const parsedExisting: BResult[] = [];
+    for (const row of rows) {
+      const check = BResultSchema.safeParse(row);
+      if (check.success) parsedExisting.push(check.data);
+    }
+    const merged = mergeUnifiedWinnersIntoResults({
+      state,
+      offices: allOffices,
+      results: parsedExisting,
+      winners,
+      checkedAt: ctx.now.toISOString(),
+      ...(jurisdictionNames.size > 0 ? { jurisdictionNames } : {}),
+      ...(jurisdictionCounties.size > 0 ? { jurisdictionCounties } : {}),
+    });
+    if (merged.added.length === 0) {
+      return { results: rows, coverage };
+    }
+    const combined = [...rows, ...merged.added].sort((a, b) =>
+      byteOrder(
+        typeof a['source_key'] === 'string' ? a['source_key'] : '',
+        typeof b['source_key'] === 'string' ? b['source_key'] : '',
+      ),
+    );
+    const nextCoverage = [
+      ...coverage,
+      CoverageRowSchema.parse({ name: 'unopposed_results_merged', value: merged.added.length }),
+      ...(merged.skipped.length > 0
+        ? [
+            CoverageRowSchema.parse({
+              name: 'unopposed_results_skipped',
+              value: merged.skipped.length,
+            }),
+          ]
+        : []),
+    ];
+    return { results: combined, coverage: nextCoverage };
+  };
+
   const writeChecked = async (
     results: readonly Readonly<Record<string, unknown>>[],
     unmapped: readonly Readonly<Record<string, unknown>>[],
@@ -1650,13 +1771,18 @@ async function runPart(
     },
     refusedKeys: readonly string[] = [],
   ): Promise<StageResult> => {
+    const withUnopposed = await appendUnopposedResults(results, coverage);
+    const finalResults = withUnopposed.results;
+    const finalCoverage = withUnopposed.coverage;
     const previousCount = previous.hasPrevious ? previous.results.length : null;
     const currentKeys = new Set(
-      results.flatMap((row) => (typeof row['source_key'] === 'string' ? [row['source_key']] : [])),
+      finalResults.flatMap((row) =>
+        typeof row['source_key'] === 'string' ? [row['source_key']] : [],
+      ),
     );
     const shrink = resultsShrinkCheck(
       state,
-      results.length,
+      finalResults.length,
       previousCount,
       previous.hasPrevious
         ? {
@@ -1670,7 +1796,7 @@ async function runPart(
     if (!shrink.passed) {
       return { files: [], checks: allChecks, datasets };
     }
-    return write(results, unmapped, coverage, allChecks, datasets);
+    return write(finalResults, unmapped, finalCoverage, allChecks, datasets);
   };
 
   if (part === 'state') {
@@ -2085,7 +2211,23 @@ async function medslPart(
     pastFeatures,
     pastNames,
   });
-  const local = localOfficeLookup(inputs.local);
+  const titleMismatches = new Map<
+    string,
+    { readonly contestRole: string; readonly officeRole: string; readonly officeSlug: string }
+  >();
+  const local = localOfficeLookup({
+    ...inputs.local,
+    onTitleMismatch: (mismatch) => {
+      const id = `${mismatch.key}|${mismatch.officeSlug}|${mismatch.contestRole}|${mismatch.officeRole}`;
+      if (!titleMismatches.has(id)) {
+        titleMismatches.set(id, {
+          contestRole: mismatch.contestRole,
+          officeRole: mismatch.officeRole,
+          officeSlug: mismatch.officeSlug,
+        });
+      }
+    },
+  });
   const seats = new Map(refs.map((ref) => [ref.slug, ref.seats]));
 
   // 4 to 8. Rows per year, aggregated by contest.
@@ -2101,6 +2243,12 @@ async function medslPart(
   const checkedAt = ctx.now.toISOString();
   const yearsRead = new Set<MedslYear>();
   const failedMedslDatasets: string[] = [];
+  const federalSummaries = new Map<MedslYear, StateFileFederalSummary>();
+  const presidentBenchmarkYears = new Set(
+    (deps.houseClerkBenchmarks ?? [])
+      .filter((b) => b.state === state && b.contest === 'president')
+      .map((b) => b.year),
+  );
   for (const { year, source } of sources) {
     const history = HISTORY_DATASETS.has(source.datasetId);
     let detail = yearDetail(source);
@@ -2108,6 +2256,7 @@ async function medslPart(
     if (source.status === 'ok') {
       try {
         const read = await readYear(source, {
+          year,
           state,
           map,
           levels,
@@ -2115,7 +2264,11 @@ async function medslPart(
           retention,
           local,
           seats,
+          scanPresident: !history && presidentBenchmarkYears.has(year),
         });
+        if (!history) {
+          federalSummaries.set(year, read.federal);
+        }
         bump(counts, `rows_read:${String(year)}`, read.rows);
         if (history) {
           bump(counts, `rows_read:${source.datasetId}`, read.rows);
@@ -2207,6 +2360,16 @@ async function medslPart(
     detail:
       yearsRead.size === 0 ? 'none' : MEDSL_YEARS.filter((year) => yearsRead.has(year)).join(','),
   });
+  if (titleMismatches.size > 0) {
+    bump(counts, 'local_title_mismatch', titleMismatches.size);
+    ctx.log.info('s07_results.local_title_mismatch', {
+      state,
+      mismatches: titleMismatches.size,
+      sample: [...titleMismatches.values()]
+        .slice(0, 10)
+        .map((m) => `${m.officeSlug}:${m.contestRole}!=${m.officeRole}`),
+    });
+  }
   if (yearsRead.size === 0) {
     // The state keeps its last good output.
     return { kind: 'failed', result: { files: [], checks, datasets } };
@@ -2284,7 +2447,38 @@ async function medslPart(
   }
   const unique = dropDuplicateContests(kept);
   bump(counts, 'duplicate_contest', unique.dropped);
-  const results = unique.kept
+  const completenessAssessments: StateFileCompleteness[] = [];
+  for (const benchmark of deps.houseClerkBenchmarks ?? []) {
+    if (benchmark.state !== state) continue;
+    const summary = federalSummaries.get(benchmark.year as MedslYear);
+    if (summary === undefined) continue;
+    const assessed = assessStateFileCompleteness(summary, benchmark);
+    if (assessed === null) continue;
+    completenessAssessments.push(assessed);
+    checks.push({
+      name: `precinct_file_completeness:${String(assessed.year)}`,
+      passed: assessed.complete,
+      detail: JSON.stringify({
+        contest: assessed.contest,
+        share_pct: assessed.sharePct,
+        file_votes: assessed.fileVotes,
+        benchmark_votes: assessed.benchmarkVotes,
+        county_count: assessed.countyCount,
+        expected_counties: assessed.expectedCounties,
+        complete: assessed.complete,
+      }),
+    });
+  }
+  const completenessApplied = markIncompleteFileContests(unique.kept, completenessAssessments);
+  if (completenessApplied.marked > 0) {
+    bump(counts, 'incomplete_file_rows', completenessApplied.marked);
+    ctx.log.warn('s07_results.incomplete_file', {
+      state,
+      years: completenessApplied.incompleteYears,
+      marked: completenessApplied.marked,
+    });
+  }
+  const results = completenessApplied.contests
     .map(({ row }) => row)
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const historyKeys = new Set(

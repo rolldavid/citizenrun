@@ -417,23 +417,21 @@ describe('Arizona statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Lieutenant Governor and State Mine Inspector have no national defaults; each carries its
-    // cited constitutional or statutory powers.
-    expect(entry('lieutenant-governor').powers).toEqual([
-      {
-        power: 'state-legislation',
-        relevance: 1,
-        citation: 'Ariz. Const. art. V, § 6(A)',
-        source_url: 'https://www.azleg.gov/const/5/6.htm',
-        quote:
-          "In the event of the death of the governor, or the governor's resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify.",
-      },
-    ]);
+    // Lieutenant Governor and State Mine Inspector have no national defaults. Ariz. Const.
+    // art. V, § 6(A) governs gubernatorial succession only (not legislative power), and no
+    // statutory salary has been enacted yet, so Lieutenant Governor carries no powers and null pay.
+    expect(entry('lieutenant-governor').powers).toEqual([]);
     expect(
-      merged.expand.officePowers
-        .filter((p) => p.office_key === slugOf('Lieutenant Governor of Arizona'))
-        .map((p) => [p.power_id, p.relevance, p.source_url]),
-    ).toEqual([['state-legislation', 1, 'https://www.azleg.gov/const/5/6.htm']]);
+      merged.expand.officePowers.filter(
+        (p) => p.office_key === slugOf('Lieutenant Governor of Arizona'),
+      ),
+    ).toEqual([]);
+    expect([entry('lieutenant-governor').pay, entry('lieutenant-governor').pay_range]).toEqual([
+      null,
+      null,
+    ]);
+    const lg = officesOf(merged, STATE).find((o) => o.title === 'Lieutenant Governor of Arizona');
+    expect([lg?.pay_kind, lg?.pay_amount_cents, lg?.pay_annual_cents]).toEqual([null, null, null]);
     expect(
       entry('state-mine-inspector').powers.map((p) => [p.power, p.relevance, p.citation]),
     ).toEqual([

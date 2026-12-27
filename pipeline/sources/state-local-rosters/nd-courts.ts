@@ -9,6 +9,7 @@
 // parse and every output row passes `cleanRows`.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { filterNdCountyRowsForTurnover, type NdExpectedWinner } from './nd-ndaco-commissioners.ts';
 import {
   cleanRows,
   countsOf,
@@ -111,15 +112,21 @@ export function parseNorthDakotaCourtLocationsIndex(html: string): NorthDakotaCo
   return targets;
 }
 
+export type ReadNdCourtsOptions = {
+  readonly winners?: readonly NdExpectedWinner[];
+  readonly allowUnverifiedPostHandover?: boolean;
+};
+
 /** Parses one North Dakota county courthouse page into sitting county officer rows. */
 export function parseNorthDakotaCountyPage(
   html: string,
   countyName: string,
   pageUrl: string,
   readOn: string,
-): { readonly rows: DirectoryRow[]; readonly unread: number } {
+  opts: ReadNdCourtsOptions = {},
+): { readonly rows: DirectoryRow[]; readonly unread: number; readonly heldPostHandover: number } {
   const $ = load(html);
-  const rows: DirectoryRow[] = [];
+  const rawRows: DirectoryRow[] = [];
   const seenRoles = new Set<CanonicalNdRole>();
   let unread = 0;
 
@@ -157,7 +164,7 @@ export function parseNorthDakotaCountyPage(
     }
 
     seenRoles.add(canonicalRole);
-    rows.push(
+    rawRows.push(
       directoryRow({
         directory: ND_COURTS_OFFICERS.key,
         unit: { state: 'ND', name: countyName, kind: 'county', county: null },
@@ -171,11 +178,26 @@ export function parseNorthDakotaCountyPage(
     );
   }
 
-  return { rows, unread };
+  const filtered = filterNdCountyRowsForTurnover(rawRows, {
+    readOn,
+    ...(opts.winners !== undefined ? { winners: opts.winners } : {}),
+    ...(opts.allowUnverifiedPostHandover !== undefined
+      ? { allowUnverifiedPostHandover: opts.allowUnverifiedPostHandover }
+      : {}),
+  });
+
+  return {
+    rows: [...filtered.rows],
+    unread,
+    heldPostHandover: filtered.heldPostHandover,
+  };
 }
 
 /** Fetches the North Dakota Court Locations index and each county courthouse page via the fetcher. */
-export async function readNorthDakotaCourtOfficers(ctx: RunContext): Promise<DirectoryRead> {
+export async function readNorthDakotaCourtOfficers(
+  ctx: RunContext,
+  opts: ReadNdCourtsOptions = {},
+): Promise<DirectoryRead> {
   const indexRes = await fetchBody(ctx, ND_COURT_LOCATIONS_URL, {
     class: 'adapter',
     maxBytes: MAX_PAGE_BYTES,
@@ -193,6 +215,7 @@ export async function readNorthDakotaCourtOfficers(ctx: RunContext): Promise<Dir
   const failed: string[] = [];
   let documents = 1;
   let unread = 0;
+  let heldPostHandover = 0;
 
   for (const target of targets) {
     const res = await fetchBody(ctx, target.url, {
@@ -212,9 +235,16 @@ export async function readNorthDakotaCourtOfficers(ctx: RunContext): Promise<Dir
 
     documents += 1;
     const html = Buffer.from(res.bytes).toString('utf8');
-    const parsed = parseNorthDakotaCountyPage(html, target.countyName, res.finalUrl, ctx.today);
+    const parsed = parseNorthDakotaCountyPage(
+      html,
+      target.countyName,
+      res.finalUrl,
+      ctx.today,
+      opts,
+    );
     rawRows.push(...parsed.rows);
     unread += parsed.unread;
+    heldPostHandover += parsed.heldPostHandover;
   }
 
   rawRows.sort((a, b) =>
@@ -222,6 +252,9 @@ export async function readNorthDakotaCourtOfficers(ctx: RunContext): Promise<Dir
   );
   const cleaned = cleanRows(rawRows);
   if (cleaned.rows.length === 0) {
+    if (heldPostHandover > 0) {
+      return { kind: 'not_found', directory: ND_COURTS_OFFICERS.key, url: ND_COURT_LOCATIONS_URL };
+    }
     if (refused.length > 0) {
       return {
         kind: 'refused',

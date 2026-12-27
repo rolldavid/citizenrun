@@ -1,6 +1,14 @@
 schema_version: 1
 state: MI
 rules:
+  - field: holdover
+    applies_to: township officers and board members
+    value: none past January 1 following election
+    citation: MCL 168.362
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+    quote: until a successor is elected and qualified, but not beyond January 1 following the election
+    valid_from: null
+    valid_to: null
   - field: recall_signatures
     applies_to: all but judges
     value: 25% of votes cast for governor in the district

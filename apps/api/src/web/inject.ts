@@ -111,6 +111,9 @@ export function withAppBarPlace(body: string): string {
 /** A path to a WebP file, with or without a query. */
 const WEBP_PATH = /^[^?#]*\.webp(?:[?#]|$)/;
 
+/** The media condition the hero pictures' dark sources stand under. */
+const DARK_SCHEME = '(prefers-color-scheme: dark)';
+
 // One `<meta>` element; the value through escapeHtml (L-html-escape).
 function metaTag(attribute: 'name' | 'property', key: string, content: string): string {
   return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
@@ -124,7 +127,12 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 export function renderHeadTags(
   meta: PublicPageMeta,
   appName: string,
-  hero: { preloadSrc: string | null; heroCss: boolean | 'landing' },
+  hero: {
+    preloadSrc: string | null;
+    /** The picture of the dark scheme, where the hero has one: each browser then loads its own. */
+    preloadDarkSrc?: string | null;
+    heroCss: boolean | 'landing';
+  },
 ): string {
   const lines = [
     `<title>${escapeHtml(meta.title)}</title>`,
@@ -157,13 +165,20 @@ export function renderHeadTags(
   if (meta.appleItunesApp !== null) {
     lines.push(metaTag('name', 'apple-itunes-app', meta.appleItunesApp));
   }
-  if (hero.preloadSrc !== null && isSafeHref(hero.preloadSrc)) {
-    // A WebP preload names its type, so a browser that cannot read WebP skips it and loads the
-    // picture's PNG instead.
-    const type = WEBP_PATH.test(hero.preloadSrc) ? ' type="image/webp"' : '';
-    lines.push(
-      `<link rel="preload" as="image" href="${escapeHtml(hero.preloadSrc)}"${type} fetchpriority="high">`,
-    );
+  const dark = hero.preloadDarkSrc ?? null;
+  const preloads = [
+    { src: hero.preloadSrc, media: dark === null ? '' : ` media="not all and ${DARK_SCHEME}"` },
+    { src: dark, media: ` media="${DARK_SCHEME}"` },
+  ];
+  for (const { src, media } of preloads) {
+    if (src !== null && isSafeHref(src)) {
+      // A WebP preload names its type, so a browser that cannot read WebP skips it and loads the
+      // picture's PNG instead.
+      const type = WEBP_PATH.test(src) ? ' type="image/webp"' : '';
+      lines.push(
+        `<link rel="preload" as="image" href="${escapeHtml(src)}"${type}${media} fetchpriority="high">`,
+      );
+    }
   }
   if (hero.heroCss !== false) {
     // A constant, written byte for byte: escaping would break its selectors and its hash.
@@ -199,6 +214,8 @@ export type PublicPageParts = {
   hero: string;
   /** The hero's largest image, preloaded with the hero; null without one. */
   preloadSrc: string | null;
+  /** The same image drawn for the dark scheme, where there is one. */
+  preloadDarkSrc?: string | null;
   data: PublicPageData;
   /** What the page says in schema.org's words, last in its head; null or left out for none. */
   structuredData?: object | null;
@@ -216,6 +233,7 @@ export function publicPageResult(
 ): PublicPageResult {
   const tags = renderHeadTags(parts.meta, parts.appName, {
     preloadSrc: summaryOn ? parts.preloadSrc : null,
+    preloadDarkSrc: summaryOn ? (parts.preloadDarkSrc ?? null) : null,
     heroCss: summaryOn,
   });
   const structured = parts.structuredData ?? null;

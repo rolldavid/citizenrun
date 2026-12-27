@@ -1,0 +1,267 @@
+import { describe, expect, it } from 'vitest';
+import { precinctMapDistrictName } from '../sources/precinct-keys.ts';
+import { emptyRows } from './assemble.ts';
+import type { Assembled } from './assemble.ts';
+import { applyPrecinctRamp, isPrecinctOffice } from './merge.ts';
+import { checkStatePrecinctMap } from './state-precincts.ts';
+import type { StatePrecinctMapCheckSpec } from './state-precincts.ts';
+import { district, geometry, office, officeRef } from './testing/rows.ts';
+
+const MI_KEY = 'precinct:MI:26125:WP-125-65440-02004';
+const MI_LABEL = 'City of Pontiac, District 2, Precinct 4';
+const MI_SPEC: StatePrecinctMapCheckSpec = {
+  state: 'MI',
+  state_fips: '26',
+  expected_count: 1,
+  expected_counties: 1,
+  replaces_2020_vtd: true,
+};
+
+function michiganBundle(): Assembled {
+  const rows = emptyRows();
+  rows.districts = [
+    district(MI_KEY, {
+      name: precinctMapDistrictName(MI_LABEL, 2026),
+      jurisdiction_key: 'state:MI',
+      level: 'special',
+    }),
+  ];
+  const refs = new Map<string, ReturnType<typeof officeRef>>();
+  for (const party of ['democratic', 'republican']) {
+    for (const county of [false, true]) {
+      const unit = `party:MI:26125:${party}`;
+      const slug = county ? `mi-${party}-county` : `mi-${party}-pontiac-4`;
+      const common = {
+        jurisdiction_key: unit,
+        district_key: county ? `county_approx:${unit}` : MI_KEY,
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+        office_type_id: 'party-precinct-committee',
+      };
+      rows.offices.push(
+        office(slug, {
+          ...common,
+          title: county
+            ? `Oakland County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Delegate`
+            : `Oakland County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Delegate, Precinct ${MI_LABEL}`,
+        }),
+      );
+      refs.set(
+        slug,
+        officeRef(slug, {
+          ...common,
+          template_seats: null,
+          template_key: 'precinct-delegate',
+          ramp: county ? 'county' : 'precinct',
+        }),
+      );
+    }
+  }
+  return {
+    states: [{ state: 'MI', rows, facts: [], origins: new Map(), counts: {} }],
+    officeRefs: refs,
+    geometry: new Map([['MI', [geometry(MI_KEY)]]]),
+    assets: [],
+    electorContests: [],
+    nationPeople: new Map(),
+    givenNameAliases: [],
+    powerPhrases: [],
+    searchSynonyms: [],
+    zipCentroids: [],
+  };
+}
+
+describe('state-precincts bundle cutover guard', () => {
+  it('accepts a complete Michigan 2026 precinct map and routes it through applyPrecinctRamp', () => {
+    const bundle = michiganBundle();
+    expect(checkStatePrecinctMap(bundle, MI_SPEC, false)).toBe(true);
+    const ramped = applyPrecinctRamp(
+      bundle,
+      ['MI'],
+      { offices: 0, states: new Set<string>() },
+      100,
+      [MI_SPEC],
+    );
+    const kept = ramped.assembled.states[0]?.rows.offices.filter(isPrecinctOffice) ?? [];
+    expect(kept).toHaveLength(2);
+    expect(kept.every((o) => o.district_key === MI_KEY)).toBe(true);
+  });
+
+  it('refuses mixed 2020 tiger:vtd and 2026 precinct:MI keys in the same run', () => {
+    const withOldDistrict = michiganBundle();
+    withOldDistrict.states[0]?.rows.districts.push(district('tiger:vtd:26125000001'));
+    expect(() => checkStatePrecinctMap(withOldDistrict, MI_SPEC, false)).toThrow(/Mixed 2020 VTD/);
+
+    const withOldGeometry = michiganBundle();
+    (withOldGeometry.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry(MI_KEY),
+      geometry('tiger:vtd:26125000001'),
+    ]);
+    expect(() => checkStatePrecinctMap(withOldGeometry, MI_SPEC, false)).toThrow(/Mixed 2020 VTD/);
+
+    const withOldOffice = michiganBundle();
+    withOldOffice.states[0]?.rows.offices.push(
+      office('mi-old-vtd', {
+        jurisdiction_key: 'party:MI:26125:democratic',
+        district_key: 'tiger:vtd:26125000001',
+        office_type_id: 'party-precinct-committee',
+        partisan: true,
+      }),
+    );
+    expect(() => checkStatePrecinctMap(withOldOffice, MI_SPEC, false)).toThrow(/Mixed 2020 VTD/);
+  });
+
+  it('allows a pre-cutover legacy bundle only before admission and blocks silent rollback afterward', () => {
+    const legacy = michiganBundle();
+    const rows = legacy.states[0]?.rows;
+    if (!rows) throw new Error('missing state');
+    rows.districts = [district('tiger:vtd:26125000001')];
+    rows.offices = [];
+    (legacy.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry('tiger:vtd:26125000001'),
+    ]);
+
+    expect(checkStatePrecinctMap(legacy, MI_SPEC, false)).toBe(false);
+    expect(() => checkStatePrecinctMap(legacy, MI_SPEC, true)).toThrow(/Mixed 2020 VTD/);
+  });
+
+  it('refuses missing parties, missing geometry, or mismatched labels', () => {
+    for (const idx of [0, 1, 2, 3]) {
+      const missingOffice = michiganBundle();
+      missingOffice.states[0]?.rows.offices.splice(idx, 1);
+      expect(() => checkStatePrecinctMap(missingOffice, MI_SPEC, true)).toThrow(/Missing MI/);
+    }
+
+    const badGeom = michiganBundle();
+    (badGeom.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry(MI_KEY, { lookup_wkb: null }),
+    ]);
+    expect(() => checkStatePrecinctMap(badGeom, MI_SPEC, true)).toThrow(/Mismatched MI/);
+
+    const badTitle = michiganBundle();
+    const firstState = badTitle.states[0];
+    const first = firstState?.rows.offices[0];
+    if (!firstState || !first) throw new Error('missing office');
+    firstState.rows.offices[0] = { ...first, title: 'Oakland Delegate, Precinct Wrong' };
+    expect(() => checkStatePrecinctMap(badTitle, MI_SPEC, true)).toThrow(/Unexpected MI/);
+  });
+
+  it('enforces county-scoped replacement for partial-state maps (e.g. Broward County FL)', () => {
+    const flKey = 'precinct:FL:12011:A003';
+    const flSpec: StatePrecinctMapCheckSpec = {
+      state: 'FL',
+      state_fips: '12',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['12011'],
+      replaces_2020_vtd: true,
+    };
+    const rows = emptyRows();
+    // Broward uses precinct:FL:12011:A003 while Miami-Dade (12086) keeps its 2020 VTD.
+    rows.districts = [
+      district(flKey, {
+        name: precinctMapDistrictName('A003', 2024),
+        jurisdiction_key: 'state:FL',
+        level: 'special',
+      }),
+      district('tiger:vtd:12086000001'),
+    ];
+    const refs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:FL:12011:${party}`;
+        const slug = county ? `fl-${party}-county` : `fl-${party}-a003`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : flKey,
+          seats: 1,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        rows.offices.push(
+          office(slug, {
+            ...common,
+            title: county ? 'Broward Party Committee' : 'Broward Party Committee, Precinct A003',
+          }),
+        );
+        refs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const bundle: Assembled = {
+      states: [{ state: 'FL', rows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: refs,
+      geometry: new Map([['FL', [geometry(flKey), geometry('tiger:vtd:12086000001')]]]),
+      assets: [],
+      electorContests: [],
+      nationPeople: new Map(),
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    // Miami-Dade 2020 VTD is untouched and allowed.
+    expect(checkStatePrecinctMap(bundle, flSpec, false)).toBe(true);
+    // Adding a Broward 2020 VTD collides with Broward's replacement and throws.
+    bundle.states[0]?.rows.districts.push(district('tiger:vtd:12011000001'));
+    expect(() => checkStatePrecinctMap(bundle, flSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
+
+  it('validates Indiana 2026 precinct cutover and blocks mixed 2020 VTDs', () => {
+    const inKey = 'precinct:IN:18179:1817900010';
+    const inSpec: StatePrecinctMapCheckSpec = {
+      state: 'IN',
+      state_fips: '18',
+      expected_count: 1,
+      expected_counties: 1,
+      replaces_2020_vtd: true,
+    };
+    const rows = emptyRows();
+    rows.districts = [
+      district(inKey, {
+        name: precinctMapDistrictName('BLUFFTON 2', 2026),
+        jurisdiction_key: 'state:IN',
+        level: 'special',
+      }),
+    ];
+    const refs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:IN:18179:${party}`;
+        const slug = county ? `in-${party}-county` : `in-${party}-bluffton-2`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : inKey,
+          seats: 1,
+          partisan: true,
+          placeholder: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        rows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Wells County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committeeman`
+              : `Wells County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Precinct Committeeman, Precinct BLUFFTON 2`,
+          }),
+        );
+        refs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const bundle: Assembled = {
+      states: [{ state: 'IN', rows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: refs,
+      geometry: new Map([['IN', [geometry(inKey)]]]),
+      assets: [],
+      electorContests: [],
+      nationPeople: new Map(),
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(bundle, inSpec, false)).toBe(true);
+    bundle.states[0]?.rows.districts.push(district('tiger:vtd:18179000001'));
+    expect(() => checkStatePrecinctMap(bundle, inSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
+});

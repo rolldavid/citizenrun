@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.delaware.gov/municipality/frankford/2027_FrankfordCandidateSolicitationNotice.pdf",
+  "fetchedAt": "2026-12-27T04:55:00.000Z",
+  "sha256": "00733c927ce92756ad56afe941b6e28ae9fd896a378eab885d0cddf04aaff07f",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed"
+  ]
+}

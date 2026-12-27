@@ -5,11 +5,13 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { indexCitationPages } from '../../collect/citation-pages.ts';
+import { extractHtmlText } from '../../crawlers/text-html.ts';
 import { isQuoteGrounded, textKeys } from '../../extract/grounding.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
@@ -214,6 +216,7 @@ describe('local-cycles --check and the page cycles', () => {
       results: new Map(),
       pages: pages.cycles,
       now: NOW,
+      held: new Map(),
     });
     expect(merged.counts).toEqual({
       result_cycle_offices: 0,
@@ -233,6 +236,7 @@ describe('local-cycles --check and the page cycles', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     expect(out.elections.map((e) => [e.election_date, e.kind])).toEqual([
       ['2028-03-07', 'primary'],
@@ -256,6 +260,7 @@ describe('local-cycles --check and the page cycles', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     expect(none.elections).toEqual([]);
     expect(none.yearsUnknown).toBe(1);
@@ -371,6 +376,7 @@ describe('mergeCycles', () => {
       results: new Map([[SLUG, resultCycle(2024, 4)]]),
       pages: new Map([[SLUG, page]]),
       now: NOW,
+      held: new Map(),
     });
     expect(merged.cycles.get(SLUG)).toEqual(resultCycle(2024, 4));
     expect(merged.conflicts).toEqual([]);
@@ -388,6 +394,7 @@ describe('mergeCycles', () => {
         results: new Map([[SLUG, result]]),
         pages: new Map([[SLUG, page]]),
         now: NOW,
+        held: new Map(),
       });
       expect(merged.cycles.size).toBe(0);
       expect(merged.counts).toMatchObject({ cycle_conflicts: 1, result_cycle_offices: 0 });
@@ -418,9 +425,35 @@ describe('mergeCycles', () => {
         today: TODAY,
         now: NOW,
         newestRetrievedOn: null,
+        heldCycles: new Map(),
       });
       expect(out.yearsUnknown).toBe(1);
     }
+  });
+
+  it('a page that agrees with another class of the board gives that class', () => {
+    const merge = (onlyFirst: boolean) =>
+      mergeCycles({
+        refs: [supervisor({ seats: 5 })],
+        results: new Map([[SLUG, resultCycle(2022, 4)]]),
+        pages: new Map([[SLUG, page]]),
+        held: new Map([
+          [
+            SLUG,
+            [
+              { cycle: resultCycle(2022, 4), onlyFirst: false },
+              { cycle: resultCycle(2024, 4), onlyFirst },
+            ],
+          ],
+        ]),
+        now: NOW,
+      });
+    const merged = merge(false);
+    expect(merged.cycles.get(SLUG)).toEqual(resultCycle(2024, 4));
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.counts).toMatchObject({ result_cycle_offices: 1, page_cycle_agreed: 1 });
+    // A class that does not vote again is not one the page can name.
+    expect(merge(true).counts).toMatchObject({ result_cycle_offices: 0, cycle_conflicts: 1 });
   });
 
   it('a page cycle stands alone and a result cycle stands alone', () => {
@@ -429,6 +462,7 @@ describe('mergeCycles', () => {
       results: new Map([['zz-other', resultCycle(2024, 4)]]),
       pages: new Map([[SLUG, page]]),
       now: NOW,
+      held: new Map(),
     });
     expect(merged.cycles.get(SLUG)).toBe(page);
     expect(merged.cycles.get('zz-other')?.basis).toBe('result');
@@ -513,5 +547,138 @@ describe('mergeCycles', () => {
       reason: 'grounded',
       checked_at: savedAt,
     });
+  });
+
+  it('parses Delaware local-cycle rows, grounds all quotes against the saved index page, and emits exact 2027 vote days', async () => {
+    const deRows = await readLocalCycles('DE');
+    expect(deRows.length).toBe(61);
+
+    const heldUnits = new Set(
+      deRows
+        .filter((r) => r.status === 'held')
+        .map((r) => `${r.unit_key}|${r.office_type_id === 'public-power-board' ? 'bpw' : 'town'}`),
+    );
+    expect(heldUnits.size).toBe(50);
+
+    const cancelledRows = deRows.filter((r) => r.status === 'cancelled');
+    expect(cancelledRows.map((r) => r.unit_key).sort()).toEqual(['census:161536', 'census:207646']);
+
+    const { bytes } = await readSavedSample(
+      join(
+        import.meta.dirname,
+        '..',
+        '..',
+        'sources',
+        '__fixtures__',
+        'de-municipal-notices',
+        'municipality-index.html',
+      ),
+    );
+    const keys = textKeys(extractHtmlText(new TextDecoder().decode(bytes)));
+    for (const r of deRows) {
+      expect(isQuoteGrounded(r.quote, keys), r.quote).toBe(true);
+    }
+
+    const frankfordRef = supervisor({
+      slug: 'de-frankford-town',
+      identity: 'census:101819|placeholder|tiger:place:1028310',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:101819',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1028310',
+      schedule: null,
+      track_set: null,
+    });
+    const doverMayorRef = supervisor({
+      slug: 'de-mayor-dover-city',
+      identity: 'census:207645|dover-mayor|tiger:place:1021200',
+      template_key: 'dover-mayor',
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:207645',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1021200',
+      schedule: 'de_muni_charter',
+      track_set: 'de_muni_charter',
+    });
+    const magnoliaRef = supervisor({
+      slug: 'de-magnolia-town',
+      identity: 'census:207646|placeholder|tiger:place:1044430',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:207646',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1044430',
+      schedule: null,
+      track_set: null,
+    });
+
+    const selected = deRows.filter(
+      (r) =>
+        r.unit_key === 'census:101819' ||
+        (r.unit_key === 'census:207645' && r.office_type_id === 'mayor') ||
+        r.unit_key === 'census:207646',
+    );
+    const { ctx } = setup({
+      'https://elections.delaware.gov/municipality/index.html': {
+        body: new TextDecoder().decode(bytes),
+        contentType: 'text/html',
+      },
+    });
+    const checkResult = await checkLocalCycles(ctx, 'DE', selected);
+    expect(checkResult.grounded).toBe(selected.length);
+    const checks = await readLocalCycleChecks(ctx, 'DE');
+
+    const refs = [frankfordRef, doverMayorRef, magnoliaRef];
+    const pages = pageCycles({ refs, rows: selected, checks });
+    expect(pages.cycles.get('de-frankford-town')?.election_date).toBe('2027-02-06');
+    expect(pages.cycles.get('de-mayor-dover-city')?.election_date).toBe('2027-04-20');
+    // Cancelled town election emits no active cycle.
+    expect(pages.cycles.has('de-magnolia-town')).toBe(false);
+
+    const built = buildElections({
+      refs: refs.map((ref) => ({
+        ref: { ...ref, derived_cycle: pages.cycles.get(ref.slug) ?? null },
+        statewide: false,
+      })),
+      rules: rulesFor('DE'),
+      state: 'DE',
+      today: '2026-12-27',
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      newestRetrievedOn: '2026-12-27',
+      heldCycles: new Map(),
+    });
+    expect(
+      built.elections.map((e) => [e.office_key, e.election_date, e.kind, e.elects_outright]),
+    ).toEqual([
+      ['de-frankford-town', '2027-02-06', 'general', true],
+      ['de-mayor-dover-city', '2027-04-20', 'general', true],
+    ]);
+    expect(built.pageCycleElections).toBe(2);
+  });
+
+  it('parses all 213 Oregon May 2027 local-cycle seats across 77 boards in Clackamas, Deschutes, and Multnomah', async () => {
+    const orRows = await readLocalCycles('OR');
+    expect(orRows).toHaveLength(213);
+    expect(new Set(orRows.map((r) => r.unit_key)).size).toBe(77);
+    expect(orRows.every((r) => r.first === 2027)).toBe(true);
+
+    // Verify all 8 boards corrected from prior estimates against the live clerk lists.
+    const countFor = (unitKey: string) => orRows.filter((r) => r.unit_key === unitKey).length;
+    expect(countFor('census:202451')).toBe(4); // Burlington Water (Pos 2, 3, 4 + Pos 5 unexpired)
+    expect(countFor('census:202466')).toBe(3); // David Douglas SD 40 (Pos 4, 5, 7)
+    expect(countFor('census:182452')).toBe(2); // Parkrose SD 3 (Pos 2, 3)
+    expect(countFor('census:211829')).toBe(4); // Canby Fire District (Zones 1, 2, 3, 5)
+    expect(countFor('census:154632')).toBe(2); // Palatine Hill Water (Pos 4, 5)
+    expect(countFor('census:133257')).toBe(2); // Southwood Park Water (Pos 1, 4)
+    expect(countFor('census:133251')).toBe(3); // Wildwood Annex Water (Pos 1, 2, 3)
+    expect(countFor('census:207053')).toBe(2); // Oak Lodge Water Services Authority (Pos 4, 5)
+
+    // Unexpired two-year seats carry every: 2 so they also appear in 2029.
+    const burlington5 = orRows.find(
+      (r) => r.unit_key === 'census:202451' && r.seat_label === 'Position 5',
+    );
+    expect(burlington5?.every).toBe(2);
+    expect(burlington5?.quote).toContain('2-year unexpired term');
   });
 });

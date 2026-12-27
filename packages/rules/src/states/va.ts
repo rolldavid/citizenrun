@@ -46,6 +46,8 @@ const LOCAL_2023 = `${BULLETINS}/2023-candidate-bulletins/2023-11-07_Gen_Bulleti
 const LOCAL_2024 = `${BULLETINS}/2024-candidate-bulletins/2024-11-05-Gen-Bulletin-Local-Offices-(3-8-24).pdf`;
 const LOCAL_2025 = `${BULLETINS}/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf`;
 const LOCAL_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_Local_Gen_Bulletin_(2-23-26).pdf`;
+const LOCAL_2027 = `${BULLETINS}/2027-candidate-bulletins/2027-11-02-Local-Office-Gen-Bulletin.pdf`;
+const GA_2027 = `${BULLETINS}/2027-candidate-bulletins/2027-11-02_GA_Bulletin.pdf`;
 const US_HOUSE_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_US_House_Gen_Bulletin_(2-23-26).pdf`;
 const HANDBOOK_2026 = `${ELECT}/media/grebhandbook/2026-updates/1_General_Registrar_FINAL_Rev.09.26.pdf`;
 const HOLIDAYS_2020 = `${LIS}?201+ful+CHAP0417`;
@@ -555,10 +557,41 @@ const PRIMARY_FEE_TWO_PERCENT = chapterFive(
 );
 const NO_NONPRIMARY_FEE = cite(
   'Virginia Department of Elections, Local Office Candidate Bulletin (Va. Code §§ 24.2-523, 24.2-524)',
-  LOCAL_2026,
-  '3a, b Submit the primary filing fee and receipt. Non-primary party and independent candidates are not required to file.',
+  LOCAL_2027,
+  'Non-primary party and independent candidates are not required to file.',
   '2026-01-01',
 );
+const LOCAL_2027_OPENS = cite(
+  'Virginia Department of Elections, 2027 Local Office Candidate Bulletin (Va. Code §§ 24.2-503, 24.2-505, 24.2-507)',
+  LOCAL_2027,
+  'Independent candidates: File starting January 4, 2027. File ending June 15, 2027, at 7:00 p.m.',
+  '2027-01-01',
+  '2027-12-31',
+);
+const GA_2027_OPENS = cite(
+  'Virginia Department of Elections, 2027 General Assembly Candidate Bulletin (Va. Code §§ 24.2-503, 24.2-505, 24.2-507)',
+  GA_2027,
+  'Independent candidates: Monday, January 4, 2027 Tuesday, June 15, 2027, 7:00 p.m.',
+  '2027-01-01',
+  '2027-12-31',
+);
+
+/** Statewide generic local-office template keys covered by the Local Office Candidate Bulletin. */
+const COUNTY_BOARD_KEYS: ReadonlySet<string> = new Set(['county-board-of-supervisors']);
+const CITY_COUNCIL_KEYS: ReadonlySet<string> = new Set([
+  'city-council',
+  'city-council-partisan',
+  'town-council',
+]);
+const SCHOOL_BOARD_KEYS: ReadonlySet<string> = new Set(['school-board']);
+const CITY_MAYOR_KEYS: ReadonlySet<string> = new Set([
+  'richmond-mayor',
+  'virginia-beach-mayor',
+  'norfolk-mayor',
+  'city-mayor',
+  'city-mayor-partisan',
+]);
+const TOWN_OFFICER_KEYS: ReadonlySet<string> = new Set(['town-recorder', 'town-treasurer']);
 
 // 2026 Special Session I, HB 30 (Chapter 1), Item 1. The minimum in
 // the filing year excludes the Speaker's salary and the January 2028 raise.
@@ -585,16 +618,30 @@ function assemblyPrimaryFee2027(office: OfficeRef): TrackOut['fee'] {
   );
 }
 
+function isOnCalendarLocalContest(office: OfficeRef, contest: ContestRef, year: number): boolean {
+  if (contest.kind === 'general') {
+    return contest.party === null && contest.date === novemberElectionDay(year);
+  }
+  if (contest.kind === 'primary') {
+    return (
+      office.schedule === JUNE_PRIMARY &&
+      office.partisan === true &&
+      !isPetitionOnlyCharterOffice(office) &&
+      contest.party !== null &&
+      (PRIMARY_PARTIES as readonly string[]).includes(contest.party) &&
+      contest.date === primaryDate(year).date
+    );
+  }
+  return false;
+}
+
 function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): TrackOut {
   const year = yearOf(contest.date);
   const primary = track.track === 'party_primary';
   if (
     office.state !== STATE ||
     year < 2027 ||
-    (office.schedule !== NOVEMBER_GENERAL && office.schedule !== JUNE_PRIMARY) ||
-    !contests(office, year).some(
-      (c) => c.kind === contest.kind && c.date === contest.date && c.party === contest.party,
-    )
+    (office.schedule !== NOVEMBER_GENERAL && office.schedule !== JUNE_PRIMARY)
   )
     return track;
 
@@ -610,29 +657,54 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
     (kind === 'county' || kind === 'city') &&
     suffix !== undefined &&
     office.templateKey === `${kind}-${suffix}`;
-  const governing =
-    ((kind === 'county' && type === 'county-commission') ||
-      (kind === 'city' && type === 'city-council') ||
-      (kind === 'school_district' && type === 'school-board')) &&
-    KEY_CYCLES.has(office.templateKey);
-  const mayor =
+  const countyBoard =
+    kind === 'county' &&
+    type === 'county-commission' &&
+    (KEY_CYCLES.has(office.templateKey) || COUNTY_BOARD_KEYS.has(office.templateKey));
+  const municipalCouncil =
     kind === 'city' &&
-    type === 'mayor' &&
-    ['richmond-mayor', 'virginia-beach-mayor', 'norfolk-mayor'].includes(office.templateKey);
-  const soil =
-    kind === 'special_district' &&
-    type === 'soil-water-conservation-board' &&
-    [
-      'northern-virginia-swcd-director',
-      'prince-william-swcd-director',
-      'loudoun-swcd-director',
-      'henricopolis-swcd-director',
-    ].includes(office.templateKey);
-  if (!(statewide || congress || assembly || constitutional || governing || mayor || soil))
+    type === 'city-council' &&
+    (KEY_CYCLES.has(office.templateKey) || CITY_COUNCIL_KEYS.has(office.templateKey));
+  const schoolBoard =
+    kind === 'school_district' &&
+    type === 'school-board' &&
+    (KEY_CYCLES.has(office.templateKey) || SCHOOL_BOARD_KEYS.has(office.templateKey));
+  const governing = countyBoard || municipalCouncil || schoolBoard;
+  const cityMayor = kind === 'city' && type === 'mayor' && CITY_MAYOR_KEYS.has(office.templateKey);
+  const townMayor = kind === 'city' && type === 'mayor' && office.templateKey === 'town-mayor';
+  const townOfficer =
+    kind === 'city' && type === 'city-officer' && TOWN_OFFICER_KEYS.has(office.templateKey);
+  const mayor = cityMayor || townMayor;
+  const soil = kind === 'special_district' && type === 'soil-water-conservation-board';
+
+  if (!(
+    statewide ||
+    congress ||
+    assembly ||
+    constitutional ||
+    governing ||
+    mayor ||
+    townOfficer ||
+    soil
+  ))
     return track;
+
+  const scheduled = contests(office, year).some(
+    (c) => c.kind === contest.kind && c.date === contest.date && c.party === contest.party,
+  );
+  const unkeyedLocalBoard =
+    (COUNTY_BOARD_KEYS.has(office.templateKey) ||
+      CITY_COUNCIL_KEYS.has(office.templateKey) ||
+      SCHOOL_BOARD_KEYS.has(office.templateKey)) &&
+    !KEY_CYCLES.has(office.templateKey);
+  if (!scheduled && !(unkeyedLocalBoard && isOnCalendarLocalContest(office, contest, year))) {
+    return track;
+  }
+
   if ((statewide || congress || assembly || constitutional) && track.track === 'nonpartisan')
     return track;
-  if ((soil || type === 'school-board') && track.track !== 'nonpartisan') return track;
+  if ((soil || type === 'school-board' || townOfficer) && track.track !== 'nonpartisan')
+    return track;
 
   const whereToFile = primary
     ? statewide
@@ -655,7 +727,7 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
         : chapterFive(506, `(A)(${String(paragraph)})`, quote),
     );
   }
-  // Statewide totals have a per-district minimum. Local district counts can
+  // Statewide totals have a per-district minimum. Local district and town counts can
   // depend on registered voters. Neither is representable as a single number.
   let signatures: TrackOut['signatures'] = null;
   if (congress)
@@ -678,17 +750,13 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
       9,
       'For a candidate for director of a soil and water conservation district created pursuant to Article 3 (§ 10.1-506 et seq.) of Chapter 5 of Title 10.1, 25 signatures',
     );
-  if (
-    mayor ||
-    (governing &&
-      type === 'school-board' &&
-      office.templateKey === 'virginia-beach-school-board-at-large')
-  )
+  if (cityMayor || (schoolBoard && office.templateKey === 'virginia-beach-school-board-at-large'))
     signatures = fixed(
       125,
       5,
       'For a candidate for membership on the governing body or elected school board of any county or city, 125 signatures; or if from an election district not at large containing 1,000 or fewer registered voters, 50 signatures',
     );
+  if (townOfficer) signatures = fixed(50, 10, 'For any other candidate, 50 signatures');
 
   const fee: TrackOut['fee'] = !primary
     ? computed({ kind: 'none' }, NO_NONPRIMARY_FEE)
@@ -698,12 +766,18 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
         ? assemblyPrimaryFee2027(office)
         : track.fee;
 
+  const opensOn =
+    !primary && year === 2027
+      ? computed('2027-01-04', assembly ? GA_2027_OPENS : LOCAL_2027_OPENS)
+      : track.opensOn;
+
   return {
     ...track,
+    opensOn,
     fee,
     whereToFile,
     signatures,
-    // These clauses date signatures, never the independent filing opening.
+    // These clauses date signatures (Jan 1), distinct from the filing opening date (Jan 4, 2027).
     petitionOpens: computed(
       `${String(year)}-01-01`,
       primary ? PRIMARY_SIGNATURES : GENERAL_SIGNATURES,

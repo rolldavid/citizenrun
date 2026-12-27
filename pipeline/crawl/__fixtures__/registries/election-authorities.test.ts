@@ -46,7 +46,30 @@ const LOCAL_LISTS: Readonly<Record<string, { source: string; page: string; count
     page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf',
     count: 33,
   },
+  MO: {
+    source: 'mo-county-election-offices',
+    page: 'https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority',
+    count: 89,
+  },
 };
+
+/** Dead, reassigned, suspended, or wrong-state hosts that must never appear for Missouri. */
+const MO_EXCLUDED_HOSTS: readonly string[] = [
+  'dallascountyvotes.org',
+  'www.dallascountyvotes.org',
+  'douglascountyvotes.org',
+  'www.douglascountyvotes.org',
+  'capecountyelections.com',
+  'www.capecountyelections.com',
+  'hickorycountymo.com',
+  'www.hickorycountymo.com',
+  'montgomerycountyclerk.com',
+  'www.montgomerycountyclerk.com',
+  'ozarkcounty.net',
+  'www.ozarkcounty.net',
+  'howellcountymo.gov',
+  'www.howellcountymo.gov',
+];
 
 /** Field names that would hold a person rather than an office. */
 const PERSON_FIELD = /director|official|clerk_name|contact|person|staff|supervisor_name|email|phone/i;
@@ -109,7 +132,7 @@ describe('the election-authority registry', () => {
     }
   });
 
-  it('cites the state list for every Illinois and Louisiana local office', async () => {
+  it('cites the state list for every Illinois, Louisiana, and Missouri local office', async () => {
     const local = (await entries()).filter((entry) => !STATE_OFFICE_KEY.test(entry.key));
     for (const [state, list] of Object.entries(LOCAL_LISTS)) {
       const offices = local.filter((entry) => entry.state === state);
@@ -120,6 +143,10 @@ describe('the election-authority registry', () => {
           true,
         );
       }
+    }
+    for (const office of local.filter((entry) => entry.state === 'MO')) {
+      expect(office.listed_by.page, office.key).not.toContain('govotemissouri/lealist');
+      expect(MO_EXCLUDED_HOSTS, office.key).not.toContain(new URL(office.site).hostname);
     }
   });
 

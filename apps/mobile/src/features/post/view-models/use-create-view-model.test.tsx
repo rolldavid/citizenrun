@@ -164,12 +164,34 @@ describe('useCreateViewModel', () => {
     expect(hook.result.current.onAddMore).not.toBeNull();
   });
 
-  it('a video goes to the details and is not prepared on this screen', async () => {
+  it('a video goes to the details and is on its way while its caption is written', async () => {
     const hook = mount();
     await choose(hook, picked([CLIP]));
     expect(hook.result.current.stage).toBe('details');
     expect(hook.result.current.onAddMore).toBeNull();
-    expect(ops('prepareVideo')).toHaveLength(0);
+    expect(ops('prepareVideo')).toHaveLength(1);
+    expect(stub.requests.map((request) => request.path)).toEqual(['/v1/uploads']);
+    // Nothing of it is shown before "Post".
+    expect(postUpload.getState()).toBeNull();
+  });
+
+  it('the photos are on their way once the details show, and again after a change of them', async () => {
+    const hook = mount();
+    await choose(hook, picked([photo(1), photo(2)]));
+    expect(stub.requests).toEqual([]);
+    act(() => {
+      hook.result.current.onNext();
+    });
+    await advance(0);
+    expect(stub.requests.map((request) => request.path)).toEqual(['/v1/uploads', '/v1/uploads']);
+    act(() => {
+      hook.result.current.onBack();
+    });
+    act(() => {
+      hook.result.current.onNext();
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(4);
   });
 
   it('a cancelled pick changes nothing', async () => {
@@ -319,7 +341,7 @@ describe('useCreateViewModel', () => {
     await advance(0);
     expect(hook.result.current.failure).toBe('links_not_allowed');
     expect(postUpload.getState()).toBeNull();
-    expect(stub.requests).toEqual([]);
+    expect(stub.requests.filter((request) => request.path !== '/v1/uploads')).toEqual([]);
     expect(routerCalls).toEqual([]);
   });
 
@@ -332,6 +354,7 @@ describe('useCreateViewModel', () => {
     await advance(0);
     expect(postUpload.getState()).not.toBeNull();
     expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
+      'POST /v1/uploads',
       'POST /v1/uploads',
     ]);
   });
@@ -387,6 +410,40 @@ describe('useCreateViewModel', () => {
     expect(ids).toHaveLength(2);
     expect(ids[0]).toBe(ids[1]);
     expect(start.mock.calls[1]?.[0]).toMatchObject({ caption: 'A fixture caption', tags: [] });
+  });
+
+  it('the files sent while the caption is written are named for the post they end in', async () => {
+    const ahead = vi.spyOn(postUpload, 'sendAhead');
+    const start = vi.spyOn(postUpload, 'start').mockReturnValue(false);
+    const hook = mount();
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    expect(ahead).toHaveBeenCalledTimes(1);
+    const named = ahead.mock.calls[0]?.[1];
+    expect(start.mock.calls[0]?.[0].postId).toBe(named);
+
+    // Its post was sent once: the id stays, however long the retry takes.
+    vi.setSystemTime(Date.now() + 13 * 60 * 60 * 1000);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    expect(start.mock.calls[1]?.[0].postId).toBe(named);
+  });
+
+  it('an id that waited for half a day is made again', async () => {
+    const ahead = vi.spyOn(postUpload, 'sendAhead');
+    const start = vi.spyOn(postUpload, 'start').mockReturnValue(false);
+    const hook = mount();
+    await toDetails(hook);
+    vi.setSystemTime(Date.now() + 13 * 60 * 60 * 1000);
+    act(() => {
+      hook.result.current.onPost('A fixture caption');
+    });
+    const id = start.mock.calls[0]?.[0].postId;
+    expect(id).toEqual(expect.any(String));
+    expect(id).not.toBe(ahead.mock.calls[0]?.[1]);
   });
 
   it('a second post waits for the first', async () => {
@@ -824,14 +881,16 @@ describe('the post studio', () => {
     const first = mount({ presentation: 'dialog' });
     writeSlide(first, 'Words to keep');
     await choose(first, picked([photo(1)]));
+    stub.use([
+      { method: 'POST', path: '/v1/uploads', reply: apiError(429, 'daily_limit_reached') },
+    ]);
     act(() => {
       studioOf(first).onSelectSlide(studioOf(first).slides[0]?.id ?? '');
       first.result.current.onNext();
     });
     await advance(0);
-    stub.use([
-      { method: 'POST', path: '/v1/uploads', reply: apiError(429, 'daily_limit_reached') },
-    ]);
+    // What was refused on the way is not told before "Post".
+    expect(first.result.current.failure).toBeNull();
     const made = first.result.current;
     act(() => {
       first.result.current.onPost('  As typed ');

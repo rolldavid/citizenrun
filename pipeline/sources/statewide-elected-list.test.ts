@@ -98,4 +98,51 @@ describe('statewide-elected-list HTML and CSV parsers', () => {
     expect(parseStatewideDate('2027-01-01')).toBe('2027-01-01');
     expect(parseStatewideDate('invalid')).toBeNull();
   });
+
+  it('reads dedicated seat/district columns in HTML and CSV and rejects PII in seat cells', () => {
+    const html = `
+      <html><body>
+        <table class="wikitable">
+          <tr>
+            <th>State</th><th>Office</th><th>Seat</th><th>Officeholder</th><th>Party</th><th>Took office</th>
+          </tr>
+          <tr>
+            <td>Mississippi</td><td>Public Service Commissioner</td><td>Northern District</td><td>Chris Brown</td><td>Republican</td><td>January 4, 2024</td>
+          </tr>
+          <tr>
+            <td>Mississippi</td><td>Public Service Commissioner</td><td>Central District</td><td>DeKeither Stamps</td><td>Democratic</td><td>January 4, 2024</td>
+          </tr>
+          <tr>
+            <td>Mississippi</td><td>Public Service Commissioner</td><td>Southern District</td><td>Wayne Carr</td><td>Republican</td><td>January 4, 2024</td>
+          </tr>
+          <tr>
+            <td>Mississippi</td><td>Public Service Commissioner</td><td>office@example.com</td><td>Bad Row</td><td>Republican</td><td>January 4, 2024</td>
+          </tr>
+        </table>
+      </body></html>
+    `;
+    const parsedHtml = parseStatewideOfficialsHtml(html, {
+      readOn: '2026-12-27',
+      today: '2026-12-27',
+    });
+    expect(parsedHtml.current.map((r) => [r.seat, r.holder.full])).toEqual([
+      ['Northern District', 'Chris Brown'],
+      ['Central District', 'DeKeither Stamps'],
+      ['Southern District', 'Wayne Carr'],
+    ]);
+    expect(parsedHtml.rejected.map((r) => r.reason)).toEqual(['pii_detected']);
+
+    const csv = [
+      'state,office,seat,name,party,starts_on,next_election',
+      'AL,Public Service Commissioner,President,Alice One,Republican,2027-01-18,2030',
+      'AL,Public Service Commissioner,Place 1,Bob Two,Republican,2027-01-18,2030',
+      'AL,Public Service Commissioner,Place 2,Carol Three,Republican,2027-01-18,2030',
+    ].join('\n');
+    const parsedCsv = parseIncomingOfficersCsv(csv, { readOn: '2026-12-27' });
+    expect(parsedCsv.incoming.map((r) => [r.seat, r.holder.full])).toEqual([
+      ['President', 'Alice One'],
+      ['Place 1', 'Bob Two'],
+      ['Place 2', 'Carol Three'],
+    ]);
+  });
 });

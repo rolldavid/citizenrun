@@ -35,6 +35,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { withBallotNameRule } from '../../ballot-name.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
@@ -1402,6 +1403,12 @@ export const ilBaseRules: StateRules = {
         ? MUNICIPAL_WRITE_IN_2027
         : null;
     }
-    return selectRunPlan(IL_RUN_PLANS, officeTypeId, track, on);
+    return withBallotNameRule(
+      selectRunPlan(IL_RUN_PLANS, officeTypeId, track, on),
+      STATE,
+      officeTypeId,
+      track,
+      on,
+    );
   },
 };

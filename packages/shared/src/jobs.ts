@@ -431,9 +431,11 @@ export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
-export const MediaProcessVideoPayloadSchema = z
-  .object({ target: z.literal('post_media'), mediaId: Id })
-  .strict();
+export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
+  z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
+  // A file that has arrived and whose post does not exist yet.
+  z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+]);
 
 export const ModerateTextPayloadSchema = z
   .object({
@@ -492,6 +494,8 @@ const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
   z.object({ target: z.literal('message'), messageId: Id }).strict(),
   z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
+  // A file that has arrived and whose post does not exist yet.
+  z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {

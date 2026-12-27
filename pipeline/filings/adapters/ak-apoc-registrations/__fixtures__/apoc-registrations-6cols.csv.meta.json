@@ -1,0 +1,11 @@
+{
+  "url": "https://github.com/NickCrews/apoc-data/releases/download/20261212-062304/candidate_registration.csv",
+  "fetchedAt": "2026-12-27T04:50:00.000Z",
+  "sha256": "214ea0ea87c7d08bbc2b7f23b91bcbf3c5a2081edd140832ff078be3bc9c4161",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "351a47154fe6a41c18ce6d1f05f55e1f20acc7714fb2b029c9704c939f755827",
+  "transformations": [
+    "Streamed in memory and kept only the six public non-PII columns: Report Year, Display Name, Election, Municipality, Office, Status; dropped all 29 other columns.",
+    "Kept all 7 rows for 2027 plus 8 local 2026 municipal rows with LF line endings."
+  ]
+}

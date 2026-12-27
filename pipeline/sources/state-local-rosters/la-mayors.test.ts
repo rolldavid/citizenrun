@@ -43,7 +43,7 @@ describe('la-mayors', () => {
       kind: 'village',
       county: 'St. Landry Parish',
     });
-    expect(morse?.holder?.full).toBe("'Casey' Fixture");
+    expect(morse?.holder?.full).toBe('Casey Fixture');
     expect(morse?.party).toBe('No Party');
 
     for (const row of result.rows) {
@@ -77,5 +77,19 @@ describe('la-mayors', () => {
     if (mar05.kind !== 'ok') return;
     expect(mar05.rows).toHaveLength(1);
     expect(mar05.rows[0]?.holder?.full).toBe('Casey Incoming');
+  });
+
+  it('holds four-year mayor term ends later than 2031-01-15 without dropping the mayor', () => {
+    const csv = [
+      '"OfficeTitle","OfficeTitleDescription","FirstName","LastName","Suffix","Address","City","State","Zip","Phone","Party","Race","Gender","ExpDate","Parish"',
+      '"Mayor","Village of Bienville","Taylor","Fixture","","10 Main St.","Bienville","LA","71008","(318) 555-0199","No Party","White","Male","12/31/2034","BIENVILLE"',
+    ].join('\n');
+    const parsed = parseLouisianaMunicipalMayors(csv, '2026-12-26');
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind !== 'ok') return;
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.holder?.full).toBe('Taylor Fixture');
+    expect(parsed.rows[0]?.termEnd).toBeNull();
+    expect(parsed.rows[0]?.quote).not.toContain('2034');
   });
 });

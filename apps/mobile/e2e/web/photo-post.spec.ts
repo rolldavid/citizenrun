@@ -18,7 +18,7 @@ import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-photo-post: one photo picked, kept at the portrait crop, a caption and one office tag,
-// then "Post": Home shows the post processing, the post page shows it live within ten seconds, and
+// then "Post": Home shows the post once it is live and never before, the post page shows it, and
 // another user finds it on the author's profile. As seed user 02, with seed user 03 in a second
 // context, in all four projects. The post of a passing attempt stays in the seeded database, which
 // every run of the stack recreates, and the later journeys' images of the office page show it. An
@@ -136,9 +136,7 @@ test('a photo post goes live and shows on the profile', async ({
   let postedAt = 0;
 
   await test.step('1: one photo, at the portrait crop', async () => {
-    // Create opens from Home, which stays mounted under it: Home then shows the new post as
-    // E-POST-01 answered it, and reads it again only when it mounts (useOwnRecentPosts). A Home
-    // first mounted after the post would read it again, and the worker may have made it live.
+    // Create opens from Home, which stays mounted under it and takes the new post in by itself.
     await page.goto('/');
     await expect(page.getByTestId(feed.home)).toBeVisible();
     const choose = page.getByTestId(post.fileInput);
@@ -199,7 +197,7 @@ test('a photo post goes live and shows on the profile', async ({
     await expectNoA11yViolations(page);
   });
 
-  await test.step('3: Post returns to Home, where the post is processing', async () => {
+  await test.step('3: Post returns to Home, where the post appears once it is live', async () => {
     const [created] = await Promise.all([
       page.waitForResponse(createsPost),
       page.getByTestId(post.submit).click(),
@@ -209,11 +207,15 @@ test('a photo post goes live and shows on the profile', async ({
     postId = CreatedPostSchema.parse(await created.json()).id;
     await freezeClock(page);
     await expect.poll(() => new URL(page.url()).pathname, { message: 'Home' }).toBe('/');
-    // Home was mounted before the post existed and nothing polls it, so the state stays until the
-    // page is loaded again.
-    await expect(page.getByTestId(feed.ownPost).getByTestId(post.processing)).toBeVisible();
+    // Nothing is loaded again: Home follows the post until the server has finished it.
+    const own = page.getByTestId(feed.ownPost);
+    await expect(own.getByTestId(feed.itemMedia).first()).toBeVisible({ timeout: LIVE_WITHIN_MS });
+    expect(Date.now() - postedAt, 'in the feed within ten seconds').toBeLessThanOrEqual(
+      LIVE_WITHIN_MS,
+    );
+    await expect(own.getByTestId(post.processing)).toHaveCount(0);
+    await expect(page.getByTestId(feed.upload)).toHaveCount(0);
     await expectNoA11yViolations(page);
-    await shot(page, 'post-processing');
   });
 
   await test.step('4: the post page shows the photo within ten seconds', async () => {

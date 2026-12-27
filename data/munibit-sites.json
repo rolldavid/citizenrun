@@ -1,0 +1,165 @@
+{
+  "sites": [
+    {
+      "state": "NY",
+      "censusPid6": "109701",
+      "unit": "Montour town",
+      "kind": "township",
+      "county": "Schuyler County",
+      "boardPageUrl": "https://townofmontour.gov/townboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "131409",
+      "unit": "Exeter town",
+      "kind": "township",
+      "county": "Otsego County",
+      "boardPageUrl": "https://townofexeterny.gov/townboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "131411",
+      "unit": "Otego town",
+      "kind": "township",
+      "county": "Otsego County",
+      "boardPageUrl": "https://www.townofotegony.gov/townboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170529",
+      "unit": "Cazenovia village",
+      "kind": "village",
+      "county": "Madison County",
+      "boardPageUrl": "https://www.villageofcazenoviany.gov/mayorandboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170552",
+      "unit": "Lawrence village",
+      "kind": "village",
+      "county": "Nassau County",
+      "boardPageUrl": "https://www.lawrenceny.gov/boardoftrustees"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170584",
+      "unit": "Clifton Springs village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://cliftonspringsny.gov/electedofficials"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170586",
+      "unit": "Manchester village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://www.villageofmanchesterny.gov/boardoftrustees"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170587",
+      "unit": "Naples village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://www.naplesny.gov/boardoftrustees",
+      "allowedCategories": ["Trustees", "Village Board of Trustees", "Board of Trustees"]
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170588",
+      "unit": "Victor village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://www.villageofvictorny.gov/villageboardoftrustees"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170589",
+      "unit": "Bloomfield village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://www.villageofbloomfieldny.gov/electedofficials"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "170655",
+      "unit": "Branch village",
+      "kind": "village",
+      "county": "Suffolk County",
+      "boardPageUrl": "https://www.villageofthebranchny.gov/boardoftrustees"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "171001",
+      "unit": "Dix town",
+      "kind": "township",
+      "county": "Schuyler County",
+      "boardPageUrl": "https://www.townofdix.com/townboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "171081",
+      "unit": "Warsaw town",
+      "kind": "township",
+      "county": "Wyoming County",
+      "boardPageUrl": "https://www.townofwarsawny.gov/townboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "171083",
+      "unit": "Italy town",
+      "kind": "township",
+      "county": "Yates County",
+      "boardPageUrl": "https://italyny.gov/electedofficials"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "171085",
+      "unit": "Potter town",
+      "kind": "township",
+      "county": "Yates County",
+      "boardPageUrl": "https://potterny.gov/boards"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "202200",
+      "unit": "Otisville village",
+      "kind": "village",
+      "county": "Orange County",
+      "boardPageUrl": "https://www.villageofotisvilleny.gov/villageofficials"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "204970",
+      "unit": "Phelps village",
+      "kind": "village",
+      "county": "Ontario County",
+      "boardPageUrl": "https://villageofphelpsny.gov/villageboard"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "208823",
+      "unit": "Hamilton village",
+      "kind": "village",
+      "county": "Madison County",
+      "boardPageUrl": "https://www.hamilton-ny.gov/electedofficials"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "208830",
+      "unit": "Brookville village",
+      "kind": "village",
+      "county": "Nassau County",
+      "boardPageUrl": "https://www.villageofbrookville.gov/boardoftrustees"
+    },
+    {
+      "state": "NY",
+      "censusPid6": "208834",
+      "unit": "Roslyn Estates village",
+      "kind": "village",
+      "county": "Nassau County",
+      "boardPageUrl": "https://www.villageofroslynestates.gov/boardoftrustees"
+    }
+  ]
+}

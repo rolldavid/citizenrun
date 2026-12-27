@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -207,7 +208,7 @@ describe('Three-source Wisconsin county officers', () => {
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, offices: [{ ...office, officeTypeId: 'county-row-other' }] },
       { ...input, offices: [office, office] },
-      { ...input, today: '2026-12-29' },
+      { ...input, today: '2027-02-20' },
       {
         ...input,
         today: '2027-07-01',
@@ -216,6 +217,21 @@ describe('Three-source Wisconsin county officers', () => {
       },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
+
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...input,
+        today: later,
+        checkedAt: later + 'T12:00:00.000Z',
+        attemptedAt: { [WI_COUNTY_OFFICERS.key]: later + 'T12:00:00.000Z' },
+        retainedChecks: { [WI_COUNTY_OFFICERS.key]: input.checkedAt },
+        outcomes: { [WI_COUNTY_OFFICERS.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(input.checkedAt);
+    }
   });
 
   it('stops before further reads on refusal, and before the first read outside the cycle', async () => {
@@ -306,5 +322,49 @@ describe('Three-source Wisconsin county officers', () => {
       holder: { full: 'Jordan Newcomer' },
       party: null,
     });
+  });
+
+  it('accepts a Blue Book PDF served one byte longer when form and counts pass', async () => {
+    const { html, treasury, pages } = sample();
+    const run = async (pdfPayload: Buffer) => {
+      const bucket = createMemoryBucket();
+      const ctx = fixtureContext({
+        bucket,
+        fetcher: {
+          ...NO_FETCHER,
+          async stream(req, consume) {
+            const isPdf = req.url.endsWith('.pdf');
+            const payload = isPdf
+              ? pdfPayload
+              : Buffer.from(req.url.includes('meet-the-treasurers') ? treasury : html);
+            await consume(Readable.from([payload]), {
+              status: 200,
+              contentType: isPdf ? 'application/pdf' : 'text/html',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: payload.length,
+            });
+            return {
+              kind: 'streamed',
+              status: 200,
+              finalUrl: req.url,
+              bytes: payload.length,
+              aborted: false,
+            };
+          },
+        },
+        now: new Date(today + 'T12:00:00Z'),
+      });
+      return readWisconsinCountyOfficers(ctx, () => Promise.resolve(pages));
+    };
+    const base = await run(Buffer.from('%PDF-wi-bluebook'));
+    const longer = await run(Buffer.from('%PDF-wi-bluebook\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(76);
+      expect(longer.rows).toEqual(base.rows);
+    }
   });
 });

@@ -35,6 +35,23 @@ export class FullBundleInvalidError extends Error {
   }
 }
 
+/** One officeholding in a state, with seat and jurisdiction details for disclosure matching. */
+export type StateSeatHolding = {
+  readonly personKey: string;
+  readonly officeKey: string;
+  readonly officeTypeId: string;
+  readonly officeTitle: string | null;
+  readonly jurisdictionKey: string;
+  readonly jurisdictionName: string | null;
+  readonly jurisdictionKind: string | null;
+  readonly countyName: string | null;
+  readonly districtKey: string | null;
+  readonly seatLabel: string | null;
+  readonly since: string | null;
+  readonly until: string | null;
+  readonly personSourceUrl: string | null;
+};
+
 export type PeopleFacts = {
   readonly fullVersion: string;
   /** People source keys of the newest published full bundle. */
@@ -63,7 +80,12 @@ export type PeopleFacts = {
     officeTypeIds: readonly string[];
     state: string | null;
     jurisdiction?: string | null;
-  }): ReadonlyMap<string, { readonly from: string | null; readonly to: string }>;
+  }): ReadonlyMap<
+    string,
+    { readonly from: string | null; readonly to: string; readonly office?: string }
+  >;
+  /** All current and past seat holdings in `state` (state and local offices), for statement matching. */
+  stateSeatHoldings?(state: string): readonly StateSeatHolding[];
 };
 
 // Only the columns read here; the bundle's own schemas checked the rest when it was written.
@@ -77,20 +99,34 @@ export const PersonFactsRowSchema = z.looseObject({
 export const OfficeholderFactsRowSchema = z.looseObject({
   person_key: SourceKeySchema,
   office_key: z.string().min(1),
+  seat_label: z.string().nullable().optional(),
   since: IsoDateSchema.nullable().optional(),
   until: IsoDateSchema.nullable(),
   term_end: IsoDateSchema.nullable().optional(),
+  field_meta: z
+    .record(z.string(), z.looseObject({ source_url: z.string().nullable().optional() }))
+    .optional(),
 });
 export const OfficeFactsRowSchema = z.looseObject({
   source_key: z.string().min(1),
   office_type_id: z.string().min(1),
   jurisdiction_key: z.string().min(1),
+  district_key: z.string().min(1).optional(),
+  title: z.string().min(1).optional(),
   term_years: z.number().positive().nullable().optional(),
+});
+export const JurisdictionFactsRowSchema = z.looseObject({
+  source_key: z.string().min(1),
+  name: z.string().min(1),
+  state: z.string().min(2).max(2),
+  kind: z.string().min(1),
+  parent_key: z.string().nullable().optional(),
 });
 
 export type PersonFactsRow = z.infer<typeof PersonFactsRowSchema>;
 export type OfficeholderFactsRow = z.infer<typeof OfficeholderFactsRowSchema>;
 export type OfficeFactsRow = z.infer<typeof OfficeFactsRowSchema>;
+export type JurisdictionFactsRow = z.infer<typeof JurisdictionFactsRowSchema>;
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
@@ -102,6 +138,7 @@ export function buildPeopleFacts(input: {
   readonly people: readonly PersonFactsRow[];
   readonly officeholders: readonly OfficeholderFactsRow[];
   readonly offices: readonly OfficeFactsRow[];
+  readonly jurisdictions?: readonly JurisdictionFactsRow[];
 }): PeopleFacts {
   const people = new Map<string, PersonFactsRow>();
   for (const row of input.people) {
@@ -111,6 +148,22 @@ export function buildPeopleFacts(input: {
   for (const row of input.offices) {
     if (!offices.has(row.source_key)) offices.set(row.source_key, row);
   }
+  const jurisdictions = new Map<string, JurisdictionFactsRow>();
+  for (const row of input.jurisdictions ?? []) {
+    if (!jurisdictions.has(row.source_key)) jurisdictions.set(row.source_key, row);
+  }
+  const countyOf = (jurisdiction: JurisdictionFactsRow | undefined): string | null => {
+    if (jurisdiction === undefined) return null;
+    if (jurisdiction.kind === 'county') return jurisdiction.name;
+    let parentKey = jurisdiction.parent_key ?? null;
+    for (let depth = 0; depth < 4 && parentKey !== null; depth += 1) {
+      const parent = jurisdictions.get(parentKey);
+      if (parent === undefined) return null;
+      if (parent.kind === 'county') return parent.name;
+      parentKey = parent.parent_key ?? null;
+    }
+    return null;
+  };
   // Resolve each pair once. A current row wins, then the latest end. Ties keep input order.
   const service = new Map<string, Map<string, OfficeholderFactsRow>>();
   for (const row of input.officeholders) {
@@ -132,6 +185,13 @@ export function buildPeopleFacts(input: {
   const ended = input.officeholders
     .filter((row): row is OfficeholderFactsRow & { until: string } => row.until !== null)
     .sort((a, b) => byteOrder(a.person_key, b.person_key) || byteOrder(a.office_key, b.office_key));
+  const allHoldings = [...input.officeholders].sort(
+    (a, b) =>
+      byteOrder(a.person_key, b.person_key) ||
+      byteOrder(a.office_key, b.office_key) ||
+      byteOrder(a.until ?? '', b.until ?? ''),
+  );
+  const holdingsByState = new Map<string, StateSeatHolding[]>();
   return {
     fullVersion: input.fullVersion,
     known: new Set(people.keys()),
@@ -159,7 +219,7 @@ export function buildPeopleFacts(input: {
       const types = new Set(body.officeTypeIds);
       const local = body.jurisdiction ?? null;
       const jurisdiction = local ?? (body.state === null ? null : `state:${body.state}`);
-      const out = new Map<string, { from: string | null; to: string }>();
+      const out = new Map<string, { from: string | null; to: string; office: string }>();
       for (const holder of ended) {
         const office = offices.get(holder.office_key);
         if (office === undefined || !types.has(office.office_type_id)) continue;
@@ -167,7 +227,7 @@ export function buildPeopleFacts(input: {
         const since = holder.since ?? null;
         const had = out.get(holder.person_key);
         if (had === undefined) {
-          out.set(holder.person_key, { from: since, to: holder.until });
+          out.set(holder.person_key, { from: since, to: holder.until, office: holder.office_key });
         } else {
           const from =
             had.from === null
@@ -177,10 +237,47 @@ export function buildPeopleFacts(input: {
                 : since < had.from
                   ? since
                   : had.from;
-          const to = holder.until > had.to ? holder.until : had.to;
-          out.set(holder.person_key, { from, to });
+          const later = holder.until > had.to;
+          const to = later ? holder.until : had.to;
+          const officeKey = later ? holder.office_key : had.office;
+          out.set(holder.person_key, { from, to, office: officeKey });
         }
       }
+      return out;
+    },
+    stateSeatHoldings(state) {
+      const cached = holdingsByState.get(state);
+      if (cached !== undefined) return cached;
+      const statePrefix = `${state.toLowerCase()}-`;
+      const stateJurisdiction = `state:${state}`;
+      const out: StateSeatHolding[] = [];
+      for (const holder of allHoldings) {
+        const office = offices.get(holder.office_key);
+        if (office === undefined) continue;
+        const jurisdiction = jurisdictions.get(office.jurisdiction_key);
+        const matchesState =
+          jurisdiction !== undefined
+            ? jurisdiction.state === state
+            : office.jurisdiction_key === stateJurisdiction ||
+              office.source_key.startsWith(statePrefix);
+        if (!matchesState) continue;
+        out.push({
+          personKey: holder.person_key,
+          officeKey: holder.office_key,
+          officeTypeId: office.office_type_id,
+          officeTitle: office.title ?? null,
+          jurisdictionKey: office.jurisdiction_key,
+          jurisdictionName: jurisdiction?.name ?? null,
+          jurisdictionKind: jurisdiction?.kind ?? null,
+          countyName: countyOf(jurisdiction),
+          districtKey: office.district_key ?? null,
+          seatLabel: holder.seat_label ?? null,
+          since: holder.since ?? null,
+          until: holder.until,
+          personSourceUrl: holder.field_meta?.person?.source_url ?? null,
+        });
+      }
+      holdingsByState.set(state, out);
       return out;
     },
   };
@@ -199,7 +296,7 @@ function bundleKey(version: string, path: string): string {
 async function readRows<T>(
   ctx: RunContext,
   manifest: BundleManifest,
-  name: 'people' | 'officeholders' | 'offices',
+  name: 'people' | 'officeholders' | 'offices' | 'jurisdictions',
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   const rows: T[] = [];
@@ -250,6 +347,9 @@ export async function readPeopleRows(ctx: RunContext) {
       z.object(OfficeholderFactsRowSchema.shape),
     ),
     offices: await readRows(ctx, manifest, 'offices', z.object(OfficeFactsRowSchema.shape)),
+    jurisdictions: manifest.files.some((file) => file.name === 'jurisdictions')
+      ? await readRows(ctx, manifest, 'jurisdictions', z.object(JurisdictionFactsRowSchema.shape))
+      : [],
   };
 }
 

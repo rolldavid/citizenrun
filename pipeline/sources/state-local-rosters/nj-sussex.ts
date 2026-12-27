@@ -168,7 +168,10 @@ async function read(ctx: RunContext, url: string) {
     return { kind: 'fetch_error', directory, url } as const;
   return Buffer.concat(parts);
 }
-export async function readSussex(ctx: RunContext): Promise<DirectoryRead> {
+export async function readSussex(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   if (!sussexPeriod(ctx.today)) return { kind: 'not_found', directory, url: page };
   const html = await read(ctx, page);
   if (!Buffer.isBuffer(html)) return html;
@@ -176,8 +179,16 @@ export async function readSussex(ctx: RunContext): Promise<DirectoryRead> {
   const bytes = await read(ctx, report);
   if (!Buffer.isBuffer(bytes)) return bytes;
   const invalid = { kind: 'format', directory, url: report } as const;
-  if (createHash('sha256').update(bytes).digest('hex') !== digest) return invalid;
-  const pages = await pdfItems(bytes);
+  const actualDigest = createHash('sha256').update(bytes).digest('hex');
+  if (actualDigest !== digest) {
+    ctx.log.info('local.nj_sussex_edition_changed', { directory, digest: actualDigest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(bytes);
+  } catch {
+    return invalid;
+  }
   if (
     pages.length !== 30 ||
     !pages[0]?.some((i) => i.x === 41 && i.str.includes('Democratic County Committee')) ||

@@ -1,3 +1,4 @@
+export { loadFirstPicture } from './data/load-pictures';
 export { usePostLikeToggle } from './data/post-like';
 export { postUpload, usePostUpload } from './data/post-upload';
 export { buildPostEntry, postShareRequest } from './view-models/post-entry';

@@ -162,4 +162,29 @@ describe('Ohio County BOE certified result PDF reader', () => {
       'https://www.boe.ohio.gov/adams/c/elecres/20251104results.pdf',
     );
   });
+
+  it('rejects Ohio non-candidate placeholders like No Valid Petition Filed', () => {
+    const pages = [
+      singleColPage([
+        'Official Results — Seneca County',
+        'Tiffin Village Clerk-Treasurer',
+        'Vote For 1',
+        'No Valid Petition Filed 0',
+        'Total Votes Cast 0',
+        'Tiffin Village Mayor',
+        'Vote For 1',
+        'Morgan Ellis 510',
+        'Total Votes Cast 510',
+      ]),
+    ];
+
+    const parsed = parseOhBoeResultPages(pages, {
+      county: 'Seneca County',
+      electionDate: '2023-11-07',
+      sourceUrl: ohBoeResultPdfUrl('seneca', '2023-11-07') ?? '',
+    });
+
+    expect(parsed.kind).toBe('ok');
+    expect(parsed.contests.map((c) => c.title)).toEqual(['Tiffin Village Mayor']);
+  });
 });

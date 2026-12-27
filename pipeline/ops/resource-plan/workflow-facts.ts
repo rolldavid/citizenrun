@@ -21,7 +21,12 @@ const MATRIX_STATE = '${{ matrix.state }}';
 const MATRIX_JOB_LIMIT = 256;
 
 /** The provider keys whose budget the holders share. */
-export const PROVIDER_KEYS = ['FEC_API_KEY', 'CORPUS_LAW_KEY', 'ANTHROPIC_API_KEY'] as const;
+export const PROVIDER_KEYS = [
+  'FEC_API_KEY',
+  'CORPUS_LAW_KEY',
+  'ANTHROPIC_API_KEY',
+  'ANTHROPIC_API_KEY_2',
+] as const;
 export type ProviderKey = (typeof PROVIDER_KEYS)[number];
 
 /** The pipeline command that moves each bundle kind's pointer; plan, dry and no-publish calls do not. */

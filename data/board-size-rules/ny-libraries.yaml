@@ -1,0 +1,1680 @@
+# Verified New York public school-district and special-legislative-district library board sizes
+# and appointed-board removals from the New York State Library directory and official library
+# board-of-trustees pages.
+schema_version: 1
+sources:
+  - url: https://www.woodwardmemoriallibrary.org/
+    quote: 'Woodward Memorial Library (Genesee County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://pwpl.org/board-of-trustees/
+    quote: 'Port Washington Public Library (Nassau County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.floridapubliclibrary.org/board-of-trustees/
+    quote: 'Florida Public Library (Orange County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://gwllibrary.org/
+    quote: 'Greenwood Lake Public Library (Orange County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://watkinsglenlibrary.org/
+    quote: 'Watkins Glen Central School District Free Public Library (Schuyler County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.sayvillelibrary.org/about-the-library/board-of-trustees
+    quote: 'Sayville Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://wyan.suffolk.lib.ny.us/
+    quote: 'Wyandanch Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://whitesvillelibrary.org/history/
+    quote: 'Whitesville Public Library (Allegany County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.sidneylibrary.org/index.php/library-board-of-trustees/
+    quote: 'Sidney Memorial Public Library (Delaware County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://northvillepubliclibrary.mvls.info/
+    quote: 'Northville Public Library (Fulton County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://jordanvillelibrary.org/
+    quote: 'Jordanville Public Library (Herkimer County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://lpl.org/about-lpl/library-board-of-trustees/
+    quote: 'Liverpool Public Library (Onondaga County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.tomkinscovelibrary.org/governance
+    quote: 'Tomkins Cove Public Library (Rockland County, Public Special Legislative District library): 5 elected trustees verified on official library board record.'
+  - url: https://brentwoodnylibrary.org/
+    quote: 'Brentwood Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://myhpl.org/board-of-trustees-8792
+    quote: 'Huntington Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.nenpl.org/
+    quote: 'Northport-east Northport Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.libertypubliclibrary.org/
+    quote: 'Liberty Public Library (Sullivan County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://rosendalelibrary.org/about-us/
+    quote: 'Rosendale Library District (Ulster County, Public Special Legislative District library): 10 elected trustees verified on official library board record.'
+  - url: https://www.crandalllibrary.org/governance/board-of-trustees/
+    quote: 'Crandall Library District (Warren County, Public Special Legislative District library): 5 elected trustees verified on official library board record.'
+  - url: https://poklib.org/your-library/about-us/board-of-trustees/
+    quote: 'Poughkeepsie Public Library District (Dutchess County, Public Special Legislative District library): 10 elected trustees verified on official library board record.'
+  - url: https://www.jericholibrary.org/about/library-board-trustees
+    quote: 'Jericho Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.esopuslibrary.org/board-of-trustees
+    quote: 'Esopus Library District (Ulster County, Public Special Legislative District library): 6 elected trustees verified on official library board record.'
+  - url: https://www.bethlehempubliclibrary.org/
+    quote: 'Bethlehem Public Library (Albany County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://belfastpubliclibrary.org/staff/
+    quote: 'Belfast Public Library (Allegany County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.catskillpubliclibrary.org/board-of-trustees/
+    quote: 'Catskill Public Library (Greene County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://hunterlib.org/
+    quote: 'Hunter Public Library (Greene County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://dansvillelibrary.org/
+    quote: 'Dansville Public Library (Livingston County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.canastotalibrary.org/about/
+    quote: 'Canastota Public Library (Madison County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://manhassetlibrary.org/
+    quote: 'Manhasset Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://watervillepl.org/
+    quote: 'Waterville Public Library (Oneida County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://whitesborolibrary.org/about-us/current-trustee-roster/
+    quote: 'Dunham Public Library (Oneida County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.cornwallpubliclibrary.org/about-us/library-board/
+    quote: 'Cornwall Public Library (Orange County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://mahopaclibrary.org/
+    quote: 'Mahopac Library (Putnam County, Public School District library): 9 elected trustees verified on official library board record.'
+  - url: https://finkelsteinlibrary.org/contact/
+    quote: 'Finkelstein Memorial Library (Rockland County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://bayportbluepointlibrary.org/
+    quote: 'Bayport-blue Point Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.connetquotlibrary.org/
+    quote: 'Connetquot Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://centermoricheslibrary.org/
+    quote: 'Center Moriches Free Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://montauklibrary.org/board-of-trustees/
+    quote: 'Montauk Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.northbabylonpl.org/
+    quote: 'North Babylon Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://pmlib.org/
+    quote: 'Patchogue-medford Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://northshorepubliclibrary.org/library-board-of-trustees/
+    quote: 'North Shore Public Library (Suffolk County, Public Special Legislative District library): 5 elected trustees verified on official library board record.'
+  - url: https://isliplibrary.org/
+    quote: 'Islip Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://fllslibraries.org/groton/board-of-trustees/
+    quote: 'Groton Public Library (Tompkins County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://eplm.org/
+    quote: 'Ellenville Public Library and Museum (Ulster County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://lyonspubliclibrary.org/board-of-trustees/
+    quote: 'Lyons School District Public Library (Wayne County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.chappaqualibrary.org/
+    quote: 'Chappaqua Library (Westchester County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://bethpagelibrary.info/about.html
+    quote: 'Bethpage Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://babylonlibrary.org/board-of-trustees/
+    quote: 'Babylon Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://voorheesvillelibrary.org/board-of-trustees/
+    quote: 'Voorheesville Central School District Public Library (Albany County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.nanuetlibrary.org/
+    quote: 'Nanuet Public Library (Rockland County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.hhhlibrary.org/
+    quote: 'Half Hollow Hills Community Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://ossininglibrary.org/about-opl/trustees/about-board/
+    quote: 'Ossining Public Library (Westchester County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://eglibrary.org/
+    quote: 'East Greenbush Library District (Rensselaer County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.harborfieldslibrary.org/
+    quote: 'Harborfields Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.wsplonline.org/
+    quote: 'Western Sullivan Public Library (Sullivan County, Public School District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.northgreenbushlibrary.org/index.php/board-of-trustees/
+    quote: 'North Greenbush Library District (Rensselaer County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://www.menandslibrary.org/about_us/board-of-trustees/
+    quote: 'Menands Public Library (Albany County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.lindenhurstlibrary.org/about/board-of-trustees
+    quote: 'Lindenhurst Memorial Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://oxfordmemoriallibrary.org/library-board-of-trustees/
+    quote: 'Oxford Memorial Library (Chenango County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://eastmeadow.info/
+    quote: 'East Meadow Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.westburylibrary.org/
+    quote: 'Westbury Memorial Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.cilibrary.org/
+    quote: 'Central Islip Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.longwoodlibrary.org/library-board-trustees
+    quote: 'Longwood Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://wbab.suffolk.lib.ny.us/
+    quote: 'West Babylon Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://lakeplacidlibrary.org/about/board/
+    quote: 'Lake Placid Public Library (Essex County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.poblib.org/about/board-of-trustees
+    quote: 'Plainview-old Bethpage Public Library (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://bville.lib.ny.us/
+    quote: 'Baldwinsville Public Library (Onondaga County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://goshenpubliclibrary.org/
+    quote: 'Goshen Public Library and Historical Society (Orange County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://amityvillepubliclibrary.org/
+    quote: 'Amityville Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.bsbwlibrary.org/
+    quote: 'Bay Shore-brightwaters Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.sachemlibrary.org/about/board-of-trustees/
+    quote: 'Sachem Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.smithlib.org/about/board
+    quote: 'Smithtown Library District (Suffolk County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.communitylibrary.org/
+    quote: 'Mastics-moriches-shirley Community Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.shpl.info/
+    quote: 'South Huntington Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://marlborolibrary.org/
+    quote: 'Marlboro Free Library (Ulster County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://townofulsterlibrary.org/about-us/board-of-trustees/
+    quote: 'Ulster (town) Library District (Ulster County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.saugertiespubliclibrary.org/about
+    quote: 'Saugerties Library District (Ulster County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://pypl.stls.org/
+    quote: 'Penn Yan Public Library (Yates County, Public School District library): 10 elected trustees verified on official library board record.'
+  - url: https://waterfordlibrary.net/
+    quote: 'Waterford Public Library (Saratoga County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://guilderlandlibrary.org/get-to-know-us/people/board-of-trustees/
+    quote: 'Guilderland Public Library (Albany County, Public School District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.cplib.org/board
+    quote: 'Comsewogue Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://westhurleylibrary.org/about/library-board/
+    quote: 'West Hurley Library District (Ulster County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://hurleylibrary.org/about-us/board-of-trustees/
+    quote: 'Hurley Public Library District (Ulster County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://plattekill.lib.ny.us/board-of-trustees/
+    quote: 'Plattekill Public Library (Ulster County, Public Special Legislative District library): 5 elected trustees verified on official library board record.'
+  - url: https://heermancelibrary.org/about-us/board-of-trustee-meeting-minutes/
+    quote: 'Heermance Memorial Library (Greene County, Public Special Legislative District library): 6 elected trustees verified on official library board record.'
+  - url: https://www.albanypubliclibrary.org/about/board-of-trustees/
+    quote: 'Albany Public Library (Albany County, Public School District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.rcscommunitylibrary.org/about-the-library/board-of-trustees/
+    quote: 'Rcs Community Library District (Albany County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.drevartslibrary.org/who-we-are
+    quote: 'D R Evarts Library District (Greene County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://elwoodlibrary.org/
+    quote: 'Elwood Public Library District (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://nrpl.org/
+    quote: 'New Rochelle Public Library District (Westchester County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://mamakatinglibrary.org/library-trustee-minutes/
+    quote: 'Mamakating (town) Library District (Sullivan County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://oleanlibrary.org/about/administration/
+    quote: 'Olean Public Library (Cattaraugus County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://guernseymemoriallibrary.org/
+    quote: 'Guernsey Memorial Library of Norwich (Chenango County, Public School District library): 9 elected trustees verified on official library board record.'
+  - url: https://seymourlibrary.org/about/board-of-trustees/
+    quote: 'Seymour Public Library District (Cayuga County, Public Special Legislative District library): 11 elected trustees verified on official library board record.'
+  - url: https://lansinglibrary.org/about/board-of-trustees/
+    quote: 'Lansing Community Library District (Tompkins County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://www.weadlibrary.com/
+    quote: 'Wead Library Malone Central School District Library (Franklin County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://blodgettmemoriallibrary.org/about-us/board-of-trustees/
+    quote: 'Blodgett Memorial Library District of Fishkill (Dutchess County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://eflibrary.org/about/people/
+    quote: 'East Fishkill Public Library District (Dutchess County, Public Special Legislative District library): 6 elected trustees verified on official library board record.'
+  - url: https://beaconlibrary.org/about1
+    quote: 'Howland Public Library District (Dutchess County, Public School District library): 8 elected trustees verified on official library board record.'
+  - url: https://hydeparklibrary.org/board-of-trustees/
+    quote: 'Hyde Park Free Library (Dutchess County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://staatsburglibrary.org/about/board-of-trustees/
+    quote: 'Staatsburg Library District (Dutchess County, Public Special Legislative District library): 10 elected trustees verified on official library board record.'
+  - url: https://stoneridgelibrary.org/board-of-trustees/
+    quote: 'Stone Ridge Public Library District (Ulster County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.wallkillpubliclibrary.org/pages/index/225515/staff-and-trustees
+    quote: 'Wallkill Public Library District (Ulster County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://gloversvillelibrary.org/board-of-trustees/
+    quote: 'Gloversville Public Library (Fulton County, Public School District library): 9 elected trustees verified on official library board record.'
+  - url: https://www.communitylibrarycobleskill.org/
+    quote: 'The Community Library District (Schoharie County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.batavialibrary.org/
+    quote: 'Richmond Memorial Library District (Genesee County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://bcpl.sals.edu/about-us/board/
+    quote: 'Ballston Community Public Library District (Saratoga County, Public Special Legislative District library): 6 elected trustees verified on official library board record.'
+  - url: https://www.galwaypubliclibrary.org/board/
+    quote: 'Galway Public Library District (Saratoga County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://meclib.sals.edu/
+    quote: 'Mechanicville School District Public Library District (Saratoga County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.sspl.org/about/be-involved/library-board/
+    quote: 'Saratoga Springs Public Library District (Saratoga County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://poland.midyork.org/home/about-us/board-of-trustees
+    quote: 'Poland District Public Library (Herkimer County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://morrisvillepubliclibrary.org/about-us/board-of-trustees/
+    quote: 'Morrisville Public Library District (Madison County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://oneidapubliclibrary.org/about-us/library-board-of-trustees/
+    quote: 'Oneida Public Library District (Madison County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://gplny.org/governance/
+    quote: 'Geneva Public Library District (Ontario County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://napleslibrary.org/
+    quote: 'Naples Library District (Ontario County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://redjacket.owwl.org/
+    quote: 'Red Jacket Community Library District (Ontario County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://newarklibrary.org/
+    quote: 'Newark Public Library District (Wayne County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://attica.owwl.org/
+    quote: 'Stevens Memorial Community Library District (Wyoming County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.glencovelibrary.org/about-us/board-of-trustees/
+    quote: 'Glen Cove Public Library District (Nassau County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.thrall.org/administration/
+    quote: 'Thrall Public Library District (middletown and Wallkill) (Orange County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://pinebusharealibrary.org/board-of-trustees/
+    quote: 'Pine Bush Area Public Library District (Orange County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.portjervislibrary.org/
+    quote: 'Port Jervis Free Library District (Orange County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://www.albertwisnerlibrary.org/
+    quote: 'Albert Wisner Public Library District (Orange County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://moffatlibrary.org/library-board/
+    quote: 'Moffat Library of Washingtonville District (Orange County, Public School District library): 9 elected trustees verified on official library board record.'
+  - url: https://www.haverstrawlibrary.org/about-us/trustees-minutes/
+    quote: "Haverstraw King's Daughters Public Library District (Rockland County, Public Special Legislative District library): 6 elected trustees verified on official library board record."
+  - url: https://www.piermontlibrary.org/about-us/
+    quote: 'Piermont Library District (Rockland County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://fallsburglibrary.org/
+    quote: 'Fallsburg Library District (Sullivan County, Public School District library): 6 elected trustees verified on official library board record.'
+  - url: https://hauppaugelibrary.org/board
+    quote: 'Hauppauge Public Library District (Suffolk County, Public Special Legislative District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.mountvernonpubliclibrary.org/
+    quote: 'Mount Vernon Public Library (Westchester County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.chemunglibraries.org/board
+    quote: 'Chemung County Library District (Chemung County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.hollwedellibrary.org/members
+    quote: 'Hollwedel Memorial Public Library of Pavilion (Genesee County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://longlake.sals.edu/
+    quote: 'Cornelius Vanderbilt Whitney Long Lk Lib (Hamilton County, Public School District library): 5 elected trustees verified on official library board record.'
+  - url: https://www.thetroylibrary.org/library-board/
+    quote: 'Troy Public Library (Rensselaer County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://www.palmyracommunitylibrary.org/trustees
+    quote: 'Palmyra Community Library (Wayne County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://www.poundridgelibrary.org/board-trustees
+    quote: 'Pound Ridge Library District (Westchester County, Public Special Legislative District library): 9 elected trustees verified on official library board record.'
+  - url: https://grinnell-library.org/board-of-trustees/
+    quote: 'Grinnell Public Library District (Dutchess County, Public Special Legislative District library): 8 elected trustees verified on official library board record.'
+  - url: https://carmellibrary.org/about-us/board/
+    quote: 'Reed Memorial Library (Putnam County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
+  - url: https://dunkirklibrary.org/about/board-of-trustees/
+    quote: 'Dunkirk Public Library (Chautauqua County, Public School District library): 7 elected trustees verified on official library board record.'
+  - url: https://stillwater.sals.edu/
+    quote: 'Stillwater Public Library (Saratoga County, Public School District library): 6 elected trustees verified on official library board record.'
+sizes:
+  - state: NY
+    unit_key: census:109772
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:109800
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:109815
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 2
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:109816
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:109842
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:109861
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:109862
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131466
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131494
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 8
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131512
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 9
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131521
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 10
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131562
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131584
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131617
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131618
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 14
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131619
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 15
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131628
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 16
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:131640
+    office_type_id: special-district-other
+    seats: 10
+    basis: official_source
+    source: 17
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:131645
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:139419
+    office_type_id: special-district-other
+    seats: 10
+    basis: official_source
+    source: 19
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:139428
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 20
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:139444
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 21
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:152869
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 22
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:152876
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 23
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153014
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 24
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153015
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 25
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153041
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 26
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153052
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 27
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153094
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 28
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153114
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 29
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153115
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 30
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153153
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153179
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 32
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153208
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 33
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153296
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 34
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153297
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 35
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153298
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 36
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153301
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 37
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153302
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 38
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153303
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 39
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153304
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 40
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153305
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 41
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153338
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153355
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 43
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:153377
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 44
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:153389
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:186711
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 46
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:186725
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 47
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:191002
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 48
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:191023
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 49
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:191028
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 50
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:191034
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 51
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:192801
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 52
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:192805
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 53
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:198518
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 54
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:198536
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 55
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:202231
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 56
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:202256
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 57
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:205020
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 58
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:205028
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 59
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:205030
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 60
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:205044
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 61
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:205045
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 62
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:205046
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 63
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206857
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 64
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206878
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 65
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206885
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 66
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206886
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 67
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206913
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 68
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206914
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 69
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206915
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 70
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206916
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 71
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206917
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 72
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206918
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 73
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206928
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 74
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:206929
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 75
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206930
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 76
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:206938
+    office_type_id: special-district-other
+    seats: 10
+    basis: official_source
+    source: 77
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:211400
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 78
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:211942
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 79
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:211944
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 80
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:212935
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 81
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:214919
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 82
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:214921
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 83
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:216694
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 84
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221110
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 85
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221301
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 86
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221306
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 87
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221307
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 88
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221308
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 89
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221318
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 90
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221320
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 91
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221321
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 92
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221322
+    office_type_id: special-district-other
+    seats: 11
+    basis: official_source
+    source: 93
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221323
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 94
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221324
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 95
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221325
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 96
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221326
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 97
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221327
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 98
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221328
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 99
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221329
+    office_type_id: special-district-other
+    seats: 10
+    basis: official_source
+    source: 100
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221336
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 101
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221337
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 102
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221338
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 103
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221339
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 104
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221340
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 105
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221343
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 106
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221344
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 107
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221345
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 108
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221346
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 109
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221347
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 110
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221348
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 111
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221349
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 112
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221353
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 113
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221354
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 114
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221355
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 115
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221356
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 116
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221357
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 117
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221361
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 118
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221366
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 119
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221368
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 120
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221369
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 121
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221370
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 122
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221371
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 123
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221372
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 124
+    derived_from: 'official library board minutes or packet'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221373
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 125
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221374
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 126
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:221375
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 127
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:221376
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 128
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:228311
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 129
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:243374
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 130
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:243402
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 131
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NY
+    unit_key: census:243410
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 132
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:243417
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 133
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:243418
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 134
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:244712
+    office_type_id: special-district-other
+    seats: 8
+    basis: official_source
+    source: 135
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:244715
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 136
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:251389
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 137
+    derived_from: 'official library board-of-trustees page'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NY
+    unit_key: census:251390
+    office_type_id: special-district-other
+    seats: 6
+    basis: official_source
+    source: 138
+    derived_from: 'official library website trustee roster'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+removals:
+  - state: NY
+    unit_key: census:192803
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://cphlibrary.org/

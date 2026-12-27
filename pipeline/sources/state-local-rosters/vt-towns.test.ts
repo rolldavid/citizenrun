@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream';
+import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -260,41 +261,89 @@ describe('Vermont town registers', () => {
       }),
     ).toEqual([]);
   });
-  it('streams only the registered file and rejects a changed edition', async () => {
+  it('accepts all three Vermont books with changed bytes when form passes and rejects malformed bytes', async () => {
     const sources = await loadSources(),
       bucket = createMemoryBucket();
-    const fetcher: Fetcher = {
-      ...fakeFetcher(bucket, {}),
-      async stream(req, consume) {
-        expect(req.transientStream).toBe(true);
-        expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
-        const bytes = Buffer.from('%PDF-changed-fixture');
-        await consume(Readable.from([bytes]), {
-          status: 200,
-          contentType: 'application/pdf',
-          etag: null,
-          lastModified: null,
-          contentRange: null,
-          contentLength: bytes.length,
-        });
-        return {
-          kind: 'streamed',
-          bytes: bytes.length,
-          finalUrl: req.url,
-          status: 200,
-          aborted: false,
-        };
-      },
+    const makeCtx = (payload: Buffer) => {
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          expect(req.transientStream).toBe(true);
+          expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      return fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
     };
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    const badCtx = makeCtx(Buffer.from('%PDF-changed-fixture'));
     for (const book of vtBooks) {
       expect(sources.find((s) => s.id === book.key)).toMatchObject({
         url: book.url,
         state: 'VT',
         cadence: 'weekly',
       });
-      expect((await readVtTown(ctx, book)).kind).toBe('format');
-      expect((await readVtTown(ctx, { ...book })).kind).toBe('not_found');
+      expect((await readVtTown(badCtx, book)).kind).toBe('format');
+      expect((await readVtTown(badCtx, { ...book })).kind).toBe('not_found');
+    }
+
+    // Selectboard PDF served 1 byte longer passes with identical rows.
+    const sbBase = await readVtTown(makeCtx(Buffer.from('%PDF-vt-sb')), board, () =>
+      Promise.resolve(pages()),
+    );
+    const sbLonger = await readVtTown(makeCtx(Buffer.from('%PDF-vt-sb\n')), board, () =>
+      Promise.resolve(pages()),
+    );
+    expect(sbBase.kind).toBe('ok');
+    expect(sbLonger.kind).toBe('ok');
+    if (sbBase.kind === 'ok' && sbLonger.kind === 'ok') {
+      expect(sbLonger.rows).toHaveLength(3);
+      expect(sbLonger.rows).toEqual(sbBase.rows);
+    }
+
+    // Clerks and Treasurers XLSX workbooks with different bytes (extra contact cell byte) pass.
+    const buildXlsx = async (
+      book: (typeof vtBooks)[1] | (typeof vtBooks)[2],
+      extraByte: string,
+    ) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Sheet1');
+      const dataRows = sheets().map((row, idx) => {
+        if (idx === 0)
+          return [
+            `Vermont Town ${book.role === 'Town Clerk' ? 'Clerks' : 'Treasurers'}' Contact Information`,
+          ];
+        if (idx === 5)
+          return ['Addison', 'Example', book.role, 'River', 'Test', 'omit@example.org' + extraByte];
+        return row;
+      });
+      for (const row of dataRows) ws.addRow(row);
+      return Buffer.from(await wb.xlsx.writeBuffer());
+    };
+    for (const book of [clerk, treasurer] as const) {
+      const baseBuf = await buildXlsx(book, '');
+      const longerBuf = await buildXlsx(book, 'x');
+      const r1 = await readVtTown(makeCtx(baseBuf), book);
+      const r2 = await readVtTown(makeCtx(longerBuf), book);
+      expect(r1.kind).toBe('ok');
+      expect(r2.kind).toBe('ok');
+      if (r1.kind === 'ok' && r2.kind === 'ok') {
+        expect(r2.rows).toHaveLength(1);
+        expect(r2.rows).toEqual(r1.rows);
+      }
     }
   });
 });

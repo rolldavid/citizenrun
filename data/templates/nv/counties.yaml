@@ -22,7 +22,7 @@ government_types:
       - key: 'county-commission'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!(Douglas County|Lyon County)$).*$'
+          name_pattern: '^(?!(Douglas County|Elko County|Humboldt County|Lander County|Lincoln County|Lyon County|Nye County|White Pine County)$).*$'
           population_min: null
           population_max: 99999
         title: '{jurisdiction} Board of County Commissioners'
@@ -388,6 +388,128 @@ government_types:
           source_url: 'https://lyon-county.org/229/County-Manager'
           quote: 'All five Commissioners are elected at-large and serve four-year staggered terms.'
           citation: 'Lyon County, County Manager (NRS 244.011)'
+      - key: 'county-commission-five-adopted'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Elko County|Humboldt County|Lander County|Lincoln County|Nye County|White Pine County)$'
+          population_min: null
+          population_max: 99999
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: '1. In each county whose population is less than 100,000, the board of county commissioners may, by ordinance, provide that the board of county commissioners consists of five members.'
+            citation: 'NRS 244.011(1); Nevada Association of Counties 2026 County Directory (Elko, Lander, Nye, White Pine seats 1-5; Humboldt, Lincoln seats A-E)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+          quote: '1. In each county whose population is less than 100,000, the board of county commissioners may, by ordinance, provide that the board of county commissioners consists of five members.'
+          citation: 'NRS 244.011(1); Nevada Association of Counties 2026 County Directory'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+          quote: 'County commissioners shall enter upon their duties on the first Monday of January succeeding their election, and, except for 2-year terms established pursuant to NRS 244.018, shall hold their offices for 4 years as provided in this chapter;'
+          citation: 'NRS 244.030'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+          quote: 'County commissioners shall enter upon their duties on the first Monday of January succeeding their election, and, except for 2-year terms established pursuant to NRS 244.018, shall hold their offices for 4 years as provided in this chapter;'
+          citation: 'NRS 244.030'
+        retention: null
+        schedule: 'nv_county_commission'
+        track_set: 'nv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: '5. County and township partisan offices.'
+          citation: 'NRS 293.268(5)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a qualified elector of the county'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: '1. County commissioners must: (a) Be qualified electors of their respective counties; (b) Be registered to vote in the county; and (c) Have such other qualifications as are provided in this chapter. 2. No county or township officer is eligible to the office of county commissioner.'
+            citation: 'NRS 244.020'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: '1. County commissioners must: (a) Be qualified electors of their respective counties; (b) Be registered to vote in the county; and (c) Have such other qualifications as are provided in this chapter. 2. No county or township officer is eligible to the office of county commissioner.'
+            citation: 'NRS 244.020'
+          - kind: 'other'
+            value: 'not a county or township officer'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: '1. County commissioners must: (a) Be qualified electors of their respective counties; (b) Be registered to vote in the county; and (c) Have such other qualifications as are provided in this chapter. 2. No county or township officer is eligible to the office of county commissioner.'
+            citation: 'NRS 244.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+          quote: 'County commissioners shall enter upon their duties on the first Monday of January succeeding their election, and, except for 2-year terms established pursuant to NRS 244.018, shall hold their offices for 4 years as provided in this chapter;'
+          citation: 'NRS 244.030; NRS 244.011(1)'
       - key: 'county-commission-five-districts'
         office_type: 'county-commission'
         applies_to:

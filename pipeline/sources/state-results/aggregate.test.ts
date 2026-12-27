@@ -5,7 +5,11 @@ import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   choiceRole,
+  isCityMajorityRunoffOffice,
+  namesSingleSeatInTitle,
   parseContestTermFromTitle,
+  requiresCityRunoffMajority,
+  requiresMajorityWinner,
   resolveContestMagnitude,
   tallyToResult,
 } from './aggregate.ts';
@@ -239,7 +243,7 @@ describe('tallyToResult', () => {
     expect(alone.margin_votes).toBe(5);
   });
 
-  it('a tie at the last place', () => {
+  it('a tie at the last place skips when nobody is strictly above the tie, and seats only leaders strictly above it in multi-seat ties', () => {
     expect(
       build(
         tally([
@@ -251,13 +255,208 @@ describe('tallyToResult', () => {
     expect(
       build(
         tally([
-          ['A', 60],
+          ['A', 40],
           ['B', 40],
           ['C', 40],
         ]),
         2,
       ),
     ).toEqual({ skipped: 'tie' });
+    const partialTie = row(
+      build(
+        tally([
+          ['A', 60],
+          ['B', 40],
+          ['C', 40],
+        ]),
+        2,
+      ),
+    );
+    expect(partialTie.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', false],
+      ['C', false],
+    ]);
+    expect(partialTie.winner_votes).toBe(60);
+    expect(partialTie.margin_votes).toBeNull();
+  });
+
+  it('trusts explicit file winner marks when their count equals seats to fill, including tiebreakers', () => {
+    const markedTie: ContestTally = {
+      ...tally([]),
+      candidates: [
+        { name: 'Alice', partyText: null, votes: 40, writeIn: false, isWinner: false },
+        { name: 'Bob', partyText: null, votes: 40, writeIn: false, isWinner: true },
+      ],
+    };
+    const resolved = row(build(markedTie, 1));
+    expect(resolved.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', false],
+      ['Bob', true],
+    ]);
+    expect(resolved.winner_votes).toBe(40);
+    expect(resolved.margin_votes).toBe(0);
+
+    // Partial explicit winner marks (1 marked in a 2-seat race) take ONLY the marked winner and
+    // never promote unmarked candidates by raw vote totals.
+    const partialMarks: ContestTally = {
+      ...tally([]),
+      candidates: [
+        { name: 'Alice', partyText: null, votes: 80, writeIn: false, isWinner: true },
+        { name: 'Bob', partyText: null, votes: 70, writeIn: false, isWinner: false },
+        { name: 'Cara', partyText: null, votes: 50, writeIn: false, isWinner: false },
+      ],
+    };
+    const markedOnly = row(build(partialMarks, 2));
+    expect(markedOnly.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', true],
+      ['Bob', false],
+      ['Cara', false],
+    ]);
+    expect(markedOnly.winner_votes).toBe(80);
+    expect(markedOnly.margin_votes).toBe(10);
+  });
+
+  it('holds every multi-seat slot that an aggregate write-in pool could mathematically displace', () => {
+    // 250 write-in votes could split 126/124 and beat both 100 and 80 in a 2-seat contest.
+    const bothHeld = row(
+      build(
+        tally(
+          [
+            ['Alice', 100],
+            ['Bob', 80],
+          ],
+          250,
+        ),
+        2,
+      ),
+    );
+    expect(bothHeld.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', false],
+      ['Bob', false],
+    ]);
+    expect(bothHeld.winner_votes).toBeNull();
+    expect(bothHeld.margin_votes).toBeNull();
+
+    // 150 write-in votes can beat at most one candidate above 100: Alice wins, seat 2 waits.
+    const secondHeld = row(
+      build(
+        tally(
+          [
+            ['Alice', 100],
+            ['Bob', 80],
+          ],
+          150,
+        ),
+        2,
+      ),
+    );
+    expect(secondHeld.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', true],
+      ['Bob', false],
+    ]);
+    expect(secondHeld.winner_votes).toBe(100);
+    expect(secondHeld.margin_votes).toBeNull();
+  });
+
+  it('holds single-seat city winners under 50% with 3+ candidates in runoff states and listed cities, while seating majority and runoff winners', () => {
+    const plurality = tally([
+      ['Leader', 420],
+      ['RunnerUp', 350],
+      ['Third', 230],
+    ]);
+
+    // TX, GA, LA, MS cities and Collierville TN hold the leader when under 50%.
+    for (const [slug, officeTypeId] of [
+      ['tx-el-paso-city-representative-district-6', 'city-council'],
+      ['ga-atlanta-city-mayor', 'mayor'],
+      ['la-baton-rouge-city-council-district-1', 'city-council'],
+      ['ms-jackson-city-mayor', 'mayor'],
+      ['tn-collierville-town-alderman-position-1', 'city-council'],
+    ] as const) {
+      expect(isCityMajorityRunoffOffice(slug, officeTypeId), slug).toBe(true);
+      const held = row(
+        build(plurality, 1, {
+          officeSlug: slug,
+          officeTypeId,
+          electionDate: '2026-11-03',
+          kind: 'general',
+          certified: true,
+        }),
+      );
+      expect(
+        held.candidates?.map((c) => [c.name, c.winner]),
+        slug,
+      ).toEqual([
+        ['Leader', false],
+        ['RunnerUp', false],
+        ['Third', false],
+      ]);
+      expect(held.winner_votes).toBeNull();
+      expect(held.margin_votes).toBeNull();
+      expect(held.contested).toBe(true);
+      expect(held.certified).toBe(true);
+    }
+
+    // Strict majority (>50%) wins outright even with 3 candidates.
+    const majority = row(
+      build(
+        tally([
+          ['Leader', 501],
+          ['RunnerUp', 300],
+          ['Third', 199],
+        ]),
+        1,
+        {
+          officeSlug: 'tx-el-paso-city-representative-district-6',
+          officeTypeId: 'city-council',
+          electionDate: '2026-11-03',
+          kind: 'general',
+        },
+      ),
+    );
+    expect(majority.candidates?.find((c) => c.winner)?.name).toBe('Leader');
+
+    // Runoff contest seats the runoff winner.
+    const runoff = row(
+      build(
+        tally([
+          ['RunnerUp', 540],
+          ['Leader', 460],
+        ]),
+        1,
+        {
+          officeSlug: 'tx-el-paso-city-representative-district-6',
+          officeTypeId: 'city-council',
+          electionDate: '2026-12-12',
+          kind: 'general_runoff',
+        },
+      ),
+    );
+    expect(runoff.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['RunnerUp', true],
+      ['Leader', false],
+    ]);
+
+    // Non-city TX offices, unlisted TN cities, and Arkansas (handled separately) are not held here.
+    for (const [slug, officeTypeId] of [
+      ['tx-el-paso-county-sheriff', 'sheriff'],
+      ['tn-knoxville-city-mayor', 'mayor'],
+      ['ar-little-rock-city-mayor', 'mayor'],
+    ] as const) {
+      expect(
+        requiresCityRunoffMajority({
+          officeSlug: slug,
+          officeTypeId,
+          kind: 'general',
+          winnerLimit: 1,
+          namedCandidateCount: 3,
+          leaderVotes: 420,
+          totalVotes: 1000,
+        }),
+        slug,
+      ).toBe(false);
+    }
   });
 
   it('ties are broken by name only below the last place', () => {
@@ -285,6 +484,81 @@ describe('tallyToResult', () => {
     expect(primary.party).toBe('democratic');
     expect(general.source_key).toBe('nc-fixture-office|2025-11-04|general|');
     expect(primary.source_key).toBe('nc-fixture-office|2025-11-04|primary|democratic');
+  });
+
+  it('Minnesota nonpartisan primaries advance up to 2 * seats while partisan primaries keep 1 * seats', () => {
+    const duluthMayorPrimary = row(
+      build(
+        tally([
+          ['Roger Reinert', 8223],
+          ['Emily Larson', 4560],
+          ['Third Candidate', 310],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-duluth-city-mayor',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(duluthMayorPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Roger Reinert', true],
+      ['Emily Larson', true],
+      ['Third Candidate', false],
+    ]);
+    expect(duluthMayorPrimary.winner_votes).toBe(4560);
+    expect(duluthMayorPrimary.margin_votes).toBe(4250);
+    expect(duluthMayorPrimary.contested).toBe(true);
+
+    // Multi-seat Minnesota nonpartisan primary (2 seats -> top 4 advance).
+    const multiSeatPrimary = row(
+      build(
+        tally([
+          ['A', 500],
+          ['B', 450],
+          ['C', 400],
+          ['D', 350],
+          ['E', 200],
+        ]),
+        2,
+        {
+          officeSlug: 'mn-duluth-city-council-at-large',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(multiSeatPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', true],
+      ['C', true],
+      ['D', true],
+      ['E', false],
+    ]);
+
+    // Minnesota partisan primary still advances 1 candidate per seat for that party.
+    const partisanPrimary = row(
+      build(
+        tally([
+          ['Alice', 900],
+          ['Bob', 600],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-state-senate-district-6',
+          electionDate: '2026-08-11',
+          kind: 'primary',
+          party: 'democratic',
+        },
+      ),
+    );
+    expect(partisanPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', true],
+      ['Bob', false],
+    ]);
   });
 
   it('more than 200 listed candidates are skipped', () => {
@@ -355,6 +629,175 @@ describe('tallyToResult', () => {
     expect(result.source_url).toBe(SOURCE_URL);
     expect(result.checked_at).toBe(CHECKED_AT);
   });
+
+  it('honors certifiedWinners over round-1 vote leader and holds winners when holdWinner or SD city <50% runoff guard applies', () => {
+    const rcvOverride = row(
+      build(
+        {
+          ...tally([
+            ['Round One Leader', 250],
+            ['Round Three Winner', 220],
+            ['Third Place', 180],
+          ]),
+          certifiedWinners: ['Round Three Winner'],
+        },
+        1,
+        { officeSlug: 'dc-anc-5e02', electionDate: '2026-11-03' },
+      ),
+    );
+    expect(rcvOverride.candidates).toEqual([
+      { name: 'Round One Leader', party: null, votes: 250, winner: false },
+      { name: 'Round Three Winner', party: null, votes: 220, winner: true },
+      { name: 'Third Place', party: null, votes: 180, winner: false },
+    ]);
+    expect(rcvOverride.winner_votes).toBe(220);
+    expect(rcvOverride.margin_votes).toBeNull();
+
+    // Direct SD city guard in aggregate.ts even without holdWinner flag on the tally.
+    const sdCityHeld = row(
+      build(
+        tally([
+          ['Candidate A', 410],
+          ['Candidate B', 320],
+          ['Candidate C', 270],
+        ]),
+        1,
+        { officeSlug: 'sd-vermillion-city-council-southeast-ward', electionDate: '2026-06-02' },
+      ),
+    );
+    expect(sdCityHeld.candidates?.every((c) => !c.winner)).toBe(true);
+    expect(sdCityHeld.winner_votes).toBeNull();
+
+    // SD school board with <50% leader is NOT held.
+    const sdSchool = row(
+      build(
+        tally([
+          ['School A', 410],
+          ['School B', 320],
+          ['School C', 270],
+        ]),
+        1,
+        { officeSlug: 'sd-sioux-falls-school-district-school-board', electionDate: '2026-06-02' },
+      ),
+    );
+    expect(sdSchool.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['School A']);
+
+    // SD general_runoff is NOT held.
+    const sdRunoff = row(
+      build(
+        tally([
+          ['Runoff A', 490],
+          ['Runoff B', 480],
+          ['Runoff C', 30],
+        ]),
+        1,
+        {
+          officeSlug: 'sd-sioux-falls-city-mayor',
+          electionDate: '2026-06-23',
+          kind: 'general_runoff',
+        },
+      ),
+    );
+    expect(sdRunoff.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['Runoff A']);
+  });
+
+  it('applies the unified winner-mark rule for partial seats, tied unmarked losers, empty/unmatched certifiedWinners, and candidate isWinner marks', () => {
+    // Fewer marked winners (3) than seats (6) with tied unmarked write-ins at rank 6:
+    // ONLY the 3 marked winners win; never skips as a tie and never crowns low-vote write-ins.
+    const vtPartial = row(
+      build(
+        {
+          ...tally([
+            ['Winner One', 460],
+            ['Winner Two', 440],
+            ['Winner Three', 410],
+            ['Low Vote Writein', 15, true],
+            ['Tied Loser A', 3, true],
+            ['Tied Loser B', 3, true],
+            ['Tied Loser C', 3, true],
+          ]),
+          certifiedWinners: ['Winner One', 'Winner Two', 'Winner Three'],
+        },
+        6,
+        { officeSlug: 'vt-shoreham-town-justice-of-the-peace', electionDate: '2026-11-03' },
+      ),
+    );
+    expect(vtPartial.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Winner One',
+      'Winner Two',
+      'Winner Three',
+    ]);
+    expect(vtPartial.winner_votes).toBe(410);
+
+    // Explicit empty certifiedWinners array withholds ALL winners (never falls through to vote ranking).
+    const emptyCertified = row(
+      build(
+        {
+          ...tally([
+            ['Low Candidate A', 25],
+            ['Low Candidate B', 12],
+          ]),
+          certifiedWinners: [],
+        },
+        5,
+      ),
+    );
+    expect(emptyCertified.candidates?.every((c) => !c.winner)).toBe(true);
+    expect(emptyCertified.winner_votes).toBeNull();
+
+    // Unmatched certifiedWinners also withholds ALL winners instead of falling through.
+    const unmatchedCertified = row(
+      build(
+        {
+          ...tally([
+            ['Candidate A', 200],
+            ['Candidate B', 150],
+          ]),
+          certifiedWinners: ['Missing Person'],
+        },
+        1,
+      ),
+    );
+    expect(unmatchedCertified.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // More marked winners than seats withholds ALL winners.
+    const overMarked = row(
+      build(
+        {
+          ...tally([
+            ['Candidate A', 200],
+            ['Candidate B', 150],
+            ['Candidate C', 100],
+          ]),
+          certifiedWinners: ['Candidate A', 'Candidate B', 'Candidate C'],
+        },
+        2,
+      ),
+    );
+    expect(overMarked.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Candidate-level `isWinner` flags (without `certifiedWinners`) follow the same rule.
+    const byCandidateFlag = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Marked A', partyText: null, votes: 400, writeIn: false, isWinner: true },
+            { name: 'Marked B', partyText: null, votes: 350, writeIn: false, isWinner: true },
+            { name: 'Unmarked Tie 1', partyText: null, votes: 5, writeIn: false, isWinner: false },
+            { name: 'Unmarked Tie 2', partyText: null, votes: 5, writeIn: false, isWinner: false },
+          ],
+        },
+        3,
+      ),
+    );
+    expect(byCandidateFlag.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Marked A', true],
+      ['Marked B', true],
+      ['Unmarked Tie 1', false],
+      ['Unmarked Tie 2', false],
+    ]);
+  });
 });
 
 describe('resolveContestMagnitude', () => {
@@ -424,6 +867,252 @@ describe('resolveContestMagnitude', () => {
         officeSeats: null,
       }),
     ).toBeNull();
+  });
+
+  it('recognizes single-seat slot and term titles and applies the 1.1x unit vote-ratio rule', () => {
+    for (const title of [
+      'Council Member Ward 1',
+      'Alderman 3rd Ward',
+      'Town Supervisor Seat A',
+      'City Council Place 6',
+      'Trustee Pl 4',
+      'Board Member Position 2',
+      'County Commissioner FTC 1-1-2027',
+      'New Lebanon Council UTE 12-31-2029',
+      'Council Member (TFV) for Cornwall',
+      'Clerk Partial Term Ending 12/31/2028',
+    ]) {
+      expect(namesSingleSeatInTitle(title), title).toBe(true);
+      expect(
+        resolveContestMagnitude({
+          tally: { contestName: title, magnitude: null },
+          seatsUpNext: null,
+          officeSeats: 5,
+        }),
+        title,
+      ).toBe(1);
+    }
+
+    // Place name "Ute" never triggers the uppercase UTE abbreviation rule.
+    expect(namesSingleSeatInTitle('Ute City Council At-Large')).toBe(false);
+
+    // Vote ratio <= 1.1x against the busiest single-seat contest of the same unit resolves to 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council Member', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 5,
+        contestTotalVotes: 1000,
+        unitSingleSeatMaxVotes: 1000,
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council Member', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 5,
+        contestTotalVotes: 1100,
+        unitSingleSeatMaxVotes: 1000,
+      }),
+    ).toBe(1);
+
+    // Above 1.1x (including contests over 1.15x mayor votes) stays unknown.
+    for (const votes of [1101, 1150, 1180, 1710, 2590]) {
+      expect(
+        resolveContestMagnitude({
+          tally: { contestName: 'City Council Member', magnitude: null },
+          seatsUpNext: null,
+          officeSeats: 5,
+          contestTotalVotes: votes,
+          unitSingleSeatMaxVotes: 1000,
+        }),
+        String(votes),
+      ).toBeNull();
+    }
+  });
+
+  it('uses the matching stagger group for the contest date, keeps equal groups, and rejects stand-in 1-seat counts', () => {
+    const unequal = [
+      { seats: 3, every: 4, first: 2023 },
+      { seats: 2, every: 4, first: 2025 },
+    ];
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: 2,
+        officeSeats: 5,
+        electionDate: '2023-11-07',
+        stagger: unequal,
+      }),
+    ).toBe(3);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: 2,
+        officeSeats: 5,
+        electionDate: '2025-11-04',
+        stagger: unequal,
+      }),
+    ).toBe(2);
+    // No group fits 2026 on an unequal board -> leaves unknown instead of using seatsUpNext.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: 2,
+        officeSeats: 5,
+        electionDate: '2026-11-03',
+        stagger: unequal,
+      }),
+    ).toBeNull();
+
+    // Equal stagger groups keep the present value even on a shifted year.
+    const equal = [
+      { seats: 2, every: 4, first: 2023 },
+      { seats: 2, every: 4, first: 2025 },
+    ];
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: 2,
+        officeSeats: 4,
+        electionDate: '2026-11-03',
+        stagger: equal,
+      }),
+    ).toBe(2);
+
+    // Stand-in 1-seat count (`seatCountKnown: false` or placeholder) is not treated as a known 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 1,
+        seatCountKnown: false,
+      }),
+    ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 1,
+        officePlaceholder: true,
+      }),
+    ).toBeNull();
+  });
+
+  it('uses office-size fallback when enabled and never exceeds officeSeats in magnitude or winner selection', () => {
+    // When a file prints no vote-for count (e.g., 0 or null) and office-size fallback is enabled,
+    // take the count from officeSeats.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ball Township Trustees', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 4,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(4);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ball Township Trustees', magnitude: 0 },
+        seatsUpNext: null,
+        officeSeats: 4,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(4);
+
+    // Unexpired / vacancy short-term contest without vote-for resolves to 1 seat even on a 7-seat board.
+    expect(
+      resolveContestMagnitude({
+        tally: {
+          contestName: 'Athens CUSD 213 Board Member - 2Yr Unexpired Term',
+          magnitude: null,
+        },
+        seatsUpNext: null,
+        officeSeats: 7,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Village Trustee (Unexpired 2-Year Term)', magnitude: null },
+        seatsUpNext: 3,
+        officeSeats: 6,
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Trustees - To Fill a Vacancy', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 5,
+      }),
+    ).toBe(1);
+
+    // Hard cap: NEVER return more seats than the office has, even if file/title/schedule says more!
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Township Trustees', magnitude: 6 },
+        seatsUpNext: null,
+        officeSeats: 4,
+      }),
+    ).toBe(4);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Village Trustees (Vote For 5)', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 3,
+      }),
+    ).toBe(3);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Park Commissioners', magnitude: null },
+        seatsUpNext: 7,
+        officeSeats: 5,
+      }),
+    ).toBe(5);
+
+    // Direct tallyToResult guard: even when magnitude > officeSeats, never mark more winners than officeSeats.
+    const capped = row(
+      build(
+        tally([
+          ['Alice', 500],
+          ['Bob', 450],
+          ['Carol', 400],
+          ['Dan', 350],
+          ['Eve', 300],
+        ]),
+        6,
+        { officeSeats: 3 },
+      ),
+    );
+    expect(capped.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice',
+      'Bob',
+      'Carol',
+    ]);
+    expect(capped.winner_votes).toBe(400);
+    expect(capped.margin_votes).toBe(50);
+
+    // Office-size fallback for a 4-seat office with 6 candidates seats exactly 4, never more.
+    const fallbackMag = resolveContestMagnitude({
+      tally: { contestName: 'Township Trustees', magnitude: null },
+      seatsUpNext: null,
+      officeSeats: 4,
+      allowOfficeSizeFallback: true,
+    });
+    const fallbackResult = row(
+      build(
+        tally([
+          ['C1', 600],
+          ['C2', 550],
+          ['C3', 500],
+          ['C4', 450],
+          ['C5', 400],
+          ['C6', 350],
+        ]),
+        fallbackMag,
+        { officeSeats: 4 },
+      ),
+    );
+    expect(fallbackResult.candidates?.filter((c) => c.winner)).toHaveLength(4);
   });
 });
 
@@ -604,5 +1293,112 @@ describe('parseContestTermFromTitle', () => {
     });
     expect(parseContestTermFromTitle('City Tax Levy for a 5 year term')).toBeNull();
     expect(parseContestTermFromTitle('MAYOR')).toBeNull();
+  });
+});
+
+describe('majority winner requirement (runoff hold)', () => {
+  it('marks a winner only above 50% and holds contests needing a runoff without marking a winner', () => {
+    const runoffRow = row(
+      build(
+        tally([
+          ['Alpha Candidate', 481],
+          ['Beta Candidate', 251],
+          ['Gamma Candidate', 237],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(runoffRow.total_votes).toBe(969);
+    expect(runoffRow.winner_votes).toBeNull();
+    expect(runoffRow.margin_votes).toBeNull();
+    expect(runoffRow.contested).toBe(true);
+    expect(runoffRow.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Exact 50% (500 of 1000) is NOT a strict majority (>50%): hold with no winner.
+    const exactHalf = row(
+      build(
+        tally([
+          ['Alpha Candidate', 500],
+          ['Beta Candidate', 400],
+          ['Gamma Candidate', 100],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(exactHalf.winner_votes).toBeNull();
+    expect(exactHalf.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Strict majority (501 of 1000): winner is marked.
+    const majority = row(
+      build(
+        tally([
+          ['Alpha Candidate', 501],
+          ['Beta Candidate', 400],
+          ['Gamma Candidate', 99],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(majority.winner_votes).toBe(501);
+    expect(majority.margin_votes).toBe(101);
+    expect(majority.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alpha Candidate', true],
+      ['Beta Candidate', false],
+      ['Gamma Candidate', false],
+    ]);
+
+    // Unopposed single candidate with votes > 0 has 100% (>50%): winner is marked.
+    const unopposed = row(build(tally([['Solo Candidate', 3108]]), 1, { requireMajority: true }));
+    expect(unopposed.winner_votes).toBe(3108);
+    expect(unopposed.candidates).toEqual([
+      { name: 'Solo Candidate', party: null, votes: 3108, winner: true },
+    ]);
+
+    // Write-in votes included in total_votes prevent a <50% leader from being marked winner.
+    const writeInHold = row(
+      build(
+        tally(
+          [
+            ['Alpha Candidate', 49],
+            ['Beta Candidate', 45],
+          ],
+          6,
+        ),
+        1,
+        { requireMajority: true },
+      ),
+    );
+    expect(writeInHold.total_votes).toBe(100);
+    expect(writeInHold.winner_votes).toBeNull();
+    expect(writeInHold.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Exact two-way tie still skips as a tie.
+    expect(
+      build(
+        tally([
+          ['Alpha Candidate', 106],
+          ['Beta Candidate', 106],
+        ]),
+        1,
+        { requireMajority: true },
+      ),
+    ).toEqual({ skipped: 'tie' });
+  });
+
+  it('requires majority on Arkansas local November general offices and not statewide or non-AR offices', () => {
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'city-council')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'mayor')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-commission')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-executive')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'sheriff')).toBe(true);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'state-house')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'us-senate')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-12-01', 'general_runoff', 'city-council')).toBe(
+      false,
+    );
+    expect(requiresMajorityWinner('ND', '2026-11-03', 'general', 'city-council')).toBe(false);
   });
 });

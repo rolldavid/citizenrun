@@ -1,0 +1,102 @@
+# Verified Illinois county board sizes for counties absent from data/verified-board-sizes.yaml.
+# Completes county-commission board sizes across all 101 non-Cook Illinois counties (Cook County's
+# 17-member board is modeled directly in data/templates/il/counties.yaml).
+schema_version: 1
+sources:
+  - url: https://www.adamscountyil.gov/county-board/adams-county-board/members/
+    quote: Adams County Board Members (Districts 1 through 7, 3 members per district)
+  - url: https://www.boonecountyil.gov/government/county_board_members.php
+    quote: Boone County Board Members (Districts 1 through 3, 4 members per district)
+  - url: https://www.browncoil.org/county-board/
+    quote: Brown County Board (Chairman, Vice-Chairman, and 5 Board Members)
+  - url: https://www.calhouncountyil.gov/government/county-board/members/
+    quote: Calhoun County Board of Commissioners (5 elected commissioners)
+  - url: https://ce.naco.org/?dset=Government%20Structure&ind=Size%20of%20Legislative%20Body
+  - url: https://www.lasallecountyil.gov/Directory.aspx?DID=39
+    quote: LaSalle County Board Members (Districts 1 through 29, 1 member per district)
+  - url: https://salinecounty.illinois.gov/county-board/
+    quote: Saline County Board Members (13 elected board members)
+  - url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-4006.htm
+    quote: In every county not under township organization having 3 commissioners elected at large, the county board may by referendum increase the board of county commissioners to 5 members.
+sizes:
+  - state: IL
+    unit_key: census:194541
+    office_type_id: county-commission
+    seats: 21
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'Adams County Board official members page: 7 districts x 3 members = 21 seats'
+    arrangement: district
+    grade: A
+  - state: IL
+    unit_key: census:201613
+    office_type_id: county-commission
+    seats: 12
+    basis: charter_or_official_record
+    source: 1
+    derived_from: 'Boone County Board official members page: 3 districts x 4 members = 12 seats'
+    arrangement: district
+    grade: A
+  - state: IL
+    unit_key: census:124836
+    office_type_id: county-commission
+    seats: 7
+    basis: charter_or_official_record
+    source: 2
+    derived_from: 'Brown County Board official members page: Chairman, Vice-Chairman, and 5 members = 7 seats'
+    arrangement: at_large
+    grade: A
+  - state: IL
+    unit_key: census:162122
+    office_type_id: county-commission
+    seats: 5
+    basis: charter_or_official_record
+    source: 3
+    derived_from: 'Calhoun County Board of Commissioners official members page: 5 elected commissioners'
+    arrangement: at_large
+    grade: A
+  - state: IL
+    unit_key: census:162138
+    office_type_id: county-commission
+    seats: 11
+    basis: official_source
+    source: 4
+    derived_from: 'Henderson County: county association count of 2015 plus the 1992 census (11 in both)'
+    grade: B
+  - state: IL
+    unit_key: census:193181
+    office_type_id: county-commission
+    seats: 29
+    basis: charter_or_official_record
+    source: 5
+    derived_from: 'LaSalle County Board official directory: Districts 1 through 29 x 1 member = 29 seats'
+    arrangement: district
+    grade: A
+  - state: IL
+    unit_key: census:162158
+    office_type_id: county-commission
+    seats: 3
+    basis: official_source
+    source: 4
+    derived_from: 'Pope County: commission county under 55 ILCS 5/2-4006; county association count and 1992 census both 3'
+    arrangement: at_large
+    grade: B
+  - state: IL
+    unit_key: census:162162
+    office_type_id: county-commission
+    seats: 13
+    basis: charter_or_official_record
+    source: 6
+    derived_from: 'Saline County Board official members page: 13 elected board members'
+    arrangement: at_large
+    grade: A
+  - state: IL
+    unit_key: census:162165
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Union County: 5-member commission county board under 55 ILCS 5/2-4006'
+    arrangement: at_large
+    grade: B
+removals: []

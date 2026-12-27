@@ -4,7 +4,7 @@
 // findings format (7.2) with the sentence, or the part of it, that states it as its quote; the page
 // parser grounds every one (PIPE-grounding). A sentence that could be read two ways is not read.
 // Never a computed or converted value: a monthly amount gives no annual pay. Pure.
-import { looksPersonal } from '@citizenrun/shared';
+import { STREET_ADDRESS, looksPersonal } from '@citizenrun/shared';
 import { excludesBodyRate, excludesLocalRate } from '../../../pay/local-rate.ts';
 import { writtenDate } from './terms.ts';
 
@@ -43,9 +43,34 @@ export type SentenceSkip =
   | 'body_size_ambiguous'
   | 'term_years_ambiguous';
 
+/** Canonical recurrence week descriptor parsed from a printed meeting rule. */
+export type MeetingWeek = '1st' | '2nd' | '3rd' | '4th' | '5th' | 'last' | 'every' | 'biweekly';
+
+/** Canonical day-of-week name parsed from a printed meeting rule. */
+export type MeetingDay =
+  'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+/**
+ * Structured recurrence parsed from a printed meeting rule sentence.
+ * Preserves the exact printed text (`raw`) and splits week, day, 24-hour time, and place.
+ * Never computes synthetic calendar dates; unparseable or ambiguous text stays as raw text with
+ * empty/null structured fields.
+ */
+export type ParsedMeetingRule = {
+  readonly raw: string;
+  readonly weeks: readonly MeetingWeek[];
+  readonly days: readonly MeetingDay[];
+  readonly hours: readonly string[];
+  readonly week: string | null;
+  readonly day: string | null;
+  readonly hour: string | null;
+  readonly place: string | null;
+};
+
 /** The comma-separated `meeting_times` classes of a meeting sentence, or why it is not read. */
 export type MeetingClasses =
-  { readonly classes: string } | { readonly skip: 'meeting_ambiguous' | 'meeting_no_time' };
+  | { readonly classes: string; readonly rule: ParsedMeetingRule }
+  | { readonly skip: 'meeting_ambiguous' | 'meeting_no_time' };
 
 export type SentenceReadings = {
   readonly readings: readonly SentenceReading[];
@@ -169,17 +194,675 @@ export function timesOf(text: string): number[] {
 const DAY_FROM = 7 * 60;
 const EVENING_FROM = 17 * 60;
 
+const WEEK_ORDER: readonly MeetingWeek[] = [
+  '1st',
+  '2nd',
+  '3rd',
+  '4th',
+  '5th',
+  'last',
+  'every',
+  'biweekly',
+];
+const DAY_ORDER: readonly MeetingDay[] = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+];
+const WEEKEND_DAYS: ReadonlySet<MeetingDay> = new Set(['saturday', 'sunday']);
+
+const ORDINAL_MAP: Readonly<Record<string, MeetingWeek>> = {
+  '1st': '1st',
+  first: '1st',
+  '2nd': '2nd',
+  second: '2nd',
+  '3rd': '3rd',
+  third: '3rd',
+  '4th': '4th',
+  fourth: '4th',
+  '5th': '5th',
+  fifth: '5th',
+  last: 'last',
+};
+
+const DAY_MAP: Readonly<Record<string, MeetingDay>> = {
+  monday: 'monday',
+  mondays: 'monday',
+  mon: 'monday',
+  mons: 'monday',
+  mo: 'monday',
+  m: 'monday',
+  tuesday: 'tuesday',
+  tuesdays: 'tuesday',
+  tue: 'tuesday',
+  tues: 'tuesday',
+  tu: 'tuesday',
+  t: 'tuesday',
+  wednesday: 'wednesday',
+  wednesdays: 'wednesday',
+  wed: 'wednesday',
+  weds: 'wednesday',
+  we: 'wednesday',
+  w: 'wednesday',
+  thursday: 'thursday',
+  thursdays: 'thursday',
+  thu: 'thursday',
+  thur: 'thursday',
+  thurs: 'thursday',
+  th: 'thursday',
+  friday: 'friday',
+  fridays: 'friday',
+  fri: 'friday',
+  fris: 'friday',
+  fr: 'friday',
+  f: 'friday',
+  saturday: 'saturday',
+  saturdays: 'saturday',
+  sat: 'saturday',
+  sats: 'saturday',
+  sa: 'saturday',
+  sunday: 'sunday',
+  sundays: 'sunday',
+  sun: 'sunday',
+  suns: 'sunday',
+  su: 'sunday',
+};
+
+const STD_DAY_TOKEN = String.raw`(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:mon|tues?|weds?|thu(?:rs?)?|fri|sat|sun)s?\.?)(?![a-z])`;
+const TWO_LETTER_DAY_TOKEN = String.raw`(?:mo|tu|we|th|fr|sa|su)\.?(?![a-z])`;
+const SINGLE_LETTER_DAY_TOKEN = String.raw`(?:[MTWF])(?=(?:\s*(?:,|;|\/|\band\b|&|\d|$)))`;
+const LIST_SEP = String.raw`(?:\s*(?:,\s*(?:and|&)|,|\/|\band\b|&)\s*)`;
+const ORD_LIST_RE_SRC = String.raw`(${ORDINAL}(?:${LIST_SEP}${ORDINAL})*)`;
+const STD_DAY_LIST_SRC = String.raw`(${STD_DAY_TOKEN}(?:${LIST_SEP}${STD_DAY_TOKEN})*)`;
+const AFTER_ORD_DAY_TOKEN = String.raw`(?:${STD_DAY_TOKEN}|${TWO_LETTER_DAY_TOKEN})`;
+const AFTER_ORD_DAY_LIST_SRC = String.raw`(${AFTER_ORD_DAY_TOKEN}(?:${LIST_SEP}${AFTER_ORD_DAY_TOKEN})*)`;
+
+const ORD_THEN_DAY_RE = new RegExp(
+  String.raw`\b(?:(?:every|each)\s+)?(?:the\s+)?${ORD_LIST_RE_SRC}\s+${AFTER_ORD_DAY_LIST_SRC}`,
+  'giu',
+);
+const ORD_THEN_SINGLE_DAY_RE = new RegExp(
+  String.raw`\b(?:(?:every|each)\s+)?(?:the\s+)?(${ORDINAL}(?:${LIST_SEP}${ORDINAL})*)\s+(${SINGLE_LETTER_DAY_TOKEN}(?:\s*(?:,|\/|&)\s*${SINGLE_LETTER_DAY_TOKEN})*)`,
+  'gu',
+);
+const DAY_THEN_ORD_RE = new RegExp(
+  String.raw`\b${STD_DAY_LIST_SRC}\s*(?:,|\()\s*(?:the\s+)?${ORD_LIST_RE_SRC}(?:\s+weeks?)?\)?`,
+  'giu',
+);
+const ORD_WEEK_THEN_DAY_RE = new RegExp(
+  String.raw`\b(?:the\s+)?${ORD_LIST_RE_SRC}\s+weeks?\s+(?:of\s+(?:each|every|the)\s+month\s+)?(?:on\s+)?${STD_DAY_LIST_SRC}`,
+  'giu',
+);
+const BIWEEKLY_BEFORE_DAY_RE = new RegExp(
+  String.raw`\b(?:every\s+other|alternat(?:e|ing)|(?:bi-?weekly|every\s+(?:two|2)\s+weeks?|every\s+other\s+week)\s*(?:,\s*|\s+on\s+(?:the\s+)?)?)\s*${STD_DAY_LIST_SRC}`,
+  'giu',
+);
+const DAY_THEN_BIWEEKLY_RE = new RegExp(
+  String.raw`\b${STD_DAY_LIST_SRC}\s*(?:,\s*|\s+)(?:bi-?weekly|every\s+(?:two|2)\s+weeks?|every\s+other\s+week)\b`,
+  'giu',
+);
+const BIWEEKLY_MARKER_RE = /\b(?:bi-?weekly|every\s+(?:two|2)\s+weeks?|every\s+other\s+week)\b/iu;
+const EVERY_DAY_RE = new RegExp(
+  String.raw`\b(?<!other\s)(?:every|each)\s+${STD_DAY_LIST_SRC}`,
+  'giu',
+);
+const WEEKLY_BEFORE_DAY_RE = new RegExp(
+  String.raw`\bweekly\s*(?:,\s*|\s+on\s+(?:the\s+)?)?${STD_DAY_LIST_SRC}`,
+  'giu',
+);
+const DAY_THEN_WEEKLY_RE = new RegExp(String.raw`\b${STD_DAY_LIST_SRC}\s*,?\s*weekly\b`, 'giu');
+const WEEKLY_MARKER_RE = /\bweekly\b/iu;
+const BARE_DAY_LIST_RE = new RegExp(String.raw`\b${STD_DAY_LIST_SRC}`, 'giu');
+const MONTHLY_NON_WEEKLY_RE =
+  /\b(?:once\s+(?:a|each|per)\s+month|one\s+time\s+(?:a|each|per)\s+month|twice\s+(?:a|each|per)\s+month|two\s+times\s+(?:a|each|per)\s+month|twice\s+monthly|monthly|bi-?monthly|semi-?monthly|quarterly)\b/iu;
+
+const NO_RULE_PLACEHOLDER_RE =
+  /\b(?:tbd|tba|to\s+be\s+(?:determined|announced)|no\s+regular\s+meetings?|none\s+scheduled|by\s+appointment|on\s+call|as\s+needed|at\s+the\s+call\s+of|upon\s+call\s+of|subject\s+to\s+call|varies(?:\s+by\s+month)?|variable|schedules?\s+vary)\b/iu;
+const LEADING_CALL_OR_SEE_RE = /^\s*(?:please\s+)?(?:call|contact|see|check|visit)\b/iu;
+const OFFICE_HOURS_OR_DAY_RANGE_RE =
+  /\b(?:office\s+hours|hours\s+of\s+operation|business\s+hours|open\s+(?:mon(?:day)?|tues?(?:day)?)\b|(?:mon(?:day)?|tues?(?:day)?)\s*(?:-|–|—|\bto\b|\bthrough\b|\bthru\b)\s*(?:fri(?:day)?|sat(?:urday)?))\b/iu;
+const SPECIFIC_CALENDAR_DATE_RE =
+  /\b(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/iu;
+const LEADING_EFFECTIVE_DATE_RE =
+  /^\s*(?:effective|beginning|starting)\s+(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\s*,?\s*/iu;
+const PAREN_SIDE_SESSION_RE =
+  /\([^)]*\b(?:executive|closed|public\s+comment|doors\s+open|work|study)\b[^)]*\)/giu;
+const TRAILING_NON_REGULAR_CLAUSE_RE =
+  /\s*;\s*(?:special|emergency|work\s+sessions?|study\s+sessions?|executive\s+sessions?|closed\s+sessions?|holidays?|see\s+website|check\s+website|call\s+(?:the\s+)?clerk|subject\s+to).*$/iu;
+const WORK_VS_REGULAR_RE =
+  /\b(?:work\s+sessions?|study\s+sessions?|workshops?)\b[^;]*\band\s+regular\s+(?:meetings?|sessions?)\b|\bregular\s+(?:meetings?|sessions?)\b[^;]*\band\s+(?:work\s+sessions?|study\s+sessions?|workshops?)\b/iu;
+const AMBIGUOUS_TIME_OR_RE = new RegExp(
+  String.raw`(?<![\d:])${HOUR_12}(?::[0-5]\d)?(?:\s*${MERIDIEM})?\s+or\s+${HOUR_12}(?::[0-5]\d)?\s*${MERIDIEM}|\bbetween\s+${HOUR_12}(?::[0-5]\d)?(?:\s*${MERIDIEM})?\s+and\s+${HOUR_12}(?::[0-5]\d)?\s*${MERIDIEM}`,
+  'iu',
+);
+const SEASONAL_SPLIT_RE =
+  /\b(?:summer|winter|spring|fall|autumn|daylight\s+saving|standard\s+time)\b|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(?:-|–|—|\bto\b|\bthrough\b|\bthru\b)\s*(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\b/iu;
+
+const TIME_RANGE_12_RE = new RegExp(
+  String.raw`(?<![\d:])(?:from\s+)?${HOUR_12}(?::([0-5]\d))?${OCLOCK}(?:\s*${MERIDIEM})?\s*(?:-|–|—|\bto\b|\buntil\b|\bthrough\b|\bthru\b)\s*${HOUR_12}(?::([0-5]\d))?${OCLOCK}\s*${MERIDIEM}`,
+  'giu',
+);
+const TIME_RANGE_24_RE =
+  /(?<![\d:])(?:from\s+)?([01]\d|2[0-3]):([0-5]\d)\s*(?:-|–|—|\bto\b|\buntil\b)\s*([01]\d|2[0-3]):([0-5]\d)(?![\d:])/giu;
+const TIME_RANGE_NOON_RE = new RegExp(
+  String.raw`\b(?:from\s+)?(?:12(?::00)?\s+)?noon\s*(?:-|–|—|\bto\b|\buntil\b)\s*${HOUR_12}(?::[0-5]\d)?\s*${MERIDIEM}`,
+  'giu',
+);
+const TIME_NOON_EXPLICIT_RE = /\b(?:12(?::00)?\s+)?noon\b/giu;
+const TIME_MIDNIGHT_EXPLICIT_RE = /\b(?:12(?::00)?\s+)?midnight\b/giu;
+const TIME_MILITARY_RE = /(?<!\d)([01]\d|2[0-3])([0-5]\d)\s*(?:hours|hrs\.?)\b/giu;
+
+const TIMEZONE_SUFFIX_RE =
+  /^(?:(?:e|c|m|p|a|h)[sd]?t\b|(?:eastern|central|mountain|pacific|alaska|hawaii|local)\s+(?:standard\s+|daylight\s+)?time\b|\(local\s+time\))/iu;
+const PLACE_LABEL_RE =
+  /\b(?:location|place|venue|where|held\s+at|meeting\s+place|meeting\s+location)\s*:\s*([^;|\n]+)/iu;
+const PLACE_LABEL_STOP_RE =
+  /\s+\b(?:time|start\s+time|date|dates|day|days|schedule|agenda|agendas|phone|website|email)\s*[:|-].*$/iu;
+const PLACE_PREP_START_RE = /\b(?:(?:held|located|conducted)\s+)?(?:in|at|inside|via)\s+/giu;
+const PLACE_TRAILING_QUALIFIER_RE =
+  /(?:,\s*|\s+)(?:unless\s+otherwise\b|except\b|excluding\b|subject\s+to\b|when\s+a\s+holiday\b|if\s+a\s+holiday\b|per\s+approved\b|open\s+to\s+the\s+public\b|and\s+(?:is|are)\s+open\b|which\s+is\b|for\s+more\s+information\b|see\s+website\b|check\s+website\b|unless\s+a\s+holiday\b|on\s+(?:the\s+)?(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last|every|each|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|at\s+(?:1[0-2]|0?[1-9]|noon\b|midnight\b|[01]\d:|2[0-3]:)|every\s+(?:other\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|beginning\s+at\b|starting\s+at\b).*$/iu;
+const PLACE_NON_VENUE_START_RE =
+  /^(?:(?:the\s+)?(?:morning|afternoon|evening|night|daytime|summer|winter|spring|fall|autumn)s?\b|(?:regular|open|public|closed|executive|general|monthly|weekly|annual|special)\s+(?:session|meeting|business)s?\b|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b|(?:the\s+)?(?:month|year|week|day|time|call\s+of|least|most|approximately|about|same\s+time)\b|(?:accordance|compliance|person|general|advance|order|addition|fact|effect)\b|(?:e|c|m|p)[sd]?t\b|(?:eastern|central|mountain|pacific|alaska|hawaii|local)\s+(?:standard\s+|daylight\s+)?time\b|(?:the\s+)?(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)\s+(?:mon|tues|wednes|thurs|fri|satur|sun)|(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|([01]\d|2[0-3]):[0-5]\d\b|noon\b|midnight\b|\d{1,2}:\d{2}\b|\d{4}\s*(?:hours|hrs\.?)\b)/iu;
+const PLACE_FLOOR_OR_ROOM_START_RE =
+  /^(?:(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)\s+floor\b|room\b|rm\.?\b|suite\b|ste\.?\b|building\b|bldg\.?\b|station\b)/iu;
+const VENUE_KEYWORD_RE =
+  /\b(?:hall|chambers?|rooms?|rm\.?|boardroom|offices?|buildings?|bldg\.?|centers?|centres?|stations?|courthouse|annex|library|auditorium|school|firehouse|headquarters|hq|complex|plaza|pavilion|house|clubhouse|gymnasium|cafeteria|suite|ste\.?|floor|municipal|civic|county\s+admin\w*|district\s+office|town\s+office|city\s+office|village\s+office|borough\s+office|township\s+office|zoom|virtual|online)\b/iu;
+const KEEP_TRAILING_PERIOD_RE = /\b(?:bldg|rm|ste|ctr|dept|hq|admin)\.$/iu;
+const DATE_OR_TIME_ONLY_RE =
+  /^(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}|\d{1,2}\/\d{1,2}|\d{4}-\d{2}-\d{2}|(?:regular|board|council|monthly|weekly)\s+meetings?)$/iu;
+
+function format24(hour24: number, minutes: number): string {
+  return `${String(hour24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+function to24Hour(hour12: number, meridiem: string): number {
+  return (hour12 % 12) + (meridiem.toLowerCase() === 'p' ? 12 : 0);
+}
+
+function maskSpan(text: string, start: number, length: number): string {
+  return `${text.slice(0, start)}${' '.repeat(length)}${text.slice(start + length)}`;
+}
+
+function parseOrdinalTokens(listText: string): MeetingWeek[] {
+  const out: MeetingWeek[] = [];
+  for (const token of listText.split(/\s*(?:,\s*(?:and|&)|,|\/|\band\b|&)\s*/iu)) {
+    const mapped = ORDINAL_MAP[token.trim().toLowerCase()];
+    if (mapped !== undefined && !out.includes(mapped)) out.push(mapped);
+  }
+  return out;
+}
+
+function parseDayTokens(listText: string): { days: MeetingDay[]; allPlural: boolean } {
+  const days: MeetingDay[] = [];
+  let allPlural = true;
+  const parts = listText
+    .split(/\s*(?:,\s*(?:and|&)|,|\/|\band\b|&)\s*/iu)
+    .map((p) => p.trim())
+    .filter((p) => p !== '');
+  if (parts.length === 0) return { days: [], allPlural: false };
+  for (const rawPart of parts) {
+    const cleaned = rawPart.replace(/\.$/, '').toLowerCase();
+    const mapped = DAY_MAP[cleaned];
+    if (mapped === undefined) {
+      allPlural = false;
+      continue;
+    }
+    if (!days.includes(mapped)) days.push(mapped);
+    if (!/days$|^mons$|^tues$|^weds$|^thurs$|^fris$|^sats$|^suns$/i.test(cleaned)) {
+      allPlural = false;
+    } else if (/^(?:tues|thurs|weds)$/i.test(cleaned)) {
+      // Standard singular abbreviations (`Tues`, `Weds`, `Thurs`) are not unambiguously plural.
+      allPlural = false;
+    }
+  }
+  return { days, allPlural: days.length > 0 && allPlural };
+}
+
+function extractRuleHours(work: string): { hours: string[]; ambiguous: boolean } {
+  if (AMBIGUOUS_TIME_OR_RE.test(work)) return { hours: [], ambiguous: true };
+
+  // When a sentence explicitly contrasts a work/study session with the regular meeting time,
+  // extract from the regular-meeting clause so the work-session start is not mixed in.
+  let source = work;
+  if (WORK_VS_REGULAR_RE.test(work)) {
+    const regOnly = /\bregular\s+(?:meetings?|sessions?)[^;]*/iu.exec(work);
+    if (regOnly !== null && timesOf(regOnly[0]).length > 0) {
+      source = regOnly[0];
+    }
+  }
+
+  const hits: { index: number; hhmm: string }[] = [];
+  let masked = source;
+
+  // 1. 12-hour time ranges (`6:00 p.m. to 8:00 p.m.`, `6:00 - 8:00 PM`, `9:00 to 11:00 a.m.`).
+  for (const m of [...masked.matchAll(TIME_RANGE_12_RE)]) {
+    const startH = Number(m[1]);
+    const startMin = Number(m[2] ?? '0');
+    const startMer = m[3];
+    const endH = Number(m[4]);
+    const endMer = (m[6] ?? 'a').toLowerCase();
+    let inferredMer = startMer?.toLowerCase();
+    if (inferredMer === undefined) {
+      if (endMer === 'a') {
+        if (startH > endH && startH !== 12) return { hours: [], ambiguous: true };
+        inferredMer = 'a';
+      } else if (endH === 12) {
+        inferredMer = startH === 12 ? 'p' : 'a';
+      } else if (startH === 12 || startH < endH) {
+        inferredMer = 'p';
+      } else {
+        inferredMer = 'a';
+      }
+    }
+    hits.push({ index: m.index, hhmm: format24(to24Hour(startH, inferredMer), startMin) });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 2. 24-hour time ranges (`18:00 - 20:00`, `09:00 to 11:00`).
+  for (const m of [...masked.matchAll(TIME_RANGE_24_RE)]) {
+    hits.push({ index: m.index, hhmm: format24(Number(m[1]), Number(m[2])) });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 3. Noon range (`noon to 2:00 p.m.`).
+  for (const m of [...masked.matchAll(TIME_RANGE_NOON_RE)]) {
+    hits.push({ index: m.index, hhmm: '12:00' });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 4. Explicit noon and midnight (`12:00 noon`, `12 noon`, `noon`, `12:00 midnight`, `midnight`).
+  for (const m of [...masked.matchAll(TIME_NOON_EXPLICIT_RE)]) {
+    hits.push({ index: m.index, hhmm: '12:00' });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+  for (const m of [...masked.matchAll(TIME_MIDNIGHT_EXPLICIT_RE)]) {
+    hits.push({ index: m.index, hhmm: '00:00' });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 5. 12-hour with minutes (`7:00 p.m.`, `06:30 PM`, `7:00 o'clock PM`).
+  for (const m of [...masked.matchAll(TIME_12_MINUTES)]) {
+    hits.push({
+      index: m.index,
+      hhmm: format24(to24Hour(Number(m[1]), m[3] ?? 'a'), Number(m[2])),
+    });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 6. 12-hour bare hour (`7 pm`, `3 p.m.`, `7 o'clock p.m.`).
+  for (const m of [...masked.matchAll(TIME_12_HOUR)]) {
+    hits.push({ index: m.index, hhmm: format24(to24Hour(Number(m[1]), m[2] ?? 'a'), 0) });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 7. 24-hour `HH:MM` (`19:00`, `08:30`, `00:00`).
+  for (const m of [...masked.matchAll(TIME_24)]) {
+    hits.push({ index: m.index, hhmm: format24(Number(m[1]), Number(m[2])) });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  // 8. Military 4-digit hours with explicit unit (`1900 hours`, `0830 hrs`).
+  for (const m of [...masked.matchAll(TIME_MILITARY_RE)]) {
+    hits.push({ index: m.index, hhmm: format24(Number(m[1]), Number(m[2])) });
+    masked = maskSpan(masked, m.index, m[0].length);
+  }
+
+  hits.sort((a, b) => a.index - b.index);
+  const hours: string[] = [];
+  for (const hit of hits) {
+    if (!hours.includes(hit.hhmm)) hours.push(hit.hhmm);
+  }
+  if (hours.length > 1 && SEASONAL_SPLIT_RE.test(work)) {
+    return { hours: [], ambiguous: true };
+  }
+  return { hours, ambiguous: false };
+}
+
+function cleanPlaceCandidate(rawCandidate: string, requireVenueKeyword: boolean): string | null {
+  let text = rawCandidate
+    .replace(PLACE_LABEL_STOP_RE, '')
+    .replace(PLACE_TRAILING_QUALIFIER_RE, '')
+    .trim();
+
+  // Strip a trailing sentence that does not belong to the venue (after `. ` when not an abbrev).
+  const sentenceBreak =
+    /(?<!\b(?:bldg|rm|ste|ctr|dept|st|ave|rd|dr|blvd|n|s|e|w|ne|nw|se|sw|mt|ft))\.\s+[A-Z]/u.exec(
+      text,
+    );
+  if (sentenceBreak !== null) {
+    text = text.slice(0, sentenceBreak.index).trim();
+  }
+
+  // Strip leading articles or timezone remnants.
+  text = text.replace(TIMEZONE_SUFFIX_RE, '').trim();
+  text = text.replace(/^[,:\-–—]+\s*/u, '').trim();
+  text = text.replace(/^the\s+/iu, '').trim();
+
+  // If a venue is followed by a comma/parenthesized street address (`City Hall, 100 Main St.`),
+  // keep the venue name and drop the street address before personal-data checks.
+  const addrMatch = STREET_ADDRESS.exec(text);
+  if (addrMatch !== null && addrMatch.index > 0) {
+    const before = text
+      .slice(0, addrMatch.index)
+      .replace(/[,(\-\s]+$/u, '')
+      .trim();
+    if (before.length >= 3) text = before;
+  }
+
+  // Trim trailing punctuation while preserving venue abbreviations (`Bldg.`, `Rm.`, `Ste.`).
+  text = text.replace(/[,;:\-–—]+$/u, '').trim();
+  if (text.endsWith('.') && !KEEP_TRAILING_PERIOD_RE.test(text)) {
+    text = text.slice(0, -1).trim();
+  }
+  // Balance a lone dangling closing or opening paren.
+  if (text.endsWith(')') && !text.includes('(')) {
+    text = text.slice(0, -1).trim();
+  }
+
+  if (text.length < 2 || text.length > 160) return null;
+  if (looksPersonal(text)) return null;
+  if (PLACE_NON_VENUE_START_RE.test(text) && !PLACE_FLOOR_OR_ROOM_START_RE.test(text)) {
+    return null;
+  }
+  if (/^\d/u.test(text) && !PLACE_FLOOR_OR_ROOM_START_RE.test(text)) return null;
+  if (DATE_OR_TIME_ONLY_RE.test(text)) return null;
+  if (requireVenueKeyword && !VENUE_KEYWORD_RE.test(text)) return null;
+  return text;
+}
+
+function extractRulePlace(clause: string): string | null {
+  // 1. Pipe-delimited schedule rows (`1st & 3rd Monday | 6:30 PM | Council Chambers`).
+  if (clause.includes(' | ')) {
+    const segments = clause
+      .split(' | ')
+      .map((s) => s.trim())
+      .filter((s) => s !== '');
+    for (let i = segments.length - 1; i >= 0; i -= 1) {
+      const seg = segments[i] ?? '';
+      if (
+        timesOf(seg).length > 0 ||
+        RECURRENCE.test(seg) ||
+        WEEKDAY.test(seg) ||
+        WEEKEND.test(seg)
+      ) {
+        continue;
+      }
+      const cleaned = cleanPlaceCandidate(seg, false);
+      if (cleaned !== null) return cleaned;
+    }
+  }
+
+  // 2. Explicit label (`Location: Borough Hall`, `Place: Municipal Building`).
+  const labelMatch = PLACE_LABEL_RE.exec(clause);
+  if (labelMatch?.[1] !== undefined) {
+    const cleaned = cleanPlaceCandidate(labelMatch[1], false);
+    if (cleaned !== null) return cleaned;
+  }
+
+  // 3. Prepositional phrases (`in the Council Chambers`, `at Town Hall`, `at Station 1`, `via Zoom`).
+  for (const m of clause.matchAll(PLACE_PREP_START_RE)) {
+    const start = m.index + m[0].length;
+    const rest = clause.slice(start);
+    const stopIdx = rest.search(/[;|\n]/u);
+    const rawPart = stopIdx === -1 ? rest : rest.slice(0, stopIdx);
+    const cleaned = cleanPlaceCandidate(rawPart, false);
+    if (cleaned !== null) return cleaned;
+  }
+
+  // 4. Comma/dash-delimited venue tail (`2nd Tuesday at 7:00 p.m., Municipal Building, Room 204`).
+  const timeMatches = [
+    ...clause.matchAll(TIME_12_MINUTES),
+    ...clause.matchAll(TIME_12_HOUR),
+    ...clause.matchAll(TIME_24),
+    ...clause.matchAll(TIME_NOON_EXPLICIT_RE),
+    ...clause.matchAll(TIME_MIDNIGHT_EXPLICIT_RE),
+    ...clause.matchAll(TIME_MILITARY_RE),
+  ];
+  let tailStart = -1;
+  for (const m of timeMatches) {
+    const end = m.index + m[0].length;
+    if (end > tailStart) tailStart = end;
+  }
+  if (tailStart !== -1) {
+    const afterTime = clause.slice(tailStart).trim();
+    const withoutTz = afterTime.replace(TIMEZONE_SUFFIX_RE, '').trim();
+    if (/^[,–—-]/u.test(withoutTz)) {
+      const cleaned = cleanPlaceCandidate(withoutTz.replace(/^[,–—-]+\s*/u, ''), true);
+      if (cleaned !== null) return cleaned;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Splits a printed meeting rule sentence into structured `week`, `day`, `hour` (24-hour `HH:MM`),
+ * and `place` while always preserving the original printed sentence in `raw`.
+ *
+ * Fail-closed: any sentence that is vague, ambiguous, a one-off calendar date, or not a recurring
+ * rule stays as raw text with empty/null structured fields. Never computes synthetic future dates.
+ */
+export function parseMeetingRule(sentence: string): ParsedMeetingRule {
+  const raw = sentence.trim();
+  const empty = (): ParsedMeetingRule => ({
+    raw,
+    weeks: [],
+    days: [],
+    hours: [],
+    week: null,
+    day: null,
+    hour: null,
+    place: null,
+  });
+  if (raw === '') return empty();
+
+  let work = raw.replace(LEADING_EFFECTIVE_DATE_RE, '').replace(PAREN_SIDE_SESSION_RE, ' ').trim();
+  if (REGULAR.test(work)) {
+    work = work.replace(TRAILING_NON_REGULAR_CLAUSE_RE, '').trim();
+  }
+
+  if (
+    work === '' ||
+    OFFICE_HOURS_OR_DAY_RANGE_RE.test(work) ||
+    NO_RULE_PLACEHOLDER_RE.test(work) ||
+    LEADING_CALL_OR_SEE_RE.test(work) ||
+    (IRREGULAR.test(work) && !REGULAR.test(work))
+  ) {
+    return empty();
+  }
+
+  // Extract week + day recurrence clauses without reading ordinals inside places (`2nd Floor`).
+  type Clause = { readonly weeks: readonly MeetingWeek[]; readonly days: readonly MeetingDay[] };
+  const clauses: Clause[] = [];
+  let dayWork = work;
+
+  // Mask floor/room/street ordinals before extracting day clauses.
+  dayWork = dayWork.replace(
+    /\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)\s+(?:floor|fl\.?|street|st\.?|avenue|ave\.?|district|ward)\b/giu,
+    (m) => ' '.repeat(m.length),
+  );
+
+  // 1a. Ordinal(s) + full/standard/2-letter weekday(s).
+  for (const m of [...dayWork.matchAll(ORD_THEN_DAY_RE)]) {
+    const weeks = parseOrdinalTokens(m[1] ?? '');
+    const { days } = parseDayTokens(m[2] ?? '');
+    if (weeks.length > 0 && days.length > 0) {
+      clauses.push({ weeks, days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+
+  // 1b. Ordinal(s) + uppercase single-letter weekday(s) (e.g. `2nd T, 6:00 PM`, `1st & 3rd M`).
+  for (const m of [...dayWork.matchAll(ORD_THEN_SINGLE_DAY_RE)]) {
+    const weeks = parseOrdinalTokens(m[1] ?? '');
+    const { days } = parseDayTokens(m[2] ?? '');
+    if (weeks.length > 0 && days.length > 0) {
+      clauses.push({ weeks, days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+
+  // 1c. Weekday(s) followed by ordinal(s) (`Tuesdays, 1st and 3rd week`, `Tuesday (2nd and 4th)`).
+  for (const m of [...dayWork.matchAll(DAY_THEN_ORD_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    const weeks = parseOrdinalTokens(m[2] ?? '');
+    if (weeks.length > 0 && days.length > 0) {
+      clauses.push({ weeks, days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+
+  // 1d. Ordinal week(s) of each month on weekday(s).
+  for (const m of [...dayWork.matchAll(ORD_WEEK_THEN_DAY_RE)]) {
+    const weeks = parseOrdinalTokens(m[1] ?? '');
+    const { days } = parseDayTokens(m[2] ?? '');
+    if (weeks.length > 0 && days.length > 0) {
+      clauses.push({ weeks, days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+
+  // 2. Biweekly / alternate / every other weekday(s).
+  for (const m of [...dayWork.matchAll(BIWEEKLY_BEFORE_DAY_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    if (days.length > 0) {
+      clauses.push({ weeks: ['biweekly'], days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+  for (const m of [...dayWork.matchAll(DAY_THEN_BIWEEKLY_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    if (days.length > 0) {
+      clauses.push({ weeks: ['biweekly'], days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+  const hasBiweeklyMarker = BIWEEKLY_MARKER_RE.test(dayWork);
+
+  // 3. Weekly / every / each weekday(s).
+  for (const m of [...dayWork.matchAll(EVERY_DAY_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    if (days.length > 0) {
+      clauses.push({ weeks: ['every'], days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+  for (const m of [...dayWork.matchAll(WEEKLY_BEFORE_DAY_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    if (days.length > 0) {
+      clauses.push({ weeks: ['every'], days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+  for (const m of [...dayWork.matchAll(DAY_THEN_WEEKLY_RE)]) {
+    const { days } = parseDayTokens(m[1] ?? '');
+    if (days.length > 0) {
+      clauses.push({ weeks: ['every'], days });
+      dayWork = maskSpan(dayWork, m.index, m[0].length);
+    }
+  }
+  const hasWeeklyMarker = WEEKLY_MARKER_RE.test(dayWork);
+
+  // 4. Bare weekdays (plural => weekly `every` unless modified by monthly/twice-a-month; singular => day only).
+  const isMonthlyNonWeekly = MONTHLY_NON_WEEKLY_RE.test(work);
+  for (const m of [...dayWork.matchAll(BARE_DAY_LIST_RE)]) {
+    const { days, allPlural } = parseDayTokens(m[1] ?? '');
+    if (days.length === 0) continue;
+    const weeks: MeetingWeek[] = hasBiweeklyMarker
+      ? ['biweekly']
+      : hasWeeklyMarker
+        ? ['every']
+        : allPlural && !isMonthlyNonWeekly
+          ? ['every']
+          : [];
+    clauses.push({ weeks, days });
+    dayWork = maskSpan(dayWork, m.index, m[0].length);
+  }
+
+  // Reject specific single calendar dates when no recurring week rule was stated.
+  const hasRecurrence =
+    clauses.some((c) => c.weeks.length > 0) || hasBiweeklyMarker || hasWeeklyMarker;
+  if (SPECIFIC_CALENDAR_DATE_RE.test(work) && !hasRecurrence) {
+    return empty();
+  }
+
+  // Check cross-product ambiguity across multiple clauses.
+  if (clauses.length > 1) {
+    const dayKey = (c: Clause) => [...c.days].sort().join(',');
+    const weekKey = (c: Clause) => [...c.weeks].sort().join(',');
+    const sameDays = clauses.every((c) => dayKey(c) === dayKey(clauses[0] as Clause));
+    const sameWeeks = clauses.every((c) => weekKey(c) === weekKey(clauses[0] as Clause));
+    if (!sameDays && !sameWeeks) {
+      return empty();
+    }
+  }
+
+  const weekSet = new Set<MeetingWeek>();
+  const daySet = new Set<MeetingDay>();
+  for (const clause of clauses) {
+    if (clause.weeks.length > 1 && clause.days.length > 1) {
+      return empty();
+    }
+    for (const w of clause.weeks) weekSet.add(w);
+    for (const d of clause.days) daySet.add(d);
+  }
+  if (clauses.length === 0) {
+    if (hasBiweeklyMarker) weekSet.add('biweekly');
+    else if (hasWeeklyMarker) weekSet.add('every');
+  }
+
+  const weeks = WEEK_ORDER.filter((w) => weekSet.has(w));
+  const days = DAY_ORDER.filter((d) => daySet.has(d));
+
+  // Mixed weekend + weekday schedule is ambiguous (mirrors `meetingClassesOf`).
+  const hasWeekend = days.some((d) => WEEKEND_DAYS.has(d));
+  const hasWeekday = days.some((d) => !WEEKEND_DAYS.has(d));
+  if (hasWeekend && hasWeekday) {
+    return empty();
+  }
+
+  const { hours, ambiguous } = extractRuleHours(work);
+  if (ambiguous) {
+    return empty();
+  }
+
+  // If no week and no day parsed, require explicit meeting/recurrence context before keeping an hour.
+  if (weeks.length === 0 && days.length === 0) {
+    if (hours.length === 0) return empty();
+    if (!MEETING.test(work) && !REGULAR.test(work) && !isMonthlyNonWeekly) {
+      return empty();
+    }
+  }
+
+  const place = extractRulePlace(work);
+  return {
+    raw,
+    weeks,
+    days,
+    hours,
+    week: weeks.length > 0 ? weeks.join(',') : null,
+    day: days.length > 0 ? days.join(',') : null,
+    hour: hours.length > 0 ? hours.join(',') : null,
+    place,
+  };
+}
+
 /**
  * The `meeting_times` classes a meeting sentence states, comma-separated, or a skip: weekend days
  * alone give `weekends`; times from 07:00 to 16:59 give `daytime` and from 17:00 `evenings` (the
  * words morning, afternoon and evening when no time is written). A sentence naming weekend and
  * weekday meetings is not read: which time belongs to which day is not stated plainly.
+ * On success, also attaches the structured `rule` parsed by `parseMeetingRule`.
  */
 export function meetingClassesOf(sentence: string): MeetingClasses {
   const weekend = WEEKEND.test(sentence);
   const weekday = WEEKDAY.test(sentence);
   if (weekend && weekday) return { skip: 'meeting_ambiguous' };
-  if (weekend) return { classes: 'weekends' };
+  if (weekend) return { classes: 'weekends', rule: parseMeetingRule(sentence) };
   const classes = new Set<string>();
   const times = timesOf(sentence);
   for (const minutes of times) {
@@ -191,7 +874,10 @@ export function meetingClassesOf(sentence: string): MeetingClasses {
     if (/\bevenings?\b/i.test(sentence)) classes.add('evenings');
   }
   if (classes.size === 0) return { skip: 'meeting_no_time' };
-  return { classes: ['daytime', 'evenings'].filter((name) => classes.has(name)).join(',') };
+  return {
+    classes: ['daytime', 'evenings'].filter((name) => classes.has(name)).join(','),
+    rule: parseMeetingRule(sentence),
+  };
 }
 
 const NON_SCHEDULE_BOILERPLATE =

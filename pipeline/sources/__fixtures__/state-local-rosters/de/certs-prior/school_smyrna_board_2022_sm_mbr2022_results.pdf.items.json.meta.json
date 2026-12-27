@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/smyrna/board/2022/sm_mbr2022_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "ea75d9689146a7f7b6ffc2c405f646fff0006c23dcf0a25cca59158dc2802e10",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

@@ -44,13 +44,18 @@ export const OK_SEB_COUNTY_OFFICERS: DirectorySource = {
     sentence: 'Official Oklahoma State Election Board public roster of state and county officers.',
     readOn: '2026-12-24',
   },
-  fields: ['officeTitle', 'seat', 'holder', 'party', 'selection'],
+  fields: ['officeTitle', 'seat', 'holder', 'party', 'selection', 'unitSite'],
   notes:
     'Reads sitting elected Oklahoma County Commissioners (Districts 1-3), County Clerks, Court Clerks, Sheriffs, County Treasurers, and County Assessors across all 77 counties from the official Oklahoma State Election Board roster PDF. Excludes appointed Election Board Secretaries, vacant seats, city of residence, and phone numbers.',
 };
 
 const MAX_BYTES = 5_000_000;
 const IsoDateSchema = z.iso.date();
+
+/** Verified official county websites that moved away from legacy `.org` hosts (emitted as `unit_site`). */
+const OK_COUNTY_UNIT_SITES: Readonly<Record<string, string>> = Object.freeze({
+  'Lincoln County': 'https://www.lincolncountyok.gov/',
+});
 
 const COUNTY_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
   leflore: 'Le Flore County',
@@ -248,6 +253,7 @@ export function parseOkSebCountyOfficersText(
         holder,
         party: parsedVal.party,
         selection: 'elected',
+        unitSite: OK_COUNTY_UNIT_SITES[currentCounty] ?? null,
         sourceUrl: source.sourceUrl,
         quote,
         readOn: source.readOn,

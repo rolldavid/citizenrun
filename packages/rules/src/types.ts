@@ -119,6 +119,7 @@ export type TrackOut = {
   }[];
   readonly whereToFile: Computed<string> | null;
   readonly withdrawalDeadline: Computed<IsoDate> | null;
+  readonly objectionDeadline?: Computed<IsoDate> | null;
 };
 
 export type NoFilerOutcomeKind =
@@ -126,6 +127,21 @@ export type NoFilerOutcomeKind =
   | 'incumbent_holds_over_until_filled'
   | 'vacant_at_term_end'
   | 'board_appoints';
+
+export type CountyPaySchedule = {
+  readonly label: string;
+  readonly amountCents: number;
+  readonly citation: Citation;
+};
+
+export type CountyPayValue = {
+  readonly amountCents: number;
+  readonly period: 'year' | 'month';
+  /** Upper statutory amount when staggered seats of one office hold two active statutory schedules. */
+  readonly maxAmountCents?: number;
+  /** Distinct statutory schedules when staggered seats of one office hold different active rates. */
+  readonly schedules?: readonly CountyPaySchedule[];
+};
 
 export type NoFilerRule = {
   readonly outcome: NoFilerOutcomeKind;
@@ -160,7 +176,7 @@ export interface StateRules {
     readonly asOf?: IsoDate;
     readonly office: OfficeRef;
     readonly year: number;
-  }): Computed<{ amountCents: number; period: 'year' | 'month' }> | null;
+  }): Computed<CountyPayValue> | null;
   /** The run-plan template in force on `on` for an office type and track, or null. */
   runPlan(officeTypeId: string, track: TrackKind | null, on: IsoDate): RunPlanTemplate | null;
   /**

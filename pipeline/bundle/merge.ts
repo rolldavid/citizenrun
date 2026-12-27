@@ -14,7 +14,7 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
-import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { parseStatePrecinctKey, precinctDistrictKey } from '../sources/precinct-keys.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
 import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
@@ -22,6 +22,11 @@ import { checkTexasMap } from './tx-precincts.ts';
 import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
+import {
+  checkStatePrecinctMaps,
+  DEFAULT_STATE_PRECINCT_MAPS,
+  type StatePrecinctMapCheckSpec,
+} from './state-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { EVIDENCE_RANK, FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
@@ -311,13 +316,22 @@ export function mergeFacts(
   const dropped: Dropped = {};
   const rawGrouped = groupFacts(currentFacts(facts, dropped));
   const grouped = new Map<string, readonly Evidence[]>();
+  const rowsWithFactsByTable = new Map<MetaTable, Set<string>>();
   for (const [key, evidence] of rawGrouped) {
-    const [table, , field] = splitFactKey(key);
+    const [table, rowKey, field] = splitFactKey(key);
     if (table === 'offices' && field === 'seats' && hasConflictingPageSeats(evidence)) {
       count(dropped, 'seats_page_conflict');
       continue;
     }
     grouped.set(key, evidence);
+    if (META_TABLES.includes(table as MetaTable)) {
+      let rowSet = rowsWithFactsByTable.get(table as MetaTable);
+      if (rowSet === undefined) {
+        rowSet = new Set();
+        rowsWithFactsByTable.set(table as MetaTable, rowSet);
+      }
+      rowSet.add(rowKey);
+    }
   }
   const maximum = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
   const currentOffices = rows.offices.map((office) => {
@@ -359,6 +373,11 @@ export function mergeFacts(
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
     const input = table === 'offices' ? currentOffices : rows[table];
+    const rowsWithFacts = rowsWithFactsByTable.get(table);
+    if (rowsWithFacts === undefined || rowsWithFacts.size === 0) {
+      (out as Record<MetaTable, unknown[]>)[table] = table === 'offices' ? input : [...input];
+      continue;
+    }
     const merged = mergeTableFacts(
       table,
       input as readonly (BOffice & { source_key: string })[],
@@ -388,10 +407,12 @@ export function mergeFacts(
       now,
       OPTIONAL_COLUMNS[table],
     );
-    const before = new Map(
-      (input as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
-    );
+    const before = new Map<string, { source_key: string }>();
+    for (const row of input as readonly { source_key: string }[]) {
+      if (rowsWithFacts.has(row.source_key)) before.set(row.source_key, row);
+    }
     (out as Record<MetaTable, unknown[]>)[table] = merged.rows.map((row) => {
+      if (!rowsWithFacts.has(row.source_key)) return row;
       let fieldMeta = row.field_meta;
       for (const [field, meta] of Object.entries(row.field_meta)) {
         const evidence = grouped.get(factKey({ table, key: row.source_key, field }));
@@ -505,10 +526,10 @@ export function applyDeadlineNotices(
   const counts: Record<string, number> = {};
   const settled: string[] = [];
   const heldRows: HeldRow[] = [];
-  let elections: BElection[] = rows.elections.filter(
+  const elections: BElection[] = rows.elections.filter(
     (election) => electionState.get(election.source_key) === undefined,
   );
-  let tracks: BFilingTrack[] = rows.filing_tracks.filter(
+  const tracks: BFilingTrack[] = rows.filing_tracks.filter(
     (track) => electionState.get(track.election_key) === undefined,
   );
   const created: { elections: BElection[]; tracks: BFilingTrack[] } = { elections: [], tracks: [] };
@@ -525,8 +546,8 @@ export function applyDeadlineNotices(
       notices,
       stage4FinishedAt: stage4FinishedAt.get(state) ?? now.toISOString(),
     });
-    elections = [...elections, ...result.elections];
-    tracks = [...tracks, ...result.tracks];
+    appendAll(elections, result.elections);
+    appendAll(tracks, result.tracks);
     appendAll(created.elections, result.createdElections);
     appendAll(created.tracks, result.createdTracks);
     for (const [name, value] of Object.entries(result.counts)) {
@@ -574,11 +595,16 @@ function freshMap(
   merged: ReadonlySet<string>,
   now: Date,
 ): Record<string, FieldMetaRow> {
-  const out: Record<string, FieldMetaRow> = {};
+  let out: Record<string, FieldMetaRow> | null = null;
   for (const [field, meta] of Object.entries(map)) {
-    out[field] = merged.has(factKey({ table, key, field })) ? meta : applyFreshness(meta, now);
+    const next = merged.has(factKey({ table, key, field })) ? meta : applyFreshness(meta, now);
+    if (out !== null) {
+      out[field] = next;
+    } else if (next !== meta) {
+      out = { ...map, [field]: next };
+    }
   }
-  return out;
+  return out ?? map;
 }
 
 /**
@@ -596,10 +622,10 @@ export function freshenRows(
   for (const fact of currentFacts(facts)) merged.add(factKey(fact));
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
-    (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => ({
-      ...row,
-      field_meta: freshMap(table, row.source_key, row.field_meta, merged, now),
-    }));
+    (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => {
+      const nextMeta = freshMap(table, row.source_key, row.field_meta, merged, now);
+      return nextMeta === row.field_meta ? row : { ...row, field_meta: nextMeta };
+    });
   }
   out.filing_tracks = out.filing_tracks.map((track) =>
     stale(track.checked_at, now) ? { ...track, confidence: dropOne(track.confidence) } : track,
@@ -614,10 +640,8 @@ export function freshenRows(
 
 /** `fits_day_job` from full time, hours a week and meeting times (L-fits-day-job, D-500). */
 export function deriveFitsDayJob(office: BOffice): BOffice {
-  return {
-    ...office,
-    fits_day_job: fitsDayJob(office.full_time, office.hours_per_week, office.meeting_times),
-  };
+  const next = fitsDayJob(office.full_time, office.hours_per_week, office.meeting_times);
+  return next === office.fits_day_job ? office : { ...office, fits_day_job: next };
 }
 
 type Dropped = Record<string, number>;
@@ -823,17 +847,30 @@ export function applyPlausibility(
       ...rows,
       districts,
       offices,
-      office_pay_years: rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
-      office_powers: rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
+      office_pay_years:
+        droppedOffices.size === 0
+          ? rows.office_pay_years
+          : rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
+      office_powers:
+        droppedOffices.size === 0
+          ? rows.office_powers
+          : rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
       elections,
       filing_tracks: tracks,
-      officeholders: rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
+      officeholders:
+        droppedOffices.size === 0
+          ? rows.officeholders
+          : rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
       ...(rows.contact_points === undefined
         ? {}
         : {
-            contact_points: rows.contact_points.filter(
-              (point) => point.owner_kind !== 'office' || !droppedOffices.has(point.owner_key),
-            ),
+            contact_points:
+              droppedOffices.size === 0
+                ? rows.contact_points
+                : rows.contact_points.filter(
+                    (point) =>
+                      point.owner_kind !== 'office' || !droppedOffices.has(point.owner_key),
+                  ),
           }),
     },
     dropped,
@@ -854,6 +891,7 @@ export type PreviousPrecincts = {
   readonly nycMap?: true;
   readonly washingtonMap?: true;
   readonly oregonCounties?: ReadonlySet<string>;
+  readonly precinctMapStates?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -913,6 +951,7 @@ export async function previousPrecincts(
   let nycMap = false;
   let washingtonMap = false;
   const oregonCounties = new Set<string>();
+  const precinctMapStates = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -935,6 +974,16 @@ export async function previousPrecincts(
         const county = oregonPrecinct(row.district_key)?.map.county;
         if (county) oregonCounties.add(county);
       }
+      if (
+        state !== undefined &&
+        state !== 'NY' &&
+        state !== 'WA' &&
+        state !== 'OR' &&
+        state !== 'TX'
+      ) {
+        const parsed = parseStatePrecinctKey(row.district_key);
+        if (parsed !== null && parsed.state === state) precinctMapStates.add(state);
+      }
     }
   }
   return {
@@ -943,6 +992,7 @@ export async function previousPrecincts(
     ...(nycMap ? { nycMap: true as const } : {}),
     ...(washingtonMap ? { washingtonMap: true as const } : {}),
     ...(oregonCounties.size ? { oregonCounties } : {}),
+    ...(precinctMapStates.size ? { precinctMapStates } : {}),
   };
 }
 
@@ -1019,9 +1069,11 @@ export function applyPrecinctRamp(
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
+  precinctMaps: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
 ): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
   checkCityMap(assembled, previous.nycMap === true);
   checkWashingtonMap(assembled, previous.washingtonMap === true);
+  checkStatePrecinctMaps(assembled, previous.precinctMapStates ?? new Set(), precinctMaps);
   const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
   const oregonReady = checkedOregonCounties(
     assembled,
@@ -1170,10 +1222,13 @@ export function mergedValueOf(
 }
 
 export {
+  STATE_HOLDER_DROP_ALARM_PERCENT,
+  detectStateHolderDropAlarms,
   detectStateHolderDrops,
   emitBundleDirectoryFunnelLogs,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './directory-funnel.ts';
 export type {
@@ -1183,4 +1238,5 @@ export type {
   PreviousStateHolderCountsResult,
   PreviousStateHolderUnavailableReason,
   StateHolderDrop,
+  StateHolderDropAlarmCheck,
 } from './directory-funnel.ts';

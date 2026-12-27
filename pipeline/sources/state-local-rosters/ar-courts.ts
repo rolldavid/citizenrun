@@ -18,23 +18,21 @@ export const AR_CIRCUITS = {
   key: 'ar-court-circuit-judges',
   url: 'https://arcourts.gov/directories/circuit-judges',
 };
-// Most circuit judge divisions (105 of 122 seats across all 28 circuits) were on
-// the 2026 nonpartisan judicial ballot for six-year terms beginning January 1, 2027
-// (Ark. Const. amend. 80, § 16; data/templates/ar/courts.yaml). The three divisions
-// modeled separately from the 2024 ballot serve six-year terms through December 31, 2030.
-const AR_2024_CIRCUIT_DIVISIONS = new Set([
-  'Fourth Judicial Circuit|Division 6',
-  'Sixth Judicial Circuit|Division 16',
-  'Sixth Judicial Circuit|Division 17',
-]);
+// Arkansas circuit judges serve six-year terms (Ark. Const. amend. 80, § 16).
+// Per-office election cycles (2026, 2022, 2024, and mixed-cycle circuits) are
+// evaluated during placement from each matched office's template stagger groups,
+// so the live directory reader keeps every division on every active day.
+export function circuitPeriod(day: string): boolean {
+  return day >= '2026-12-21' && day < '2031-01-01';
+}
 
-export function circuitPeriod(day: string, circuit?: string, division?: string) {
+/** Active circuit directory window plus the 60-day post-term-end hold window. */
+export function circuitHoldPeriod(day: string, holdDays = 60): boolean {
+  if (circuitPeriod(day)) return true;
   if (day < '2026-12-21') return false;
-  if (circuit === undefined || division === undefined) return day < '2031-01-01';
-  const stop = AR_2024_CIRCUIT_DIVISIONS.has(circuit + '|' + division)
-    ? '2031-01-01'
-    : '2027-01-01';
-  return day < stop;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse('2030-12-31T00:00:00.000Z')) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export function circuitJudge(
   county: string,
@@ -44,7 +42,7 @@ export function circuitJudge(
   day: string,
 ) {
   if (
-    !circuitPeriod(day, circuit, division) ||
+    !circuitPeriod(day) ||
     !arCounties.some((c) => c.name === county) ||
     !/^[A-Z][A-Za-z-]+(?: North| East| South| West)? Judicial Circuit$/.test(circuit) ||
     !/^Division (?:[1-9]|1[0-7])$/.test(division) ||
@@ -130,10 +128,7 @@ export function circuitRows(html: string, day: string) {
       const circuit = words(cells.eq(6).text());
       const division = words(cells.eq(7).text());
       const row = circuitJudge(county, circuit, division, name.slice(5), day);
-      if (!row) {
-        if (!circuitPeriod(day, circuit, division)) continue;
-        return null;
-      }
+      if (!row) return null;
       rows.push(row);
     }
     if (!entries.length) return null;

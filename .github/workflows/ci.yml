@@ -76,8 +76,20 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=7168
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm lint
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/lint-cache
+          key: lint-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.ts', '.prettierrc.json', '.prettierignore', 'scripts/eslint/**') }}-${{ github.sha }}
+          restore-keys: |
+            lint-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.ts', '.prettierrc.json', '.prettierignore', 'scripts/eslint/**') }}-
+      - env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache"
       # The type-check cache (D-1038): tsc keys every file by its text, so a restored cache only
       # saves time.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

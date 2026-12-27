@@ -32,6 +32,7 @@ import {
   NY_DISTRICT_FIRE_OTHER_DAY,
   nySpecialDistrictsPart,
 } from './special-districts.ts';
+import { NY_FIRE_DISTRICT_FILING_RULES, nyFireDistrictFilingRule } from './fire-district-rules.ts';
 
 const rules = partRulesForTest('NY', nySpecialDistrictsPart);
 
@@ -224,6 +225,100 @@ describe('NY special-district rules', () => {
     expect(() =>
       nySpecialDistrictsPart.filingTracks({ office, contest: general('2027-12-14') }, holidays),
     ).toThrow(RangeError);
+  });
+
+  it('applies verified per-district Town Law § 176(7) petition resolutions and closing hours dynamically across election years', () => {
+    expect(NY_FIRE_DISTRICT_FILING_RULES.size).toBeGreaterThanOrEqual(200);
+    expect(nyFireDistrictFilingRule(null)).toBeNull();
+    expect(nyFireDistrictFilingRule('census:999999')).toBeNull();
+
+    // Clarence Fire District No. 1 (Erie): 25-voter petition resolution + 5:00 p.m. closing hour.
+    // 2026 notice establishes the local rule pattern, never hardcoding 2026 dates into 2027.
+    const clarence = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:109766' },
+      'clarence',
+    );
+    const [clarence2027] = rules.filingTracks({
+      office: clarence,
+      contest: general('2027-12-14'),
+    });
+    expect(clarence2027?.closesOn.value).toBe('2027-11-24');
+    expect(clarence2027?.closesTime?.value).toBe('17:00');
+    expect(clarence2027?.closesTime?.citation.citation).toBe('N.Y. Town Law § 176(7)');
+    expect(clarence2027?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+    expect(clarence2027?.signatures?.citation.citation).toBe('N.Y. Town Law § 176(7)');
+    expect(clarence2027?.signatures?.citation.quote).toContain('twenty-five qualified voters');
+    expect(clarence2027?.petitionDue?.value).toBe('2027-11-24');
+
+    // Wading River Fire District (Suffolk): 25-voter petition + 3:00 p.m. closing hour.
+    const wadingRiver = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:109859' },
+      'wading-river',
+    );
+    const [wading2027] = rules.filingTracks({
+      office: wadingRiver,
+      contest: general('2027-12-14'),
+    });
+    expect(wading2027?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+    expect(wading2027?.closesTime?.value).toBe('15:00');
+
+    // Sand Lake Fire District No. 3 (Rensselaer): written name/letter (0 signatures) + 11:59 p.m.
+    const sandLake3 = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:131580' },
+      'sand-lake-3',
+    );
+    const [sandLake2027] = rules.filingTracks({
+      office: sandLake3,
+      contest: general('2027-12-14'),
+    });
+    expect(sandLake2027?.signatures?.value).toEqual({ kind: 'none' });
+    expect(sandLake2027?.signatures?.citation.citation).toBe('N.Y. Town Law § 176(7)');
+    expect(sandLake2027?.petitionDue).toBeNull();
+    expect(sandLake2027?.closesTime?.value).toBe('23:59');
+
+    // Westport Fire District (Essex): written name/letter + 12:00 noon.
+    const westport = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:131510' },
+      'westport',
+    );
+    const [westport2027] = rules.filingTracks({
+      office: westport,
+      contest: general('2027-12-14'),
+    });
+    expect(westport2027?.signatures?.value).toEqual({ kind: 'none' });
+    expect(westport2027?.closesTime?.value).toBe('12:00');
+
+    // Copake Fire District (Columbia): written name/letter, no published closing hour.
+    const copake = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:206847' },
+      'copake',
+    );
+    const [copake2027] = rules.filingTracks({
+      office: copake,
+      contest: general('2027-12-14'),
+    });
+    expect(copake2027?.signatures?.value).toEqual({ kind: 'none' });
+    expect(copake2027?.petitionDue).toBeNull();
+    expect(copake2027?.closesTime).toBeNull();
+
+    // Unverified district keeps null signatures and null closesTime.
+    const unverified = fixtureOffice(
+      'NY',
+      { ...FIRE_COMMISSIONER, jurisdictionKey: 'census:999999' },
+      'unverified',
+    );
+    const [unverified2027] = rules.filingTracks({
+      office: unverified,
+      contest: general('2027-12-14'),
+    });
+    expect(unverified2027?.signatures).toBeNull();
+    expect(unverified2027?.petitionDue).toBeNull();
+    expect(unverified2027?.closesTime).toBeNull();
   });
 
   it('no computed 2027 or 2028 date in a fixture', () => {

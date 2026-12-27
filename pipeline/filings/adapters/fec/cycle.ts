@@ -1,5 +1,5 @@
 // The FEC cycle a run reads and the candidate page a row links to (PIPE-adapter-fec, "Cycle").
-import { novemberElectionDay } from '@citizenrun/rules';
+import { addDays, novemberElectionDay } from '@citizenrun/rules';
 import { localDateTimeIn } from '@citizenrun/shared';
 import type { ParseContext } from '../../types.ts';
 
@@ -20,6 +20,11 @@ export function fecCycle(today: string): number {
   const year = Number(today.slice(0, 4));
   const even = year % 2 === 0 ? year : year + 1;
   return today > novemberElectionDay(even) ? even + 2 : even;
+}
+
+/** The day after the previous cycle's general election (e.g. 2026-11-04 for the 2028 cycle). */
+export function cycleStartDate(cycle: number): string {
+  return addDays(novemberElectionDay(cycle - 2), 1);
 }
 
 /** The cycle of a run's `now`. */

@@ -481,10 +481,9 @@ describe('Texas statute pass, statewide', () => {
     expect(trustee?.value).toEqual({ month: 9, day: 1, nth_weekday: null, year_offset: 0 });
     expect(trustee?.citation).toBe("Tex. Gov't Code § 815.003(c), (d)");
     expect(trustee === null ? null : termStartDate(trustee.value, 2027)).toBe('2027-09-01');
-    // No section read fixes the day the Commissioner of Agriculture's or a Railroad
-    // Commissioner's term begins (Agric. Code ch. 11; Const. art. 16, § 30(b); Nat. Res. Code
-    // ch. 81), so neither has a rule.
-    expect(entry('agriculture-commissioner').term_start).toBeNull();
-    expect(entry('railroad-commissioner').term_start).toBeNull();
+    // Tex. Gov. Code 601.003(a): Commissioner of Agriculture and Railroad Commissioners begin on January 1.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    expect(entry('agriculture-commissioner').term_start?.value).toEqual(jan1After);
+    expect(entry('railroad-commissioner').term_start?.value).toEqual(jan1After);
   });
 });

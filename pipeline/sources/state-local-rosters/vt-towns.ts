@@ -176,7 +176,11 @@ export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
   return out;
 }
 
-export async function readVtTown(ctx: RunContext, book: Book): Promise<DirectoryRead> {
+export async function readVtTown(
+  ctx: RunContext,
+  book: Book,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url } = book;
   if (!vtBooks.includes(book) || !vtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const parts: Uint8Array[] = [];
@@ -202,24 +206,31 @@ export async function readVtTown(ctx: RunContext, book: Book): Promise<Directory
     return { kind: 'fetch_error', directory, url };
   const bytes = Buffer.concat(parts);
   const invalid = { kind: 'format', directory, url } as const;
-  if (createHash('sha256').update(bytes).digest('hex') !== book.sha) return invalid;
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  if (digest !== book.sha) {
+    ctx.log.info('local.vt_town_edition_changed', { directory, digest });
+  }
   let rows: DirectoryRow[] | null;
-  if (book.role === 'Selectboard') rows = vtBoards(await pdfItems(bytes), ctx.today);
-  else {
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(Uint8Array.from(bytes).buffer);
-    const sheet = wb.worksheets[0];
-    if (!sheet || wb.worksheets.length !== 1 || sheet.rowCount !== 252) return invalid;
-    // Only cells A:E. Neither worksheet nor response bytes enter the cache.
-    const fields = Array.from({ length: 252 }, (_, i) =>
-      [1, 2, 3, 4, 5].map((j) =>
-        sheet
-          .getRow(i + 1)
-          .getCell(j)
-          .text.trim(),
-      ),
-    );
-    rows = vtOfficers(book, fields, ctx.today);
+  try {
+    if (book.role === 'Selectboard') rows = vtBoards(await parsePdf(bytes), ctx.today);
+    else {
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(Uint8Array.from(bytes).buffer);
+      const sheet = wb.worksheets[0];
+      if (!sheet || wb.worksheets.length !== 1 || sheet.rowCount !== 252) return invalid;
+      // Only cells A:E. Neither worksheet nor response bytes enter the cache.
+      const fields = Array.from({ length: 252 }, (_, i) =>
+        [1, 2, 3, 4, 5].map((j) =>
+          sheet
+            .getRow(i + 1)
+            .getCell(j)
+            .text.trim(),
+        ),
+      );
+      rows = vtOfficers(book, fields, ctx.today);
+    }
+  } catch {
+    return invalid;
   }
   if (!rows?.length) return invalid;
   return {

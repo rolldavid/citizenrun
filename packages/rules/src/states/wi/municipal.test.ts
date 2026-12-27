@@ -25,6 +25,7 @@ import {
   WI_MUNI_CITY,
   WI_MUNI_PAPERS,
   WI_MUNI_TOWN,
+  WI_MUNI_TOWN_STAGGERED,
   WI_MUNI_VILLAGE_OFFICERS,
   WI_MUNI_VILLAGE_TRUSTEES,
   caucusWindow,
@@ -95,6 +96,14 @@ const TOWN_SUPERVISORS = office({
   schedule: WI_MUNI_TOWN,
   trackSet: WI_MUNI_CAUCUS,
   population: 1_200,
+});
+const TOWN_SUPERVISORS_STAGGERED = office({
+  templateKey: 'wi-muni-town-board-5',
+  officeTypeId: 'township-board',
+  jurisdictionKind: 'township',
+  schedule: WI_MUNI_TOWN_STAGGERED,
+  trackSet: WI_MUNI_CAUCUS,
+  population: 6_400,
 });
 const VILLAGE_PRESIDENT = office({
   templateKey: 'wi-muni-village-president',
@@ -299,8 +308,11 @@ describe('Wisconsin municipal family', () => {
       track.petitionOpens?.value,
       track.closesOn.value,
       track.closesTime?.value,
-      track.whereToFile?.value,
-    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00', 'the municipal clerk']);
+    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00']);
+    expect(track.whereToFile?.value).toContain('the municipal clerk');
+    expect(track.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
+    );
     expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)');
     expect(track.closesOn.citation.sourceUrl).toBe(
       'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
@@ -335,6 +347,21 @@ describe('Wisconsin municipal family', () => {
     );
   });
 
+  it('staggered five-member town boards elect in both even and odd years (Wis. Stat. 60.21(1))', () => {
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2026)).toEqual([['2026-04-07', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2028)).toEqual([['2028-04-04', 'general', null]]);
+    expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2029)).toEqual([['2029-04-03', 'general', null]]);
+    expect(
+      rules.contests({ office: TOWN_SUPERVISORS_STAGGERED, year: 2026 })[0]?.dateCitation.sourceUrl,
+    ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/21');
+    const track2026 = trackOf(TOWN_SUPERVISORS_STAGGERED, SPRING_2026);
+    expect([track2026.closesOn.value, track2026.closesTime?.value]).toEqual([
+      '2026-01-06',
+      '17:00',
+    ]);
+  });
+
   it('villages elect their officers in odd years, and in Milwaukee County in even years', () => {
     expect(contestsOf(VILLAGE_PRESIDENT, 2025)).toEqual([['2025-04-01', 'general', null]]);
     expect(contestsOf(VILLAGE_PRESIDENT, 2026)).toEqual([]);
@@ -352,6 +379,10 @@ describe('Wisconsin municipal family', () => {
       '2026-01-06',
       '17:00',
     ]);
+    expect(trusteeTrack.whereToFile?.value).toContain('the municipal clerk');
+    expect(trusteeTrack.whereToFile?.value).toContain(
+      'caucus between January 2 and January 21, date set by the board',
+    );
     expect(trusteeTrack.closesOn.citation.citation).toBe(
       'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
     );

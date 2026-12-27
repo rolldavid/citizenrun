@@ -8800,20 +8800,23 @@ government_types:
           population_min: null
           population_max: null
         title: Judge of the State Court of {jurisdiction}
+        # Ga. L. 2026, HB 1057 adds an eighth judge effective Jan. 1, 2027 (initially appointed by
+        # the Governor for a term ending Dec. 31, 2028) and a ninth judge effective Jan. 1, 2028
+        # (initially appointed by the Governor).
         seats:
           arrangement: at_large
           count:
-            value: 7
-            source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-            quote: Gwinnett 1 7 6 3 22
-            citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Gwinnett Judicial Circuit is Gwinnett County alone (O.C.G.A. § 15-6-1)
+            value: 8
+            source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1057/download
+            quote: Effective January 1, 2027, there shall be eight judges of the State Court of Gwinnett County.
+            citation: Ga. L. 2026, HB 1057, § 1-1
           district_count: null
           label_pattern: null
         body_size:
-          value: 7
-          source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-          quote: Gwinnett 1 7 6 3 22
-          citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Gwinnett Judicial Circuit is Gwinnett County alone (O.C.G.A. § 15-6-1)
+          value: 8
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1057/download
+          quote: Effective January 1, 2027, there shall be eight judges of the State Court of Gwinnett County.
+          citation: Ga. L. 2026, HB 1057, § 1-1
         stagger: []
         term_years:
           value: 4
@@ -8868,6 +8871,11 @@ government_types:
           source_url: https://assets.georgiacourts.gov/2/wp-content/uploads/2026/06/22183621/Final-2026-Hot-Sheet-A.pdf
           quote: State Court judges are elected to four-year terms in county-wide non-partisan elections.
           citation: Ga. Const. Art. VI, Sec. VII, Para. I(a)
+        successor_seats:
+          value: 9
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1057/download
+          quote: Effective January 1, 2028, there shall be nine judges of the State Court of Gwinnett County.
+          citation: Ga. L. 2026, HB 1057, § 2-1
       - key: state-court-judge-hall
         office_type: trial-judge
         applies_to:
@@ -8875,20 +8883,22 @@ government_types:
           population_min: null
           population_max: null
         title: Judge of the State Court of {jurisdiction}
+        # Ga. L. 2026, HB 1375 continues three judges until Jan. 1, 2028 and adds a fourth judge
+        # effective Jan. 1, 2028 (initially appointed by the Governor for a term ending Dec. 31, 2030).
         seats:
           arrangement: at_large
           count:
             value: 3
-            source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-            quote: Northeastern 2 3 4 3 9
-            citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Council of State Court Judges' State Court Judicial District Map (as of 7/01/22) shows Hall County as the only county of the Northeastern Judicial Circuit with a state court
+            source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1375/download
+            quote: Until January 1, 2028, there shall be three judges of the State Court of Hall County, as provided by existing law.
+            citation: Ga. L. 2026, HB 1375, § 1
           district_count: null
           label_pattern: null
         body_size:
           value: 3
-          source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-          quote: Northeastern 2 3 4 3 9
-          citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Council of State Court Judges' State Court Judicial District Map (as of 7/01/22) shows Hall County as the only county of the Northeastern Judicial Circuit with a state court
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1375/download
+          quote: Until January 1, 2028, there shall be three judges of the State Court of Hall County, as provided by existing law.
+          citation: Ga. L. 2026, HB 1375, § 1
         stagger: []
         term_years:
           value: 4
@@ -8943,6 +8953,11 @@ government_types:
           source_url: https://assets.georgiacourts.gov/2/wp-content/uploads/2026/06/22183621/Final-2026-Hot-Sheet-A.pdf
           quote: State Court judges are elected to four-year terms in county-wide non-partisan elections.
           citation: Ga. Const. Art. VI, Sec. VII, Para. I(a)
+        successor_seats:
+          value: 4
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1375/download
+          quote: Effective January 1, 2028, there shall be four judges of the State Court of Hall County. The fourth judge added effective January 1, 2028, shall be appointed by the Governor for an initial term of office ending on December 31, 2030, and until his or her successor is elected and qualified.
+          citation: Ga. L. 2026, HB 1375, § 1
       - key: state-court-judge-henry
         office_type: trial-judge
         applies_to:
@@ -9422,7 +9437,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -9701,17 +9724,17 @@ government_types:
         seats:
           arrangement: at_large
           count:
-            value: 2
-            source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-            quote: Chattahoochee 6 2 4 7 8
-            citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Council of State Court Judges' State Court Judicial District Map (as of 7/01/22) shows Muscogee County as the only county of the Chattahoochee Judicial Circuit with a state court
+            value: 3
+            source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1258/download
+            quote: As of January 1, 2027, the State Court of Muscogee County shall consist of three judges
+            citation: Ga. L. 2026, HB 1258, § 1
           district_count: null
           label_pattern: null
         body_size:
-          value: 2
-          source_url: https://research.georgiacourts.gov/wp-content/uploads/2026/09/publish.2025-Workload-Assessment-updated-Sept-2026.pdf
-          quote: Chattahoochee 6 2 4 7 8
-          citation: Judicial Council of Georgia, 2025 Superior Court Workload Assessment, Table 5 (state court judges); the Council of State Court Judges' State Court Judicial District Map (as of 7/01/22) shows Muscogee County as the only county of the Chattahoochee Judicial Circuit with a state court
+          value: 3
+          source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-1258/download
+          quote: As of January 1, 2027, the State Court of Muscogee County shall consist of three judges
+          citation: Ga. L. 2026, HB 1258, § 1
         stagger: []
         term_years:
           value: 4
@@ -9798,7 +9821,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -9864,7 +9895,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -9930,7 +9969,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -9996,7 +10043,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -10062,7 +10117,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -10128,7 +10191,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan
@@ -10194,7 +10265,15 @@ government_types:
           quote: Probate court judges are constitutional officers who are elected to four-year terms.
           citation: Judicial Council of Georgia, Georgia Court Guide to Statistical Reporting (November 2025), Section 5
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/georgia/title-15/15-9-1.html'
+          quote: 'Their terms shall begin on January 1 and expire on January 1 four years next thereafter.'
+          citation: 'O.C.G.A. 15-9-1'
         retention: null
         schedule: ga_court_probate_nonpartisan
         track_set: ga_court_nonpartisan

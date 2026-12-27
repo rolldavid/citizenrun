@@ -122,3 +122,57 @@ export function fecContestOf(
     party: chosen.party,
   };
 }
+
+function chooseSpecialElection(
+  elections: readonly ContestElection[],
+  party: string | null,
+): ContestElection | null {
+  const primaries = elections.filter((election) => election.kind === 'primary');
+  const partyPrimary =
+    party === null ? undefined : primaries.find((election) => election.party === party);
+  const openPrimary = primaries.find((election) => election.party === null);
+  const specials = elections.filter((election) => election.kind === 'special');
+  const partySpecial =
+    party === null ? undefined : specials.find((election) => election.party === party);
+  const openSpecial = specials.find((election) => election.party === null);
+  return partyPrimary ?? openPrimary ?? partySpecial ?? openSpecial ?? elections[0] ?? null;
+}
+
+/**
+ * The office hint and election of an odd-year Congressional special election filing (e.g. a 2027
+ * Form 2 during the 2028 cycle). Returns null unless `parse.elections` holds a dated election for
+ * that office in `input.cycle`, so an odd-year typo on a regular cycle filing never invents a
+ * nonexistent election.
+ */
+export function resolveFecSpecialOffice(
+  input: FecOfficeInput,
+  parse: ParseContext,
+): FecContest | null {
+  let office: ContestOffice | null;
+  if (input.kind === 'H') {
+    office = houseOffice(input, parse);
+  } else {
+    const matches = officesOf(parse, 'us-senate', input.state).filter((candidate) =>
+      parse.elections.some(
+        (election) => election.officeSlug === candidate.slug && inYear(election, input.cycle),
+      ),
+    );
+    office = matches.length === 1 ? (matches[0] ?? null) : null;
+  }
+  if (office === null) {
+    return null;
+  }
+  const elections = parse.elections
+    .filter((election) => election.officeSlug === office.slug && inYear(election, input.cycle))
+    .sort(byDateThenKey);
+  const chosen = chooseSpecialElection(elections, input.party);
+  if (chosen === null) {
+    return null;
+  }
+  return {
+    officeSlug: office.slug,
+    electionDate: chosen.date,
+    electionKind: chosen.kind,
+    party: chosen.party,
+  };
+}

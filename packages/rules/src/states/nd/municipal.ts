@@ -119,6 +119,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     }
     if (
       office.templateKey === 'township-supervisors' ||
+      office.templateKey === 'township-supervisors-5' ||
       office.templateKey === 'township-clerk' ||
       office.templateKey === 'township-treasurer'
     ) {

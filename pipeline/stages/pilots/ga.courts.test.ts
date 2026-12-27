@@ -210,9 +210,9 @@ describe('Georgia courts family', () => {
     expect(stateCourts.map((e) => e.applies_to?.name_pattern)).toEqual(
       stateCourts.map(() => expect.stringMatching(/^\^[A-Za-z -]+\$$/) as unknown),
     );
-    // Table 5's state court judges of the 22 circuits whose state courts are written: 65 in the
-    // 14 one-county circuits, 13 in the 8 circuits with one county that has a state court.
-    expect(stateCourts.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(78);
+    // Table 5's state court judges of the 22 circuits whose state courts are written, updated for
+    // 2026 acts adding an eighth judge in Gwinnett (HB 1057) and a third in Muscogee (HB 1258).
+    expect(stateCourts.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(80);
   });
 
   it('the appellate courts sit on the state', () => {
@@ -716,8 +716,8 @@ describe('Georgia statute pass, court', () => {
         'Ga. Const. Art. VI, Sec. VII, Para. I(a)',
       ]);
     }
-    // No section read fixes the day a probate judge's or a district attorney's term begins.
-    expect(startOf('probate-judge')).toEqual([null, null]);
+    // O.C.G.A. 15-9-1: probate judges begin on January 1; district attorneys stay unset here.
+    expect(startOf('probate-judge')).toEqual([JANUARY_1_AFTER, 'O.C.G.A. 15-9-1']);
     expect(startOf('district-attorney-atlanta')).toEqual([null, null]);
   });
 

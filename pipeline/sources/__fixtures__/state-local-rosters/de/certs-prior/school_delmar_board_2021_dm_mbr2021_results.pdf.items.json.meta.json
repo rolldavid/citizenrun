@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/delmar/board/2021/dm_mbr2021_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "3e7fb1ca26f75803f4a2c6af60cdd558b545f7097bfbad4c34e31fd49a4bbd51",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

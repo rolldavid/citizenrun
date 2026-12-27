@@ -625,6 +625,7 @@ describe('stage 2 known bodies', () => {
     ).toEqual([
       ['holder_dates:congress-legislators-terms', false],
       ['holder_dates:openstates-people', false],
+      ['holder_dates:house-clerk-members', false],
     ]);
     const holders = await rowsOf(bucket, S02_KNOWN_FILES.officeholders, BOfficeholderSchema);
     // `since` is the file's fact alone; a seat's term end still follows from the cited rule.

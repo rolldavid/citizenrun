@@ -257,8 +257,8 @@ describe('Arkansas, the merged template', () => {
       ].sort(byFirst),
     );
 
-    // Counties: the county officers (the county clerk on its placeholder entry) and one justice of
-    // the peace per quorum court district, by the population classes of § 14-14-402.
+    // Counties: the single-seat county officers and one justice of the peace per quorum court
+    // district, by the population classes of § 14-14-402.
     const calhoun = 'tiger:county:05013';
     const jp = (key: string, county: string, n: number): Row => [
       `${county} County Justice of the Peace, District ${String(n)}`,
@@ -271,7 +271,7 @@ describe('Arkansas, the merged template', () => {
       [
         ['Calhoun County Assessor', 'county-assessor', 1, false, calhoun],
         ['Calhoun County Circuit Clerk', 'county-row-other', 1, false, calhoun],
-        ['Calhoun County Clerk', 'county-clerk', 1, true, calhoun],
+        ['Calhoun County Clerk', 'county-clerk', 1, false, calhoun],
         ['Calhoun County Constable', 'county-row-other', 1, false, calhoun],
         ['Calhoun County Coroner', 'county-row-other', 1, false, calhoun],
         ['Calhoun County Judge', 'county-executive', 1, false, calhoun],
@@ -290,10 +290,7 @@ describe('Arkansas, the merged template', () => {
     // council on the class's placeholder entry (its wards and positions are each city's).
     const place = (geoid: string) => `tiger:place:${geoid}`;
     expect(rows(capture('municipal'), LITTLE_ROCK)).toEqual([
-      ['Little Rock city City Attorney', 'city-officer', 1, false, place('0541000')],
-      ['Little Rock city City Clerk', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city City Council', 'city-council', 1, false, place('0541000')],
-      ['Little Rock city City Treasurer', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city Mayor', 'mayor', 1, false, place('0541000')],
     ]);
     expect(rows(capture('municipal'), ALEXANDER)).toEqual([

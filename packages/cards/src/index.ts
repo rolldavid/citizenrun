@@ -56,6 +56,7 @@ export type { ThumbModel } from './model/thumbnail.ts';
 export {
   altTextSentences as runAgainstAltTextSentences,
   buildRunAgainstModel,
+  drawsMoneyOrRecord,
   runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';

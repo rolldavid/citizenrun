@@ -32,7 +32,7 @@ const screened = SafeUrlSchema.refine((raw) => {
   const host = spelling(url.hostname);
   return (
     host.includes('.') &&
-    !/(?:^|\.)(?:local|localhost|facebook\.com|instagram\.com|twitter\.com|x\.com|linkedin\.com|google\.com|youtube\.com|wordpress\.com|weebly\.com|wixsite\.com)$/u.test(
+    !/(?:^|\.)(?:local|localhost|facebook\.com|instagram\.com|twitter\.com|x\.com|linkedin\.com|google\.com|youtube\.com|wordpress\.com|weebly\.com|wixsite\.com|blogspot\.com|squarespace\.com|reddit\.com|tiktok\.com|nextdoor\.com|substack\.com|medium\.com|wikipedia\.org|wikimedia\.org|ballotpedia\.org|lwv\.org|github\.io)$/u.test(
       host,
     ) &&
     !/^[\d.]+$/u.test(host) &&
@@ -41,6 +41,10 @@ const screened = SafeUrlSchema.refine((raw) => {
     !isForbiddenHost(host, { forbiddenHosts: [], resultsHosts: [], keyedApis: [] })
   );
 });
+
+export function isScreenedOfficialUrl(raw: string): boolean {
+  return screened.safeParse(raw).success;
+}
 // Limit lead paths to government-role navigation, never individual biographies or contacts.
 export function rosterPath(raw: string) {
   if (!screened.safeParse(raw).success) return false;

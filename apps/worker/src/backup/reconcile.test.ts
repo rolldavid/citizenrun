@@ -141,6 +141,10 @@ function harness(world: World, ring: KeyRing = RING) {
       record('removePostForMissingMedia', postId, apply);
       return Promise.resolve(true);
     },
+    leaveEarlyMedia(apply) {
+      record('leaveEarlyMedia', apply);
+      return Promise.resolve(0);
+    },
   };
   const objects: ReconcileObjects = {
     async *listReplayKeys(prefix: ReplayListPrefix) {

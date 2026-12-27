@@ -2,7 +2,9 @@
 // that may come from fewer than five people is left out together with other parts, or joined with one.
 import { OTHER_INCOME_MARGIN_CENTS } from './constants.ts';
 import { shownSmallDonorCents } from './small-donors.ts';
-import { mayBeFewGivers, mayCountPeople } from './small-group.ts';
+import { giftFigures } from './gift-figures.ts';
+import type { GiftFiguresInput } from './gift-figures.ts';
+import { mayBeFewGivers, mayCountPeople, partFewGivers } from './small-group.ts';
 
 /** The figures of a period the rule reads, as money_person_cycles holds them; a read may select fewer. */
 export type PeriodFigures = {
@@ -99,6 +101,80 @@ export function fewGiversOf(p: PeriodFigures, counted: CountedGivers): FewGivers
     return small > 0 && !smallHidden ? 'individuals' : 'individuals_and_own';
   }
   return smallHidden && onlyIndividualsLeft(p, small) ? 'individuals' : 'none';
+}
+
+/** What the parts of a period beside the itemised gifts leave of its total; null with one not known. */
+function leftForItemised(p: PeriodFigures): number | null {
+  const committees = committeeCents(p);
+  return p.totalReceiptsCents === null || committees === null
+    ? null
+    : p.totalReceiptsCents -
+        committees -
+        (p.candidateContributionsCents ?? 0) -
+        (p.candidateLoansCents ?? 0) -
+        (p.individualUnitemisedCents ?? 0);
+}
+
+/**
+ * Whether the sum of a period's named gifts, added up from the filings, may stand in an answer. The
+ * period has other sums of the same gifts, each read on its own day: the campaign's own summary, or
+ * what its total leaves for them, and the sum behind the gift figures, which is their count times
+ * their average. Where the sum differs from one of them by what a few people may have given, it may
+ * not, and nor may an amount of one group, whose share would give the sum back.
+ */
+export function namedGiftsSumShown(
+  p: PeriodFigures & GiftFiguresInput,
+  sums: { baseCents: number; secondSourceCents: number | null },
+): boolean {
+  const others = [
+    p.individualItemisedCents ?? leftForItemised(p),
+    sums.secondSourceCents,
+    giftFigures(p) === null ? null : p.giftCents,
+  ];
+  return !others.some(
+    (cents) =>
+      cents !== null &&
+      partFewGivers(
+        { scope: p.scope, cycle: p.cycle, electionsInCycle: p.electionsInCycle },
+        sums.baseCents,
+        cents,
+      ),
+  );
+}
+
+/**
+ * Whether a period's answer may give what platforms and committees passed on to the campaign. Both are
+ * parts of the named gifts, from the same filings: the named gifts less them are what was given with
+ * nobody between, maybe by a few people. The platforms' sums go first; the committees' amounts go too
+ * where they alone would leave it, and where the named gifts are themselves a few people's.
+ */
+export function passedOnShown(
+  p: PeriodFigures & GiftFiguresInput,
+  few: FewGivers,
+  sums: {
+    platformCents: number;
+    earmarkedCents: number;
+    /** The sum of the listed gifts where the answer gives it. */
+    listedCents: number | null;
+    /** True where the source says the named gifts are of fewer than five people, or gives no count. */
+    giversWithheld: boolean;
+  },
+): { platforms: boolean; earmarked: boolean } {
+  const itemised = p.individualItemisedCents ?? leftForItemised(p);
+  const named = [itemised, giftFigures(p) === null ? null : p.giftCents, sums.listedCents];
+  const parts = (passedOnCents: number): boolean =>
+    passedOnCents > 0 &&
+    (named.some((cents) => cents !== null && partFewGivers(p, cents, passedOnCents)) ||
+      // More than the itemised gifts: small gifts were passed on too, so what is left of both counts.
+      (itemised !== null &&
+        passedOnCents > itemised &&
+        partFewGivers(p, itemised + (p.individualUnitemisedCents ?? 0), passedOnCents)));
+  if (few !== 'none' && sums.giversWithheld) {
+    return { platforms: false, earmarked: false };
+  }
+  const platforms = sums.platformCents > 0 && !parts(sums.platformCents + sums.earmarkedCents);
+  // With the platforms' sums shown beside them, what the two leave was tested already.
+  return { platforms, earmarked: platforms || !parts(sums.earmarkedCents) };
 }
 
 const ITEMISED = [

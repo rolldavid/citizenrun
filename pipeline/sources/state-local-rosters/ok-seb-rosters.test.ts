@@ -46,6 +46,9 @@ describe('Oklahoma State Election Board rosters', () => {
       LeFlore County
       County Seat: Poteau
       Clerk - Riley Mercer, R, Poteau
+      Lincoln County
+      County Seat: Chandler
+      Clerk - Avery Brooks, R, Chandler
     `;
     const parsed = parseOkSebCountyOfficersText(text, {
       sourceUrl: OK_SEB_ROSTER_PDF_URL,
@@ -54,7 +57,7 @@ describe('Oklahoma State Election Board rosters', () => {
     expect(parsed).not.toBeNull();
     const cleaned = cleanRows(parsed?.rows ?? []);
     expect(cleaned.droppedContact).toBe(0);
-    expect(cleaned.rows).toHaveLength(6);
+    expect(cleaned.rows).toHaveLength(7);
     expect(cleaned.rows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full])).toEqual([
       ['Adair County', 'County Clerk', null, 'Morgan Avery'],
       ['Adair County', 'County Commissioner', 'District 1', 'Taylor Brooks'],
@@ -62,7 +65,12 @@ describe('Oklahoma State Election Board rosters', () => {
       ['Adair County', 'Court Clerk', null, 'Jordan Ellis'],
       ['Adair County', 'Sheriff', null, 'Devon Quinn'],
       ['Le Flore County', 'County Clerk', null, 'Riley Mercer'],
+      ['Lincoln County', 'County Clerk', null, 'Avery Brooks'],
     ]);
+    const lincoln = cleaned.rows.find((r) => r.unit.name === 'Lincoln County');
+    expect(lincoln?.unitSite).toBe('https://www.lincolncountyok.gov/');
+    const adair = cleaned.rows.find((r) => r.unit.name === 'Adair County');
+    expect(adair?.unitSite).toBeNull();
   });
 
   it('discovers the latest officer roster PDF URL from the archive page', () => {

@@ -111,6 +111,34 @@ describe('VoteWA precinct officer evidence', () => {
     // Past day 7 stays preserved with its original check timestamp until replaced.
     expect(placeDirectoryRows({ ...args, today: '2026-12-29' }).holdings).toHaveLength(1);
   });
+
+  it('retains prior good rows with original check day up to 60 days on failed, format, or not_found reads', () => {
+    const { args, s } = fixture();
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...args,
+        today: later,
+        checkedAt: later + 'T10:00:00.000Z',
+        attemptedAt: { [s.key]: later + 'T10:00:00.000Z' },
+        retainedChecks: { [s.key]: args.checkedAt },
+        outcomes: { [s.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(args.checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...args,
+        today: '2028-12-01',
+        checkedAt: '2028-12-01T10:00:00.000Z',
+        attemptedAt: { [s.key]: '2028-12-01T10:00:00.000Z' },
+        retainedChecks: { [s.key]: args.checkedAt },
+        outcomes: { [s.key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
   it('checks both the complete label and Census identifier on the reviewed county formats', () => {
     const pairs = [
       ['franklin', '001', '000001', 'Precinct 1'],
@@ -164,9 +192,31 @@ describe('VoteWA precinct officer evidence', () => {
       ['AENEAS', 'precinct:WA:53047:OK00001003', 'okanogan', 'AENEAS'],
       ['RITZVILLE WARD #1', 'precinct:WA:53001:AD00000111', 'adams', 'RITZVILLE WARD #1'],
       ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '101'],
+      ['102', 'precinct:WA:53077:YA00000102', 'yakima', '0102'],
+      ['2', 'precinct:WA:53039:KT00000002', 'klickitat', '002'],
+      ['NORTH – EAST', 'precinct:WA:53067:TH00000010', 'thurston', 'NORTH - EAST'],
       ['02-101', 'precinct:WA:53053:PI00002101', 'pierce', '02-101'],
     ] as const)
       expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toHaveLength(1);
+    // Reject leading-zero numeric matching when two offices in the same county collide after stripping zeros.
+    const y1 = fixture('102', 'precinct:WA:53077:YA00000102', 'yakima', '0102');
+    const y2 = fixture('0102', 'precinct:WA:53077:YA00000102', 'yakima', '0102');
+    const dupSlug = 'example-wa-dup';
+    const y2Office = { ...y2.target, slug: dupSlug };
+    const y2Ref = { ...y2.ref, slug: dupSlug };
+    const y1FirstOffice = y1.args.offices[0];
+    if (!y1FirstOffice) throw Error('missing office fixture');
+    expect(
+      placeDirectoryRows({
+        ...y1.args,
+        refs: [y1.ref, y2Ref],
+        records: new Map([
+          [y1.target.slug, y1.target],
+          [dupSlug, y2Office],
+        ]),
+        offices: [...y1.args.offices, { ...y1FirstOffice, slug: dupSlug }],
+      }).holdings,
+    ).toEqual([]);
     for (const [name, key, county, seat] of [
       ['EVERETT 96', 'precinct:WA:53061:SN23828903', 'snohomish', 'Everett 96'],
       ['239', 'precinct:WA:53073:WM00000239', 'whatcom', '239'],
@@ -175,7 +225,6 @@ describe('VoteWA precinct officer evidence', () => {
       ['SHL 32-0001', 'precinct:WA:53033:PI00000001', 'king', 'SHL 32-0001'],
       ['SHL 32-0001', 'precinct:WA:53053:PI00000001', 'king', 'SHL 32-0001'],
       ['001 CP3', 'precinct:WA:53035:KP00000005', 'kitsap', '001 CP3'],
-      ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '0101'],
       ['001', 'precinct:WA:53021:FR00000001', 'franklin', 'Precinct 1'],
     ] as const)
       expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toEqual([]);

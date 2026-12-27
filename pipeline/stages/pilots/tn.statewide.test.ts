@@ -431,7 +431,11 @@ describe('Tennessee statute pass, statewide', () => {
     expect(governorEntry().term_start?.citation).toBe('Tenn. Code Ann. § 8-1-101');
     expect(governorEntry().roster_url).toBe('https://www.tn.gov/governor.html');
     for (const type of CHAMBERS) {
-      expect(chamber(type).term_start, type).toBeNull();
+      expect(chamber(type).term_start?.value, type).toEqual({
+        kind: 'days_after_election',
+        days: 0,
+        nth_weekday: null,
+      });
     }
     // The Senate's cited term clause is the one that names the day both chambers' terms run from.
     expect(chamber('state-senate').term_years?.quote).toBe(

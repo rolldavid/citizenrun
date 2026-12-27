@@ -480,14 +480,22 @@ describe('Arizona statute pass, special-district', () => {
       expect(termStartDate(fire.term_start.value, 2026)).toBe('2026-12-01');
       expect(termStartDate(fire.term_start.value, 2028)).toBe('2028-12-01');
     }
-    // Hospital and special health care directors' terms begin after the declaration of election
-    // (48-1908(B), 48-5503(A) and (B)), whose day the canvass sets: no fixed day.
+    // Hospital (A.R.S. 48-1908(B)) and special health care (A.R.S. 48-5503) directors begin on the
+    // first day of the month or first Monday following declaration of election, expressed as windows.
+    expect(entry('hospital-district-directors').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+    });
     for (const key of [
-      'hospital-district-directors',
       'maricopa-special-health-care-district-directors',
       'special-health-care-district-directors',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'fixed', month: 11, day: 9, year_offset: 0 },
+        not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+      });
     }
   });
 

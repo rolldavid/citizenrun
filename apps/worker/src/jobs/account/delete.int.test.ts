@@ -108,6 +108,8 @@ const COVERED: readonly string[] = [
   'user_consents',
   'user_issues',
   'uploads',
+  // Goes with its upload, and its files with the owner's: early-media.int.test.ts fills it.
+  'early_media',
   'rate_limits',
   'app_events',
   'data_exports',

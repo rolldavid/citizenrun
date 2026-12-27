@@ -283,13 +283,13 @@ describe('Vermont, the merged template', () => {
       ['City Council, Winooski city', 'city-council', 1, true, 'tiger:place:5085150'],
       ['Justice of the peace, Winooski city', 'trial-judge', 15, false, 'tiger:place:5085150'],
     ]);
-    // Schools: a town school district's three directors (16 V.S.A. § 423(a)); a charter city's
+    // Schools: Hartford elects five directors under 16 V.S.A. § 423(b); a charter city's
     // board on the placeholder entry; a gore's district on PIPE-expand step 3's placeholder.
     expect(rows(family('schools'), HARTFORD_SCHOOLS)).toEqual([
       [
         'Hartford School District Board of School Directors',
         'school-board',
-        3,
+        5,
         false,
         'tiger:unsd:5004590',
       ],

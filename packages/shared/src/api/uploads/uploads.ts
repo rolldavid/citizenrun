@@ -9,7 +9,7 @@ import type {
   UseMutationResult,
 } from '@tanstack/react-query';
 
-import type { CreateUploadBody, ErrorEnvelope, UploadTicket } from '../model';
+import type { CreateUploadBody, ErrorEnvelope, ReadyUploadBody, UploadTicket } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -126,4 +126,159 @@ export const useCreateUpload = <TError = ErrorType<ErrorEnvelope>, TContext = un
   TContext
 > => {
   return useMutation(getCreateUploadMutationOptions(options), queryClient);
+};
+export const getDiscardUploadUrl = (id: string) => {
+  return `/v1/uploads/${id}`;
+};
+
+export const discardUpload = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getDiscardUploadUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDiscardUploadMutationKey = () => ['discardUpload'] as const;
+
+export const getDiscardUploadMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof discardUpload>>,
+    TError,
+    DiscardUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof discardUpload>>,
+  TError,
+  DiscardUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDiscardUploadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof discardUpload>>,
+    DiscardUploadMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return discardUpload(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DiscardUploadMutationResult = NonNullable<Awaited<ReturnType<typeof discardUpload>>>;
+
+export type DiscardUploadMutationError = ErrorType<ErrorEnvelope>;
+export type DiscardUploadMutationVariables = { id: string };
+
+export const useDiscardUpload = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof discardUpload>>,
+      TError,
+      DiscardUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof discardUpload>>,
+  TError,
+  DiscardUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(getDiscardUploadMutationOptions(options), queryClient);
+};
+export const getReadyUploadUrl = (id: string) => {
+  return `/v1/uploads/${id}/ready`;
+};
+
+export const readyUpload = async (
+  id: string,
+  readyUploadBody: ReadyUploadBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getReadyUploadUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(readyUploadBody),
+  });
+};
+
+export const getReadyUploadMutationKey = () => ['readyUpload'] as const;
+
+export const getReadyUploadMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof readyUpload>>,
+    TError,
+    ReadyUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof readyUpload>>,
+  TError,
+  ReadyUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReadyUploadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof readyUpload>>,
+    ReadyUploadMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return readyUpload(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReadyUploadMutationResult = NonNullable<Awaited<ReturnType<typeof readyUpload>>>;
+export type ReadyUploadMutationBody = ReadyUploadBody;
+export type ReadyUploadMutationError = ErrorType<ErrorEnvelope>;
+export type ReadyUploadMutationVariables = { id: string; data: ReadyUploadBody };
+
+export const useReadyUpload = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof readyUpload>>,
+      TError,
+      ReadyUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof readyUpload>>,
+  TError,
+  ReadyUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(getReadyUploadMutationOptions(options), queryClient);
 };

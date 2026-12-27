@@ -33,9 +33,16 @@ export function uploadSentence(
   upload: Exclude<Upload, { status: 'failed' }>,
   t: TFunction,
 ): string {
-  return upload.status === 'preparing'
-    ? t('common:device.upload.preparingVideo')
-    : t('post:upload.progress', { current: upload.current, total: upload.total });
+  switch (upload.status) {
+    case 'preparing':
+      return t('common:device.upload.preparingVideo');
+    case 'uploading':
+      return t('post:upload.progress', { current: upload.current, total: upload.total });
+    case 'finishing':
+      return t('post:upload.finishing');
+    default:
+      return assertNever(upload);
+  }
 }
 
 function DiscardButton({ onPress, t }: { onPress: () => void; t: TFunction }): JSX.Element {
@@ -122,7 +129,7 @@ function UploadFailed({
 
 /**
  * The post that is being sent, at the top of Home: how far its video has been prepared, how many
- * of its files have gone, or why it was not sent. It covers nothing, so Home stays in use. With
+ * of its files have gone, that the server is finishing it, or why it was not sent. It covers nothing, so Home stays in use. With
  * no post on its way it draws nothing.
  */
 export function UploadRow({ upload }: { upload: PostUploadViewModel }): JSX.Element | null {
@@ -137,6 +144,8 @@ export function UploadRow({ upload }: { upload: PostUploadViewModel }): JSX.Elem
       return <UploadGoing upload={upload} value={upload.fraction} max={1} t={t} />;
     case 'uploading':
       return <UploadGoing upload={upload} value={upload.sentBytes} max={upload.totalBytes} t={t} />;
+    case 'finishing':
+      return <UploadGoing upload={upload} value={1} max={1} t={t} />;
     case 'failed':
       return <UploadFailed upload={upload} t={t} />;
     default:

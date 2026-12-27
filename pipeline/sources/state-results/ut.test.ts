@@ -6,14 +6,21 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   SOURCE,
+  UT_CANVASS_PAGES,
+  UT_CERTIFIED_LABEL,
   UT_JURISDICTION_URL,
+  UT_MUNICIPAL_CANVASS_LABEL,
   extractUtMediaExportPath,
+  extractUtRetentionCandidate,
+  parseUtCanvassCounties,
   parseUtData,
   parseUtJurisdiction,
   selectUtElection,
+  utCanvassPageUrl,
   utElectionDataUrl,
   utElectionExportUrl,
 } from './ut.ts';
+import { certifiedPageSeen } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 const ENV: PipelineEnv = Object.freeze({
@@ -277,7 +284,7 @@ describe('Utah official results reader', () => {
     ]);
   });
 
-  it('parses full CDN exports with localResults, skips State-prefixed local duplicates and Yes/No retention, trims party, and sums Park City', () => {
+  it('parses full CDN exports with localResults, skips State-prefixed local duplicates, keeps judge retention with retentionCandidate, normalizes Nonpartisan to null, and sums Park City', () => {
     const tallies = parseUtData(Buffer.from(GEN_FULL_CDN_EXPORT, 'utf8'));
     expect(tallies).toEqual([
       {
@@ -325,10 +332,24 @@ describe('Utah official results reader', () => {
         electionLabel: '2024 General Election',
         magnitude: 2,
         candidates: [
-          { name: 'Avery Park', partyText: 'Nonpartisan', votes: 2320, writeIn: false },
-          { name: 'Devon Hill', partyText: 'Nonpartisan', votes: 2360, writeIn: false },
+          { name: 'Avery Park', partyText: null, votes: 2320, writeIn: false },
+          { name: 'Devon Hill', partyText: null, votes: 2360, writeIn: false },
         ],
         writeInTotal: 0,
+      },
+      {
+        contestName: 'Retention of Judge Jordan Lee',
+        jurisdictionText: 'Summit County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2024 General Election',
+        magnitude: null,
+        candidates: [
+          { name: 'No', partyText: null, votes: 3000, writeIn: false },
+          { name: 'Yes', partyText: null, votes: 15000, writeIn: false },
+        ],
+        writeInTotal: 0,
+        retentionCandidate: 'Jordan Lee',
       },
     ]);
   });
@@ -338,7 +359,7 @@ describe('Utah official results reader', () => {
     expect(() => parseUtData(Buffer.from('{}', 'utf8'))).toThrow(ResultsFormatError);
   });
 
-  it('lists election dates, downloads election data, and detects official certification status', async () => {
+  it('lists election dates, downloads election data, and does not rely on the export isOfficialResults flag', async () => {
     const bucket = createMemoryBucket();
     const requests: FetchRequest[] = [];
     const fetcher: Fetcher = {
@@ -406,11 +427,12 @@ describe('Utah official results reader', () => {
     ]);
     const raw = await bucket.getBytes(stored?.objectKey ?? '');
     if (stored === null || raw === null) throw new Error('expected stored export');
-    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
+    expect('certifiedStored' in SOURCE).toBe(false);
+    expect(SOURCE.certifiedLabel).toBe(UT_CERTIFIED_LABEL);
     expect((await SOURCE.parse(raw, '2024-06-25')).length).toBe(2);
   });
 
-  it('upgrades to the full CDN export when mediaExportPath is present while preserving official status', async () => {
+  it('upgrades to the full CDN export when mediaExportPath is present', async () => {
     const bucket = createMemoryBucket();
     const requests: FetchRequest[] = [];
     const exportUrl = utElectionExportUrl('utah/export-general11052024.json');
@@ -479,13 +501,259 @@ describe('Utah official results reader', () => {
     ]);
     const raw = await bucket.getBytes(stored?.objectKey ?? '');
     if (stored === null || raw === null) throw new Error('expected stored full export');
-    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
     const tallies = await SOURCE.parse(raw, '2024-11-05');
     expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
       ['Wasatch County', 'County Assessor'],
       ['Summit County', 'County Council Seat C'],
       [null, 'Governor'],
       ['Park City', 'Park City Council'],
+      ['Summit County', 'Retention of Judge Jordan Lee'],
+    ]);
+  });
+
+  it('takes the official certification mark from the state canvass page and lists certified counties', async () => {
+    const canvassUrl = utCanvassPageUrl('2025-11-04');
+    expect(canvassUrl).toBe(UT_CANVASS_PAGES['2025-11-04']);
+    expect(utCanvassPageUrl('2024-06-25')).toBeNull();
+
+    const stored2025 = {
+      date: '2025-11-04',
+      objectKey: 'datasets/ut-ltgov-results-20251104/2025-12-01/export-general11042025.json',
+      url: utElectionExportUrl('Utah/export-general11042025.json'),
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2025-12-01T12:00:00.000Z',
+    };
+    expect(SOURCE.certifiedLabelUrl?.(stored2025)).toBe(canvassUrl);
+    expect(SOURCE.certifiedLabelFor?.(stored2025)).toBe(UT_MUNICIPAL_CANVASS_LABEL);
+
+    const officialHtml = `<!doctype html><html><head><title>County Canvass Certifications and Results - 2025 Municipal General Election</title></head><body>
+      <h1>County Canvass Certifications and Results</h1>
+      <ul>
+        <li><a href="/wp-content/uploads/2025/11/Salt-Lake-County-Canvass.pdf">Salt Lake County</a></li>
+        <li><a href="/wp-content/uploads/2025/11/Utah-County-Canvass.pdf">Utah County</a></li>
+        <li><a href="/wp-content/uploads/2025/11/Cache_Canvass_2025.pdf">Cache</a></li>
+      </ul>
+    </body></html>`;
+
+    const certifiedCounties = parseUtCanvassCounties(officialHtml);
+    expect([...certifiedCounties].sort()).toEqual([
+      'Cache County',
+      'Salt Lake County',
+      'Utah County',
+    ]);
+    expect(certifiedCounties.has('Beaver County')).toBe(false);
+
+    const makeRun = (html: string) => {
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          if (req.url === canvassUrl) {
+            const key = 'cache/raw/ut-canvass.html';
+            const written = await bucket.putBytes(key, Buffer.from(html, 'utf8'), 'text/html');
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: written.sha256,
+              bytes: written.bytes,
+              cacheKey: key,
+            };
+          }
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        },
+        download: () => Promise.reject(new Error('not used')),
+        stream: () => Promise.reject(new Error('not used')),
+      };
+      return createRunContext({
+        env: ENV,
+        now: new Date('2026-12-26T12:00:00.000Z'),
+        bucket,
+        fetcher,
+        log: captureLogger().log,
+      });
+    };
+
+    expect(await certifiedPageSeen(makeRun(officialHtml), SOURCE, stored2025)).toBe(true);
+    expect(
+      await certifiedPageSeen(
+        makeRun('<html><body><h1>Unofficial Preliminary Tallies</h1></body></html>'),
+        SOURCE,
+        stored2025,
+      ),
+    ).toBe(false);
+  });
+
+  it('guards NONPARTISAN party/title prefixes and person-name retention titles without misclassifying elected offices or ballot measures', () => {
+    const guardedExport = JSON.stringify({
+      electionName: '2026 General Election',
+      results: { ballotItems: [] },
+      localResults: [
+        {
+          name: 'Grand',
+          results: {
+            ballotItems: [
+              {
+                id: 'GrandComm1',
+                name: 'NONPARTISAN County Commission District 1',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                partyName: 'NONPARTISAN',
+                ballotOptions: [
+                  { name: 'Alex Morgan', voteCount: 2400, politicalParty: 'NONPARTISAN' },
+                  { name: 'Chris Taylor', voteCount: 1900, politicalParty: 'Republican' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          name: 'Weber',
+          results: {
+            ballotItems: [
+              {
+                id: 'WeberComm1',
+                name: 'County Commission Seat B',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Sam Rivera', voteCount: 18500, politicalParty: 'UNA' },
+                  { name: 'Pat Nelson', voteCount: 22100, politicalParty: 'Republican' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          name: 'Salt Lake',
+          results: {
+            ballotItems: [
+              {
+                id: 'SLJustice1',
+                name: 'Paul Farr',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Yes', voteCount: 180400 },
+                  { name: 'No', voteCount: 41200 },
+                ],
+              },
+              {
+                id: 'SLJustice2',
+                name: 'Shauna Graves-Robertson',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Yes', voteCount: 175900 },
+                  { name: 'No', voteCount: 44800 },
+                ],
+              },
+              {
+                id: 'SLProp1',
+                name: 'Proposition 1 Local Sales Tax',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Yes', voteCount: 90000 },
+                  { name: 'No', voteCount: 110000 },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          name: 'Beaver',
+          results: {
+            ballotItems: [
+              {
+                id: 'BeaverAtty',
+                name: 'County Attorney',
+                type: 'Local',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [
+                  { name: 'Yes', voteCount: 1850 },
+                  { name: 'No', voteCount: 420 },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    expect(extractUtRetentionCandidate('Paul Farr')).toBe('Paul Farr');
+    expect(extractUtRetentionCandidate('Shauna Graves-Robertson')).toBe('Shauna Graves-Robertson');
+    expect(extractUtRetentionCandidate('Retention of Judge Jordan Lee')).toBe('Jordan Lee');
+    expect(extractUtRetentionCandidate('County Attorney')).toBeNull();
+    expect(extractUtRetentionCandidate('Beaver County Attorney')).toBeNull();
+    expect(extractUtRetentionCandidate('Proposition 1 Local Sales Tax')).toBeNull();
+
+    const tallies = parseUtData(Buffer.from(guardedExport, 'utf8'));
+    expect(tallies).toEqual([
+      {
+        contestName: 'County Commission District 1',
+        jurisdictionText: 'Grand County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Alex Morgan', partyText: null, votes: 2400, writeIn: false },
+          { name: 'Chris Taylor', partyText: 'Republican', votes: 1900, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'County Commission Seat B',
+        jurisdictionText: 'Weber County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Pat Nelson', partyText: 'Republican', votes: 22100, writeIn: false },
+          { name: 'Sam Rivera', partyText: 'UNA', votes: 18500, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Paul Farr',
+        jurisdictionText: 'Salt Lake County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: null,
+        candidates: [
+          { name: 'No', partyText: null, votes: 41200, writeIn: false },
+          { name: 'Yes', partyText: null, votes: 180400, writeIn: false },
+        ],
+        writeInTotal: 0,
+        retentionCandidate: 'Paul Farr',
+      },
+      {
+        contestName: 'Shauna Graves-Robertson',
+        jurisdictionText: 'Salt Lake County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: null,
+        candidates: [
+          { name: 'No', partyText: null, votes: 44800, writeIn: false },
+          { name: 'Yes', partyText: null, votes: 175900, writeIn: false },
+        ],
+        writeInTotal: 0,
+        retentionCandidate: 'Shauna Graves-Robertson',
+      },
     ]);
   });
 

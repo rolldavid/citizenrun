@@ -429,6 +429,38 @@ describe('GA results contest map', () => {
     ).toBe('ga-fulton-swcd');
   });
 
+  it('resolves May 2026 ACCG and local contest title variants including BOE, Post, Solicitor-State Court, and (S)', () => {
+    expect(
+      resolveOffice(row('BOE District 1', { jurisdiction_text: 'Fulton County' }), PARSE),
+    ).toBe('ga-fulton-boe-1');
+    expect(
+      resolveOffice(
+        row('Fulton County Board of Education District 1 Post 1', {
+          jurisdiction_text: 'Fulton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ga-fulton-boe-1');
+    expect(
+      resolveOffice(row('Commissioner 2 (S)', { jurisdiction_text: 'Fulton County' }), PARSE),
+    ).toBe('ga-fulton-comm-2');
+    expect(
+      resolveOffice(
+        row('County Commisioner District 2 - Rep', { jurisdiction_text: 'Fulton County' }),
+        PARSE,
+      ),
+    ).toBe('ga-fulton-comm-2');
+    expect(
+      resolveOffice(
+        row('Solicitor General - State Court', { jurisdiction_text: 'Fulton County' }),
+        PARSE,
+      ),
+    ).toBe('ga-fulton-sol');
+    expect(
+      resolveOffice(row('Special - Chairman', { jurisdiction_text: 'Fulton County' }), PARSE),
+    ).toBe('ga-fulton-chair');
+  });
+
   it('rejects presidential, SPLOST/amendments, and wrong state', () => {
     expect(resolveOffice(row('President of the United States'), PARSE)).toBeNull();
     expect(resolveOffice(row('Proposed Constitutional Amendment 1'), PARSE)).toBeNull();

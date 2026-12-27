@@ -272,21 +272,37 @@ describe('WV courts rules', () => {
     expect(contestsOf(ELEVENTH_FAMILY_JUDGE, 2016)).toEqual([]);
   });
 
-  it('an elected municipal judge on the municipality\u2019s own day gets no contest and no track', () => {
+  it('an elected municipal judge on the municipality\u2019s own day gets no contest except Charleston quadrennial November elections', () => {
     // § 8-10-2(a) leaves the judge to the charter, and § 8-5-5 the day to the municipality: no
-    // contest is computed (D-330), so no filing track either.
-    const judge = {
+    // contest is computed for generic municipal judges (D-330), while Charleston City Charter § 35
+    // sets quadrennial elections concurrent with the November general election (2018, 2022, 2026, 2030).
+    const genericJudge = {
       ...KANAWHA_MAGISTRATE,
-      templateKey: 'charleston-municipal-judge',
+      templateKey: 'municipal-judge',
       jurisdictionKind: 'city',
       partisan: null,
       schedule: WV_COURT_MUNICIPAL_LOCAL,
       trackSet: WV_COURT_MUNICIPAL_LOCAL_FILING,
     } as Office;
     for (const year of [2026, 2027, 2028, 2030]) {
-      expect(contestsOf(judge, year), String(year)).toEqual([]);
+      expect(contestsOf(genericJudge, year), String(year)).toEqual([]);
     }
-    expect(tracksFor(judge, { date: '2026-11-03', kind: 'general', party: null })).toEqual([]);
+    expect(tracksFor(genericJudge, { date: '2026-11-03', kind: 'general', party: null })).toEqual(
+      [],
+    );
+
+    const charlestonJudge = {
+      ...genericJudge,
+      templateKey: 'charleston-municipal-judge',
+      partisan: true,
+    } as Office;
+    expect(contestsOf(charlestonJudge, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(charlestonJudge, 2030)).toEqual([['2030-11-05', 'general', null]]);
+    expect(contestsOf(charlestonJudge, 2027)).toEqual([]);
+    expect(contestsOf(charlestonJudge, 2028)).toEqual([]);
+    expect(
+      tracksFor(charlestonJudge, { date: '2026-11-03', kind: 'general', party: null }),
+    ).toEqual([]);
   });
 
   it('a circuit division with no candidate over 30 percent goes to a runoff in November', () => {

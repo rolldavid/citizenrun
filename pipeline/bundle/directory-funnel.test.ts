@@ -18,12 +18,15 @@ import { emptyRows } from './assemble.ts';
 import type { Assembled } from './assemble.ts';
 import {
   DIRECTORY_FUNNEL_FILE,
+  STATE_HOLDER_DROP_ALARM_PERCENT,
   STATE_HOLDER_DROP_MIN_PERCENT,
   buildStateDirectoryFunnel,
+  detectStateHolderDropAlarms,
   detectStateHolderDrops,
   emitBundleDirectoryFunnelLogs,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './directory-funnel.ts';
 import type { DirectoryMergeAttribution } from './directory-funnel.ts';
@@ -359,6 +362,117 @@ describe('directory funnel accounting', () => {
         expectedTurnoverStates: new Set(['TX']),
       }),
     ).toEqual([]);
+  });
+
+  it('raises a structured non-blocking alarm when any state drops more than 5% of seated holders', () => {
+    expect(STATE_HOLDER_DROP_ALARM_PERCENT).toBe(5);
+    const previousByState = {
+      NC: 1095,
+      AK: 243,
+      TX: 7400,
+      OH: 1000,
+      WY: 100,
+      CA: 4000,
+    };
+    const currentByState = {
+      NC: 638, // -457 (41.74% > 5%, >= 10) -> ALARM
+      AK: 155, // -88 (36.21% > 5%, >= 10) -> ALARM
+      TX: 7200, // -200 (2.7% > 1% warning, <= 5% -> NOT alarm)
+      OH: 950, // -50 (exact 5.0% -> NOT alarm, strictly > 5%)
+      WY: 92, // -8 (8.0% but < 10 people -> ignored)
+      CA: 5500, // +1500 national growth must not mask NC/AK alarms
+    };
+
+    const alarms = detectStateHolderDropAlarms({ previousByState, currentByState });
+    expect(alarms).toEqual([
+      {
+        state: 'NC',
+        previous: 1095,
+        current: 638,
+        dropped: 457,
+        drop_percent: 41.74,
+      },
+      {
+        state: 'AK',
+        previous: 243,
+        current: 155,
+        dropped: 88,
+        drop_percent: 36.21,
+      },
+    ]);
+
+    expect(
+      detectStateHolderDropAlarms({
+        previousByState,
+        currentByState,
+        expectedTurnoverStates: new Set(['NC']),
+      }).map((d) => d.state),
+    ).toEqual(['AK']);
+
+    const makeHolders = (state: string, count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        holder(
+          `${state.toLowerCase()}-seat-${String(i + 1)}`,
+          `person:${state.toLowerCase()}:${String(i + 1)}`,
+        ),
+      );
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [
+        { state: 'NC', offices: [], officeholders: makeHolders('NC', 638) },
+        { state: 'TX', offices: [], officeholders: makeHolders('TX', 7200) },
+      ],
+      previousHolders: {
+        status: 'ok',
+        version: '20261225T020000Z-full',
+        counts: new Map([
+          ['NC', 1095],
+          ['TX', 7400],
+        ]),
+      },
+    });
+    expect(summary.stateDrops.map((d) => d.state)).toEqual(['NC', 'TX']);
+    expect(summary.stateDropAlarms.map((d) => d.state)).toEqual(['NC']);
+
+    expect(stateHolderDropAlarmChecks(summary)).toEqual([
+      {
+        name: 'state_holder_drop_alarm:NC',
+        passed: true,
+        detail:
+          'warning previous=1095 current=638 dropped=457 drop_percent=41.74 baseline_version=20261225T020000Z-full',
+      },
+    ]);
+
+    const logged: Array<{
+      level: string;
+      event: string;
+      fields: Readonly<Record<string, unknown>> | undefined;
+    }> = [];
+    emitBundleDirectoryFunnelLogs(
+      {
+        info: (event, fields) => logged.push({ level: 'info', event, fields }),
+        warn: (event, fields) => logged.push({ level: 'warn', event, fields }),
+      },
+      summary,
+    );
+    expect(logged).toContainEqual({
+      level: 'warn',
+      event: 'bundle.state_holder_drop_alarm',
+      fields: {
+        state: 'NC',
+        previous: 1095,
+        current: 638,
+        dropped: 457,
+        drop_percent: 41.74,
+        threshold_percent: 5,
+        baseline_version: '20261225T020000Z-full',
+      },
+    });
+    expect(
+      logged.some(
+        (entry) =>
+          entry.event === 'bundle.state_holder_drop_alarm' && entry.fields?.['state'] === 'TX',
+      ),
+    ).toBe(false);
   });
 
   it('compares against the accepted edition from currentLoads rather than an unaccepted latest pointer', async () => {

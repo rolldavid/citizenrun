@@ -1,0 +1,10 @@
+{
+  "url": "https://www.elections.il.gov/ElectionOperations/DownloadVoteTotals.aspx",
+  "fetchedAt": "2026-12-27T06:27:19.826Z",
+  "sha256": "e2cecb0be78f2afed492ec0b8af5544a735d68c018b5c9e232cabf547189bc91",
+  "contentType": "text/html",
+  "originalSha256": "d4ee180f8390e36470e65f7597f5e0cda69f63fae83d023a49a9a5bb6ac1d2b1",
+  "transformations": [
+    "POST year=2026 response trimmed to #ContentPlaceHolder1_CanTot download links with LF line endings"
+  ]
+}

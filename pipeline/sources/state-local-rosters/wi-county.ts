@@ -109,7 +109,7 @@ export function wiCountyScope(
     wiCountyTitle(row.unit_name, row.office_title) !== null &&
     periodOk &&
     age >= 0 &&
-    age <= 7 * 86400000
+    age <= 60 * 86400000
   );
 }
 
@@ -451,20 +451,26 @@ async function stream(ctx: RunContext, url: string) {
   return Buffer.concat(chunks);
 }
 
-export async function readWisconsinCountyOfficers(ctx: RunContext): Promise<DirectoryRead> {
+export async function readWisconsinCountyOfficers(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   if (!wiCountyPeriod(ctx.today)) return { kind: 'not_found', directory, url: members };
   const pdf = await stream(ctx, blueBook);
   if (!Buffer.isBuffer(pdf)) return pdf;
-  if (createHash('sha256').update(pdf).digest('hex') !== edition)
+  const digest = createHash('sha256').update(pdf).digest('hex');
+  if (digest !== edition) {
+    ctx.log.info('local.wi_county_bluebook_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(pdf);
+  } catch {
     return { kind: 'format', directory, url: blueBook };
+  }
   const html = await stream(ctx, members);
   if (!Buffer.isBuffer(html)) return html;
   const secondary = await stream(ctx, treasurers);
   if (!Buffer.isBuffer(secondary)) return secondary;
-  return parseWiCountyMembers(
-    html.toString('utf8'),
-    secondary.toString('utf8'),
-    await pdfItems(pdf),
-    ctx.today,
-  );
+  return parseWiCountyMembers(html.toString('utf8'), secondary.toString('utf8'), pages, ctx.today);
 }

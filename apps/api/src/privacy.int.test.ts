@@ -2671,6 +2671,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   recordAgeSignal: 'An enumerated age band and source tier.',
   recordAppEvents: 'Event names and nudge ids are enum values; nothing typed.',
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
+  readyUpload: 'The id of a post.',
   getOffice: 'An issue id from the reference list.',
   getMapPlace: 'A district id, an issue id, enumerated filters and numbers.',
   listOfficeCandidates: 'An election id and an opaque cursor.',

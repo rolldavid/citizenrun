@@ -171,14 +171,39 @@ function ohCity(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
+  const rawNorm = normaliseOfficeText(raw);
+  const explicitVillage = /^(?:village of )|(?: village)$/u.test(rawNorm);
+  const explicitCity = /^(?:city of )|(?: city)$/u.test(rawNorm);
+  const norm = rawNorm
     .replace(/^(?:city|village) of /u, '')
     .replace(/ (?:city|village)$/u, '')
     .trim();
   if (norm === '') return null;
-  const names = new Set([norm, `${norm} city`, `${norm} village`]);
+  const names = explicitVillage
+    ? new Set([norm, `${norm} village`])
+    : explicitCity
+      ? new Set([norm, `${norm} city`])
+      : new Set([norm, `${norm} city`, `${norm} village`]);
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function ohTownship(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const norm = normaliseOfficeText(raw)
+    .replace(/^(?:township|twp\.?) of /u, '')
+    .replace(/ (?:township|twp\.?)$/u, '')
+    .trim();
+  if (norm === '' || norm === 'township' || norm === 'twp') return null;
+  const names = new Set([norm, `${norm} township`]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'township' && names.has(normaliseOfficeText(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -438,11 +463,60 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
     },
   },
   {
+    id: 'township-trustee',
+    test: rx(
+      String.raw`(?:(?<twp1>[a-z0-9 .'-]+?) (?:township|twp\.?) (?:board of )?trustees?|(?:member of )?(?:board of )?township trustees? (?:of )?(?<twp2>[a-z0-9 .'-]+?)(?: (?:township|twp\.?))?|trustees? (?:of )?(?<twp3>[a-z0-9 .'-]+?) (?:township|twp\.?))`,
+    ),
+    resolve: (m, row, parse) => {
+      const twp = ohTownship(
+        m.groups?.['twp1'] || m.groups?.['twp2'] || m.groups?.['twp3'] || '',
+        row,
+        parse,
+      );
+      if (twp === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === twp.key &&
+            office.officeTypeId === 'township-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-fiscal-officer',
+    test: rx(
+      String.raw`(?:(?<twp1>[a-z0-9 .'-]+?) (?:township|twp\.?) fiscal officer|township fiscal officer (?:of )?(?<twp2>[a-z0-9 .'-]+?)(?: (?:township|twp\.?))?|fiscal officer (?:of )?(?<twp3>[a-z0-9 .'-]+?) (?:township|twp\.?))`,
+    ),
+    resolve: (m, row, parse) => {
+      const twp = ohTownship(
+        m.groups?.['twp1'] || m.groups?.['twp2'] || m.groups?.['twp3'] || '',
+        row,
+        parse,
+      );
+      if (twp === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === twp.key &&
+            office.officeTypeId === 'township-officer',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'county-row-officer',
     test: rx(
       String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>board of commissioners|commissioner|executive|fiscal officer|prosecuting attorney|clerk of the court of common pleas|clerk of courts|auditor|treasurer|sheriff|recorder|engineer|coroner)(?: (?<county2>[a-z .]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
+      if (/\b(?:township|twp)\b/u.test(m[0])) return null;
       const county = ohCounty(
         countyBase(m.groups?.['county'] ?? '') || (m.groups?.['county2'] ?? ''),
         row,
@@ -467,7 +541,7 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .]+?) )?mayor(?: (?:(?:city|village) )?of (?<city2>[a-z .]+))?`,
+      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?mayor(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = ohCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
@@ -487,10 +561,23 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .]+?) )?(?:city |village )?council(?: member)?(?: (?<atlarge>at[- ]large)| (?<kind>ward|district) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city1>(?!member of\b)[a-z0-9 .'-]+?) )?(?:member of )?(?:(?<placeKind>city|village) )?council(?: members?)?(?: (?<atlarge1>at[- ]large)| (?<kind1>ward|district) (?<n1>\d{1,2}))?(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+?))?(?: (?<atlarge2>at[- ]large)| (?<kind2>ward|district) (?<n2>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const city = ohCity(m.groups?.['city'] ?? '', row, parse);
+      const rawCity1 = m.groups?.['city1'] ?? '';
+      const rawCity2 = m.groups?.['city2'] ?? '';
+      const placeKind = m.groups?.['placeKind'] ?? '';
+      const named =
+        rawCity1 !== ''
+          ? placeKind !== '' && !/\b(?:city|village)\b/u.test(rawCity1)
+            ? `${rawCity1} ${placeKind}`
+            : rawCity1
+          : rawCity2 !== ''
+            ? placeKind !== '' && !/\b(?:city|village)\b/u.test(rawCity2)
+              ? `${placeKind} of ${rawCity2}`
+              : rawCity2
+            : '';
+      const city = ohCity(named, row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -498,17 +585,32 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
-      if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
-        return pickOne(
+      if (
+        m.groups?.['atlarge1'] ||
+        m.groups?.['atlarge2'] ||
+        /at[- ]large/iu.test(row.district_text ?? '')
+      ) {
+        const atLarge = pickOne(
           seats.filter((office) => normaliseOfficeText(office.title).endsWith('at large')),
           row,
           parse,
         );
+        if (atLarge !== null) return atLarge;
+        return pickOne(
+          seats.filter((office) => !/,\s*(?:ward|district|at large)/iu.test(office.title)),
+          row,
+          parse,
+        );
       }
-      const n = readNumber(m, row);
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['n1'] || m.groups?.['n2'] || '' },
+      }) as RegExpExecArray;
+      const n = readNumber(merged, row);
       if (n !== null) {
         const kind =
-          m.groups?.['kind'] || (/ward/iu.test(row.district_text ?? '') ? 'ward' : 'district');
+          m.groups?.['kind1'] ||
+          m.groups?.['kind2'] ||
+          (/ward/iu.test(row.district_text ?? '') ? 'ward' : 'district');
         return pickOne(
           seats.filter((office) => seatMatches(office, city.key, kind, n)),
           row,

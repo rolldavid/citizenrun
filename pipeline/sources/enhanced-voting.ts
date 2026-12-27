@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import { choiceRole } from './state-results/aggregate.ts';
 import {
   ContestAccumulator,
   cleanCell,
@@ -260,7 +261,7 @@ export function parseEnhancedVotingData(
       if (option.voteCount === null) {
         throw new ResultsFormatError(source, 'a choice has no total');
       }
-      const qualified = option.isQualifiedWriteIn === true;
+      const qualified = option.isQualifiedWriteIn === true && choiceRole(name) === 'candidate';
       accumulator.add({
         choice: option.isWriteIn === true && !qualified ? 'Write-in' : name,
         namedWriteIn: qualified ? name : null,
