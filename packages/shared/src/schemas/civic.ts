@@ -9,6 +9,7 @@ import {
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
 import { CONTACT_KINDS, CONTACT_OWNER_KINDS } from '../constants/contact-points.ts';
+import { UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
@@ -17,6 +18,7 @@ import {
   InstantSchema,
   MediaSchema,
   NameProofSchema,
+  PartDayTextSchema,
   pageSchema,
   sourcedSchema,
 } from './common.ts';
@@ -1569,11 +1571,39 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   ),
   /**
    * How many seats have a holder nobody can name. Of a known number of seats, where the office has
-   * one seat (D-1153) or is the whole body: its seats less the holders listed and the vacancies a
-   * source states (D-1140). Else the seats whose last holder's term ended more than 90 days ago with
-   * no successor on file (D-1111).
+   * one seat (D-1153) or is the whole body: its seats less the holders listed, the vacancies a
+   * source states (D-1140) and the other seats of `unnamedSeats`. Else the seats whose last holder's
+   * term ended more than 90 days ago with no successor on file (D-1111) and no answer.
    */
   holdersNotKnown: z.number().int().min(0),
+  /**
+   * Why seats have no name (T-offices `unnamed_seats`), each answer with its proof, where they fit
+   * beside the holders listed; null when no answer is on file. A seat with an answer is not counted
+   * in `holdersNotKnown`.
+   */
+  unnamedSeats: z
+    .array(
+      z.object({
+        seatLabel: nullableText,
+        seats: z.number().int().min(1),
+        /** A later version may send a reason this list does not have. */
+        reason: z.enum(UNNAMED_SEAT_REASONS),
+        /** The day of the list, notice or election that proves it; null where a law or a register does. */
+        asOf: PartDayTextSchema.nullable(),
+        /** The day it began, where the source says so. */
+        since: PartDayTextSchema.nullable(),
+        /** The office the holder went to, or has this seat with; null where it is not on file. */
+        otherOffice: z.object({ slug: z.string(), title: z.string() }).nullable(),
+        sourceUrl: nullableText,
+        /** The source has an address that is not sent, as it holds personal data (D-084). */
+        sourceWithheld: z.boolean(),
+        quote: z.string(),
+        confidence: ConfidenceSchema,
+        checkedAt: InstantSchema,
+      }),
+    )
+    .min(1)
+    .nullable(),
   /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
    * D-1134), in the order of the result; null when there are none.

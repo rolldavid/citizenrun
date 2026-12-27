@@ -126,6 +126,7 @@ export type OfficeSectionId =
 export type OfficeFactKey =
   | 'officeholders'
   | 'vacant'
+  | 'unnamedSeats'
   | 'payAmountCents'
   | 'payMaxCents'
   | 'payMinCents'

@@ -314,6 +314,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holderParties: [],
     leaving: new Map(),
     holdersNotKnown: 0,
+    unnamedSeats: null,
     incomingWinners: null,
     lastBallot: null,
     payYears: [],
@@ -866,6 +867,8 @@ describe('buildOfficeDetail', () => {
       cadence: null,
       sourceWithheld: false,
       disputed: true,
+      statedOn: null,
+      statedBy: null,
     });
     const detail = buildOfficeDetail(
       input({ officeholders: [{ ...holder(person()), nameProof: proof }] }),
@@ -882,6 +885,8 @@ describe('buildOfficeDetail', () => {
       'sourceWithheld',
       'disputed',
       'cadence',
+      'statedOn',
+      'statedBy',
     ]);
   });
 
@@ -1484,6 +1489,15 @@ describe('seatsWithHolderNotKnown', () => {
     office: Partial<SeatsNotKnownInput['office']>,
     over: Partial<SeatsNotKnownInput> = {},
   ) => seatsWithHolderNotKnown({ ...BOARD, ...over, office: { ...BOARD.office, ...office } });
+
+  it('a seat with an answer is not counted, and one vacancy is counted once', () => {
+    const known = (change: Partial<SeatsNotKnownInput>) =>
+      seatsWithHolderNotKnown({ ...BOARD, holders: 2, vacancies: 1, ...change });
+    expect(known({})).toBe(4);
+    expect(known({ answered: { vacant: 1, other: 0 } })).toBe(4);
+    expect(known({ answered: { vacant: 2, other: 1 } })).toBe(2);
+    expect(known({ answered: { vacant: 0, other: 9 } })).toBe(0);
+  });
 
   it('a whole body of known size: seats less holders less known vacancies', () => {
     expect(count({})).toBe(3);

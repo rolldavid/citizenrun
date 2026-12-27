@@ -4,6 +4,7 @@
 import {
   fieldFamily,
   fieldMetaEntries,
+  listDayOf,
   nameProofOf,
   subjectFilingKey,
   toFieldMeta,
@@ -344,7 +345,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     termEnd: row.term_end,
     termEndedOn: row.term_ended_on ?? null,
     fieldMeta: entries,
-    nameProof: name === undefined ? null : nameProofOf(name),
+    nameProof: name === undefined ? null : nameProofOf(name, listDayOf(row.field_meta.person)),
     seatUpNext: null,
     termLimited: null,
     notRunning: null,

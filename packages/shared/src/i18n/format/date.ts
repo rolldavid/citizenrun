@@ -1,6 +1,13 @@
 /** The ways a calendar date is written (L-format-date). */
 export type DateStyle =
-  'long' | 'medium' | 'short' | 'weekday' | 'weekdayShort' | 'weekdayMedium' | 'monthYear';
+  | 'long'
+  | 'medium'
+  | 'short'
+  | 'weekday'
+  | 'weekdayShort'
+  | 'weekdayMedium'
+  | 'monthYear'
+  | 'monthYearLong';
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -12,6 +19,7 @@ const STYLE_OPTIONS: Readonly<Record<DateStyle, Intl.DateTimeFormatOptions>> = {
   weekdayShort: { weekday: 'short', month: 'short', day: 'numeric' },
   weekdayMedium: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' },
   monthYear: { year: 'numeric', month: 'short' },
+  monthYearLong: { year: 'numeric', month: 'long' },
 };
 
 /**

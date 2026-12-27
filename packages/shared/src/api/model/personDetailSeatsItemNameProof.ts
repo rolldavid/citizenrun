@@ -4,6 +4,7 @@
 import type { Confidence } from './confidence.ts';
 import type { PersonDetailSeatsItemNameProofCadence } from './personDetailSeatsItemNameProofCadence.ts';
 import type { PersonDetailSeatsItemNameProofDerivedRule } from './personDetailSeatsItemNameProofDerivedRule.ts';
+import type { PersonDetailSeatsItemNameProofStatedBy } from './personDetailSeatsItemNameProofStatedBy.ts';
 
 /**
  * @nullable
@@ -24,4 +25,11 @@ export type PersonDetailSeatsItemNameProof = {
   disputed: boolean;
   /** @nullable */
   cadence: PersonDetailSeatsItemNameProofCadence;
+  /**
+   * @nullable
+   * @pattern ^\d{4}(-\d{2}){0,2}$
+   */
+  statedOn: string | null;
+  /** @nullable */
+  statedBy: PersonDetailSeatsItemNameProofStatedBy;
 } | null;

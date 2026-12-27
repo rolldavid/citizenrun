@@ -25,6 +25,7 @@ import { presentHolders } from './present-office';
 import type { Fact } from './present-office';
 import { presentIncoming } from './present-office-incoming';
 import { presentCash } from './present-office-scores';
+import { presentUnnamedSeats } from './present-unnamed-seats';
 
 const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
 // A caption under a holder's row starts where the row's words start being read: at the row's edge.
@@ -41,7 +42,8 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * known (INV-76). Under a holder with campaign cash on record, the cash and the day it was
  * reported, which opens the report; under a holder with a funding line, that line, the same words
  * for each. Under them all, the one line that says nobody has run against the holder in years, when
- * that is so, the one that says how many seats have a holder nobody can name, and the one that says
+ * that is so, for each reason why seats have no name a tile that opens its proof, the one that says how
+ * many seats have a holder nobody can name, and the one that says
  * the number of seats is not known (D-1111). Under a holder's row and the lines that belong to it,
  * the control that opens their positions on the viewer's issues, where they have any (D-943). After
  * the holders, whoever was elected and does not hold the office yet, with the first day and the
@@ -64,6 +66,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     t,
   );
   const incoming = presentIncoming(data.office, t, ctx, page);
+  const unnamed = presentUnnamedSeats(data.office, t, ctx, page);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
     const value = presentCash(holder, t, ctx);
@@ -146,6 +149,9 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         })}
         {sources.shared.map((source) => (
           <SourceLink key={source.testID} {...source} />
+        ))}
+        {unnamed.map((fact) => (
+          <FactGrid key={fact.testID} rows={[fact]} />
         ))}
         {incoming?.people.map((row) => (
           <PersonRow key={row.testID} {...row} />

@@ -107,6 +107,8 @@ function nameProofOf(sent: NameProof | null | undefined, held: boolean): HeldNam
     asOf,
     stale,
     disputed,
+    statedOn: sentOrNull(sent.statedOn),
+    statedBy: sentOrNull(sent.statedBy),
   };
 }
 

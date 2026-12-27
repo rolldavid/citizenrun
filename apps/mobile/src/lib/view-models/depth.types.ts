@@ -1,4 +1,4 @@
-import type { FieldMeta, OfficeDetail, OfficeRef, PayPeriod } from '@citizenrun/shared';
+import type { FieldMeta, NameProof, OfficeDetail, OfficeRef, PayPeriod } from '@citizenrun/shared';
 
 // The depth facts of the office and person pages as raw values with their proof (D-944, D-943
 // item 5). The visual layer reads these shapes and never an API field name: depth.ts is the one
@@ -65,7 +65,13 @@ export type PartyFacts = {
 };
 
 /** The proof of a holder's name. `disputed`: another source names somebody else, who is not sent. */
-export type HeldName = Proof & { disputed: boolean };
+export type HeldName = Proof & {
+  disputed: boolean;
+  /** The day of the list the name stands on, a year, a month or a day; null where it is not known. */
+  statedOn: string | null;
+  /** What states that day: the list, or the file it is in. */
+  statedBy: NameProof['statedBy'];
+};
 
 export type HolderDepth = {
   personId: string;

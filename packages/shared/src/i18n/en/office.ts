@@ -152,6 +152,8 @@ export const office = {
     // One source behind several rows of the list, said once under them.
     names: 'Names: {{source}}',
     namesSome: '{{count}} of {{total}} names: {{source}}',
+    // After "List of October 2025, checked today.", which says by itself what it is a list of.
+    namesSomeListed: '{{source}} {{count}} of {{total}} names.',
     results: 'Names from the election result. {{day}}.',
     resultsSome: '{{count}} of {{total}} names from the election result. {{day}}.',
     terms: 'Terms: {{source}}',
@@ -168,6 +170,42 @@ export const office = {
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
+  },
+  // Why a seat has no name, in place of "Holder not known yet". A date is a day, a month or a year.
+  unnamed: {
+    // Which seats, where it is not all of them: "2 seats: Vacant", "Ward 2: Vacant".
+    of: '{{seats}}: {{reason}}',
+    seats_one: '{{count}} seat',
+    seats_other: '{{count}} seats',
+    // The same where it is of all of them, over the reason.
+    all_one: 'Seat',
+    all_other: 'All {{count}} seats',
+    vacant: 'Vacant',
+    vacantOn: 'Vacant as of {{date}}',
+    vacantSince: 'Vacant since {{date}}',
+    // A write-in may hold the seat: never said as vacant.
+    nobodyFiled: 'No one filed',
+    nobodyFiledOn: 'No one filed, as of {{date}}',
+    // Seats of a board without a name of their own: somebody filed, and fewer than there are seats.
+    tooFewFiled: 'Fewer people filed than there are seats',
+    tooFewFiledOn: 'Fewer people filed than there are seats, as of {{date}}',
+    moved: 'The last holder moved to another office',
+    movedTo: 'The last holder moved to another office: {{office}}',
+    listEmpty: 'The official list names no one',
+    listEmptyOn: 'The official list of {{date}} names no one',
+    notNamed: 'The election result does not name the winner',
+    notNamedOn: 'The result of {{date}} does not name the winner',
+    tie: 'The election ended in a tie',
+    tieOn: 'The election ended in a tie, as of {{date}}',
+    heldBy: 'Comes with another office',
+    heldByOffice: 'Comes with another office: {{office}}',
+    notElected: 'Not elected by voters',
+    inactive: 'This body is not active',
+    otherUnit: 'Another government does this job',
+    state: 'The state does this job',
+    landowners: 'Chosen by landowners, not by all voters',
+    asOf: 'As of {{date}}',
+    seatAsOf: '{{seat}}, as of {{date}}',
   },
   // A certified winner who does not hold the office yet (D-1134).
   incoming: {

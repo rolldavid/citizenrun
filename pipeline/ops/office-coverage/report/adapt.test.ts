@@ -16,6 +16,14 @@ describe('wireHolder', () => {
       sourceWithheld: false,
       disputed: false,
       cadence: null, // not the page of a scheduled source
+      statedOn: null,
+      statedBy: null,
+    });
+    const listed = { ...proof(), stated_on: '2025-10', stated_by: 'printed' as const };
+    const dated = holder('zz:office', 'zz:person', { field_meta: { person: listed } });
+    expect(wireHolder(dated, true, READ).nameProof).toMatchObject({
+      statedOn: '2025-10',
+      statedBy: 'printed',
     });
   });
 

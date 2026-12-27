@@ -613,6 +613,7 @@ const OFFICE: OfficeDetail = {
   electorContests: [],
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
+  unnamedSeats: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {
@@ -1631,6 +1632,8 @@ const READ_ON_THE_DAY: HolderName = {
   cadence: null,
   sourceWithheld: false,
   disputed: false,
+  statedOn: null,
+  statedBy: null,
 };
 const READ_LONG_AGO: HolderName = {
   ...READ_ON_THE_DAY,
@@ -1670,6 +1673,8 @@ export const officeNameResult: OfficeViewModel = heldBy([
       derivedRule: 'result_winner',
       sourceWithheld: false,
       disputed: false,
+      statedOn: null,
+      statedBy: null,
       cadence: null,
     },
   },
@@ -1780,6 +1785,65 @@ export const officeCouncilMixed: OfficeViewModel = heldBy(
 );
 
 const RESULT_PAGE = 'https://results.example.test/fixture-wren-2026';
+
+type UnnamedSeat = NonNullable<OfficeDetail['unnamedSeats']>[number];
+const VACANT: UnnamedSeat = {
+  seatLabel: null,
+  seats: 1,
+  reason: 'vacant',
+  asOf: '2026-11-10',
+  since: '2026-09-30',
+  otherOffice: null,
+  sourceUrl: 'https://www.wrencounty.example/council/minutes',
+  sourceWithheld: false,
+  quote: 'The Clerk reports that the seat remains vacant since September 30, 2026.',
+  confidence: 'high',
+  checkedAt: '2026-11-15T09:00:00.000Z',
+};
+
+/** One seat nobody holds, and the notice that says so. */
+export const officeVacant: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    unnamedSeats: [VACANT],
+    entrenched: null,
+  }),
+  officeholders: [],
+});
+
+/**
+ * A council of eight whose names stand on a list of last year, checked today: one seat of it is
+ * vacant, for one nobody filed, and one has no name and no answer.
+ */
+export const officeCouncilListed: OfficeViewModel = heldBy(
+  COUNCIL.slice(0, 5).map((each) => ({
+    ...each,
+    nameProof: { ...READ_ON_THE_DAY, statedOn: '2025-10-20', statedBy: 'printed' as const },
+  })),
+  {
+    title: 'County Council',
+    seats: 8,
+    bodySize: 8,
+    seatsUpNext: 3,
+    holdersNotKnown: 1,
+    entrenched: null,
+    unnamedSeats: [
+      { ...VACANT, seatLabel: 'District 6' },
+      {
+        ...VACANT,
+        seatLabel: 'District 7',
+        reason: 'too_few_filed',
+        asOf: '2026-11-03',
+        since: null,
+        sourceUrl: RESULT_PAGE,
+        quote: 'District 7: no candidate filed.',
+      },
+    ],
+  },
+);
+
 const ELECTED = {
   names: ['Fern Okafor'],
   takesOfficeOn: '2027-01-05',

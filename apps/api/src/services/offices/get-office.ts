@@ -67,6 +67,7 @@ import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
 import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
+import { answeredSeats, unnamedSeatsOf } from './unnamed-seats.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
 import { buildWinPathRecord } from './win-path-record.ts';
@@ -98,6 +99,10 @@ type DetailRead = OfficeDetailRow & {
    * two may fill the seats of one body (D-1140).
    */
   sharesBody: boolean;
+  /** `offices.unnamed_seats` as stored. */
+  unnamedSeats: unknown;
+  /** The offices in force its answers name, by key; null when they name none. */
+  otherOffices: Record<string, { slug: string; title: string }> | null;
 };
 
 /**
@@ -105,7 +110,8 @@ type DetailRead = OfficeDetailRow & {
  * ended office goes on to; a successor with none is named alone, never by another office (D-1111).
  */
 async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | null> {
-  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey, offices_jurisdiction
+  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey, offices_jurisdiction,
+  // offices_source_key_key
   const rows = await db.execute<DetailRead>(
     sql`select t.name as "officeTypeName",
                o.term_years::float8 as "termYears",
@@ -119,6 +125,14 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.contact_url as "contactUrl",
                o.party_selection as "partySelection",
                o.eligibility,
+               o.unnamed_seats as "unnamedSeats",
+               (select jsonb_object_agg(x.source_key, jsonb_build_object('slug', x.slug, 'title', x.title))
+                from offices x
+                where x.retired_at is null and x.source_key in (
+                  select s.item ->> 'other_office_key'
+                  from jsonb_array_elements(case when jsonb_typeof(o.unnamed_seats) = 'array'
+                                                 then o.unnamed_seats else '[]' end) as s (item)))
+                 as "otherOffices",
                o.entrenched,
                o.decided_in as "decidedIn",
                o.effort,
@@ -725,6 +739,17 @@ export async function loadOfficeDetail(
     jurisdictionPopulation: row.jurisdictionPopulation,
     jurisdictionPopulationSource: populationSourceOf(row.jurisdictionPopulationMeta, ctx),
   });
+  const unnamedSeats = unnamedSeatsOf(
+    {
+      stored: row.unnamedSeats,
+      office: summary,
+      holders: holders.officeholders,
+      otherOffices: row.otherOffices,
+    },
+    () => {
+      ctx.log.warn('civic.unnamed_seats_invalid', {});
+    },
+  );
   return buildOfficeDetail(
     {
       now,
@@ -743,9 +768,11 @@ export async function loadOfficeDetail(
         office: summary,
         sharesBody: row.sharesBody,
         vacancies: entry.row.vacantSeatsUpNext,
+        answered: answeredSeats(unnamedSeats),
         holders: new Set(holders.officeholders.map(({ person }) => person.id)).size,
         termLongOver: holders.termLongOver,
       }),
+      unnamedSeats,
       leaving,
       incomingWinners,
       lastBallot,

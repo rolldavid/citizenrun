@@ -450,6 +450,8 @@ const NAME_READ = {
   cadence: null,
   sourceWithheld: false,
   disputed: false,
+  statedOn: null,
+  statedBy: null,
 };
 /** The name of the seat's holder was read on the office's current day. */
 export const personNameChecked = ready(

@@ -2,10 +2,13 @@ import { assertNever } from '@citizenrun/shared';
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
 
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import type { HeldName } from '@/lib/view-models/depth.types';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { SourceLinkProps } from '@/ui/components/source-link';
 import {
   formatList,
+  listAndCheck,
+  oldListLine,
   oldestCheck,
   proofDayWords,
   sheetDayWords,
@@ -32,6 +35,8 @@ export type HolderLine = Pick<SourceLinkProps, 'confidence' | 'text'> & {
   kind: HolderLineKind;
   /** The readings the line stands on. */
   reads: readonly Read[];
+  /** The day of the list the name stands on, and the month or year the line says where it is old. */
+  list?: Pick<HeldName, 'statedOn' | 'statedBy'> & { old: string | null };
   /** The line's source is past its target. */
   stale: boolean;
   /** The line is of this row alone, whatever the others say. */
@@ -62,7 +67,13 @@ function sharedText(group: readonly Sourced[], total: number, t: TFunction, ctx:
   const count = group.length;
   const all = count === total;
   // One day for them all: the oldest, so nothing is said to be read later than it was.
-  const day = proofDayWords({ checkedAt: oldestCheck(head, rest, ctx), stale }, t, ctx);
+  const checkedAt = oldestCheck(head, rest, ctx);
+  const old = one.line.list?.old ?? null;
+  if (old !== null) {
+    const source = oldListLine(old, { checkedAt, stale }, t, ctx);
+    return all ? source : t('office:holder.namesSomeListed', { count, total, source });
+  }
+  const day = proofDayWords({ checkedAt, stale }, t, ctx);
   const source = sourceDayLine(one.first, day, t);
   switch (kind) {
     case 'name':
@@ -116,15 +127,24 @@ function sharedProof(
     withheld: boolean;
     checks: [string, ...string[]];
     rows: Set<HolderRow>;
+    list: HolderLine['list'];
   };
-  const pages = new Map<string | null, Page>();
+  // One page may have lists of different days.
+  const pages = new Map<string, Page>();
   for (const { row, line } of group) {
     for (const { sourceUrl, checkedAt, sourceWithheld } of line.reads) {
       const withheld = sourceWithheld === true;
       const url = sourceDomain(sourceUrl) === null ? null : sourceUrl;
-      const known = pages.get(url);
+      const key = JSON.stringify([url, line.list?.statedOn ?? null, line.list?.statedBy ?? null]);
+      const known = pages.get(key);
       if (known === undefined) {
-        pages.set(url, { url, withheld, checks: [checkedAt], rows: new Set([row]) });
+        pages.set(key, {
+          url,
+          withheld,
+          checks: [checkedAt],
+          rows: new Set([row]),
+          list: line.list,
+        });
       } else {
         known.withheld &&= withheld;
         known.checks.push(checkedAt);
@@ -150,11 +170,16 @@ function sharedProof(
     ...proof,
     label: fieldLabel('holder', t),
     value: t('office:holder.people', { count: group.length }),
-    sources: [...pages.values()].map(({ url, withheld, checks, rows }) => ({
+    sources: [...pages.values()].map(({ url, withheld, checks, rows, list }) => ({
       publisher: sourceDomain(url) ?? noAddressWords(withheld, t),
       url,
       quote: null,
-      checked: sheetDayWords(checks, one.line.stale, t, ctx),
+      checked: listAndCheck(
+        list ?? { statedOn: null, statedBy: null },
+        sheetDayWords(checks, one.line.stale, t, ctx),
+        t,
+        ctx,
+      ),
       value:
         rows.size === group.length
           ? null
@@ -181,7 +206,7 @@ function sharedProof(
  * The source lines of the list of holders. Rows whose names stand on one site share one line under
  * the list, whatever days they were read on: it has the oldest day, and how many of the rows it
  * stands for where that is not all of them. Names from election results share one line too, from
- * whatever pages. A name past its target never shares a line with one that is not, and a row keeps a
+ * whatever pages. Old lists of two months have a line each. A name past its target never shares a line with one that is not, and a row keeps a
  * line of its own where no other row has its source, and where its sources disagree.
  */
 export function presentHolderSources(
@@ -202,6 +227,7 @@ export function presentHolderSources(
       const key = JSON.stringify([
         line.kind,
         line.stale,
+        line.list?.old ?? null,
         ...(line.kind === 'result' ? [] : [site, site === null ? first.ruleCitation : null]),
       ]);
       groups.set(key, [...(groups.get(key) ?? []), { row, line, proof, first }]);

@@ -19,6 +19,7 @@ import {
   payMinimumSentence,
   holdersNotKnownText,
   seatsNotKnown,
+  unnamedSeatLines,
   termRunOut,
   outcomeOnFile,
   wereOnBallot,
@@ -303,17 +304,18 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
 }
 
 /**
- * The holders as one line: the names, then how many seats have a holder nobody can name. Where the
- * number of seats is not known, the sentence of the app's page that says so follows. Of an office
- * whose government has ended nothing is said to be still looked for (D-1111).
+ * The holders as one line: the names, why seats have no name, then how many seats have a holder
+ * nobody can name. Where the number of seats is not known, the sentence of the app's page that says
+ * so follows. Of an office whose government has ended nothing is said to be still looked for (D-1111).
  */
 function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
   const ended = detail.ended !== null;
   const notKnown = holdersNotKnownText(detail, ended ? 0 : detail.holdersNotKnown, t);
-  const parts = [...names];
+  const answers = ended ? [] : unnamedSeatLines(detail, t, LOCALE);
+  const parts = [...names, ...answers.map(({ text }) => text)];
   if (notKnown !== null) {
     parts.push(notKnown);
-  } else if (names.length === 0) {
+  } else if (parts.length === 0) {
     parts.push(t('office:publicPage.noneListed'));
   }
   const holders = parts.join(', ');

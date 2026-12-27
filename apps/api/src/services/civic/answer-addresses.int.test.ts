@@ -377,8 +377,25 @@ async function world(): Promise<World> {
   });
 
   // An office whose last vote has no result yet: the day of the vote and the people of its ballot.
-  // It stands in a state whose page on where to vote is known.
-  const council = await insertOffice(db, { seats: 1, state: 'TX' });
+  // It stands in a state whose page on where to vote is known, and its seat is vacant.
+  const council = await insertOffice(db, {
+    seats: 1,
+    state: 'TX',
+    unnamedSeats: [
+      {
+        seat_label: null,
+        seats: 1,
+        reason: 'vacant',
+        as_of: '2026-12-01',
+        since: null,
+        other_office_key: null,
+        source_url: `${SITE}/minutes`,
+        quote: 'The seat remains vacant.',
+        confidence: 'high',
+        checked_at: CHECKED,
+      },
+    ],
+  });
   const held = await insertElection(db, {
     officeId: council.id,
     kind: 'general',
@@ -595,6 +612,7 @@ describe('the addresses of an office answer and a person answer', () => {
       ],
     });
     expect(office[4]).toMatchObject({
+      unnamedSeats: [{ reason: 'vacant', sourceUrl: null, sourceWithheld: true }],
       lastBallot: {
         electionDateMeta: { sourceUrl: null, sourceWithheld: true },
         people: [

@@ -1095,6 +1095,43 @@ describe('OfficeScreenView', () => {
     }
   });
 
+  it('a seat without a name says why in one line, and its proof is one tap away', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeVacant);
+      const line = screen.getByTestId('office.unnamed-seats-1');
+      expect(line.textContent).toContain('Vacant since Sep 30, 2026');
+      // A known answer is no gap.
+      expect(document.body.textContent).not.toContain('who holds it');
+      expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Who holds it' })).toBeTruthy();
+      fireEvent.click(line);
+      const sheet = screen.getByTestId('office.proof-sheet');
+      expect(sheet.textContent).toContain('wrencounty.example');
+      expect(sheet.textContent).toContain('the seat remains vacant since September 30, 2026');
+      expect(sheet.textContent).toContain('As of Nov 10, 2026');
+      expect(sheet.textContent).toContain('Checked today');
+      cleanup();
+    }
+  });
+
+  it('a council says which seats have no name and why, and counts the ones nobody has an answer for', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeCouncilListed);
+    expect(screen.getByTestId('office.holder-sources-1').textContent).toBe(
+      'List of October 2025, checked today.',
+    );
+    expect(
+      screen.getAllByTestId(/^office\.unnamed-seats-/u).map((line) => line.textContent),
+    ).toEqual([
+      'District 6 Vacant since Sep 30, 2026',
+      'District 7 No one filed, as of Nov 3, 2026',
+    ]);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      '1 holder not known yet',
+    );
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);

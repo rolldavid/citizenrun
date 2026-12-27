@@ -75,15 +75,41 @@ describe('the count of holders not known by kind of office', () => {
       { ...board, seats: 1, bodySize: null, vacantSeatsUpNext: 1, seatsUpNext: 1 },
       split.at,
     );
+    // One seat of three is held and one is vacant by its notice: the third is not known.
+    const answer = {
+      seat_label: null,
+      seats: 1,
+      reason: 'vacant',
+      as_of: '2020-01-01',
+      since: null,
+      other_office_key: null,
+      source_url: 'https://a.test/',
+      quote: 'The seat is vacant.',
+      confidence: 'high' as const,
+      checked_at: '2020-02-01T00:00:00.000Z',
+    };
+    const answered = await office({
+      ...board,
+      seats: 3,
+      bodySize: 3,
+      vacantSeatsUpNext: 1,
+      seatsUpNext: 1,
+      unnamedSeats: [answer],
+    });
+    await holds(answered.id, ['Hal Eight']);
+    const inactive = await office({
+      ...board,
+      unnamedSeats: [{ ...answer, seats: 5, reason: 'body_inactive' }],
+    });
     const retired = await office({ ...board, retiredAt: new Date('2026-01-01T00:00:00.000Z') });
     expect(retired.id).not.toBe('');
 
     const said = await Promise.all(
-      [some, none, tooMany, longOver, split, pair, twin, ward, emptyWard].map(({ id }) =>
-        onThePage(id),
+      [some, none, tooMany, longOver, split, pair, twin, ward, emptyWard, answered, inactive].map(
+        ({ id }) => onThePage(id),
       ),
     );
-    expect(said).toEqual([3, 4, 0, 1, 0, 0, 0, 1, 0]);
+    expect(said).toEqual([3, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0]);
 
     const rows = await holdersNotKnownByKind(db);
     const all = rows.find((row) => row.kind === 'school-board' && row.state === 'all');
@@ -94,14 +120,14 @@ describe('the count of holders not known by kind of office', () => {
           .map(([key, value]) => [key, Number(value)]),
       ),
     ).toEqual({
-      offices: 9,
-      with_line: 4,
-      with_line_pct: 44.4,
+      offices: 11,
+      with_line: 5,
+      with_line_pct: 45.5,
       seats_not_known: said.reduce((sum, each) => sum + each, 0),
       nobody_on_file: 2,
-      some_on_file: 1,
+      some_on_file: 2,
       more_holders_than_seats: 1,
-      size_without_source: 2,
+      size_without_source: 3,
       term_long_over_only: 1,
       size_not_known: 1,
       board_of_several_offices: 3,

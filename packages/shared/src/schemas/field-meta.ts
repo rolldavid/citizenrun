@@ -108,7 +108,10 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
  * confidence, the rule that worked it out and whether another source differs, each named here, so
  * the quotes and whoever the other source names stay behind.
  */
-export function nameProofOf(meta: FieldMeta): NameProof {
+export function nameProofOf(
+  meta: FieldMeta,
+  listDay: Pick<NameProof, 'statedOn' | 'statedBy'> = { statedOn: null, statedBy: null },
+): NameProof {
   return {
     sourceUrl: meta.sourceUrl,
     confidence: meta.confidence,
@@ -118,6 +121,17 @@ export function nameProofOf(meta: FieldMeta): NameProof {
     sourceWithheld: meta.sourceWithheld === true,
     disputed: meta.conflict !== null,
     cadence: meta.cadence ?? null,
+    statedOn: listDay.statedOn,
+    statedBy: listDay.statedBy,
+  };
+}
+
+/** The day of the list a holder's stored proof stands on; both null where the proof has none or does not parse. */
+export function listDayOf(stored: unknown): Pick<NameProof, 'statedOn' | 'statedBy'> {
+  const parsed = FieldMetaRowSchema.safeParse(stored);
+  return {
+    statedOn: parsed.data?.stated_on ?? null,
+    statedBy: parsed.data?.stated_by ?? null,
   };
 }
 

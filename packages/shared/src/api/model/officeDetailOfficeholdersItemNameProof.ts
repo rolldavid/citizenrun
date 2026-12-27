@@ -4,6 +4,7 @@
 import type { Confidence } from './confidence.ts';
 import type { OfficeDetailOfficeholdersItemNameProofCadence } from './officeDetailOfficeholdersItemNameProofCadence.ts';
 import type { OfficeDetailOfficeholdersItemNameProofDerivedRule } from './officeDetailOfficeholdersItemNameProofDerivedRule.ts';
+import type { OfficeDetailOfficeholdersItemNameProofStatedBy } from './officeDetailOfficeholdersItemNameProofStatedBy.ts';
 
 /**
  * @nullable
@@ -24,4 +25,11 @@ export type OfficeDetailOfficeholdersItemNameProof = {
   disputed: boolean;
   /** @nullable */
   cadence: OfficeDetailOfficeholdersItemNameProofCadence;
+  /**
+   * @nullable
+   * @pattern ^\d{4}(-\d{2}){0,2}$
+   */
+  statedOn: string | null;
+  /** @nullable */
+  statedBy: OfficeDetailOfficeholdersItemNameProofStatedBy;
 } | null;

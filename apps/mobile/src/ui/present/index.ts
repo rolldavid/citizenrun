@@ -30,7 +30,15 @@ export {
   presentFieldProof,
   staleDayOf,
 } from './present-field-proof';
-export { besideName, isFromResult, presentNameLine, presentNameProof } from './present-name-proof';
+export {
+  besideName,
+  isFromResult,
+  listAndCheck,
+  oldListLine,
+  oldListOf,
+  presentNameLine,
+  presentNameProof,
+} from './present-name-proof';
 export type { FieldProofBind } from './present-field-proof';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';

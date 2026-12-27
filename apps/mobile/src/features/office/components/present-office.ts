@@ -80,6 +80,7 @@ import {
   formatList,
   noAddressWords,
   isFromResult,
+  oldListOf,
   issueShortName,
   presentDeadlineBlock,
   presentFactMark,
@@ -2131,6 +2132,7 @@ function holderSourceLine(
       confidence: null,
       text,
       reads: [name.meta],
+      list: { statedOn: name.statedOn, statedBy: name.statedBy, old: oldListOf(name, ctx) },
       stale: name.stale,
       // A disputed name is kept apart by its footing; the note of its row says so.
       alone: false,

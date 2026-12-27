@@ -35,6 +35,8 @@ const PROOF: NameProof = {
   cadence: null,
   sourceWithheld: false,
   disputed: false,
+  statedOn: null,
+  statedBy: null,
 };
 
 /** A holder in the middle of a term with every date proved. */

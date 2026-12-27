@@ -155,6 +155,32 @@ describe('the office facts', () => {
     expect(who({ seats: 1, holdersNotKnown: 1 })).toBe('Holder not known yet');
   });
 
+  it('says why a seat has no name in the words of the app', () => {
+    const vacant = {
+      seatLabel: '<Ward 2>',
+      seats: 1,
+      reason: 'vacant' as const,
+      asOf: '2026-11-10',
+      since: null,
+      otherOffice: null,
+      sourceUrl: null,
+      sourceWithheld: false,
+      quote: 'The seat is vacant.',
+      confidence: 'high' as const,
+      checkedAt: '2026-11-15T09:00:00.000Z',
+    };
+    const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
+    expect(who({ seats: 1, unnamedSeats: [vacant] })).toBe('Vacant as of Nov 10, 2026');
+    expect(
+      who({
+        officeholders: [holderFixture(personSummaryFixture)],
+        seats: 3,
+        unnamedSeats: [vacant],
+        holdersNotKnown: 1,
+      }),
+    ).toBe('Fixture Person, &lt;Ward 2&gt;: Vacant as of Nov 10, 2026, 1 holder not known yet');
+  });
+
   it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {
     const who = (over: Partial<OfficeDetail>) =>
       fact('Who held it last', {

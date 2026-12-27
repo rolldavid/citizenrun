@@ -2055,6 +2055,8 @@ describe('the office in depth', () => {
     cadence: null,
     sourceWithheld: false,
     disputed: false,
+    statedOn: null,
+    statedBy: null,
   } as const;
   const RESULT = {
     ...NAME,
@@ -2098,6 +2100,71 @@ describe('the office in depth', () => {
     asOf: '2026-10-02',
     stale: true,
   };
+
+  const LISTED = { ...NAME, statedOn: '2025-10-20', statedBy: 'printed' } as const;
+
+  it('a name on an old list says of which month it is, and the sheet says the day', () => {
+    const { own, opened } = councilOf([{ nameProof: LISTED }]);
+    expect(own[0]?.text).toBe('List of October 2025, checked Nov 13.');
+    expect(opened(own[0]?.onPress).sources[0]).toMatchObject({
+      publisher: 'wrencounty.example',
+      value: 'Named as the holder',
+      checked: 'List dated October 20, 2025. Checked Nov 13, 2026',
+    });
+    const today = { ...LISTED, checkedAt: '2026-11-15T15:00:00.000Z' };
+    expect(councilOf([{ nameProof: today }]).own[0]?.text).toBe(
+      'List of October 2025, checked today.',
+    );
+    const year = { ...today, statedOn: '2025', statedBy: 'file' } as const;
+    const byFile = councilOf([{ nameProof: year }]);
+    expect(byFile.own[0]?.text).toBe('List of 2025, checked today.');
+    expect(byFile.opened(byFile.own[0]?.onPress).sources[0]?.checked).toBe(
+      'File of the list dated 2025. Checked today',
+    );
+    const late = { ...LISTED, stale: true };
+    expect(councilOf([{ nameProof: late }]).own[0]?.text).toBe(
+      'List of October 2025, last confirmed Nov 13.',
+    );
+  });
+
+  it('a list of the last 30 days, of this year alone or of no known day changes nothing on the row', () => {
+    const plain = councilOf([{}]).own[0]?.text;
+    for (const statedOn of ['2026-10-16', '2026-10', '2026', null]) {
+      const nameProof = {
+        ...NAME,
+        statedOn,
+        statedBy: statedOn === null ? null : 'printed',
+      } as const;
+      expect(councilOf([{ nameProof }]).own[0]?.text, String(statedOn)).toBe(plain);
+    }
+    const old = councilOf([{ nameProof: { ...LISTED, statedOn: '2026-10-15' } }]);
+    expect(old.own[0]?.text).toBe('List of October 2026, checked Nov 13.');
+    // An answer of a server from before the list day was sent has neither key.
+    const before = Object.fromEntries(
+      Object.entries(NAME).filter(([key]) => !key.startsWith('stated')),
+    );
+    const { own, opened } = councilOf([
+      { nameProof: before as NonNullable<OfficeDetail['officeholders'][number]['nameProof']> },
+    ]);
+    expect(own[0]?.text).toBe(plain);
+    expect(opened(own[0]?.onPress).sources[0]?.checked).toBe('Checked Nov 13, 2026');
+  });
+
+  it('holders of one old list share its line, and a list of another month has its own', () => {
+    const all = councilOf([{ nameProof: LISTED }, { nameProof: LISTED }]);
+    expect(all.text).toEqual(['List of October 2025, checked Nov 13.']);
+    expect(all.opened(all.shared[0]?.onPress).sources[0]?.checked).toBe(
+      'List dated October 20, 2025. Checked Nov 13, 2026',
+    );
+    const june = { ...LISTED, statedOn: '2025-06' };
+    const two = councilOf([{ nameProof: LISTED }, { nameProof: LISTED }, { nameProof: june }]);
+    expect(two.text).toEqual(['List of October 2025, checked Nov 13. 2 of 3 names.']);
+    expect(two.own.map((line) => line?.text ?? null)).toEqual([
+      null,
+      null,
+      'List of June 2025, checked Nov 13.',
+    ]);
+  });
 
   it('a name worked out from a result says so, and is never said to be named as the holder', () => {
     const { own, shared, rows, opened } = councilOf([{ nameProof: RESULT }]);
@@ -2310,6 +2377,8 @@ describe('the office in depth', () => {
           cadence: null,
           sourceWithheld: false,
           disputed: false,
+          statedOn: null,
+          statedBy: null,
         },
       },
     }));

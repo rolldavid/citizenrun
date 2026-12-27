@@ -93,6 +93,8 @@ describe("the proof of a holder's name", () => {
       cadence: null,
       sourceWithheld: false,
       disputed: false,
+      statedOn: null,
+      statedBy: null,
     };
     expect((await officeAt(office.id)).officeholders[0]?.nameProof).toEqual(proof);
     expect((await personAt(slug)).seats[0]?.nameProof).toEqual(proof);

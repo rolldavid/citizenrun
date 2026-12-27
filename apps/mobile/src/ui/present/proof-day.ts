@@ -13,7 +13,7 @@ export type ProofCtx = CardContext & { zone?: string | null };
 const DAY_ALONE = /^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.0+)?Z)?$/u;
 
 /** The current day of the office; the UTC day where its zone is not known. */
-function currentDay(ctx: ProofCtx): string {
+export function currentDay(ctx: ProofCtx): string {
   return typeof ctx.zone === 'string'
     ? localDateTimeIn(ctx.zone, ctx.now).date
     : ctx.now.toISOString().slice(0, 10);

@@ -875,6 +875,8 @@ const NAME_PROOF: NameProof = {
   cadence: null,
   sourceWithheld: false,
   disputed: false,
+  statedOn: null,
+  statedBy: null,
 };
 
 // The term end disagrees with a second source, which is kept beside it (D-944).
@@ -1111,6 +1113,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
     },
   ],
   holdersNotKnown: 0,
+  unnamedSeats: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {

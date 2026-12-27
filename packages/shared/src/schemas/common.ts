@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ConfidenceSchema, DERIVED_RULES, IsoDateSchema } from '../bundle/common.ts';
+import { ConfidenceSchema, DERIVED_RULES, IsoDateSchema, STATED_BY } from '../bundle/common.ts';
 import type { DerivedRule } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import { ERROR_CODES, FIELD_CODES } from '../errors.ts';
@@ -168,6 +168,9 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
   })
   .meta({ id: 'FieldMeta' });
 
+/** A year, a month or a day: `2025`, `2025-10` or `2025-10-20`. */
+export const PartDayTextSchema = z.string().regex(/^\d{4}(-\d{2}){0,2}$/);
+
 /**
  * Where a holder's name was read (D-1140): the page, the day, how sure it is, and whether it was
  * worked out or is disputed. It has no quote, and no key says that one is stored: a quote can hold
@@ -187,6 +190,10 @@ export const NameProofSchema = z.object({
   disputed: z.boolean(),
   /** As FieldMeta's; null where that has none. */
   cadence: z.enum(CHECK_CADENCES).nullable(),
+  /** The day of the list the name stands on, as exactly as it is stated: a year, a month or a day; null when it is not known. */
+  statedOn: PartDayTextSchema.nullable(),
+  /** What says that day: the list, or the file it is in, which can only be younger; null without it. */
+  statedBy: z.enum(STATED_BY).nullable(),
 });
 
 export type NameProof = z.infer<typeof NameProofSchema>;

@@ -273,6 +273,7 @@ export const officeDetailFixture: OfficeDetail = {
   electorContests: [],
   officeholders: [],
   holdersNotKnown: 0,
+  unnamedSeats: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {

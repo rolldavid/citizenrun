@@ -188,15 +188,17 @@ function boardSection(office: OfficeDetail): OfficeSection {
   );
 }
 
-/** The holders. A seat known to be vacant is a fact, not a gap. */
+/** The holders. A seat known to be vacant is a fact, not a gap, and so is why a seat has no name. */
 function holdersSection(office: OfficeDetail): OfficeSection {
+  const answered = (sentOrNull(office.unnamedSeats)?.length ?? 0) > 0;
   return section('holders', [
     entry(office.officeholders.length > 0, 'officeholders', null),
     entry(
       office.openSeat === 'vacant',
       'vacant',
-      office.officeholders.length > 0 ? null : 'holder',
+      office.officeholders.length > 0 || answered ? null : 'holder',
     ),
+    entry(answered, 'unnamedSeats', null),
   ]);
 }
 

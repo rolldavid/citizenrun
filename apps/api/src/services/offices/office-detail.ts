@@ -6,6 +6,7 @@ import {
   fieldFamily,
   fieldMetaEntries,
   mayLinkContact,
+  listDayOf,
   nameProofOf,
   NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
@@ -154,6 +155,8 @@ export type OfficeDetailInput = {
   leaving: ReadonlyMap<string, OfficeDetail['officeholders'][number]['leaving']>;
   /** How many seats have a holder nobody can name (seatsWithHolderNotKnown). */
   holdersNotKnown: number;
+  /** Why seats have no name (unnamedSeatsOf). */
+  unnamedSeats: OfficeDetail['unnamedSeats'];
   /** loadIncomingWinners' answer for the office (D-1134). */
   incomingWinners: OfficeDetail['incomingWinners'];
   /** loadLastBallot's answer for the office. */
@@ -438,7 +441,7 @@ export function holderNameProof(
         government: read.governmentSites ?? [],
       })
         ? null
-        : nameProofOf(meta),
+        : nameProofOf(meta, listDayOf((stored as Record<string, unknown>).person)),
     invalid,
   };
 }
@@ -460,6 +463,8 @@ export type SeatsNotKnownInput = {
   sharesBody: boolean;
   /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
   vacancies: number | null;
+  /** The seats an answer on file speaks of (answeredSeats). */
+  answered?: { vacant: number; other: number };
   /** The different people listed as holding the office. */
   holders: number;
   /** The holders no longer listed: their term ended too long ago (D-1111). */
@@ -467,18 +472,18 @@ export type SeatsNotKnownInput = {
 };
 
 /**
- * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
- * vacancies a source states, never below 0. It is counted where the number of seats is known and not
- * held (HELD_BOARD_SIZES), for an office of one seat, also one of a board split over several offices
- * (D-1153), and for an office that is the whole body. Elsewhere only the seats whose last holder's
- * term ended too long ago count (D-1111). Whoever is elected and does not sit yet is no holder. 0
- * once the government has ended.
+ * How many seats have a holder nobody can name (D-1140): the seats less the holders listed, the
+ * vacancies a source states and the seats whose missing name has an answer on file, never below 0. It
+ * is counted where the number of seats is known and not held (HELD_BOARD_SIZES), for an office of one
+ * seat, also one of a board split over several offices (D-1153), and for an office that is the whole
+ * body. Elsewhere only the seats whose last holder's term ended too long ago count (D-1111). Whoever is
+ * elected and does not sit yet is no holder. 0 once the government has ended.
  */
 export function seatsWithHolderNotKnown(
   input: SeatsNotKnownInput,
   held: ReadonlySet<string> = HELD_BOARD_SIZES,
 ): number {
-  const { office } = input;
+  const { office, answered = { vacant: 0, other: 0 } } = input;
   if (office.endedOn !== null) {
     return 0;
   }
@@ -489,9 +494,11 @@ export function seatsWithHolderNotKnown(
   const sizeHeld =
     held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
   if (office.placeholder || !office.seatsKnown || !countsItsSeats || sizeHeld) {
-    return input.termLongOver;
+    return Math.max(0, input.termLongOver - answered.vacant - answered.other);
   }
-  return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
+  // A vacancy the count states and one with an answer may be the same seat.
+  const vacant = Math.max(input.vacancies ?? 0, answered.vacant);
+  return Math.max(0, office.seats - input.holders - vacant - answered.other);
 }
 
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
@@ -629,6 +636,7 @@ export function buildOfficeDetail(
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     holdersNotKnown: input.holdersNotKnown,
+    unnamedSeats: input.unnamedSeats,
     incomingWinners: input.incomingWinners,
     // Of an ended government its results stay, not a ballot still waiting for one (D-1111).
     lastBallot: summary.endedOn === null ? input.lastBallot : null,

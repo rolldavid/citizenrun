@@ -15,7 +15,8 @@ begin transaction read only;
 set local statement_timeout = '120s';
 with office as (
   select o.id, o.office_type_id as kind, o.state::text as state, o.seats,
-         coalesce(o.vacant_seats_up_next, 0) as vacancies,
+         -- A vacancy the count states and one with an answer may be the same seat.
+         greatest(coalesce(o.vacant_seats_up_next, 0), a.vacant) as vacancies, a.vacant, a.other,
          not o.placeholder and o.seats_known as size_known,
          -- One seat is counted by itself. Several are where the office is the whole body: another
          -- office of the type and the government may fill seats of the same one.
@@ -32,6 +33,14 @@ with office as (
   cross join lateral (
     select (now() at time zone coalesce(j.timezone, 'America/New_York'))::date as today
   ) t
+  cross join lateral (
+    -- The seats whose missing name has an answer on file.
+    select coalesce(sum((s.item ->> 'seats')::int) filter (where s.item ->> 'reason' = 'vacant'), 0)::int
+             as vacant,
+           coalesce(sum((s.item ->> 'seats')::int) filter (where s.item ->> 'reason' <> 'vacant'), 0)::int
+             as other
+    from jsonb_array_elements(coalesce(o.unnamed_seats, '[]')) as s (item)
+  ) a
   where o.retired_at is null and (j.ended_on is null or j.ended_on > t.today)
 ), taken_down as (
   select p.id
@@ -53,8 +62,8 @@ with office as (
          o.size_known and o.counts_its_seats as counted,
          coalesce(h.shown, 0) as shown,
          case when o.size_known and o.counts_its_seats
-              then greatest(0, o.seats - coalesce(h.shown, 0) - o.vacancies)
-              else coalesce(h.long_over, 0) end as not_known
+              then greatest(0, o.seats - coalesce(h.shown, 0) - o.vacancies - o.other)
+              else greatest(0, coalesce(h.long_over, 0) - o.vacant - o.other) end as not_known
   from office o
   left join holder h on h.id = o.id
 )

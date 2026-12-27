@@ -12671,6 +12671,24 @@
                         "yearly",
                         null
                       ]
+                    },
+                    "statedOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+                    },
+                    "statedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "printed",
+                        "file",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -12681,7 +12699,9 @@
                     "derivedRule",
                     "sourceWithheld",
                     "disputed",
-                    "cadence"
+                    "cadence",
+                    "statedOn",
+                    "statedBy"
                   ]
                 },
                 "termEndedOn": {
@@ -12837,6 +12857,114 @@
           "holdersNotKnown": {
             "type": "integer",
             "minimum": 0
+          },
+          "unnamedSeats": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "seatLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "vacant",
+                    "too_few_filed",
+                    "moved_to_other_office",
+                    "list_names_nobody",
+                    "elected_not_named",
+                    "tie",
+                    "held_by_other_office",
+                    "not_elected",
+                    "body_inactive",
+                    "other_unit_does_it",
+                    "state_runs_it",
+                    "chosen_by_landowners"
+                  ]
+                },
+                "asOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+                },
+                "since": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+                },
+                "otherOffice": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "title"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sourceWithheld": {
+                  "type": "boolean"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "seatLabel",
+                "seats",
+                "reason",
+                "asOf",
+                "since",
+                "otherOffice",
+                "sourceUrl",
+                "sourceWithheld",
+                "quote",
+                "confidence",
+                "checkedAt"
+              ]
+            },
+            "minItems": 1
           },
           "incomingWinners": {
             "type": [
@@ -13217,6 +13345,7 @@
           "electorContests",
           "officeholders",
           "holdersNotKnown",
+          "unnamedSeats",
           "incomingWinners",
           "lastBallot",
           "payYears",
@@ -15284,6 +15413,24 @@
                         "yearly",
                         null
                       ]
+                    },
+                    "statedOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+                    },
+                    "statedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "printed",
+                        "file",
+                        null
+                      ]
                     }
                   },
                   "required": [
@@ -15294,7 +15441,9 @@
                     "derivedRule",
                     "sourceWithheld",
                     "disputed",
-                    "cadence"
+                    "cadence",
+                    "statedOn",
+                    "statedBy"
                   ]
                 },
                 "current": {

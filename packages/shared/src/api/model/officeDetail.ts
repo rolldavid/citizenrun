@@ -43,6 +43,7 @@ import type { OfficeDetailOutline } from './officeDetailOutline.ts';
 import type { OfficeDetailPayYearsItem } from './officeDetailPayYearsItem.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailRankInputs } from './officeDetailRankInputs.ts';
+import type { OfficeDetailUnnamedSeatsItem } from './officeDetailUnnamedSeatsItem.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
 import type { OfficeDetailVotesBasis } from './officeDetailVotesBasis.ts';
 import type { OfficeLastResult } from './officeLastResult.ts';
@@ -225,6 +226,11 @@ export interface OfficeDetail {
   officeholders: OfficeDetailOfficeholdersItem[];
   /** @minimum 0 */
   holdersNotKnown: number;
+  /**
+   * @minItems 1
+   * @nullable
+   */
+  unnamedSeats: OfficeDetailUnnamedSeatsItem[] | null;
   /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */

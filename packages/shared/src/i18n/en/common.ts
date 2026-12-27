@@ -325,6 +325,13 @@ export const common = {
     checked: 'Checked {{date}}',
     checkedToday: 'Checked today',
     lastConfirmed: 'Last confirmed {{date}}',
+    // The names stand on a list of an earlier month or year: its day first, then the day it was read.
+    listToday: 'List of {{list}}, checked today.',
+    listChecked: 'List of {{list}}, checked {{date}}.',
+    listConfirmed: 'List of {{list}}, last confirmed {{date}}.',
+    // In the sheet, over the day of the check: what states the day of the list, the list or its file.
+    listPrinted: 'List dated {{date}}. {{checked}}',
+    listFile: 'File of the list dated {{date}}. {{checked}}',
     checkedRange: 'Checked {{from}} to {{to}}.',
     checkedDays: 'Checked {{from}} to {{to}}',
     noSource: 'A default value with no source yet',
