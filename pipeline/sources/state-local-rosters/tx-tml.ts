@@ -614,7 +614,7 @@ export function parseTmlProfilePage(
 
   const $ = load(html);
   const snapshotContainer = $('#ste_container_ciOrgProfileSnapshotIQA');
-  const snapshotScope = snapshotContainer.length > 0 ? snapshotContainer : $.root();
+  const snapshotScope = snapshotContainer.length > 0 ? snapshotContainer : $(':root');
   const profileSection = snapshotScope.find('section').first();
   const headerH1 =
     profileSection.find('header.profile-header h1, h1').first().text() ||

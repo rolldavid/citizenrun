@@ -13,7 +13,7 @@ import { rowCarriesContact } from './types.ts';
 import { containsPii } from './unopposed-winners.ts';
 
 function item(x: number, y: number, str: string) {
-  return { x, y, str };
+  return { x, y, width: 0, str };
 }
 
 const CANCELED_HTML_FIXTURE = `<!doctype html>

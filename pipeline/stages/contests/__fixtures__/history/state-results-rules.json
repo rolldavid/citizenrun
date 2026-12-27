@@ -2990,6 +2990,146 @@
       "jurisdiction_text": "Marin County",
       "county_fips": "06041",
       "key": "CA|census:940120|district-attorney|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Superintendent of Schools",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|school-superintendent|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "3rd District Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-commission|3"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Judge of the Superior Court, Office No. 5",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|trial-judge|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-assessor|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Auditor-Controller",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Treasurer-Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-treasurer|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-clerk|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Sheriff-Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|sheriff|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Public Administrator",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|district-attorney|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Board of Supervisors, District 3",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-commission|3"
     }
   ],
   "unplaced": [

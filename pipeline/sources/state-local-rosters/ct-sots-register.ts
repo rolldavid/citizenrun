@@ -1285,11 +1285,18 @@ export function parseCtEmsElection(input: {
       contests.set(contestKey, accum);
     }
 
-    const party =
-      normalizeCtBallotParty(params.partyNameOverride ?? null) ??
-      (params.partyId ? (partiesById.get(params.partyId) ?? null) : null) ??
-      cand?.party ??
-      null;
+    let party: string | null = normalizeCtBallotParty(params.partyNameOverride ?? null);
+    if (
+      party === null &&
+      params.partyId !== undefined &&
+      params.partyId !== null &&
+      params.partyId !== ''
+    ) {
+      party = partiesById.get(params.partyId) ?? null;
+    }
+    if (party === null && cand !== undefined) {
+      party = cand.party;
+    }
 
     // Sum fusion cross-endorsement votes under one candidate identity per contest.
     const existing = accum.byCandidate.get(exactKey);

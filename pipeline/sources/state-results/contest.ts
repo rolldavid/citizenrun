@@ -647,7 +647,9 @@ function officeOf(
         const officesWithSeats = inventory.offices.map((ref) => {
           if (ref.seats !== undefined) return ref;
           const parsedOffice = parse.offices.find((o) => o.slug === ref.slug);
-          return parsedOffice === undefined ? ref : { ...ref, seats: parsedOffice.seats };
+          return parsedOffice === undefined || parsedOffice.seats === null
+            ? ref
+            : { ...ref, seats: parsedOffice.seats };
         });
         const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
           ...inventory,

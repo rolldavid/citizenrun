@@ -163,7 +163,7 @@ export function resolveContestMagnitude(input: {
   readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
-  readonly seatKey?: string | null;
+  readonly seatKey?: string | null | undefined;
 }): number | null {
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
     return input.tally.magnitude;
@@ -196,7 +196,7 @@ export function tallyToResult(input: {
   readonly electionDate: string;
   readonly kind: ElectionKind;
   readonly party: string | null;
-  readonly seatKey?: string | null;
+  readonly seatKey?: string | null | undefined;
   readonly magnitude: number | null;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
@@ -209,7 +209,7 @@ export function tallyToResult(input: {
    * all votes cast (`votes * 2 > total`); otherwise no candidate is marked winner and the race goes to
    * the November runoff.
    */
-  readonly requireMajority?: boolean;
+  readonly requireMajority?: boolean | undefined;
 }): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
   let effectiveTally = input.tally;
   if (isJointGovernorTicketContest(input.tally.contestName)) {

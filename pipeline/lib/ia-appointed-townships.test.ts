@@ -62,6 +62,7 @@ describe('Iowa appointed townships and TIGER COUSUB units', () => {
         county_overrides: [],
         source_url: 'https://www.iana.org/time-zones',
         quote: 'Central Time',
+        citation: 'IANA tzdb',
       },
     ]);
     const checkedAt = '2026-12-26T00:00:00.000Z';

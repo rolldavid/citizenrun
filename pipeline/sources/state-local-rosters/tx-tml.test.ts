@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -511,16 +512,13 @@ describe('tx-tml cookie-free city profile reader', () => {
         seenTransient.push(req.transientStream === true);
         const entry = pages[req.url];
         if (entry === undefined) {
-          return { kind: 'error', status: 404, attempts: 1, error: 'not found' };
+          return { kind: 'error', status: 404, reason: 'http_status' };
         }
         if (entry.status !== 200) {
-          return { kind: 'error', status: entry.status, attempts: 1, error: 'http error' };
+          return { kind: 'error', status: entry.status, reason: 'http_status' };
         }
         const payload = Buffer.from(entry.body, 'utf8');
-        const chunks = (async function* () {
-          await Promise.resolve();
-          yield payload;
-        })();
+        const chunks = Readable.from([payload]);
         const action = await consumer(chunks, {
           status: 200,
           finalUrl: req.url,

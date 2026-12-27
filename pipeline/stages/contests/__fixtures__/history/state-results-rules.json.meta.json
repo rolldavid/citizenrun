@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "74fd6411eb482591d0733ef0706a55d2a8507050075983f7b3e3f8b84ff792d7",
+  "sha256": "76089119e19fc167ac01d23d67ab7a8fb5cb591ed15854b37440f597269c6e0a",
   "contentType": "application/json",
   "description": "Local contest title samples across state and county results feeds paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
