@@ -28,7 +28,7 @@ const COUNTY: ElectionOfficeRowProps = {
     name: 'County elections office, see the source',
     publisher: 'elections.wren.example',
     url: PAGE,
-    checked: 'Checked Dec 20, 2026.',
+    checked: 'Checked Sun, Dec 20, 2026.',
   },
   onOpenContact: () => Promise.resolve('opened'),
   testID: 'gallery.election-office-row',
