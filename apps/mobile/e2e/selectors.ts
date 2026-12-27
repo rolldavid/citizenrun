@@ -128,6 +128,7 @@ export const SELECTORS = {
     addText: 'post.add-text',
     cropConfirm: 'post.crop-confirm',
     strip: 'post.strip',
+    stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),
     // The details stage.
     captionField: 'post.caption-field',
     tagRow: 'post.tag-row',

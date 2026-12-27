@@ -466,9 +466,9 @@ export function Pressable({
     picture === undefined ? (
       control
     ) : (
-      <View>
+      <View style={stretch ? STRETCH : null}>
         <Animated.View
-          style={moves ? motion.style : null}
+          style={[stretch ? STRETCH : null, moves ? motion.style : null]}
           aria-hidden={true}
           accessibilityElementsHidden={true}
           importantForAccessibility="no-hide-descendants"

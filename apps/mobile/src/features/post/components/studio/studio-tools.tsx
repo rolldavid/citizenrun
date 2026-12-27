@@ -286,7 +286,7 @@ export function PictureTools({
           {slide.kind === 'photo' ? (
             <StageTool
               label={t('post:studio.zoom')}
-              glyph="search"
+              glyph="expand"
               on="picture"
               open={tray === 'zoom'}
               onPress={() => {

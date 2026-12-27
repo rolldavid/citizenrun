@@ -379,7 +379,7 @@ function EditStage({
             contentContainerStyle={{
               // On a tall phone the slides stand in the middle of the room under the picture.
               flexGrow: 1,
-              justifyContent: phone && box === null ? 'center' : 'flex-start',
+              justifyContent: phone && written === null ? 'center' : 'flex-start',
               paddingTop: space.x3,
               paddingHorizontal: inset,
               paddingBottom: phone ? space.x2 + (riding ? 0 : bottom) : space.x4,

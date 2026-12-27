@@ -752,7 +752,6 @@ export function SlideCanvas({
           )}
           {selected === null || shown.degrees === null || shown.touch ? null : (
             <DegreeChip
-              place={selected.place}
               text={t('post:studio.degrees', { degrees: shown.degrees })}
               snapped={shown.turnSnapped}
             />

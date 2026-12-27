@@ -163,7 +163,9 @@ const DISC: ViewStyle = {
 };
 const CHIP: ViewStyle = {
   position: 'absolute',
-  width: size.target * 2,
+  top: space.x3,
+  left: 0,
+  right: 0,
   alignItems: 'center',
 };
 const CHIP_FILL: ViewStyle = {
@@ -171,9 +173,6 @@ const CHIP_FILL: ViewStyle = {
   paddingVertical: space.x1,
   paddingHorizontal: space.x3,
 };
-/** From the box's centre to the chip that shows its angle. */
-const CHIP_AWAY = size.target + space.x6;
-
 /** A line across the canvas that the box under the hand is on, with its keyline beside it. */
 export function Guide({
   axis,
@@ -201,30 +200,11 @@ export function Guide({
   );
 }
 
-/** The angle of a box while it is turned; in brand while the turn is snapped. */
-export function DegreeChip({
-  place,
-  text,
-  snapped,
-}: {
-  place: BoxPlace;
-  text: string;
-  snapped: boolean;
-}): JSX.Element {
+/** The angle of a box while it is turned, at the head of the slide; in brand while it is snapped. */
+export function DegreeChip({ text, snapped }: { text: string; snapped: boolean }): JSX.Element {
   const theme = useTheme();
-  const above = place.y > 2 * CHIP_AWAY;
   return (
-    <View
-      style={[
-        CHIP,
-        {
-          left: place.x - size.target,
-          top: place.y + (above ? -CHIP_AWAY : CHIP_AWAY) - space.x3,
-        },
-      ]}
-      pointerEvents="none"
-      aria-hidden={true}
-    >
+    <View style={CHIP} pointerEvents="none" aria-hidden={true}>
       <View
         style={[
           CHIP_FILL,

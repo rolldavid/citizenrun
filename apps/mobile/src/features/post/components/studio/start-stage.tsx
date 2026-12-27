@@ -32,7 +32,7 @@ const FAN = {
   turn: 12,
 };
 /** On a phone the card is narrower, and so is its fan. */
-const FAN_SMALL = 0.72;
+const FAN_SMALL = 0.64;
 
 const TILE: ViewStyle = { position: 'absolute', overflow: 'hidden', borderRadius: radius.tile };
 const PLAY_PLACE: ViewStyle = {

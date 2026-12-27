@@ -125,8 +125,10 @@ export function SizeRail({
           <Svg width={WIDE} height={tall} aria-hidden={true}>
             <Path
               d={`M 0 0 H ${String(WIDE)} L ${String(WIDE / 2)} ${String(tall)} Z`}
-              fill={theme.color.mediaControlBg}
-              stroke={theme.color.onMediaControl}
+              // Light on any picture, with the dark line that holds it on a light one.
+              fill={fixed.studioLine}
+              fillOpacity={opacity.mediaControl}
+              stroke={fixed.studioLineKey}
               strokeOpacity={opacity.studioSheer}
             />
           </Svg>
