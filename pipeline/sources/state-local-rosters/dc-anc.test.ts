@@ -310,7 +310,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       today: '2027-01-04',
       checkedAt: '2027-01-04T12:00:00.000Z',
       dcAncTurnover: {
-        certifiedWinners: new Map([['1A01', person(row.name)]]),
+        certifiedWinners: new Map([['1A01', person(row.name ?? '')]]),
         priorHolders: new Map(),
       },
       rows: [{ ...row, read_on: '2027-01-03' }],

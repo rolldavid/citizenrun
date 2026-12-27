@@ -1100,9 +1100,12 @@ function extractHtmlOrPdfLeaders(
         nonMemberExcluded += 1;
         continue;
       }
-      const hit = matchLeaderMember(inline.candidateName, source.chamberKind, roster, {
-        surnameOnly: source.surnameOnly,
-      });
+      const hit = matchLeaderMember(
+        inline.candidateName,
+        source.chamberKind,
+        roster,
+        source.surnameOnly !== undefined ? { surnameOnly: source.surnameOnly } : {},
+      );
       if (hit !== null) {
         const key = `${hit.personKey}|${inline.rawTitle.toLowerCase()}`;
         if (!seen.has(key)) {
@@ -1163,9 +1166,12 @@ function extractHtmlOrPdfLeaders(
       // Skip intervening party or district tags like "R", "D", "District 78"
       if (/^(?:[RDI]|District\s+\d+|Senator|Representative)$/iu.test(cand)) continue;
       if (firstCandidate === '') firstCandidate = cand;
-      const hit = matchLeaderMember(cand, source.chamberKind, roster, {
-        surnameOnly: source.surnameOnly,
-      });
+      const hit = matchLeaderMember(
+        cand,
+        source.chamberKind,
+        roster,
+        source.surnameOnly !== undefined ? { surnameOnly: source.surnameOnly } : {},
+      );
       if (hit !== null) {
         matched = hit;
         break;
@@ -1267,9 +1273,12 @@ export function parseChamberLeaders(
         nonMemberExcluded += 1;
         continue;
       }
-      const hit = matchLeaderMember(pair.candidateName, source.chamberKind, indexed, {
-        surnameOnly: source.surnameOnly,
-      });
+      const hit = matchLeaderMember(
+        pair.candidateName,
+        source.chamberKind,
+        indexed,
+        source.surnameOnly !== undefined ? { surnameOnly: source.surnameOnly } : {},
+      );
       if (hit === null) {
         if (
           source.exOfficioLtGov &&
@@ -1385,7 +1394,9 @@ export function derivePresidingOfficer(
     observedOn: opts.observedOn,
     pageSession: parsed.pageSession,
     pageHash: parsed.pageHash,
-    previousSessionHash: opts.previousSessionHash,
+    ...(opts.previousSessionHash !== undefined
+      ? { previousSessionHash: opts.previousSessionHash }
+      : {}),
   });
 }
 

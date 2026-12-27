@@ -2076,10 +2076,7 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       ['Board Members - Citizens Advisory Board', 'Board Members'],
       ['Advisory Board - Fixture District', 'Advisory Board'],
     ] as const) {
-      const read = page(
-        makeStreamlineBoard(title, heading),
-        'https://fixture.specialdistrict.org/board-members',
-      );
+      const read = page(makeStreamlineBoard(title, heading));
       expect(read.members, `${title} / ${heading}`).toEqual([]);
     }
 
@@ -2094,7 +2091,7 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
         </div></section>
       </main></body>
     </html>`;
-    const numbered = page(numberedHtml, 'https://fixturewater.specialdistrict.org/board-members');
+    const numbered = page(numberedHtml);
     expect(numbered.family).toBe('streamline');
     expect(summary(numbered).map((m) => [m.name, m.seat, m.end])).toEqual([
       ['Avery Quill', 'Position 1', '2027-06-30'],

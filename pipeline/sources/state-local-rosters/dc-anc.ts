@@ -632,7 +632,7 @@ export async function loadDcAncTurnoverContext(
   ctx: Partial<Pick<RunContext, 'bucket' | 'log'>>,
 ): Promise<AncTurnoverContext | null> {
   if (ctx.bucket === undefined || ctx.log === undefined) return null;
-  const readyCtx = { bucket: ctx.bucket, log: ctx.log };
+  const readyCtx = ctx as RunContext;
   const [results, offices, decSnapshot, currentStored] = await Promise.all([
     loadStageRows(readyCtx, 's07-results', 'DC', 'results', BResultSchema),
     loadStageRows(readyCtx, 's04-expand', 'DC', 'offices', BOfficeSchema),

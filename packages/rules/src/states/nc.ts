@@ -958,8 +958,7 @@ function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   }
   const derived = cycleOf(office, undefined);
   if (derived !== undefined) {
-    const elected = inCycle(derived, year);
-    return { elected, citation: elected ? derived.citation : null };
+    return { elected: inCycle(derived, year), citation: null };
   }
   return { elected: oddMunicipalYear(year), citation: null };
 }

@@ -5,7 +5,7 @@
   "contentType": "text/html",
   "originalSha256": "5a2c05f1de4bd02675369bb6cb68d340f1ee0ddc85925f233eecf43f10924435",
   "transformations": [
-    "kept the page election heading (h1, h3) and outer wrapper card with the 14 Breathitt, Rowan, and Magoffin county/municipal race cards plus 1 statewide U.S. Senate card and 1 Jackson County card for scope-filtering tests",
+    "kept the page election heading (h1, h3) and outer wrapper card with the 14 Breathitt, Rowan, and Magoffin county/municipal race cards plus 1 statewide U.S. Senate card and 1 Jackson County",
     "removed site chrome, scripts, styles, and the other 231 race cards"
   ]
 }

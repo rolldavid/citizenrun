@@ -98,7 +98,10 @@ const rules = [
     fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
   })),
 ];
-const wvOfficeByKey = new Map(wvOffices.map((s) => [s.key, s]));
+const wvOfficeByKey: ReadonlyMap<string, (typeof wvOffices)[number]> = new Map<
+  string,
+  (typeof wvOffices)[number]
+>(wvOffices.map((s) => [s.key, s]));
 const caCountyByKey = new Map<string, CaCountySource>(caCountySources.map((s) => [s.key, s]));
 const known = new Map(rules.map((s) => [s.key, s]));
 export const singleCountySource = (key: string) => key === SC_DIRECTORY.key || known.has(key);

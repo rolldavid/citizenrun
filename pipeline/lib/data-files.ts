@@ -2588,7 +2588,6 @@ export const WinnerHoldEntrySchema = z
     district_key: SourceKeySchema.optional(),
     title_pattern: text(200).optional(),
     winner_name: text(200),
-    election_date: CalendarDateSchema,
     effective_on: CalendarDateSchema.optional(),
     election_date: CalendarDateSchema.nullable(),
     recalled_on: CalendarDateSchema.optional(),

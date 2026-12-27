@@ -431,6 +431,7 @@ describe('the four joins match on each pilot state fixture', () => {
     const mk = (pid6: string, unit_name: string) =>
       ({
         pid6,
+        state: 'IN',
         unit_name,
         web_address: null,
         fips_place: '00000',
@@ -448,7 +449,9 @@ describe('the four joins match on each pilot state fixture', () => {
     ];
 
     // On December 31, 2026: Richland Township still exists; Carroll and Johnson mergers are active.
-    const onDec31 = applyUnitOverrides(townships, overrides, '2026-12-31');
+    const onDec31 = applyUnitOverrides(townships, overrides, '2026-12-31').filter(
+      (r) => r.state === 'IN',
+    );
     expect(onDec31.map((r) => [r.pid6, r.unit_name])).toEqual([
       ['164024', 'TOWNSHIP OF RICHLAND'],
       ['225541', 'Tri-Township'],
@@ -457,7 +460,9 @@ describe('the four joins match on each pilot state fixture', () => {
     ]);
 
     // On January 1, 2027: Richland Township ceases to exist; 9 listed units become 3 merged units.
-    const onJan1 = applyUnitOverrides(townships, overrides, '2027-01-01');
+    const onJan1 = applyUnitOverrides(townships, overrides, '2027-01-01').filter(
+      (r) => r.state === 'IN',
+    );
     expect(onJan1.map((r) => [r.pid6, r.unit_name])).toEqual([
       ['225541', 'Tri-Township'],
       ['163949', 'Franklin Union Needham Township'],
