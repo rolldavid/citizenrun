@@ -1,6 +1,8 @@
+import { Readable } from 'node:stream';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   classifyDirectoryRole,
   matchCanonicalRowOfficer,
@@ -10,7 +12,12 @@ import type { BodyOffice } from '../../stages/local/bodies.ts';
 import {
   TX_APPRAISAL_CAD_PAGES,
   TX_APPRAISAL_DIRECTORS,
+  TX_APPRAISAL_TRUEPRODIGY_MEMBERS_URL,
+  TX_APPRAISAL_TRUEPRODIGY_OFFICES,
+  TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL,
   parseTxAppraisalCadPage,
+  parseTxAppraisalTrueProdigyJson,
+  readTxAppraisalDirectors,
 } from './tx-appraisal-directors.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'tx-appraisal-directors');
@@ -27,12 +34,20 @@ function pageFor(county: string) {
   return found;
 }
 
+function tpOfficeFor(office: string) {
+  const found = TX_APPRAISAL_TRUEPRODIGY_OFFICES.find((o) => o.office === office);
+  if (found === undefined) throw new Error(`missing TrueProdigy config for ${office}`);
+  return found;
+}
+
 describe('tx-appraisal-directors CAD board page parser', () => {
-  it('extracts elected-only directors across all 13 verified county CAD fixtures', async () => {
+  it('extracts elected-only directors across all 15 verified county CAD HTML fixtures', async () => {
     const expectations: readonly (readonly [string, string, number, readonly (string | null)[]])[] =
       [
         ['Angelina', 'angelina.html', 3, [null, null, null]],
+        ['Bastrop', 'bastrop.html', 3, ['Place 1', 'Place 2', 'Place 3']],
         ['Brazos', 'brazos.html', 3, ['Place 1', 'Place 2', 'Place 3']],
+        ['Cameron', 'cameron.html', 3, [null, null, null]],
         ['Comal', 'comal.html', 3, ['Place 1', 'Place 2', 'Place 3']],
         ['Dallas', 'dallas.html', 3, ['Place 1', 'Place 2', 'Place 3']],
         ['Ector', 'ector.html', 3, ['Place 1', 'Place 2', 'Place 3']],
@@ -46,6 +61,8 @@ describe('tx-appraisal-directors CAD board page parser', () => {
         ['Orange', 'orange.html', 3, [null, null, null]],
         ['Tarrant', 'tarrant.html', 3, ['Place 1', 'Place 2', 'Place 3']],
       ];
+
+    expect(TX_APPRAISAL_CAD_PAGES).toHaveLength(15);
 
     let totalRows = 0;
     for (const [county, file, expectedCount, expectedSeats] of expectations) {
@@ -66,7 +83,95 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       }
       totalRows += parsed.rows.length;
     }
-    expect(totalRows).toBe(38);
+    expect(totalRows).toBe(44);
+  });
+
+  it('extracts elected-only directors across Bastrop and Cameron HTML fixtures while excluding appointees', async () => {
+    const bastrop = parseTxAppraisalCadPage(
+      pageFor('Bastrop'),
+      await loadFixture('bastrop.html'),
+      READ_DAY,
+    );
+    expect(bastrop.rows.map((r) => [r.seat, r.holder.full, r.termEnd])).toEqual([
+      ['Place 1', 'Paul Johnson', '2026-12-31'],
+      ['Place 2', 'John Sabol', '2026-12-31'],
+      ['Place 3', 'Michelle Gaertner', '2026-12-31'],
+    ]);
+
+    const cameron = parseTxAppraisalCadPage(
+      pageFor('Cameron'),
+      await loadFixture('cameron.html'),
+      READ_DAY,
+    );
+    expect(cameron.rows.map((r) => [r.seat, r.holder.full])).toEqual([
+      [null, 'Alejandro Garcia-Moreno'],
+      [null, 'Philip Cowen'],
+      [null, 'Ricardo "Ricky" De La Garza'],
+    ]);
+  });
+
+  it('extracts elected-only directors across all 4 TrueProdigy public portal fixtures (5 counties, 15 seats)', async () => {
+    expect(TX_APPRAISAL_TRUEPRODIGY_OFFICES).toHaveLength(4);
+
+    const ellis = parseTxAppraisalTrueProdigyJson(
+      tpOfficeFor('Ellis'),
+      await loadFixture('ellis.json'),
+      READ_DAY,
+    );
+    expect(
+      ellis.rows.map((r) => [r.unit.name, r.seat, r.holder.full, r.termStart, r.termEnd]),
+    ).toEqual([
+      ['Ellis County', 'Place 1', 'Paula Baucum', '2024-07-01', '2026-12-31'],
+      ['Ellis County', 'Place 2', 'Jennifer Zarate', '2024-07-01', '2026-12-31'],
+      ['Ellis County', 'Place 3', 'George Ricks', '2024-07-01', '2026-12-31'],
+    ]);
+
+    const prad = parseTxAppraisalTrueProdigyJson(
+      tpOfficeFor('PotterRandall'),
+      await loadFixture('potter_randall.json'),
+      READ_DAY,
+    );
+    expect(
+      prad.rows.map((r) => [r.unit.name, r.seat, r.holder.full, r.termStart, r.termEnd]),
+    ).toEqual([
+      ['Potter County', 'Place 1', 'Thomas Warren II', '2024-07-01', '2026-12-31'],
+      ['Potter County', 'Place 2', 'Jodie Wheeler', '2024-07-01', '2026-12-31'],
+      ['Potter County', 'Place 3', 'Craig Gualtiere', '2024-07-01', '2026-12-31'],
+      ['Randall County', 'Place 1', 'Claudia Burkett', '2024-07-01', '2026-12-31'],
+      ['Randall County', 'Place 2', 'Deborah Foster', '2024-07-01', '2026-12-31'],
+      ['Randall County', 'Place 3', 'Jason Ault', '2024-07-01', '2026-12-31'],
+    ]);
+
+    const victoria = parseTxAppraisalTrueProdigyJson(
+      tpOfficeFor('Victoria'),
+      await loadFixture('victoria.json'),
+      READ_DAY,
+    );
+    expect(victoria.rows.map((r) => [r.unit.name, r.seat, r.holder.full])).toEqual([
+      ['Victoria County', 'Place 1', 'Judy Clegg'],
+      ['Victoria County', 'Place 2', 'Zed Stewart'],
+      ['Victoria County', 'Place 3', 'Dale Zuck'],
+    ]);
+
+    const webb = parseTxAppraisalTrueProdigyJson(
+      tpOfficeFor('Webb'),
+      await loadFixture('webb.json'),
+      READ_DAY,
+    );
+    expect(webb.rows.map((r) => [r.unit.name, r.seat, r.holder.full])).toEqual([
+      ['Webb County', 'Place 1', 'Hector "Tito" Garcia'],
+      ['Webb County', 'Place 2', 'Cynthia Mares'],
+      ['Webb County', 'Place 3', 'Jerry Garza'],
+    ]);
+
+    const allTpRows = [...ellis.rows, ...prad.rows, ...victoria.rows, ...webb.rows];
+    expect(allTpRows).toHaveLength(15);
+    for (const row of allTpRows) {
+      expect(row.directory).toBe(TX_APPRAISAL_DIRECTORS.key);
+      expect(row.officeTitle).toBe('Appraisal District Board of Directors');
+      expect(row.selection).toBe('elected');
+      expect(row.quote).not.toMatch(/@/);
+    }
   });
 
   it('never seats appointed directors, ex-officio assessors, vacancies, or Board Member-Elect entries', async () => {
@@ -139,9 +244,9 @@ describe('tx-appraisal-directors CAD board page parser', () => {
     ]);
   });
 
-  it('returns zero rows for an unmarked board page (Grayson County negative fixture)', async () => {
+  it('returns zero rows for unmarked boards (Grayson HTML and Bowie TrueProdigy negative fixtures)', async () => {
     const graysonHtml = await loadFixture('grayson.html');
-    const parsed = parseTxAppraisalCadPage(
+    const parsedHtml = parseTxAppraisalCadPage(
       {
         county: 'Grayson',
         url: 'https://graysonappraisal.org/board-members/',
@@ -151,7 +256,101 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       graysonHtml,
       READ_DAY,
     );
-    expect(parsed.rows).toEqual([]);
+    expect(parsedHtml.rows).toEqual([]);
+
+    const bowieJson = await loadFixture('bowie.json');
+    const parsedTp = parseTxAppraisalTrueProdigyJson(
+      { office: 'Bowie', counties: ['Bowie'], sourceUrl: 'https://www.bowieappraisal.com/' },
+      bowieJson,
+      READ_DAY,
+    );
+    expect(parsedTp.rows).toEqual([]);
+  });
+
+  it('streams both HTML CAD pages and TrueProdigy public portal offices end-to-end without caching', async () => {
+    const cameronHtml = await loadFixture('cameron.html');
+    const ellisJson = await loadFixture('ellis.json');
+    const requests: { url: string; method?: string; auth?: string }[] = [];
+
+    const mockCtx = {
+      today: READ_DAY,
+      fetcher: {
+        async stream(
+          req: { url: string; method?: string; headers?: Readonly<Record<string, string>> },
+          consume: (
+            body: Readable,
+            meta: {
+              status: number;
+              contentType: string | null;
+              etag: null;
+              lastModified: null;
+              contentRange: null;
+              contentLength: null;
+            },
+          ) => Promise<'done' | 'abort'>,
+        ) {
+          requests.push({
+            url: req.url,
+            ...(req.method !== undefined ? { method: req.method } : {}),
+            ...(req.headers?.['Authorization'] !== undefined
+              ? { auth: req.headers['Authorization'] }
+              : {}),
+          });
+          let payload = '';
+          let contentType = 'text/html; charset=utf-8';
+          if (req.url === 'https://www.cameroncad.org/Pages/BOD') {
+            payload = cameronHtml;
+          } else if (req.url === TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL) {
+            payload = JSON.stringify({ user: { token: 'anon-office-token' } });
+            contentType = 'application/json';
+          } else if (req.url === TX_APPRAISAL_TRUEPRODIGY_MEMBERS_URL) {
+            payload = ellisJson;
+            contentType = 'application/json';
+          } else {
+            return { kind: 'error', status: 404, reason: 'http_status' };
+          }
+          const bytes = Buffer.from(payload, 'utf8');
+          const outcome = await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType,
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: null,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.byteLength,
+            aborted: outcome === 'abort',
+          };
+        },
+      },
+    } as unknown as RunContext;
+
+    const read = await readTxAppraisalDirectors(
+      mockCtx,
+      [pageFor('Cameron')],
+      [tpOfficeFor('Ellis')],
+    );
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.counts.documents).toBe(2);
+    expect(read.rows).toHaveLength(6);
+    expect(read.rows.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`)).toEqual([
+      'Cameron County:Alejandro Garcia-Moreno',
+      'Cameron County:Philip Cowen',
+      'Cameron County:Ricardo "Ricky" De La Garza',
+      'Ellis County:Paula Baucum',
+      'Ellis County:Jennifer Zarate',
+      'Ellis County:George Ricks',
+    ]);
+    expect(requests).toEqual([
+      { url: 'https://www.cameroncad.org/Pages/BOD' },
+      { url: TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL, method: 'POST' },
+      { url: TX_APPRAISAL_TRUEPRODIGY_MEMBERS_URL, auth: 'anon-office-token' },
+    ]);
   });
 
   it('routes Appraisal District Board of Directors rows onto board-of-review and never county-commission', () => {

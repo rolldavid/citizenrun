@@ -2334,12 +2334,13 @@ describe('collection modes (D-1005)', () => {
     ).toEqual([PAGE]);
   });
 
-  it('Authorization goes to corpuslaw.us and still nowhere else new', async () => {
+  it('Authorization goes to corpuslaw.us and trueprodigyapi.com and still nowhere else new', async () => {
     expect([...AUTHORIZATION_HOSTS].sort()).toEqual([
       'api.congress.gov',
       'api.data.gov',
       'api.github.com',
       'corpuslaw.us',
+      'prod-container.trueprodigyapi.com',
       'raw.githubusercontent.com',
     ]);
     const { fetcher, transport } = await makeFetcher({ handler: site(() => ok()) });
@@ -2354,6 +2355,18 @@ describe('collection modes (D-1005)', () => {
     ).toBe('ok');
     const sent = transport.pages('corpuslaw.us')[0];
     expect(sent?.headers.Authorization).toBe('Bearer fixture-token');
+    expect(
+      (
+        await fetcher.fetch({
+          url: 'https://prod-container.trueprodigyapi.com/public/meetingboardmembers',
+          class: 'api',
+          headers: { Authorization: 'public-session-token' },
+        })
+      ).kind,
+    ).toBe('ok');
+    expect(transport.pages('prod-container.trueprodigyapi.com')[0]?.headers.Authorization).toBe(
+      'public-session-token',
+    );
     await expect(
       fetcher.fetch({
         url: 'https://law.example.test/mcp',

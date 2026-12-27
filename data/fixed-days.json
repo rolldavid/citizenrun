@@ -2548,6 +2548,22 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
+    },
+    {
+      "finder": "line",
       "day": "2028-01-03",
       "target": "pipeline/sources/state-local-rosters/ms.ts",
       "state": "MS",
