@@ -1,8 +1,8 @@
+import { useIsFocused } from 'expo-router';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useScreenFocused } from '@/lib/navigation';
 import { MediaGridLoading } from '@/ui/components/media-grid-loading';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -90,10 +90,11 @@ export function ExploreLoading(): JSX.Element {
   const layout = useBreakpoint();
   const appBar = useExploreAppBar();
   const { banner } = useShell();
-  const focused = useScreenFocused();
+  // Known at the first drawing already.
+  const inFront = useIsFocused();
   const compact = layout.breakpoint === 'compact';
   // On a phone the blocks lie under the bars at the top, as what comes after them does.
-  const { room } = useTopFold(compact && focused && appBar === null && banner === null);
+  const { room } = useTopFold(compact && inFront && appBar === null && banner === null);
 
   if (layout.breakpoint === 'expanded') {
     return (

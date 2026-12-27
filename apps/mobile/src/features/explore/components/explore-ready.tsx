@@ -1,4 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
+import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
@@ -502,7 +503,9 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
   const [rowsHeight, setRowsHeight] = useState(0);
   // What stands above the screen's own content keeps the header where it is.
   const folds = compact && !search.active && !vm.stale && appBar === null && banner === null;
-  const top = useTopAway(folds, !screenFocused, controlsHeight);
+  // Known at the first drawing already, where `screenFocused` comes with the first focus.
+  const inFront = useIsFocused();
+  const top = useTopAway(folds, !inFront, controlsHeight);
   const listUnder = folds && !floats && controlsHeight > 0 && rowsHeight > 0;
   // The whole map, and the other of the two views, open with everything in its place.
   const { back } = top;
