@@ -9510,6 +9510,8 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyCountyJudge.slug, 'Avery Vance'],
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
+  });
+
   it('splits printed meeting rules into week, day, hour and place across councils, towns and districts while preserving raw text', () => {
     const units: BJurisdiction[] = [
       rowJurisdiction('census:530001', { state: STATE, kind: 'city', name: 'Fixture City' }),
