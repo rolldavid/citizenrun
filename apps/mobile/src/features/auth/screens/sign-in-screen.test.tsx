@@ -597,7 +597,7 @@ describe('SignInScreenView', () => {
   it('says from the start what to do when no email comes', () => {
     const line = (): string => button('auth.code-no-email').textContent;
     const both =
-      'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.';
+      'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or\u00a0try\u00a0again\u00a0tomorrow.';
     // The same words whoever asks and whatever became of the code.
     for (const vm of [
       fixtures.signInCode,
@@ -619,7 +619,7 @@ describe('SignInScreenView', () => {
       googleButton: fixtures.signInMethods.googleButton,
     });
     expect(line()).toBe(
-      'No email after a few minutes? Check your spam folder, go back and use Google, or try again tomorrow.',
+      'No email after a few minutes? Check your spam folder, go back and use Google, or\u00a0try\u00a0again\u00a0tomorrow.',
     );
     draw({
       ...fixtures.signInCode,
@@ -627,10 +627,10 @@ describe('SignInScreenView', () => {
       googleButton: null,
     });
     expect(line()).toBe(
-      'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
+      'No email after a few minutes? Check your spam folder, go back and use Apple, or\u00a0try\u00a0again\u00a0tomorrow.',
     );
     const emailOnly =
-      'No email after a few minutes? Check your spam folder, or try again tomorrow.';
+      'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.';
     draw({ ...fixtures.signInCode, appleButton: null, googleButton: null });
     expect(line()).toBe(emailOnly);
     // Nor one whose button is not there to go back to.

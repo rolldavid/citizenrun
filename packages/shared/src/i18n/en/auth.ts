@@ -61,12 +61,13 @@ export const auth = {
     sentToStep: 'We sent a code to {{email}}. It works for 10 minutes.',
     noEmail: {
       appleOrGoogle:
-        'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.',
+        'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or\u00a0try\u00a0again\u00a0tomorrow.',
       apple:
-        'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
+        'No email after a few minutes? Check your spam folder, go back and use Apple, or\u00a0try\u00a0again\u00a0tomorrow.',
       google:
-        'No email after a few minutes? Check your spam folder, go back and use Google, or try again tomorrow.',
-      emailOnly: 'No email after a few minutes? Check your spam folder, or try again tomorrow.',
+        'No email after a few minutes? Check your spam folder, go back and use Google, or\u00a0try\u00a0again\u00a0tomorrow.',
+      emailOnly:
+        'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.',
     },
     wrong: 'That code did not match. Try again or send a new one.',
     locked: 'Too many tries. Send a new code.',
