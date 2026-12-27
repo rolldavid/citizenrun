@@ -541,7 +541,7 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?mayor(?: (?<city2>(?:(?:city|village) )?(?:of )?[a-z0-9 .'-]+))?`,
+      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?mayor(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = ohCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
