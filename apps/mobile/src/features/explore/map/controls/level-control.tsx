@@ -1,7 +1,7 @@
 // MAP-level-switch: the level of Explore as radios on one bar (D-1142): All, then the five levels of
 // government. Each cell shows its glyph on its tint and its word, so a level is told by its shape and
-// its word as well as its color. The chosen cell takes the level's tint, an outline in the level's
-// color and the checked state; All, which is no level, takes the neutral ones.
+// its word as well as its color. The chosen cell takes the level's tint, the ink of the words and the
+// checked state; All, which is no level, takes the neutral ground.
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,14 +78,13 @@ const CELL: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: CELL_RADIUS,
-  borderWidth: rule.control,
 };
 const CELL_BESIDE: ViewStyle = {
   ...CELL,
   flexDirection: 'row',
   gap: space.x1 + space.pip,
   minHeight: size.segmented,
-  paddingHorizontal: space.x2 - rule.control,
+  paddingHorizontal: space.x2,
 };
 const CELL_UNDER: ViewStyle = {
   ...CELL,
@@ -264,7 +263,6 @@ export function LevelControl({
             const word = id === 'all' ? t('explore:map.levelAll') : wordOf(id);
             const tone = id === 'all' ? null : levelColor[id];
             const fill = tone === null ? theme.color.well : light ? tone.tintLight : tone.tintDark;
-            const outline = tone === null ? theme.color.text : light ? tone.light : tone.dark;
             return (
               <View
                 key={id}
@@ -303,9 +301,7 @@ export function LevelControl({
                   <View
                     style={[
                       beside ? CELL_BESIDE : CELL_UNDER,
-                      chosen
-                        ? { backgroundColor: fill, borderColor: outline }
-                        : { borderColor: 'transparent' },
+                      chosen ? { backgroundColor: fill } : null,
                     ]}
                   >
                     {id === 'all' ? (

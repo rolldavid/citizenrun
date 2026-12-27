@@ -1769,6 +1769,17 @@ describe('the entrance of a screen (MO-entrance)', () => {
     expect(entering('probe.second').style.transform).toBe(ARRIVED);
   });
 
+  it('leaves the entrance to the blocks of a column that fills it, which stands in its tall box', () => {
+    renderWithProviders(
+      <Screen testID="probe.screen" appBar={null} fills={true}>
+        <View testID="probe.first" />
+      </Screen>,
+    );
+    const box = entering('probe.first');
+    expect(box.style.opacity).toBe('');
+    expect(box.style.flexGrow).toBe('1');
+  });
+
   it('animates six views at most: a block after the sixth is drawn where it rests', () => {
     const ids = Array.from({ length: 9 }, (_each, index) => `probe.block-${String(index)}`);
     const view = renderWithProviders(

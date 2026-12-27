@@ -122,6 +122,10 @@ export type ExplorePlace = {
 
 export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** What the place's number on the map said its list holds; shown until the list answers. */
+  listCount?: number | null;
+  /** The larger place one step back; null where that step is the whole map. */
+  back?: string | null;
   /** The place's offices by level; null where the sheet lists one district's offices. */
   byLevel: ExplorePlace | null;
   /** Whether a filter besides the level narrows what the sheet lists. */
@@ -139,7 +143,8 @@ export type ExploreMapSheet = {
   onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;
   onHoverOffice: (officeId: string | null) => void;
-  onClose: () => void;
+  onClose: () => void; // one step back
+  onDismiss?: () => void; // the sheet was dragged away: nothing is chosen and the camera stays
 };
 
 export type ExploreMap = {

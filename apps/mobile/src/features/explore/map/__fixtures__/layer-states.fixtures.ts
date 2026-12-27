@@ -70,7 +70,7 @@ export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[
   { name: 'all', state: levelState(null) },
   {
     name: 'all-selected',
-    state: { ...levelState(null), selectedDistrict: { source: 'county', tileId: 101 } },
+    state: { ...levelState(null), selectedDistrict: { source: 'county', districtId: 'fixture-district-101' } },
   },
   {
     // The level as the map draws it: its tiles hold the keys, and only its offices are counted.
@@ -85,11 +85,11 @@ export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[
   { name: 'filtered', state: onLocal({ match: fixtureMatch(RENT_PAID), issueId: 'rent-housing' }) },
   {
     name: 'district-selected',
-    state: onLocal({ selectedDistrict: { source: 'county', tileId: 101 } }),
+    state: onLocal({ selectedDistrict: { source: 'county', districtId: 'fixture-district-101' } }),
   },
   {
     name: 'precinct-selected',
-    state: onLocal({ selectedDistrict: { source: 'precinct', tileId: 202 } }),
+    state: onLocal({ selectedDistrict: { source: 'precinct', districtId: 'fixture-district-202' } }),
   },
   { name: 'place-selected', state: onLocal({ selectedPlaceTileId: 1030 }) },
   { name: 'pins-hidden', state: onLocal({ pinsShown: false }) },

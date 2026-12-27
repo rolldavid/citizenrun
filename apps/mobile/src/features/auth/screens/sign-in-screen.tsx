@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, typeRoles } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,7 @@ import { Select } from '@/ui/components/select';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
 type StageProps = { vm: SignInViewModel };
@@ -48,14 +49,17 @@ function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' 
   return { step: vm.signingUp ? 1 : null, offline: vm.offline, testID: TEST_ID };
 }
 
-/** The word between two ways to sign in. */
-function Or(): JSX.Element {
+/** The word between two ways to sign in; its line is kept while the second is on its way. */
+function Or({ shown }: { shown: boolean }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
+  const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
   return (
-    <View style={OR}>
-      <Text role="caption" tone="secondary" align="center">
-        {t('auth:methods.or')}
-      </Text>
+    <View style={[OR, { minHeight: typeRoles.caption.lineHeight * scale }]} testID="auth.or">
+      {shown ? (
+        <Text role="caption" tone="secondary" align="center">
+          {t('auth:methods.or')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -77,11 +81,14 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
   const { breakpoint } = useBreakpoint();
   // Sent on as something that is no address, and not changed since.
   const [refused, setRefused] = useState(false);
-  const { email, chosenMethod, appleButton, googleButton, providersDrawn } = vm;
-  const offered = appleButton !== null || googleButton !== null;
+  const { email, chosenMethod, appleButton, googleButton, providersDrawn, providersRoom } = vm;
+  // The room for the buttons is there from the first drawing, so none of them moves the form.
+  const offered =
+    appleButton !== null || googleButton !== null || providersRoom.apple + providersRoom.google > 0;
   // "or" stands between two ways in, so it waits for the second to be there.
   const [secondDrawn, setSecondDrawn] = useState(true);
-  const or = providersDrawn && secondDrawn ? <Or /> : null;
+  const second = appleButton !== null || googleButton !== null;
+  const or = <Or shown={second && providersDrawn && secondDrawn} />;
   const lead =
     (chosenMethod === 'apple' && appleButton !== null) ||
     (chosenMethod === 'google' && googleButton !== null)
@@ -172,6 +179,7 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
               <ProviderButtons
                 appleButton={lead === 'apple' ? null : appleButton}
                 googleButton={lead === 'google' ? null : googleButton}
+                room={{ ...providersRoom, [lead]: 0 }}
               />
             </View>
           </>
@@ -181,6 +189,7 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
         <ProviderButtons
           appleButton={lead === 'apple' ? appleButton : null}
           googleButton={lead === 'google' ? googleButton : null}
+          room={{ apple: 0, google: 0, [lead]: providersRoom[lead] }}
           takesFocus={true}
           onDrawn={setSecondDrawn}
         />
@@ -198,6 +207,7 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
             <ProviderButtons
               appleButton={appleButton}
               googleButton={googleButton}
+              room={providersRoom}
               onDrawn={setSecondDrawn}
             />
           </>

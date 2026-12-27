@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { seededRandom } from '../testing/random.ts';
 import { REGIONS } from './regions.ts';
-import type { LngLat } from './regions.ts';
 import {
   MAX_TILE_ZOOM,
   MERCATOR_MAX_LAT,
   TILE_CLUSTER_CELLS,
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
-  cellOf,
-  clusterExpandZoom,
-  clusterFeatureId,
   isValidTile,
   lngLatToMercator,
   mercatorToLngLat,
@@ -80,43 +75,5 @@ describe('tile math', () => {
     expect(isValidTile(-1, 0, 0)).toBe(false);
     expect(isValidTile(3, -1, 0)).toBe(false);
     expect(isValidTile(3, 0, 0.5)).toBe(false);
-  });
-
-  it('cells nest in tiles', () => {
-    const random = seededRandom(20270101);
-    const [west, south, east, north] = REGIONS.lower48.max;
-    for (let i = 0; i < 1000; i += 1) {
-      const p: LngLat = [west + random() * (east - west), south + random() * (north - south)];
-      for (let z = 3; z <= 12; z += 1) {
-        const { cx, cy } = cellOf(p, z);
-        const tile = tileOf(p, z);
-        expect(Math.floor(cx / 8)).toBe(tile.x);
-        expect(Math.floor(cy / 8)).toBe(tile.y);
-      }
-    }
-  });
-
-  it('cluster ids', () => {
-    expect(clusterFeatureId(8, 3, 5)).toBe(1125899906842624 + 8 * 1099511627776 + 5 * 1048576 + 3);
-    for (let z = 3; z <= 12; z += 1) {
-      const last = 2 ** (z + 3) - 1;
-      for (const [cx, cy] of [
-        [0, 0],
-        [last, 0],
-        [0, last],
-        [last, last],
-      ] as const) {
-        const id = clusterFeatureId(z, cx, cy);
-        expect(id).toBeGreaterThanOrEqual(2 ** 50);
-        expect(id).toBeLessThan(2 ** 53);
-        expect(Number.isSafeInteger(id)).toBe(true);
-      }
-    }
-  });
-
-  it('expand zoom', () => {
-    expect(clusterExpandZoom(5, 1)).toBe(13);
-    expect(clusterExpandZoom(5, 2)).toBe(7);
-    expect(clusterExpandZoom(12, 2)).toBe(13);
   });
 });

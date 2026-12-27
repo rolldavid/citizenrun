@@ -76,6 +76,9 @@ export const LABEL_LAYERS = [
 ] as const;
 export type LabelLayer = (typeof LABEL_LAYERS)[number];
 
+/** The numbers under the pins' first zoom: one layer, so that where two would touch the smaller waits. */
+export const NUMBER_LAYER = 'cr-numbers';
+
 /** Ids of one level's line layers in the anchor-line group. */
 export function levelLineIds(level: MapLevel, hover: boolean): string[] {
   return [
@@ -106,11 +109,7 @@ export function dataLayerIds(hover: boolean): string[] {
     'cr-mask-edge',
     ...LABEL_LAYERS.map((name) => `cr-label-${name}`),
     ...RING_SIZES.flatMap((ring) => [`cr-ring-${ring}-casing`, `cr-ring-${ring}-line`]),
-    'cr-bubbles-hit',
-    ...COHORT_LIST.flatMap((cohort) => [
-      `cr-bubbles-${String(cohort)}-disc`,
-      `cr-bubbles-${String(cohort)}-count`,
-    ]),
+    NUMBER_LAYER,
     'cr-pins-hit',
     ...COHORT_LIST.flatMap((cohort) => [
       `cr-pins-${String(cohort)}-disc`,
@@ -144,6 +143,11 @@ export function fillLayersOf(level: MapLevel | null): readonly string[] {
   return level === null ? PLACE_LEVELS.map(fillLayerOf) : [fillLayerOf(level)];
 }
 
+/** The layers a district of this level is drawn in, whatever level is chosen: its fill, or a line that frames another level. */
+export function shapeLayersOf(level: MapLevel): readonly string[] {
+  return [fillLayerOf(level), `cr-${level}-line`];
+}
+
 /** The level whose districts a fill layer draws; null for any other layer. */
 export function fillLevelOf(layerId: string): MapLevel | null {
   return LEVEL_ORDER.find((level) => fillLayerOf(level) === layerId) ?? null;
@@ -151,8 +155,8 @@ export function fillLevelOf(layerId: string): MapLevel | null {
 
 /**
  * Ids of the layers a press or a hover is resolved on, topmost first (PM-map rule 7): a pin, a
- * bubble, a name, then the district under the point.
+ * number, a name, then the district under the point.
  */
 export function interactiveLayerIds(level: MapLevel | null): string[] {
-  return ['cr-pins-hit', 'cr-bubbles-hit', ...PRESSED_LABEL_IDS, ...fillLayersOf(level)];
+  return ['cr-pins-hit', NUMBER_LAYER, ...PRESSED_LABEL_IDS, ...fillLayersOf(level)];
 }
