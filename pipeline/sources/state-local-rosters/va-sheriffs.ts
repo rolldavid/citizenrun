@@ -32,7 +32,24 @@ const byName = new Map(
     { name, fips, place },
   ]),
 );
-export const vaSheriffPeriod = (day: string) => day >= '2026-12-20' && day < '2027-04-01';
+// Va. Code § 24.2-217: county sheriffs elected in 2023 serve through 2027-12-31;
+// independent city sheriffs elected in 2025 serve through 2029-12-31.
+export const VA_COUNTY_SHERIFF_TERM_END = '2027-12-31';
+export const VA_CITY_SHERIFF_TERM_END = '2029-12-31';
+export const vaSheriffTermEnd = (kind: 'county' | 'city'): string =>
+  kind === 'city' ? VA_CITY_SHERIFF_TERM_END : VA_COUNTY_SHERIFF_TERM_END;
+export const vaSheriffPeriod = (day: string) => day >= '2026-12-20';
+export const vaSheriffTermPeriod = (kind: 'county' | 'city', day: string) =>
+  day >= '2026-12-20' && day <= vaSheriffTermEnd(kind);
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover listings. */
+export function vaSheriffHoldPeriod(kind: 'county' | 'city', day: string, holdDays = 60): boolean {
+  if (day < '2026-12-20') return false;
+  const termEnd = vaSheriffTermEnd(kind);
+  if (day <= termEnd) return true;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
 const tookOffice = /^Took office: (\d\d?)\/(\d\d?)\/(\d{4})$/u;
 function issued(url: string, day: string) {
   const date = edition.exec(url)?.[1];

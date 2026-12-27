@@ -66075,3 +66075,37 @@
   notes: 'Two-column PDF covering La Paz County fire, hospital, sanitary, domestic water improvement, and school district boards; excludes 2026-ending terms, vacancies, non-board staff, and landowner-voted irrigation/drainage districts.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sos-circuit-clerks
+  kind: crawl_host
+  name: 'County Elected Official Directory — Circuit Clerks'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-27
+  basis: 'Public holder facts in the annual county elected officials register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  notes: 'Reads the newest populated Circuit Clerk office table from the Secretary of State county register without requesting individual profiles. Withholds the five counties with November 2026 unexpired circuit clerk elections when reading the 2025 edition.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sos-surveyors
+  kind: crawl_host
+  name: 'County Elected Official Directory — County Surveyors'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-27
+  basis: 'Public holder facts in the annual county elected officials register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
