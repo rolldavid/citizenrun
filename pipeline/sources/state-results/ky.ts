@@ -1745,8 +1745,8 @@ function comparedRace(title: string): string | null {
   return COMPARED_RACES.find(([, written]) => written.test(plain))?.[0] ?? null;
 }
 
-/** Whether a sheet over the tolerance below is left out; while false the comparison is only logged. */
-export const KY_LEAVES_OUT_DISAGREEING_SHEETS: boolean = false;
+/** Whether a sheet over the tolerance below is left out; false only logs the comparison. */
+export const KY_LEAVES_OUT_DISAGREEING_SHEETS: boolean = true;
 /** A race is far off by more than both of these; two such races, or one by more than the third, are too many. */
 const FAR_OFF_SHARE = 0.01;
 const FAR_OFF_VOTES = 25;
