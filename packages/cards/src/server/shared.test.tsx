@@ -102,13 +102,12 @@ function wordsOf(markup: string): string {
   return [...markup.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]).join(' ');
 }
 
-/** The lines that run into the drawing: its square keeps a seventh of its side as air. */
+/** The lines that run into the drawing. */
 function overArt(
   art: { x: number; y: number; size: number },
   lines: readonly { text: string; baseline: number; size: number; face: FontFace }[],
 ): string[] {
-  const left = art.x + art.size / 8;
-  const top = art.y + art.size / 14;
+  const { x: left, y: top } = art;
   return lines
     .filter(
       ({ text, size, face, baseline }) =>
@@ -230,7 +229,10 @@ describe('shared card checks', () => {
           const { title, lines, byline, foot, art } = layoutSharedStatement(model);
           expect(lines.at(-1)?.baseline ?? title.foot, name).toBeLessThan(byline.top);
           expect(byline.lines.at(-1)?.baseline ?? 0, name).toBeLessThan(footOf(foot));
-          if (art !== null) expect(overArt(art, [...lines, ...byline.lines]), name).toEqual([]);
+          if (art !== null) {
+            expect(overArt(art, [...lines, ...byline.lines]), name).toEqual([]);
+            expect(art.x + art.size, name).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin);
+          }
         }
         if (model.kind === 'person') {
           const { lines, foot, art } = layoutSharedPerson(model);

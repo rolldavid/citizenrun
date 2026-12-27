@@ -43,13 +43,12 @@ const LINE_COUNTS = [
 /** The round picture over or beside a name, the gap to the words, and the room round them. */
 const BYLINE = { picture: 148, gap: 34, below: 40, leading: 1.16, under: 22, over: 52 } as const;
 /**
- * The office's drawing, at the bottom right and a little out of the edge: its squares from the
- * largest, the share of a square past the edge, the drawing's own air inside it, and the room to words.
+ * The office's drawing, whole and inside the margins, at the bottom right: its squares from the
+ * largest, the least air every drawing leaves inside its square, and the room to the words.
  */
 const ART = {
-  steps: [660, 600, 540, 480, 420, 380],
-  past: 0.22,
-  air: { side: 0.14, top: 0.08, foot: 0.07 },
+  steps: [520, 480, 440, 400, 360],
+  air: { side: 0.02, top: 0.01, foot: 0.08 },
   clear: 36,
 } as const;
 /** The round picture of a person's own card, from the largest, and the room under it. */
@@ -143,7 +142,7 @@ function layoutWho(
   person: SharedStatementModel['person'],
   column: number,
   maxLines: { name: number; more: number },
-): { lines: TextLine[]; foot: number; cut: boolean } {
+): { lines: TextLine[]; foot: number; cut: boolean; nameCut: boolean } {
   const { byline, quiet } = CANVAS.type.shared;
   const name = stackText(
     person.name,
@@ -157,7 +156,10 @@ function layoutWho(
     column,
     maxLines.name,
   );
-  let { foot, cut } = name;
+  // A single word longer than the column is clipped inside its line, and counts as cut too.
+  const nameCut = name.cut || name.lines.some((line) => line.text.endsWith('…'));
+  let { foot } = name;
+  let cut = nameCut;
   const lines = [...name.lines];
   for (const text of [person.office, person.place]) {
     if (text === null) continue;
@@ -172,7 +174,7 @@ function layoutWho(
     foot = block.foot;
     cut ||= block.cut;
   }
-  return { lines, foot, cut };
+  return { lines, foot, cut, nameCut };
 }
 
 function movedBy(lines: readonly TextLine[], shift: number): TextLine[] {
@@ -198,8 +200,8 @@ function bylineStack(
   person: SharedStatementModel['person'],
   base: number,
   width: number,
-): Byline & { cut: boolean } {
-  const { lines, foot, cut } = layoutWho(person, width, { name: 4, more: 2 });
+): Byline & { cut: boolean; nameCut: boolean } {
+  const { lines, foot, cut, nameCut } = layoutWho(person, width, { name: 4, more: 2 });
   const top = base - foot - BYLINE.below - BYLINE.picture;
   return {
     picture: { x: LEFT, y: round1(top), size: BYLINE.picture },
@@ -207,13 +209,14 @@ function bylineStack(
     lines: movedBy(lines, base - foot),
     top,
     cut,
+    nameCut,
   };
 }
 
-/** The square of a drawing that stands on `base` at the right and runs a little out of the edge. */
+/** The square of a drawing that stands on `base` at the right margin. */
 function artAt(size: number, base: number): Square {
   return {
-    x: round1(CANVAS.width - size * (1 - ART.past)),
+    x: RIGHT - size,
     y: round1(base - size * (1 - ART.air.foot)),
     size,
   };
@@ -268,6 +271,7 @@ function layoutBesideArt(
       const art = artAt(size, foot.base);
       const byline = bylineStack(model.person, foot.base, inkLeft(art) - ART.clear - LEFT);
       if (
+        !byline.nameCut &&
         (mayCut || !byline.cut) &&
         lines.foot + BYLINE.over <= byline.top &&
         isClear(art, [...titleLines(title), ...lines.lines])
@@ -292,7 +296,7 @@ export function layoutSharedStatement(model: SharedStatementModel): SharedStatem
   const beside =
     model.illustrationId === null
       ? null
-      : // A long office or place is cut only where no drawing leaves it whole.
+      : // A long office or place is cut only where no drawing leaves it whole; a name never is.
         (layoutBesideArt(model, titles, foot, false) ?? layoutBesideArt(model, titles, foot, true));
   if (beside !== null) return beside;
   const byline = bylineRow(model.person, foot.base);
