@@ -247,6 +247,108 @@
     - name: 'ccd_lea_029_2425_w_1a_073025.sas7bdat'
       columns: []
 
+- id: nces-ipeds-hd
+  kind: dataset
+  name: Integrated Postsecondary Education Data System (IPEDS), Institutional Characteristics Directory, 2024 (HD2024)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-27
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Integrated Postsecondary Education Data System
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: 'The IPEDS institutional directory file (HD2024.zip), read for public college and community-college governing board websites (WEBADDR) and official federal second names (INSTNM and multi-word IALIAS of two or more words) used in website discovery and site-identity confirmation. Prefers SECTOR 0 district/system office rows over member campuses. Personal and phone columns (CHFNM, CHFTITLE, GENTELE) are never read; ADDR is used strictly in memory when joining and never stored. Verified on 2026-12-27 against https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip: HTTP 200, application/x-zip-compressed, 1,088,372 bytes, Last-Modified Sun, 21 Sep 2025 20:40:58 GMT, ETag "0a9cb8382bdc1:0", containing HD2024.csv (4,470,409 bytes, UTF-8 with BOM, 72 columns, 6,072 rows); 285 public college governing boards joined in data/ipeds-college-boards.json. robots.txt of nces.ed.gov allows /ipeds/datacenter/data/HD2024.zip.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-27 }
+  files:
+    - name: 'HD2024.csv'
+      columns:
+        [
+          'UNITID',
+          'INSTNM',
+          'IALIAS',
+          'ADDR',
+          'CITY',
+          'STABBR',
+          'ZIP',
+          'FIPS',
+          'OBEREG',
+          'CHFNM',
+          'CHFTITLE',
+          'GENTELE',
+          'EIN',
+          'UEIS',
+          'OPEID',
+          'OPEFLAG',
+          'WEBADDR',
+          'ADMINURL',
+          'FAIDURL',
+          'APPLURL',
+          'NPRICURL',
+          'VETURL',
+          'ATHURL',
+          'DISAURL',
+          'SECTOR',
+          'ICLEVEL',
+          'CONTROL',
+          'HLOFFER',
+          'UGOFFER',
+          'GROFFER',
+          'HDEGOFR1',
+          'DEGGRANT',
+          'HBCU',
+          'HOSPITAL',
+          'MEDICAL',
+          'TRIBAL',
+          'LOCALE',
+          'OPENPUBL',
+          'ACT',
+          'NEWID',
+          'DEATHYR',
+          'CLOSEDAT',
+          'CYACTIVE',
+          'POSTSEC',
+          'PSEFLAG',
+          'PSET4FLG',
+          'RPTMTH',
+          'INSTCAT',
+          'C00CARNEGIE',
+          'C21BASIC',
+          'CARNEGIEIC',
+          'CARNEGIESAEC',
+          'CARNEGIERSCH',
+          'CARNEGIESIZE',
+          'CARNEGIEALF',
+          'CARNEGIEAPM',
+          'CARNEGIEGPM',
+          'LANDGRNT',
+          'INSTSIZE',
+          'F1SYSTYP',
+          'F1SYSNAM',
+          'F1SYSCOD',
+          'CBSA',
+          'CBSATYPE',
+          'CSA',
+          'COUNTYCD',
+          'COUNTYNM',
+          'CNGDSTCD',
+          'LONGITUD',
+          'LATITUDE',
+          'DFRCGID',
+          'DFRCUSCG',
+        ]
+
 - id: acs5
   kind: dataset
   name: American Community Survey 5-year table-based Summary File, 2020-2024

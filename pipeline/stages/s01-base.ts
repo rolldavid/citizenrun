@@ -42,6 +42,7 @@ import { scratchServerUrl } from '../lib/scratch-db.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES, stateByCode } from '../lib/states.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
+import { ipedsCollegeBoardsForState, ipedsWebsiteForUnit } from '../lib/ipeds-college-boards.ts';
 import type { TimezoneRegister } from '../lib/timezones.ts';
 import {
   ACS_DATASET,
@@ -1924,17 +1925,46 @@ async function websiteStep(
     const primaryFromNces = unit.webAddress === null;
     const primaryAddress = unit.webAddress ?? unit.nces?.address ?? '';
     const ncesFallback = unit.nces;
-    let verdict = await validateWebsiteWithHygiene(
-      ctx.fetcher,
-      { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
-      state,
-      { bucket: ctx.bucket },
-    );
+    const ipedsOffer = ipedsWebsiteForUnit(unit.pid6, checkedAt, state);
+    const preferIpedsDistrictOffice =
+      !primaryFromNces &&
+      ipedsOffer !== null &&
+      ipedsOffer.sector === 0 &&
+      websiteRequestUrl(ipedsOffer.address) !== websiteRequestUrl(primaryAddress);
+
+    let verdict = preferIpedsDistrictOffice
+      ? await validateWebsiteWithHygiene(
+          ctx.fetcher,
+          { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+          state,
+          { bucket: ctx.bucket },
+        )
+      : await validateWebsiteWithHygiene(
+          ctx.fetcher,
+          { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
+          state,
+          { bucket: ctx.bucket },
+        );
     let usedNces = primaryFromNces;
+    let usedIpeds = preferIpedsDistrictOffice && verdict.kind === 'valid';
     let freshMeta = (): FieldMetaRow =>
-      primaryFromNces && ncesFallback !== null
-        ? ncesFallback.meta
-        : websiteMeta(unit.pid6, primaryAddress, checkedAt);
+      usedIpeds && ipedsOffer !== null
+        ? ipedsOffer.meta
+        : primaryFromNces && ncesFallback !== null
+          ? ncesFallback.meta
+          : websiteMeta(unit.pid6, primaryAddress, checkedAt);
+
+    // If the SECTOR 0 district-office candidate did not validate, fall back to the listed address.
+    if (preferIpedsDistrictOffice && verdict.kind !== 'valid') {
+      verdict = await validateWebsiteWithHygiene(
+        ctx.fetcher,
+        { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
+        state,
+        { bucket: ctx.bucket },
+      );
+      usedIpeds = false;
+    }
+
     // When a school district's Census listing address is dead, fall back to its operating NCES
     // directory website if NCES provides a different URL.
     if (
@@ -1955,8 +1985,34 @@ async function websiteStep(
         freshMeta = () => ncesFallback.meta;
       }
     }
+
+    // When a public college board's listed Census address is dead, fall back to its IPEDS HD2024
+    // official website if IPEDS provides a different URL.
+    if (
+      !usedIpeds &&
+      !preferIpedsDistrictOffice &&
+      verdict.kind === 'invalid' &&
+      ipedsOffer !== null &&
+      websiteRequestUrl(ipedsOffer.address) !== websiteRequestUrl(primaryAddress)
+    ) {
+      const fallbackVerdict = await validateWebsiteWithHygiene(
+        ctx.fetcher,
+        { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+        state,
+        { bucket: ctx.bucket },
+      );
+      if (fallbackVerdict.kind !== 'invalid') {
+        verdict = fallbackVerdict;
+        usedIpeds = true;
+        freshMeta = () => ipedsOffer.meta;
+      }
+    }
+
     if (usedNces) {
       coverage.add('units_website_from_nces');
+    }
+    if (usedIpeds) {
+      coverage.add('website_discovered:ipeds');
     }
     const before = previous.get(unitKey(unit.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
@@ -1994,6 +2050,7 @@ async function websiteStep(
     units: discoveryUnits,
     dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
     wikidata,
+    ipeds: ipedsCollegeBoardsForState(state),
     validate: (address) =>
       validateWebsite(recorder.fetcher, address, state, { bucket: ctx.bucket }),
     fetchHome: async (address) => {
