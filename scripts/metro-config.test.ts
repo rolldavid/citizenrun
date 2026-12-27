@@ -10,7 +10,7 @@ import { repoRoot } from './lib/repo-root.ts';
 // generated file that defines the name, so the web bundle carries only the operations it calls, and
 // each `<entry>/root/<name>` request to the module that defines the name: the shared package's, the
 // card package's, the list package's, uuid's, a feature's or the presenters'. The plural rules the
-// entry installs for Hermes stay out of the web build.
+// entry installs for Hermes stay out of the web build, and so does what web-build/left-out.cjs lists.
 
 type Resolution = { type: string; filePath?: string };
 type ResolveContext = {
@@ -38,6 +38,11 @@ const ROOT_ENTRY = '@citizenrun/shared';
 const ROOT_INDEX: Resolution = { type: 'sourceFile', filePath: join(SHARED, 'index.app.ts') };
 const CARDS = join(repoRoot(), 'packages/cards/src');
 const FEATURES = join(APP, 'src/features');
+const WEB_BUILD = join(APP, 'web-build');
+const { LEFT_OUT, REPLACED } = fromApp('./web-build/left-out.cjs') as {
+  LEFT_OUT: string[];
+  REPLACED: Record<string, string>;
+};
 
 /** The names a feature's index exports as values, read from its text. */
 function valueNames(index: string): string[] {
@@ -71,6 +76,20 @@ function importedValues(sources: readonly string[], entry: string): string[] {
     ),
   );
   return [...new Set(names)].sort();
+}
+
+/** The names imported from a package beside or without its default export. */
+function importedNames(sources: readonly string[], entry: string): string[] {
+  const from = new RegExp(`import (?!type )([^;]*?) from '${entry}'`, 'g');
+  const names = sources.flatMap((source) =>
+    [...source.matchAll(from)].flatMap((match) =>
+      (match[1] ?? '')
+        .split(/[{},]/)
+        .map((name) => (name.trim().split(/\s+as\s+/)[0] ?? '').trim())
+        .filter((name) => name !== '' && !name.startsWith('type ')),
+    ),
+  );
+  return [...new Set(names)];
 }
 
 /** The declaration of `name`, or the renaming that makes it, at the start of a line. */
@@ -299,6 +318,168 @@ describe('metro.config.cjs', () => {
         expect(filePath, `${feature}: ${name}`).not.toBe(index);
         expect(readFileSync(filePath ?? '', 'utf8')).toMatch(definition(name));
       }
+    }
+  });
+});
+
+/** The folder of an installed package; the web version of React Native is reached from the app too. */
+function packageFolder(name: string): string {
+  return dirname(fromApp.resolve(`${name}/package.json`));
+}
+
+/** The file of a module web-build/left-out.cjs names by its path under `node_modules/`. */
+function installed(module: string): string {
+  const [name = '', ...rest] = module.split('/');
+  return join(packageFolder(name), ...rest);
+}
+
+describe('what the web build leaves out', () => {
+  const REANIMATED = packageFolder('react-native-reanimated');
+  const ROUTER_BUILD = join(packageFolder('expo-router'), 'build');
+  const WEB_ENTRY = join(packageFolder('react-native-web'), 'dist/index.js');
+
+  /** The answer of the configuration when Metro finds `filePath`. */
+  function answer(filePath: string, platform: string, origin = join(APP, 'app/_layout.tsx')) {
+    const context = contextFrom(origin);
+    vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath });
+    return resolveRequest()(context, './some-module', platform);
+  }
+
+  it('is an empty module or a small one of ours on the web, and itself on a phone', () => {
+    for (const module of LEFT_OUT) {
+      const filePath = installed(module);
+      expect(existsSync(filePath), module).toBe(true);
+      expect(answer(filePath, 'web'), module).toEqual({ type: 'empty' });
+      for (const platform of ['ios', 'android']) {
+        expect(answer(filePath, platform), module).toEqual({ type: 'sourceFile', filePath });
+      }
+    }
+    for (const [module, ours] of Object.entries(REPLACED)) {
+      const filePath = installed(module);
+      expect(existsSync(filePath), module).toBe(true);
+      const replacement = join(WEB_BUILD, ours);
+      expect(existsSync(replacement), ours).toBe(true);
+      expect(answer(filePath, 'web'), module).toEqual({
+        type: 'sourceFile',
+        filePath: replacement,
+      });
+      for (const platform of ['ios', 'android']) {
+        expect(answer(filePath, platform), module).toEqual({ type: 'sourceFile', filePath });
+      }
+    }
+  });
+
+  it('leaves every other module of a package as Metro finds it', () => {
+    for (const filePath of [
+      join(REANIMATED, 'lib/module/index.js'),
+      join(REANIMATED, 'lib/module/common/style/processors/colors.js'),
+      join(ZOD, 'v4/core/schemas.js'),
+      join(ROUTER_BUILD, 'layouts/Stack.js'),
+    ]) {
+      expect(answer(filePath, 'web')).toEqual({ type: 'sourceFile', filePath });
+    }
+  });
+
+  it('is nothing the app or its cards import', () => {
+    const gone = new Set([...LEFT_OUT, ...Object.keys(REPLACED)].map(installed));
+    const cards = readdirSync(CARDS, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .map((file) => readFileSync(join(CARDS, file), 'utf8'));
+    const sources = [...appSources(), ...cards];
+    const entries: [string, string][] = [
+      ['react-native-reanimated', join(REANIMATED, 'lib/module/index.js')],
+      [
+        'react-native-svg',
+        join(packageFolder('react-native-svg'), 'lib/module/ReactNativeSVG.web.js'),
+      ],
+    ];
+    for (const [entry, index] of entries) {
+      const text = readFileSync(index, 'utf8');
+      const passedOn = [
+        ...text.matchAll(/^(?:import|export) \{([^}]*)\} from ['"](\.[^'"]+)['"]/gm),
+      ];
+      const names = passedOn
+        .filter(([, , request = '']) =>
+          [request, `${request}.js`].some((file) => gone.has(join(dirname(index), file))),
+        )
+        .flatMap(([, clause = '']) => clause.replace(/\/\/.*$/gm, '').split(','))
+        .map((name) => name.trim())
+        .filter((name) => name !== '');
+      expect(names.length, entry).toBeGreaterThan(5);
+      const imported = importedNames(sources, entry);
+      expect(imported.length, entry).toBeGreaterThan(5);
+      expect(
+        names.filter((name) => imported.includes(name)),
+        entry,
+      ).toEqual([]);
+    }
+    const members =
+      /\bAnimated\.(?:FlatList|SectionList)\b|\b(?:from|to)JSONSchema\b|\bz\.(?:compile|memoizer|core)\b|\bStack\.Toolbar\b|\bLink\.(?:Preview|Menu)\b/;
+    expect(sources.filter((source) => members.test(source))).toEqual([]);
+  });
+
+  it('holds no header a navigator of the app draws', () => {
+    const layouts = readdirSync(join(APP, 'app'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('_layout.tsx'))
+      .map((file) => [file, readFileSync(join(APP, 'app', file), 'utf8')] as const);
+    const navigators = layouts.flatMap(([file, text]) =>
+      [...text.matchAll(/<(?:Stack|Tabs)(?=[\s>/])[^>]*?(?:\/?>|=> <)/g)].map(
+        (match) => [file, match.index, text] as const,
+      ),
+    );
+    expect(navigators.length).toBeGreaterThan(5);
+    for (const [file, index, text] of navigators) {
+      expect(text.slice(index, index + 300), file).toContain('headerShown: false');
+    }
+    expect(appSources().filter((source) => source.includes('headerShown: true'))).toEqual([]);
+  });
+
+  it('fits the installed worklets: the check the web build does not run passes', () => {
+    const check = fromApp(join(REANIMATED, 'scripts/validate-worklets-version.js')) as (
+      version: string,
+    ) => { ok: boolean };
+    const { version } = fromApp('react-native-reanimated/package.json') as { version: string };
+    expect(check(version)).toEqual({ ok: true });
+  });
+
+  it('gives the router every part of React Native it reads', () => {
+    const ours = join(WEB_BUILD, 'router-react-native.js');
+    const origin = join(ROUTER_BUILD, 'ExpoRoot.js');
+    expect(answer(WEB_ENTRY, 'web', origin)).toEqual({ type: 'sourceFile', filePath: ours });
+    expect(answer(WEB_ENTRY, 'web')).toEqual({ type: 'sourceFile', filePath: WEB_ENTRY });
+    const read = new Set(
+      readdirSync(ROUTER_BUILD, { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.js'))
+        .flatMap((file) => [
+          ...readFileSync(join(ROUTER_BUILD, file), 'utf8').matchAll(
+            /\b_reactnative\(\)\.([A-Za-z\d]+)/g,
+          ),
+        ])
+        .map((match) => match[1] ?? ''),
+    );
+    const namesOf = (file: string): string[] =>
+      [...readFileSync(file, 'utf8').matchAll(/^export \{ default as (\w+) \} from/gm)].map(
+        (match) => match[1] ?? '',
+      );
+    const onTheWeb = namesOf(WEB_ENTRY).filter((name) => read.has(name));
+    expect(onTheWeb.length).toBeGreaterThan(10);
+    expect(namesOf(ours).sort()).toEqual(onTheWeb.sort());
+  });
+
+  it('resolves every value the app imports from react-i18next to a file of its own', () => {
+    const resolve = resolveRequest();
+    const index = join(packageFolder('react-i18next'), 'dist/es/index.js');
+    const names = importedValues(appSources(), 'react-i18next');
+    expect(names).toContain('useTranslation');
+    for (const name of names) {
+      const context = contextFrom(join(APP, 'src/lib/i18n.ts'));
+      vi.mocked(context.resolveRequest).mockReturnValue({ type: 'sourceFile', filePath: index });
+      const { filePath } = resolve(context, `react-i18next/root/${name}`, 'web');
+      expect(filePath, name).not.toBe(index);
+      expect(readFileSync(filePath ?? '', 'utf8'), name).toMatch(definition(name));
+      // An import, and not a `require`: that one has another file, and a second i18next with it.
+      const [asked] = vi.mocked(context.resolveRequest).mock.calls[0] ?? [];
+      expect(asked, name).toMatchObject({ isESMImport: true });
     }
   });
 });
