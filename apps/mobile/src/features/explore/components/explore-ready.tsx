@@ -6,13 +6,14 @@ import type { TextInstance, ViewStyle } from 'react-native';
 
 import { useNow } from '@/lib/now';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
-import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
+import { elevationStyle } from '@/ui/elevation';
 import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
-import { radius, size, space, rule } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { mapStyle, radius, rule, size, space, z } from '@/ui/tokens';
 
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
@@ -20,14 +21,15 @@ import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreAppBar } from './explore-app-bar';
 import { ExploreChipRow } from './explore-chip-row';
 import { ExploreGrid } from './explore-grid';
-import { ExploreMapPane, ExploreSheet, mapIssueOf } from './explore-map-pane';
-import { ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
+import { ExploreMapPane, ExploreSheet, mapIssueOf, placeToSay } from './explore-map-pane';
+import { ExploreModeSwitch, ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
 import { ExploreSearchResults } from './explore-search-results';
 import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { phoneGrid } from './phone-grid';
 import { useExploreT } from './use-explore-t';
+import { useLeavingSheet } from './use-leaving-sheet';
 import type { useSearchFieldFocus } from './use-search-field-focus';
 import { useWideMap } from './wide-map-session';
 
@@ -53,12 +55,34 @@ type LayoutProps = {
   field: ExploreFieldState;
   headingRef: RefObject<TextInstance | null>;
   ctx: CardContext;
+  /** How high the row of the search field is, where it floats over a phone's map. */
+  controlsHeight: number;
 };
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The chip row measures its chips in a row nobody sees, which runs past the screen's edge, and a
 // phone's grid runs a hair past both: neither may widen the page.
 const CUT: ViewStyle = { overflow: 'hidden' };
+// Over a phone's map the screen's controls float, on one line with the map's own at both sides.
+const FLOATING: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: mapStyle.controlInset,
+  right: mapStyle.controlInset,
+  zIndex: z.sticky,
+};
+// The issues scroll out at the left edge of the screen; the switch keeps its place at the right.
+const FLOATING_ROW: ViewStyle = {
+  position: 'absolute',
+  left: 0,
+  right: mapStyle.controlInset,
+  zIndex: z.sticky,
+  flexDirection: 'row',
+  alignItems: 'center',
+};
+// The issues go under the switch as they scroll. The room at their end is wider than what it covers.
+const MODE_OVER: ViewStyle = { marginLeft: -space.x3, borderRadius: radius.control };
+const ISSUES: ViewStyle = { flex: 1, minWidth: 0 };
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row' };
 // What a screen reader reads and the eye does not: one point, cut.
 const UNSEEN: ViewStyle = {
@@ -82,6 +106,13 @@ const MAP_CARD_SHARE = 0.4;
 // Under a tablet's rows of controls and over its map.
 const CHIPS_OVER_MAP: ViewStyle = { paddingBottom: space.x3 };
 const UNDER_MAP: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x2 };
+const OVER_RESULTS: ViewStyle = {
+  position: 'absolute',
+  top: space.x2,
+  right: 0,
+  bottom: 0,
+  left: 0,
+};
 /** A tile's width in a grid that has the whole screen: as wide as beside the map. */
 const ALONE_TILE = size.explore.fieldMin;
 
@@ -91,6 +122,11 @@ function columnsIn(width: number, tile: number): 2 | 3 | 4 | 5 {
   return fit >= 5 ? 5 : fit === 4 ? 4 : fit === 3 ? 3 : 2;
 }
 
+/** Whether the map has a phone's whole screen, with the controls floating on it. */
+function mapFills({ mode, search, map }: ReadyExplore['data']): boolean {
+  return mode === 'map' && map.status !== 'unsupported' && !search.active;
+}
+
 /** Moves focus to the screen's heading as the screen mounts, so a screen reader announces it. */
 function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): null {
   useFocusOnMount(target);
@@ -98,13 +134,21 @@ function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): n
 }
 
 /** Under a phone's controls: one column, the grid or the map under the issues. */
-function PhoneBody({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
+function PhoneBody({
+  vm,
+  mapRef,
+  field,
+  headingRef,
+  ctx,
+  controlsHeight,
+}: LayoutProps): JSX.Element {
   const layout = useBreakpoint();
   const { data } = vm;
   const { search, map } = data;
   // What runs to the screen's edges leaves the gutters the screen holds its rows in.
   const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
-  const showMap = data.mode === 'map' && map.status !== 'unsupported';
+  const theme = useTheme();
+  const [rowHeight, setRowHeight] = useState<number>(size.target);
   const tiles = phoneGrid(layout);
 
   let body: JSX.Element;
@@ -114,12 +158,34 @@ function PhoneBody({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Ele
         <ExploreSearchResults search={search} field={field} ctx={ctx} />
       </View>
     );
-  } else if (showMap) {
-    body = (
+  } else if (mapFills(data)) {
+    // A chosen place needs the room more than the issues do: they come back with the whole map.
+    const issuesShown = map.sheet === null;
+    return (
       <>
-        <View style={bleed}>
-          <Rule variant="strong" />
+        <View style={UNSEEN} pointerEvents="none">
+          <ExploreResultsHeading
+            data={data}
+            headingRef={headingRef}
+            place={map.sheet?.place?.name ?? null}
+          />
         </View>
+        {issuesShown ? (
+          <View
+            style={[FLOATING_ROW, { top: controlsHeight }]}
+            pointerEvents="box-none"
+            onLayout={(event) => {
+              setRowHeight(event.nativeEvent.layout.height);
+            }}
+          >
+            <View style={[ISSUES, { marginLeft: mapStyle.controlInset - layout.gutter }]}>
+              <ExploreChipRow data={data} />
+            </View>
+            <View style={[MODE_OVER, elevationStyle(theme.name, 'card')]}>
+              <ExploreModeSwitch data={data} short={true} />
+            </View>
+          </View>
+        ) : null}
         {/* The map is no child of a scroll view: its sheet scrolls and the map pans. */}
         <View style={[FILL, bleed]}>
           <ExploreMapPane
@@ -129,6 +195,7 @@ function PhoneBody({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Ele
             stale={vm.stale}
             ctx={ctx}
             sheet="over"
+            top={controlsHeight + (issuesShown ? rowHeight : 0)}
             wide={null}
           />
         </View>
@@ -188,7 +255,12 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   useShortcut(
     {
       key: 'Escape',
-      description: sheet !== null ? t('explore:map.showWholeMap') : t('explore:map.wideOff'),
+      description:
+        sheet === null
+          ? t('explore:map.wideOff')
+          : sheet.back == null
+            ? t('explore:map.showWholeMap')
+            : t('explore:map.backTo', { place: sheet.back }),
       handler: () => {
         if (sheet === null) {
           setWide(false);
@@ -196,14 +268,17 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
         }
         sheet.onClose();
         // The panel over the wide map is gone: the keys go back to the map it lay on.
-        if (wide) mapRef.current?.focusCanvas?.();
+        if (wide && sheet.back == null) mapRef.current?.focusCanvas?.();
       },
     },
     screenFocused && mapShown && (sheet !== null || wide),
   );
 
-  // A selected place puts its offices where the grid stands, in the map's own order.
+  // A selected place puts its offices where the grid stands, in the map's own order. On a tablet they
+  // lie over the results as a sheet, which slides away over the grid that is back under it.
   const place = mapShown && sheet !== null ? sheet : null;
+  const slides = mapShown && !expanded && !wide && !search.active;
+  const { drawn, leaving, onLeft } = useLeavingSheet(place, slides);
   const unseenHeading = (
     <View style={UNSEEN} pointerEvents="none">
       <ExploreResultsHeading
@@ -220,6 +295,18 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
       ? layout.gridColumns
       : columnsIn(alone, size.canvasMinCell);
 
+  const placeSheet =
+    drawn === null ? null : (
+      <ExploreSheet
+        sheet={drawn}
+        issueId={mapIssueOf(map, data.selectedIssueId)}
+        ctx={ctx}
+        initialDetent="full"
+        leaving={leaving}
+        onLeft={onLeft}
+      />
+    );
+
   let results: JSX.Element;
   if (search.active) {
     results = <ExploreSearchResults search={search} field={field} ctx={ctx} />;
@@ -228,14 +315,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
       <>
         {/* The panel's own head names the place and gives the whole map back. */}
         {unseenHeading}
-        <View style={FILL}>
-          <ExploreSheet
-            sheet={place}
-            issueId={mapIssueOf(map, data.selectedIssueId)}
-            ctx={ctx}
-            initialDetent="full"
-          />
-        </View>
+        {expanded ? <View style={FILL}>{placeSheet}</View> : null}
       </>
     );
   } else {
@@ -296,7 +376,18 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
         </View>
       )}
       {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}
-      {wide ? unseenHeading : <View style={UNDER_MAP}>{results}</View>}
+      {wide ? (
+        unseenHeading
+      ) : (
+        <View style={UNDER_MAP}>
+          {results}
+          {slides && drawn !== null ? (
+            <View style={OVER_RESULTS} pointerEvents="box-none">
+              {placeSheet}
+            </View>
+          ) : null}
+        </View>
+      )}
     </>
   );
 }
@@ -315,6 +406,17 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
     if (seq > previousClear.current && screenFocused) mapRef.current?.focusCanvas?.();
     previousClear.current = seq;
   }, [mapRef, seq, screenFocused]);
+
+  const { sheet } = vm.data.map;
+  const opened = sheet === null ? null : placeToSay(sheet);
+  const said =
+    opened === null
+      ? sheet === null && seq > 0
+        ? t('explore:map.selectionCleared')
+        : null
+      : opened.count === null
+        ? opened.name
+        : t('explore:map.placeOpened', { place: opened.name, count: opened.count });
 
   /** What is typed in the search field. It is held here and never leaves the screen. */
   const [text, setTyped] = useState('');
@@ -355,6 +457,8 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
 
   const appBar = useExploreAppBar();
   const expanded = layout.breakpoint === 'expanded';
+  const floats = layout.breakpoint === 'compact' && mapFills(vm.data);
+  const [controlsHeight, setControlsHeight] = useState(0);
   const Body = layout.breakpoint === 'compact' ? PhoneBody : PairBody;
   // Up to a desktop the screen from edge to edge: what a row lays out past an edge is cut there.
   const edges: ViewStyle | null = expanded
@@ -370,7 +474,14 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
         testID={EXPLORE_TEST_IDS.screen}
       >
         <View style={[FILL, CUT, edges]}>
-          <View style={expanded ? { paddingHorizontal: layout.gutter } : null}>
+          {/* One element in every layout, so the field keeps its focus from one to the other. */}
+          <View
+            style={floats ? FLOATING : expanded ? { paddingHorizontal: layout.gutter } : null}
+            pointerEvents="box-none"
+            onLayout={(event) => {
+              setControlsHeight(event.nativeEvent.layout.height);
+            }}
+          >
             <ExploreControls data={vm.data} field={field} />
           </View>
           <KeptTextsContext.Provider value={keptTexts}>
@@ -381,6 +492,7 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
               field={field}
               headingRef={headingRef}
               ctx={ctx}
+              controlsHeight={controlsHeight}
             />
           </KeptTextsContext.Provider>
         </View>
@@ -392,11 +504,11 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
         pointerEvents="none"
         style={UNSEEN}
       >
-        {seq > 0 ? (
-          <Text key={seq} role="caption">
-            {t('explore:map.selectionCleared')}
+        {said === null ? null : (
+          <Text key={`${String(seq)}-${said}`} role="caption">
+            {said}
           </Text>
-        ) : null}
+        )}
       </View>
       {headingTakesFocus ? <HeadingFocus target={headingRef} /> : null}
     </>

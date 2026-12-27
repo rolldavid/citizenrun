@@ -51,6 +51,7 @@ const CORE = {
     artStart: '#2747F5', // the start of gradient.art, the body of a drawing
     artEnd: '#6B3DF2', // the end of gradient.art
     artTint: '#C9D2FA', // the second surface of every drawing
+    placeTint: '#A9B8F7', // the state round a district in a picture of where it is
     posterBg: '#2747F5', // the flat stand-in for the featured gradient where a gradient cannot be drawn
     posterText: WHITE,
     posterTextSecondary: '#E4E8FF',
@@ -102,6 +103,7 @@ const CORE = {
     artStart: '#6F86FF',
     artEnd: '#A48BFF',
     artTint: '#343C78',
+    placeTint: '#414B94',
     posterBg: '#2747F5', // a poster is the same gradient in both themes
     posterText: WHITE,
     posterTextSecondary: '#E4E8FF',
@@ -603,6 +605,7 @@ export const size = {
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
+  placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead
   mapCard: 168, // the height of the map in a page's district card
   heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page

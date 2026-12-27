@@ -1,4 +1,11 @@
-import { captureLogs, getTestDb, insertDistrict, insertJurisdiction } from '@citizenrun/db/testing';
+import { createEnqueue } from '@citizenrun/db';
+import {
+  captureLogs,
+  createTestBoss,
+  getTestDb,
+  insertDistrict,
+  insertJurisdiction,
+} from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
@@ -18,6 +25,25 @@ async function pairs(): Promise<string[]> {
   );
   return rows.map((row) => row.pair);
 }
+
+/** Runs the job and returns what it queued. */
+async function queuedBy(job = placesOverlapsJob): Promise<unknown[]> {
+  const queued: unknown[] = [];
+  const result = await runJob(
+    job,
+    {},
+    {
+      enqueue: (name, payload) => {
+        queued.push([name, payload]);
+        return Promise.resolve(null);
+      },
+    },
+  );
+  expect(result.outcome).toBe('completed');
+  return queued;
+}
+
+const TILES = ['tiles.prewarm', { reason: 'manual' }];
 
 function lastRun(): unknown {
   const lines = captureLogs().lines.filter((line) => line.parsed.event === 'places.overlaps.done');
@@ -70,5 +96,46 @@ describe('J-places.overlaps', () => {
     expect(result.outcome).toBe('completed');
     expect(lastRun()).toMatchObject({ districts: 0, more: true });
     expect(await pairs()).toEqual([]);
+  });
+
+  it('has the tiles built again once, after the last of the work', async () => {
+    // Out of time with work left: only the next run.
+    expect(await queuedBy(createPlacesOverlapsJob({ budgetMs: -1 }))).toEqual([
+      ['places.overlaps', {}],
+    ]);
+    expect(await queuedBy(createPlacesOverlapsJob({ batchSize: 1 }))).toEqual([TILES]);
+    expect(lastRun()).toMatchObject({ districts: 2, more: false });
+    // The run that follows those tiles finds nothing due, so it ends there.
+    expect(await queuedBy()).toEqual([]);
+    expect(lastRun()).toMatchObject({ districts: 0, more: false });
+    await getTestDb().execute(
+      sql`update districts set geom_hash = 'moved' where source_key = 'tiger:place:9900001'`,
+    );
+    expect(await queuedBy()).toEqual([TILES]);
+    expect(await queuedBy()).toEqual([]);
+  });
+
+  it('has the tiles built after a build that is running', async () => {
+    const boss = await createTestBoss();
+    const states = async (): Promise<unknown[]> =>
+      (
+        await getTestDb().execute<{ state: string; reason: string }>(
+          sql`select state::text as state, data ->> 'reason' as reason from pgboss.job
+              where name = 'tiles.prewarm' order by created_on`,
+          'objects',
+        )
+      ).map((row) => [row.state, row.reason]);
+    try {
+      await createEnqueue(boss)('tiles.prewarm', { reason: 'score' });
+      expect(await boss.fetch('tiles.prewarm')).toHaveLength(1);
+      expect((await runJob(placesOverlapsJob, {})).outcome).toBe('completed');
+      expect(await states()).toEqual([
+        ['active', 'score'],
+        ['created', 'manual'],
+      ]);
+    } finally {
+      await getTestDb().execute(sql`delete from pgboss.job where name = 'tiles.prewarm'`);
+      await boss.stop({ graceful: false });
+    }
   });
 });

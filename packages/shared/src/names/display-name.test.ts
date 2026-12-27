@@ -133,6 +133,22 @@ const GROUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> =
     ['HOLT, RUSSELL "RUSTY"', 'Russell "Rusty" Holt'],
     ['HOLT, J R', 'J R Holt'],
   ],
+  'a title after the given names goes first': [
+    ['HOLT, PRESTON P MR.', 'Mr. Preston P Holt'],
+    ['Holt, Preston Paul Mr.', 'Mr. Preston Paul Holt'],
+    ['HOLT, PRESTON MR.', 'Mr. Preston Holt'],
+    ['HOLT, RENEE ANN DR', 'Dr Renee Ann Holt'],
+    ['HOLT, RENEE MRS', 'Mrs Renee Holt'],
+    ['HOLT, RENEE ANN MS.', 'Ms. Renee Ann Holt'],
+    ['HOLT, PRESTON P DR. JR.', 'Dr. Preston P Holt Jr.'],
+    ['HOLT JR, PRESTON P MR.', 'Mr. Preston P Holt Jr'],
+  ],
+  'a last word that may be initials or a place moves nothing': [
+    ['HOLT, PRESTON DR', 'Holt, Preston DR'],
+    ['HOLT, RENEE ANN MS', 'Holt, Renee Ann MS'],
+    ['HOLT, MR.', 'Holt, Mr.'],
+    ['HOLT, P MR.', 'Holt, P Mr.'],
+  ],
   'a comma that may mean something else moves nothing': [
     ['GARZA LUNA, MARIA', 'Garza Luna, Maria'],
     ['MELANIE WILSON, TREASURER', 'Melanie Wilson, Treasurer'],
