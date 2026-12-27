@@ -16,6 +16,9 @@ export const CONTACT_KINDS = [
 ] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
 
+/** The desks a person asks about running: the elections office of a place, else a town's clerk. */
+export const ELECTION_OFFICE_DESKS = ['elections', 'clerk'] as const;
+
 /** `confirmed`: two independent sources, or one and the unit's own page. Kept, and never sent. */
 export const CONTACT_CONFIRMATIONS = ['confirmed', 'single_source'] as const;
 export type ContactConfirmation = (typeof CONTACT_CONFIRMATIONS)[number];

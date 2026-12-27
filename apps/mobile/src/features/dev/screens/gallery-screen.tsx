@@ -44,6 +44,7 @@ import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
+import { ElectionOfficeRow } from '@/ui/components/election-office-row';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
@@ -302,6 +303,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -2986,6 +2988,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
   section('C-ChecklistStep', 'checklist-step', 'wide', ChecklistStep, checklistStepFixtures),
+  section(
+    'C-ElectionOfficeRow',
+    'election-office-row',
+    'wide',
+    ElectionOfficeRow,
+    electionOfficeRowFixtures,
+  ),
   section('C-EligibilityRow', 'eligibility-row', 'wide', EligibilityRow, eligibilityRowFixtures),
   section(
     'C-PetitionTracker',

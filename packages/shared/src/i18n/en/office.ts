@@ -733,6 +733,29 @@ export const office = {
       other: 'Part of {{name}}',
     },
   },
+  /** Whom to ask about running, by the kind of its place. Never a promise that a person files there. */
+  electionOffice: {
+    elections: {
+      state: 'State elections office',
+      county: 'County elections office',
+      parish: 'Parish elections office',
+      city: 'City elections office',
+      town: 'Town elections office',
+      township: 'Township elections office',
+      village: 'Village elections office',
+      borough: 'Borough elections office',
+      other: 'Elections office',
+    },
+    clerk: {
+      city: 'City clerk',
+      town: 'Town clerk',
+      township: 'Township clerk',
+      village: 'Village clerk',
+      borough: 'Borough clerk',
+      other: "Clerk's office",
+    },
+    source: '{{office}}, see the source',
+  },
   support: {
     title: 'Ways to help',
     site: 'Campaign site',

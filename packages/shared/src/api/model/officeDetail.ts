@@ -4,6 +4,7 @@
 import type { Benefit } from './benefit.ts';
 import type { ContactPointView } from './contactPointView.ts';
 import type { DistrictRef } from './districtRef.ts';
+import type { ElectionOfficeView } from './electionOfficeView.ts';
 import type { ElectionView } from './electionView.ts';
 import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
@@ -196,6 +197,7 @@ export interface OfficeDetail {
   contactUrl: string | null;
   /** @nullable */
   contactPoints: ContactPointView[] | null;
+  electionOffice: ElectionOfficeView | null;
   /** @nullable */
   voterInfoUrl: string | null;
   partySelection: PartySelection | null;

@@ -17,6 +17,13 @@ function supports(proof: FieldMetaRow | undefined, today: string) {
   );
 }
 
+/** A first day is proven by its source, or by the certified vote whose winner a list names. */
+function supportsStart(proof: FieldMetaRow | undefined, today: string) {
+  if (proof?.derived?.rule !== 'result_winner') return supports(proof, today);
+  const { derived, ...result } = proof;
+  return derived.inputs.length === 1 && supports(result, today);
+}
+
 function combine(
   group: readonly BOfficeholder[],
   people: ReadonlyMap<string, BPerson>,
@@ -27,14 +34,20 @@ function combine(
   const local = group.find(
     (h) =>
       h.person_key.startsWith('wikidata:') ||
-      h.person_key.startsWith('roster:' + h.office_key + ':'),
+      h.person_key.startsWith('roster:' + h.office_key + ':') ||
+      (h.person_key.startsWith('result:' + h.office_key + ':') && !h.field_meta['person']?.derived),
   );
   if (
     !term ||
     !local ||
     referenced.has(local.source_key) ||
     term.source_key !== term.office_key + '|' + term.person_key + '|' ||
-    local.source_key !== local.office_key + '|' + local.person_key + '|' + (local.since ?? '') ||
+    local.source_key !==
+      local.office_key +
+        '|' +
+        local.person_key +
+        '|' +
+        (local.field_meta['since']?.derived ? '' : (local.since ?? '')) ||
     (local.since === null && local.field_meta['since']) ||
     (local.term_end === null && local.field_meta['term_end'])
   )
@@ -64,7 +77,7 @@ function combine(
     group.some(
       (h) =>
         h.seat_label !== null ||
-        (h.since !== null && (h.since > today || !supports(h.field_meta['since'], today))) ||
+        (h.since !== null && (h.since > today || !supportsStart(h.field_meta['since'], today))) ||
         Object.values(h.field_meta).some((m) => m.conflict?.length),
     )
   )
@@ -83,7 +96,7 @@ function combine(
   const meta = { ...term.field_meta };
   for (const [key, proof] of Object.entries(local.field_meta)) {
     if (key !== 'person' && key !== 'since' && key !== 'term_end') return null;
-    if (!supports(proof, today)) return null;
+    if (!(key === 'since' ? supportsStart : supports)(proof, today)) return null;
     if (meta[key] && !isDeepStrictEqual(meta[key], proof)) return null;
     meta[key] = proof;
   }

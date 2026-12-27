@@ -206,6 +206,7 @@ export const fixtureRunOffice = {
   contactUrl: null,
   voterInfoUrl: null,
   contactPoints: null,
+  electionOffice: null,
   whereToFile: WHERE_TO_FILE,
   partySelection: null,
   eligibility: ELIGIBILITY_CHECKS,
@@ -358,6 +359,7 @@ export const fixtureRunDetail = {
       value: WHERE_TO_FILE,
       meta: fixtureRunProof('File with the county board of elections.'),
     },
+    electionOffice: null,
     fee: { value: 2500, meta: fixtureRunProof('The filing fee is $25.') },
     signatures: {
       required: { value: 85, meta: fixtureRunProof('A candidate needs 85 signatures.') },

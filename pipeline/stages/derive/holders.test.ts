@@ -717,7 +717,7 @@ describe('derived holders', () => {
     });
   });
 
-  it('stacks multi-seat cohorts with deduplication and withholds when unique winners exceed seats', () => {
+  it('stacks multi-seat cohorts with deduplication and holds the older winners when they exceed the seats', () => {
     const termStarts = new Map([[DISTRICT_1, FIRST_MONDAY_OF_JANUARY]]);
     const class2024 = result(DISTRICT_1, '2024-11-05', {
       candidates: [
@@ -750,7 +750,7 @@ describe('derived holders', () => {
       `${DISTRICT_1}|2026-11-03|general|`,
     ]);
 
-    // When unique active winners across stacked cohorts exceed office.seats, withhold the entire board.
+    // More running winners than seats: the winners of the last vote stay, the older ones are held.
     const overSeated = deriveHolders(
       input({
         today: '2027-01-04',
@@ -759,8 +759,8 @@ describe('derived holders', () => {
         results: [class2024, class2026Repeat],
       }),
     );
-    expect(overSeated.officeholders).toEqual([]);
-    expect(overSeated.counts).toEqual({ derived_over_seats: 3 });
+    expect(overSeated.people.map((p) => p.name).sort()).toEqual(['Alex Chen', 'Dana Fox']);
+    expect(overSeated.counts).toEqual({ derived_older_winners_held: 1, derived_holders: 2 });
   });
 
   it('blocks multi-seat derivation in CT under minority-representation law while allowing single-seat CT offices', () => {

@@ -334,6 +334,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     declaredRunnersCount: 0,
     financeReports: [],
     contactPoints: [],
+    electionOffice: null,
     win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };

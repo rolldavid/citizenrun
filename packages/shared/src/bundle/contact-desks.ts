@@ -109,8 +109,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   economic_development: `economic development | industrial development | business development |
     economic development corporation | downtown development`,
   elections: `elections | election office | election commission | board of elections |
-    registrar of voters | supervisor of elections | voter registration | voter registrar |
-    election administrator | elections administrator | elections and registration | registrar`,
+    supervisor of elections | election administrator | elections administrator |
+    elections and registration`,
   electric_utility: `electric | electric utility | electric department | electricity | power |
     municipal electric | light and power | light department | electric service`,
   emergency_management: `emergency management | emergency operations center | emergency preparedness |
@@ -299,6 +299,7 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   visitor_center: `visitor center | visitors center | welcome center | visitor information`,
   vital_records: `vital records | birth certificates | death certificates | vital statistics |
     birth and death certificates | birth certificate`,
+  voter_registration: `voter registration | voter registrar | registrar of voters | registrar`,
   wastewater: `wastewater | wastewater treatment plant | wastewater treatment | sewer |
     sewer department | sewer emergency | sewage treatment plant | sewer authority | sanitary sewer |
     sewer district | treatment plant | sewer backup | sanitary district`,

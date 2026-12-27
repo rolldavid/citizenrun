@@ -131,6 +131,7 @@ export const CONTACT_DESKS = [
   'veterans_services',
   'visitor_center',
   'vital_records',
+  'voter_registration',
   'wastewater',
   'water',
   'weed_control',

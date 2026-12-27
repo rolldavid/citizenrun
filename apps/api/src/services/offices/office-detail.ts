@@ -21,6 +21,7 @@ import type {
   CandidacyView,
   Confidence,
   ContactPointView,
+  ElectionOfficeView,
   ElectionView,
   EndedGovernment,
   FieldMeta,
@@ -182,6 +183,7 @@ export type OfficeDetailInput = {
   financeReports: FinanceReportView[];
   /** loadContactPoints' list of the office; null for a judge or a prosecutor (D-1125). */
   contactPoints: ContactPointView[] | null;
+  electionOffice: ElectionOfficeView | null;
   /**
    * What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d),
    * and today. The row is the office's summary row, whose stored rank columns rankInputs reads.
@@ -595,6 +597,7 @@ export function buildOfficeDetail(
     bodyPageUrl,
     contactUrl: contactLink,
     contactPoints: input.contactPoints,
+    electionOffice: input.electionOffice,
     voterInfoUrl: votingPageOf(summary),
     partySelection: row.partySelection,
     eligibility:

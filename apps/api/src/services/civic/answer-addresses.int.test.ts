@@ -169,20 +169,34 @@ async function world(): Promise<World> {
       },
     })
     .where(eq(offices.id, officeId));
-  await db.insert(contactPoints).values({
-    id: newId(),
-    sourceKey: 'fixture-contact',
-    ownerKind: 'office',
-    officeId,
+  const contact = {
     kind: 'contact_page',
-    value: `${SITE}/write`,
     valueKeys: [],
-    desk: 'main_office',
     sourceUrl: `${SITE}/desk`,
     sourcePage: `${SITE}/desk`,
     checkedAt: '2026-12-20',
     confirmation: 'confirmed',
-  });
+  };
+  await db.insert(contactPoints).values([
+    {
+      ...contact,
+      id: newId(),
+      sourceKey: 'fixture-contact',
+      ownerKind: 'office',
+      officeId,
+      value: `${SITE}/write`,
+      desk: 'main_office',
+    },
+    {
+      ...contact,
+      id: newId(),
+      sourceKey: 'fixture-contact-elections',
+      ownerKind: 'unit',
+      jurisdictionId: office.jurisdictionId,
+      value: `${SITE}/elections`,
+      desk: 'elections',
+    },
+  ]);
   await db.insert(officePayYears).values({
     officeId,
     year: 2025,

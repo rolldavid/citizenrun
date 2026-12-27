@@ -67,6 +67,8 @@ export const OFFICE_TEST_IDS = {
   contactSource: 'office.contact-source',
   contactShowAll: 'office.contact-show-all',
   contactNotKnown: 'office.contact-not-known',
+  /** The election office in Filing; and the base of its parts (`-source`, `-call`, `-open`). */
+  electionOffice: 'office.election-office',
   meterEase: 'office.meter-ease',
   meterImpact: 'office.meter-impact',
   easeInputs: 'office.ease-inputs',
