@@ -1,0 +1,11 @@
+{
+  "url": "https://results.enr.clarityelections.com/PA/Delaware/126192/374650/reports/detailxml.zip",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "088f7519aac650d14583920937965822b91a7223baabbee9da16bd1e84a3cdca",
+  "contentType": "application/xml",
+  "originalSha256": "ab0b7f57614adfa4849933f27310c4c590d58743f42897a67ad22bbb4fd7a8c7",
+  "transformations": [
+    "extracted detail.xml from official detailxml.zip and excerpted two representative Delaware County Democratic committee contests",
+    "normalized CRLF line endings to LF"
+  ]
+}

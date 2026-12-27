@@ -1,0 +1,11 @@
+{
+  "url": "https://www.livevoterturnout.com/ENR/lehighpaenr/12/summary_12.xml",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "97db64c43375e1224056ee8e4650ffaa9a770a58eec99f0e53a002c10267467e",
+  "contentType": "text/xml",
+  "originalSha256": "b4cf0a03077492587f1fa1d37bdc8e514c3ccbdb514b0e8149e3f98b8779fa66",
+  "transformations": [
+    "excerpted State Committee, Alburtis Democratic contested race, and Lower Macungie 3rd Dist Republican tie race from official summary_12.xml",
+    "normalized CRLF line endings to LF"
+  ]
+}
