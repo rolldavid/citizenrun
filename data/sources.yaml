@@ -64073,3 +64073,77 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: il-will-clerk-feed
+  kind: crawl_host
+  name: Will County Clerk — Elected Officials JSON Feed
+  publisher: Will County Clerk
+  url: https://www.willcountyclerk.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+  terms_url: https://soesoftware.com/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: Official public elected officials JSONP feed published by the Will County Clerk; vendor privacy policy confirms government-client ownership with no restriction on automated reading.
+  licence_spdx: null
+  attribution: Will County Clerk
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts: [www.willcountyclerk.gov]
+  fetch_class: adapter
+  notes: 'Streams Will County Clerk voter-app JSONP elected-officials feed transiently, skipping empty/unentered holders, party committees, appointed posts, and pre-2027 election dates while classifying jurisdiction kind before unit matching.'
+  cadence: weekly
+  schedule:
+    { none: 'Will County Clerk JSONP feed reader invoked during Illinois local roster updates.' }
+
+- id: il-macoupin-clerk-feed
+  kind: crawl_host
+  name: Macoupin County Clerk — Elected Officials JSON Feed
+  publisher: Macoupin County Clerk
+  url: https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official public elected officials JSONP feed published by the Macoupin County Clerk under Illinois public records law; no terms restrict automated reading.
+  licence_spdx: null
+  attribution: Macoupin County Clerk
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts: [www.macoupinvotes.gov]
+  fetch_class: adapter
+  notes: 'Streams Macoupin County Clerk voter-app JSONP elected-officials feed transiently, skipping empty/unentered holders, party committees, appointed posts, and pre-2027 election dates while classifying jurisdiction kind before unit matching.'
+  cadence: weekly
+  schedule:
+    {
+      none: 'Macoupin County Clerk JSONP feed reader invoked during Illinois local roster updates.',
+    }
+
+- id: il-county-boards
+  kind: crawl_host
+  name: Illinois Official County Board Member Pages
+  publisher: Illinois County Governments
+  url: https://www.stclaircountyil.gov/board
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: Official Illinois county government pages publishing sitting county board members and commissioners.
+  licence_spdx: null
+  attribution: Illinois County Governments
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      www.stclaircountyil.gov,
+      sangamonil.gov,
+      www.madisoncountyil.gov,
+      www.tazewell-il.gov,
+      www.shelbycounty-il.gov,
+      www.adamscountyil.gov,
+      wincoil.gov,
+      www.dupagecounty.gov,
+      www.livingstoncountyil.gov,
+      bureaucounty-il.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Streams 45 verified Illinois county board HTML pages transiently, stripping all contact data, enforcing verified seat-count caps so no county board exceeds its seats, and cross-checking against November 2026 winners after the December 7 handover.'
+  cadence: weekly
+  schedule:
+    { none: 'Illinois county board HTML reader invoked during Illinois local roster updates.' }

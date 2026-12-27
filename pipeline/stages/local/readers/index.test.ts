@@ -461,6 +461,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-sbe-officials',
     'us-county-office-pages',
     'il-ogle-officials',
+    'il-will-clerk-feed',
+    'il-macoupin-clerk-feed',
+    'il-county-boards',
   ],
   IN: [
     'in-aim-municipal',
