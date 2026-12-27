@@ -30,6 +30,7 @@ const OWN_KEYS: ReadonlySet<string> = new Set([
   'charleston-board-of-trustees',
   'berkeley-board-of-education',
   'berkeley-board-of-education-at-large',
+  'clarendon-board-of-trustees',
   'state-superintendent-of-education',
 ]);
 
@@ -397,6 +398,7 @@ describe('South Carolina statute pass, school', () => {
       ['berkeley-board-of-education', trusteeWindow],
       ['berkeley-board-of-education-at-large', trusteeWindow],
       ['charleston-board-of-trustees', trusteeWindow],
+      ['clarendon-board-of-trustees', trusteeWindow],
       ['state-superintendent-of-education', null],
     ]);
   });
@@ -453,5 +455,104 @@ describe('South Carolina statute pass, school', () => {
     expect(mergedOffice('State Superintendent of Education').office_type_id).toBe(
       'state-education-board',
     );
+  });
+
+  it('expands Clarendon County School District into nine single-member trustee seats', async () => {
+    const clarendonKey = 'census:994527';
+    const sampleGeom = units.geometry.find((g) => g.lookup_wkb !== null && g.display_wkb !== null);
+    if (sampleGeom === undefined) throw new Error('expected sample geometry row');
+    const clarendonUnits: PilotUnits = {
+      ...units,
+      jurisdictions: [
+        ...units.jurisdictions,
+        {
+          source_key: clarendonKey,
+          kind: 'school_district',
+          name: 'Clarendon County School District',
+          state: 'SC',
+          census_id: '994527',
+          parent_key: null,
+          population: 31000,
+          website: null,
+          timezone: 'America/New_York',
+          budget_cents: null,
+          budget_year: null,
+          census_active: true,
+          label_lng: null,
+          label_lat: null,
+          field_meta: {},
+        },
+      ],
+      districts: [
+        ...units.districts,
+        {
+          source_key: `county_approx:${clarendonKey}`,
+          jurisdiction_key: clarendonKey,
+          level: 'local',
+          name: 'Clarendon County School District',
+          population: 31000,
+          geometry_quality: 'approximate',
+          source_url: 'https://www.scstatehouse.gov/sess125_2023-2024/bills/738.htm',
+          checked_at: '2026-12-08T12:00:00.000Z',
+          field_meta: {},
+        },
+      ],
+      fallbacks: [
+        ...units.fallbacks,
+        {
+          district_key: `county_approx:${clarendonKey}`,
+          via_district_key: 'tiger:county:45027',
+        },
+      ],
+      geometry: [
+        ...units.geometry,
+        {
+          ...sampleGeom,
+          source_key: 'tiger:county:45027',
+        },
+      ],
+      listing: [
+        ...units.listing,
+        {
+          tab: 'School District',
+          pid6: '994527',
+          unit_name: 'Clarendon County School District',
+          unit_type: null,
+          title: null,
+          city: null,
+          state: 'SC',
+          zip: null,
+          web_address: null,
+          political_code_description: null,
+          population: 31000,
+          population_source_year: null,
+          fips_state: '45',
+          fips_county: '027',
+          fips_place: null,
+          county_area_name: 'Clarendon',
+          active: true,
+          function_name: null,
+          school_enrollment: null,
+          enrollment_year: null,
+          school_level_description: '03 - ELEMENTARY AND SECONDARY',
+          parent_pid6: null,
+          parent_unit_name: null,
+        },
+      ],
+    };
+    const expanded = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: scRules,
+      units: clarendonUnits,
+      today: TODAY,
+      now: NOW,
+    });
+    const clarendonOffices = officesOf(expanded, clarendonKey)
+      .map((o) => [o.office_type_id, o.title, o.seats, o.placeholder] as const)
+      .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+    expect(clarendonOffices).toEqual(
+      boards('Clarendon County School District', 'Board of Trustees', 9),
+    );
+    expect(clarendonOffices.reduce((sum, [, , s]) => sum + s, 0)).toBe(9);
   });
 });

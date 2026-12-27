@@ -271,6 +271,119 @@ function compareGeneralDesc(a: BResult, b: BResult): number {
   return byteOrder(b.source_key, a.source_key);
 }
 
+/** Provenance phrase attached when a Georgia party primary winner had no opposite-party candidate. */
+export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
+
+const GA_MAJOR_PARTIES: ReadonlySet<string> = new Set(['democratic', 'republican']);
+
+/**
+ * True when a single-seat result has a strict majority winner (>50% of votes cast) under
+ * Georgia's majority-vote requirement (O.C.G.A. § 21-2-501(a)(1)).
+ */
+function hasStrictMajorityWinner(result: BResult): boolean {
+  const candidates = result.candidates ?? [];
+  const winners = candidates.filter((candidate) => candidate.winner);
+  if (winners.length !== 1) return false;
+  const top = winners[0];
+  if (top === undefined) return false;
+  const totalVotes =
+    result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+  return totalVotes > 0 && top.votes * 2 > totalVotes;
+}
+
+/**
+ * True when a Georgia May nonpartisan single-seat general election leader failed to win a strict
+ * majority (>50%) and therefore requires a June runoff under O.C.G.A. § 21-2-501(a)(1).
+ */
+export function requiresGeorgiaMayNonpartisanRunoff(
+  result: BResult,
+  office: Pick<BOffice, 'seats'>,
+  officeState: string,
+): boolean {
+  if (
+    officeState !== 'GA' ||
+    result.kind !== 'general' ||
+    result.party !== null ||
+    result.election_date.slice(5, 7) !== '05' ||
+    office.seats !== 1
+  ) {
+    return false;
+  }
+  return !hasStrictMajorityWinner(result);
+}
+
+/**
+ * Finds Georgia partisan primary (or primary runoff) winners in cycles where only one major party
+ * fielded candidates and no certified general/runoff result has superseded the primary. Requires a
+ * strict majority (>50%) in the deciding primary or primary runoff.
+ */
+function georgiaUnopposedPrimaryResults(
+  results: readonly BResult[],
+  office: Pick<BOffice, 'seats' | 'partisan'>,
+  officeState: string,
+): readonly BResult[] {
+  if (officeState !== 'GA' || office.seats !== 1 || office.partisan === false) return [];
+
+  const generalYears = new Set<string>();
+  for (const result of results) {
+    if (
+      result.certified &&
+      result.party === null &&
+      GENERAL_KINDS.has(result.kind) &&
+      !UNEXPIRED_KEY.test(result.source_key)
+    ) {
+      generalYears.add(result.election_date.slice(0, 4));
+    }
+  }
+
+  const primariesByYear = new Map<string, BResult[]>();
+  for (const result of results) {
+    if (
+      (result.kind !== 'primary' && result.kind !== 'primary_runoff') ||
+      result.party === null ||
+      UNEXPIRED_KEY.test(result.source_key)
+    ) {
+      continue;
+    }
+    const year = result.election_date.slice(0, 4);
+    const list = primariesByYear.get(year) ?? [];
+    list.push(result);
+    primariesByYear.set(year, list);
+  }
+
+  const selected: BResult[] = [];
+  for (const [year, yearPrimaries] of primariesByYear.entries()) {
+    if (generalYears.has(year)) continue;
+    const partiesWithCandidates = new Set<string>();
+    for (const primary of yearPrimaries) {
+      if ((primary.candidates ?? []).length > 0 && primary.party !== null) {
+        partiesWithCandidates.add(primary.party.toLowerCase());
+      }
+    }
+    if (partiesWithCandidates.size !== 1) continue;
+    const [soleParty] = [...partiesWithCandidates];
+    if (soleParty === undefined || !GA_MAJOR_PARTIES.has(soleParty)) continue;
+
+    const certifiedForParty = yearPrimaries.filter(
+      (r) => r.certified && r.party?.toLowerCase() === soleParty,
+    );
+    const runoff = certifiedForParty
+      .filter((r) => r.kind === 'primary_runoff')
+      .sort(compareGeneralDesc)[0];
+    if (runoff !== undefined) {
+      if (hasStrictMajorityWinner(runoff)) selected.push(runoff);
+      continue;
+    }
+    const primary = certifiedForParty
+      .filter((r) => r.kind === 'primary')
+      .sort(compareGeneralDesc)[0];
+    if (primary !== undefined && hasStrictMajorityWinner(primary)) {
+      selected.push(primary);
+    }
+  }
+  return selected;
+}
+
 /** True when a certified nonpartisan primary elects outright with a majority winner. */
 function isOutrightPrimaryWinner(
   result: BResult,
@@ -281,7 +394,9 @@ function isOutrightPrimaryWinner(
   const election =
     result.election_key === null ? undefined : electionsByKey.get(result.election_key);
   const electsOutright =
-    election !== undefined ? election.elects_outright === true : officeState === 'LA';
+    election !== undefined
+      ? election.elects_outright === true
+      : officeState === 'LA' || (officeState === 'GA' && result.election_date.slice(5, 7) === '05');
   if (!electsOutright) return false;
   const candidates = result.candidates ?? [];
   const winners = candidates.filter((candidate) => candidate.winner);
@@ -294,22 +409,24 @@ function isOutrightPrimaryWinner(
 }
 
 /**
- * Certified regular generals, general runoffs, and outright primaries with no party, newest first.
- * Excludes unexpired/short-term contests and primaries superseded by a same-cycle general/runoff.
+ * Certified regular generals, general runoffs, outright nonpartisan primaries, and Georgia
+ * unopposed-party primaries, newest first. Excludes unexpired/short-term contests and primaries
+ * superseded by a same-cycle general/runoff.
  */
 function certifiedElectingDesc(
   results: readonly BResult[],
-  office: Pick<BOffice, 'office_type_id' | 'seats'>,
+  office: Pick<BOffice, 'office_type_id' | 'seats' | 'partisan'>,
   officeState: string,
   electionsByKey: ReadonlyMap<string, BElection>,
-): BResult[] {
+): { readonly electing: BResult[]; readonly gaUnopposedPrimaryKeys: ReadonlySet<string> } {
   const generals = results.filter(
     (result) =>
       result.certified &&
       result.party === null &&
       GENERAL_KINDS.has(result.kind) &&
       !UNEXPIRED_KEY.test(result.source_key) &&
-      !requiresArkansasLocalRunoff(result, office, officeState),
+      !requiresArkansasLocalRunoff(result, office, officeState) &&
+      !requiresGeorgiaMayNonpartisanRunoff(result, office, officeState),
   );
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
@@ -321,7 +438,12 @@ function certifiedElectingDesc(
     });
     return !hasSameCycleGeneral;
   });
-  return [...generals, ...outrightPrimaries].sort(compareGeneralDesc);
+  const gaUnopposed = georgiaUnopposedPrimaryResults(results, office, officeState);
+  const gaUnopposedPrimaryKeys = new Set(gaUnopposed.map((r) => r.source_key));
+  return {
+    electing: [...generals, ...outrightPrimaries, ...gaUnopposed].sort(compareGeneralDesc),
+    gaUnopposedPrimaryKeys,
+  };
 }
 
 /** Certified regular generals (and general runoffs) with no party, newest first. */
@@ -1011,6 +1133,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const seatedCohorts: SeatedCohort[] = [];
     const rule = input.termStarts?.get(office.slug) ?? null;
     let electingResults: readonly BResult[] = [];
+    let gaUnopposedPrimaryKeys: ReadonlySet<string> = new Set();
 
     if (precinct) {
       // Idaho precinct committeemen enforce their own statutory term and review window.
@@ -1026,7 +1149,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         seatedCohorts.push({ result: precinct.result, claim: null });
       }
     } else {
-      const electing = certifiedElectingDesc(results, office, officeState, electionsByKey);
+      const electingBundle = certifiedElectingDesc(results, office, officeState, electionsByKey);
+      const { electing } = electingBundle;
+      gaUnopposedPrimaryKeys = electingBundle.gaUnopposedPrimaryKeys;
       electingResults = electing;
       if (electing.length === 0) continue;
       let pending: {
@@ -1061,9 +1186,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           cycleYearOf(candidateResult, electing),
           office.term_years,
         );
-        const claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
+        const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(candidateResult.source_key);
+        let claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
           nextRegularElectionDate,
         });
+        // Without a cited start rule, a Georgia May primary winner never seats before January 1 of
+        // the year after the election, leaving the November general window open for independents.
+        if (isGaUnopposedPrimary && rule === null && claim.state === 'seated') {
+          const nextJan1 = `${String(cycleYearOf(candidateResult, electing) + 1)}-01-01`;
+          if (input.today < nextJan1) {
+            claim = { state: 'elect', takesOfficeOn: null, basis: 'unknown_start' };
+          }
+        }
         if (claim.state === 'elect') {
           if (pending === null) {
             const hasWinners = (candidateResult.candidates ?? []).some((c) => c.winner);
@@ -1344,9 +1478,14 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
         const entryCheckedAt = sourceResult.checked_at ?? input.resultsCheckedAt;
         const unopposedMeta = unopposedProvenance.get(sourceResult.source_key);
+        const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(sourceResult.source_key);
         const proof: FieldMetaRow = {
           source_url: sourceResult.source_url,
-          quote: unopposedMeta?.quote ?? winnerQuote(winner),
+          quote:
+            unopposedMeta?.quote ??
+            (isGaUnopposedPrimary
+              ? `${winnerQuote(winner)} — ${GA_UNOPPOSED_PRIMARY_PROVENANCE}`
+              : winnerQuote(winner)),
           confidence: 'low',
           checked_at: entryCheckedAt,
           ...(precinct
@@ -1356,9 +1495,14 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
                   precinct.district.sourceId +
                   '.',
               }
-            : unopposedMeta?.statutoryBasis != null
-              ? { rule_citation: unopposedMeta.statutoryBasis }
-              : {}),
+            : isGaUnopposedPrimary
+              ? {
+                  rule_citation:
+                    'O.C.G.A. § 21-2-501(a)(1); won the primary, no candidate of the other party (an independent or write-in candidate can still win in November)',
+                }
+              : unopposedMeta?.statutoryBasis != null
+                ? { rule_citation: unopposedMeta.statutoryBasis }
+                : {}),
           derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
         };
         const person = winnerPerson(

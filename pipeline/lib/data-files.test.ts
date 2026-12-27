@@ -1084,6 +1084,64 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
   });
+
+  it('accepts fips_state reassignments and added units while refusing malformed combinations', () => {
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '185785',
+        fips_state: '23',
+        reason: 'Unit is in Maine.',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        fips_county: '027',
+        reason: 'Consolidated school district.',
+      }).success,
+    ).toBe(true);
+    // Added units require name, fips_state, and tab; cannot combine add and exclude.
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        reason: 'Missing required fields.',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        exclude: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        reason: 'Contradictory flags.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('closes the five dissolved SC school units, keeps Barnwell (182724) open, moves 185785 to Maine, and adds Clarendon', async () => {
+    const overrides = await loadUnitOverrides();
+    const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+    for (const closedPid6 of ['182731', '187473', '118586', '112947', '182725']) {
+      expect(byPid6.get(closedPid6)?.exclude, closedPid6).toBe(true);
+    }
+    // Barnwell County School District (census:182724) MUST remain open.
+    expect(byPid6.get('182724')?.exclude).toBeUndefined();
+    expect(byPid6.get('185785')?.fips_state).toBe('23');
+    expect(byPid6.get('994527')).toMatchObject({
+      add: true,
+      tab: 'School District',
+      name: 'Clarendon County School District',
+      fips_state: '45',
+      fips_county: '027',
+    });
+  });
 });
 
 describe('data/registries.yaml and its boundary blocks', () => {
