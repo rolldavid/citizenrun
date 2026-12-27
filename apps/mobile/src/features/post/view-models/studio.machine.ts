@@ -48,8 +48,8 @@ export type StudioEvent =
       id: string;
       sticker: SlideStickerId;
       text: string;
-      /** Where nothing stands yet, as shares of the slide; without it, near the middle. */
-      at?: { x: number; y: number };
+      /** Where nothing stands yet, as shares of the slide, and how large; without it, near the middle. */
+      at?: { x: number; y: number; scale: number };
       tag?: ChosenTag;
     }
   | { type: 'raiseBox'; id: string } // over the others of its slide
@@ -170,7 +170,7 @@ function addSticker(
   if (slide === null) return ready;
   const { boxes } = draftOf(slide);
   if (roomFor('sticker', boxes) <= 0) return ready;
-  const place = { ...(at ?? { x: 0.5, y: freePlace(boxes) }), scale: 1, rotation: 0 };
+  const place = { ...(at ?? { x: 0.5, y: freePlace(boxes), scale: 1 }), rotation: 0 };
   const box: StudioSticker = { id, sticker, text, ...place, ...(tag === undefined ? {} : { tag }) };
   return withUi(
     withBoxes(ready, slide.id, (others) => [...others, tidyBox(box)]),

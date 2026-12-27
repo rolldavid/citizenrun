@@ -132,22 +132,22 @@ function halvesOf(item: Sized & Pick<SlideBox, 'rotation'>): { x: number; y: num
 }
 
 /**
- * Where a new item goes: the place nearest to the middle where it lies on nothing, inside the
- * margins, and rather under what is there than over it. On a full slide it is the place where it
- * covers the least.
+ * What floats on the lower edge of a slide while it is made, on the narrowest phone, where it takes
+ * the most of it: one round button at the left and three at the right, in units from that edge.
  */
-export function freeSpot(
+const FLOATS = { up: { from: 36, to: 168 }, across: [36, 168, 600, 1044] } as const;
+/** The sizes a new item is tried at, the largest first. */
+const SIZES = [1, 0.8, 0.65] as const;
+
+type Spot = { x: number; y: number; scale: number; covered: number };
+
+function spotAt(
   item: Sized,
-  others: readonly Placed[],
-  ratio: SlideRatio,
-): { x: number; y: number } {
-  const { width, height } = slideSize(ratio);
-  const own = halvesOf({ ...item, rotation: 0 });
-  const taken = others.map((other) => {
-    const half = halvesOf(other);
-    const [x, y] = [other.x * width, other.y * height];
-    return { left: x - half.x, right: x + half.x, top: y - half.y, bottom: y + half.y };
-  });
+  scale: number,
+  taken: readonly { left: number; right: number; top: number; bottom: number }[],
+  { width, height }: { width: number; height: number },
+): Spot {
+  const own = halvesOf({ ...item, scale: item.scale * scale, rotation: 0 });
   const covers = (x: number, y: number): number =>
     taken.reduce((sum, { left, right, top, bottom }) => {
       const across = Math.min(x + own.x, right) - Math.max(x - own.x, left) + CLEAR;
@@ -160,15 +160,59 @@ export function freeSpot(
     return Array.from({ length: 2 * most + 1 }, (_, index) => (most - index) * SEARCH);
   };
   let best = { x: 0, y: 0, covered: covers(width / 2, height / 2), far: 0 };
-  if (best.covered === 0) return { x: 0.5, y: 0.5 };
-  for (const y of steps(height, own.y)) {
-    for (const x of steps(width, own.x)) {
-      const far = Math.hypot(x, y);
-      const covered = covers(width / 2 + x, height / 2 + y);
-      if (covered < best.covered || (covered === best.covered && far < best.far)) {
-        best = { x, y, covered, far };
+  if (best.covered > 0) {
+    for (const y of steps(height, own.y)) {
+      for (const x of steps(width, own.x)) {
+        const far = Math.hypot(x, y);
+        const covered = covers(width / 2 + x, height / 2 + y);
+        if (covered < best.covered || (covered === best.covered && far < best.far)) {
+          best = { x, y, covered, far };
+        }
       }
     }
   }
-  return { x: 0.5 + best.x / width, y: 0.5 + best.y / height };
+  return {
+    x: 0.5 + best.x / width,
+    y: 0.5 + best.y / height,
+    scale: item.scale * scale,
+    covered: best.covered,
+  };
+}
+
+/**
+ * Where a new item goes and how large it is: the place nearest to the middle where it lies on
+ * nothing and under none of the buttons, inside the margins, and rather under what is there than
+ * over it. Where there is no such place it is made smaller; on a full slide it is where it covers
+ * the least.
+ */
+export function freeSpot(
+  item: Sized,
+  others: readonly Placed[],
+  ratio: SlideRatio,
+): { x: number; y: number; scale: number } {
+  const canvas = slideSize(ratio);
+  const [a, b, c, d] = FLOATS.across;
+  const taken = [
+    ...others.map((other) => {
+      const half = halvesOf(other);
+      const [x, y] = [other.x * canvas.width, other.y * canvas.height];
+      return { left: x - half.x, right: x + half.x, top: y - half.y, bottom: y + half.y };
+    }),
+    ...[
+      { left: a, right: b },
+      { left: c, right: d },
+    ].map((sides) => ({
+      ...sides,
+      top: canvas.height - FLOATS.up.to,
+      bottom: canvas.height - FLOATS.up.from,
+    })),
+  ];
+  let best: Spot | null = null;
+  for (const scale of SIZES) {
+    const spot = spotAt(item, scale, taken, canvas);
+    if (best === null || spot.covered < best.covered) best = spot;
+    if (spot.covered === 0) break;
+  }
+  const { x, y, scale } = best ?? { x: 0.5, y: 0.5, scale: item.scale };
+  return { x, y, scale };
 }

@@ -95,7 +95,7 @@ describe('freeSpot', () => {
   });
 
   it('is the middle of an empty slide', () => {
-    expect(freeSpot(vote, [], 'portrait')).toEqual({ x: 0.5, y: 0.5 });
+    expect(freeSpot(vote, [], 'portrait')).toEqual({ x: 0.5, y: 0.5, scale: 1 });
   });
 
   it('is beside what stands in the middle, wholly on the slide and near', () => {
@@ -119,6 +119,29 @@ describe('freeSpot', () => {
     const clear =
       Math.abs(second.x - first.x) * 1080 >= width || Math.abs(second.y - first.y) * 1350 >= height;
     expect(clear).toBe(true);
+  });
+
+  it('does not lie under the buttons at the foot of the slide', () => {
+    const rows = [0.1, 0.25, 0.4, 0.55, 0.7].map((y) => words(y));
+    const at = freeSpot(vote, rows, 'portrait');
+    const { width, height } = slideBoxSize({ ...vote, scale: at.scale });
+    const inRow = at.y * 1350 + height / 2 > 1350 - 168;
+    const [left, right] = [at.x * 1080 - width / 2, at.x * 1080 + width / 2];
+    expect(inRow && (left < 168 || right > 600)).toBe(false);
+  });
+
+  it('is smaller where it has no room at its size, and no smaller than it must be', () => {
+    const { height } = slideBoxSize(vote);
+    // Two rows of words with a gap between them that is lower than the sticker.
+    const gap = (share: number): Parameters<typeof freeSpot>[1] =>
+      [-1, 1].map((side) => {
+        const row = words(0.5, 4);
+        const half = slideBoxSize(row).height / 2;
+        return { ...row, y: 0.5 + (side * ((height * share) / 2 + 30 + half)) / 1350 };
+      });
+    expect(freeSpot(vote, gap(1), 'portrait').scale).toBe(1);
+    expect(freeSpot(vote, gap(0.85), 'portrait').scale).toBe(0.8);
+    expect(freeSpot(vote, gap(0.7), 'portrait').scale).toBe(0.65);
   });
 
   it('on a full slide it covers as little as it can, and stays on the slide', () => {
