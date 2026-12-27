@@ -27,6 +27,7 @@ import {
   OWNER_VALUE_TARGETS,
   parseInputsFile,
   planReleaseTagRule,
+  PRODUCTION_GITHUB_VALUES,
   PRODUCTION_INPUTS,
   projectTokenSecret,
   readyVariable,
@@ -148,6 +149,19 @@ const DATA_CREDENTIALS = {
   ACCESS_KEY_ID: DATA_KEY_ID,
   SECRET_ACCESS_KEY: DATA_SECRET,
 };
+// The pipeline's home, staging's `data` bucket, as a production run reads it.
+const HOME_KEY_ID = 'fixture-home-key-id';
+const HOME_SECRET = 'fixture-home-secret';
+const HOME_CREDENTIALS = {
+  BUCKET: 'fixture-home-bucket',
+  ENDPOINT: 'https://home-storage.example.test',
+  REGION: 'home-region',
+  ACCESS_KEY_ID: HOME_KEY_ID,
+  SECRET_ACCESS_KEY: HOME_SECRET,
+};
+const HOME_READ = ['bucket', 'credentials', '-b', 'data', '-e', 'staging', '--json'];
+const HOME_NAMES =
+  'HOME_DATA_BUCKET, HOME_DATA_ENDPOINT, HOME_DATA_REGION, HOME_DATA_ACCESS_KEY_ID, HOME_DATA_SECRET_ACCESS_KEY';
 // Production's own fixture values, each unique so the output can be scanned for it.
 const PRODUCTION_RESEND_KEY = 're_fixture_production_resend';
 const PRODUCTION_EXPO_TOKEN = 'fixture-production-expo-token';
@@ -510,6 +524,8 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
         args: ['bucket', 'credentials', '-b', 'data', '-e', env, '--json'],
         stdout: JSON.stringify(DATA_CREDENTIALS),
       },
+      // The rule above answers a staging run's own read; this one a production run's.
+      { args: HOME_READ, stdout: JSON.stringify(HOME_CREDENTIALS) },
       { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'] },
       { args: ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'] },
       { args: ['usage', 'limit', 'status', '--json'], stdout: usageStatus() },
@@ -524,11 +540,11 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       { args: ['secret', 'set', tokenSecret, '--env', env], captureStdin: true },
       { args: ['variable', 'set', readyVariable, '--body', 'true'] },
       {
-        args: ['variable', 'set', /^DATA_(BUCKET|ENDPOINT|REGION)$/, '--env', env],
+        args: ['variable', 'set', /^(HOME_)?DATA_(BUCKET|ENDPOINT|REGION)$/, '--env', env],
         captureStdin: true,
       },
       {
-        args: ['secret', 'set', /^DATA_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)$/, '--env', env],
+        args: ['secret', 'set', /^(HOME_)?DATA_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)$/, '--env', env],
         captureStdin: true,
       },
       { args: ['secret', 'set', 'FEC_API_KEY', '--env', env], captureStdin: true },
@@ -3034,6 +3050,8 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     const full = await runCase(['--env', 'staging']);
     expect(full.code).toBe(0);
     expect(full.lines).toContain('report github data values set');
+    expect(full.calls.map(joined).join('\n')).not.toContain('HOME_DATA_');
+    expect(full.output).not.toContain('home data values');
   });
 
   it('a data bucket that cannot be read fails the step and copies nothing', async () => {
@@ -3091,7 +3109,7 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     expect(result.output).not.toContain('AI_LABELS_BUDGET_USD');
   });
 
-  it('production copies only its own data values', async () => {
+  it('production copies its own data values and those of the home', async () => {
     const result = await runCase(['--env', 'production', '--only', 'tokens'], {
       inputs: { FEC_API_KEY: DATAGOV_KEY },
     });
@@ -3107,6 +3125,11 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
       'gh variable set DATA_REGION --env production',
       'gh secret set DATA_ACCESS_KEY_ID --env production',
       'gh secret set DATA_SECRET_ACCESS_KEY --env production',
+      'gh variable set HOME_DATA_BUCKET --env production',
+      'gh variable set HOME_DATA_ENDPOINT --env production',
+      'gh variable set HOME_DATA_REGION --env production',
+      'gh secret set HOME_DATA_ACCESS_KEY_ID --env production',
+      'gh secret set HOME_DATA_SECRET_ACCESS_KEY --env production',
     ]);
     expect(ghCalls(result.calls, 'secret', 'DATA_SECRET_ACCESS_KEY')[0]?.stdin).toBe(DATA_SECRET);
     expect(result.lines).toContain(
@@ -3115,6 +3138,75 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     expect(result.output).not.toContain('skip data bucket copies');
     expect(result.output).not.toContain(DATA_SECRET);
     expect(ghCalls(result.calls, 'secret', 'FEC_API_KEY')).toEqual([]);
+  });
+
+  it("the home's values come from staging's data bucket on standard input", async () => {
+    const result = await runCase(['--env', 'production', '--only', 'tokens']);
+    expect(result.code).toBe(0);
+    expect(result.calls.map(joined)).toContain(`railway ${HOME_READ.join(' ')}`);
+    const copies = [
+      ['variable', 'HOME_DATA_BUCKET', HOME_CREDENTIALS.BUCKET],
+      ['variable', 'HOME_DATA_ENDPOINT', HOME_CREDENTIALS.ENDPOINT],
+      ['variable', 'HOME_DATA_REGION', HOME_CREDENTIALS.REGION],
+      ['secret', 'HOME_DATA_ACCESS_KEY_ID', HOME_KEY_ID],
+      ['secret', 'HOME_DATA_SECRET_ACCESS_KEY', HOME_SECRET],
+    ] as const;
+    for (const [kind, name, value] of copies) {
+      expect(
+        ghCalls(result.calls, kind, name).map((call) => call.stdin),
+        name,
+      ).toEqual([value]);
+    }
+    for (const value of Object.values(HOME_CREDENTIALS)) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' ')).not.toContain(value);
+      }
+    }
+    expect(result.lines).toContain(
+      `tokens ok ${HOME_NAMES} set in the GitHub Environment production`,
+    );
+  });
+
+  it.each([
+    ['fails', { exitCode: 1 }, 'exit 1'],
+    [
+      'gives an empty value',
+      { stdout: JSON.stringify({ ...HOME_CREDENTIALS, SECRET_ACCESS_KEY: '' }) },
+      'unexpected output',
+    ],
+  ])(
+    'a home whose read %s is left open and nothing of it is written',
+    async (_, answer, reason) => {
+      const result = await runCase(['--env', 'production'], {
+        railway: [
+          { args: HOME_READ, ...answer },
+          { args: ['config', 'plan', '--environment', 'production', '--detailed-exit-code'] },
+        ],
+      });
+      expect(result.code).toBe(0);
+      const open = `owner-check ${HOME_NAMES} not set, production's jobs cannot reach the pipeline's home: bucket credentials -b data -e staging: ${reason}`;
+      expect(result.lines).toContain(`tokens ${open}`);
+      expect(result.lines).toContain(`report ${open}`);
+      expect(result.lines).toContain('report github data values set');
+      expect(result.lines).toContain('report github home data values not set');
+      expect(result.lines.at(-1)).toContain(
+        'when the data bucket of staging can be read, run: pnpm exec tsx scripts/railway-bootstrap.ts --env production --only tokens',
+      );
+      expect(result.calls.map(joined).join('\n')).not.toContain('HOME_DATA_');
+      expect(result.output).not.toContain(HOME_KEY_ID);
+    },
+  );
+
+  it('a home value GitHub refuses fails the step', async () => {
+    const result = await runCase(['--env', 'production', '--only', 'tokens'], {
+      gh: [
+        { args: ['secret', 'set', 'HOME_DATA_ACCESS_KEY_ID', '--env', 'production'], exitCode: 1 },
+      ],
+    });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain('tokens fail gh secret set HOME_DATA_ACCESS_KEY_ID: exit 1');
+    expect(ghCalls(result.calls, 'secret', 'HOME_DATA_SECRET_ACCESS_KEY')).toEqual([]);
   });
 });
 
@@ -4005,8 +4097,22 @@ describe('a production dry run', { timeout: 60_000 }, () => {
       'dry-run gh variable set DATA_REGION --env production (stdin <redacted>)',
       'dry-run gh secret set DATA_ACCESS_KEY_ID --env production (stdin <redacted>)',
       'dry-run gh secret set DATA_SECRET_ACCESS_KEY --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_BUCKET --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_ENDPOINT --env production (stdin <redacted>)',
+      'dry-run gh variable set HOME_DATA_REGION --env production (stdin <redacted>)',
+      'dry-run gh secret set HOME_DATA_ACCESS_KEY_ID --env production (stdin <redacted>)',
+      'dry-run gh secret set HOME_DATA_SECRET_ACCESS_KEY --env production (stdin <redacted>)',
       'dry-run gh variable set RAILWAY_PRODUCTION_READY --body true',
     ]);
+    // The list the workflow check reads names what is written, nothing more and nothing less.
+    const namesOf = (kind: string): string[] =>
+      written
+        .filter((line) => line.startsWith(`dry-run gh ${kind} set `) && line.includes('--env '))
+        .map((line) => line.split(' ')[4] ?? '');
+    expect(namesOf('secret')).toEqual([...PRODUCTION_GITHUB_VALUES.secrets]);
+    expect(namesOf('variable')).toEqual([...PRODUCTION_GITHUB_VALUES.variables]);
+    expect(result.lines).toContain(`dry-run railway ${HOME_READ.join(' ')}`);
+    expect(result.lines).toContain(`tokens skip dry-run: ${HOME_NAMES} not set`);
     for (const forbidden of [
       '--env staging',
       'RAILWAY_TOKEN_STAGING',
@@ -4125,6 +4231,7 @@ describe('a production dry run', { timeout: 60_000 }, () => {
     }
     expect(result.output).not.toContain('-e production');
     expect(result.output).not.toContain('--env production');
+    expect(result.output).not.toContain('HOME_DATA_');
   });
 });
 

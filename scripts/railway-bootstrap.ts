@@ -870,8 +870,21 @@ export function reusedStagingValues(
 
 /** Everything step 12 writes to the `production` GitHub Environment, by name (OPS-gh-secrets). */
 export const PRODUCTION_GITHUB_VALUES = {
-  secrets: ['RAILWAY_TOKEN_PRODUCTION', 'DATA_ACCESS_KEY_ID', 'DATA_SECRET_ACCESS_KEY'],
-  variables: ['DATA_BUCKET', 'DATA_ENDPOINT', 'DATA_REGION'],
+  secrets: [
+    'RAILWAY_TOKEN_PRODUCTION',
+    'DATA_ACCESS_KEY_ID',
+    'DATA_SECRET_ACCESS_KEY',
+    'HOME_DATA_ACCESS_KEY_ID',
+    'HOME_DATA_SECRET_ACCESS_KEY',
+  ],
+  variables: [
+    'DATA_BUCKET',
+    'DATA_ENDPOINT',
+    'DATA_REGION',
+    'HOME_DATA_BUCKET',
+    'HOME_DATA_ENDPOINT',
+    'HOME_DATA_REGION',
+  ],
 } as const;
 
 /**
@@ -895,22 +908,34 @@ export function generatedSecretsPath(env: RailwayEnvironment, home: string, slug
 
 /**
  * The environments whose `data` bucket values step 12 copies into their GitHub Environment, for
- * the pipeline workflows (D-133). Each run copies its own environment's values only.
+ * the pipeline workflows (D-133). Each run copies its own environment's values; a production run
+ * also copies the home's (HOME_DATA_COPIES).
  */
 export const DATA_COPY_ENVIRONMENTS = ['staging', 'production'] as const;
 
+type DataCopy = { name: string; kind: 'variable' | 'secret'; value: keyof BucketCredentials };
+
 /** The `data` bucket values step 12 copies: plain variables first, then the two keys as secrets. */
-const DATA_COPIES: readonly {
-  name: string;
-  kind: 'variable' | 'secret';
-  value: keyof BucketCredentials;
-}[] = [
+const DATA_COPIES: readonly DataCopy[] = [
   { name: 'DATA_BUCKET', kind: 'variable', value: 'bucket' },
   { name: 'DATA_ENDPOINT', kind: 'variable', value: 'endpoint' },
   { name: 'DATA_REGION', kind: 'variable', value: 'region' },
   { name: 'DATA_ACCESS_KEY_ID', kind: 'secret', value: 'accessKeyId' },
   { name: 'DATA_SECRET_ACCESS_KEY', kind: 'secret', value: 'secretAccessKey' },
 ];
+
+/** The environment whose `data` bucket is the pipeline's home (PIPE-bucket-layout). */
+const HOME_ENVIRONMENT = 'staging';
+
+/**
+ * The home bucket's values, for production's GitHub Environment only: its promote jobs read the
+ * finished edition there, and its pull jobs write production's report exports into it
+ * (PIPE-promote). Railway has one read-write key pair for each bucket and environment.
+ */
+const HOME_DATA_COPIES: readonly DataCopy[] = DATA_COPIES.map((copy) => ({
+  ...copy,
+  name: `HOME_${copy.name}`,
+}));
 
 /** Fields OPS-check-iac-fields moved out of railway.ts; step 10 sets each with the CLI. */
 export const IAC_FIELD_FALLBACKS: readonly { service: string; path: string; value: string }[] = [];
@@ -967,6 +992,8 @@ type Ctx = {
   tokenSetInRun: boolean;
   /** Step 12 set the five `data` values in the GitHub Environment in this run. */
   dataValuesSet: boolean;
+  /** Step 12 set the five values of the pipeline's home in production's GitHub Environment. */
+  homeValuesSet: boolean;
   /** Step 12 found no `GOOGLE_SERVICES_JSON` secret in the staging GitHub Environment. */
   firebaseSecretAbsent: boolean;
   /** The staging values of step 12 the GitHub Environment holds after this run, by name. */
@@ -2716,7 +2743,7 @@ async function setProjectToken(ctx: Ctx, out: StepPrinter): Promise<boolean> {
 }
 
 /** The `data` values step 12 copies for an environment; production's are named by PRODUCTION_GITHUB_VALUES. */
-function dataCopies(env: EnvName): typeof DATA_COPIES {
+function dataCopies(env: EnvName): readonly DataCopy[] {
   if (env !== 'production') {
     return DATA_COPIES;
   }
@@ -2727,8 +2754,34 @@ function dataCopies(env: EnvName): typeof DATA_COPIES {
   return DATA_COPIES.filter((copy) => allowed[copy.kind].includes(copy.name));
 }
 
-// The `data` bucket's values into the run's own GitHub Environment, each on standard input; false
-// on failure.
+// One bucket's values into the run's own GitHub Environment, each on standard input; false on
+// failure. A dry run has no credentials to pass on: it prints the commands.
+async function writeCopies(
+  ctx: Ctx,
+  out: StepPrinter,
+  copies: readonly DataCopy[],
+  credentials: BucketCredentials | null,
+): Promise<boolean> {
+  const env = ctx.args.env;
+  for (const copy of copies) {
+    const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', env], {
+      stdin: credentials === null ? '' : credentials[copy.value],
+      mutating: true,
+    });
+    if (set.code !== 0) {
+      out.line('fail', `gh ${copy.kind} set ${copy.name}: exit ${String(set.code)}`);
+      return false;
+    }
+  }
+  const names = copies.map((copy) => copy.name).join(', ');
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun ? `dry-run: ${names} not set` : `${names} set in the GitHub Environment ${env}`,
+  );
+  return true;
+}
+
+// The run's own `data` bucket into its GitHub Environment; false on failure.
 async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   const env = ctx.args.env;
   if (!isDataCopyEnvironment(env)) {
@@ -2755,24 +2808,41 @@ async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
       return false;
     }
   }
-  const copies = dataCopies(env);
-  for (const copy of copies) {
-    const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', env], {
-      stdin: credentials === null ? '' : credentials[copy.value],
-      mutating: true,
-    });
-    if (set.code !== 0) {
-      out.line('fail', `gh ${copy.kind} set ${copy.name}: exit ${String(set.code)}`);
-      return false;
-    }
+  if (!(await writeCopies(ctx, out, dataCopies(env), credentials))) {
+    return false;
   }
-  const names = copies.map((copy) => copy.name).join(', ');
-  if (ctx.args.dryRun) {
-    out.line('skip', `dry-run: ${names} not set`);
+  ctx.dataValuesSet = !ctx.args.dryRun;
+  return true;
+}
+
+// The pipeline's home bucket into production's GitHub Environment; false when a write failed. A
+// home that cannot be read is left open: nothing is written, and the rest of the run goes on.
+async function copyHomeDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
+  if (ctx.args.env !== 'production') {
     return true;
   }
-  ctx.dataValuesSet = true;
-  out.line('ok', `${names} set in the GitHub Environment ${env}`);
+  const result = await cli(
+    ctx,
+    'railway',
+    ['bucket', 'credentials', '-b', 'data', '-e', HOME_ENVIRONMENT, '--json'],
+    { mutating: false },
+  );
+  const credentials = ctx.args.dryRun || result.code !== 0 ? null : toCredentials(result.stdout);
+  if (credentials === null && !ctx.args.dryRun) {
+    const reason = result.code === 0 ? 'unexpected output' : `exit ${String(result.code)}`;
+    const names = HOME_DATA_COPIES.map((copy) => copy.name).join(', ');
+    out.line(
+      'owner-check',
+      `${names} not set, production's jobs cannot reach the pipeline's home: bucket credentials -b data -e ${HOME_ENVIRONMENT}: ${reason}`,
+    );
+    const note = `when the data bucket of ${HOME_ENVIRONMENT} can be read, run: ${bootstrapCommand(ctx, 'tokens')}`;
+    ctx.nextNote = ctx.nextNote === null ? note : `${ctx.nextNote}; ${note}`;
+    return true;
+  }
+  if (!(await writeCopies(ctx, out, HOME_DATA_COPIES, credentials))) {
+    return false;
+  }
+  ctx.homeValuesSet = !ctx.args.dryRun;
   return true;
 }
 
@@ -3165,6 +3235,9 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await copyDataValues(ctx, out))) {
     return;
   }
+  if (!(await copyHomeDataValues(ctx, out))) {
+    return;
+  }
   await copyFecKey(ctx, out);
   await setLabelsBudget(ctx, out);
   await addReleaseTagRule(ctx, out);
@@ -3322,6 +3395,9 @@ async function stepReport(ctx: Ctx): Promise<void> {
     out('absent GOOGLE_SERVICES_JSON (OI-firebase)');
   }
   out(`github data values ${ctx.dataValuesSet ? 'set' : 'not set'}`);
+  if (ctx.args.env === 'production') {
+    out(`github home data values ${ctx.homeValuesSet ? 'set' : 'not set'}`);
+  }
   // The pipeline and perf values are staging's alone, so a production report does not name them.
   if (ctx.args.env === 'staging') {
     for (const name of STAGING_GITHUB_NAMES) {
@@ -3463,6 +3539,7 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     readyVariableSet: false,
     tokenSetInRun: false,
     dataValuesSet: false,
+    homeValuesSet: false,
     firebaseSecretAbsent: false,
     githubValues: new Map(),
     stopRun: false,
