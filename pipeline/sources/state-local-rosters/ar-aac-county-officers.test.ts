@@ -4,11 +4,12 @@ import {
   arAacOfficerTitle,
   parseArAacCountyHtml,
   parseArAacIndexHtml,
+  splitQuorumCourtEntries,
 } from './ar-aac-county-officers.ts';
 import { cleanRows } from './types.ts';
 
 describe('ar-aac-county-officers', () => {
-  it('parses the county index and maps canonical titles', () => {
+  it('parses the county index and maps canonical row-officer and Quorum Court titles', () => {
     const html = `
       <ul>
         <li><a href="/counties/arkansas/">Arkansas County</a></li>
@@ -26,6 +27,16 @@ describe('ar-aac-county-officers', () => {
       'Arkansas County Tax Collector',
     );
     expect(arAacOfficerTitle('Arkansas County', 'Sheriff', 'District 1')).toBeNull();
+
+    expect(arAacOfficerTitle('Arkansas County', 'Justice of the Peace', 'District 1')).toBe(
+      'Arkansas County Justice of the Peace, District 1',
+    );
+    expect(arAacOfficerTitle('Pulaski County', 'Justice of the Peace', 'District 15')).toBe(
+      'Pulaski County Justice of the Peace, District 15',
+    );
+    expect(arAacOfficerTitle('Arkansas County', 'Justice of the Peace', null)).toBeNull();
+    expect(arAacOfficerTitle('Arkansas County', 'Justice of the Peace', 'District 0')).toBeNull();
+    expect(arAacOfficerTitle('Arkansas County', 'Justice of the Peace', 'District 16')).toBeNull();
   });
 
   it('extracts six elected row offices while omitting County Judge, Circuit Clerk, and contact lines', () => {
@@ -60,5 +71,66 @@ describe('ar-aac-county-officers', () => {
     expect(byRole.get('Tax Collector')).toBe('Casey Bennett');
     expect(byRole.get('Assessor')).toBe('Riley Harper');
     expect(cleaned.rows[0]?.directory).toBe(AR_AAC_COUNTY_OFFICERS.key);
+  });
+
+  it('splits Quorum Court lists at commas and "and", preserves suffixes, nicknames, and vacant district slots', () => {
+    // Cleburne-style conjunction without a comma between the last two names plus nickname quotes.
+    expect(
+      splitQuorumCourtEntries(
+        'Alex Reed, Sam Miller, Jordan “Jay” Lane, Casey Park and Morgan Ellis.',
+      ),
+    ).toEqual(['Alex Reed', 'Sam Miller', 'Jordan “Jay” Lane', 'Casey Park', 'Morgan Ellis']);
+
+    // Comma-preceded generational suffixes stay attached and never shift district numbers.
+    expect(
+      splitQuorumCourtEntries('Vacant, Dana Cole, John D. Mercer, Jr., Dr. Leslie Shaw, VACANT'),
+    ).toEqual(['Vacant', 'Dana Cole', 'John D. Mercer, Jr.', 'Dr. Leslie Shaw', 'VACANT']);
+
+    const cleburneStyleHtml = `
+      <div class="content-grid">
+        <p><strong>Justices of the Peace</strong><br />
+          Alex Reed, Sam Miller, Dana Cole, Avery “Ace“ Brooks, Jordan Park, John D. Mercer, Jr., Dr. Leslie Shaw, Taylor Blake, Riley Quinn, Casey Grant and Morgan Ellis.</p>
+      </div>
+    `;
+    const cleburneParsed = parseArAacCountyHtml(cleburneStyleHtml, 'Cleburne County', {
+      sourceUrl: 'https://www.arcounties.org/counties/cleburne/',
+      readOn: '2026-12-27',
+    });
+    expect(cleburneParsed).not.toBeNull();
+    expect(cleburneParsed?.unread).toEqual([]);
+    expect(cleburneParsed?.rows).toHaveLength(11);
+    expect(cleburneParsed?.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['District 1', 'Alex Reed'],
+      ['District 2', 'Sam Miller'],
+      ['District 3', 'Dana Cole'],
+      ['District 4', 'Avery “Ace” Brooks'],
+      ['District 5', 'Jordan Park'],
+      ['District 6', 'John D. Mercer, Jr.'],
+      ['District 7', 'Leslie Shaw'],
+      ['District 8', 'Taylor Blake'],
+      ['District 9', 'Riley Quinn'],
+      ['District 10', 'Casey Grant'],
+      ['District 11', 'Morgan Ellis'],
+    ]);
+    expect(cleburneParsed?.rows.every((r) => r.bodyName === 'Quorum Court')).toBe(true);
+
+    // Hempstead-style leading Vacant slot preserves Districts 2..11 without shifting.
+    const hempsteadStyleHtml = `
+      <div class="content-grid">
+        <p><strong>Justices of the Peace</strong><br />
+          Vacant, Krystal North, Doris Lane, Ed B. Sterling, Victor Hale, Joe Vance, Steve Perry, C. David Clarke, Jessie Hart, Jay Mercer, B. Keith Stone</p>
+      </div>
+    `;
+    const hempsteadParsed = parseArAacCountyHtml(hempsteadStyleHtml, 'Hempstead County', {
+      sourceUrl: 'https://www.arcounties.org/counties/hempstead/',
+      readOn: '2026-12-27',
+    });
+    expect(hempsteadParsed).not.toBeNull();
+    expect(hempsteadParsed?.unread).toEqual([]);
+    expect(hempsteadParsed?.rows).toHaveLength(10);
+    expect(hempsteadParsed?.rows[0]?.seat).toBe('District 2');
+    expect(hempsteadParsed?.rows[0]?.holder?.full).toBe('Krystal North');
+    expect(hempsteadParsed?.rows[9]?.seat).toBe('District 11');
+    expect(hempsteadParsed?.rows[9]?.holder?.full).toBe('B. Keith Stone');
   });
 });
