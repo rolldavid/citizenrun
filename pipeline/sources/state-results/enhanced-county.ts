@@ -13,7 +13,7 @@ import type {
   ResultContestSource,
 } from './contest.ts';
 import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
-import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveIl } from './contest-maps/il.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
@@ -634,6 +634,32 @@ export function resolveEnhancedCounty(
       !/^16\d{3}$/u.test(fips)
     ) {
       return undefined;
+    }
+    const retainMagistrate = parseIdRetainMagistrateTitle(tally.contestName);
+    if (retainMagistrate !== null) {
+      const magTitle = `${county} Magistrate Judge`;
+      const magOffices = parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'trial-judge' &&
+          o.title === magTitle,
+      );
+      const [magOffice] = magOffices;
+      if (magOffices.length !== 1 || magOffice === undefined) return undefined;
+      const calendar = parse.elections.filter(
+        (e) =>
+          e.officeSlug === magOffice.slug &&
+          e.date === electionDate &&
+          e.kind === 'retention' &&
+          e.party === null,
+      );
+      return {
+        officeSlug: magOffice.slug,
+        kind: 'retention',
+        party: null,
+        electionKey: calendar.length === 1 ? (calendar[0]?.key ?? null) : null,
+      };
     }
     const localSlug = idCountyLocal(tally, electionDate, fips, parse, inventory);
     if (localSlug === null) return undefined;

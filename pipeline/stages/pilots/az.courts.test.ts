@@ -140,6 +140,35 @@ const courtEntries = () =>
     .map(({ entry }) => entry)
     .filter((e) => COURT_TYPES.has(e.office_type));
 
+const MARICOPA_JUSTICE_PRECINCTS = [
+  'Agua Fria',
+  'Arcadia-Biltmore',
+  'Arrowhead',
+  'Country Meadows',
+  'Desert Ridge',
+  'Dreamy Draw',
+  'East Mesa',
+  'El Centro',
+  'Encanto',
+  'Hassayampa',
+  'Highland',
+  'Ironwood',
+  'Kyrene',
+  'Manistee',
+  'Maryvale',
+  'McDowell Mountain',
+  'Moon Valley',
+  'North Mesa',
+  'North Valley',
+  'San Marcos',
+  'San Tan',
+  'South Mountain',
+  'University Lakes',
+  'West McDowell',
+  'West Mesa',
+  'White Tank',
+] as const;
+
 const PRIMARIES_2026 = ['democratic', 'green', 'libertarian', 'no_labels', 'republican'].map(
   (party) => ['2026-07-21', 'primary', party],
 );
@@ -300,15 +329,15 @@ describe('Arizona courts family', () => {
         false,
         'tiger:county:04013',
       ],
-      [
-        'Justice of the Peace, Maricopa County',
+      ...MARICOPA_JUSTICE_PRECINCTS.map((precinct) => [
+        `Justice of the Peace, Maricopa County, ${precinct} Precinct`,
         'justice-of-the-peace',
         1,
-        null,
+        4,
         true,
-        true,
+        false,
         'tiger:county:04013',
-      ],
+      ]),
     ]);
     expect(view(PIMA)).toEqual([
       [
@@ -553,9 +582,14 @@ describe('Arizona statute pass, court', () => {
         (p) => p.power_id,
       ),
     ).toEqual(['bail-and-sentencing']);
-    // The justice of the peace is the county type's placeholder entry, whose office carries no
-    // powers.
-    expect(powersOf(MARICOPA, 'Justice of the Peace, Maricopa County')).toEqual([]);
+    // Other counties still keep the justice of the peace placeholder entry, whose office carries
+    // no powers, while Maricopa County's 26 precinct entries carry A.R.S. §§ 22-301 and 22-201.
+    expect(powersOf(PIMA, 'Justice of the Peace, Pima County')).toEqual([]);
+    expect(
+      powersOf(MARICOPA, 'Justice of the Peace, Maricopa County, Agua Fria Precinct').map(
+        (p) => p.power_id,
+      ),
+    ).toEqual(['bail-and-sentencing', 'housing-court']);
   });
 
   it('courts of one county are county offices', () => {

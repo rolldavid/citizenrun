@@ -50,6 +50,7 @@ import { SOURCE as coSosResults } from './co.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
+import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
 import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -1024,7 +1025,9 @@ function rowsOfDate(input: {
     }
     const yesNo = classifyYesNoTally(tally);
     if (yesNo !== null) {
-      const judgeName = tally.retentionCandidate?.trim() ?? '';
+      const judgeName =
+        tally.retentionCandidate?.trim() ||
+        (state === 'ID' ? (parseIdRetainMagistrateTitle(tally.contestName) ?? '') : '');
       if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
         const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
         const retentionElectionKey =

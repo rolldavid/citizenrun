@@ -38,6 +38,56 @@ export const ID_TRIAL_JUDGES: DirectorySource = {
 
 const MAX_BYTES = 1_500_000;
 const IsoDateSchema = z.iso.date();
+const SINGLE_COUNTY_RE = /^[A-Za-z][A-Za-z .'-]{1,40} County$/u;
+
+/** Verified resident magistrate judge seat counts for multi-seat Idaho counties (others have 1). */
+export const ID_MULTI_SEAT_MAGISTRATE_COUNTIES: Readonly<Record<string, number>> = {
+  'Ada County': 21,
+  'Canyon County': 11,
+  'Kootenai County': 9,
+  'Bannock County': 5,
+  'Bonneville County': 5,
+  'Twin Falls County': 4,
+  'Nez Perce County': 3,
+  'Bonner County': 2,
+  'Payette County': 2,
+  'Elmore County': 2,
+  'Cassia County': 2,
+  'Jerome County': 2,
+  'Bingham County': 2,
+};
+
+/** Returns the verified magistrate judge seat count for an Idaho county name. */
+export function idMagistrateSeatCount(countyName: string): number {
+  return ID_MULTI_SEAT_MAGISTRATE_COUNTIES[countyName] ?? 1;
+}
+
+/**
+ * Extracts a magistrate's home (primary) county from the directory's `courts` value. When a
+ * magistrate serves two counties (for example `Payette County, Washington County` or
+ * `Payette County / Washington County`), returns only the first (home) county so the seat is
+ * counted in the home county alone.
+ */
+export function primaryIdahoCounty(rawCourts: string): string | null {
+  const cleaned = words(rawCourts);
+  if (cleaned === '') return null;
+  if (SINGLE_COUNTY_RE.test(cleaned)) return cleaned;
+  const parts = cleaned
+    .split(/\s*(?:,|\/|;|\band\b|&)\s*/iu)
+    .map((part) => words(part))
+    .filter((part) => part !== '');
+  if (parts.length < 2) return null;
+  const first = parts[0] ?? '';
+  if (SINGLE_COUNTY_RE.test(first)) return first;
+  if (
+    /^[A-Za-z][A-Za-z .'-]{1,33}$/u.test(first) &&
+    parts.slice(1).some((p) => /County$/u.test(p))
+  ) {
+    const candidate = `${first} County`;
+    if (SINGLE_COUNTY_RE.test(candidate)) return candidate;
+  }
+  return null;
+}
 
 const DISTRICT_ORDINALS: Readonly<Record<string, string>> = {
   'FIRST JUDICIAL DISTRICT': 'First Judicial District',
@@ -90,6 +140,8 @@ export function parseIdTrialJudgesHtml(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
+  const seenMagistrates = new Set<string>();
+  const magistrateCountByCounty = new Map<string, number>();
 
   for (const item of parsedJson) {
     if (!isRecord(item) || !('name' in item) || !('function' in item) || !('districts' in item)) {
@@ -97,7 +149,7 @@ export function parseIdTrialJudgesHtml(
     }
     const rawName = stringField(parsedJson, item.name);
     const fn = stringField(parsedJson, item.function);
-    const county = stringField(parsedJson, item.courts);
+    const rawCounty = stringField(parsedJson, item.courts);
     const districtUpper = stringField(parsedJson, item.districts).toUpperCase();
 
     if (rawName === '' || fn === '') continue;
@@ -143,16 +195,24 @@ export function parseIdTrialJudgesHtml(
       continue;
     }
 
-    // Magistrate Judge (county-level retention election in Idaho).
-    if (!/^[A-Za-z][A-Za-z .'-]{1,40} County$/u.test(county)) {
-      unread.push(`${fn} | ${rawName} | ${county}`);
+    // Magistrate Judge (county-level retention election in Idaho). Count a magistrate serving
+    // two counties in the home county only, never double-counting or exceeding seat capacity.
+    const county = primaryIdahoCounty(rawCounty);
+    if (county === null) {
+      unread.push(`${fn} | ${rawName} | ${rawCounty}`);
       continue;
     }
-    const officeTitle = `${county} Magistrate Judge`;
-    const key = `${officeTitle}|${holder.full.toLowerCase()}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const magistrateKey = holder.full.toLowerCase();
+    if (seenMagistrates.has(magistrateKey)) continue;
+    const placedSoFar = magistrateCountByCounty.get(county) ?? 0;
+    if (placedSoFar >= idMagistrateSeatCount(county)) {
+      unread.push(`${fn} | ${rawName} | ${county} | over_seat_count`);
+      continue;
+    }
+    seenMagistrates.add(magistrateKey);
+    magistrateCountByCounty.set(county, placedSoFar + 1);
 
+    const officeTitle = `${county} Magistrate Judge`;
     rows.push(
       directoryRow({
         directory: ID_TRIAL_JUDGES.key,

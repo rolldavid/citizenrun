@@ -38,6 +38,19 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
+import {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+} from './county-combined-offices.ts';
+import type {
+  CountyCombinedOfficeFamily,
+  CountyCombinedOfficeIndex,
+  CountyCombinedOfficeRow,
+} from './county-combined-offices.ts';
 import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
 import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
 import type { StateDonorsFile } from './data-files-funding.ts';
@@ -2772,12 +2785,23 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
     bundleWithholds: loadBundleWithholds,
+    countyCombinedOffices: loadCountyCombinedOffices,
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
   });
+
+export {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+};
+export type { CountyCombinedOfficeFamily, CountyCombinedOfficeIndex, CountyCombinedOfficeRow };
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
 export async function validateDataFiles(dir: string = dataDir()): Promise<void> {

@@ -953,4 +953,196 @@ describe('bundle writer office addresses', () => {
       published.lines.filter((l) => l.parsed.event === 'bundle.office_left_out_alarm'),
     ).toHaveLength(49);
   }, 60_000);
+
+  it('surfaces a non-blocking 5% overnight state holder drop alarm in logs and manifest checks', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const seedCtx = await zzContext(bucket, new Date(PROCESS_START), 'zz-drop-alarm-seed');
+    const extraHolders = Array.from({ length: 15 }, (_, i) => {
+      const idx = String(i + 1);
+      const slug = `zz-fixture-extra-office-${idx}`;
+      const personKey = `fixture:drop-alarm:${idx}`;
+      return {
+        slug,
+        personKey,
+        office: {
+          slug,
+          source_key: slug,
+          jurisdiction_key: 'census:990001',
+          district_key: 'tiger:county:99001',
+          office_type_id: 'county-commission',
+          title: `Fixture County Extra Seat ${idx}`,
+          seats: 1,
+          body_size: null,
+          placeholder: false,
+          partisan: false,
+          term_years: 4,
+          term_limit_terms: null,
+          pay_cents: null,
+          pay_period: null,
+          pay_notes: null,
+          pay_range_low_cents: null,
+          pay_range_high_cents: null,
+          benefits: null,
+          eligibility: [],
+          job_restrictions: [],
+          schedule_key: null,
+          track_set: null,
+          website: null,
+          origin: { created_by: 's04-expand', key: slug, datasets: ['tiger'] },
+        },
+        ref: {
+          slug,
+          identity: `census:990001|extra-seat-${idx}|tiger:county:99001`,
+          jurisdiction_key: 'census:990001',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:99001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          body_size: null,
+        },
+        person: {
+          source_key: personKey,
+          slug: `extra-holder-${idx}`,
+          name: `Extra Holder ${idx}`,
+          first_name: 'Extra',
+          middle_name: null,
+          last_name: `Holder${idx}`,
+          suffix: null,
+          party: null,
+          photo: null,
+          website: null,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
+        },
+        holder: {
+          source_key: `${slug}|${personKey}|`,
+          office_key: slug,
+          person_key: personKey,
+          seat_label: null,
+          since: '2025-01-01',
+          until: null,
+          term_end: '2029-01-01',
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {
+            person: {
+              source_url: 'https://www.fixturecounty.gov/officials',
+              quote: `Extra Holder ${idx}`,
+              confidence: 'medium',
+              checked_at: '2026-12-21T10:00:00.000Z',
+            },
+          },
+        },
+      };
+    });
+
+    await rewriteStageOutput(seedCtx, 's04-expand', 'ZZ', {
+      offices: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          source_key: entry.slug,
+          title: entry.office.title,
+        })),
+      ],
+      office_refs: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          identity: entry.ref.identity,
+        })),
+      ],
+    });
+    await rewriteStageOutput(seedCtx, 's05-deadlines', 'ZZ', {});
+    const seedLocal = fixtureStage('s09-local', 'ZZ', {
+      people: extraHolders.map((entry) => entry.person),
+      person_aliases: [],
+      officeholders: extraHolders.map((entry) => entry.holder),
+      facts: [],
+      assets: [],
+    });
+    expect((await runStage(seedLocal, seedCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    // 1. Publish v1 with all 15 extra ZZ holders and mark it as the accepted edition.
+    const v1Time = '2026-12-21T18:00:00.000Z';
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    const first = await runBundle(
+      await zzContext(bucket, new Date(v1Time), 'drop-alarm-v1'),
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(first).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // 2. Drop 12 of the 15 extra ZZ holders in s09-local and publish v2 (>5% and >=10 drop).
+    const v2Time = '2026-12-22T18:00:00.000Z';
+    const v2Version = '20261222T180000Z-full';
+    const v2Ctx = await zzContext(bucket, new Date(v2Time), 'drop-alarm-v2');
+    const droppedKeys = new Set(extraHolders.slice(0, 12).map((entry) => entry.personKey));
+    await rewriteStageOutput(v2Ctx, 's09-local', 'ZZ', {
+      officeholders: (existing) =>
+        existing.filter(
+          (row) => !(typeof row['person_key'] === 'string' && droppedKeys.has(row['person_key'])),
+        ),
+    });
+
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...v2Ctx, log },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_holder_drop_alarm')?.parsed,
+    ).toMatchObject({
+      level: 'warn',
+      state: 'ZZ',
+      dropped: 12,
+      threshold_percent: 5,
+      baseline_version: v1Version,
+    });
+
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    const alarmCheck = manifest?.checks.find((c) => c.name === 'state_holder_drop_alarm:ZZ');
+    expect(alarmCheck).toBeDefined();
+    expect(alarmCheck?.passed).toBe(true);
+    expect(alarmCheck?.detail).toContain('warning');
+    expect(alarmCheck?.detail).toContain('dropped=12');
+    expect(alarmCheck?.detail).toContain(`baseline_version=${v1Version}`);
+  }, 60_000);
 });

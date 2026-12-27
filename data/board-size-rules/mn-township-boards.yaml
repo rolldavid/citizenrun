@@ -14,7 +14,7 @@ sizes:
     derived_from: 'Castle Rock Township officials page lists five elected supervisors (Minn. Stat. 367.33).'
     arrangement: at_large
     grade: A
-    override_default_seats: true
+    replaces_default: true
   - state: MN
     unit_key: census:167892
     office_type_id: township-board
@@ -24,7 +24,7 @@ sizes:
     derived_from: 'Eureka Township Board of Supervisors page lists five elected supervisors with terms ending December 2028 and 2030 (Minn. Stat. 367.33).'
     arrangement: at_large
     grade: A
-    override_default_seats: true
+    replaces_default: true
 removals:
   - state: MN
     unit_key: census:129053

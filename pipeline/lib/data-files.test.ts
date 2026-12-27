@@ -81,8 +81,12 @@ import {
   loadFinanceCalendars,
   BUNDLE_WITHHOLDS_FILE,
   BundleWithholdsFileSchema,
+  COUNTY_COMBINED_OFFICES_FILE,
   activeBundleWithholds,
+  buildCountyCombinedOfficeIndex,
   loadBundleWithholds,
+  loadCountyCombinedOffices,
+  parseCountyCombinedOfficesCsv,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
   WINNER_HOLDS_FILE,
@@ -3842,6 +3846,121 @@ describe('data/county-local-directories.yaml', () => {
     try {
       await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
       expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-combined-offices.csv', () => {
+  it('validates the committed California county ballot-title table and exact coverage counts', async () => {
+    const rows = await loadCountyCombinedOffices();
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(Object.isFrozen(rows[0])).toBe(true);
+    expect(Object.isFrozen(rows[0]?.offices)).toBe(true);
+
+    const active = rows.filter(
+      (row) =>
+        row.state === 'CA' &&
+        row.from <= '2026-12-26' &&
+        (row.to === null || '2026-12-26' <= row.to),
+    );
+    const counties = new Set(active.map((row) => row.county));
+    expect(counties.size).toBe(57);
+
+    const sheriffCoroner = new Set(
+      active
+        .filter((row) => row.offices.includes('sheriff') && row.offices.includes('coroner'))
+        .map((row) => row.county),
+    );
+    expect(sheriffCoroner.size).toBe(43);
+
+    const withTreasurer = new Set(
+      active.filter((row) => row.offices.includes('treasurer')).map((row) => row.county),
+    );
+    expect(withTreasurer.size).toBe(47);
+    for (const appointed of [
+      'Alpine',
+      'Glenn',
+      'Kings',
+      'Los Angeles',
+      'Marin',
+      'Mono',
+      'Sacramento',
+      'Santa Clara',
+      'Tulare',
+      'Yolo',
+    ]) {
+      expect(withTreasurer.has(appointed), appointed).toBe(false);
+    }
+
+    const withRecorder = new Set(
+      active.filter((row) => row.offices.includes('register_of_deeds')).map((row) => row.county),
+    );
+    const withClerk = new Set(
+      active.filter((row) => row.offices.includes('county_clerk')).map((row) => row.county),
+    );
+    expect(withRecorder.size).toBe(52);
+    expect(withClerk.size).toBe(51);
+
+    // Mendocino split Auditor-Controller from Treasurer-Tax Collector on 2026-07-05.
+    const index = buildCountyCombinedOfficeIndex(rows);
+    const mendocino = index.byStateCounty.get('CA|mendocino') ?? [];
+    expect(
+      mendocino.find(
+        (row) =>
+          row.from === '2023-01-02' && row.to === '2026-07-04' && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['auditor', 'treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('auditor'),
+      )?.offices,
+    ).toEqual(['auditor']);
+  });
+
+  it('rejects bad headers, unknown families, reversed dates, http urls, duplicates, and overlapping office ranges', () => {
+    const header = 'state,county,title,offices,from,to,source';
+    const valid = `${header}\nCA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`;
+    expect(parseCountyCombinedOfficesCsv(valid)).toHaveLength(1);
+
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('state,county', 'st,county'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|wizard')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|sheriff')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('2023-01-02,,', '2026-07-05,2026-07-04,')),
+    ).toThrow(DataFileError);
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('https://', 'http://'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Coroner,coroner,2024-01-01,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('returns an empty list when county-combined-offices.csv is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-combined-offices-'));
+    try {
+      await expect(loadCountyCombinedOffices(dir)).resolves.toEqual([]);
+      expect(COUNTY_COMBINED_OFFICES_FILE).toBe('county-combined-offices.csv');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
