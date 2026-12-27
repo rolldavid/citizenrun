@@ -132,7 +132,7 @@ it('suggestion lines', () => {
     "Says they're running near you",
     'Posts about offices near you',
     'Candidate near you',
-    'Candidate on your issues',
+    'Candidate for an office on your issues',
     'Similar to your offices',
   ]);
 });

@@ -55,7 +55,7 @@ export const FIXTURE_SUGGESTED_LUIS: Suggested = {
   illustration: null,
   name: 'Luis Marrero',
   handle: null,
-  line: 'Candidate on your issues',
+  line: 'Candidate for an office on your issues',
   href: '/c/test-luis-marrero',
   following: false,
 };

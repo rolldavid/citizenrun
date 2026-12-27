@@ -7,7 +7,7 @@ export const feed = {
     declaredInDistrict: "Says they're running near you",
     postsInDistrict: 'Posts about offices near you',
     candidateInDistrict: 'Candidate near you',
-    candidateOnIssue: 'Candidate on your issues',
+    candidateOnIssue: 'Candidate for an office on your issues',
     similarOffice: 'Similar to your offices',
     officeName: '{{office}}, {{place}}',
     mixedTitle: 'Suggested follows',
