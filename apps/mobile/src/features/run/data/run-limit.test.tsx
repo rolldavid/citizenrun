@@ -650,6 +650,7 @@ describe('the presses round the question', () => {
     mine = [];
     act(() => {
       setRoute('/sign-in');
+      trackCurrentPath('/sign-in');
     });
     mount();
     act(() => {

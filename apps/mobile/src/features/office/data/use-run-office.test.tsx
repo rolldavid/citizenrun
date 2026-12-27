@@ -2,7 +2,12 @@ import type { OfficeSummary } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
+import {
+  currentPath,
+  markNavigationReady,
+  resetNavigationState,
+  trackCurrentPath,
+} from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
 import { resetRunMoment, runMoment, stepRun } from '@/lib/run-request';
 import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
@@ -110,6 +115,7 @@ describe('useRunOffice', () => {
     press(hook, OFFICE);
     expect(runMoment()).toEqual({
       ask: { office: OFFICE, path: PAGE, openPlan: true, onRan: null },
+      from: currentPath(),
       step: { at: 'opening' },
       runs: null,
       chosen: null,

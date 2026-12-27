@@ -273,8 +273,8 @@ async function logOut(): Promise<void> {
   if (loggingOut) return;
   loggingOut = true;
   try {
-    const { logout } = await import('@/features/auth');
-    await logout();
+    const { endSession } = await import('../data/end-session');
+    await endSession();
     replaceWith('/');
   } catch (error) {
     reportClientError(error, { route: null, component: null }, 'app.log_out_failed');

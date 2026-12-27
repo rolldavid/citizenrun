@@ -9,8 +9,9 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
-import { motion, useCelebrate, useCelebrationShape } from '@/ui/motion';
-import type { CelebrationPath } from '@/ui/motion';
+import { useCelebrate, useCelebrationShape } from '@/ui/celebrate-motion';
+import type { CelebrationPath } from '@/ui/celebrate-motion';
+import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';

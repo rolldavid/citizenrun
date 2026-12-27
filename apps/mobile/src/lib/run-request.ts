@@ -3,6 +3,7 @@
 import type { DeclarationView, ErrorCode, OfficeSummary } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
+import { currentPath } from '@/lib/navigation';
 import type { Href } from '@/lib/view-models/common.types';
 
 /** One press on Run. The object is the press: a later one is another object. */
@@ -29,6 +30,8 @@ export type RunStep =
 
 export type RunMoment = {
   ask: RunAsk;
+  /** The page the person was on when it was asked: its own, or one on the way there. */
+  from: string;
   step: RunStep;
   /** The offices the person runs for, as last read; null where they are not known. */
   runs: readonly DeclarationView[] | null;
@@ -59,7 +62,7 @@ export function askToRun(ask: RunAsk): void {
   if (moment !== null && (moment.step.at === 'sending' || moment.step.at === 'celebrating')) {
     return;
   }
-  set({ ask, step: { at: 'opening' }, runs: null, chosen: null });
+  set({ ask, from: currentPath(), step: { at: 'opening' }, runs: null, chosen: null });
 }
 
 /** Moves the ask on; false when it is over or another took its place. */
@@ -76,9 +79,9 @@ export function askWithRuns(ask: RunAsk, runs: RunMoment['runs']): boolean {
   if (moment?.ask !== ask) {
     return false;
   }
-  const { chosen } = moment;
+  const { chosen, from } = moment;
   const stays = runs?.some((run) => run.id === chosen) ?? false;
-  set({ ask, step: { at: 'asking' }, runs, chosen: stays ? chosen : null });
+  set({ ask, from, step: { at: 'asking' }, runs, chosen: stays ? chosen : null });
   return true;
 }
 
