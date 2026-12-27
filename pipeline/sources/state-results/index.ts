@@ -40,7 +40,7 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { isCountyScopedSource, resolveResultContest } from './contest.ts';
+import { isCountyScopedSource, resolveResultContest, siteCountyFips } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -804,6 +804,17 @@ function rowsOfDate(input: {
       countyScoped && office !== undefined
         ? unitCountyGeoids.get(office.jurisdictionKey)
         : undefined;
+    if (countyScoped && expectedCounties !== undefined && expectedCounties.length > 0) {
+      const base = entry.item.stored.objectKey.split('/').at(-1) ?? '';
+      const fipsFromKey = /^(\d{5})-/u.exec(base)?.[1] ?? null;
+      const reportingFips =
+        fipsFromKey ?? siteCountyFips(entry.tally.jurisdictionText, input.inventory?.units ?? []);
+      if (reportingFips !== null && !expectedCounties.includes(reportingFips)) {
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+        continue;
+      }
+    }
     if (expectedCounties !== undefined && expectedCounties.length >= 2) {
       const k = resultSourceKey(
         entry.contest.officeSlug,

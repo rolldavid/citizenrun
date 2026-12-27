@@ -515,6 +515,7 @@ export function inventoryGroup(
     districtText: tally.districtText,
     jurisdictionText: tally.jurisdictionText,
     countyFips,
+    ...(isCountyScopedSource(source) ? { countyScoped: true } : {}),
   };
 }
 
@@ -570,6 +571,28 @@ function inCounty(key: string, county: string, units: InventoryResolveContext['u
   return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
+/**
+ * False when `officeSlug` belongs to a unit whose `countyGeoids` excludes the reporting `county`.
+ * Permits districts that cross the county line (i.e. `countyGeoids` includes `county`) and units
+ * lacking county metadata.
+ */
+export function officeInCounty(
+  officeSlug: string,
+  county: string,
+  parse: ParseContext,
+  units: InventoryResolveContext['units'],
+): boolean {
+  const office = parse.offices.find((o) => o.slug === officeSlug);
+  if (office === undefined) return true;
+  let byKey = unitsByKey.get(units);
+  if (byKey === undefined) {
+    byKey = new Map(units.map((unit) => [unit.key, unit]));
+    unitsByKey.set(units, byKey);
+  }
+  const unit = byKey.get(office.jurisdictionKey);
+  return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
+}
+
 /** The office slug of a tally through the source's resolver; null when it places none. */
 function officeOf(
   state: ResultsState,
@@ -601,7 +624,7 @@ function officeOf(
       if (source === undefined) return null;
       if (inventory !== null) {
         const county =
-          source.severalPerDate === true
+          source.severalPerDate === true || isCountyScopedSource(source)
             ? siteCountyFips(tally.jurisdictionText, inventory.units)
             : null;
         const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
@@ -609,8 +632,8 @@ function officeOf(
           state,
         });
         if ('officeSlug' in found) {
-          // A county site holds only its county's votes: a unit the Census lists in another county
-          // (a city or school district reaching over the county line) gets no partial result.
+          // A county site holds only its county's votes: refuse a district in another county
+          // unless the district crosses into the reporting county (`countyGeoids` includes it).
           return county === null || inCounty(found.key, county, inventory.units)
             ? found.officeSlug
             : null;
@@ -658,6 +681,37 @@ function officeOf(
  * map); an `inventory` source needs `inventory`, and places nothing without it.
  */
 export function resolveResultContest(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source?: ResultContestSource,
+  inventory: InventoryResolveContext | null = null,
+): ResolvedResultContest | null {
+  const resolved = resolveResultContestUnchecked(
+    state,
+    tally,
+    electionDate,
+    sourceUrl,
+    parse,
+    source,
+    inventory,
+  );
+  if (resolved === null) return null;
+  if (source !== undefined && isCountyScopedSource(source) && inventory !== null) {
+    const reportingCounty = siteCountyFips(tally.jurisdictionText, inventory.units);
+    if (
+      reportingCounty !== null &&
+      !officeInCounty(resolved.officeSlug, reportingCounty, parse, inventory.units)
+    ) {
+      return null;
+    }
+  }
+  return resolved;
+}
+
+function resolveResultContestUnchecked(
   state: ResultsState,
   tally: ContestTally,
   electionDate: string,
