@@ -138,7 +138,7 @@ describe('.railway/railway.ts', () => {
     const postgres = serviceNode(list, 'postgres');
     expect(postgres.volumeAttachments?.pgdata?.volumeConfig).toEqual({
       region: REGION,
-      sizeMB: 50000,
+      sizeMB: 100000,
     });
     const buckets = list.filter((item) => item.type === 'bucket');
     expect(buckets.map((item) => item.name)).toEqual(['media', 'data', 'backups', 'legal']);
@@ -840,7 +840,7 @@ describe('.railway/railway.ts', () => {
       expect(
         serviceNode(list, 'postgres').volumeAttachments?.pgdata?.volumeConfig?.sizeMB,
         env,
-      ).toBe(50000);
+      ).toBe(100000);
       // An apply turns off the backups of the volume that the file does not name.
       expect(serviceNode(list, 'postgres').volumeAttachments?.pgdata?.backupSchedules, env).toEqual(
         ['DAILY', 'WEEKLY'],
