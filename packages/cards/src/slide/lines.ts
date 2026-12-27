@@ -64,12 +64,7 @@ function wrapParagraph(
  * `wrap`. A word wider than `wrap` is broken between characters, never shrunk or cut; a single
  * character wider than it stands alone.
  */
-export function linesWithin(
-  text: string,
-  font: SlideFontId,
-  size: number,
-  wrap: number,
-): string[] {
+export function linesWithin(text: string, font: SlideFontId, size: number, wrap: number): string[] {
   const fits = (ems: number): boolean => (ems * size) / 1000 <= wrap;
   return normalizeSlideText(text)
     .split('\n')
