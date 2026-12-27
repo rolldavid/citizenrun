@@ -9,7 +9,6 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { heartFilledPath } from '@/ui/icons/heart-filled';
 import { motion } from '@/ui/motion';
-import { cardMediaWidth, layoutFor } from '@/ui/shells/use-breakpoint';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { color, fixed, gesture, radius, rule, size, space } from '@/ui/tokens';
 import { HeroSourceScope, HeroTransitionProvider } from '@/ui/transition';
@@ -933,12 +932,13 @@ describe('CardShell', () => {
           expect(ground.style.backgroundColor, name).toBe(written(color[theme].well));
           expect(ground.style.borderWidth, name).toBe('');
           expect(ground.style.borderRadius, name).toBe(`${String(radius.row)}px`);
-          // In the card's middle, clear of its edges.
-          expect(ground.style.alignSelf, name).toBe('center');
+          // The same step inside the card's edges at every width and height of the window.
+          expect(ground.style.marginLeft, name).toBe(`${String(space.x2)}px`);
+          expect(ground.style.marginRight, name).toBe(`${String(space.x2)}px`);
           expect(
             Number.parseFloat(card.style.width) - Number.parseFloat(ground.style.width),
             name,
-          ).toBeGreaterThanOrEqual(2 * space.x2);
+          ).toBe(2 * space.x2);
           expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
           // No canvas, and no link of the box's own.
           expect(screen.queryByTestId(`${STATES[state].testID}-box`), name).toBeNull();
@@ -988,7 +988,7 @@ describe('CardShell', () => {
   });
 
   it('the media box is no press target', () => {
-    for (const at of [PHONE, DESKTOP]) {
+    for (const at of [PHONE, DESKTOP, { ...DESKTOP, height: 600 }]) {
       const card = drawMedia({ href: POST_PAGE, onDoubleTap: vi.fn() }, {}, at);
       // The box itself is a plain view: the one target inside it is the layer its media draw.
       expect(screen.queryByTestId(`${MEDIA_CARD}-box`)).toBeNull();
@@ -1001,12 +1001,9 @@ describe('CardShell', () => {
         screen.getByTestId(`${MEDIA_CARD}-media`),
       ]);
       // Inside the card's edges, 4:5, on the well, and not cut: a pager stands outside its edges.
-      // On a desktop it is no larger than leaves the card's actions in the window with it.
+      // It is as wide in a low window as in a high one.
       expect(Number.parseFloat(ground.style.width)).toBe(
-        cardMediaWidth(
-          layoutFor({ ...at, fontScale: 1, topBarHeight: 0 }),
-          Number.parseFloat(card.style.width),
-        ),
+        Number.parseFloat(card.style.width) - 2 * space.x2,
       );
       expect(ground.style.backgroundColor).toBe(written(color.light.well));
       expect(ground.style.overflow).toBe('');

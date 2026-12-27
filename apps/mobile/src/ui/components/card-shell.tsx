@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
-import { cardMediaWidth, useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
@@ -122,8 +122,8 @@ const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
 // Under a picture with no row of actions between them.
 const META_ALONE: ViewStyle = { paddingTop: space.x3 };
 const CARD: ViewStyle = { borderRadius: radius.card };
-// A post's media stands inside the card's edges, in its middle, with corners of its own.
-const MEDIA: ViewStyle = { alignSelf: 'center', borderRadius: radius.row };
+// A post's media stands inside the card's edges, with corners of its own.
+const MEDIA: ViewStyle = { marginHorizontal: space.x2, borderRadius: radius.row };
 // The box's link lies over its canvas, edge to edge.
 const OVER_BOX: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -142,11 +142,11 @@ type MediaBoxProps = {
 
 /**
  * The box of a post: its media on the well, inset from the card's edges, untouched, and no press
- * target of its own. From medium up it is no larger than leaves the card's actions in the window
- * with it. The media hold controls, so the one target of the box is the layer each of them draws between its pictures
- * and its controls; the box tells that layer where a press goes and what a double tap does. A
- * double tap stamps the large heart over the media, the only shape that ever crosses a photo
- * (MO-like). The box is not cut to its edges: a carousel's pager buttons stand outside it.
+ * target of its own. It is as wide at every height of the window: the feed scrolls. The media hold
+ * controls, so the one target of the box is the layer each of them draws between its pictures and
+ * its controls; the box tells that layer where a press goes and what a double tap does. A double
+ * tap stamps the large heart over the media, the only shape that ever crosses a photo (MO-like).
+ * The box is not cut to its edges: a carousel's pager buttons stand outside it.
  */
 function MediaBox({
   media,
@@ -272,7 +272,7 @@ export function CardShell({
           onDoubleTap={onDoubleTap}
           onOpen={onOpen}
           onPage={box.onPage}
-          width={cardMediaWidth(layout, width, ratio)}
+          width={width - 2 * space.x2}
           ratio={ratio}
           testID={testID}
         />

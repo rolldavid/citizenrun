@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { size } from '@/ui/tokens';
 
-import {
-  breakpointFor,
-  canvasWidthWithin,
-  cardMediaWidth,
-  gridColumnsFor,
-  layoutFor,
-} from './use-breakpoint';
+import { breakpointFor, canvasWidthWithin, gridColumnsFor, layoutFor } from './use-breakpoint';
 
 function at(width: number, height = 800, fontScale = 1, topBarHeight = 0) {
   return layoutFor({ width, height, fontScale, topBarHeight });
@@ -122,24 +116,6 @@ describe('breakpoints and layout', () => {
     expect(at(1440, 900).freeHeight).toBe(900);
     expect(at(1440, 900, 1, 44).freeHeight).toBe(856);
     expect(at(1440, 20, 1, 44).freeHeight).toBe(0);
-  });
-
-  it("a post's media leaves its card's actions in the window", () => {
-    // The header, the picture, the row of actions and the room round them fill the window at most.
-    const room = 24 + 52 + 60 + 12;
-    for (const height of [800, 900, 1000]) {
-      const layout = at(1440, height);
-      const width = cardMediaWidth(layout, layout.canvasWidth);
-      expect(width / (4 / 5) + room, String(height)).toBeLessThanOrEqual(height);
-      expect(width, String(height)).toBeGreaterThanOrEqual(500);
-    }
-    // In a high window it is the card less its inset, and in a low one never under a card's least.
-    expect(cardMediaWidth(at(1440, 1200), 630)).toBe(614);
-    expect(cardMediaWidth(at(1440, 500), 630)).toBe(500);
-    // A square picture is lower, so it stays wider.
-    expect(cardMediaWidth(at(1440, 800), 630, 1)).toBe(614);
-    // A phone's picture is as wide as its card allows, whatever the height.
-    expect(cardMediaWidth(at(390, 500), 366)).toBe(350);
   });
 
   it('canvasWidthWithin holds a 4:5 box inside a height', () => {

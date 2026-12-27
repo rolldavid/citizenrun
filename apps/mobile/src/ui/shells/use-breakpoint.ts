@@ -146,19 +146,6 @@ export function layoutFor(input: {
 }
 
 /**
- * Pure. How wide a post's media stands in a card `width` wide: the card's width less its inset, and
- * from medium up no wider than leaves the whole card down to its row of actions in the window. The
- * card keeps its width whatever the window's height; the picture alone is narrower, in its middle,
- * and never under the narrowest a feed card is.
- */
-export function cardMediaWidth(layout: Layout, width: number, ratio: number = BOX_RATIO): number {
-  const inside = width - 2 * space.x2;
-  if (layout.breakpoint === 'compact') return inside;
-  const room = layout.freeHeight - (space.x6 + size.cardHeaderMin + size.actionRow + space.feedGap);
-  return Math.min(inside, Math.max(size.feedCardMin, Math.floor(room * ratio)));
-}
-
-/**
  * Pure. The widest a 4:5 box may be to stand whole in `room` points of height: a canvas of the
  * feed column at most, and never under the narrowest a canvas is drawn at. For a box that must
  * stay inside a dialog or a window; a feed card never asks, because the feed scrolls.
