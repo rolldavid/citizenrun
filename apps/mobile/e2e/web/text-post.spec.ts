@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { t } from './helpers/catalog.ts';
 import { picture } from './helpers/picture.ts';
 import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
@@ -108,6 +109,17 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
 
   await picture(page, '3-moved');
 
+  // A sticker is one press in the tray, and says its word with the text.
+  await page.getByTestId(post.addSticker).click();
+  await page
+    .getByTestId(post.stickers)
+    .getByRole('button', { name: t('post:studio.sticker.vote'), exact: true })
+    .click();
+  await expect(page.getByTestId(post.stickers)).toHaveCount(0);
+  await expect(page.getByTestId(post.canvasBox.id('1'))).toHaveAccessibleName(
+    t('post:studio.sticker.vote'),
+  );
+
   await page.getByTestId(post.cropConfirm).click();
   await expect(page.getByTestId(post.captionField)).toBeVisible();
   await picture(page, '4-details');
@@ -136,7 +148,8 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   const { media } = PostSchema.parse(await read.json());
   expect(media.map((item) => item.kind)).toEqual(['image']);
   expect(media[0]?.description).toContain(WORDS);
+  expect(media[0]?.description).toContain(t('post:studio.sticker.vote'));
   await expect(page.getByTestId(post.media)).toBeVisible();
-  await expect(page.getByRole('img', { name: WORDS }).first()).toBeAttached();
+  await expect(page.getByRole('img', { name: new RegExp(WORDS, 'u') }).first()).toBeAttached();
   await picture(page, '5-live');
 });

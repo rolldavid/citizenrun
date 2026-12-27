@@ -58,6 +58,7 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row-reverse' };
 const PANE: ViewStyle = { width: size.messagesList };
 const MIDDLE: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
+const CLIPPED: ViewStyle = { overflow: 'hidden' };
 const FULL: ViewStyle = { width: '100%', alignSelf: 'center' };
 const GROWS: ViewStyle = { flexGrow: 1 };
 const WIDE: ViewStyle = { flex: 1, minWidth: 0 };
@@ -672,7 +673,8 @@ export function CreateStudio({
   return (
     <View
       ref={root}
-      style={[frame, FULL, FOCUS_REST, { backgroundColor: theme.color.bg }]}
+      // The frame of a box at an edge reaches past the slide, and never past the stage.
+      style={[frame, FULL, CLIPPED, FOCUS_REST, { backgroundColor: theme.color.bg }]}
       testID="post.studio"
       {...rest}
     >

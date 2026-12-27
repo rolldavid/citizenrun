@@ -126,6 +126,8 @@ export const SELECTORS = {
     canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
     canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
     addText: 'post.add-text',
+    addSticker: 'post.add-sticker',
+    stickers: 'post.stickers',
     cropConfirm: 'post.crop-confirm',
     strip: 'post.strip',
     stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),

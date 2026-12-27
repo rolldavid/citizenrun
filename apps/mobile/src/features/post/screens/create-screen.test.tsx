@@ -525,6 +525,23 @@ describe('CreateScreenView', () => {
     expect(onEndTyping).toHaveBeenCalledTimes(1);
   });
 
+  it('a text put down on a phone keeps nothing round it, though the focus comes back to it', async () => {
+    const onSelectBox = vi.fn();
+    const vm = withStudio('createTextTyping', { onSelectBox });
+    const { redraw } = await draw(vm);
+    const { slides, slideId, typingBoxId } = vm.studio;
+    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: null } });
+    // A finger has the slide: what it leaves is let go.
+    expect(onSelectBox).toHaveBeenCalledWith(null);
+    expect(screen.queryByTestId('post.canvas-frame')).toBeNull();
+    const at = slides
+      .find((slide) => slide.id === slideId)
+      ?.boxes.findIndex((box) => box.id === typingBoxId);
+    const stop = screen.getByTestId(`post.canvas-box-${String(at)}`);
+    expect(document.activeElement).toBe(stop);
+    expect(stop.style.outlineWidth).toBe('0px');
+  });
+
   it('Escape steps out of a dialog one thing at a time', async () => {
     const onEndTyping = vi.fn();
     const onSelectBox = vi.fn();
