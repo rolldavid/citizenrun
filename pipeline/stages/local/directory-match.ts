@@ -1806,7 +1806,6 @@ export type CanonicalRowOfficerFamily =
   | 'library_board'
   | 'police_fire_commission'
   | 'water_sewer_commission'
-  | 'justice_of_the_peace'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
@@ -1893,7 +1892,6 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   library_board: new Set(['township-officer', 'city-officer']),
   police_fire_commission: new Set(['township-officer', 'city-officer']),
   water_sewer_commission: new Set(['township-officer', 'city-officer']),
-  justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),

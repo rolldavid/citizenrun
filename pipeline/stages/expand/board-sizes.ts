@@ -381,11 +381,6 @@ export function applyVerifiedBoardSizes(
     };
   }
 
-  const templateKeyBySlug = new Map<string, string | null>();
-  for (const ref of input.officeRefs) {
-    templateKeyBySlug.set(ref.slug, ref.template_key);
-  }
-
   const unitsWithElectedMayor = new Set<string>();
   for (const office of input.offices) {
     if (office.office_type_id !== 'mayor') continue;
@@ -439,7 +434,6 @@ export function applyVerifiedBoardSizes(
       removedSlugs.add(office.slug);
       continue;
     }
-    const templateKey = templateKeyBySlug.get(office.slug) ?? null;
     const templateEntry =
       templateKey !== null
         ? input.data.sizesByTemplateKey?.get(`${key}|${templateKey}`)
