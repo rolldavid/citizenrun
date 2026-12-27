@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { activeDirectoryPaths, directoryIndex, directoryPath } from '../../lib/body-paths.ts';
+import { dataDir } from '../../lib/paths.ts';
 import { pathFinder } from './body-paths.ts';
 
 const site = 'https://town.example.gov/';
@@ -137,7 +140,78 @@ describe('navigation paths for active government sites', () => {
       }),
     ).toThrow();
   });
-  it('excludes off-role and individual links', () => {
+  it('supports school_district and special_district units under the same unique-host gate', () => {
+    const school = {
+      state: 'NY',
+      source_key: 'census:181459',
+      kind: 'school_district' as const,
+      name: 'Albany City School District',
+      census_active: true,
+      website: 'https://www.albanyschools.org/',
+    };
+    const fire = {
+      state: 'NY',
+      source_key: 'census:253332',
+      kind: 'special_district' as const,
+      name: 'Albion Joint Fire District',
+      census_active: true,
+      website: 'https://albionjointfdny.gov/',
+    };
+    const index = directoryIndex({
+      revision,
+      paths: [
+        [school.state, school.source_key, school.kind, school.name, school.website + 'boe'],
+        [
+          fire.state,
+          fire.source_key,
+          fire.kind,
+          fire.name,
+          fire.website + 'board-of-fire-commissioners/',
+        ],
+      ],
+    });
+    const active = activeDirectoryPaths('NY', [school, fire], index);
+    expect(active.get(school.source_key)).toBe('https://www.albanyschools.org/boe');
+    expect(active.get(fire.source_key)).toBe(
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+    );
+    expect(activeDirectoryPaths('NY', [{ ...fire, kind: 'township' }], index).size).toBe(0);
+    expect(
+      activeDirectoryPaths('NY', [{ ...fire, website: 'https://other-fire.example.gov/' }], index)
+        .size,
+    ).toBe(0);
+  });
+  it('accepts verified governing-body, school-board and fire-district paths and excludes off-role or third-party links', () => {
+    for (const ok of [
+      site + 'government/select-board',
+      site + 'board-of-selectman/',
+      site + 'MayorandCouncil.aspx',
+      'https://www.albanyschools.org/boe',
+      'https://www.adirondackcsd.org/board-of-education/index',
+      'https://www.msad52.org/en-US/school-board-b66d934e',
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+      'https://www.bedfordhillsfiredistrict.gov/content/commissioners/',
+      'https://avonnyfd.gov/fire-district/',
+      'https://www.hartdistrict.org/apps/pages/governing-board-members',
+      'https://www.guhsdaz.org/governingboard',
+      'https://www.chaffey.edu/leadership/governingboard.php',
+      'https://www.cccd.edu/boardoftrustees/meetourtrustees.html',
+      'https://berkeleyca.gov/your-government/city-council/council-roster',
+      'https://www.lphs.org/boardofed',
+      'https://lakeconservation.org/who-we-are/board-of-supervisors/',
+      'https://city.milwaukee.gov/commoncouncil/council-members',
+      'https://www.cityofgrantmi.com/publicofficials/citycommission.html',
+      'https://www.yalemi.us/nav/administration/elected_officials.php',
+      'https://www.cityofwayland.org/government-area/city-council/',
+      'https://www.imlaycity.org/authorities-boards-commissions/city-commission/',
+      'https://www.hazelpark.org/visitors/mayor_and_council.php',
+      'https://www.nw-tigers.org/division/school-board-administration',
+      'https://www.ci.greenfield.wi.us/699/My-Elected-Officials',
+      'https://norwalkwi.gov/village-officials-directories/',
+      'https://townofashippun.org/elected-official-list/',
+    ])
+      expect(directoryPath(ok), ok).toBe(true);
+
     for (const s of [
       site,
       site + 'government',
@@ -145,11 +219,106 @@ describe('navigation paths for active government sites', () => {
       site + 'council/minutes',
       site + 'council/Jane-Doe',
       site + 'council/staff',
+      site + 'council/former-members',
+      site + 'council/past-mayors',
+      site + 'government/youth-council',
+      site + 'government/news',
+      site + 'government/candidates',
+      site + 'government/appointed-officials',
+      site + 'm/directory',
+      site + 'nav/home',
+      site + 'harbor-commission/',
+      site + 'district-personnel/',
+      site + 'copy-of-ladies-auxiliary',
+      site + 'employees/home/',
+      site + 'i-am-a/faculty-staff/',
+      site + 'city-council/directory-listing/josef-edwards',
       site + 'government/boards/2026',
+      site + 'school_committee/members_2018-2019',
       url + '#later',
       url + '?login=1',
       url.replace('https', 'http'),
+      'https://town.example.gov:8443/government/select-board',
+      'https://www.facebook.com/city-council',
+      'https://sites.google.com/site/example/board-of-education',
+      'https://en.wikipedia.org/wiki/City_Council',
+      'https://ballotpedia.org/City_Council',
+      'https://www.lwv.org/elected-officials',
+      'https://example.weebly.com/board-of-trustees',
+      'https://example.wixsite.com/town/select-board',
     ])
       expect(directoryPath(s), s).toBe(false);
+  });
+  it('validates every entry in data/official-body-paths.json without invalid URLs, duplicate units or shared hosts', () => {
+    const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
+    const index = directoryIndex(raw);
+    expect(index.size).toBeGreaterThanOrEqual(2320);
+    expect(index.get('NY:census:253332')?.[4]).toBe(
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+    );
+    expect(index.get('NY:census:181459')?.[4]).toBe('https://www.albanyschools.org/boe');
+    expect(index.get('IL:census:207883')?.[4]).toBe(
+      'https://www.wheelingtownship.com/Elected-Officials',
+    );
+    expect(index.get('IL:census:125659')?.[4]).toBe(
+      'https://www.oswego.lib.il.us/about-us/board-of-trustees',
+    );
+    expect(index.get('MI:census:116964')?.[4]).toBe('https://www.ghaps.org/district/board-of-ed/');
+    expect(index.get('MI:census:106385')?.[4]).toBe('https://www.rochestermi.org/138/City-Council');
+    expect(index.get('MI:census:106379')?.[4]).toBe(
+      'https://www.cityofgrantmi.com/publicofficials/citycommission.html',
+    );
+    expect(index.get('MI:census:208301')?.[4]).toBe('https://parchment.org/commission/');
+    expect(index.get('WI:census:136562')?.[4]).toBe(
+      'https://city.milwaukee.gov/commoncouncil/council-members',
+    );
+    expect(index.get('WI:census:209776')).toEqual([
+      'WI',
+      'census:209776',
+      'city',
+      'DeForest village',
+      'https://www.deforestwi.gov/158/Village-Board',
+    ]);
+    expect(index.get('WI:census:209804')).toEqual([
+      'WI',
+      'census:209804',
+      'city',
+      'Marathon City village',
+      'https://www.marathoncitywi.gov/government/board-of-trustees/',
+    ]);
+    expect(index.get('WI:census:211184')?.[4]).toBe(
+      'https://www.traverschool.org/school-board.html',
+    );
+    expect(index.get('WI:census:115166')?.[4]).toBe('https://www.tn.christiana.wi.gov/town-board/');
+    expect(index.get('CA:census:123092')?.[4]).toBe(
+      'https://berkeleyca.gov/your-government/city-council/council-roster',
+    );
+    expect(index.get('CA:census:202968')?.[4]).toBe(
+      'https://www.hartdistrict.org/apps/pages/governing-board-members',
+    );
+    expect(index.get('CA:census:178140')?.[4]).toBe(
+      'https://www.butte.edu/about/leadership/board-of-trustees/',
+    );
+    expect(index.get('OR:census:133442')?.[4]).toBe('https://www.pcc.edu/board/members/');
+    // Excluded wrong-state, shared-consortium, shared-county-host, wrong-body, appointed, and empty/dead entries stay absent.
+    expect(index.has('MI:census:179917')).toBe(false);
+    expect(index.has('MI:census:128331')).toBe(false);
+    expect(index.has('WI:census:177520')).toBe(false);
+    expect(index.has('WI:census:115276')).toBe(false);
+    expect(index.has('WI:census:209828')).toBe(false);
+    expect(index.has('WI:census:205696')).toBe(false);
+    expect(index.has('WI:census:244848')).toBe(false);
+    expect(index.has('WI:census:115197')).toBe(false);
+    expect(index.has('WI:census:115076')).toBe(false);
+    expect(index.has('WI:census:209808')).toBe(false);
+    // Rockford keeps its verified council roster path, never the rejected 2011 draft PDF.
+    expect(index.get('MI:census:166711')?.[4]).toBe(
+      'https://www.rockford.mi.us/city_hall/government/city_council/council_members.php',
+    );
+    expect(index.has('OH:census:118166')).toBe(false);
+    expect(index.has('OH:census:210786')).toBe(false);
+    expect(index.has('OH:census:237486')).toBe(false);
+    expect(index.has('WA:census:209723')).toBe(false);
+    expect(index.has('CO:census:123743')).toBe(false);
   });
 });
