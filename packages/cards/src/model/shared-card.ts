@@ -4,8 +4,10 @@ import {
   formatLocalTime,
   formatMoney,
   formatShare,
+  isIssueId,
 } from '@citizenrun/shared';
 import type {
+  IssueId,
   Media,
   OfficeSummary,
   ShareOfficeRef,
@@ -16,7 +18,7 @@ import type {
   TFunction,
 } from '@citizenrun/shared';
 import { CANVAS } from '../canvas.ts';
-import { hasOfficeType, illustrationFor } from '../art/illustration.ts';
+import { FALLBACK_ILLUSTRATION, hasOfficeType, illustrationFor } from '../art/illustration.ts';
 import type { LocatedPlace } from '../art/locate-place.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
@@ -28,11 +30,13 @@ import { officePlace } from './office-place.ts';
 import { levelLabel, partyWords } from './office-text.ts';
 import { publisherSourceLine } from './poster-parts.ts';
 import {
+  isAboutDeadline,
+  moneyPeriodText,
   officeTypeWords,
   placeWithState,
-  raisedForText,
   shareSentence,
   shareTitle,
+  shortMeasureName,
   yesShareText,
 } from './shared-words.ts';
 import { initialsOf } from './thumbnail-candidate.ts';
@@ -51,11 +55,14 @@ export type SharedFace = {
 };
 
 /** A line of a card: `strong` in the text color, `quiet` in the secondary one. */
-export type SharedLine = { text: string; tone: 'strong' | 'quiet' };
+export type SharedLine = {
+  text: string;
+  tone: 'strong' | 'quiet';
+  /** Left out first where a plate has no room for all of its lines. */
+  spare?: true;
+};
 
 type Common = {
-  /** The kind of fact, set in capitals. */
-  kicker: string;
   /** Said when the fact was corrected after the share; null otherwise. */
   note: string | null;
   /** The source, then the picture's credit. */
@@ -64,6 +71,8 @@ type Common = {
 
 export type SharedPosterModel = Common & {
   kind: 'poster';
+  /** The kind of fact, set in capitals. */
+  kicker: string;
   title: string;
   /** Under the title: the place of an office, or who won. */
   second: string | null;
@@ -81,26 +90,41 @@ export type SharedPosterModel = Common & {
   soon: boolean;
 };
 
+/** What the plate of a statement shows beside its words: the issue of a measure, or a building. */
+export type SharedSign =
+  { kind: 'issue'; id: IssueId } | { kind: 'office'; illustrationId: string };
+
 export type SharedStatementModel = Common & {
   kind: 'statement';
-  title: string;
-  /** True for a sum of money: the title is a figure, and the first line belongs to it. */
-  figure: boolean;
-  lines: readonly SharedLine[];
+  /** Whose fact it is, at the head: how the person stands to the office is never left out. */
   person: SharedFace & { office: string | null; place: string | null };
-  /** The drawing of the person's office; null where no office is known. */
-  illustrationId: string | null;
+  title: string;
+  /** True for a sum of money, whose words keep one size from card to card. */
+  figure: boolean;
+  /** The plate at the foot: what the fact is about. */
+  matter: {
+    sign: SharedSign;
+    /** The part of the bar that is filled, from 0 to 1; null without a bar. */
+    share: number | null;
+    lines: readonly SharedLine[];
+  };
+  /** In a grid cell: how the person stands to the office where they are not in it, and the day of the vote or the last one of the reports. */
+  tile: { standing: string | null; line: string | null };
 };
 
 export type SharedPersonModel = Common & {
   kind: 'person';
+  kicker: string;
   face: SharedFace;
   lines: readonly SharedLine[];
+  /** The one line under the name in a grid cell. */
+  tileLine: string | null;
   illustrationId: string | null;
 };
 
 export type SharedQuietModel = Common & {
   kind: 'quiet';
+  kicker: string;
   title: string;
   more: string;
   /** Whom or what the share is about; null when it is gone. */
@@ -160,6 +184,15 @@ function strong(text: string): SharedLine {
 
 function quiet(text: string): SharedLine {
   return { text, tone: 'quiet' };
+}
+
+/** A line, or none for a text that is not known. */
+function strongOf(text: string | null): SharedLine[] {
+  return text === null || text === '' ? [] : [strong(text)];
+}
+
+function quietOf(text: string | null): SharedLine[] {
+  return text === null || text === '' ? [] : [quiet(text)];
 }
 
 // ------------------------------------------------------------------------------------- offices
@@ -279,7 +312,7 @@ function officeModel(
   }
   if (statement.template === 'share.office_filing') {
     const { closesOn } = statement.values;
-    const low = shared.source?.confidence === 'low';
+    const low = isAboutDeadline(statement.values);
     const count = filingCount(office, ctx);
     const day = closingDay(office, closesOn, low, t, ctx);
     const filing = officeSourceLines(office, t, ctx).filter((line) => line.field === 'filing');
@@ -414,16 +447,61 @@ function drawingOf(office: ShareOfficeRef | null): string | null {
   return office === null ? null : illustrationFor(office.officeTypeId);
 }
 
-/** The person under a vote or a sum: the name, the office and its place. The party is left out. */
-function byline(
+/** How a person stands to the office they are shown with; null where no office is known. */
+function relationText(person: SharePerson, t: TFunction, ctx: CardContext): string | null {
+  if (person.office === null) return null;
+  const office = titleOf(person.office, t);
+  switch (person.standing) {
+    case 'holds':
+      return office;
+    case 'candidate':
+      return t('cards:sharedCard.candidateFor', { office });
+    case 'term_ended':
+      return person.until === null
+        ? t('cards:sharedCard.formerly', { office })
+        : t('cards:sharedCard.officeTermEnded', {
+            office,
+            date: formatDate(person.until, ctx.locale, 'medium'),
+          });
+    case 'held':
+      return person.until === null
+        ? t('cards:sharedCard.formerly', { office })
+        : t('cards:sharedCard.formerlyUntil', { office, year: person.until.slice(0, 4) });
+    case 'none':
+      return null;
+    default:
+      return assertNever(person.standing);
+  }
+}
+
+/** The same in two words for a grid cell; null for a person who is in the office now. */
+function shortStanding(person: SharePerson, t: TFunction): string | null {
+  switch (person.standing) {
+    case 'candidate':
+      return t('cards:sharedCard.tileCandidate');
+    case 'term_ended':
+      return t('cards:sharedCard.tileTermEnded');
+    case 'held':
+      return t('cards:sharedCard.tileFormer');
+    case 'holds':
+    case 'none':
+      return null;
+    default:
+      return assertNever(person.standing);
+  }
+}
+
+/** The person at the head of a vote or a sum. The party is left out. */
+function whoOf(
   person: SharePerson,
   face: SharedFace,
   t: TFunction,
+  ctx: CardContext,
 ): SharedStatementModel['person'] {
   const { office } = person;
   return {
     ...face,
-    office: office === null ? null : titleOf(office, t),
+    office: relationText(person, t, ctx),
     place: office === null ? null : placeOf(office.place, office.state, t),
   };
 }
@@ -503,9 +581,19 @@ function personModel(
       ...(last === null ? [] : [quiet(last)]),
       ...(person.office === null ? [quiet(t('cards:sharedCard.record'))] : []),
     ],
+    tileLine: relationText(person, t, ctx) ?? t('cards:sharedCard.record'),
     illustrationId: drawingOf(person.office),
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
+}
+
+/**
+ * The building of the body that voted: the drawing of the office of a person who has or had a seat,
+ * and an assembly's for a candidate, whose office is one they are not in.
+ */
+function bodySign(person: SharePerson): SharedSign {
+  const seat = person.standing === 'candidate' ? null : person.office;
+  return { kind: 'office', illustrationId: drawingOf(seat) ?? FALLBACK_ILLUSTRATION };
 }
 
 function voteModel(
@@ -519,39 +607,83 @@ function voteModel(
   const { person, vote } = shared.details;
   const face = faceOf(person, options);
   const onMotion = statement.template === 'share.vote_motion';
+  const identifier = foldForCanvas(vote.measure.identifier ?? '', 'medium');
   const measure = foldForCanvas(vote.measure.title ?? '', 'regular');
   const motion = foldForCanvas(vote.motion, 'medium');
-  const about = onMotion
-    ? t('cards:sharedCard.measureOf', { identifier: vote.measure.identifier ?? '', title: measure })
-    : measure;
+  // A name stands large only where a yes was a plain yes on the measure itself.
+  const named = onMotion || vote.yesMeant !== null ? null : shortMeasureName(vote.measure);
   const meant =
     vote.yesMeant === 'stopped_measure'
       ? t('cards:sharedCard.yesStopped')
       : vote.yesMeant === 'procedure' || onMotion
         ? t('cards:sharedCard.motionNote')
         : null;
+  const body = vote.body === null ? '' : foldForCanvas(vote.body, 'medium');
   const day = t('cards:sharedCard.day', { date: formatDate(vote.date, ctx.locale, 'medium') });
   const outcome = vote.result === null ? '' : foldForCanvas(vote.result, 'regular');
+  const when = joined(t, day, outcome) ?? day;
+  const lines: SharedLine[] =
+    named !== null
+      ? [...strongOf(joined(t, identifier, body)), quiet(when)]
+      : [
+          ...strongOf(onMotion ? motion : measure),
+          ...(meant === null ? [] : [strong(meant)]),
+          ...(onMotion ? quietOf(measureLine(identifier, measure, t)) : []),
+          ...quietOf(body).map((line) => ({ ...line, spare: true as const })),
+          quiet(when),
+        ];
   return {
     kind: 'statement',
-    kicker: t('cards:sharedKicker.vote'),
     note: noteOf(shared, t),
-    title: shareTitle(statement, t, ctx.locale),
+    person: whoOf(person, face, t, ctx),
+    title: shareTitle(statement, t, ctx.locale, named),
     figure: false,
-    lines: [
-      ...(onMotion && motion !== '' ? [strong(motion)] : []),
-      ...(about === '' ? [] : [onMotion ? quiet(about) : strong(about)]),
-      ...(meant === null ? [] : [strong(meant)]),
-      quiet(joined(t, day, outcome) ?? day),
-    ],
-    person: byline(person, face, t),
-    illustrationId: drawingOf(person.office),
+    matter: {
+      sign:
+        vote.issueId !== null && isIssueId(vote.issueId)
+          ? { kind: 'issue', id: vote.issueId }
+          : bodySign(person),
+      share: null,
+      lines: ledByStrong(lines),
+    },
+    tile: { standing: shortStanding(person, t), line: day },
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
 }
 
+/** The lines of a plate, the first of them always in the strong tone. */
+function ledByStrong([first, ...rest]: readonly SharedLine[]): SharedLine[] {
+  return first === undefined ? [] : [{ ...first, tone: 'strong' }, ...rest];
+}
+
+/** The measure a motion was about, with its number and its name as far as they are known. */
+function measureLine(identifier: string, title: string, t: TFunction): string {
+  return identifier === '' || title === ''
+    ? identifier + title
+    : t('cards:sharedCard.measureOf', { identifier, title });
+}
+
+type ShareMoney = NonNullable<Extract<SharedThing, { type: 'money' }>['details']>['money'];
+
+/** The office a sum was raised for; null where the person's own line says that office already. */
+function campaignText(person: SharePerson, money: ShareMoney, t: TFunction): string | null {
+  const { campaign } = money;
+  if (campaign === null) return null;
+  const office = foldForCanvas(campaign.office, 'medium');
+  if (office === '') return null;
+  if (person.office !== null && office === titleOf(person.office, t)) return null;
+  const place = campaign.place === null ? null : placeOf(campaign.place, campaign.state, t);
+  return place === null
+    ? t('cards:sharedCard.campaign', { office })
+    : t('cards:sharedCard.campaignPlace', { office, place });
+}
+
+/** The parts of a whole a share is counted in. */
+const BASIS_POINTS = 10_000;
+
 function moneyModel(
   shared: Extract<SharedThing, { type: 'money' }>,
+  statement: ShareStatement,
   t: TFunction,
   ctx: CardContext,
   options: SharedCardOptions,
@@ -559,36 +691,62 @@ function moneyModel(
   if (shared.details === null) return null;
   const { person, money } = shared.details;
   const face = faceOf(person, options);
-  // A large zero would read as mockery: the card says in words that nothing was reported.
-  const none = money.raisedCents === 0;
+  const campaign = campaignText(person, money, t);
+  // Money for another office says so first, and the share of small gifts gives way to it.
+  const small = campaign === null ? money.smallDonorShareBp : null;
   return {
     kind: 'statement',
-    kicker: t('cards:sharedKicker.money'),
     note: noteOf(shared, t),
-    title: none ? t('cards:sharedCard.noMoney') : formatMoney(money.raisedCents, ctx.locale),
-    figure: !none,
-    lines: [
-      ...(none ? [] : [strong(raisedForText(money, t))]),
-      quiet(
-        t('cards:sharedCard.through', { date: formatDate(money.through, ctx.locale, 'medium') }),
-      ),
-      ...(money.smallDonorShareBp === null
-        ? []
-        : [
-            quiet(
-              t('cards:sharedCard.smallDonors', {
-                share: formatShare(money.smallDonorShareBp, ctx.locale, t, 'start'),
-              }),
-            ),
-          ]),
-    ],
-    person: byline(person, face, t),
-    illustrationId: drawingOf(person.office),
+    person: whoOf(person, face, t, ctx),
+    title: shareTitle(statement, t, ctx.locale),
+    figure: true,
+    matter: {
+      sign: { kind: 'office', illustrationId: drawingOf(person.office) ?? FALLBACK_ILLUSTRATION },
+      share: small === null ? null : small / BASIS_POINTS,
+      lines: ledByStrong([
+        ...strongOf(campaign),
+        ...(small === null
+          ? []
+          : [
+              strong(
+                t('cards:sharedCard.smallDonors', {
+                  share: formatShare(small, ctx.locale, t, 'start'),
+                }),
+              ),
+              quiet(t('cards:sharedCard.smallDonorsOf')),
+            ]),
+        quiet(moneyPeriodText(money, t, ctx.locale)),
+      ]),
+    },
+    tile: {
+      standing: shortStanding(person, t),
+      line: t('cards:sharedCard.tileThrough', {
+        date: formatDate(money.through, ctx.locale, 'medium'),
+      }),
+    },
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
 }
 
 // ------------------------------------------------------------------------------------- the card
+
+/** What is being checked: the fact, so that no card reads as if the person were. */
+function checkingText(type: SharedThing['type'], t: TFunction): string {
+  switch (type) {
+    case 'vote':
+      return t('cards:sharedCard.checkingVote');
+    case 'money':
+      return t('cards:sharedCard.checkingMoney');
+    case 'result':
+      return t('cards:sharedCard.checkingResult');
+    case 'office':
+      return t('cards:sharedCard.checkingOffice');
+    case 'person':
+      return t('cards:sharedCard.checkingPerson');
+    default:
+      return assertNever(type);
+  }
+}
 
 function quietModel(shared: SharedThing, t: TFunction): SharedQuietModel {
   const checking = shared.state === 'under_review';
@@ -598,7 +756,7 @@ function quietModel(shared: SharedThing, t: TFunction): SharedQuietModel {
     kicker: checking ? t('cards:sharedKicker.checking') : '',
     note: null,
     sources: [],
-    title: checking ? t('cards:sharedCard.checking') : t('cards:sharedCard.gone'),
+    title: checking ? checkingText(shared.type, t) : t('cards:sharedCard.gone'),
     more: checking ? t('cards:sharedCard.checkingMore') : t('cards:sharedCard.goneMore'),
     subject:
       subject === null
@@ -632,7 +790,7 @@ export function buildSharedCard(
       case 'vote':
         return voteModel(shared, statement, t, ctx, options);
       case 'money':
-        return moneyModel(shared, t, ctx, options);
+        return moneyModel(shared, statement, t, ctx, options);
       default:
         return assertNever(shared);
     }
@@ -645,13 +803,24 @@ export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContex
   const { statement } = shared;
   if (statement === null) {
     const { title, subject } = quietModel(shared, t);
-    return subject === null ? title : `${subject.name}. ${title}`;
+    return subject === null ? title : `${title} ${subject.name}.`;
   }
   const more: string[] = [];
+  const say = (text: string | null): void => {
+    if (text !== null) more.push(`${text.replace(/[.\s]+$/u, '')}.`);
+  };
+  if ((shared.type === 'vote' || shared.type === 'money') && shared.details !== null) {
+    const { person } = shared.details;
+    if (person.standing !== 'holds') say(relationText(person, t, ctx));
+  }
   if (shared.type === 'vote' && shared.details !== null) {
     const { vote } = shared.details;
-    if (vote.measure.title !== null) more.push(`${vote.measure.title.replace(/[.\s]+$/u, '')}.`);
+    say(vote.measure.title);
     if (vote.yesMeant === 'stopped_measure') more.push(t('cards:sharedCard.yesStopped'));
+    say(vote.body);
+  }
+  if (shared.type === 'money' && shared.details !== null) {
+    say(campaignText(shared.details.person, shared.details.money, t));
   }
   if (shared.state === 'changed') more.push(t('cards:sharedCard.changed'));
   return [shareSentence(statement, t, ctx.locale), ...more].join(' ');
@@ -659,10 +828,11 @@ export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContex
 
 // ------------------------------------------------------------------------------------- the row
 
-/** A shared thing as a row: what it says, and who or where on the line under it. */
+/** A shared thing as a row: what it says, and who, where and when on the lines under it. */
 export type SharedRowModel = {
   title: string;
-  line: string | null;
+  /** At most three, each cut on its own, so a long name never hides what makes the title true. */
+  lines: readonly string[];
   /** A person is round and an office is a rounded square. */
   picture:
     | { kind: 'person'; name: string; avatar: Media | null }
@@ -676,6 +846,20 @@ function joined(t: TFunction, first: string | null, second: string | null): stri
   return second === null || second === '' ? first : t('cards:sharedCard.pair', { first, second });
 }
 
+function known(...lines: (string | null)[]): string[] {
+  return lines.filter((line): line is string => line !== null && line !== '');
+}
+
+/** The large words of a row: a card's, with the short name of a vote's measure where it has one. */
+function rowTitle(shared: SharedThing, statement: ShareStatement, t: TFunction, locale: string) {
+  const vote = shared.type === 'vote' ? shared.details?.vote : undefined;
+  const name =
+    vote === undefined || vote.yesMeant !== null || statement.template !== 'share.vote'
+      ? null
+      : shortMeasureName(vote.measure);
+  return shareTitle(statement, t, locale, name).replace(/\.$/u, '');
+}
+
 /** The row a shared thing has in a message and wherever a whole card is too much. */
 export function buildSharedRow(
   shared: SharedThing,
@@ -685,34 +869,54 @@ export function buildSharedRow(
   const { statement, details } = shared;
   if (statement === null || details === null) {
     const { title, subject } = quietModel(shared, t);
-    return { title: subject?.name ?? title, line: subject === null ? null : title, picture: null };
+    return { title, lines: known(subject?.name ?? null), picture: null };
   }
-  const title = shareTitle(statement, t, ctx.locale).replace(/\.$/u, '');
+  const title = rowTitle(shared, statement, t, ctx.locale);
   if ('person' in details) {
     const { person } = details;
-    const office = person.office?.title ?? null;
+    const relation = relationText(person, t, ctx);
+    const second =
+      statement.template === 'share.money'
+        ? moneyPeriodText(statement.values, t, ctx.locale)
+        : statement.template === 'share.vote_motion'
+          ? statement.values.identifier
+          : null;
     return {
       title,
-      line:
+      lines:
         shared.type === 'person'
-          ? joined(t, office, person.office?.place ?? null)
-          : statement.template === 'share.vote_motion'
-            ? joined(t, person.name, statement.values.identifier)
-            : joined(t, person.name, office),
+          ? known(relation, person.office?.place ?? null)
+          : known(person.name, relation, second),
       picture: { kind: 'person', name: person.name, avatar: person.avatar },
     };
   }
   const { office } = details;
   const place = placeWithState(office.jurisdiction.name, office.jurisdiction.state, t);
-  const day =
-    statement.template === 'share.office_filing'
-      ? t('cards:deadline.closesOn', {
-          date: formatDate(statement.values.closesOn, ctx.locale, 'short'),
-        })
-      : null;
-  return {
-    title,
-    line: shared.type === 'result' ? joined(t, office.title, place) : joined(t, place, day),
-    picture: { kind: 'office', officeTypeId: office.officeTypeId, level: office.level },
-  };
+  const picture = {
+    kind: 'office',
+    officeTypeId: office.officeTypeId,
+    level: office.level,
+  } as const;
+  if (isResult(statement)) {
+    const { electionDate, certified } = statement.values;
+    const day = t('cards:sharedCard.day', { date: formatDate(electionDate, ctx.locale, 'medium') });
+    return {
+      title,
+      lines: known(
+        joined(t, office.title, place),
+        certified ? day : joined(t, t('cards:sharedCard.resultUnofficial'), day),
+      ),
+      picture,
+    };
+  }
+  return { title, lines: known(place, closingText(statement, t, ctx.locale)), picture };
+}
+
+/** The day filing closes as one line, with "about" for an estimate; null for any other statement. */
+function closingText(statement: ShareStatement, t: TFunction, locale: string): string | null {
+  if (statement.template !== 'share.office_filing') return null;
+  const date = formatDate(statement.values.closesOn, locale, 'short');
+  return isAboutDeadline(statement.values)
+    ? t('cards:sharedCard.filingAbout', { date })
+    : t('cards:deadline.closesOn', { date });
 }

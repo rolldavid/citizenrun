@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { Circle, Image, Path, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, fitWrapped, layoutText, measureText } from '../layout-text.ts';
+import { clipText, fitWrapped, layoutWhole, measureText } from '../layout-text.ts';
 import type { FontFace } from '../primitives/types.ts';
 import {
   GlowDef,
@@ -12,6 +12,7 @@ import {
   twoStops,
 } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
+import { capitals } from '../regions/kicker.tsx';
 
 // CARD-shared: what the cards of a shared thing have in common: the root, the ground of a statement,
 // a round picture, a stack of lines and the small lines at the foot.
@@ -22,7 +23,7 @@ const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 const GROUND = { x: 0, y: 0, width: CANVAS.width, height: CANVAS.height } as const;
 
 /** The last baseline of the small lines, and the step between them. */
-const FOOT = { last: 1282, step: 50 } as const;
+const FOOT = { last: 1282, step: 54 } as const;
 /** The room between the small lines and what stands on them. */
 const FOOT_CLEARANCE = 50;
 
@@ -83,6 +84,33 @@ export function WashGround(props: {
   );
 }
 
+const LABEL = {
+  face: 'label',
+  size: CANVAS.type.shared.quiet,
+  tracking: CANVAS.track.caps,
+} as const;
+
+/** The kind of fact in capitals, cut to a width, and how wide it is. */
+export function layoutLabel(label: string, maxWidth: number): { text: string; width: number } {
+  const text = clipText(capitals(label), LABEL, maxWidth);
+  return { text, width: measureText(text, LABEL) };
+}
+
+/** The kind of fact in capitals. */
+export function LabelText(props: {
+  text: string;
+  x: number;
+  baseline: number;
+  fill: string;
+}): JSX.Element {
+  const { text, x, baseline, fill } = props;
+  return (
+    <CanvasText x={x} y={baseline} {...LABEL} fill={fill}>
+      {text}
+    </CanvasText>
+  );
+}
+
 /** Lines of one text under a cap top, each on its baseline, and where the last one ends. */
 export function stackText(
   text: string,
@@ -92,7 +120,7 @@ export function stackText(
   maxLines: number,
 ): { lines: TextLine[]; foot: number; cut: boolean } {
   const { size, face, tone, leading } = style;
-  const { lines, cut } = layoutText(text, { face, size }, width, maxLines);
+  const { lines, cut } = layoutWhole(text, { face, size }, width, maxLines);
   const first = capTop + CAP_HEIGHT * size;
   const step = Math.round(size * leading);
   return {
@@ -156,7 +184,7 @@ export function layoutFoot(model: { note: string | null; sources: readonly strin
   /** What stands above them ends here. */
   base: number;
 } {
-  const size = CANVAS.type.small;
+  const size = CANVAS.type.shared.quiet;
   const sources = model.sources.filter((text) => text !== '');
   const joined = sources.join(' ');
   // The source and the picture's credit share a line where both fit it whole.

@@ -1,5 +1,6 @@
-import { assertNever, formatDate, formatMoney, formatNumber } from '@citizenrun/shared';
+import { assertNever, formatDate, formatMoney, formatNumber, isAbout } from '@citizenrun/shared';
 import type { ShareStatement, TFunction } from '@citizenrun/shared';
+import { foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
 
 // CARD-shared: what a shared thing says as one sentence. The API writes it into a link preview, the
@@ -128,6 +129,13 @@ function resultSentence(
   return values.certified ? sentence : `${sentence} ${t('cards:results.unofficial')}`;
 }
 
+type Filing = Extract<ShareStatement, { template: 'share.office_filing' }>['values'];
+
+/** True when the day filing closes is an estimate: it is then never said without "about". */
+export function isAboutDeadline({ closesOn, confidence }: Filing): boolean {
+  return isAbout(closesOn, confidence === null ? null : { confidence }, null);
+}
+
 /**
  * The statement of a shared thing as a whole sentence, in fixed words: neutral, and never with a
  * value that is not known. A filing deadline carries the caution line with it.
@@ -142,10 +150,10 @@ export function shareSentence(statement: ShareStatement, t: TFunction, locale: s
       const { office, state } = statement.values;
       const said = { office, place: placeWithState(statement.values.place, state, t) };
       if (statement.template === 'share.office_filing') {
-        const sentence = t('cards:share.officeFiling', {
-          ...said,
-          date: day(statement.values.closesOn),
-        });
+        const closes = { ...said, date: day(statement.values.closesOn) };
+        const sentence = isAboutDeadline(statement.values)
+          ? t('cards:share.officeFilingAbout', closes)
+          : t('cards:share.officeFiling', closes);
         return `${sentence} ${t('common:confirmBeforeFiling')}`;
       }
       if (statement.template === 'share.office_ended') {
@@ -184,16 +192,14 @@ export function shareSentence(statement: ShareStatement, t: TFunction, locale: s
       return motionSentence(option, said, t);
     }
     case 'share.money': {
-      const { name, raisedCents, cycle, through } = statement.values;
+      const { name, raisedCents, level, cycle, through } = statement.values;
       if (raisedCents === 0) {
         return t('cards:share.moneyNone', { name, date: day(through) });
       }
-      return t('cards:share.money', {
-        name,
-        amount: formatMoney(raisedCents, locale),
-        year: String(cycle),
-        date: day(through),
-      });
+      const said = { name, amount: formatMoney(raisedCents, locale), date: day(through) };
+      return isTwoYears({ level, cycle })
+        ? t('cards:share.moneyPeriod', { ...said, cycle })
+        : t('cards:share.money', { ...said, year: String(cycle) });
     }
     case 'share.result_won':
     case 'share.result_decided':
@@ -248,8 +254,16 @@ function motionTitle(option: VoteOption, t: TFunction): string {
   }
 }
 
-/** The words of a card that stand largest: what is said, with who and where left to the lines round it. */
-export function shareTitle(statement: ShareStatement, t: TFunction, locale: string): string {
+/**
+ * The words of a card that stand largest: what is said, with who and where left to the lines round
+ * it. `measureName` is the short name of a vote's measure, said in place of its number.
+ */
+export function shareTitle(
+  statement: ShareStatement,
+  t: TFunction,
+  locale: string,
+  measureName: string | null = null,
+): string {
   switch (statement.template) {
     case 'share.office':
     case 'share.office_filing':
@@ -263,7 +277,7 @@ export function shareTitle(statement: ShareStatement, t: TFunction, locale: stri
     case 'share.person_held':
       return statement.values.name;
     case 'share.vote':
-      return voteTitle(statement.values.option, statement.values.identifier, t);
+      return voteTitle(statement.values.option, measureName ?? statement.values.identifier, t);
     case 'share.vote_motion':
       return motionTitle(statement.values.option, t);
     case 'share.money':
@@ -295,11 +309,44 @@ export function shareTitle(statement: ShareStatement, t: TFunction, locale: stri
   }
 }
 
-/** What a period's money was raised for: the election year, or a federal period's two years. */
-export function raisedForText(money: { level: string; cycle: number }, t: TFunction): string {
-  return money.level === 'federal' && money.cycle % 2 === 0
-    ? t('cards:sharedCard.raisedPeriod', { cycle: money.cycle })
-    : t('cards:sharedCard.raised', { year: String(money.cycle) });
+/** True for a federal period, which is two years and not one election's. */
+function isTwoYears({ level, cycle }: { level: string; cycle: number }): boolean {
+  return level === 'federal' && cycle % 2 === 0;
+}
+
+/** The period of a sum and the last day its reports cover: the period the sentence names. */
+export function moneyPeriodText(
+  money: { level: string; cycle: number; through: string },
+  t: TFunction,
+  locale: string,
+): string {
+  const date = formatDate(money.through, locale, 'medium');
+  return isTwoYears(money)
+    ? t('cards:sharedCard.inPeriod', { cycle: money.cycle, date })
+    : t('cards:sharedCard.forYear', { year: String(money.cycle), date });
+}
+
+/** The most letters of a measure's name that stands in the largest type of a card. */
+const SHORT_NAME = 45;
+/** How the full title of a bill opens: a sentence of the law and no name. */
+const LEGAL_OPENING =
+  /^(?:(?:an?|the)\s+(?:act|bill|law|ordinance|resolution|measure|joint|concurrent)\b|(?:relating|relative|concerning|regarding|providing|amending|authorizing|to)\b)/iu;
+
+/**
+ * A measure's name as its source writes it, where it is short enough to be said in place of the
+ * number; null for a long title, one that opens as a law does, or none.
+ */
+export function shortMeasureName(measure: {
+  identifier: string | null;
+  title: string | null;
+}): string | null {
+  const name = foldForCanvas(measure.title ?? '', 'title').replace(/\.$/u, '');
+  return name === '' ||
+    name === measure.identifier ||
+    Array.from(name).length > SHORT_NAME ||
+    LEGAL_OPENING.test(name)
+    ? null
+    : name;
 }
 
 /** The short name of an office type, for a title a face cannot draw. */

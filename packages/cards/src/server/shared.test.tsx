@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SHARED_CARD_FIXTURES, SHARED_CTX } from './testing/shared-fixtures.ts';
 import type { SharedFixtureName } from './testing/shared-fixtures.ts';
-import { CANVAS } from '../canvas.ts';
+import { CANVAS, CAP_HEIGHT } from '../canvas.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import type { FontFace } from '../primitives/types.ts';
@@ -16,9 +16,11 @@ import {
   sharedCardAlt,
 } from '../model/shared-card.ts';
 import type { SharedCardModel } from '../model/shared-card.ts';
+import { shareSentence } from '../model/shared-words.ts';
 import { SharedCardCanvas } from '../templates/shared-card.tsx';
 import { layoutSharedPoster } from '../templates/shared-poster.tsx';
-import { layoutSharedPerson, layoutSharedStatement } from '../templates/shared-statement.tsx';
+import { layoutSharedPerson } from '../templates/shared-person.tsx';
+import { layoutSharedStatement } from '../templates/shared-statement.tsx';
 import { SharedThumbnailCanvas } from '../templates/shared-thumbnail.tsx';
 import {
   CARD_COLORS,
@@ -50,17 +52,25 @@ const DRAWN: readonly SharedFixtureName[] = [
   'personHolds',
   'personLong',
   'voteYes',
+  'voteIssue',
+  'voteFormer',
+  'voteCandidate',
+  'voteNoBody',
   'voteMotionLong',
   'voteUnderReview',
   'personThin',
   'moneyRaised',
+  'moneyOtherOffice',
+  'moneyLong',
   'moneyZero',
 ];
 const TILES: readonly SharedFixtureName[] = [
   'officeOpen',
   'personLong',
   'voteYes',
+  'voteFormer',
   'moneyRaised',
+  'moneyLong',
   'resultChanged',
   'resultWon',
   'resultSeat',
@@ -168,27 +178,98 @@ describe('the words of a shared thing', () => {
     const rowOf = (name: SharedFixtureName) => buildSharedRow(sharedOf(name), tEn, SHARED_CTX);
     expect(rowOf('officeOpen')).toMatchObject({
       title: 'Treasurer',
-      line: 'Fixture County, ZZ · Filing closes Mar 5',
+      lines: ['Fixture County, ZZ', 'Filing closes Mar 5'],
       picture: { kind: 'office', officeTypeId: 'county-treasurer' },
     });
     expect(rowOf('voteYes')).toMatchObject({
-      title: 'Voted yes on SB 12',
-      line: 'Fixture Holder · State Senator, District 12',
+      title: 'Voted yes on Fixture bridge repair fund',
+      lines: ['Fixture Holder', 'State Senator, District 12'],
       picture: { kind: 'person', name: 'Fixture Holder' },
     });
     expect(rowOf('voteMotionLong').title).toBe('Voted yes on a motion');
     expect(rowOf('moneyRaised').title).toBe('$48,200 raised');
     expect(rowOf('resultWon').title).toBe('Won by 312 votes');
     expect(rowOf('voteUnderReview')).toEqual({
-      title: 'Fixture Holder',
-      line: 'This is being checked.',
+      title: 'We are checking this vote record.',
+      lines: ['Fixture Holder'],
       picture: null,
     });
     expect(rowOf('voteGone')).toEqual({
       title: 'No longer in the public record we hold.',
-      line: null,
+      lines: [],
       picture: null,
     });
+  });
+
+  it('a candidate and a former holder never read as the holder, on a card, in a cell, in a row and aloud', () => {
+    for (const [name, card, cell] of [
+      ['voteCandidate', 'Candidate for', 'Candidate'],
+      ['moneyLong', 'Candidate for', 'Candidate'],
+      ['voteFormer', 'Formerly State Senator, District 12, until 2025', 'Former holder'],
+      ['moneyFormer', 'Formerly State Senator, District 12, until 2025', 'Former holder'],
+    ] as const) {
+      const light = CARD_COLORS.light;
+      expect(wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(light))), name).toContain(card);
+      expect(wordsOf(renderToStaticMarkup(tileOf(modelOf(name))(light))), name).toContain(cell);
+      expect(buildSharedRow(sharedOf(name), tEn, SHARED_CTX).lines.join(' '), name).toContain(card);
+      expect(sharedCardAlt(sharedOf(name), tEn, SHARED_CTX), name).toContain(card);
+    }
+  });
+
+  it('an estimated deadline reads "about" wherever it is said, and a sure one never does', () => {
+    const said = (name: SharedFixtureName): string[] => {
+      const shared = sharedOf(name);
+      if (shared.statement === null) throw new Error('the fixture says nothing');
+      return [
+        shareSentence(shared.statement, tEn, 'en'),
+        sharedCardAlt(shared, tEn, SHARED_CTX),
+        buildSharedRow(shared, tEn, SHARED_CTX).lines.join(' '),
+        wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light))),
+      ];
+    };
+    // The card names the weekday too.
+    const aboutDay = /about (?:Fri, )?Mar/iu;
+    for (const text of said('officeLong')) expect(text).toMatch(aboutDay);
+    for (const text of said('officeOpen')) {
+      expect(text).toMatch(/Mar/u);
+      expect(text).not.toMatch(aboutDay);
+    }
+  });
+
+  it('names the body that voted where it is known, and leaves it out where it is not', () => {
+    const plate = (name: SharedFixtureName): string => {
+      const model = modelOf(name);
+      if (model.kind !== 'statement') throw new Error('the fixture is no statement');
+      return model.matter.lines.map((line) => line.text).join(' ');
+    };
+    expect(plate('voteYes')).toBe('SB 12 · Fixture State Senate Feb 18, 2027 · Passed');
+    expect(plate('voteNoBody')).toBe('Feb 18, 2027 · Passed');
+  });
+
+  it('names the office money was raised for where it is another than the one under the name', () => {
+    const words = (name: SharedFixtureName): string =>
+      wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light)));
+    expect(words('moneyOtherOffice')).toContain('For U.S. Representative,');
+    expect(words('moneyRaised')).not.toContain('For State Senator');
+    expect(sharedCardAlt(sharedOf('moneyOtherOffice'), tEn, SHARED_CTX)).toContain(
+      'For U.S. Representative, District 3',
+    );
+  });
+
+  it('the sentence and the card name the same period, with the last day of the reports', () => {
+    for (const [name, sentence, card] of [
+      ['moneyRaised', 'for 2026', 'For 2026,'],
+      ['moneyOtherOffice', '2025-26', 'In 2025-26,'],
+    ] as const) {
+      const shared = sharedOf(name);
+      if (shared.statement === null) throw new Error('the fixture says nothing');
+      expect(shareSentence(shared.statement, tEn, 'en'), name).toContain(sentence);
+      const words = wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light)));
+      expect(words, name).toContain(card);
+      expect(words, name).toContain('through Sep 30, 2026');
+      const cell = wordsOf(renderToStaticMarkup(tileOf(modelOf(name))(CARD_COLORS.light)));
+      expect(cell, name).toContain('Through Sep 30, 2026');
+    }
   });
 });
 
@@ -228,13 +309,19 @@ describe('shared card checks', () => {
       for (const name of NAMES) {
         const model = modelOf(name, t);
         if (model.kind === 'statement') {
-          const { title, lines, byline, foot, art } = layoutSharedStatement(model);
-          expect(lines.at(-1)?.baseline ?? title.foot, name).toBeLessThan(byline.top);
-          expect(byline.lines.at(-1)?.baseline ?? 0, name).toBeLessThan(footOf(foot));
-          if (art !== null) {
-            expect(overArt(art, [...lines, ...byline.lines]), name).toEqual([]);
-            expect(art.x + art.size, name).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin);
-          }
+          const { head, said, plate, foot } = layoutSharedStatement(model);
+          const first = said.lines[0]?.baseline ?? 0;
+          expect(head.foot, name).toBeLessThan(first - said.size * CAP_HEIGHT);
+          // The deepest letter of the last line reaches under its baseline.
+          expect((said.lines.at(-1)?.baseline ?? 0) + said.size * 0.25, name).toBeLessThan(
+            plate.box.y,
+          );
+          expect(plate.box.y + plate.box.height, name).toBeLessThan(footOf(foot));
+          const rightmost = Math.max(
+            ...plate.lines.map((line) => plate.x + measureText(line.text, line)),
+            ...head.lines.map((line) => head.x + measureText(line.text, line)),
+          );
+          expect(rightmost, name).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin);
         }
         if (model.kind === 'person') {
           const { lines, foot, art } = layoutSharedPerson(model);
@@ -270,10 +357,37 @@ describe('shared card checks', () => {
     }
   });
 
+  it('the office beside the picture keeps its contrast where it comes nearest to the glow', () => {
+    const { behindHead, peak } = CANVAS.washGlow;
+    for (const name of NAMES) {
+      const model = modelOf(name);
+      if (model.kind !== 'statement') continue;
+      const { head } = layoutSharedStatement(model);
+      const nearest = Math.min(
+        ...head.lines
+          .filter((line) => line.tone === 'quiet')
+          .map((line) =>
+            Math.hypot(
+              CANVAS.width - head.x - measureText(line.text, line),
+              line.baseline - line.size,
+            ),
+          ),
+      );
+      const alpha = peak * Math.max(0, 1 - nearest / behindHead);
+      for (const theme of THEMES) {
+        const colors = CARD_COLORS[theme];
+        for (const wash of [colors.tintBlue, colors.tintViolet]) {
+          const ground = mixed(wash, colors.artEnd, alpha);
+          expect(contrast(colors.textSecondary, ground), `${name} ${theme}`).toBeGreaterThan(4.5);
+        }
+      }
+    }
+  });
+
   it('says in words that no money was reported, never a large zero', () => {
     const words = wordsOf(renderToStaticMarkup(cardOf(modelOf('moneyZero'))(CARD_COLORS.light)));
     expect(words).toContain('No money');
-    expect(words).toContain('By the reports through Jun 30, 2026');
+    expect(words).toContain('In 2025-26, by the reports through Jun 30, 2026');
     expect(words).not.toContain('$0');
     expect(buildSharedRow(sharedOf('moneyZero'), tEn, SHARED_CTX).title).toBe('No money reported');
   });
@@ -341,7 +455,7 @@ describe('shared card checks', () => {
       renderToStaticMarkup(cardOf(modelOf('voteUnderReview'))(CARD_COLORS.light)),
     );
     expect(held).not.toContain('SB 12');
-    expect(held).toContain('This is being checked.');
+    expect(held).toContain('We are checking this vote record.');
   });
 
   it('says that a result is not final, on the card and in a cell', () => {

@@ -4,9 +4,10 @@ import { assertNever } from '@citizenrun/shared';
 import type { CanvasColors } from '../colors.ts';
 import type { SharedCardModel } from '../model/shared-card.ts';
 import { useCanvasId } from '../primitives/gradients.tsx';
-import { SharedPosterBody } from './shared-poster.tsx';
-import { SharedPersonBody, SharedQuietBody, SharedStatementBody } from './shared-statement.tsx';
 import { SharedRoot } from './shared-parts.tsx';
+import { SharedPersonBody, SharedQuietBody } from './shared-person.tsx';
+import { SharedPosterBody } from './shared-poster.tsx';
+import { SharedStatementBody } from './shared-statement.tsx';
 
 // CARD-shared: the one component that draws a shared thing's card, whatever its family.
 

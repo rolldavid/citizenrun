@@ -37,7 +37,7 @@ export const CANVAS = {
   // radius where it reaches 0, and the alpha text keeps out of.
   glow: { radius: 320, peak: 0.9, fadeAt: 1, textLimit: 0.4 },
   // The violet glow of a shared thing's wash, wide and quiet enough for text to stand on; `tile` in a grid.
-  washGlow: { radius: 560, tile: 470, peak: 0.34, fadeAt: 1 },
+  washGlow: { radius: 560, tile: 470, behindHead: 300, peak: 0.34, fadeAt: 1 },
   type: {
     hero: { min: 110, max: 184 }, // the figure in its tile: fitted, not stepped
     heroThumb: { min: 164, max: 264 },
@@ -150,11 +150,33 @@ export const CANVAS = {
         [72, 6],
       ],
       statement: [
-        [148, 3],
-        [124, 4],
-        [104, 4],
+        [208, 3],
+        [184, 3],
+        [160, 3],
+        [140, 4],
+        [120, 4],
+        [104, 5],
         [88, 5],
       ],
+      // The amount of a sum of money: one size from card to card, and less for the longest sums alone.
+      amount: [
+        [148, 2],
+        [136, 2],
+        [112, 3],
+      ],
+      // A thing that is being checked or is gone.
+      quietTitle: [
+        [160, 4],
+        [140, 4],
+        [120, 5],
+      ],
+      head: [
+        [72, 1],
+        [60, 2],
+        [50, 3],
+        [44, 4],
+      ],
+      plate: [56, 50, 46],
       person: [
         [132, 2],
         [108, 3],
@@ -165,8 +187,8 @@ export const CANVAS = {
       second: [64, 56, 48],
       lead: [60, 52, 46],
       strong: 50,
-      quiet: 44,
-      byline: [56, 48, 42],
+      quiet: 44, // the least on a card: a phone 360 wide shows it in the share window at the app's own least
+      byline: [56, 48, 44],
       initialsShare: 0.4, // of the round picture's width
       thumbTitle: [
         [150, 3],

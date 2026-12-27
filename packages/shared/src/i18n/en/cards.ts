@@ -271,6 +271,7 @@ export const cards = {
   share: {
     office: '{{office}}, {{place}}. See what it does and how to run for it.',
     officeFiling: 'Filing for {{office}}, {{place}}, closes {{date}}.',
+    officeFilingAbout: 'Filing for {{office}}, {{place}}, closes about {{date}}.',
     officeEnded: '{{office}}, {{place}}. This government ended on {{date}}.',
     officeRetired: '{{office}}, {{place}}. This office is not in the newest data we hold.',
     person: 'Get to know {{name}} from public records.',
@@ -305,6 +306,7 @@ export const cards = {
         '{{name}} did not vote on a motion about {{identifier}}, not on the measure itself.',
     },
     money: '{{name}} raised {{amount}} for {{year}}, by the reports through {{date}}.',
+    moneyPeriod: '{{name}} raised {{amount}} in {{cycle, cycle}}, by the reports through {{date}}.',
     moneyNone: 'No money reported for {{name}}, by the reports through {{date}}.',
     resultWon_one: '{{winner}} won {{office}}, {{place}}, by {{count, number}} vote on {{date}}.',
     resultWon_other:
@@ -351,12 +353,29 @@ export const cards = {
     motionNote: 'A vote on a motion, not on the measure itself.',
     // The record page's own sentence, held here because the app loads the record's words on demand.
     yesStopped: 'A yes vote stopped this measure.',
-    raised: 'raised for {{year}}',
-    raisedPeriod: 'raised in {{cycle, cycle}}',
     raisedRow: '{{amount}} raised',
     noMoney: 'No money reported',
-    through: 'By the reports through {{date}}',
-    smallDonors: '{{share}} of the money from individuals came from people who gave $200 or less.',
+    // The period a sum was raised for, with the last day its reports cover.
+    forYear: 'For {{year}}, by the reports through {{date}}',
+    inPeriod: 'In {{cycle, cycle}}, by the reports through {{date}}',
+    // The office a sum was raised for.
+    campaign: 'For {{office}}',
+    campaignPlace: 'For {{office}}, {{place}}',
+    // Under a bar that is filled as far as the share.
+    smallDonors: '{{share}} from people who gave $200 or less',
+    smallDonorsOf: 'Of money from individuals',
+    // How a person stands to the office, where they are not in it now.
+    candidateFor: 'Candidate for {{office}}',
+    formerly: 'Formerly {{office}}',
+    formerlyUntil: 'Formerly {{office}}, until {{year}}',
+    officeTermEnded: '{{office}}, term ended {{date}}',
+    // The same in a cell of a grid, beside the name.
+    tileCandidate: 'Candidate',
+    tileFormer: 'Former holder',
+    tileTermEnded: 'Term ended',
+    tileThrough: 'Through {{date}}',
+    filingAbout: 'Filing closes about {{date}}',
+    resultUnofficial: 'Unofficial result',
     since: 'In office since {{year}}',
     inOffice: 'In office now',
     record: 'See the public record',
@@ -389,7 +408,12 @@ export const cards = {
     yesShare: '{{share}} voted yes',
     unopposed: 'Nobody else ran.',
     changed: 'Corrected since this was shared.',
-    checking: 'This is being checked.',
+    // A fact that is held back while it is checked: the fact is named, never the person.
+    checkingVote: 'We are checking this vote record.',
+    checkingMoney: 'We are checking these money reports.',
+    checkingResult: 'We are checking this result.',
+    checkingOffice: 'We are checking the facts of this office.',
+    checkingPerson: 'We are checking this public record.',
     checkingMore: 'It is hidden until the check is done.',
     gone: 'No longer in the public record we hold.',
     goneMore: 'You still see this share. Your followers do not.',
@@ -400,8 +424,6 @@ export const cards = {
   },
   // The first line of a shared thing's card: what kind of fact it is.
   sharedKicker: {
-    vote: 'Vote',
-    money: 'Campaign money',
     inOffice: 'In office',
     termEnded: 'Last known holder',
     candidate: 'Candidate',
@@ -409,7 +431,7 @@ export const cards = {
     person: 'Public records',
     result: 'Result',
     unofficial: 'Unofficial result',
-    checking: 'Under review',
+    checking: 'Being checked',
   },
   // The line over a reposted post and over a shared office.
   repost: {

@@ -241,6 +241,25 @@ function endWhole(lines: readonly string[], fits: (line: string) => boolean): st
   return [cutLine(lines[0] ?? '', fits)];
 }
 
+/** As layoutText, and a text that is cut ends after a whole word. */
+export function layoutWhole(
+  text: string,
+  style: TextStyle,
+  maxWidth: number,
+  maxLines: number,
+): { lines: string[]; cut: boolean } {
+  const laid = layoutText(text, style, maxWidth, maxLines);
+  if (!laid.cut) return laid;
+  const tracking = Math.max(0, style.tracking ?? 0);
+  const fits = (line: string): boolean =>
+    widthOf(line, style.face, style.size, tracking) <= maxWidth;
+  const wrapped = wrapWords(titleWords(normalizeText(text), fits), fits);
+  const shown = wrapped.slice(0, Math.max(1, Math.floor(maxLines)));
+  return shown.length === wrapped.length && shown.every(fits)
+    ? { lines: shown, cut: false }
+    : { lines: endWhole(shown, fits), cut: true };
+}
+
 /**
  * An office's title at the first [size, maxLines] step that holds all of it, and no word cut: at the
  * last step a word too wide for a line is broken at a hyphen, and a title still too long ends after

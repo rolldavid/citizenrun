@@ -1,20 +1,30 @@
 import type { JSX } from 'react';
 import { Rect } from '@citizenrun/cards/primitives';
-import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
+import { CANVAS, CAP_HEIGHT, GLOW_CLEAR, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import { fitWrapped } from '../layout-text.ts';
 import type { SharedPosterModel } from '../model/shared-card.ts';
 import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
-import { layoutKicker } from '../regions/kicker.tsx';
 import { PlatePicture } from './plate-picture.tsx';
-import { fitLines, layoutFoot, LEFT, RIGHT, stackText, TextLines } from './shared-parts.tsx';
+import {
+  fitLines,
+  LabelText,
+  layoutFoot,
+  layoutLabel,
+  LEFT,
+  RIGHT,
+  stackText,
+  TextLines,
+} from './shared-parts.tsx';
 import type { TextLine } from './shared-parts.tsx';
 
 // CARD-shared, the poster: an office, an open seat or a result, the same in both themes. The title
 // stands largest under the kicker's pill; the office's drawing or its place on a white plate stands at
 // the right of the foot, and what else is known beside it.
 
+/** The kicker's pill, which starts a little left of the margin, and its label. */
+const PILL = { left: LEFT - 10, top: 56, height: 80, padding: 30, baseline: 112 } as const;
 /** The title's cap top, the share of its size it moves left, and its line step as a share of its size. */
 const TITLE = { capTop: 190, bearing: 0.02, leading: 0.98 } as const;
 /** The line under the title: the room over its cap top and its line step. */
@@ -133,30 +143,28 @@ export function layoutSharedPoster(model: SharedPosterModel): SharedPosterLayout
   };
 }
 
-/** The kicker in its pill: white, or coral in the last days to file. */
+/** The kicker in its pill: white, or coral in the last days to file. It keeps clear of the glow. */
 function Pill(props: { model: SharedPosterModel; colors: CanvasColors }): JSX.Element | null {
   const { model, colors } = props;
-  const { pill, label } = layoutKicker({ issueId: null, label: model.kicker }, false, 'poster');
-  return pill === null || label.text === '' ? null : (
+  const reach = Math.sqrt(GLOW_CLEAR ** 2 - PILL.top ** 2);
+  const x = PILL.left + PILL.padding;
+  const label = layoutLabel(model.kicker, CANVAS.width - reach - PILL.padding - x);
+  return label.text === '' ? null : (
     <>
       <Rect
-        x={pill.x}
-        y={pill.y}
-        width={round1(pill.width)}
-        height={pill.height}
+        x={PILL.left}
+        y={PILL.top}
+        width={round1(label.width + 2 * PILL.padding)}
+        height={PILL.height}
         fill={model.soon ? colors.highlight : colors.onHero}
-        rx={pill.height / 2}
+        rx={PILL.height / 2}
       />
-      <CanvasText
-        x={label.x}
-        y={label.baseline}
-        face="label"
-        size={CANVAS.type.small}
-        tracking={CANVAS.track.caps}
+      <LabelText
+        text={label.text}
+        x={x}
+        baseline={PILL.baseline}
         fill={model.soon ? colors.onHighlight : colors.heroInk}
-      >
-        {label.text}
-      </CanvasText>
+      />
     </>
   );
 }

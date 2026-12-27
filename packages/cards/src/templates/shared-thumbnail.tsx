@@ -1,11 +1,9 @@
 import { memo } from 'react';
 import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
-import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
-import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { fitNumber, fitWrapped } from '../layout-text.ts';
+import { fitWrapped } from '../layout-text.ts';
 import type {
   SharedCardModel,
   SharedPersonModel,
@@ -19,6 +17,7 @@ import { CanvasText } from '../regions/canvas-text.tsx';
 import { PlatePicture } from './plate-picture.tsx';
 import { RoundPicture, SharedRoot, stackText, TextLines, WashGround } from './shared-parts.tsx';
 import type { TextLine } from './shared-parts.tsx';
+import { Sign } from './shared-statement.tsx';
 
 // CARD-shared in a grid cell: the same 4:5 box and the same ground as the card, with its one large
 // thing, its picture and at most one line more, and nothing smaller than a cell can show.
@@ -33,12 +32,14 @@ const LINE = { gap: 58, leading: 1.14 } as const;
 /** The picture at the foot, the least it is drawn at, and the room over it. */
 const PICTURE = { size: 560, min: 300, over: 64 } as const;
 const PLATE_INSET = 0.09;
-/** The round picture beside a name, and the gap to the name. */
-const BYLINE = { size: 216, gap: 44 } as const;
+/** The most height a poster's title takes, so the line under it always has its place. */
+const POSTER_ROOM = 960;
+/** The round picture at the head of a statement, the gap to the words, the room between two, and the sign at its foot. */
+const BYLINE = { size: 240, gap: 44, under: 34, sign: 240 } as const;
+/** The least room over and under a statement's sentence. */
+const SAY_CLEAR = 64;
 /** A person's own round picture. */
 const PORTRAIT = { size: 520, under: 84 } as const;
-/** How far a statement's drawing stands over the byline. */
-const ART_UNDER = 48;
 
 type Placed = {
   size: number;
@@ -47,8 +48,18 @@ type Placed = {
   foot: number;
 };
 
-function layoutTitle(text: string, face: 'title' | 'bold', capTop: number): Placed {
-  const { size, lines } = fitWrapped(text, face, CANVAS.type.shared.thumbTitle, WIDTH);
+/** A title at the largest step that is whole and no taller than its room. */
+function layoutTitle(
+  text: string,
+  face: 'title' | 'bold',
+  capTop: number,
+  room: number = CANVAS.height,
+): Placed {
+  const steps = CANVAS.type.shared.thumbTitle.map(([size, most]): readonly [number, number] => {
+    const more = Math.floor((room - CAP_HEIGHT * size) / Math.round(size * TITLE.leading));
+    return [size, Math.max(1, Math.min(most, more + 1))];
+  });
+  const { size, lines } = fitWrapped(text, face, steps, WIDTH);
   const first = capTop + CAP_HEIGHT * size;
   const step = Math.round(size * TITLE.leading);
   return {
@@ -57,12 +68,6 @@ function layoutTitle(text: string, face: 'title' | 'bold', capTop: number): Plac
     lines: lines.map((line, index) => ({ text: line, baseline: round1(first + index * step) })),
     foot: first + Math.max(0, lines.length - 1) * step,
   };
-}
-
-function layoutFigure(text: string): Placed {
-  const size = fitNumber(text, WIDTH, CANVAS.type.shared.figure);
-  const baseline = round1(TITLE.capTop + CAP_HEIGHT * size);
-  return { size, face: 'bold', lines: [{ text, baseline }], foot: baseline };
 }
 
 function lineUnder(
@@ -104,11 +109,8 @@ type ThumbProps<M> = { model: M; colors: CanvasColors; id: string };
 
 function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
   const { model, colors, id } = props;
-  const title = layoutTitle(model.title, 'bold', TITLE.capTop);
-  const under =
-    model.tileLine === null || title.lines.length > 3
-      ? null
-      : lineUnder(model.tileLine, title.foot, 1);
+  const title = layoutTitle(model.title, 'bold', TITLE.capTop, POSTER_ROOM);
+  const under = model.tileLine === null ? null : lineUnder(model.tileLine, title.foot, 1);
   const room = BOTTOM - (under?.foot ?? title.foot) - PICTURE.over;
   const size = Math.floor(Math.min(PICTURE.size, room));
   const x = CANVAS.width - EDGE - size;
@@ -140,55 +142,74 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
   );
 }
 
+/** The person and how they stand to the office, then the sentence, then what it is about. */
 function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
   const { model, colors, id } = props;
-  const title = model.figure
-    ? layoutFigure(model.title)
-    : layoutTitle(model.title, 'title', TITLE.capTop);
-  const [first] = model.lines;
-  const under = model.figure && first !== undefined ? lineUnder(first.text, title.foot, 2) : null;
-  const picture = { x: EDGE, y: BOTTOM - BYLINE.size, size: BYLINE.size };
-  const nameX = EDGE + BYLINE.size + BYLINE.gap;
+  const { person, tile, matter } = model;
+  const picture = { x: EDGE, y: EDGE, size: BYLINE.size };
+  const besideX = EDGE + BYLINE.size + BYLINE.gap;
+  const beside = CANVAS.width - EDGE - besideX;
+  const words = { size: CANVAS.type.shared.thumbLine, leading: LINE.leading } as const;
   const name = stackText(
-    model.person.name,
-    { size: CANVAS.type.shared.thumbLine, face: 'medium', tone: 'strong', leading: LINE.leading },
+    person.name,
+    { ...words, face: 'medium', tone: 'strong' },
     0,
-    CANVAS.width - EDGE - nameX,
-    2,
+    beside,
+    tile.standing === null ? 2 : 1,
   );
-  const shift = picture.y + (picture.size - name.foot) / 2;
-  const artBase = picture.y - ART_UNDER;
-  const art = Math.floor(
-    Math.min(PICTURE.size, artBase - (under?.foot ?? title.foot) - PICTURE.over),
-  );
+  const standing =
+    tile.standing === null
+      ? null
+      : stackText(
+          tile.standing,
+          { ...words, face: 'regular', tone: 'quiet' },
+          name.foot + BYLINE.under,
+          beside,
+          1,
+        );
+  const who = [...name.lines, ...(standing?.lines ?? [])];
+  const whoAt = picture.y + (picture.size - (standing?.foot ?? name.foot)) / 2;
+  const sign = { x: EDGE, y: BOTTOM - BYLINE.sign, size: BYLINE.sign };
+  const line =
+    tile.line === null
+      ? null
+      : stackText(tile.line, { ...words, face: 'medium', tone: 'strong' }, 0, beside, 2);
+  const lineAt = sign.y + (sign.size - (line?.foot ?? 0)) / 2;
+  const from = picture.y + picture.size + SAY_CLEAR;
+  const said = layoutTitle(model.title, 'title', 0, sign.y - SAY_CLEAR - from);
+  const saidAt = from + (sign.y - SAY_CLEAR - from - said.foot) / 2;
   const ink = { ink: colors.text, secondary: colors.textSecondary };
+  const moved = (lines: readonly TextLine[], shift: number): TextLine[] =>
+    lines.map((each) => ({ ...each, baseline: round1(each.baseline + shift) }));
   return (
     <>
-      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
-      <Title title={title} fill={colors.text} />
-      <TextLines lines={under?.lines ?? []} x={EDGE} {...ink} />
-      {model.illustrationId === null || art < PICTURE.min ? null : (
-        <OfficeArt
-          id={model.illustrationId}
-          x={CANVAS.width - EDGE - art}
-          y={artBase - art}
-          size={art}
-          roles={artRoles(colors)}
-          gradientId={`${id}a`}
-        />
-      )}
+      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.behindHead} />
       <RoundPicture
-        face={model.person}
+        face={person}
         {...picture}
         colors={colors}
         ground={paintOf(`${id}w`)}
         gradientId={`${id}f`}
       />
-      <TextLines
-        lines={name.lines.map((line) => ({ ...line, baseline: round1(line.baseline + shift) }))}
-        x={nameX}
-        {...ink}
+      <TextLines lines={moved(who, whoAt)} x={besideX} {...ink} />
+      <Title
+        title={{
+          ...said,
+          lines: said.lines.map((each) => ({
+            ...each,
+            baseline: round1(each.baseline + saidAt),
+          })),
+        }}
+        fill={colors.text}
       />
+      <Sign
+        sign={matter.sign}
+        at={sign}
+        colors={colors}
+        ground={colors.surface}
+        gradientId={`${id}a`}
+      />
+      <TextLines lines={moved(line?.lines ?? [], lineAt)} x={besideX} {...ink} />
     </>
   );
 }
@@ -196,10 +217,10 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
 function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
   const { model, colors, id } = props;
   const title = layoutTitle(model.face.name, 'title', EDGE + PORTRAIT.size + PORTRAIT.under);
-  const [first] = model.lines;
   const step = LINE.leading * CANVAS.type.shared.thumbLine;
   const lines = Math.min(2, Math.floor((BOTTOM - title.foot - LINE.gap) / step));
-  const under = first === undefined || lines < 1 ? null : lineUnder(first.text, title.foot, lines);
+  const under =
+    model.tileLine === null || lines < 1 ? null : lineUnder(model.tileLine, title.foot, lines);
   return (
     <>
       <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
