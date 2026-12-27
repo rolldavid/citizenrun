@@ -44,7 +44,7 @@ export function buildPosterThumb(
     statement: poster.statement,
     office: poster.office,
     illustrationId: poster.illustrationId,
-    outline: poster.outline,
+    place: poster.place,
   };
 }
 

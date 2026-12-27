@@ -810,7 +810,7 @@ describe('plain canvas markup', () => {
     expect(CARD_FIXTURES.slice(12).map((fixture) => fixture.name)).toEqual(
       FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.name),
     );
-    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(41);
+    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(43);
   });
 
   for (const fixture of CARD_FIXTURES) {

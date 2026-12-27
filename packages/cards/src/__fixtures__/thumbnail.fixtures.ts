@@ -10,7 +10,7 @@ import type { RunAgainstData } from '../model/run-against.ts';
 import { DEADLINE_FIXTURES } from './deadline.fixtures.ts';
 import { HEADLINE_FIXTURES } from './headline.fixtures.ts';
 import { FIXTURE_OFFICE } from './office.fixtures.ts';
-import { POSTER_FIXTURES } from './poster.fixtures.ts';
+import { FIXTURE_AREA, FIXTURE_POINT, POSTER_FIXTURES } from './poster.fixtures.ts';
 
 // CARD-tests: the fixtures of the thumbnails. Every place here is invented: place names start
 // with "Fixture", and ZZ is no state.
@@ -131,7 +131,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     issues: [{ issueId: 'water-land', relevance: 3 }],
     fieldMeta: {},
   }),
-  // Filing closes in years: the month and the year. The type is lent its drawing, so the district stands.
+  // Filing closes in years: the month and the year. The type is lent its drawing, so its place stands.
   farDeadline: dataFor({
     ...FIXTURE_OFFICE,
     id: 'fixture-office-4',
@@ -152,7 +152,8 @@ export const THUMBNAIL_FIXTURES: Readonly<
     filingStatus: 'not_open_yet',
     headlineIssueId: 'wages-workers',
     issues: [{ issueId: 'wages-workers', relevance: 3 }],
-    outline: POSTER_FIXTURES.sleeperUncontested.data.office.outline,
+    state: 'KS',
+    outline: FIXTURE_AREA,
   }),
   // An unpaid seat under a title and a place that are both too long for their lines.
   unpaid: dataFor({
@@ -230,7 +231,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     openSeat: 'not_running',
     fieldMeta: { payAnnualCents: HIGH_PROOF },
   }),
-  // And under the shape of its district.
+  // And under its place in its state.
   openDistrict: dataFor({
     ...FIXTURE_OFFICE,
     id: 'fixture-office-9',
@@ -245,7 +246,8 @@ export const THUMBNAIL_FIXTURES: Readonly<
     filingStatus: 'dates_not_known',
     headlineIssueId: 'wages-workers',
     issues: [{ issueId: 'wages-workers', relevance: 3 }],
-    outline: POSTER_FIXTURES.sleeperUncontested.data.office.outline,
+    state: 'KS',
+    outline: FIXTURE_POINT,
     openSeat: 'vacant',
   }),
 };
@@ -328,7 +330,7 @@ export const KIND_THUMBNAIL_FIXTURES: Readonly<{
   statement: { office: OfficeSummary; candidacy: CandidacyView };
   storyStatement: NationwideStoryData;
 }> = {
-  // Nobody ran last time, over the district's outline.
+  // Nobody ran last time, over the office's drawing.
   poster: POSTER_FIXTURES.sleeperUncontested,
   // Twelve days left, with the date filing closes.
   deadline: DEADLINE_FIXTURES.twelveDays,
