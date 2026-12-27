@@ -877,6 +877,26 @@ describe('OfficeMap', () => {
     );
   });
 
+  it('reports the view it opened on, before any move', async () => {
+    vi.useFakeTimers();
+    try {
+      const onViewportChange = vi.fn();
+      mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+      draw({ onViewportChange });
+      await act(async () => {
+        mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      expect(onViewportChange).toHaveBeenCalledExactlyOnceWith({
+        bounds: CAMERA.bounds,
+        zoom: 4,
+        area: 'lower48',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the zoom of a move that ended while the opening view was being read', async () => {
     mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
     draw({ filter: levelFilter('local') });
@@ -1809,6 +1829,33 @@ describe('OfficeMap', () => {
       maxZoom: 16,
       padding: { top: 0, right: 0, bottom: 0, left: 0 },
     });
+  });
+
+  it('shows the chosen place whole again when the wide map gives it another room', async () => {
+    const onToggle = vi.fn();
+    const drawn = draw({ ...FEDERAL, wide: { on: false, onToggle } }, { size: [640, 820] });
+    ready();
+    mapFake.scriptCamera(CAMERA);
+    await settle(() => {
+      mapFake.emitPress(hitOn([district(7, 'Fixture District 7')], [-80.1, 35.3]));
+    });
+    expect(callsOf('fitBounds')).toHaveLength(1);
+    const chosen = { ...FEDERAL, selection: DISTRICT };
+    drawn.redraw({ ...chosen, wide: { on: false, onToggle } });
+    // The button alone moves nothing: the map has not got its new width yet.
+    await settle(() => {
+      drawn.redraw({ ...chosen, wide: { on: true, onToggle } });
+    });
+    expect(callsOf('fitBounds')).toHaveLength(1);
+    await settle(() => {
+      layOut(document.body, [1120, 820]);
+    });
+    expect(callsOf('fitBounds')).toHaveLength(2);
+    // A window made larger is no wide map: the person keeps the view.
+    await settle(() => {
+      layOut(document.body, [1340, 820]);
+    });
+    expect(callsOf('fitBounds')).toHaveLength(2);
   });
 
   it('opens the place that was searched for, once the map is there', async () => {

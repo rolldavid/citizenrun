@@ -47,11 +47,18 @@ function eastOf(bounds: LngLatBounds): number {
  * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
  * The library zooms in until the map is inside the box, so for the lower 48 a map of `mapHeight` taller
  * than the box at the least zoom has a taller box: the opening view then shows the country's width.
+ * `lowered` is how far down the middle of what the controls leave free lies under the map's own middle:
+ * the box is that much taller at both ends, so the country can stand clear of the controls.
  */
-export function regionMaxBounds(area: MapArea, mapHeight = 0): LngLatBounds {
+export function regionMaxBounds(area: MapArea, mapHeight = 0, lowered = 0): LngLatBounds {
   if (area === 'alaska') return ALASKA_MAX_CLAMPED;
   const { max } = REGIONS[area];
-  return area === 'lower48' ? asTallAs(max, mapHeight) : max;
+  return area === 'lower48' ? asTallAs(max, mapHeight + 2 * lowered) : max;
+}
+
+/** How far the middle of what `padding` leaves free lies under the middle of the map, in points. */
+export function loweredBy(padding: MapPadding): number {
+  return Math.max(0, (padding.top - padding.bottom) / 2);
 }
 
 /** The box made as tall as a map of this height at MIN_ZOOM, about its own middle; its sides stay. */

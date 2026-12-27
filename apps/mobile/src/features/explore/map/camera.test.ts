@@ -21,6 +21,7 @@ import {
   isSameView,
   durationOf,
   fittedZoom,
+  loweredBy,
   pointsBetween,
   regionAtOpen,
   regionMaxBounds,
@@ -326,6 +327,20 @@ describe('regionMaxBounds', () => {
       expect(y(north) - y(south), String(height)).toBeCloseTo(height, 6);
       expect(y(north) + y(south), String(height)).toBeCloseTo(y(max[3]) + y(max[1]), 6);
     }
+  });
+});
+
+describe('the room a phone’s controls take', () => {
+  it('the box of the lower 48 lets the country stand under them, and in the middle without them', () => {
+    const padding = { top: 180, right: 12, bottom: 60, left: 12 };
+    expect(loweredBy(padding)).toBe(60);
+    expect(loweredBy({ ...padding, bottom: 400 })).toBe(0);
+    const world = 512 * 2 ** MIN_ZOOM;
+    const y = (lat: number): number =>
+      (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
+    const [, south, , north] = regionMaxBounds('lower48', 640, 60);
+    expect(y(north) - y(south)).toBeCloseTo(760, 6);
+    expect(regionMaxBounds('hawaii', 640, 60)).toEqual(REGIONS.hawaii.max);
   });
 });
 

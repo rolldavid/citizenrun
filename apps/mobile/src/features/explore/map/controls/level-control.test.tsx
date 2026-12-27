@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
-import { color, level as levelColor, rule, size, space } from '@/ui/tokens';
+import { color, level as levelColor, size, space } from '@/ui/tokens';
 
 import { LEVEL_ORDER } from '../layer-ids';
 import type { MapLevel, MapPicture } from '../layer-ids';

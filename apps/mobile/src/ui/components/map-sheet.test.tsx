@@ -1503,8 +1503,8 @@ describe('MapSheet', () => {
     draw(STATES.byLevel, EXPANDED);
     const panel = screen.getByTestId(STATES.byLevel.testID);
     const { caution } = STATES.byLevel;
-    expect(panel.textContent?.split(caution)).toHaveLength(2);
-    expect(panel.textContent?.endsWith(caution)).toBe(true);
+    expect(panel.textContent.split(caution)).toHaveLength(2);
+    expect(panel.textContent.endsWith(caution)).toBe(true);
     // The rows and the words are in the one part that scrolls.
     expect(panel.lastElementChild?.textContent).toContain('County Treasurer');
   });

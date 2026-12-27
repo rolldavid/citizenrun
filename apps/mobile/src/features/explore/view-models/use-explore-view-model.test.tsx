@@ -1291,7 +1291,7 @@ describe('useExploreViewModel', () => {
     act(() => {
       sheet()?.onClose();
     });
-    expect(sheet()?.place.name).toBe('Fixture State');
+    expect(sheet()?.place?.name).toBe('Fixture State');
     expect(propsOf(hook).cameraRequest).toEqual({ seq: 1, kind: 'view', view: view(6) });
 
     // Escape on the map is the same step.

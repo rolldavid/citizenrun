@@ -17,7 +17,6 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import { useAppFocused } from '@/lib/app-activity';
 import { appVariant } from '@/lib/i18n';
@@ -56,6 +55,7 @@ import {
   numbersZoom,
   pointsBetween,
   regionAtOpen,
+  loweredBy,
   regionMaxBounds,
   selectionMove,
   unionBounds,
@@ -447,6 +447,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     () => cameraPadding({ insets, topRowHeight, legendHeight, zoomButtonsShown }),
     [insets, topRowHeight, legendHeight, zoomButtonsShown],
   );
+  // The box the camera is held in only grows: made smaller while a place is chosen, it would move the map.
+  const [lowered, setLowered] = useState(0);
+  if (loweredBy(padding) > lowered) setLowered(loweredBy(padding));
   const tokens = useMemo(() => mapThemeTokens(theme.name), [theme.name]);
   const levelTokens = useMemo(() => mapLevelTokens(theme.name), [theme.name]);
   const sourceIds = useMemo(() => meta.sources.map((source) => source.id), [meta.sources]);
@@ -753,7 +756,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   /**
    * MAP-states: the surface reports its camera only when a move ends, so the view it opened on is
-   * read once. Without it a map opened below the level's first zoom would say nothing until moved.
+   * read once. Without it a map opened below the level's first zoom would say nothing until moved, and
+   * the way back from the first place chosen would not know where it began.
    */
   const readOpeningCamera = async (): Promise<void> => {
     const handle = surface.current;
@@ -761,7 +765,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     const before = moves.current;
     try {
       const view = await handle.getCamera();
-      if (moves.current === before) setCamera({ zoom: view.zoom, bounds: view.bounds });
+      if (moves.current !== before) return;
+      setCamera({ zoom: view.zoom, bounds: view.bounds });
+      // With a flight home still to come, the view that counts is the one it ends on.
+      const { phase } = core.getSnapshot().firstOpen;
+      if (phase === 'off' || phase === 'done') {
+        core.cameraIdle({ bounds: view.bounds, zoom: view.zoom, area }, onViewportChange);
+      }
     } catch {
       // A surface that cannot answer says so through its status.
     }
@@ -1018,6 +1028,21 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     void showWhole(aim);
   });
 
+  // The wide map gives the chosen place another room: once the map has it, the place is shown whole in it.
+  const roomShown = useRef({ wide: wide?.on ?? false, width: size?.width ?? 0 });
+  useEffect(() => {
+    const room = { wide: wide?.on ?? false, width: size?.width ?? 0 };
+    const before = roomShown.current;
+    if (room.wide !== before.wide && room.width === before.width) return;
+    roomShown.current = room;
+    const last = shownAim.current;
+    if (room.wide === before.wide || last === null) return;
+    if (selection === null || last.selection.districtId !== selection.districtId) return;
+    const again: Aim = { ...last, rebuildRing: false, leastZoom: null };
+    showing.current = again;
+    void showWhole(again);
+  });
+
   // A camera request is acted on once, when its seq changes and the surface can move.
   useEffect(() => {
     if (cameraRequest === null || !live || cameraRequest.seq === lastSeq.current) return;
@@ -1194,7 +1219,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             layers={layers}
             initialBounds={opened.bounds}
             initialPadding={opened.padding}
-            maxBounds={regionMaxBounds(area, size.height)}
+            maxBounds={regionMaxBounds(area, size.height, lowered)}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={interactive}
