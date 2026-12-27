@@ -1293,6 +1293,11 @@ export type CanonicalRowOfficerFamily =
   | 'police_chief'
   | 'board_of_assessment_appeals'
   | 'board_of_finance'
+  | 'planning_and_zoning'
+  | 'zoning_board_of_appeals'
+  | 'library_board'
+  | 'police_fire_commission'
+  | 'water_sewer_commission'
   | 'justice_of_the_peace'
   | 'town_justice'
   | 'village_justice'
@@ -1366,6 +1371,11 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
+  planning_and_zoning: new Set(['township-officer', 'city-officer']),
+  zoning_board_of_appeals: new Set(['township-officer', 'city-officer']),
+  library_board: new Set(['township-officer', 'city-officer']),
+  police_fire_commission: new Set(['township-officer', 'city-officer']),
+  water_sewer_commission: new Set(['township-officer', 'city-officer']),
   justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -1383,9 +1393,14 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'county_judge',
   'elections_supervisor',
   'justice_of_the_peace',
+  'library_board',
   'local_justice',
+  'planning_and_zoning',
+  'police_fire_commission',
   'town_justice',
   'village_justice',
+  'water_sewer_commission',
+  'zoning_board_of_appeals',
 ]);
 
 /** Officer families whose unsized placeholder county/precinct court offices accept directory rows. */
@@ -1600,6 +1615,26 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'board_of_assessment_appeals',
   ],
   [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+commission)?(?:\s+member)?$/u,
+    'planning_and_zoning',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?zoning\s+board\s+of\s+appeals(?:\s+member)?$/u,
+    'zoning_board_of_appeals',
+  ],
+  [
+    /^(?:(?:town|city|borough|public)\s+)?(?:library\s+(?:board(?:\s+of\s+(?:directors|trustees))?|trustees?|directors?)|board\s+of\s+(?:public\s+)?library\s+(?:directors|trustees))(?:\s+member)?$/u,
+    'library_board',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police|fire)(?:\s+(?:and|or)\s+(?:fire|police))?\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
+    'police_fire_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
+    'water_sewer_commission',
+  ],
 
   // Justices of the peace and local trial court judges (strictly excluding Supreme Court, clerks,
   // and acting/associate qualifiers handled before cleaning)

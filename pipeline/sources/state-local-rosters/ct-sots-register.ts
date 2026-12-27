@@ -111,7 +111,7 @@ const VACANT_OR_PLACEHOLDER_RE =
   /\b(?:vacant|vacancy|none|unknown|unfilled|acting|interim|pending|tbd|open|resigned|deceased|former)\b/iu;
 
 const APPOINTED_OR_SKIPPED_BODY_RE =
-  /\b(?:regional\s+board\s+of\s+education|town\s+manager|city\s+manager|chief\s+of\s+police|police\s+chief|fire\s+chief|fire\s+marshal|town\s+attorney|city\s+attorney|borough\s+attorney|corporation\s+counsel|legal\s+counsel|assessor|building\s+(?:official|inspector)|director\s+of|superintendent|town\s+engineer|city\s+engineer|sanitarian|health\s+director|tree\s+warden|animal\s+control|civil\s+preparedness|emergency\s+management|librarian|library\s+director|recreation|social\s+services|human\s+services|purchasing|finance\s+director|comptroller|controller|inland\s+wetlands|conservation\s+commission|economic\s+development|historic\s+district|housing\s+authority|water\s+pollution|sewer\s+authority|parks?\s+and\s+recreation|justices?\s+of\s+the\s+peace|probate\s+judge|representative\s+town\s+meeting|town\s+meeting|registrar\s+of\s+vital|tax\s+assessor|public\s+works|highway\s+superintendent|harbor\s+master|shellfish|ethics|charter\s+revision|youth\s+services|aging|veterans|pension|retirement|redevelopment|port\s+authority|transit|parking|golf|cemetery|cable|energy|sustainability|blight|fair\s+rent|human\s+rights|civil\s+service|personnel|pension|dog\s+warden|zoning\s+enforcement|wetlands|flood)\b/iu;
+  /\b(?:regional\s+board\s+of\s+education|town\s+manager|city\s+manager|chief\s+of\s+police|police\s+chief|fire\s+chief|fire\s+marshal|town\s+attorney|city\s+attorney|borough\s+attorney|corporation\s+counsel|legal\s+counsel|assessor|building\s+(?:official|inspector)|director\s+of|superintendent|town\s+engineer|city\s+engineer|sanitarian|health\s+director|tree\s+warden|animal\s+control|civil\s+preparedness|emergency\s+management|librarian|library\s+director|recreation|social\s+services|human\s+services|purchasing|finance\s+director|comptroller|controller|inland\s+wetlands|conservation\s+commission|economic\s+development|historic\s+district|housing\s+authority|parks?\s+and\s+recreation|justices?\s+of\s+the\s+peace|probate\s+judge|representative\s+town\s+meeting|town\s+meeting|registrar\s+of\s+vital|tax\s+assessor|public\s+works|highway\s+superintendent|harbor\s+master|shellfish|ethics|charter\s+revision|youth\s+services|aging|veterans|pension|retirement|redevelopment|port\s+authority|transit|parking|golf|cemetery|cable|energy|sustainability|blight|fair\s+rent|human\s+rights|civil\s+service|personnel|dog\s+warden|zoning\s+enforcement|wetlands|flood)\b/iu;
 
 type CtOfficeRule = {
   readonly pattern: RegExp;
@@ -134,14 +134,14 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
     maxSeats: 1,
   },
   {
-    pattern: /^(?:Board\s+of\s+Selectmen|Selectmen|First\s+Selectman)$/iu,
+    pattern: /^(?:Board\s+of\s+Selectmen(?:\s+1st)?|Selectmen|First\s+Selectman)$/iu,
     officeTitle: 'Selectman',
     bodyName: 'Board of Selectmen',
-    maxSeats: 7,
+    maxSeats: 9,
   },
   {
     pattern:
-      /^(?:Town\s+Council|City\s+Council|Common\s+Council|Board\s+of\s+Alder(?:men|persons)|Board\s+of\s+Representatives|Legislative\s+Council)$/iu,
+      /^(?:Town\s+Council|City\s+Council(?:\s*:\s*Council\s+Members)?|Common\s+Council|Council\s+Members|Board\s+of\s+Alder(?:men|persons)|Board\s+of\s+Representatives|Legislative\s+Council)$/iu,
     officeTitle: 'Council Member',
     bodyName: 'Town Council',
     maxSeats: 40,
@@ -172,16 +172,37 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
   },
   {
     pattern:
-      /^(?:Planning\s+and\s+Zoning\s+Commission|Zoning\s+Commission|Planning\s+Commission)$/iu,
+      /^(?:(?:Town\s+)?Plan(?:ning)?\s+(?:and|&)\s+Zoning(?:\s+Commission)?|Zoning\s+Commission|Planning\s+Commission)$/iu,
     officeTitle: 'Planning and Zoning Commission Member',
     bodyName: 'Planning and Zoning Commission',
-    maxSeats: 12,
+    maxSeats: 16,
   },
   {
     pattern: /^Zoning\s+Board\s+of\s+Appeals$/iu,
     officeTitle: 'Zoning Board of Appeals Member',
     bodyName: 'Zoning Board of Appeals',
-    maxSeats: 10,
+    maxSeats: 12,
+  },
+  {
+    pattern:
+      /^(?:(?:Public\s+)?Library\s+(?:Board(?:\s+of\s+(?:Directors|Trustees))?|Trustees|Directors)|Board\s+of\s+(?:Public\s+)?Library\s+(?:Directors|Trustees))$/iu,
+    officeTitle: 'Library Board Member',
+    bodyName: 'Library Board',
+    maxSeats: 15,
+  },
+  {
+    pattern:
+      /^(?:(?:Board\s+of\s+)?(?:Police|Fire)(?:\s+(?:and|&)\s+(?:Fire|Police))?\s+Commission(?:ers)?|Public\s+Safety\s+Commission)$/iu,
+    officeTitle: 'Police and Fire Commission Member',
+    bodyName: 'Police and Fire Commission',
+    maxSeats: 32,
+  },
+  {
+    pattern:
+      /^(?:Water\s+Pollution\s+Control\s+Authority|(?:Water\s+(?:and|&)\s+)?Sewer\s+(?:Commission|Authority)|Sewer\s+(?:and|&)\s+Water\s+(?:Commission|Authority)|Water\s+Commission)$/iu,
+    officeTitle: 'Sewer and Water Commission Member',
+    bodyName: 'Sewer and Water Commission',
+    maxSeats: 12,
   },
   {
     pattern: /^(?:Town\s+Clerk|City\s+Clerk|Borough\s+Clerk|Clerk)$/iu,
@@ -196,13 +217,13 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
     maxSeats: 1,
   },
   {
-    pattern: /^(?:Tax\s+Collector|Collector\s+of\s+Revenue)$/iu,
+    pattern: /^(?:Tax\s+Collectors?|Collector\s+of\s+Revenue)$/iu,
     officeTitle: 'Tax Collector',
     bodyName: 'Office of the Tax Collector',
     maxSeats: 1,
   },
   {
-    pattern: /^Registrars?\s+of\s+Voters$/iu,
+    pattern: /^Registrars?\s+(?:of\s+)?Voters$/iu,
     officeTitle: 'Registrar of Voters',
     bodyName: 'Registrars of Voters',
     maxSeats: 4,
@@ -211,7 +232,7 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
     pattern: /^Constables?$/iu,
     officeTitle: 'Constable',
     bodyName: 'Constables',
-    maxSeats: 7,
+    maxSeats: 14,
   },
 ];
 
@@ -299,24 +320,53 @@ export function stripCtRegisterContact(raw: string): string {
 }
 
 /**
- * Splits a Register `OFFICERS` body string into office blocks on `.--` (or `.—`),
- * preserving abbreviations and surnames such as `St. Pierre` or `Jr.`.
+ * Splits a Register `OFFICERS` body string into normalized `Office Label.--Members` blocks on
+ * `.--` (or `.—`), handling both the live CT Register format (`Office, Name 1, Name 2.--Next
+ * Office, Name 3`) and the inline delimiter format (`Office.--Name 1; Name 2. Next Office.--Name 3`),
+ * while preserving abbreviations and surnames such as `St. Pierre` or `Jr.`.
  */
 export function splitCtOfficerBlocks(officersText: string): string[] {
   const normalized = officersText
     .replace(/\u2014|\u2013/gu, '--')
     .replace(/\.--\s*/gu, '\n@@BLOCK@@\n');
   const rawParts = normalized.split('\n@@BLOCK@@\n');
-  if (rawParts.length <= 1) return [];
+  if (rawParts.length <= 1) {
+    const single = words(rawParts[0] ?? '');
+    const commaIdx = single.indexOf(',');
+    if (commaIdx > 0) {
+      const label = words(single.slice(0, commaIdx)).replace(/^[,;.\s-]+/u, '');
+      const members = words(single.slice(commaIdx + 1));
+      if (label !== '' && members !== '') {
+        return [`${label}.--${members}`];
+      }
+    }
+    return [];
+  }
 
-  // In CT Register format, `Office Title.--Name 1, Name 2; Next Office.--Name 3.`
-  // Each `.--` separates the office label (at the end of rawParts[i]) from its members (at the start of rawParts[i+1]).
+  // Live CT Register pages use `.--` between consecutive `Office, Name, Name` entries, so the
+  // first part already contains a comma separating the office label from its members.
+  const firstPart = words(rawParts[0] ?? '');
+  if (firstPart.includes(',')) {
+    const blocks: string[] = [];
+    for (const part of rawParts) {
+      const cleaned = words(part).replace(/^[,;.\s-]+/u, '');
+      const commaIdx = cleaned.indexOf(',');
+      if (commaIdx <= 0) continue;
+      const officeLabel = words(cleaned.slice(0, commaIdx)).replace(/\.$/u, '');
+      const memberSegment = words(cleaned.slice(commaIdx + 1));
+      if (officeLabel !== '' && memberSegment !== '') {
+        blocks.push(`${officeLabel}.--${memberSegment}`);
+      }
+    }
+    return blocks;
+  }
+
+  // Inline `Office Title.--Name 1, Name 2. Next Office.--Name 3.` format.
   const blocks: string[] = [];
   for (let i = 0; i < rawParts.length - 1; i += 1) {
     const left = rawParts[i] ?? '';
     const right = rawParts[i + 1] ?? '';
 
-    // The office label is the final sentence/segment of `left` after the previous entry ended.
     const labelSegments = left.split(
       /(?<!\b(?:St|Jr|Sr|Dr|Mr|Mrs|Ms|Chm|Pres|Secy|Asst|Supt|Dep|Rev))\.\s+|;\s+/u,
     );
@@ -325,7 +375,6 @@ export function splitCtOfficerBlocks(officersText: string): string[] {
       '',
     );
 
-    // The member list runs up to the start of the next office label (if another block follows).
     let memberSegment = right;
     if (i + 1 < rawParts.length - 1) {
       const nextParts = right.split(
@@ -354,6 +403,7 @@ const ROLE_SUFFIX_RE =
 
 function normalizeRole(raw: string): string {
   const cleaned = words(raw).replace(/\.$/u, '');
+  if (/^1st(?:\s+Select(?:man|woman|person))?$/iu.test(cleaned)) return 'First Selectman';
   if (/^Chm$/iu.test(cleaned)) return 'Chair';
   if (/^Pres$/iu.test(cleaned)) return 'President';
   if (/^Vice\s+Pres$/iu.test(cleaned)) return 'Vice President';
@@ -368,16 +418,16 @@ function normalizeRole(raw: string): string {
  */
 export function parseCtOfficerNames(rawMembers: string): ParsedPerson[] {
   const sanitized = stripCtRegisterContact(rawMembers)
-    .replace(/\bAlternates?\s*:.*$/iu, '')
-    .replace(/\bEx\s+Officio\s*:.*$/iu, '')
+    .replace(/(?:[;,]\s*)?\bAlternates?\s*[:,].*$/iu, '')
+    .replace(/(?:[;,]\s*)?\bEx\s+Officio\s*[:,].*$/iu, '')
     .replace(/\bVacanc(?:y|ies)\b.*$/iu, '')
     .replace(/\.\s*$/u, '');
 
   if (sanitized === '') return [];
 
-  // Preserve leading role labels (`First Selectman, Jane Doe`) as colon-delimited before comma splitting.
+  // Preserve leading role labels (`First Selectman, Jane Doe` or `1st, Jane Doe`) as colon-delimited before comma splitting.
   const withRoleColons = sanitized.replace(
-    /(^|;\s*)\b(First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*,\s*/giu,
+    /(^|;\s*)\b(1st|First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*,\s*/giu,
     '$1$2: ',
   );
 
@@ -408,7 +458,7 @@ export function parseCtOfficerNames(rawMembers: string): ParsedPerson[] {
 
     // Extract leading role label if followed by a colon or comma (e.g. `First Selectman, Alice Smith`).
     const leadingRole =
-      /^(First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*[:,]\s*(.+)$/iu.exec(
+      /^(1st|First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*[:,]\s*(.+)$/iu.exec(
         working,
       );
     if (leadingRole?.[1] && leadingRole[2]) {
@@ -561,12 +611,15 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
 
     const combined = section.paragraphs.join(' ');
     const officersIdx = combined.search(
-      /\b(?:TOWN|CITY|BOROUGH)?\s*OFFICERS\.?(?:\s*--|(?=\s+[A-Z]))/iu,
+      /\b(?:(?:CITY\s+AND\s+TOWN|TOWN|CITY|BOROUGH)\s+)?OFFICERS\.?(?:\s*--|(?=\s+[A-Z]))/iu,
     );
     if (officersIdx < 0) continue;
 
     let officersBody = combined.slice(officersIdx);
-    officersBody = officersBody.replace(/^(?:TOWN|CITY|BOROUGH)?\s*OFFICERS\.?\s*(?:--\s*)?/iu, '');
+    officersBody = officersBody.replace(
+      /^(?:(?:CITY\s+AND\s+TOWN|TOWN|CITY|BOROUGH)\s+)?OFFICERS\.?\s*(?:--\s*)?/iu,
+      '',
+    );
 
     // Stop before any trailing non-officer narrative sections.
     const stopIdx = officersBody.search(

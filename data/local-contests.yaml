@@ -4446,13 +4446,63 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^(?!.*(?:Vacancy|Unexpired))(?:Board of Finance|Zoning Board of Appeals|Planning and Zoning Commission|Planning Commiss?ion|Zoning Commission|Library (?:Trustees|Directors?)|Police Commissioner|Fire Commissioner)(?: Alternates?)?(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))Board of Finance(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
   strip_words: [town]
   district_from: none
-  title: 'Board member'
+  title: 'Board of finance member'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))Zoning Board of Appeals(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Zoning board of appeals member'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))(?:(?:Town )?Plan(?:ning)? (?:and|&) Zoning(?: Commission)?|Planning Commiss?ion|Zoning Commission)(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Planning and zoning commission member'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))(?:(?:Public )?Library (?:Board(?: of (?:Directors|Trustees))?|Trustees|Directors?)|Board of Library (?:Directors|Trustees))(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Library board member'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))(?:(?:Board of )?(?:Police|Fire)(?: (?:and|&) (?:Fire|Police))? Commission(?:ers?)?)(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Police and fire commission member'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?!.*(?:Vacancy|Unexpired|Alternate))(?:Water Pollution Control Authority|(?:Water (?:and|&) )?Sewer (?:Commission|Authority)|Sewer (?:and|&) Water (?:Commission|Authority)|Water Commission)(?: (?:Full|Two Year|Four Year|Six Year|Five Year|Five) .*)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Sewer and water commission member'
   match_title: true
 - state: CT
   source: ct-sots-results
