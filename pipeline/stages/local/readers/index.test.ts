@@ -1179,6 +1179,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wa-scc-conservation-districts',
     'wa-ospi-school-websites',
     'wa-pdc-officials',
+    'wa-scheduled-races',
     'wa-conservation-districts',
     'wa-seattle-council',
     'wa-tacoma-council',

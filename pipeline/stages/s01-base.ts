@@ -212,6 +212,7 @@ import {
   settleRegistryShapes,
 } from './base/registry-boundaries.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
+import { applyWaEndedJurisdictions } from './expand/wa-sao-inactive.ts';
 import {
   buildWardDistricts,
   filterBalancedWardDistricts,
@@ -1413,14 +1414,16 @@ export async function runState(
 
   const staffed = attachEmployees(aspep, state, jurisdictions, ctx.now);
   coverage.set(EMPLOYEES_COUNTER, staffed.withValue);
+  const finalJurisdictions =
+    state === 'WA' ? applyWaEndedJurisdictions(staffed.rows, ctx.now.toISOString()) : staffed.rows;
 
   // Writing, in the stage's order, each file sorted by its key.
-  staffed.rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  finalJurisdictions.sort((a, b) => byteOrder(a.source_key, b.source_key));
   districts.sort((a, b) => byteOrder(a.source_key, b.source_key));
   fallbacks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   geometryRows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   const files = [
-    await opts.out.writeRows('jurisdictions', staffed.rows),
+    await opts.out.writeRows('jurisdictions', finalJurisdictions),
     await opts.out.writeRows('districts', districts),
     await opts.out.writeRows('district_fallbacks', fallbacks),
     await opts.out.writeRows('geometry', geometryRows),

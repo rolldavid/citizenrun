@@ -318,7 +318,8 @@ describe('WA pilot expansion', () => {
       'town-treasurer': 1,
       'municipal-council': 2,
       'municipal-mayor': 7,
-      'port-commissioner': 18,
+      'port-commissioner': 15,
+      'port-commissioner-five-district': 5,
       'pud-commissioner': 9,
     };
     const byKey: Record<string, number> = {};
@@ -334,7 +335,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(46);
+    expect(run.expand.counts['election_years_unknown']).toBe(48);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(
@@ -618,6 +619,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
   'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220
   'port-commissioner': ['property-tax-levy'], // RCW 53.36.020
+  'port-commissioner-five-position': ['property-tax-levy'], // RCW 53.36.020
+  'port-commissioner-five-district': ['property-tax-levy'], // RCW 53.36.020
   'park-commissioner': ['property-tax-levy'], // RCW 36.69.140
   'cemetery-commissioner': ['property-tax-levy'], // RCW 68.52.290
   'charter-county-assessor': ['property-assessment'], // RCW 84.40.040
@@ -631,6 +634,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
 
 /** Every superior court judicial district: key suffix, member county GEOIDs and judges (RCW 2.08.061 to 2.08.065). */
 const SUPERIOR_COURTS: readonly (readonly [string, readonly string[], number])[] = [
+  ['king', ['53033'], 58],
   ['spokane', ['53063'], 13],
   ['pierce', ['53053'], 24],
   ['chelan', ['53007'], 4],
@@ -711,16 +715,15 @@ describe('WA statute powers and trial courts', () => {
   });
 
   it('trial courts are offices on their districts', () => {
-    // Every county but King, whose count is a ceiling ("no more than fifty-eight", RCW 2.08.061),
-    // in exactly one judicial district.
+    // All 39 counties in exactly one judicial district, including King County's 58 seats (RCW 2.08.061).
     const sets = template.county_sets.filter((s) => s.id.startsWith('wa-superior-court-'));
     expect(sets.map((s) => [s.id, s.counties])).toEqual(
       SUPERIOR_COURTS.map(([id, counties]) => [`wa-superior-court-${id}`, counties]),
     );
     const counties = sets.flatMap((s) => s.counties);
     expect(new Set(counties).size).toBe(counties.length);
-    expect(counties).toHaveLength(38);
-    expect(counties).not.toContain('53033');
+    expect(counties).toHaveLength(39);
+    expect(counties).toContain('53033');
     const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
     expect(
       courts.map((e) => [
@@ -753,7 +756,7 @@ describe('WA statute powers and trial courts', () => {
         entry.key,
       ).toEqual([judges === 1 ? 'at_large' : 'by_district', judges]);
     }
-    expect(SUPERIOR_COURTS.reduce((sum, [, , judges]) => sum + judges, 0)).toBe(153);
+    expect(SUPERIOR_COURTS.reduce((sum, [, , judges]) => sum + judges, 0)).toBe(211);
 
     // The capture's two courts: Thurston County's nine positions and Mason County's three.
     const expanded = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');

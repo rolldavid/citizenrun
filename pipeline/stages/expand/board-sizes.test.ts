@@ -900,4 +900,84 @@ describe('verified board sizes', () => {
       ['nc-tiny-council', 1, 1],
     ]);
   });
+
+  it('loads WA districts and five-seat ports from wa-districts-ports.yaml, upgrades defaults upward, and removes non-directly-elected fire authorities', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wa = verifiedBoardSizesForState(file, 'WA');
+
+    // All six five-seat ports (including Port of Seattle) have 5 seats.
+    for (const unitKey of [
+      'census:158973', // Port of Seattle
+      'census:159140', // Port of Tacoma
+      'census:159164', // Port of Orcas
+      'census:136287', // Port of Anacortes
+      'census:207362', // Port of Edmonds
+      'census:114811', // Port of Olympia
+    ]) {
+      expect(wa.sizes.get(`${unitKey}|special-district-other`)?.seats, unitKey).toBe(5);
+    }
+
+    // Held conflicting fire districts and ended districts are never loaded.
+    for (const heldKey of [
+      'census:158899', // Grays Harbor FPD 6 (text says 3 vs number 5)
+      'census:136201', // Jefferson FPD 1 (text says 6 vs number 5)
+      'census:158960', // King FPD 40 (cut from 5 to 3)
+      'census:159050', // Cowlitz-Lewis FPD 20 (text says 3 vs number 6)
+      'census:205616', // Mason FPD 18 (text says 3 vs ballot Position 4)
+      'census:136279', // Pierce FPD 18 (merged 2026-01-01)
+      'census:202785', // Pierce FPD 21 (merged 2026-01-01)
+    ]) {
+      expect(wa.sizes.has(`${heldKey}|fire-district-board`), heldKey).toBe(false);
+    }
+
+    // replace_default upgrades a 3-seat default upward to 5, and remove_sized removes appointed fire authorities.
+    const out = applyVerifiedBoardSizes({
+      data: wa,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'wa-central-pierce-fire-and-rescue-commissioner',
+          slug: 'wa-central-pierce-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:140727',
+          office_type_id: 'fire-district-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'wa-eastside-fire-and-rescue-commissioner',
+          slug: 'wa-eastside-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:158953',
+          office_type_id: 'fire-district-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wa-central-pierce-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:140727',
+          office_type_id: 'fire-district-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'wa-eastside-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:158953',
+          office_type_id: 'fire-district-board',
+          seats: 3,
+          body_size: 3,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.removed).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+    ]);
+    expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
+  });
 });

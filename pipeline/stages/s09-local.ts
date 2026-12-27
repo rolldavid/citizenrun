@@ -5669,6 +5669,76 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Seat-by-seat resolution by later first day (`since`): when multiple rows compete for the
+      // same normalized seat label and every competing seat carries distinct `since` dates, keep
+      // the holder with the strictly later first day on each seat independently rather than
+      // letting a whole-board newest scrape date overwrite a sitting appointee.
+      const liveRows = currentOn(office);
+      const seatBuckets = new Map<string, BOfficeholder[]>();
+      let allLabeled = liveRows.length > 0;
+      for (const row of liveRows) {
+        const label = normSeat(row.seat_label);
+        if (label === null) {
+          allLabeled = false;
+          break;
+        }
+        const bucket = seatBuckets.get(label) ?? [];
+        bucket.push(row);
+        seatBuckets.set(label, bucket);
+      }
+      if (allLabeled && seatBuckets.size <= seats) {
+        const seatWinners = new Set<string>();
+        const seatDropped: BOfficeholder[] = [];
+        let resolvedAllSeats = true;
+        let hadDisputedSeat = false;
+        for (const bucket of seatBuckets.values()) {
+          if (bucket.length === 1) {
+            const only = bucket[0];
+            if (only !== undefined) seatWinners.add(only.source_key);
+            continue;
+          }
+          hadDisputedSeat = true;
+          const dated = bucket.filter((r) => r.since !== null);
+          if (dated.length !== bucket.length) {
+            resolvedAllSeats = false;
+            break;
+          }
+          const sorted = [...dated].sort((a, b) => (b.since ?? '').localeCompare(a.since ?? ''));
+          const top = sorted[0];
+          const second = sorted[1];
+          if (
+            top === undefined ||
+            second === undefined ||
+            (top.since ?? '') === (second.since ?? '')
+          ) {
+            resolvedAllSeats = false;
+            break;
+          }
+          seatWinners.add(top.source_key);
+          for (const loser of sorted.slice(1)) {
+            seatDropped.push(loser);
+          }
+        }
+        if (resolvedAllSeats && hadDisputedSeat && seatWinners.size <= seats) {
+          resolvedClashOffices.add(office);
+          bump('roster_conflict_resolved');
+          for (const dropped of seatDropped) {
+            rows.delete(dropped.source_key);
+            current.get(office)?.delete(dropped.source_key);
+            keys.delete(dropped.source_key);
+            bump('roster_over_seats');
+          }
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            liveRows
+              .filter((r) => seatWinners.has(r.source_key))
+              .map((r) => keyOf(r.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
       // Two-list conflict resolution on a sized multi-seat board: keep the corroborated intersection
       // (holders present in >=2 independent lists) first, then fill remaining slots up to `seats`
       // from the single winning list ranked by newer evidence date, higher source authority, then
