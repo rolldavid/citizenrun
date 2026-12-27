@@ -15,7 +15,7 @@ import { Icon } from './icon';
 import { List } from './list';
 import type { ListProps } from './list';
 import { ListEdgeRoom } from './list-side-room';
-import { mediaGridLayout, squareCorners } from './media-grid-layout';
+import { atWindowEdges, mediaGridLayout, squareCorners } from './media-grid-layout';
 import { GridSkeletons } from './media-grid-loading';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
@@ -49,7 +49,8 @@ type PhotoCell = {
 
 export type MediaGridProps = {
   /**
-   * Default 'tiles': rounded 4:5 cells, each by itself. 'squares': square cells that stand close
+   * Default 'tiles': 4:5 cells, each by itself, rounded except where the grid runs across a
+   * phone's whole window. 'squares': square cells that stand close
    * together as one shape, rounded at its outer corners from medium up and edge to edge on a phone.
    */
   form?: 'tiles' | 'squares';
@@ -382,6 +383,9 @@ export function MediaGrid({
 
   const { cellWidth, narrow: tight } = mediaGridLayout({ width, columns, gap });
   const narrow = tight && !square;
+  // Tiles that touch the window's edges have square corners, as a phone's squares have.
+  const flush = !square && atWindowEdges(layout, width);
+  const corner = flush ? radius.none : radius.row;
   // Where cells are narrow a canvas is drawn as its row card and a photo keeps its cell: a grid
   // that is given photos alone waits, and loads more, in the shape of cells.
   const rows = narrow && (cells.length === 0 || cells.some((cell) => cell.kind === 'canvas'));
@@ -398,6 +402,7 @@ export function MediaGrid({
             narrow={rows}
             gap={gap}
             square={square}
+            flush={flush}
           />
         </View>
       </View>
@@ -420,8 +425,8 @@ export function MediaGrid({
         }
       : {
           box: { width: cellWidth, aspectRatio: CELL_RATIO },
-          corners: { borderRadius: radius.row },
-          ring: radius.row,
+          corners: { borderRadius: corner },
+          ring: corner,
         };
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>
