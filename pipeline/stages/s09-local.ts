@@ -14,7 +14,9 @@ import {
   CARRIED_DIRECTORY_OUTCOMES,
   LOCAL_TERM_END_HOLD_DAYS,
   evaluateLocalTermHold,
+  evaluateWvCharlestonTermStop,
   isRosterReadKept,
+  isWvCharlestonUnit,
   shouldKeepPreviousDirectoryRows,
   type LocalTermHoldResult,
 } from './local/roster-retention.ts';
@@ -3671,6 +3673,21 @@ export function placeDirectoryRows(input: {
       continue;
     }
     if (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length)) {
+      noteDrop(row, 'not_current');
+      continue;
+    }
+    if (
+      isWvCharlestonUnit({
+        state: unit?.state,
+        unitKey,
+        unitName: unit?.name ?? row.unit_name,
+      }) &&
+      evaluateWvCharlestonTermStop({
+        termEnd: row.term_end,
+        readOn: row.read_on,
+        today: input.today,
+      }).status === 'expired'
+    ) {
       noteDrop(row, 'not_current');
       continue;
     }

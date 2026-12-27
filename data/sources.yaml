@@ -65160,3 +65160,58 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sao-chief-inspector-audits
+  kind: crawl_host
+  name: 'West Virginia State Auditor Chief Inspector Division Audit Reports'
+  publisher: 'West Virginia State Auditor, Chief Inspector Division'
+  url: https://www.wvsao.gov/ChiefInspector/Default
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public municipal audited financial statements published by the West Virginia State Auditor Chief Inspector Division; lists elective municipal officials and their term dates.'
+  licence_spdx: null
+  attribution: 'West Virginia State Auditor, Chief Inspector Division'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  hosts: [www.wvsao.gov]
+  notes: 'Robots, www.wvsao.gov: /robots.txt redirected to ErrorPage.html on 2026-12-27 (absent). Verified City of Charleston FY 2025 Audited Financial Statements (21999_Charleston 06 30 2025.pdf, released 2026-02-06, p. 5) confirming elective Mayor, Treasurer, Municipal Judge (1/03/2023-1/04/2027) and 26 Council Members (6 At-Large, Wards 1-20).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-charleston-official
+  kind: crawl_host
+  name: 'City of Charleston Official Government Pages'
+  publisher: 'City of Charleston'
+  url: https://www.charlestonwv.gov/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal government pages for the City of Charleston, West Virginia (Mayor, City Council, City Treasurer, Municipal Court, and 2026 Election Information).'
+  licence_spdx: null
+  attribution: 'City of Charleston'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  hosts: [www.charlestonwv.gov, charlestonwv.gov]
+  notes: 'Robots, www.charlestonwv.gov: /robots.txt answered 200 OK on 2026-12-27 allowing /mayor and /government/* pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-kanawha-county-elections
+  kind: crawl_host
+  name: 'Kanawha County Election Center Official Results'
+  publisher: 'Kanawha County Clerk'
+  url: https://kanawha.us/election-center/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official certified county election results published by the Kanawha County Clerk, West Virginia, including municipal general election results for the City of Charleston.'
+  licence_spdx: null
+  attribution: 'Kanawha County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  county_geoid: '54039'
+  hosts: [kanawha.us, www.kanawha.us]
+  notes: 'Robots, kanawha.us: /robots.txt answered 200 OK on 2026-12-27 disallowing only /wp-admin/. Verified Official Summary Report for the November 3, 2026 General Election (kanawha.us/wp-content/uploads/2026/11/Official-Summary-Report.pdf, pp. 7-12) covering all 29 elected Charleston municipal seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
