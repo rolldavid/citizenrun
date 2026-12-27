@@ -1259,4 +1259,97 @@ describe('resolveResultContest through the contest inventory', () => {
       ),
     ).toBeNull();
   });
+
+  it('classifies Term Ending, UTE, Short Term, TFV, and UNEX titles as special while keeping Midterm Cycle and Tax Collector general', () => {
+    const emptyParse: ParseContext = {
+      state: 'MI',
+      today: '2026-12-01',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+    };
+    const makeTitleTally = (
+      contestName: string,
+      electionLabel: string | null = null,
+    ): ContestTally => ({
+      contestName,
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel,
+      magnitude: null,
+      candidates: [{ name: 'Alex Mercer', partyText: null, votes: 420, writeIn: false }],
+      writeInTotal: 0,
+    });
+
+    expect(
+      kindFromSource(
+        'MI',
+        makeTitleTally('Board Member Walled Lake Consolidated Schools Term Ending 12/31/2028'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'OH',
+        makeTitleTally('New Lebanon Council UTE 12-31-2029'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'OH',
+        makeTitleTally('SYLVANIA CITY COUNCIL UNEX (12-31-2027)'),
+        '2025-11-04',
+        emptyParse,
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'NY',
+        makeTitleTally('Council Member (TFV) for Cornwall'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'CA',
+        makeTitleTally('CITY OF SAN DIEGO COUNCILMEMBER DISTRICT 3 SHORT TERM'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('special');
+
+    // Non-short regular titles stay general on November general dates.
+    expect(
+      kindFromSource(
+        'IN',
+        makeTitleTally('Msd Of Wayne Township School Board Midterm Cycle'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('general');
+    expect(
+      kindFromSource(
+        'PA',
+        makeTitleTally('Tax Collector Fixture (2 Year Term)'),
+        '2026-11-03',
+        emptyParse,
+      ),
+    ).toBe('general');
+
+    // Primary ballot labels keep primary kind even when the contest fills an unexpired term.
+    expect(
+      kindFromSource(
+        'OH',
+        makeTitleTally('County Treasurer (UTE 9-2-2029)', 'Primary Election'),
+        '2026-05-05',
+        emptyParse,
+      ),
+    ).toBe('primary');
+  });
 });

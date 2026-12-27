@@ -29,6 +29,7 @@ import {
 } from './derive/zz-derive.fixtures.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
 import { makeS10Derive, resolveFullRosterOffices, resolveTermStarts } from './s10-derive.ts';
+import { CONTEST_TERMS } from './shared/contest-terms.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -911,5 +912,78 @@ describe('s10-derive', () => {
       derived_holders: 0,
       winner_holds_applied: 1,
     });
+  });
+
+  it('loads Stage 7 contest_terms sidecar rows and applies printed ballot-title term_end in deriveHolders', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const { known, results } = fixtureRows();
+    const janStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const shortBoard = 'zz-district-short-term';
+    const shortResultKey = `${shortBoard}|2025-11-04|special|`;
+    await writeOutput(bucket, 's02-known', {
+      ...known,
+      offices: [...known.offices, office(shortBoard, { seats: 1, term_years: 4 })],
+      [OFFICE_REFS_FILE]: [
+        OfficeRefRowSchema.parse({
+          slug: shortBoard,
+          identity: `census:990001|city-council|tiger:place:99001`,
+          origin: 's02-known',
+          template_key: null,
+          office_type_id: 'city-council',
+          jurisdiction_key: 'state:ZZ',
+          jurisdiction_kind: 'state',
+          district_key: 'tiger:place:99001',
+          county_geoid: null,
+          party: null,
+          party_selection: null,
+          partisan: false,
+          schedule: 'zz_city_general',
+          track_set: 'zz_nonpartisan',
+          stagger: [],
+          stagger_group: null,
+          seats: 1,
+          body_size: null,
+          term_years: 4,
+          pay_annual_cents: null,
+          pay_range: null,
+          template_seats: null,
+          population: null,
+          term_start: janStart,
+        }),
+      ],
+    });
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...results,
+        result(shortBoard, '2025-11-04', {
+          source_key: shortResultKey,
+          kind: 'special',
+          candidates: [{ name: 'Devon Brooks', party: null, votes: 920, winner: true }],
+        }),
+      ],
+      [CONTEST_TERMS]: [
+        {
+          result_key: shortResultKey,
+          kind: 'short',
+          years: null,
+          start: null,
+          end: '2027-12-31',
+          end_year: 2027,
+        },
+      ],
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const derived = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    const shortHolder = derived.find((h) => h.office_key === shortBoard);
+    expect(shortHolder).toBeDefined();
+    expect(shortHolder?.since).toBeNull();
+    expect(shortHolder?.term_end).toBe('2027-12-31');
   });
 });

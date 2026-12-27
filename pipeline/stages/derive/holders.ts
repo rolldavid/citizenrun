@@ -90,6 +90,15 @@ const RUNOFF_WINDOW_DAYS = 90;
 
 export type SeatClaimBasis = 'cited_term_start' | 'window_start' | 'unknown_start';
 
+/** Explicit term override parsed from a certified result's ballot title. */
+export type ContestTermOverride = {
+  readonly kind: 'full' | 'short';
+  readonly years: number | null;
+  readonly start: string | null;
+  readonly end: string | null;
+  readonly end_year?: number | null;
+};
+
 export type SeatClaim =
   | {
       readonly state: 'seated';
@@ -97,6 +106,10 @@ export type SeatClaim =
       readonly to: string;
       readonly basis: SeatClaimBasis;
       readonly startWindow?: { readonly earliest: string; readonly latest: string };
+      /** Explicit published `since` when a ballot title specifies or withholds the start date. */
+      readonly publishedSince?: string | null;
+      /** Explicit published `term_end` when a ballot title specifies or withholds the end date. */
+      readonly publishedTermEnd?: string | null;
     }
   | {
       readonly state: 'elect';
@@ -155,6 +168,8 @@ export type HoldersInput = {
     string,
     { readonly county: string | null; readonly place: string | null }
   >;
+  /** Optional explicit term metadata parsed from ballot titles, keyed by `BResult.source_key`. */
+  readonly contestTerms?: ReadonlyMap<string, ContestTermOverride>;
 };
 
 export type HoldersOutput = {
@@ -274,10 +289,29 @@ function comparePartyResultsDesc(a: BResult, b: BResult): number {
   return byteOrder(b.source_key, a.source_key);
 }
 
+function electingKindRank(kind: BResult['kind']): number {
+  switch (kind) {
+    case 'general_runoff':
+      return 0;
+    case 'general':
+      return 1;
+    case 'primary_runoff':
+      return 2;
+    case 'primary':
+      return 3;
+    case 'special':
+      return 4;
+    case 'retention':
+      return 5;
+  }
+}
+
 function compareGeneralDesc(a: BResult, b: BResult): number {
   if (a.election_date !== b.election_date) {
     return a.election_date > b.election_date ? -1 : 1;
   }
+  const kindCmp = electingKindRank(a.kind) - electingKindRank(b.kind);
+  if (kindCmp !== 0) return kindCmp;
   return byteOrder(b.source_key, a.source_key);
 }
 
@@ -419,25 +453,37 @@ function isOutrightPrimaryWinner(
 }
 
 /**
- * Certified regular generals, general runoffs, outright nonpartisan primaries, and Georgia
- * unopposed-party primaries, newest first. Excludes unexpired/short-term contests and primaries
- * superseded by a same-cycle general/runoff.
+ * Certified regular generals, general runoffs, parsed short-term special contests, outright
+ * nonpartisan primaries, and Georgia unopposed-party primaries, newest first (full-term contests
+ * ahead of same-date short-term specials). Excludes opaque unexpired/short-term contests without
+ * parsed term metadata and primaries superseded by a same-cycle general/runoff.
  */
 function certifiedElectingDesc(
   results: readonly BResult[],
   office: Pick<BOffice, 'office_type_id' | 'seats' | 'partisan'>,
   officeState: string,
   electionsByKey: ReadonlyMap<string, BElection>,
+  contestTerms?: ReadonlyMap<string, ContestTermOverride>,
 ): { readonly electing: BResult[]; readonly gaUnopposedPrimaryKeys: ReadonlySet<string> } {
   const generals = results.filter(
     (result) =>
       result.certified &&
       result.party === null &&
       GENERAL_KINDS.has(result.kind) &&
-      !UNEXPIRED_KEY.test(result.source_key) &&
+      (!UNEXPIRED_KEY.test(result.source_key) || contestTerms?.has(result.source_key) === true) &&
       !requiresArkansasLocalRunoff(result, office, officeState) &&
       !requiresGeorgiaMayNonpartisanRunoff(result, office, officeState),
   );
+  const shortTermSpecials =
+    contestTerms === undefined
+      ? []
+      : results.filter(
+          (result) =>
+            result.certified &&
+            result.party === null &&
+            result.kind === 'special' &&
+            contestTerms.has(result.source_key),
+        );
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
     if (!isOutrightPrimaryWinner(result, officeState, electionsByKey)) return false;
@@ -451,7 +497,9 @@ function certifiedElectingDesc(
   const gaUnopposed = georgiaUnopposedPrimaryResults(results, office, officeState);
   const gaUnopposedPrimaryKeys = new Set(gaUnopposed.map((r) => r.source_key));
   return {
-    electing: [...generals, ...outrightPrimaries, ...gaUnopposed].sort(compareGeneralDesc),
+    electing: [...generals, ...shortTermSpecials, ...outrightPrimaries, ...gaUnopposed].sort(
+      compareGeneralDesc,
+    ),
     gaUnopposedPrimaryKeys,
   };
 }
@@ -618,6 +666,312 @@ function safeTermEnd(
   return end;
 }
 
+/** True when an explicitly printed ballot-title end date has elapsed on `today`. */
+function isPrintedEndExpired(endDate: string, today: string): boolean {
+  if (endDate.endsWith('-12-31') || endDate.endsWith('-03-31')) {
+    return today > endDate;
+  }
+  return today >= endDate;
+}
+
+/** Resolves the published `since` date for a seated `SeatClaim`. */
+function publishedSinceOf(claim: Extract<SeatClaim, { readonly state: 'seated' }>): string | null {
+  if (claim.publishedSince !== undefined) return claim.publishedSince;
+  return claim.basis === 'cited_term_start' ? claim.from : null;
+}
+
+/** Resolves the published `term_end` date for a seated `SeatClaim`. */
+function publishedTermEndOf(
+  claim: Extract<SeatClaim, { readonly state: 'seated' }>,
+): string | null {
+  if (claim.publishedTermEnd !== undefined) return claim.publishedTermEnd;
+  return claim.basis === 'cited_term_start' ? claim.to : null;
+}
+
+/**
+ * Evaluates a certified result carrying explicit ballot-title term metadata (`contestTerm`):
+ * applies explicit printed term years, start date, end date, end year, or short-term remainder
+ * bounds without ever fabricating dates or awarding a full regular term to an undated short term.
+ */
+function seatClaimWithContestTerm(
+  result: BResult,
+  generals: readonly BResult[],
+  rule: TermStartRule | null,
+  termYears: number | null,
+  today: string,
+  contestTerm: ContestTermOverride,
+  nextRegularElectionDate?: string | null,
+): SeatClaim {
+  const electionYear = cycleYearOf(result, generals);
+  const printedStart =
+    contestTerm.start !== null && contestTerm.start >= result.election_date
+      ? contestTerm.start
+      : null;
+  const printedEnd = contestTerm.end;
+  const printedEndYear =
+    contestTerm.end_year ?? (printedEnd !== null ? Number(printedEnd.slice(0, 4)) : null);
+
+  if (printedEnd !== null && isPrintedEndExpired(printedEnd, today)) {
+    return { state: 'expired' };
+  }
+
+  const evaluated =
+    rule === null ? null : safeEvaluateTermStart(rule, electionYear, result.election_date);
+  const ruleRawStart =
+    evaluated === null ? null : evaluated.kind === 'exact' ? evaluated.date : evaluated.latest;
+  const ruleApplies =
+    evaluated !== null &&
+    ruleRawStart !== null &&
+    (ruleRawStart >= result.election_date ||
+      (result.kind === 'general_runoff' &&
+        dayNumber(result.election_date) - dayNumber(ruleRawStart) <= RUNOFF_WINDOW_DAYS));
+
+  if (contestTerm.kind === 'full') {
+    const effectiveYears = contestTerm.years ?? termYears;
+    if (printedStart !== null) {
+      if (today < printedStart) {
+        return { state: 'elect', takesOfficeOn: printedStart, basis: 'cited_term_start' };
+      }
+      let to: string;
+      if (printedEnd !== null) {
+        if (printedEnd <= printedStart) return { state: 'term_unknown' };
+        to = printedEnd;
+      } else if (effectiveYears !== null) {
+        to = addYears(printedStart, effectiveYears);
+        if (
+          rule !== null &&
+          nextRegularElectionDate !== undefined &&
+          nextRegularElectionDate !== null &&
+          nextRegularElectionDate > result.election_date
+        ) {
+          const nextYear = Number(nextRegularElectionDate.slice(0, 4));
+          const nextStart = safeEvaluateTermStart(rule, nextYear, nextRegularElectionDate);
+          if (nextStart?.kind === 'exact' && nextStart.date > printedStart && nextStart.date < to) {
+            to = nextStart.date;
+          }
+        }
+        if (today >= to) return { state: 'expired' };
+      } else {
+        return { state: 'term_unknown' };
+      }
+      return {
+        state: 'seated',
+        from: printedStart,
+        to,
+        basis: 'cited_term_start',
+        publishedSince: printedStart,
+        publishedTermEnd: to,
+      };
+    }
+
+    if (rule !== null && evaluated !== null && ruleRawStart !== null && ruleApplies) {
+      const from = ruleRawStart < result.election_date ? result.election_date : ruleRawStart;
+      if (evaluated.kind !== 'exact') {
+        const win = { earliest: evaluated.earliest, latest: evaluated.latest };
+        if (today < from) {
+          return { state: 'elect', takesOfficeOn: null, basis: 'window_start', window: win };
+        }
+        if (printedEnd !== null) {
+          return {
+            state: 'seated',
+            from,
+            to: printedEnd,
+            basis: 'window_start',
+            startWindow: win,
+            publishedSince: null,
+            publishedTermEnd: printedEnd,
+          };
+        }
+        if (effectiveYears === null) return { state: 'term_unknown' };
+        const to = safeTermEnd(
+          rule,
+          electionYear,
+          result.election_date,
+          ruleRawStart,
+          effectiveYears,
+          nextRegularElectionDate,
+        );
+        if (today >= to) return { state: 'expired' };
+        return {
+          state: 'seated',
+          from,
+          to,
+          basis: 'window_start',
+          startWindow: win,
+          publishedSince: null,
+          publishedTermEnd: null,
+        };
+      }
+      if (today < from) {
+        return { state: 'elect', takesOfficeOn: from, basis: 'cited_term_start' };
+      }
+      if (printedEnd !== null) {
+        return {
+          state: 'seated',
+          from,
+          to: printedEnd,
+          basis: 'cited_term_start',
+          publishedSince: from,
+          publishedTermEnd: printedEnd,
+        };
+      }
+      if (effectiveYears === null) return { state: 'term_unknown' };
+      const to = safeTermEnd(
+        rule,
+        electionYear,
+        result.election_date,
+        ruleRawStart,
+        effectiveYears,
+        nextRegularElectionDate,
+      );
+      if (today >= to) return { state: 'expired' };
+      return {
+        state: 'seated',
+        from,
+        to,
+        basis: 'cited_term_start',
+        publishedSince: from,
+        publishedTermEnd: to,
+      };
+    }
+
+    const safeStart = addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
+    if (today < safeStart) {
+      return { state: 'elect', takesOfficeOn: null, basis: 'unknown_start' };
+    }
+    if (printedEnd !== null) {
+      return {
+        state: 'seated',
+        from: safeStart,
+        to: printedEnd,
+        basis: 'unknown_start',
+        publishedSince: null,
+        publishedTermEnd: printedEnd,
+      };
+    }
+    if (effectiveYears === null) return { state: 'term_unknown' };
+    const endYear = Number.isInteger(effectiveYears)
+      ? electionYear + effectiveYears
+      : Number(addYears(result.election_date, effectiveYears).slice(0, 4));
+    const safeEnd = `${String(endYear + 1)}-01-01`;
+    if (today >= safeEnd) return { state: 'expired' };
+    return {
+      state: 'seated',
+      from: safeStart,
+      to: safeEnd,
+      basis: 'unknown_start',
+      publishedSince: null,
+      publishedTermEnd: null,
+    };
+  }
+
+  // Short / unexpired / remainder term.
+  let from: string;
+  let basis: SeatClaimBasis;
+  let startWindow: { readonly earliest: string; readonly latest: string } | undefined;
+  let publishedSince: string | null = null;
+  let electTakesOfficeOn: string | null = null;
+
+  if (printedStart !== null) {
+    from = printedStart;
+    basis = 'cited_term_start';
+    publishedSince = printedStart;
+    electTakesOfficeOn = printedStart;
+  } else if (rule !== null && evaluated !== null && ruleRawStart !== null && ruleApplies) {
+    from = ruleRawStart < result.election_date ? result.election_date : ruleRawStart;
+    basis = evaluated.kind === 'exact' ? 'cited_term_start' : 'window_start';
+    if (evaluated.kind !== 'exact') {
+      startWindow = { earliest: evaluated.earliest, latest: evaluated.latest };
+    }
+  } else {
+    from = addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
+    basis = 'unknown_start';
+  }
+
+  let to: string;
+  let publishedTermEnd: string | null = null;
+
+  if (printedEnd !== null) {
+    to = printedEnd;
+    publishedTermEnd = printedEnd;
+  } else if (contestTerm.years !== null) {
+    if (printedStart !== null) {
+      to = addYears(printedStart, contestTerm.years);
+      publishedTermEnd = to;
+    } else if (rule !== null && evaluated !== null && ruleRawStart !== null && ruleApplies) {
+      to = safeTermEnd(
+        rule,
+        electionYear,
+        result.election_date,
+        ruleRawStart,
+        contestTerm.years,
+        nextRegularElectionDate,
+      );
+      publishedTermEnd = evaluated.kind === 'exact' ? to : null;
+    } else {
+      const endYear = Number.isInteger(contestTerm.years)
+        ? electionYear + contestTerm.years
+        : Number(addYears(result.election_date, contestTerm.years).slice(0, 4));
+      to = `${String(endYear + 1)}-01-01`;
+    }
+    if (today >= to) return { state: 'expired' };
+  } else if (printedEndYear !== null) {
+    const endEval =
+      rule === null
+        ? null
+        : safeEvaluateTermStart(rule, printedEndYear, `${String(printedEndYear)}-11-01`);
+    if (endEval !== null) {
+      to = endEval.kind === 'exact' ? endEval.date : endEval.latest;
+      publishedTermEnd = endEval.kind === 'exact' ? to : null;
+    } else {
+      to = `${String(printedEndYear + 1)}-01-01`;
+    }
+    if (today >= to) return { state: 'expired' };
+  } else {
+    // Undated short/unexpired term: never award a full regular term end.
+    let nextBound: string | null = null;
+    if (
+      rule !== null &&
+      nextRegularElectionDate !== undefined &&
+      nextRegularElectionDate !== null &&
+      nextRegularElectionDate > result.election_date
+    ) {
+      const nextYear = Number(nextRegularElectionDate.slice(0, 4));
+      const nextEval = safeEvaluateTermStart(rule, nextYear, nextRegularElectionDate);
+      if (nextEval !== null) {
+        const candidateEnd = nextEval.kind === 'exact' ? nextEval.date : nextEval.latest;
+        if (candidateEnd > from) nextBound = candidateEnd;
+      }
+    }
+    if (nextBound !== null) {
+      to = nextBound;
+    } else {
+      const shortCapYears = termYears !== null && termYears > 2 ? Math.min(termYears - 1, 2) : 1;
+      to = `${String(electionYear + shortCapYears + 1)}-01-01`;
+    }
+    if (today >= to) return { state: 'expired' };
+  }
+
+  if (today < from) {
+    return {
+      state: 'elect',
+      takesOfficeOn: electTakesOfficeOn,
+      basis,
+      ...(startWindow === undefined ? {} : { window: startWindow }),
+    };
+  }
+
+  return {
+    state: 'seated',
+    from,
+    to,
+    basis,
+    ...(startWindow === undefined ? {} : { startWindow }),
+    publishedSince,
+    publishedTermEnd,
+  };
+}
+
 /**
  * Whether a certified general winner is currently seated, still pending accession (`elect`),
  * expired, or unable to be bounded because `termYears` is null. Window start rules never publish
@@ -629,8 +983,22 @@ export function seatClaim(
   rule: TermStartRule | null,
   termYears: number | null,
   today: string,
-  opts?: { readonly nextRegularElectionDate?: string | null },
+  opts?: {
+    readonly nextRegularElectionDate?: string | null;
+    readonly contestTerm?: ContestTermOverride | null;
+  },
 ): SeatClaim {
+  if (opts?.contestTerm !== undefined && opts.contestTerm !== null) {
+    return seatClaimWithContestTerm(
+      result,
+      generals,
+      rule,
+      termYears,
+      today,
+      opts.contestTerm,
+      opts.nextRegularElectionDate,
+    );
+  }
   if (rule !== null) {
     const electionYear = cycleYearOf(result, generals);
     const evaluated = safeEvaluateTermStart(rule, electionYear, result.election_date);
@@ -1209,12 +1577,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       continue;
     }
     const hasSpecialOrUnexpiredAfter = (date: string) =>
-      results.some(
-        (result) =>
-          result.certified &&
-          (result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key)) &&
-          result.election_date > date,
-      );
+      results.some((result) => {
+        if (!result.certified || result.election_date <= date) return false;
+        const isSpecialOrUnexpired =
+          result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key);
+        if (!isSpecialOrUnexpired) return false;
+        // On a multi-seat board, a short-term contest with parsed ballot-title metadata fills its
+        // own remainder seat instead of evicting every earlier cohort; the seat-cap guard still
+        // withholds the board if unique active winners exceed office.seats.
+        if (office.seats > 1 && input.contestTerms?.has(result.source_key) === true) {
+          return false;
+        }
+        return true;
+      });
 
     type SeatedCohort = {
       readonly result: BResult;
@@ -1242,7 +1617,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         seatedCohorts.push({ result: precinct.result, claim: null });
       }
     } else {
-      const electingBundle = certifiedElectingDesc(results, office, officeState, electionsByKey);
+      const electingBundle = certifiedElectingDesc(
+        results,
+        office,
+        officeState,
+        electionsByKey,
+        input.contestTerms,
+      );
       const { electing } = electingBundle;
       gaUnopposedPrimaryKeys = electingBundle.gaUnopposedPrimaryKeys;
       electingResults = electing;
@@ -1284,21 +1665,25 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
-        const effectiveTermYears = mnCharterTermYears(
-          {
-            state: officeState,
-            jurisdictionKey: office.jurisdiction_key,
-            districtKey: office.district_key,
-            officeTypeId: office.office_type_id,
-            title: office.title,
-            slug: office.slug,
-          },
-          cycleYearOf(candidateResult, electing),
-          office.term_years,
-        );
+        const contestTerm = input.contestTerms?.get(candidateResult.source_key) ?? null;
+        const effectiveTermYears =
+          contestTerm?.years ??
+          mnCharterTermYears(
+            {
+              state: officeState,
+              jurisdictionKey: office.jurisdiction_key,
+              districtKey: office.district_key,
+              officeTypeId: office.office_type_id,
+              title: office.title,
+              slug: office.slug,
+            },
+            cycleYearOf(candidateResult, electing),
+            office.term_years,
+          );
         const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(candidateResult.source_key);
         let claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
           nextRegularElectionDate,
+          contestTerm,
         });
         // Without a cited start rule, a Georgia May primary winner never seats before January 1 of
         // the year after the election, leaving the November general window open for independents.
@@ -1375,13 +1760,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
                 return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
               }));
           if (supersededByRunoff) continue;
-          const expired = expiredClaimEnd(
-            candidateResult,
-            electing,
-            rule,
-            office.term_years,
-            nextRegularElectionDate,
-          );
+          if (contestTerm?.kind === 'short') {
+            continue;
+          }
+          const expired =
+            contestTerm?.end !== null && contestTerm?.end !== undefined
+              ? { end: contestTerm.end, basis: 'cited' as const }
+              : expiredClaimEnd(
+                  candidateResult,
+                  electing,
+                  rule,
+                  effectiveTermYears,
+                  nextRegularElectionDate,
+                );
           if (expired !== null && input.today >= expired.end) {
             const elapsed = dayNumber(input.today) - dayNumber(expired.end);
             const waitingForPending =
@@ -1391,7 +1782,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             const holdAnchor = noWinnerHoldAnchor(
               candidateResult,
               electing,
-              office.term_years,
+              effectiveTermYears,
               expired.end,
               nextRegularElectionDate,
             );
@@ -1401,12 +1792,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             if (
               pending === null &&
               holdoverPolicy.mode === 'hold_until_successor' &&
-              office.term_years !== null &&
-              office.term_years > 0 &&
-              Number.isInteger(office.term_years)
+              effectiveTermYears !== null &&
+              effectiveTermYears > 0 &&
+              Number.isInteger(effectiveTermYears)
             ) {
               const baseCycleYear = cycleYearOf(candidateResult, electing);
-              const stepYears = office.term_years;
+              const stepYears = effectiveTermYears;
               const firstSuccessorYear =
                 nextRegularElectionDate !== null
                   ? Number(nextRegularElectionDate.slice(0, 4))
@@ -1623,6 +2014,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       rule !== null &&
       newestClaim !== null &&
       newestClaim.basis === 'cited_term_start' &&
+      publishedSinceOf(newestClaim) !== null &&
       sourced.every((holder) => {
         const turnoverEvidence =
           input.turnoverEvidence?.get(holder.source_key) ??
@@ -1720,11 +2112,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
         const holderKey = `${office.slug}|${person.source_key}|`;
         if (officeholders.has(holderKey)) continue;
-        const hasExactCitedDates = claim !== null && claim.basis === 'cited_term_start';
+        const sinceValue = claim === null ? null : publishedSinceOf(claim);
+        const termEndValue = claim === null ? null : publishedTermEndOf(claim);
         const includeTermEnded = heldTermEndedOn !== null && sourceResult.source_url !== null;
-        const fieldMeta: Record<string, FieldMetaRow> = hasExactCitedDates
-          ? { person: proof, since: proof, term_end: proof }
-          : { person: proof };
+        const fieldMeta: Record<string, FieldMetaRow> = { person: proof };
+        if (sinceValue !== null) fieldMeta['since'] = proof;
+        if (termEndValue !== null) fieldMeta['term_end'] = proof;
         if (includeTermEnded) {
           fieldMeta['term_ended_on'] = {
             source_url: sourceResult.source_url,
@@ -1744,9 +2137,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             office_key: office.slug,
             person_key: person.source_key,
             seat_label: null,
-            since: hasExactCitedDates ? claim.from : null,
+            since: sinceValue,
             until: null,
-            term_end: hasExactCitedDates ? claim.to : null,
+            term_end: termEndValue,
             ...(includeTermEnded ? { term_ended_on: heldTermEndedOn } : {}),
             seat_up_next: null,
             term_limited: null,
@@ -1782,16 +2175,21 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         ): entry is StackedWinner & {
           readonly claim: Extract<SeatClaim, { readonly state: 'seated' }>;
         } => {
-          if (entry.claim === null || entry.claim.basis !== 'cited_term_start') return false;
+          if (entry.claim === null || publishedTermEndOf(entry.claim) === null) return false;
           const wReadings = winnerReadings(entry.winner);
           return wReadings.length > 0 && wReadings.some((k) => readings.includes(k));
         },
       );
       if (matched.length === 0) continue;
-      const distinctEnds = new Set(matched.map((m) => m.claim.to));
+      const distinctEnds = new Set(
+        matched
+          .map((m) => publishedTermEndOf(m.claim))
+          .filter((end): end is string => end !== null),
+      );
       if (distinctEnds.size !== 1) continue;
+      const [chosenEnd] = distinctEnds;
       const chosenEntry = matched[0];
-      if (chosenEntry === undefined) continue;
+      if (chosenEntry === undefined || chosenEnd === undefined) continue;
       const termEndProof: FieldMetaRow = {
         source_url: chosenEntry.result.source_url,
         quote: winnerQuote(chosenEntry.winner),
@@ -1802,7 +2200,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       const prior = termEndFactsByHolder.get(holder.source_key);
       if (prior === null) continue;
       if (prior !== undefined) {
-        if (prior.value !== chosenEntry.claim.to) {
+        if (prior.value !== chosenEnd) {
           termEndFactsByHolder.set(holder.source_key, null);
         }
         continue;
@@ -1811,8 +2209,8 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         table: 'officeholders',
         key: holder.source_key,
         field: 'term_end',
-        value: chosenEntry.claim.to,
-        evidence: proofEvidence(chosenEntry.claim.to, termEndProof),
+        value: chosenEnd,
+        evidence: proofEvidence(chosenEnd, termEndProof),
         origin: 's10-derive',
         meta: termEndProof,
       });

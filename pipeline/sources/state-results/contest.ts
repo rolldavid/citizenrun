@@ -80,6 +80,7 @@ import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
+import { parseContestTerm } from './contest-term.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
 import { hiElectionOf } from './hi.ts';
@@ -235,9 +236,15 @@ export function contestRow(
 /** A North Carolina contest of a runoff: `... RUNOFF` or `SECOND PRIMARY`. */
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
-/** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE =
-  /\b(?:unexpired|partial\s+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+/** True when a contest title explicitly names a short, unexpired, partial, or vacancy term. */
+function isShortTermContestTitle(contestName: string, electionDate: string): boolean {
+  return parseContestTerm(contestName, { electionDate })?.kind === 'short';
+}
+
+function isPrimaryElectionLabel(label: string | null): boolean {
+  const kind = kindFromLabel(label);
+  return kind === 'primary' || kind === 'primary_runoff';
+}
 
 const ORDINAL_ONES: Readonly<Record<string, number>> = {
   first: 1,
@@ -680,8 +687,11 @@ export function kindFromSource(
   ) {
     return 'primary';
   }
-  // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+  // 1. Contest title: an unexpired/partial/short term or explicit special election title beats the ballot date.
+  if (
+    !isPrimaryElectionLabel(tally.electionLabel) &&
+    isShortTermContestTitle(tally.contestName, electionDate)
+  ) {
     return 'special';
   }
   // Nebraska's unicameral Legislature has 4-year regular terms (Neb. Const. art. III, § 7);
@@ -993,7 +1003,11 @@ function resolveMtCountyContest(
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+  if (
+    party === null &&
+    !isPrimaryElectionLabel(tally.electionLabel) &&
+    isShortTermContestTitle(tally.contestName, electionDate)
+  ) {
     const special = elections.find((e) => e.kind === 'special' && e.party === null);
     return {
       officeSlug,
@@ -1172,9 +1186,14 @@ export function resolveResultContest(
     state === 'MN' &&
     ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
       /\bspecial\s+primary\b/iu.test(tally.contestName));
-  // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
-  // so neither collides on the general result key or inherits a full-term general election key.
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName) && party === null && !isMnSpecialPrimary) {
+  // Keep a vacancy/unexpired/short-term contest distinct from the regular general on the same
+  // ballot date so neither collides on the general result key or inherits a full-term election key.
+  if (
+    isShortTermContestTitle(tally.contestName, electionDate) &&
+    party === null &&
+    !isMnSpecialPrimary &&
+    !isPrimaryElectionLabel(tally.electionLabel)
+  ) {
     const specialElections = elections.filter(
       (election) => election.kind === 'special' && election.party === null,
     );

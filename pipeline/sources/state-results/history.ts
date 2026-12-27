@@ -22,8 +22,11 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
+import { toContestTermRow } from '../../stages/shared/contest-terms.ts';
+import type { ContestTermRow } from '../../stages/shared/contest-terms.ts';
 import { requiresMajorityWinner, resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import type { StaggerScheduleGroup } from './aggregate.ts';
+import { parseContestTerm } from './contest-term.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
@@ -234,8 +237,8 @@ function historyRows(input: {
   readonly turnout: ReadonlyMap<string, TurnoutClass>;
   readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
   readonly counts: Counts;
-}): BResult[] {
-  if (input.source.inventoryOnly) return [];
+}): { readonly rows: BResult[]; readonly contestTerms: ContestTermRow[] } {
+  if (input.source.inventoryOnly) return { rows: [], contestTerms: [] };
   const { source, date, parse, counts } = input;
   const state = source.state;
   const offices = new Map(parse.offices.map((office) => [office.slug, office]));
@@ -279,6 +282,7 @@ function historyRows(input: {
   counts.unmapped += partition.withheldCount;
 
   const rows: BResult[] = [];
+  const termsByKey = new Map<string, ContestTermRow>();
   const emitHistoryRow = (
     tally: ContestTally,
     contest: ResolvedResultContest,
@@ -343,6 +347,10 @@ function historyRows(input: {
     }
     counts.mapped += 1;
     rows.push(built);
+    const parsedTerm = parseContestTerm(tally.contestName, { electionDate: date });
+    if (parsedTerm !== null) {
+      termsByKey.set(built.source_key, toContestTermRow(built.source_key, parsedTerm));
+    }
   };
 
   for (const group of partition.combined) {
@@ -381,7 +389,14 @@ function historyRows(input: {
       counts.unmapped += list.length;
     }
   }
-  return kept.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const keptKeys = new Set(kept.map((r) => r.source_key));
+  const contestTerms = [...termsByKey.values()]
+    .filter((term) => keptKeys.has(term.result_key))
+    .sort((a, b) => byteOrder(a.result_key, b.result_key));
+  return {
+    rows: kept.sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    contestTerms,
+  };
 }
 
 type HistoryStatus = 'loaded' | 'robots' | 'none';
@@ -391,6 +406,7 @@ function outcomeOf(input: {
   readonly date: string;
   readonly status: HistoryStatus;
   readonly rows: readonly BResult[];
+  readonly contestTerms: readonly ContestTermRow[];
   readonly stored: StoredExport | null;
   readonly failures: number;
   readonly counts: Counts;
@@ -411,6 +427,7 @@ function outcomeOf(input: {
   const check = { name: `results_history:${source.state}`, passed: input.failures === 0, detail };
   return {
     rows: input.rows,
+    ...(input.contestTerms.length > 0 ? { contestTerms: input.contestTerms } : {}),
     datasets:
       input.stored === null
         ? {}
@@ -455,6 +472,7 @@ export async function runHistory(
   const done = (
     status: HistoryStatus,
     rows: readonly BResult[],
+    contestTerms: readonly ContestTermRow[],
     stored: StoredExport | null,
     failures: number,
     labelled: boolean,
@@ -469,11 +487,21 @@ export async function runHistory(
       unmapped: counts.unmapped,
       certifiedLabel: labelled,
     });
-    return outcomeOf({ source, date, status, rows, stored, failures, counts, labelled });
+    return outcomeOf({
+      source,
+      date,
+      status,
+      rows,
+      contestTerms,
+      stored,
+      failures,
+      counts,
+      labelled,
+    });
   };
 
   if (!canReadStored(source)) {
-    return done('robots', [], null, 0, false);
+    return done('robots', [], [], null, 0, false);
   }
   const zone =
     options.zone ?? zoneForState(await loadTimezoneRegister(), source.state) ?? FALLBACK_ZONE;
@@ -514,7 +542,7 @@ export async function runHistory(
     }
   }
   if (stored === null) {
-    return done(refused ? 'robots' : 'none', [], null, failures, false);
+    return done(refused ? 'robots' : 'none', [], [], null, failures, false);
   }
 
   // The date's newest export, or, for a source that stores one export per site of a date, the
@@ -535,7 +563,7 @@ export async function runHistory(
     });
   }
   if (read.length === 0) {
-    return done('none', [], stored, failures, false);
+    return done('none', [], [], stored, failures, false);
   }
 
   const pastWindow = date < electionWindow(ctx.today).from;
@@ -576,7 +604,7 @@ export async function runHistory(
       (row) => [row.source_key, row.turnout_class],
     ),
   );
-  const rows = historyRows({
+  const { rows, contestTerms } = historyRows({
     ctx,
     source,
     date,
@@ -598,5 +626,5 @@ export async function runHistory(
     },
     counts,
   });
-  return done('loaded', rows, stored, failures, labelled);
+  return done('loaded', rows, contestTerms, stored, failures, labelled);
 }

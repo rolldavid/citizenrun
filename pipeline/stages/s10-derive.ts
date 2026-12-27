@@ -39,9 +39,11 @@ import type { StageId, StageMeta, StageModule, StageResult } from '../lib/runner
 import { readYamlFile } from '../lib/yaml.ts';
 import { CONGRESS_DATASET } from '../sources/congress.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
+import { parseContestTerm } from '../sources/state-results/contest-term.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TermStartRule } from '../templates/schema.ts';
 import { deriveHolders } from './derive/holders.ts';
+import type { ContestTermOverride } from './derive/holders.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
 import type { CoverageLevel, FilingSourceView } from './derive/not-running.ts';
@@ -65,6 +67,7 @@ import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
+import { loadContestTerms, toContestTermRow } from './shared/contest-terms.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -470,6 +473,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         BFilingTrackSchema,
       );
       const results = await rows('s07-results', 'results', BResultSchema);
+      const contestTermRows = await loadContestTerms(ctx, state);
+      const contestTerms = new Map<string, ContestTermOverride>(
+        contestTermRows.map((row) => [row.result_key, row] as const),
+      );
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
       const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
       const uncontestedInputs =
@@ -483,6 +490,23 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       });
       if (mergedWinners.added.length > 0) {
         bump(counts, 'uncontested_winners_merged', mergedWinners.added.length);
+        for (const item of uncontestedInputs) {
+          const parsed = parseContestTerm(item.winner.officeTitle, {
+            electionDate: item.winner.electionDate,
+          });
+          if (parsed === null || item.winner.electionDate === null) continue;
+          const matching = mergedWinners.added.find(
+            (addedRow) =>
+              addedRow.election_date === item.winner.electionDate &&
+              (item.officeSlug === undefined ||
+                item.officeSlug === null ||
+                addedRow.office_key === item.officeSlug) &&
+              (addedRow.candidates ?? []).some((c) => c.name === item.winner.candidateName),
+          );
+          if (matching !== undefined && !contestTerms.has(matching.source_key)) {
+            contestTerms.set(matching.source_key, toContestTermRow(matching.source_key, parsed));
+          }
+        }
       }
       if (mergedWinners.skipped.length > 0) {
         bump(counts, 'uncontested_winners_skipped', mergedWinners.skipped.length);
@@ -582,6 +606,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         people,
         fullRosterOffices,
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
+        ...(contestTerms.size > 0 ? { contestTerms } : {}),
       });
 
       // Step 2: not running, over every current holder.
