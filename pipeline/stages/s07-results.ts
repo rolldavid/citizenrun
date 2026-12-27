@@ -173,6 +173,7 @@ import {
   geometryDigest,
   type DistrictHistory,
 } from './shared/district-history.ts';
+import { CONTEST_TERMS, loadContestTerms, type ContestTermRow } from './shared/contest-terms.ts';
 import { SEAT_VOTES, SeatVotes, loadSeatVotes, type SeatVoteRow } from './shared/seat-votes.ts';
 import {
   buildJurisdictionMatchMap,
@@ -1527,6 +1528,7 @@ async function statePart(
   | {
       kind: 'rows';
       rows: readonly BResult[];
+      contestTerms: readonly ContestTermRow[];
       checks: Check[];
       datasets: Datasets;
       refusedByGuardKeys: readonly string[];
@@ -1555,6 +1557,7 @@ async function statePart(
     return {
       kind: 'rows',
       rows: outcome.rows,
+      contestTerms: outcome.contestTerms ?? [],
       checks: [
         outcome.check,
         // One check per source of the state (`results_export:<ST>:<source id>`).
@@ -1589,7 +1592,12 @@ async function historyPart(
   date: string,
   deps: S07ResultsDeps,
   inventory: InventoryResolveContext,
-): Promise<{ rows: BResult[]; checks: Check[]; datasets: Datasets }> {
+): Promise<{
+  rows: BResult[];
+  contestTerms: ContestTermRow[];
+  checks: Check[];
+  datasets: Datasets;
+}> {
   const certification = new Map(
     (
       (await loadStageRows(
@@ -1603,6 +1611,7 @@ async function historyPart(
   );
   const parseContext = await loadParseContext(ctx, state, ctx.today);
   const rows = new Map<string, BResult>();
+  const contestTerms = new Map<string, ContestTermRow>();
   const checks: Check[] = [];
   const datasets: Datasets = {};
   let passed = true;
@@ -1617,8 +1626,15 @@ async function historyPart(
         certification,
         { inventory },
       );
+      const termsByKey = new Map(
+        (outcome.contestTerms ?? []).map((term) => [term.result_key, term] as const),
+      );
       for (const row of outcome.rows) {
-        if (!rows.has(row.source_key)) rows.set(row.source_key, row);
+        if (!rows.has(row.source_key)) {
+          rows.set(row.source_key, row);
+          const term = termsByKey.get(row.source_key);
+          if (term !== undefined) contestTerms.set(row.source_key, term);
+        }
       }
       Object.assign(datasets, outcome.datasets);
       passed &&= outcome.check.passed;
@@ -1639,6 +1655,7 @@ async function historyPart(
   }
   return {
     rows: [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    contestTerms: [...contestTerms.values()].sort((a, b) => byteOrder(a.result_key, b.result_key)),
     checks: [
       {
         name: `${RESULTS_HISTORY_CHECK}:${state}`,
@@ -1664,23 +1681,42 @@ async function runPart(
   const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
   let crosswalk: readonly DistrictHistory[] = [];
   let seatVotes: readonly SeatVoteRow[] = await loadSeatVotes(ctx, state);
+  const contestTermsByKey = new Map<string, ContestTermRow>(
+    (await loadContestTerms(ctx, state)).map((row) => [row.result_key, row] as const),
+  );
+  const mergeContestTerms = (freshTerms: readonly ContestTermRow[]): void => {
+    for (const term of freshTerms) {
+      contestTermsByKey.set(term.result_key, term);
+    }
+  };
   const write = async (
     results: readonly Readonly<Record<string, unknown>>[],
     unmapped: readonly Readonly<Record<string, unknown>>[],
     coverage: readonly Readonly<Record<string, unknown>>[],
     checks: readonly Check[],
     datasets: Datasets,
-  ): Promise<StageResult> => ({
-    files: [
-      await opts.out.writeRows(S07_RESULTS_FILES.results, results),
-      await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmapped),
-      await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
-      ...(crosswalk.length === 0 ? [] : [await opts.out.writeRows(DISTRICT_HISTORY, crosswalk)]),
-      ...(seatVotes.length === 0 ? [] : [await opts.out.writeRows(SEAT_VOTES, seatVotes)]),
-    ],
-    checks,
-    datasets,
-  });
+  ): Promise<StageResult> => {
+    const activeKeys = new Set(
+      results.flatMap((row) => (typeof row['source_key'] === 'string' ? [row['source_key']] : [])),
+    );
+    const contestTerms = [...contestTermsByKey.values()]
+      .filter((term) => activeKeys.has(term.result_key))
+      .sort((a, b) => byteOrder(a.result_key, b.result_key));
+    return {
+      files: [
+        await opts.out.writeRows(S07_RESULTS_FILES.results, results),
+        await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmapped),
+        await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
+        ...(crosswalk.length === 0 ? [] : [await opts.out.writeRows(DISTRICT_HISTORY, crosswalk)]),
+        ...(seatVotes.length === 0 ? [] : [await opts.out.writeRows(SEAT_VOTES, seatVotes)]),
+        ...(contestTerms.length === 0
+          ? []
+          : [await opts.out.writeRows(CONTEST_TERMS, contestTerms)]),
+      ],
+      checks,
+      datasets,
+    };
+  };
 
   const appendUnopposedResults = async (
     rows: readonly Readonly<Record<string, unknown>>[],
@@ -1833,6 +1869,7 @@ async function runPart(
         deps,
         await localContext(ctx, state, offices, deps),
       );
+      mergeContestTerms(history.contestTerms);
       const historyKeys = new Set(history.rows.map((row) => row.source_key));
       const exportRows = [
         ...previousExport.filter((item) => !historyKeys.has(item.row.source_key)),
@@ -1871,6 +1908,7 @@ async function runPart(
     if (exported.kind === 'failed') {
       return { files: [], checks: [...keptChecks, exported.check], datasets: keptDatasets };
     }
+    mergeContestTerms(exported.contestTerms);
     const merged = await mergeParts(
       ctx,
       state,
@@ -1978,6 +2016,7 @@ async function runPart(
   if (exported.kind === 'failed') {
     return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
   }
+  mergeContestTerms(exported.contestTerms);
   const exportRows = keepCertifiedRows(previousExport, exported.rows);
   // An archive missing from this run can still cover a supplemental contest in the last output.
   if (fresh.historyKeys.size > 0) {
