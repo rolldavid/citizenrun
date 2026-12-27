@@ -72,7 +72,7 @@ export function ShareRow({ target, name, testID, children }: ShareRowProps): JSX
           openShare(target);
         },
       })}
-      <View style={[PLACE, within.visible || stands ? SHOWN : HIDDEN]}>
+      <View style={[PLACE, within.visible || stands ? SHOWN : HIDDEN]} testID={`${testID}-place`}>
         <ShareButton
           target={target}
           name={name}

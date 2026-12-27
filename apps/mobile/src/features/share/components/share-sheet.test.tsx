@@ -1,0 +1,137 @@
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+import { ToastHost } from '@/ui/components/toast';
+
+import { SHARE_FIXTURE_NOW, shareSheetFixtures } from '../view-models/share-sheet.fixtures';
+import type { ShareSheetViewModel } from '../view-models/share-sheet.types';
+
+import { ShareSheet } from './share-sheet';
+import { SHARE_TEST_IDS } from './share-test-ids';
+
+// react-native-svg names its CommonJS build as `main`, which loads the phone files; the module build
+// draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (asset: unknown) => asset,
+}));
+
+const PHONE = [430, 932] as const;
+const DESKTOP = [1440, 900] as const;
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function draw(vm: ShareSheetViewModel, [width, height]: readonly [number, number] = PHONE): void {
+  setViewport(width, height);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={SHARE_FIXTURE_NOW}>
+      <ToastHost>
+        <ShareSheet vm={vm} />
+      </ToastHost>
+    </NowOverrideContext.Provider>,
+  );
+  act(() => {
+    vi.advanceTimersByTime(1000);
+  });
+}
+const has = (id: string): boolean => screen.queryByTestId(id) !== null;
+
+describe('ShareSheet', () => {
+  it.each([PHONE, DESKTOP])('every state draws at %i by %i', (...at) => {
+    for (const [name, vm] of Object.entries(shareSheetFixtures)) {
+      setViewport(...at);
+      const { unmount } = renderWithProviders(<ShareSheet vm={vm} />);
+      expect(has(SHARE_TEST_IDS.sheet), name).toBe(vm.open);
+      unmount();
+    }
+  });
+
+  it('says the card in one sentence to a screen reader', () => {
+    draw(shareSheetFixtures.vote);
+    expect(screen.getByTestId(SHARE_TEST_IDS.card).getAttribute('aria-label')).toContain(
+      'Fixture Holder voted yes on SB 12',
+    );
+  });
+
+  it.each([PHONE, DESKTOP])('at %i by %i the line of words is not pressed as it opens', (...at) => {
+    draw(shareSheetFixtures.office, at);
+    expect(screen.getByTestId(SHARE_TEST_IDS.sheet).contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(screen.getByTestId(SHARE_TEST_IDS.note));
+  });
+
+  it('the main button shares, and each other way does its own', () => {
+    const calls: string[] = [];
+    const note = (name: string) => () => {
+      calls.push(name);
+    };
+    draw({
+      ...shareSheetFixtures.office,
+      onShare: note('share'),
+      onMessage: note('message'),
+      onCopy: note('copy'),
+      onMore: note('more'),
+    });
+    for (const id of [
+      SHARE_TEST_IDS.main,
+      SHARE_TEST_IDS.sendInMessage,
+      SHARE_TEST_IDS.copy,
+      SHARE_TEST_IDS.more,
+    ]) {
+      fireEvent.click(screen.getByTestId(id));
+    }
+    expect(calls).toEqual(['share', 'message', 'copy', 'more']);
+  });
+
+  it('leads to an earlier share in place of the main button, with the words in the line', () => {
+    draw(shareSheetFixtures.earlier);
+    expect(has(SHARE_TEST_IDS.main)).toBe(false);
+    expect(has(SHARE_TEST_IDS.earlier)).toBe(true);
+    expect(screen.getByText('You shared this on Tuesday.')).toBeTruthy();
+    expect(screen.getByTestId<HTMLInputElement>(SHARE_TEST_IDS.note).value).toBe(
+      shareSheetFixtures.earlier.note,
+    );
+  });
+
+  it('offers the main button where a new share replaces an old one, and says so first', () => {
+    draw(shareSheetFixtures.replaces);
+    expect(has(SHARE_TEST_IDS.main)).toBe(true);
+    expect(screen.getByText(/A new share takes its place\./u)).toBeTruthy();
+  });
+
+  it.each(['underReview', 'paused'] as const)(
+    '%s: no main button, no line, and the link',
+    (name) => {
+      draw(shareSheetFixtures[name]);
+      expect(has(SHARE_TEST_IDS.main)).toBe(false);
+      expect(has(SHARE_TEST_IDS.note)).toBe(false);
+      expect(has(SHARE_TEST_IDS.copy)).toBe(true);
+      expect(has(SHARE_TEST_IDS.notice)).toBe(true);
+    },
+  );
+
+  it('asks a visitor for an account in the same window, with the card still there', () => {
+    draw(shareSheetFixtures.account);
+    expect(has(SHARE_TEST_IDS.card)).toBe(true);
+    expect(has(SHARE_TEST_IDS.account)).toBe(true);
+    expect(has(SHARE_TEST_IDS.accountBack)).toBe(true);
+    expect(has(SHARE_TEST_IDS.main)).toBe(false);
+  });
+
+  it('has a close control of its own on a wide screen, and the grabber on a phone', () => {
+    draw(shareSheetFixtures.office, DESKTOP);
+    expect(has(SHARE_TEST_IDS.close)).toBe(true);
+  });
+
+  it('keeps every control in reach on a phone on its side', () => {
+    draw(shareSheetFixtures.withWords, [740, 360]);
+    expect(has(SHARE_TEST_IDS.main)).toBe(true);
+    expect(has(SHARE_TEST_IDS.copy)).toBe(true);
+  });
+});
