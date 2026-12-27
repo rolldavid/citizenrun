@@ -1,4 +1,9 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  CA_LA_COUNTY_ELECTIONS,
+  readCaLaCountyElections,
+} from '../../../sources/state-local-rosters/ca-la-county-elections.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../../../sources/state-local-rosters/ca.ts';
 import {
   CA_COUNTY_ELECTIONS,
@@ -221,6 +226,8 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
   [CA_CEDA_2024_WINNERS.key, (ctx) => readCaCeda2024Winners(ctx)],
   [CA_CFMR009_UNOPPOSED.key, (ctx) => readCaCfmr009Unopposed(ctx)],
+  [CA_LA_COUNTY_ELECTIONS.key, (ctx) => readCaLaCountyElections(ctx)],
+  ...countyLocalDirectoryReaders('CA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

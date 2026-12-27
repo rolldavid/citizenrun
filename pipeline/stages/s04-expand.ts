@@ -712,11 +712,12 @@ async function applyDerivedCycles(
     counts.results_absent = 1;
   }
   const allRefs = [...output.officeRefs, ...frame.knownRefs];
-  const resultCycles = derivedCycles({
+  const { cycles: resultCycles, held } = derivedCycles({
     refs: allRefs,
     results: results ?? [],
     rules: frame.rules,
     state,
+    today: ctx.today,
   });
   const localRows = await readLocalCycles(state);
   const pages = pageCycles({
@@ -728,9 +729,16 @@ async function applyDerivedCycles(
     refs: allRefs,
     results: resultCycles,
     pages: pages.cycles,
+    held,
     now: ctx.now,
   });
   const cycles = merged.cycles;
+  // Where the results and a cited page disagree the office has no years, and no held vote either.
+  const heldCycles = new Map(
+    [...held].filter(
+      ([slug]) => cycles.has(slug) || !resultCycles.has(slug) || !pages.cycles.has(slug),
+    ),
+  );
   const sourceCounts: Record<string, number> = {
     ...merged.counts,
     ...pages.counts,
@@ -743,7 +751,7 @@ async function applyDerivedCycles(
   });
   const officeRefs = output.officeRefs.map(withCycle);
   counts.derived_cycle_offices = cycles.size;
-  if (cycles.size === 0) {
+  if (cycles.size === 0 && heldCycles.size === 0) {
     return {
       output: { ...output, officeRefs, conflicts: withConflicts },
       counts,
@@ -761,6 +769,7 @@ async function applyDerivedCycles(
     today: ctx.today,
     now: ctx.now,
     newestRetrievedOn: frame.newestRetrievedOn,
+    heldCycles,
   });
   counts.derived_elections = built.derivedElections;
   counts.derived_cycle_date_unknown = built.derivedCycleDateUnknown;

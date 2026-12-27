@@ -77,14 +77,14 @@ describe('nd-enr-results parse', () => {
       districtText: null,
       partyText: null,
       electionLabel: 'General',
-      magnitude: null,
+      magnitude: 1,
       writeInTotal: 342,
     });
-    expect(house.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
-      ['Charles Tuttle', 'IND', 9294],
-      ['Helene Neville', 'IND', 4610],
-      ['Julie Fedorchak', 'REP', 134636],
-      ['Trygve Hammer', 'DEM', 86088],
+    expect(house.candidates.map((c) => [c.name, c.partyText, c.votes, c.isWinner])).toEqual([
+      ['Charles Tuttle', 'IND', 9294, undefined],
+      ['Helene Neville', 'IND', 4610, undefined],
+      ['Julie Fedorchak', 'REP', 134636, true],
+      ['Trygve Hammer', 'DEM', 86088, undefined],
     ]);
     // A legislative district: `District 09` after the name, `09` as the district.
     const senate = contest(list, 'State Senator', 'District 9');
@@ -107,6 +107,92 @@ describe('nd-enr-results parse', () => {
     ).toMatchObject({ writeInTotal: 62 });
     // A choice the file gives no total (a write-in line with no votes) counts 0.
     expect(contest(list, 'County Recorder', 'Renville').writeInTotal).toBe(0);
+  });
+
+  it('derives official IsWinner magnitude for multi-seat county, soil, and Garrison Diversion contests while guarding unofficial and write-in winners', () => {
+    const payload = {
+      ElectionData: { ElectionID: '348', IsOfficial: true },
+      ContestData: [
+        {
+          ContestID: '30001',
+          ContestName: 'County Commissioner At Large At Large',
+          DistrictID: 'At Large',
+          Choices: [
+            { Name: 'Jordan Ellis', PartyID: 'NON', TotalVotes: 8420, IsWinner: true },
+            { Name: 'Morgan Reed', PartyID: 'NON', TotalVotes: 7910, IsWinner: true },
+            { Name: 'Taylor Brooks', PartyID: 'NON', TotalVotes: 5120, IsWinner: false },
+            { Name: '  write-in ', PartyID: 'NON', TotalVotes: 42 },
+          ],
+          Locations: { '38015': { LocationName: 'Burleigh' } },
+        },
+        {
+          ContestID: '30002',
+          ContestName:
+            'Supervisor, Soil Conservation District Cass County Soil Conservation District',
+          DistrictID: 'Cass County Soil Conservation District',
+          Choices: [
+            { Name: 'Casey Miller', PartyID: 'NON', TotalVotes: 14200, IsWinner: true },
+            { Name: 'Devon Novak', PartyID: 'NON', TotalVotes: 9800, IsWinner: false },
+            { Name: '  write-in ', PartyID: 'NON', TotalVotes: 90 },
+          ],
+          Locations: { '38017': { LocationName: 'Cass' } },
+        },
+        {
+          ContestID: '30003',
+          ContestName: 'Director, Garrison Diversion Conservancy',
+          DistrictID: '',
+          Choices: [
+            { Name: 'Avery Lind', PartyID: 'NON', TotalVotes: 16500, IsWinner: true },
+            { Name: '  write-in ', PartyID: 'NON', TotalVotes: 110 },
+          ],
+          Locations: { '38017': { LocationName: 'Cass' } },
+        },
+        {
+          ContestID: '30004',
+          ContestName: 'County Sheriff Hettinger',
+          DistrictID: 'Hettinger',
+          Choices: [{ Name: '  write-in ', PartyID: 'NON', TotalVotes: 240, IsWinner: true }],
+          Locations: { '38041': { LocationName: 'Hettinger' } },
+        },
+      ],
+    };
+
+    const official = parseNdEnrJson(json(payload), GENERAL);
+    const commission = contest(official, 'County Commissioner At Large', 'Burleigh');
+    expect(commission.districtText).toBeNull();
+    expect(commission.magnitude).toBe(2);
+    expect(commission.candidates.map((c) => [c.name, c.isWinner])).toEqual([
+      ['Jordan Ellis', true],
+      ['Morgan Reed', true],
+      ['Taylor Brooks', false],
+    ]);
+
+    const soil = contest(
+      official,
+      'Supervisor, Soil Conservation District',
+      'Cass County Soil Conservation District',
+    );
+    expect(soil.magnitude).toBe(1);
+    expect(soil.candidates.find((c) => c.name === 'Casey Miller')?.isWinner).toBe(true);
+
+    const garrison = contest(official, 'Director, Garrison Diversion Conservancy', 'Cass');
+    expect(garrison.magnitude).toBe(1);
+    expect(garrison.candidates.find((c) => c.name === 'Avery Lind')?.isWinner).toBe(true);
+
+    // Write-in winner leaves magnitude null so no seat count is guessed.
+    const writeInOnly = contest(official, 'County Sheriff', 'Hettinger');
+    expect(writeInOnly.candidates).toEqual([]);
+    expect(writeInOnly.magnitude).toBeNull();
+
+    // Unofficial exports never trust IsWinner for magnitude.
+    const unofficial = parseNdEnrJson(
+      json({ ...payload, ElectionData: { ElectionID: '348', IsOfficial: false } }),
+      GENERAL,
+    );
+    expect(contest(unofficial, 'County Commissioner At Large', 'Burleigh').magnitude).toBeNull();
+    expect(
+      contest(unofficial, 'Director, Garrison Diversion Conservancy', 'Cass').magnitude,
+    ).toBeNull();
   });
 
   it('reads a primary’s party contests and joins a city’s parts in two counties', () => {
@@ -402,8 +488,21 @@ const ndContext: ParseContext = {
   jurisdictions: [
     { key: 'state:ND', kind: 'state', name: 'North Dakota', parentKey: null },
     { key: 'census:fixture-billings', kind: 'county', name: 'Billings County', parentKey: null },
+    { key: 'census:fixture-burleigh', kind: 'county', name: 'Burleigh County', parentKey: null },
     { key: 'census:fixture-traill', kind: 'county', name: 'Traill County', parentKey: null },
     { key: 'census:fixture-enderlin', kind: 'city', name: 'Enderlin city', parentKey: null },
+    {
+      key: 'census:fixture-cass-scd',
+      kind: 'special_district',
+      name: 'Cass County Soil Conservation District',
+      parentKey: null,
+    },
+    {
+      key: 'census:fixture-garrison',
+      kind: 'special_district',
+      name: 'Garrison Diversion Conservancy District',
+      parentKey: null,
+    },
   ],
   districts: [],
   offices: [
@@ -411,11 +510,36 @@ const ndContext: ParseContext = {
     office('nd-fixture-senate-9', 'state-senate', 'state:ND', 'tiger:sldu:38009'),
     office('nd-fixture-sheriff', 'sheriff', 'census:fixture-billings', 'tiger:county:38007'),
     office(
+      'nd-fixture-burleigh-commission',
+      'county-commission',
+      'census:fixture-burleigh',
+      'tiger:county:38015',
+    ),
+    office(
       'nd-fixture-commission-5',
       'county-commission',
       'census:fixture-traill',
       'parent_fallback:census:fixture-traill:district-5',
     ),
+    {
+      ...office(
+        'nd-fixture-cass-soil',
+        'soil-water-conservation-board',
+        'census:fixture-cass-scd',
+        'county_approx:census:fixture-cass-scd',
+      ),
+      title: 'Cass County Soil Conservation District Supervisor',
+      seats: 3,
+    },
+    {
+      ...office(
+        'nd-fixture-garrison-cass',
+        'special-district-other',
+        'census:fixture-garrison',
+        'county_approx:census:fixture-garrison',
+      ),
+      title: 'Garrison Diversion Conservancy District Director, Cass County',
+    },
   ],
   elections: [],
   tracks: [],
@@ -434,5 +558,53 @@ describe('nd-enr-results contest map', () => {
     // An office the context does not hold, and a measure, place nowhere.
     expect(placed('State Representative', 'District 9')).toBeNull();
     expect(placed('COUNTY MEASURE NO. 1', 'Foster')).toBeNull();
+  });
+
+  it('places Nov 2026 county at-large, soil conservation, and Garrison Diversion ENR contests', () => {
+    const raw = json({
+      ElectionData: { ElectionID: '348', IsOfficial: true },
+      ContestData: [
+        {
+          ContestID: '40001',
+          ContestName: 'County Commissioner At Large At Large',
+          DistrictID: 'At Large',
+          Choices: [
+            { Name: 'Jordan Ellis', PartyID: 'NON', TotalVotes: 8420, IsWinner: true },
+            { Name: 'Morgan Reed', PartyID: 'NON', TotalVotes: 7910, IsWinner: true },
+          ],
+          Locations: { '38015': { LocationName: 'Burleigh' } },
+        },
+        {
+          ContestID: '40002',
+          ContestName:
+            'Supervisor, Soil Conservation District Unexpired 2-Year Term Cass County Soil Conservation District',
+          DistrictID: 'Cass County Soil Conservation District',
+          Choices: [{ Name: 'Casey Miller', PartyID: 'NON', TotalVotes: 14200, IsWinner: true }],
+          Locations: { '38017': { LocationName: 'Cass' } },
+        },
+        {
+          ContestID: '40003',
+          ContestName: 'Director, Garrison Diversion Conservancy',
+          DistrictID: '',
+          Choices: [{ Name: 'Avery Lind', PartyID: 'NON', TotalVotes: 16500, IsWinner: true }],
+          Locations: { '38017': { LocationName: 'Cass' } },
+        },
+      ],
+    });
+    const list = parseNdEnrJson(raw, GENERAL);
+    const placed = (name: string, area: string | null) =>
+      resolveOffice(contestRow('ND', contest(list, name, area), GENERAL, GENERAL_URL), ndContext);
+    expect(placed('County Commissioner At Large', 'Burleigh')).toBe(
+      'nd-fixture-burleigh-commission',
+    );
+    expect(
+      placed(
+        'Supervisor, Soil Conservation District Unexpired 2-Year Term',
+        'Cass County Soil Conservation District',
+      ),
+    ).toBe('nd-fixture-cass-soil');
+    expect(placed('Director, Garrison Diversion Conservancy', 'Cass')).toBe(
+      'nd-fixture-garrison-cass',
+    );
   });
 });

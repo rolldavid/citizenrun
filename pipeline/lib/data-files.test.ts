@@ -43,6 +43,8 @@ import {
   loadRegistries,
   loadSnapshotSources,
   loadSources,
+  GovernorTermsFileSchema,
+  loadGovernorTerms,
   loadStatewideWikidata,
   loadTimezones,
   loadTraining,
@@ -87,6 +89,10 @@ import {
   WinnerHoldsFileSchema,
   loadSpecialElections,
   loadWinnerHolds,
+  COUNTY_LOCAL_DIRECTORIES_FILE,
+  CountyLocalDirectoriesFileSchema,
+  loadCountyLocalDirectories,
+  loadCountyLocalDirectoriesSync,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -170,11 +176,88 @@ describe('the register files', () => {
       loadWaveDates(),
       loadTraining(),
       loadStatewideWikidata(),
+      loadGovernorTerms(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
-    const [sources, , , , , , , nicknames, snapshots, timezones, parties, , , statewideWikidata] =
-      loaded;
+    const [
+      sources,
+      ,
+      ,
+      ,
+      ,
+      ,
+      ,
+      nicknames,
+      snapshots,
+      timezones,
+      parties,
+      ,
+      ,
+      statewideWikidata,
+      governorTerms,
+    ] = loaded;
     expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
+    expect(governorTerms.entries).toHaveLength(114);
+    expect(new Set(governorTerms.entries.map((entry) => entry.state)).size).toBe(50);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-01')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['MI', 'NM']);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-04')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['CA', 'MN', 'NV', 'WI', 'WY']);
+    // No incoming future term has an open-ended until.
+    expect(
+      governorTerms.entries.filter((entry) => entry.until === null && entry.since >= '2027-01-01'),
+    ).toEqual([]);
+    // Reject overlapping terms and multiple open-ended governors in one state.
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q887111'",
+          "    since: '2011-01-01'",
+          "    until: '2019-01-02'",
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          "    until: '2027-01-01'",
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*since.*governor terms in one state must not overlap/u);
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q9999999'",
+          "    since: '2027-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*until.*a state may have at most one open-ended governor term/u);
     expect(sources.length).toBeGreaterThan(30);
     expect(Object.isFrozen(sources)).toBe(true);
     expect(Object.isFrozen(sources[0])).toBe(true);
@@ -288,7 +371,10 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-county-results',
+      'il-electionstats-results',
       'il-liberty-txt',
+      'il-platinum-results',
       'il-regional-enr',
       'il-sbe-results',
       'in-results',
@@ -729,6 +815,8 @@ describe('sourceHostRules', () => {
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'bondcountyil.gov',
+      'clintonco.illinois.gov',
       'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
@@ -739,9 +827,11 @@ describe('sourceHostRules', () => {
       'electionarchive.vermont.gov',
       'electionarchive.washtenaw.org',
       'electionhistory.ct.gov',
+      'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
+      'electionresults.ri.gov',
       'electionresults.sd.gov',
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
@@ -754,14 +844,19 @@ describe('sourceHostRules', () => {
       'elections.il.gov',
       'elections.maryland.gov',
       'elections.ny.gov',
+      'electionstats.hancockcounty-il.gov',
       'electionstats.sos.nm.gov',
       'electionstats.state.ma.us',
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
+      'fultoncountyilelections.gov',
       'hillsdalecounty.gov',
       'historical.elections.virginia.gov',
+      'jaspercountyillinois.gov',
       'livevoterturnout.com',
+      'menardcountyil.gov',
       'miboecfr.nictusa.com',
+      'montgomerycountyil.gov',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
       'oceana.mi.us',
@@ -801,6 +896,7 @@ describe('sourceHostRules', () => {
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'waynecountyil.gov',
       'wexfordcounty.org',
       'www.alpenacounty.org',
       'www.antrimcountymi.gov',
@@ -828,6 +924,7 @@ describe('sourceHostRules', () => {
       'www.sos.mo.gov',
       'www.sos.nd.gov',
       'www.sos.nh.gov',
+      'www.stclaircountyil.gov',
       'www.tuscolacounty.org',
       'www.votecnmi.gov.mp',
     ]);
@@ -3639,6 +3736,82 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-local-directories.yaml', () => {
+  it('validates the committed county local directories register with 9 California and 31 Wisconsin lists', async () => {
+    const entries = await loadCountyLocalDirectories();
+    const ca = entries.filter((entry) => entry.state === 'CA');
+    const wi = entries.filter((entry) => entry.state === 'WI');
+    expect(entries).toHaveLength(40);
+    expect(ca).toHaveLength(9);
+    expect(wi).toHaveLength(31);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(40);
+    expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-columbia-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-waukesha-local-directory');
+    expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
+    expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(loadCountyLocalDirectoriesSync()).toEqual(entries);
+    expect(DATA_FILE_LOADERS['countyLocalDirectories']).toBe(loadCountyLocalDirectories);
+    expect(COUNTY_LOCAL_DIRECTORIES_FILE).toBe('county-local-directories.yaml');
+  });
+
+  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, and missing link rules', () => {
+    const valid = [
+      '- directory: ca-fixture-local-directory',
+      '  state: CA',
+      '  county: Fixture',
+      "  county_geoid: '06099'",
+      '  publisher: Fixture County Registrar',
+      '  landing_url: https://example.gov/elections',
+      '  edition_link:',
+      "    href_pattern: 'elected.*\\\\.pdf'",
+      '    text_pattern: null',
+      '    direct_url: https://example.gov/elected.pdf',
+      '    pick: newest_year',
+      '  format: pdf',
+      '  shape: block',
+      '  term_date_order: after_name',
+      '  skip_words: [appointed]',
+      "  expected_refresh_by: '2027-01-31'",
+      '  expected_kinds: [city, school_district]',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyLocalDirectoriesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyLocalDirectoriesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('ca-fixture-local-directory', 'tx-fixture-local-directory'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('shape: block', 'shape: unknown'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("href_pattern: 'elected.*\\\\.pdf'", 'href_pattern: null'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-local-directories.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-local-dirs-'));
+    try {
+      await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
+      expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

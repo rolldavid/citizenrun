@@ -81,7 +81,11 @@ export function maStageForDate(date: string): 'General' | 'Primaries' | null {
 const WRITE_IN_MARKER = /\(Write-In\)/iu;
 const PRIMARY_STAGE =
   /^(Democratic|Republican|Libertarian|Green-Rainbow|United Independent)\s+Primary$/iu;
-const SPECIAL_STAGE = /^Special\b/iu;
+const SPECIAL_STAGE = /\bSpecial\b/iu;
+
+function cleanText(raw: string): string {
+  return cleanCell(raw).replace(/\s+/gu, ' ');
+}
 
 function parseVotes(raw: string): number {
   const stripped = cleanCell(raw).replace(/,(?=\d{3}(?:\D|$))/gu, '');
@@ -108,16 +112,16 @@ export function parseMaHtml(html: string, date: string): readonly ContestTally[]
   const tallies: ContestTally[] = [];
   table.find('> tbody > tr.election_item').each((_, row) => {
     const cells = $(row).children('td');
-    const rowYear = cleanCell(cells.eq(0).text());
-    const office = cleanCell(cells.eq(1).text());
-    const districtRaw = cleanCell(cells.eq(2).text());
-    const stage = cleanCell(cells.eq(3).text());
+    const rowYear = cleanText(cells.eq(0).text());
+    const office = cleanText(cells.eq(1).text());
+    const districtRaw = cleanText(cells.eq(2).text());
+    const stage = cleanText(cells.eq(3).text());
     if (rowYear !== year || office === '' || stage === '') return;
     if (SPECIAL_STAGE.test(stage)) return;
 
     const primaryMatch = PRIMARY_STAGE.exec(stage);
     const isPrimaryRow = primaryMatch !== null;
-    if (stageMode === 'General' && stage !== 'General Election') return;
+    if (stageMode === 'General' && !/^General Election$/iu.test(stage)) return;
     if (stageMode === 'Primaries') {
       if (!isPrimaryRow) return;
       if (PRESIDENTIAL_PRIMARY_OFFICES.has(office)) return;
@@ -135,16 +139,16 @@ export function parseMaHtml(html: string, date: string): readonly ContestTally[]
     candidatesTable.each((__, candRow) => {
       const tr = $(candRow);
       if (tr.hasClass('other-candidates') || tr.hasClass('more_info')) return;
-      const voteText = cleanCell(tr.children('td.number').first().text());
+      const voteText = cleanText(tr.children('td.number').first().text());
       if (tr.hasClass('non_candidate')) {
         if (tr.hasClass('n_all_other_votes') && voteText !== '') {
           contest.writeInTotal += parseVotes(voteText);
         }
         return;
       }
-      const name = cleanCell(tr.find('td.candidate .name').text());
+      const name = cleanText(tr.find('td.candidate .name').text());
       if (name === '') return;
-      const partyRaw = cleanCell(tr.find('td.candidate .party').text());
+      const partyRaw = cleanText(tr.find('td.candidate .party').text());
       const isWriteIn = WRITE_IN_MARKER.test(partyRaw);
       const partyClean = partyRaw.replace(WRITE_IN_MARKER, '').trim();
       const votes = parseVotes(voteText);
@@ -170,7 +174,7 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates: string[] = [];

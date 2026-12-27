@@ -30,7 +30,7 @@ import type {
 import { z } from 'zod';
 import type { HolderRow } from '../../extract/stage6-files.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
-import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
+import type { GovernorTermEntry, PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
 import { PARTY_LABEL_RANK, normaliseParty } from '../../lib/party.ts';
 import {
   CONGRESS_TERMS_DATASET,
@@ -51,15 +51,26 @@ import {
   executiveOfficeType,
   isCurrentRole,
   isWithinRoleHold,
+  mergeGovernorRoleSpans,
+  pastGovernorRoles,
   pastLegislativeRoles,
 } from '../../sources/openstates-executive.ts';
 import type {
   ExecutiveOfficeType,
   ExecutivePerson,
+  PastGovernor,
   PastLegislator,
 } from '../../sources/openstates-executive.ts';
 import type { MunicipalityPerson } from '../../sources/openstates-municipalities.ts';
-import type { WikidataHolder, WikidataPersonMedia } from '../../sources/wikidata.ts';
+import {
+  wikidataItemUrl,
+  wikidataPerson as wikidataLabeledPerson,
+} from '../../sources/wikidata.ts';
+import type {
+  WikidataHolder,
+  WikidataPersonLabel,
+  WikidataPersonMedia,
+} from '../../sources/wikidata.ts';
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
@@ -110,9 +121,13 @@ export type PeopleInput = {
   readonly statewideWikidata?: ReadonlyMap<string, string>;
   /** Wikidata QID -> English Wikipedia title and Commons P18 files for statewide executives. */
   readonly executiveMedia?: ReadonlyMap<string, WikidataPersonMedia>;
+  /** Verified governor term entries for the state (`data/governor-terms.yaml`). */
+  readonly governorTerms?: readonly GovernorTermEntry[];
+  /** Wikidata QID -> English label and Wikipedia article for past governors not in Open States or Congress. */
+  readonly governorLabels?: ReadonlyMap<string, WikidataPersonLabel>;
 };
 
-/** The sources of the past holders of Congress and the legislature (D-1024). */
+/** The sources of the past holders of Congress, the legislature, and state governors. */
 export type HolderHistory = {
   /** The state's two-digit FIPS code, for the GEOIDs of past districts. */
   readonly stateFips: string;
@@ -123,6 +138,8 @@ export type HolderHistory = {
   readonly congressCheckedAt: string;
   /** Open States people with a past legislative role (`loadPastLegislators`). */
   readonly legislators: readonly PastLegislator[];
+  /** Open States people with a past governor role (`loadPastGovernors`). */
+  readonly pastGovernors?: readonly PastGovernor[];
   readonly openStatesCheckedAt: string;
   readonly openStatesCommit?: string;
   /** P8-23, as stage 7 computes it: `${year}|${layer}|${pastGeoid}` -> current district key. */
@@ -643,7 +660,7 @@ export function mapYearsOf(since: string, until: string): readonly number[] {
 const SENATE_CLASS = /-class-([123])$/;
 
 type PastRow = {
-  readonly typeId: 'us-house' | 'us-senate' | 'state-senate' | 'state-house';
+  readonly typeId: 'us-house' | 'us-senate' | 'state-senate' | 'state-house' | 'governor';
   readonly since: string | null;
   readonly until: string;
   readonly office: string | null;
@@ -657,6 +674,7 @@ const PAST_COUNT: Readonly<Record<PastRow['typeId'], string>> = {
   'us-senate': 'past_us_senate',
   'state-senate': 'past_state_senate',
   'state-house': 'past_state_house',
+  governor: 'past_governor',
 };
 
 /** The counts `pastHolders` adds to the stage's counts. */
@@ -666,6 +684,7 @@ export const PAST_COUNTS = [
   'past_us_senate',
   'past_state_senate',
   'past_state_house',
+  'past_governor',
   'past_no_office',
   'past_no_start',
   'past_person_unknown',
@@ -688,17 +707,21 @@ function personFromCongress(member: PastCongressMember, parties: PartiesFile): B
 }
 
 /**
- * The past holders of the state's seats in Congress and the legislature since 2017 (D-1024), one
- * officeholder row per term (a Congress term) or role (an Open States role) with `since` and
- * `until`, keyed `<office>|<person>|<since>`. The office is today's office of the seat:
- * a Senate seat by class; a House or legislative district only when P8-23's two-way 99% overlap
- * holds on every map the holding was held on. A holding with no office, or with no start date,
- * gives no row, but its person is kept so their votes and documents are. Adds to `people`.
+ * The past holders of the state's seats in Congress, the legislature, and the governorship since
+ * 2017, one officeholder row per term or role with `since` and `until`, keyed
+ * `<office>|<person>|<since>`. The office is today's office of the seat: a Senate seat by class;
+ * a House or legislative district only when two-way 99% overlap holds on every map the holding was
+ * held on; the governor office from stage 4's single statewide governor ref. Past governors come
+ * from Open States (`retired/`, `executive/`, `legislature/`) first, with verified governor terms
+ * filling remaining historical and handover spans and joining existing Congress or Open States
+ * identities strictly by ID. Adds to `people` and optional `enwikiTitles`.
  */
 export function pastHolders(
   input: PeopleInput,
-  history: HolderHistory,
+  history: HolderHistory | undefined,
   people: Map<string, BPerson>,
+  activeStatewide: readonly BOfficeholder[] = [],
+  enwikiTitles?: Map<string, string>,
 ): { officeholders: readonly BOfficeholder[]; counts: Record<string, number> } {
   const counts: Record<string, number> = Object.fromEntries(PAST_COUNTS.map((name) => [name, 0]));
   const add = (name: string) => {
@@ -708,7 +731,17 @@ export function pastHolders(
     (ref) => ref.origin === 's02-known' && ref.jurisdiction_key === 'state:' + input.state,
   );
   const stateKey = `state:${input.state}`;
-  const computed = new Set(history.overlapYears);
+  const governorOffice = (() => {
+    const found = input.officeRefs.filter(
+      (ref) =>
+        ref.origin === 's04-expand' &&
+        ref.jurisdiction_key === stateKey &&
+        ref.office_type_id === 'governor',
+    );
+    const [only] = found;
+    return only !== undefined && found.length === 1 && only.seats === 1 ? only.slug : null;
+  })();
+  const computed = new Set(history?.overlapYears ?? []);
   const senateOffice = (senateClass: 1 | 2 | 3 | null): string | null => {
     if (senateClass === null) return null;
     const found = refs.filter(
@@ -727,7 +760,7 @@ export function pastHolders(
     since: string | null,
     until: string,
   ): string | null => {
-    if (geoid === null || since === null) return null;
+    if (geoid === null || since === null || history === undefined) return null;
     const keys = new Set<string | undefined>();
     for (const year of mapYearsOf(since, until)) {
       keys.add(
@@ -747,7 +780,7 @@ export function pastHolders(
         : districtOffice(
             'us-house',
             'cd',
-            term.district === null || term.district < 0
+            term.district === null || term.district < 0 || history === undefined
               ? null
               : `${history.stateFips}${String(term.district).padStart(2, '0')}`,
             term.start,
@@ -760,74 +793,267 @@ export function pastHolders(
       office,
       sourceUrl: url,
       quote: `bioguide ${bioguide}, start ${term.start}, end ${term.end}`,
-      checkedAt: history.congressCheckedAt,
+      checkedAt: history?.congressCheckedAt ?? input.now.toISOString(),
     };
   };
 
   const rows: { personKey: string; row: PastRow }[] = [];
-  for (const member of history.currentMembers) {
-    const terms = pastTerms(member, true).filter((term) => term.state === input.state);
-    if (terms.length === 0) continue;
-    const personKey = `bioguide:${member.bioguide}`;
-    if (!people.has(personKey)) {
-      // A current member is a person of the state they serve today; their name is not in this file.
-      add('past_person_unknown');
-      continue;
+  if (history !== undefined) {
+    for (const member of history.currentMembers) {
+      const terms = pastTerms(member, true).filter((term) => term.state === input.state);
+      if (terms.length === 0) continue;
+      const personKey = `bioguide:${member.bioguide}`;
+      if (!people.has(personKey)) {
+        // A current member is a person of the state they serve today; their name is not in this file.
+        add('past_person_unknown');
+        continue;
+      }
+      for (const term of terms) {
+        rows.push({ personKey, row: congressRow(term, member.bioguide, LEGISLATORS_YAML_URL) });
+      }
     }
-    for (const term of terms) {
-      rows.push({ personKey, row: congressRow(term, member.bioguide, LEGISLATORS_YAML_URL) });
+    for (const member of history.pastMembers) {
+      const terms = pastTerms(member, false).filter((term) => term.state === input.state);
+      if (terms.length === 0) continue;
+      const person = personFromCongress(member, input.parties);
+      if (!people.has(person.source_key)) {
+        people.set(person.source_key, person);
+        add('past_people');
+      }
+      for (const term of terms) {
+        rows.push({
+          personKey: person.source_key,
+          row: congressRow(term, member.bioguide, LEGISLATORS_HISTORICAL_URL),
+        });
+      }
+    }
+    const mapper = mapperFor(input.state, history.stateFips);
+    for (const legislator of history.legislators) {
+      if (legislator.state !== input.state) continue;
+      const roles = pastLegislativeRoles(legislator, input.today);
+      if (roles.length === 0) continue;
+      // The archived profile's links need not still belong to this person.
+      const person = executivePerson({ ...legislator, links: [] }, input.parties);
+      if (!people.has(person.source_key)) {
+        people.set(person.source_key, person);
+        add('past_people');
+      }
+      const tree = history.openStatesCommit
+        ? OPENSTATES_PEOPLE_TREE.replace('/main/', '/' + history.openStatesCommit + '/')
+        : OPENSTATES_PEOPLE_TREE;
+      const url = `${tree}/${input.state.toLowerCase()}/${legislator.folder}`;
+      for (const role of roles) {
+        const until = role.endDate;
+        if (until === null) continue;
+        const lower = role.type.trim().toLowerCase() === 'lower';
+        const typeId = lower ? 'state-house' : 'state-senate';
+        const geoid =
+          role.district === undefined ? null : mapper(lower ? 'lower' : 'upper', role.district);
+        rows.push({
+          personKey: person.source_key,
+          row: {
+            typeId,
+            since: role.startDate,
+            until,
+            office: districtOffice(typeId, lower ? 'sldl' : 'sldu', geoid, role.startDate, until),
+            sourceUrl: url,
+            quote: `${legislator.id}, ${role.type} ${role.district ?? ''}, start_date ${role.startDate ?? ''}, end_date ${until}`,
+            checkedAt: history.openStatesCheckedAt,
+          },
+        });
+      }
     }
   }
-  for (const member of history.pastMembers) {
-    const terms = pastTerms(member, false).filter((term) => term.state === input.state);
-    if (terms.length === 0) continue;
-    const person = personFromCongress(member, input.parties);
-    if (!people.has(person.source_key)) {
-      people.set(person.source_key, person);
-      add('past_people');
+
+  // Past governors: ID-based cross-references so Congress members and Open States executives keep
+  // a single canonical person record instead of duplicating under wikidata:.
+  const congressByQid = new Map<string, { personKey: string; member?: PastCongressMember }>();
+  const congressByBioguide = new Map<string, { personKey: string; member?: PastCongressMember }>();
+  for (const src of input.knownSources) {
+    if (src.person_key.startsWith('bioguide:')) {
+      congressByBioguide.set(src.person_key.slice('bioguide:'.length), {
+        personKey: src.person_key,
+      });
+      if (src.wikidata_qid !== null) {
+        congressByQid.set(src.wikidata_qid, { personKey: src.person_key });
+      }
     }
-    for (const term of terms) {
-      rows.push({
+  }
+  for (const person of people.values()) {
+    if (person.source_key.startsWith('bioguide:')) {
+      congressByBioguide.set(person.source_key.slice('bioguide:'.length), {
         personKey: person.source_key,
-        row: congressRow(term, member.bioguide, LEGISLATORS_HISTORICAL_URL),
       });
     }
   }
-  const mapper = mapperFor(input.state, history.stateFips);
-  for (const legislator of history.legislators) {
-    if (legislator.state !== input.state) continue;
-    const roles = pastLegislativeRoles(legislator, input.today);
-    if (roles.length === 0) continue;
-    // The archived profile's links need not still belong to this person.
-    const person = executivePerson({ ...legislator, links: [] }, input.parties);
-    if (!people.has(person.source_key)) {
+  for (const member of history?.currentMembers ?? []) {
+    const key = `bioguide:${member.bioguide}`;
+    if (member.wikidata !== undefined && people.has(key) && !congressByQid.has(member.wikidata)) {
+      congressByQid.set(member.wikidata, { personKey: key });
+    }
+  }
+  for (const member of history?.pastMembers ?? []) {
+    const key = `bioguide:${member.bioguide}`;
+    if (!congressByBioguide.has(member.bioguide)) {
+      congressByBioguide.set(member.bioguide, { personKey: key, member });
+    }
+    if (member.ids.wikidata !== undefined && !congressByQid.has(member.ids.wikidata)) {
+      congressByQid.set(member.ids.wikidata, { personKey: key, member });
+    }
+  }
+
+  const openStatesByQid = new Map<string, string>();
+  const qidByOpenStates = new Map<string, string>();
+  for (const [ocdId, qid] of input.statewideWikidata ?? []) {
+    openStatesByQid.set(qid, ocdId);
+    qidByOpenStates.set(ocdId, qid);
+  }
+  const execByOcd = new Map<string, ExecutivePerson>();
+  for (const exec of [...input.executives, ...(history?.pastGovernors ?? [])]) {
+    if (exec.state !== input.state) continue;
+    if (!execByOcd.has(exec.id)) execByOcd.set(exec.id, exec);
+    if (exec.wikidataQid !== undefined) {
+      if (!openStatesByQid.has(exec.wikidataQid)) openStatesByQid.set(exec.wikidataQid, exec.id);
+      if (!qidByOpenStates.has(exec.id)) qidByOpenStates.set(exec.id, exec.wikidataQid);
+    }
+  }
+
+  const ensureCongressPerson = (found: {
+    personKey: string;
+    member?: PastCongressMember;
+  }): string | null => {
+    if (people.has(found.personKey)) return found.personKey;
+    if (found.member !== undefined) {
+      const person = personFromCongress(found.member, input.parties);
       people.set(person.source_key, person);
       add('past_people');
+      return person.source_key;
     }
-    const tree = history.openStatesCommit
-      ? OPENSTATES_PEOPLE_TREE.replace('/main/', '/' + history.openStatesCommit + '/')
-      : OPENSTATES_PEOPLE_TREE;
-    const url = `${tree}/${input.state.toLowerCase()}/${legislator.folder}`;
-    for (const role of roles) {
-      const until = role.endDate;
-      if (until === null) continue;
-      const lower = role.type.trim().toLowerCase() === 'lower';
-      const typeId = lower ? 'state-house' : 'state-senate';
-      const geoid =
-        role.district === undefined ? null : mapper(lower ? 'lower' : 'upper', role.district);
+    return null;
+  };
+
+  const stateGovernorTerms = (input.governorTerms ?? []).filter(
+    (entry) => entry.state === input.state,
+  );
+  const openStatesGovernorSpans: { since: string; until: string }[] = [];
+  const tree = history?.openStatesCommit
+    ? OPENSTATES_PEOPLE_TREE.replace('/main/', '/' + history.openStatesCommit + '/')
+    : OPENSTATES_PEOPLE_TREE;
+  const govCheckedAt = history?.openStatesCheckedAt ?? input.now.toISOString();
+
+  // Part A: past governors from the Open States tarball (`retired/`, `executive/`, `legislature/`).
+  for (const gov of history?.pastGovernors ?? []) {
+    if (gov.state !== input.state) continue;
+    const roles = pastGovernorRoles(gov, input.today, {
+      retired: gov.folder === 'retired',
+      includeEndedToday: true,
+    });
+    if (roles.length === 0) continue;
+    const spans = mergeGovernorRoleSpans(roles);
+    const govQid = gov.wikidataQid ?? qidByOpenStates.get(gov.id);
+    const congressMatch =
+      (gov.bioguideId !== undefined ? congressByBioguide.get(gov.bioguideId) : undefined) ??
+      (govQid !== undefined ? congressByQid.get(govQid) : undefined);
+    let personKey = congressMatch !== undefined ? ensureCongressPerson(congressMatch) : null;
+    if (personKey === null) {
+      const person = executivePerson({ ...gov, links: [] }, input.parties);
+      personKey = person.source_key;
+      if (!people.has(personKey)) {
+        people.set(personKey, person);
+        add('past_people');
+      }
+    }
+    const url = `${tree}/${input.state.toLowerCase()}/${gov.folder}`;
+    for (const span of spans) {
+      const checkedTerm =
+        govQid === undefined
+          ? undefined
+          : stateGovernorTerms.find(
+              (entry) =>
+                entry.person_id === govQid &&
+                entry.until !== null &&
+                Math.abs(dayNumber(entry.until) - dayNumber(span.until)) <=
+                  CITED_HANDOVER_TOLERANCE_DAYS,
+            );
+      const effectiveUntil = checkedTerm?.until ?? span.until;
+      if (effectiveUntil > input.today) continue;
+      if (span.since !== null && governorOffice !== null && span.since < effectiveUntil) {
+        openStatesGovernorSpans.push({ since: span.since, until: effectiveUntil });
+      }
       rows.push({
-        personKey: person.source_key,
+        personKey,
         row: {
-          typeId,
-          since: role.startDate,
-          until,
-          office: districtOffice(typeId, lower ? 'sldl' : 'sldu', geoid, role.startDate, until),
+          typeId: 'governor',
+          since: span.since,
+          until: effectiveUntil,
+          office: governorOffice,
           sourceUrl: url,
-          quote: `${legislator.id}, ${role.type} ${role.district ?? ''}, start_date ${role.startDate ?? ''}, end_date ${until}`,
-          checkedAt: history.openStatesCheckedAt,
+          quote: `${gov.id}, governor, start_date ${span.since ?? ''}, end_date ${effectiveUntil}`,
+          checkedAt: govCheckedAt,
         },
       });
     }
+  }
+
+  // Part B: verified governor terms table filling states and intervals Open States did not cover.
+  for (const term of stateGovernorTerms) {
+    const termUntil = term.until;
+    if (termUntil === null || termUntil > input.today) continue;
+    if (openStatesGovernorSpans.some((span) => span.since < termUntil && span.until > term.since)) {
+      continue;
+    }
+    let personKey: string | null = null;
+    const congressMatch = congressByQid.get(term.person_id);
+    if (congressMatch !== undefined) {
+      personKey = ensureCongressPerson(congressMatch);
+    }
+    if (personKey === null) {
+      const ocdId = openStatesByQid.get(term.person_id);
+      if (ocdId !== undefined) {
+        const key = `openstates:${ocdId}`;
+        if (people.has(key)) {
+          personKey = key;
+        } else {
+          const exec = execByOcd.get(ocdId);
+          if (exec !== undefined) {
+            const person = executivePerson({ ...exec, links: [] }, input.parties);
+            people.set(person.source_key, person);
+            add('past_people');
+            personKey = person.source_key;
+          }
+        }
+      }
+    }
+    if (personKey === null) {
+      const labelInfo = input.governorLabels?.get(term.person_id);
+      if (labelInfo !== undefined) {
+        const person = wikidataLabeledPerson(term.person_id, labelInfo.label);
+        if (!people.has(person.source_key)) {
+          people.set(person.source_key, person);
+          add('past_people');
+        }
+        if (labelInfo.enwikiTitle !== null && enwikiTitles !== undefined) {
+          enwikiTitles.set(person.source_key, labelInfo.enwikiTitle);
+        }
+        personKey = person.source_key;
+      }
+    }
+    if (personKey === null) {
+      add('past_person_unknown');
+      continue;
+    }
+    rows.push({
+      personKey,
+      row: {
+        typeId: 'governor',
+        since: term.since,
+        until: termUntil,
+        office: governorOffice,
+        sourceUrl: wikidataItemUrl(term.person_id),
+        quote: `${term.person_id}: position held ${term.position_id}, start time ${term.since}, end time ${termUntil}`,
+        checkedAt: govCheckedAt,
+      },
+    });
   }
 
   // Discard identical source lines, then withhold both sides of a disputed
@@ -836,6 +1062,7 @@ export function pastHolders(
   const placed = [...unique.values()].filter(
     ({ row }) => row.since !== null && row.office !== null,
   );
+  const allActive: readonly BOfficeholder[] = [...(history?.active ?? []), ...activeStatewide];
   const officeholders: BOfficeholder[] = [];
   for (const { personKey, row } of unique.values()) {
     if (row.since === null) {
@@ -847,12 +1074,14 @@ export function pastHolders(
       continue;
     }
     const since = row.since;
+    const endedTooLate =
+      row.typeId === 'governor' ? row.until > input.today : row.until >= input.today;
     if (
       !IsoDateSchema.safeParse(since).success ||
       !IsoDateSchema.safeParse(row.until).success ||
       since >= row.until ||
-      row.until >= input.today ||
-      history.active?.some(
+      endedTooLate ||
+      allActive.some(
         (h) =>
           h.office_key === row.office &&
           (h.since === null
@@ -862,7 +1091,10 @@ export function pastHolders(
       placed.some(
         (other) =>
           other.row !== row &&
-          (other.row.office === row.office || other.personKey === personKey) &&
+          (other.row.office === row.office ||
+            (other.personKey === personKey &&
+              row.typeId !== 'governor' &&
+              other.row.typeId !== 'governor')) &&
           other.row.since !== null &&
           other.row.since < row.until &&
           other.row.until > since,
@@ -1049,12 +1281,20 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     let matchedExecutive = false;
     if (role !== null) {
       const execSourceUrl = `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/executive`;
+      const stateGovTerms =
+        role === 'governor'
+          ? (input.governorTerms ?? []).filter((t) => t.state === input.state && t.until !== null)
+          : [];
       const resolveExecutive = (person: ExecutivePerson) => {
         const ordered = [...person.roles].sort((a, b) => {
           const left = a.startDate ?? '';
           const right = b.startDate ?? '';
           return left < right ? -1 : left > right ? 1 : 0;
         });
+        const personQid =
+          role === 'governor'
+            ? (person.wikidataQid ?? input.statewideWikidata?.get(person.id))
+            : undefined;
         let currentAt = -1;
         let currentEffectiveEnd: string | null = null;
         let holdAt = -1;
@@ -1066,12 +1306,26 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           if (executiveOfficeType(r.type) !== role) continue;
           if (r.startDate !== null && r.startDate > input.today) continue;
           const cited = citedHandoverForEnd(input, entry, r.endDate);
-          const effectiveEnd = cited?.date ?? r.endDate;
-          // When the template cites a start day, the outgoing term is current before that day
-          // and ended on or after it; otherwise the archive end_date is inclusive.
+          const checkedTerm =
+            cited === null && personQid !== undefined
+              ? stateGovTerms.find(
+                  (t) =>
+                    t.person_id === personQid &&
+                    t.until !== null &&
+                    (r.endDate === null
+                      ? r.startDate === null || r.startDate <= t.until
+                      : Math.abs(dayNumber(t.until) - dayNumber(r.endDate)) <=
+                        CITED_HANDOVER_TOLERANCE_DAYS),
+                )
+              : undefined;
+          const hasHandoverCutoff = cited !== null || checkedTerm !== undefined;
+          const effectiveEnd = cited?.date ?? checkedTerm?.until ?? r.endDate;
+          // When the template cites a start day or the verified governor table fixes a handover
+          // day, the outgoing term is current before that day and ended on or after it; otherwise
+          // the archive end_date is inclusive.
           if (
             effectiveEnd === null ||
-            (cited !== null ? input.today < effectiveEnd : effectiveEnd >= input.today)
+            (hasHandoverCutoff ? input.today < effectiveEnd : effectiveEnd >= input.today)
           ) {
             currentAt = i;
             // Preserve the archive end_date on current rows so holderDates still checks
@@ -1086,12 +1340,21 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
             if (holdEndDate === null || effectiveEnd >= holdEndDate) {
               holdAt = i;
               holdEndDate = effectiveEnd;
-              holdMeta = cited?.meta ?? {
-                source_url: execSourceUrl,
-                quote: `${person.id}, end_date ${effectiveEnd}`,
-                confidence: 'medium',
-                checked_at: input.now.toISOString(),
-              };
+              holdMeta =
+                cited?.meta ??
+                (checkedTerm !== undefined
+                  ? {
+                      source_url: wikidataItemUrl(checkedTerm.person_id),
+                      quote: `${checkedTerm.person_id}: position held ${checkedTerm.position_id}, start time ${checkedTerm.since}, end time ${effectiveEnd}`,
+                      confidence: 'medium',
+                      checked_at: input.now.toISOString(),
+                    }
+                  : {
+                      source_url: execSourceUrl,
+                      quote: `${person.id}, end_date ${effectiveEnd}`,
+                      confidence: 'medium',
+                      checked_at: input.now.toISOString(),
+                    });
             }
           }
         }
@@ -1478,10 +1741,20 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     counts[name] = (counts[name] ?? 0) + value;
   }
 
-  // The past holders since 2017 (D-1024), after the rosters so that no past row is read as a
-  // holder of today's seat.
-  if (input.history !== undefined) {
-    const past = pastHolders(input, input.history, people);
+  // The past holders since 2017, after the rosters so that no past row is read as a holder of
+  // today's seat.
+  if (input.history !== undefined || (input.governorTerms?.length ?? 0) > 0) {
+    const pastEnwikiTitles = new Map<string, string>();
+    const past = pastHolders(
+      input,
+      input.history,
+      people,
+      [...officeholders.values()],
+      pastEnwikiTitles,
+    );
+    for (const [personKey, title] of pastEnwikiTitles) {
+      addCandidateTitles(personKey, [title]);
+    }
     for (const row of past.officeholders) {
       if (!officeholders.has(row.source_key)) {
         officeholders.set(row.source_key, row);
@@ -1506,6 +1779,12 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     const key = `openstates:${legislator.id}`;
     if ((legislator.otherNames?.length ?? 0) > 0 && people.has(key) && !extraNames.has(key)) {
       extraNames.set(key, [...(legislator.otherNames ?? [])]);
+    }
+  }
+  for (const gov of input.history?.pastGovernors ?? []) {
+    const key = `openstates:${gov.id}`;
+    if ((gov.otherNames?.length ?? 0) > 0 && people.has(key) && !extraNames.has(key)) {
+      extraNames.set(key, [...(gov.otherNames ?? [])]);
     }
   }
   for (const muni of input.municipalities ?? []) {

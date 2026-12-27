@@ -18,7 +18,7 @@ import {
   presentLobbyingGroup,
   presentLobbyingRowDetail,
   presentMoneyRowDetail,
-  presentMoneySources,
+  presentPeriodSources,
   presentSpendingRowDetail,
 } from '@/ui/present/present-funding';
 import type {
@@ -37,7 +37,11 @@ import {
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
-import { FUNDING_TEST_IDS, REPORT_SHEET_TEST_ID } from '../components/funding-ids';
+import {
+  FUNDING_TEST_IDS,
+  REPORT_SHEET_TEST_ID,
+  SOURCES_METHOD_HREF,
+} from '../components/funding-ids';
 import { FundingLoading, SECTION } from '../components/funding-section-loading';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
@@ -48,9 +52,6 @@ import { allKey, historyOf, levelOf } from '../view-models/funding-section.build
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
-
-/** Where the page that says how things are counted says how donors are grouped. */
-const SOURCES_METHOD_HREF = '/how-we-count#sources';
 
 /**
  * The detail that is shown: a money row's, a payment's or a lobbying report's, by the key of its
@@ -226,11 +227,20 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   const sources =
     period === null || period.coverageLine !== null
       ? { props: null, dropped: 0 }
-      : presentMoneySources(sentOrNull(period.sourceLines), funding, ctx, {
-          methodHref: SOURCES_METHOD_HREF,
-          receipt: period.sources,
-          testID: FUNDING_DEPTH_TEST_IDS.sources,
-        });
+      : presentPeriodSources(
+          {
+            individuals: sentOrNull(period.sourceLines),
+            withheld: sentOrNull(period.sourcesWithheld),
+            committees: sentOrNull(period.committeeSourceLines),
+          },
+          funding,
+          ctx,
+          {
+            methodHref: SOURCES_METHOD_HREF,
+            receipt: period.sources,
+            testID: FUNDING_DEPTH_TEST_IDS.sources,
+          },
+        );
   // The reports filed with the state about the person belong to the scope, not to a period.
   const lobbying = presentLobbyingGroup(money.lobbying, funding, ctx, {
     onOpenRow: (key) => {
@@ -275,6 +285,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       days: daysOf(cycle),
       defaultCycle: money.defaultCycle,
       stateSummary: money.stateSummary,
+      cash: sentOrNull(money.cash),
       asFiled: money.asFiled,
       stateSiteUrl: money.stateSiteUrl,
       focusedRowKey: landingKey ?? firstTopicRowKey,

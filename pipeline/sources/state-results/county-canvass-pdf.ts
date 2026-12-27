@@ -666,7 +666,7 @@ const DATE_LINE_RE =
   /^(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/iu;
 
 const ELECTION_HEADER_LINE_RE =
-  /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass))?|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+Election.*)$/iu;
+  /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+Election.*)$/iu;
 
 const COLUMN_HEADER_RE =
   /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total|VOTE\s*%|Vote\s*%|Pct\.?|%|Election\s+Day|Early\s+Voting|Absentee|Mail(?:-In)?|Provisional|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
@@ -2242,6 +2242,36 @@ function normalizeCountyKey(county: string): string {
 }
 
 /**
+ * Canonical candidate matching key across counties: folds case, strips punctuation noise such as
+ * periods after middle initials, and collapses whitespace so `"DENNIS CRAFT"` (Madison) and
+ * `"Dennis Craft"` (St. Clair) sum together instead of splitting votes.
+ */
+function normalizeCandidateMatchKey(name: string): string {
+  return name
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[.'",]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function isMixedCaseName(name: string): boolean {
+  return /[A-Z]/u.test(name) && /[a-z]/u.test(name);
+}
+
+/** Prefers mixed-case display names over ALL-CAPS or all-lowercase variants, then longer/first. */
+function choosePreferredCandidateName(current: string, incoming: string): string {
+  const curMixed = isMixedCaseName(current);
+  const incMixed = isMixedCaseName(incoming);
+  if (incMixed && !curMixed) return incoming;
+  if (curMixed && !incMixed) return current;
+  if (incoming.length !== current.length) {
+    return incoming.length > current.length ? incoming : current;
+  }
+  return incoming < current ? incoming : current;
+}
+
+/**
  * Holds multi-county district contest tallies until every participating county for an election
  * date has reported, then sums candidate votes and write-in totals into one complete tally.
  * Rejects duplicate county submissions for the same contest to prevent double counting.
@@ -2348,6 +2378,21 @@ export class CrossCountyContestAggregator {
     if (first === undefined) {
       throw new Error(`cross-county contest "${contestKey}" has no county parts`);
     }
+    const canonicalNames = new Map<string, string>();
+    for (const part of parts) {
+      for (const candidate of part.candidates) {
+        const cleaned = cleanCell(candidate.name);
+        if (cleaned === '') continue;
+        const matchKey = normalizeCandidateMatchKey(cleaned);
+        if (matchKey === '') continue;
+        const existing = canonicalNames.get(matchKey);
+        canonicalNames.set(
+          matchKey,
+          existing === undefined ? cleaned : choosePreferredCandidateName(existing, cleaned),
+        );
+      }
+    }
+
     const acc = new ContestAccumulator(entry.canonicalContestName ?? first.contestName, {
       districtText: entry.districtText ?? first.districtText,
       partyText: first.partyText,
@@ -2355,9 +2400,12 @@ export class CrossCountyContestAggregator {
     });
     for (const part of parts) {
       for (const candidate of part.candidates) {
+        const cleaned = cleanCell(candidate.name);
+        const matchKey = normalizeCandidateMatchKey(cleaned);
+        const canonical = canonicalNames.get(matchKey) ?? cleaned;
         acc.add({
-          choice: candidate.name,
-          namedWriteIn: candidate.writeIn ? candidate.name : null,
+          choice: canonical,
+          namedWriteIn: candidate.writeIn ? canonical : null,
           partyText: candidate.partyText,
           votes: candidate.votes,
           place: null,
@@ -2392,12 +2440,14 @@ export class CrossCountyContestAggregator {
 
 /**
  * Computes a deterministic non-write-in candidate signature so multi-county contest parts with
- * inconsistent county-specific titles can be matched across county files before summing.
+ * inconsistent county-specific titles or candidate casing can be matched across county files
+ * before summing.
  */
 export function contestCandidateSignature(tally: ContestTally): string {
   return tally.candidates
     .filter((c) => !c.writeIn)
-    .map((c) => c.name.trim().toLowerCase().replace(/\s+/gu, ' '))
+    .map((c) => normalizeCandidateMatchKey(c.name))
+    .filter((k) => k !== '')
     .sort()
     .join('\n');
 }

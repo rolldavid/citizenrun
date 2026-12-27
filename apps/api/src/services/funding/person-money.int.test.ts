@@ -370,8 +370,10 @@ describe("a period's sources", () => {
           { code: 'naics-11', kind: 'industry', name: industry.name, cents: 900, shareBp: 7200 },
         ],
         smallerCents: 350,
+        smallerShareBp: 2800,
         smallerIncludesNotClassified: false,
         notClassifiedCents: 0,
+        notClassifiedShareBp: 0,
         classifiedShareBp: 10_000,
         agreement: 'no_second_source',
         secondSourceCents: null,
@@ -391,8 +393,10 @@ describe("a period's sources", () => {
           },
         ],
         smallerCents: null,
+        smallerShareBp: null,
         smallerIncludesNotClassified: false,
         notClassifiedCents: 0,
+        notClassifiedShareBp: 0,
         classifiedShareBp: 10_000,
         agreement: 'agrees',
         secondSourceCents: 4_010,
@@ -521,10 +525,10 @@ describe('a state scope and a Form 3L row, service level', () => {
     const before = await read(m.race.candidateB.id);
     expect(before.periods.map((p) => p.totalsCheck)).toEqual([null]);
 
-    // The summary states 1% more than the itemised rows: stored as a conflict, sent as filed.
+    // The summary states far more than the itemised rows: stored as a conflict, sent as filed.
     await db.execute(
       sql`update money_person_cycles
-          set second_source_cents = 505000, second_source_url = ${summaryUrl},
+          set second_source_cents = 5050000, second_source_url = ${summaryUrl},
               totals_agreement = 'conflict'
           where person_id = ${m.race.candidateB.id}::uuid and scope = 'ZZ'`,
     );
@@ -533,7 +537,7 @@ describe('a state scope and a Form 3L row, service level', () => {
     expect(period?.totalsCheck).toEqual({
       agreement: 'conflict',
       rowsCents: 500_000,
-      secondSourceCents: 505_000,
+      secondSourceCents: 5_050_000,
       secondSourceUrl: summaryUrl,
       line: {
         template: 'money.totals_conflict',
@@ -541,7 +545,7 @@ describe('a state scope and a Form 3L row, service level', () => {
           name: 'Fixture Candidate B',
           agency: 'Fixture State Ethics Agency',
           rowsCents: 500_000,
-          secondSourceCents: 505_000,
+          secondSourceCents: 5_050_000,
           from: '2023-01-01',
           to: '2024-12-31',
         },
@@ -561,7 +565,8 @@ describe('a state scope and a Form 3L row, service level', () => {
     expect(agrees.periods[0]?.totalsCheck).toMatchObject({
       agreement: 'agrees',
       rowsCents: 500_000,
-      secondSourceCents: 500_400,
+      // A few people's gifts may be all that parts the two, so only one is given.
+      secondSourceCents: null,
       line: null,
     });
     const unknownAgency = await buildPersonMoney(
@@ -576,7 +581,7 @@ describe('a state scope and a Form 3L row, service level', () => {
     }
     expect(unknownAgency.periods[0]?.totalsCheck).toMatchObject({
       agreement: 'conflict',
-      secondSourceCents: 505_000,
+      secondSourceCents: 5_050_000,
       line: null,
     });
 
