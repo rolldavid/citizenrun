@@ -36212,7 +36212,7 @@
 
 - id: ak-dcra-city-councils
   kind: crawl_host
-  name: Alaska elected officials, city councils
+  name: Alaska elected officials, city councils, borough assemblies, and mayors
   publisher: Alaska Division of Community and Regional Affairs
   url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/0
   terms_url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/info/iteminfo
@@ -36224,7 +36224,7 @@
   ci_status: unknown
   state: AK
   hosts: [maps.commerce.alaska.gov]
-  notes: 'The division attributes this directory to the Alaska Municipal League. Read the public layer in memory without geometry or contacts. Only complete at-large general-law councils from the December 9, 2026 update qualify. Require the current city, seat count, title and staggered years. No assembly, mayoral, school or historic assignments. Require review within 90 days of that update.'
+  notes: 'The division attributes this directory to the Alaska Municipal League. Reads public MapServer layers 0 (city councils and borough assemblies), 7 (borough mayors), and 8 (city mayors) in memory without geometry or contacts. Retains running terms by TermEnds year, maps unified and inverted borough entities to their Census units, places elected mayors on their mayor offices, and seats second-class city mayors on free council seats with role Mayor under AS 29.20.230(b).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

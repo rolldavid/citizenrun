@@ -8461,6 +8461,7 @@ async function runRosters(
           .map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
+      listed,
       log: ctx.log,
     });
     counts['ak_councils_supplemental'] = found.length;
