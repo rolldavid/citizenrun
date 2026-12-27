@@ -274,6 +274,7 @@ function studio(
     plateOptions: viewed === null ? [] : slidePlatesFor(background),
     canAddBox: viewed !== null && roomFor('text', viewed.boxes) > 0,
     canAddSticker: viewed !== null && roomFor('sticker', viewed.boxes) > 0,
+    recentEmojis: [],
     arrivedId: null,
     canAddSlide: stage !== 'details' && video === null && slides.length < LIMITS.photosPerPost,
     textCount: count < 320 ? null : { count, max: LIMITS.slideBoxChars },

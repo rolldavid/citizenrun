@@ -116,7 +116,7 @@ function endTyping(doc: StudioDoc): StudioDoc {
 }
 
 function clearSelection(doc: StudioDoc): StudioDoc {
-  return withUi(endTyping(doc), { boxId: null, positionOpen: false, arrivedId: null });
+  return withUi(endTyping(doc), { boxId: null, positionOpen: false });
 }
 
 /** The middle of the slide, or a place under it where another box has the middle. */
@@ -273,7 +273,7 @@ export function studioReducer(doc: StudioDoc, event: StudioEvent, fit: FitBox): 
   switch (event.type) {
     case 'viewSlide':
       if (!doc.media.some((item) => item.id === event.id)) return doc;
-      return withUi(clearSelection(doc), { slideId: event.id });
+      return withUi(clearSelection(doc), { slideId: event.id, arrivedId: null });
     case 'moveSlide':
       return moveSlide(doc, event.id, event.to);
     case 'background':
@@ -311,9 +311,13 @@ export function studioReducer(doc: StudioDoc, event: StudioEvent, fit: FitBox): 
     case 'togglePosition':
       return withUi(doc, { positionOpen: !doc.ui.positionOpen && doc.ui.boxId !== null });
     case 'leaveEditor':
-      return clearSelection(doc);
+      return withUi(clearSelection(doc), { arrivedId: null });
     case 'stopAt':
-      return withUi(clearSelection(doc), { slideId: event.slideId, notice: event.notice });
+      return withUi(clearSelection(doc), {
+        slideId: event.slideId,
+        notice: event.notice,
+        arrivedId: null,
+      });
     case 'refit':
       return refit(doc, fit);
     case 'dismissNotice':

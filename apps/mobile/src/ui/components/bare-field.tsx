@@ -96,7 +96,8 @@ export function BareField({
         AS_DRAWN,
         style,
         { color },
-        value === '' ? { opacity: opacity.studioPlaceholder } : null,
+        // The caret alone, with no words to stand back, is as clear as the letters will be.
+        value === '' && placeholder !== '' ? { opacity: opacity.studioPlaceholder } : null,
       ]}
       testID={testID}
     />

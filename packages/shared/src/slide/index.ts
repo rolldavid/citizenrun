@@ -8,3 +8,4 @@ export type { SlideBox, SlideDesign, SlideItem, SlideSticker } from '../schemas/
 export * from './items.ts';
 export * from '../design/slide.ts';
 export * from '../design/slide-fonts.ts';
+export * from './emoji.ts';

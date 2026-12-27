@@ -1,5 +1,5 @@
 import { SLIDE, slideBoxSize, STUDIO_SCALE } from '@citizenrun/cards/slide';
-import { SLIDE_WRAP } from '@citizenrun/shared/slide';
+import { isSlideSticker, SLIDE_WRAP } from '@citizenrun/shared/slide';
 import type { SlideBox } from '@citizenrun/shared/slide';
 import type { TFunction } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef } from 'react';
@@ -32,6 +32,16 @@ const TURN = 5;
 const PERCENT = 100;
 const MIDDLE = 0.5;
 
+/** A box at another size: its lines grow with its words, so they stay as they are. */
+export function sized(box: StudioBox, to: number): Partial<SlideBox> {
+  const ranged = Math.min(Math.max(to, STUDIO_SCALE.min), STUDIO_SCALE.max);
+  if (isSlideSticker(box)) return { scale: ranged };
+  const least = (box.scale * SLIDE_WRAP.min) / box.wrap;
+  const most = (box.scale * SLIDE_WRAP.max) / box.wrap;
+  const scale = Math.min(Math.max(ranged, least), most);
+  return { scale, wrap: box.wrap * (scale / box.scale) };
+}
+
 /** What a step changes of a box. */
 export function boxAfterStep(box: StudioBox, step: StepName, large: boolean): Partial<SlideBox> {
   const move = large ? MOVE.large : MOVE.small;
@@ -45,20 +55,22 @@ export function boxAfterStep(box: StudioBox, step: StepName, large: boolean): Pa
     case 'moveDown':
       return { y: box.y + move };
     case 'smaller':
-      return { scale: Math.max(box.scale / GROW, STUDIO_SCALE.min) };
+      return sized(box, box.scale / GROW);
     case 'larger':
-      return { scale: Math.min(box.scale * GROW, STUDIO_SCALE.max) };
+      return sized(box, box.scale * GROW);
     case 'turnLeft':
       return { rotation: (Math.ceil(box.rotation / TURN) - 1) * TURN };
     case 'turnRight':
       return { rotation: (Math.floor(box.rotation / TURN) + 1) * TURN };
     case 'narrower': {
+      if (isSlideSticker(box)) return {};
       // From the width its words take, so that the first step shows even where a line may be wider.
       const words = slideBoxSize(box).width - 2 * SLIDE.padding.x * box.scale;
       return { wrap: Math.max(Math.min(box.wrap, words) / GROW, SLIDE_WRAP.min) };
     }
     case 'wider':
-      return { wrap: Math.min(box.wrap * GROW, SLIDE_WRAP.max) };
+      if (isSlideSticker(box)) return {};
+      return { wrap: Math.min(box.wrap * GROW, Math.max(SLIDE_WRAP.default, box.wrap)) };
     case 'centre':
       return { x: MIDDLE, y: MIDDLE };
     case 'straighten':
@@ -89,7 +101,9 @@ export function stepWords(box: StudioBox, step: StepName, t: TFunction): string 
       return t('post:studio.announce.turn', { degrees: Math.round(box.rotation) });
     case 'narrower':
     case 'wider':
-      return t('post:studio.announce.width', { percent: percent(box.wrap / SLIDE_WRAP.max) });
+      return t('post:studio.announce.width', {
+        percent: isSlideSticker(box) ? PERCENT : percent(box.wrap / SLIDE_WRAP.default),
+      });
   }
 }
 

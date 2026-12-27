@@ -25,7 +25,7 @@ function atLimit(): void {
 }
 
 /** The picture at the start of a result's row; the row's words name it. */
-function leadingOf(result: TagResult): ReactElement {
+export function leadingOf(result: TagResult): ReactElement {
   switch (result.kind) {
     case 'office':
       return (

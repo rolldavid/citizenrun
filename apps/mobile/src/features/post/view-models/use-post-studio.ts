@@ -1,10 +1,11 @@
 import { LIMITS } from '@citizenrun/shared';
 import { isSlideSticker, slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
 import type { SlideBackgroundId, SlideFontId, SlideStickerId } from '@citizenrun/shared/slide';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { slideImage } from '@/platform/slide-image';
+import { storage } from '@/platform/storage';
 
 import { loadSlideKit, slideKit } from '../data/slide-kit';
 
@@ -27,6 +28,8 @@ const NEW_SLIDE: { background: SlideBackgroundId; font: SlideFontId } = {
 };
 /** The length from which a box's count is shown. */
 const COUNT_FROM = 320;
+/** How many of the emojis chosen last are kept: two rows of a narrow phone. */
+const RECENT_EMOJIS = 14;
 
 const STAGES = { pick: 'start', crop: 'edit', details: 'details' } as const;
 
@@ -132,6 +135,16 @@ export function usePostStudio(input: PostStudioInput): {
     return true;
   }, [busy, edit, live]);
 
+  const [recentEmojis, setRecentEmojis] = useState<readonly string[]>(
+    () => storage.get('emoji.recent') ?? [],
+  );
+  const keepEmoji = useCallback((emoji: string) => {
+    const kept = storage.get('emoji.recent') ?? [];
+    const next = [emoji, ...kept.filter((one) => one !== emoji)].slice(0, RECENT_EMOJIS);
+    storage.set('emoji.recent', next);
+    setRecentEmojis(next);
+  }, []);
+
   const actions = useMemo(
     () =>
       ({
@@ -167,6 +180,7 @@ export function usePostStudio(input: PostStudioInput): {
         },
         onAddSticker: (sticker: SlideStickerId, text: string) => {
           edit({ type: 'addSticker', id: nextId('box'), sticker, text });
+          if (sticker === 'emoji') keepEmoji(text);
         },
         onAddTagSticker: (resultId: string) => {
           const tag = tagFor(resultId);
@@ -199,7 +213,7 @@ export function usePostStudio(input: PostStudioInput): {
         },
         CaptureHost: slideImage.Host,
       }) satisfies Partial<PostStudio>,
-    [busy, edit, live, nextId, onAddPhotos, onStartText, send, tagFor],
+    [busy, edit, keepEmoji, live, nextId, onAddPhotos, onStartText, send, tagFor],
   );
   const onUndo = useCallback(() => {
     const removed = liveUi.current.undo?.box;
@@ -232,6 +246,7 @@ export function usePostStudio(input: PostStudioInput): {
       plateOptions: viewed === null ? [] : slidePlatesFor(background ?? null),
       canAddBox: viewed !== null && roomFor('text', boxes) > 0,
       canAddSticker: viewed !== null && roomFor('sticker', boxes) > 0,
+      recentEmojis,
       arrivedId: ui.arrivedId,
       canAddSlide: stage !== 'details' && video === null && media.length < LIMITS.photosPerPost,
       textCount: count < COUNT_FROM ? null : { count, max: LIMITS.slideBoxChars },
@@ -245,7 +260,7 @@ export function usePostStudio(input: PostStudioInput): {
             },
       notice: ui.notice ?? (failure === 'too_many_photos' ? 'slideLimit' : null),
     };
-  }, [actions, author, failure, media, onUndo, stage, ui]);
+  }, [actions, author, failure, media, onUndo, recentEmojis, stage, ui]);
 
   return { studio, edit, readyForNext };
 }

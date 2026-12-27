@@ -1,28 +1,25 @@
 import { SceneDrawing } from '@citizenrun/cards/slide';
 import type { TFunction } from '@citizenrun/shared';
 import type { SlideBackgroundId, SlideBox, SlideFontId } from '@citizenrun/shared/slide';
-import { useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
-import type { HostInstance, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { PostStudioViewModel } from '@/features/post/view-models/create.types';
 import { newStudioBox } from '@/features/post/view-models/slide-draft';
-import { Button } from '@/ui/components/button';
 import { Icon } from '@/ui/components/icon';
-import { Menu } from '@/ui/components/menu';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
+import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { opacity, radius, rule, size, space, z } from '@/ui/tokens';
 
+import type { CaptureMode } from '../create-notice';
 import { isPaused, presentChoose } from '../present-create';
 import { SlidePicture } from './slide-picture';
 import { backgroundName, fontName } from './studio-words';
-
-/** What the camera is opened for. */
-export type CaptureMode = 'photo' | 'video';
 
 // The fan of the start card, in points of its own box.
 const FAN = {
@@ -34,8 +31,8 @@ const FAN = {
   sideLeft: 6,
   turn: 12,
 };
-/** On a phone the card is shorter, and so is its fan. */
-const FAN_SMALL = 0.56;
+/** On a phone the card is narrower, and so is its fan. */
+const FAN_SMALL = 0.72;
 
 const TILE: ViewStyle = { position: 'absolute', overflow: 'hidden', borderRadius: radius.tile };
 const PLAY_PLACE: ViewStyle = {
@@ -105,103 +102,145 @@ const CARD: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: radius.card,
+  borderWidth: rule.hairline,
+  overflow: 'hidden',
 };
-const CARD_WORDS: ViewStyle = { alignItems: 'center', gap: space.x1 };
-const CARD_BUTTONS: ViewStyle = { alignItems: 'center', gap: space.x2 };
+const ROW: ViewStyle = { flex: 1, flexDirection: 'row', gap: space.x2, minHeight: 0 };
+const WIDE: ViewStyle = { flex: 1, minWidth: 0 };
+// Drawn as the app's own button is: the whole card is what is pressed.
+const PILL: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  maxWidth: '100%',
+  minHeight: size.target,
+  borderRadius: radius.control,
+  paddingVertical: space.x2,
+  paddingHorizontal: space.x4,
+};
+const PILL_WORDS: ViewStyle = { flexShrink: 1 };
+const CAMERA: ViewStyle = { width: size.studioPreview, gap: space.x2 };
+const CAMERA_CARD: ViewStyle = { ...CARD, flex: 1, gap: space.x2, padding: space.x2 };
 
 export type StartCardProps = {
   vm: PostStudioViewModel;
-  /** 'stage': a card the size of the slide it will be. 'well', 'card': as tall as what it holds. */
-  form: 'stage' | 'well' | 'card';
-  stage?: { width: number; height: number };
+  /** The least height of the card. It takes what its place has to spare. */
+  least: number;
+  /** True where the drawing has the room to stand at its full size. */
+  large: boolean;
   onMode: (mode: CaptureMode) => void;
   t: TFunction;
 };
 
-/** C-StartCard: where photos or a video come from. A file can be dropped anywhere, not only here. */
-export function StartCard({ vm, form, stage, onMode, t }: StartCardProps): JSX.Element {
+/** The words of the one thing to press, as a button of the app is drawn. */
+function Choose({ choose }: { choose: ReturnType<typeof presentChoose> }): JSX.Element {
   const theme = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const camera = useRef<HostInstance | null>(null);
-  const choose = presentChoose(vm, t);
-  const capture = vm.capabilities.capture && !isPaused(vm.flags);
-  const small = form === 'card';
-  const take = (mode: CaptureMode) => (): void => {
-    onMode(mode);
-    vm.onCapture(mode);
-  };
-  const ground: ViewStyle =
-    form === 'well'
-      ? { backgroundColor: theme.color.well, padding: space.x8, minHeight: size.studioStartCard }
-      : {
-          backgroundColor: theme.color.surface,
-          padding: small ? space.x6 : space.x8,
-          ...elevationStyle(theme.name, 'card'),
-        };
+  const { label, disabled, busy } = choose;
+  const pulse = usePulse(busy, 'held');
+  const tone = disabled ? 'disabled' : 'onBrand';
   return (
-    <View
-      style={[CARD, ground, { gap: small ? space.x4 : space.x6 }, stage ?? null]}
-      testID="post.start-card"
+    <Animated.View
+      style={[
+        PILL,
+        { backgroundColor: disabled ? theme.color.disabledBg : theme.color.brand },
+        pulse,
+      ]}
     >
-      <Fan small={small} t={t} />
-      <View style={CARD_WORDS}>
-        <Text role="heading" heading={2} align="center">
-          {vm.capabilities.drop && vm.presentation === 'dialog'
-            ? t('post:create.dropTitle')
-            : t('post:studio.startTitle')}
-        </Text>
-        <Text role="caption" tone="secondary" align="center">
-          {t('post:create.dropHelper')}
+      <Icon name="image" size="medium" tone={tone} />
+      <View style={PILL_WORDS}>
+        <Text role="label" tone={tone}>
+          {label}
         </Text>
       </View>
-      <View style={CARD_BUTTONS}>
-        <Button
-          variant="primary"
-          icon="image"
+    </Animated.View>
+  );
+}
+
+/**
+ * C-StartCard: where photos or a video come from. The whole card opens the chooser, and the camera
+ * stands beside it where there is one. A file can be dropped anywhere, not only here.
+ */
+export function StartCard({ vm, least, large, onMode, t }: StartCardProps): JSX.Element {
+  const theme = useTheme();
+  const choose = presentChoose(vm, t);
+  const capture = vm.capabilities.capture && !isPaused(vm.flags);
+  const edge = { borderColor: theme.color.ruleSoft, backgroundColor: theme.color.surface };
+  const cameras = [
+    {
+      mode: 'photo',
+      icon: 'camera',
+      label: t('post:create.takePhoto'),
+      word: t('post:create.capturePhoto'),
+      testID: 'post.capture',
+    },
+    {
+      mode: 'video',
+      icon: 'play',
+      label: t('post:create.takeVideo'),
+      word: t('post:create.captureVideo'),
+      testID: 'post.capture-video',
+    },
+  ] as const;
+  return (
+    <View style={[ROW, { minHeight: least }]} testID="post.start-card">
+      <View style={WIDE}>
+        <Pressable
+          role="button"
           label={choose.label}
+          radius={radius.card}
+          stretch={true}
           disabled={choose.disabled}
-          busy={choose.busy}
+          state={{ busy: choose.busy }}
           // The press itself opens the chooser: a browser opens one for nothing later than that.
           onPress={vm.onChoose}
           testID="post.file-input"
-        />
-        {capture ? (
-          <View ref={camera} collapsable={false}>
-            <Button
-              variant="secondary"
-              icon="camera"
-              label={t('post:create.capture')}
-              onPress={() => {
-                setMenuOpen(true);
-              }}
-              testID="post.capture"
-            />
-          </View>
-        ) : null}
+        >
+          {({ hovered }) => (
+            <View
+              style={[
+                CARD,
+                edge,
+                hovered && !choose.disabled ? { borderColor: theme.color.rule } : null,
+                { flex: 1, gap: large ? space.x6 : space.x4, padding: space.x4 },
+              ]}
+            >
+              <Fan small={!large} t={t} />
+              {vm.capabilities.drop && vm.presentation === 'dialog' && !choose.disabled ? (
+                <Text role="heading" align="center">
+                  {t('post:create.dropTitle')}
+                </Text>
+              ) : null}
+              <Choose choose={choose} />
+            </View>
+          )}
+        </Pressable>
       </View>
-      <Menu
-        open={menuOpen}
-        onClose={() => {
-          setMenuOpen(false);
-        }}
-        anchor={camera}
-        items={[
-          {
-            id: 'photo',
-            label: t('post:create.capturePhoto'),
-            icon: 'camera',
-            onSelect: take('photo'),
-          },
-          {
-            id: 'video',
-            label: t('post:create.captureVideo'),
-            icon: 'play',
-            onSelect: take('video'),
-          },
-        ]}
-        label={t('post:create.capture')}
-        testID="post.capture-menu"
-      />
+      {capture ? (
+        <View style={CAMERA}>
+          {cameras.map(({ mode, icon, label, word, testID }) => (
+            <View key={mode} style={WIDE}>
+              <Pressable
+                role="button"
+                label={label}
+                radius={radius.card}
+                stretch={true}
+                onPress={() => {
+                  onMode(mode);
+                  vm.onCapture(mode);
+                }}
+                testID={testID}
+              >
+                <View style={[CAMERA_CARD, edge]}>
+                  <Icon name={icon} size="standard" />
+                  <Text role="label" align="center">
+                    {word}
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -281,7 +320,7 @@ export function Starters({
 }): JSX.Element {
   const theme = useTheme();
   const tile = Math.floor((width - (columns - 1) * gap) / columns);
-  const corner = columns === 2 ? radius.row : radius.tile;
+  const corner = radius.row;
   const paused = isPaused(vm.flags);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }} testID="post.starter">
@@ -372,7 +411,7 @@ export function DropOverlay({ corner, t }: { corner: number; t: TFunction }): JS
   );
 }
 
-const STARTS: ViewStyle = { gap: space.x2 + space.pip };
+const STARTS: ViewStyle = { gap: space.x3 };
 
 /** The words before the starters, and the starters. */
 export function StarterSection({
@@ -384,7 +423,7 @@ export function StarterSection({
 }): JSX.Element {
   return (
     <View style={STARTS}>
-      <Text role="eyebrow" tone="brand" heading={3}>
+      <Text role="label" tone="secondary" heading={2}>
         {t('post:studio.startWords')}
       </Text>
       {children}

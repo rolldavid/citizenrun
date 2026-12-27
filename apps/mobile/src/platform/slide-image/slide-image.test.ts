@@ -100,7 +100,10 @@ describe('the painter on the web', () => {
     vi.stubGlobal(
       'Path2D',
       class {
-        constructor(readonly d: string) {}
+        readonly d: string;
+        constructor(d: string) {
+          this.d = d;
+        }
       },
     );
     const design = slideDesign('under', { background: 'cobalt' });

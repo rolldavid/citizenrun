@@ -139,6 +139,7 @@ export type PostStudio = {
   plateOptions: readonly SlidePlate[];
   canAddBox: boolean; // a slide is in view and holds fewer than 8 texts
   canAddSticker: boolean; // a slide is in view and holds fewer than 10 stickers
+  recentEmojis: readonly string[]; // those chosen last on this device, the newest first
   arrivedId: string | null; // the sticker that was just put on the slide
   canAddSlide: boolean; // fewer than 10 slides, and no video
   textCount: { count: number; max: number } | null; // the selected box's, from 320 characters

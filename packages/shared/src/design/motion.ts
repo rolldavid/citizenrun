@@ -43,7 +43,15 @@ export const motion = {
     glowFloatSlow: 9000,
   },
   count: { entranceSteps: 6 }, // the sixth block of an entrance and everything after it arrive together
-  scale: { press: 0.96, pressIcon: 0.9, like: 1.15, done: 1.06, run: 1.08, glowFloat: 1.1 },
+  scale: {
+    press: 0.96,
+    pressIcon: 0.9,
+    like: 1.15,
+    done: 1.06,
+    run: 1.08,
+    lift: 1.04,
+    glowFloat: 1.1,
+  },
   distance: {
     entrance: 16,
     riseNumber: 6,

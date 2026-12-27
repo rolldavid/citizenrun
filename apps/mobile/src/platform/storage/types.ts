@@ -32,6 +32,7 @@ export type StorageEntries = {
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
+  'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
