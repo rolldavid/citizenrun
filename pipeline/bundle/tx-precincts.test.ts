@@ -58,6 +58,7 @@ function fixture(): Assembled {
     geometry: new Map([['TX', [geometry(key)]]]),
     assets: [],
     electorContests: [],
+    nationPeople: new Map(),
     givenNameAliases: [],
     powerPhrases: [],
     searchSynonyms: [],

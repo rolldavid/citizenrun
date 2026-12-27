@@ -363,9 +363,9 @@ describe('the bundle writer', () => {
     );
   });
 
-  it('a person row containing 123 Main Street fails the scan', async () => {
+  it('a person row containing 123 Main Street is left out, with what names it, and counted', async () => {
     const { bucket, deps } = await setup();
-    const ctx = await context(bucket, T1);
+    const at = await context(bucket, T1);
     // Stage 9 re-emits the stage 2 people with their photos, so the name changes in both.
     const rename = (rows: Record<string, unknown>[]) =>
       rows.map((row) =>
@@ -373,12 +373,60 @@ describe('the bundle writer', () => {
           ? { ...row, name: 'Fixture 123 Main Street' }
           : row,
       );
-    await rewriteStageOutput(ctx, 's02-known', 'ZZ', { people: rename });
-    await rewriteStageOutput(ctx, 's09-people', 'ZZ', { people: rename });
-    const result = await runBundle(ctx, FULL, deps);
-    expect(result).toMatchObject({ status: 'stopped', reason: 'checks_failed' });
-    expect(result.status === 'stopped' ? result.failed : []).toContain('personal_data');
-    await expectNothingPublished(bucket);
+    await rewriteStageOutput(at, 's02-known', 'ZZ', { people: rename });
+    await rewriteStageOutput(at, 's09-people', 'ZZ', { people: rename });
+    const { lines, log } = captureLogger();
+    const result = await runBundle({ ...at, log }, FULL, deps);
+    expect(result.status).toBe('published');
+    const version = '20261126T160000Z-full';
+    const people = await bundleRows(bucket, version, 'people', BPersonSchema);
+    expect(people.length).toBeGreaterThan(0);
+    const holders = await bundleRows(bucket, version, 'officeholders', BOfficeholderSchema);
+    for (const row of [...people, ...holders]) {
+      expect(JSON.stringify(row)).not.toContain('Z000001');
+    }
+    for (const key of await keys(bucket, `bundles/${version}/`)) {
+      const bytes = Buffer.from((await bucket.getBytes(key)) ?? new Uint8Array());
+      const text = key.endsWith('.gz')
+        ? gunzipSync(bytes).toString('utf8')
+        : bytes.toString('utf8');
+      expect(text, key).not.toContain('Main Street');
+    }
+    expect(lines.some((line) => line.raw.includes('Main Street'))).toBe(false);
+    const { checks } = await manifestOf(bucket, version);
+    expect(checks.find((check) => check.name === 'rows_cut')).toEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail:
+        'officeholders row gone with another: 1; people row with personal data: 1; ' +
+        'person_aliases row gone with another: 1',
+    });
+  });
+
+  it('a day that does not exist costs the day or the row, never the edition', async () => {
+    const { bucket, deps } = await setup();
+    const at = await context(bucket, T1);
+    const known = await loadStageRows(at, 's09-people', 'ZZ', 'officeholders', BOfficeholderSchema);
+    const [left, kept] = known ?? [];
+    if (left === undefined || kept === undefined) expect.fail('no two holders');
+    const change = (rows: Record<string, unknown>[]) =>
+      rows.map((row) => {
+        if (row['source_key'] === left.source_key) return { ...row, until: '2025-02-31' };
+        return row['source_key'] === kept.source_key ? { ...row, since: '2025-02-31' } : row;
+      });
+    await rewriteStageOutput(at, 's02-known', 'ZZ', { officeholders: change });
+    await rewriteStageOutput(at, 's09-people', 'ZZ', { officeholders: change });
+    expect((await runBundle(at, NO_RERUN, deps)).status).toBe('published');
+    const version = '20261126T160000Z-full';
+    const holders = await bundleRows(bucket, version, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => row.source_key)).not.toContain(left.source_key);
+    expect(holders.find((row) => row.source_key === kept.source_key)?.since).toBeNull();
+    expect((await manifestOf(bucket, version)).checks).toContainEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail:
+        'officeholders day that does not exist: 1; officeholders row whose day does not exist: 1',
+    });
   });
 
   it('a dangling district_key fails integrity', async () => {
@@ -1433,7 +1481,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(37);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(38);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
@@ -1636,6 +1684,27 @@ describe('the bundle writer at revision 3', () => {
     expect(state?.reported['conflicts_measured']).toBe(1);
   });
 
+  it('a source read again unchanged has the time of that read, and nothing else moves', async () => {
+    const { bucket, deps } = await setupR3();
+    const again = await runList(bucket, FILED_2, [
+      listAdapter('zz-alpha', ['Fixture Alpha One', 'Fixture Alpha Two']),
+    ]);
+    expect(again.outcomes[0]).toMatchObject({ outcome: 'not_modified' });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.filing_sources).toEqual([
+      { source: 'zz-alpha', state: 'ZZ', snapshot: 'full', fetched_at: FILED_2, rows: 2 },
+      { source: 'zz-beta', state: 'ZZ', snapshot: 'full', fetched_at: FILED_1, rows: 1 },
+    ]);
+    expect(
+      manifest.checks.filter((check) => check.name.startsWith('filings_read:')).map((c) => c.name),
+    ).toEqual(['filings_read:zz-alpha:ZZ', 'filings_read:zz-beta:ZZ']);
+    const coverage = CoverageStatsSchema.parse(await json(bucket, bucketKeys.coverage(R3)));
+    expect(coverage.states['ZZ']?.filing_adapters).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'zz-alpha', last_full_at: FILED_1 })]),
+    );
+  });
+
   it('a source whose newest run failed is carried with its last full rows', async () => {
     const { bucket, deps } = await setupR3();
     const failed = await runList(bucket, FILED_2, [listAdapter('zz-alpha', 'challenge')]);
@@ -1672,22 +1741,37 @@ describe('the bundle writer at revision 3', () => {
     expect(await sources('20261126T160001Z-full')).toEqual(await sources('20261126T160000Z-full'));
   });
 
-  it('a filings row with an address fails the bundle', async () => {
+  it('a filings row with an address is left out, and nothing is inferred from its absence', async () => {
     const { bucket, deps } = await setupR3();
-    const read = await readSourceRows(bucket, 'ZZ', 'zz-beta');
-    const [row] = read?.rows ?? [];
-    expect(row).toBeDefined();
-    if (row === undefined) return;
-    await replaceSourceRows(bucket, 'zz-beta', [
+    const read = await readSourceRows(bucket, 'ZZ', 'zz-alpha');
+    const [row, other] = read?.rows ?? [];
+    if (row === undefined || other === undefined) expect.fail('no filing rows');
+    await replaceSourceRows(bucket, 'zz-alpha', [
       { ...row, raw: { ...row.raw, jurisdiction_text: 'Fixture 123 Main Street' } },
+      other,
     ]);
     const { lines, log } = captureLogger();
-    const result = await runBundle({ ...(await context(bucket, T1)), log }, FULL, deps);
-    expect(result).toMatchObject({ status: 'stopped', reason: 'checks_failed' });
-    expect(result.status === 'stopped' ? result.failed : []).toEqual(['personal_data']);
-    await expectNothingPublished(bucket);
+    const result = await runBundle({ ...(await context(bucket, T1)), log }, NO_RERUN, deps);
+    expect(result.status).toBe('published');
+    const rows = await bundleRows(bucket, R3, 'filings', BFilingSchema);
+    expect(rows.map((filing) => filing.source_key)).not.toContain(row.source_key);
+    expect(rows.map((filing) => filing.source_key)).toContain(other.source_key);
+    expect(JSON.stringify(rows)).not.toContain('Main Street');
     expect(lines.some((line) => line.raw.includes('Main Street'))).toBe(false);
-    expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
+    const manifest = await manifestOf(bucket, R3);
+    expect(
+      manifest.filing_sources.map(({ source, snapshot, rows: count }) => [source, snapshot, count]),
+    ).toEqual([
+      ['zz-alpha', 'none', 1],
+      ['zz-beta', 'full', 1],
+    ]);
+    expect(manifest.checks).toContainEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail: 'filings row with personal data: 1',
+    });
+    // The list counts as published, so the filings run does not publish the same one every hour.
+    expect((await readPublished(bucket))['zz-alpha']).toMatchObject({ rows: 2 });
   });
 
   it('filing_sources lists each carried source', async () => {

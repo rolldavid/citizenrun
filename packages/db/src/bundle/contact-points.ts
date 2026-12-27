@@ -35,6 +35,7 @@ type UnitColumns = {
   unit_state: string | null;
   unit_website: string | null;
   county_website: string | null;
+  county_gov_site: string | null;
 };
 
 function unitOf(row: UnitColumns, people: ReadonlyMap<string, string[]>): ContactUnit | null {
@@ -47,6 +48,7 @@ function unitOf(row: UnitColumns, people: ReadonlyMap<string, string[]>): Contac
         state: row.unit_state,
         website: row.unit_website,
         countyWebsite: row.county_website,
+        countyGovSite: row.county_gov_site,
         people: people.get(row.unit_key) ?? [],
       };
 }
@@ -144,6 +146,8 @@ async function page(db: Db, bundleId: string, after: number): Promise<StagedPoin
     sql`select r.line, r.data as row,
                case when sj.source_key is null and lj.id is null then null else u.unit_key end as unit_key,
                ${of('name')}, ${of('kind')}, ${of('state')}, ${of('website')},
+               case when sj.source_key is null then lj.county_gov_site
+                    else sj.data ->> 'county_gov_site' end as county_gov_site,
                case when sj.source_key is null
                     then case when lp.kind = 'county' then lp.website end
                     when sp.source_key is null
@@ -311,7 +315,7 @@ export async function retireRefusedContactPoints(tx: Tx, ids: SQL, now: Date): P
     sql`select c.id, c.kind, c.value, c.desk, c.source_url, c.refused_at is not null as refused,
                j.source_key as unit_key, j.name as unit_name, j.kind as unit_kind,
                j.state::text as unit_state, j.website as unit_website,
-               case when p.kind = 'county' then p.website end as county_website
+               case when p.kind = 'county' then p.website end as county_website, j.county_gov_site
         from contact_points c
         left join offices o on o.id = c.office_id
         join jurisdictions j on j.id = coalesce(c.jurisdiction_id, o.jurisdiction_id)

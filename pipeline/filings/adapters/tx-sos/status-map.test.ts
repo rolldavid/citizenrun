@@ -17,13 +17,10 @@ describe('the Texas status and party maps', () => {
 
   it('holds only the codes the application lists, and an unknown code fails', () => {
     expect([...TX_SOS_STATUS.keys()].sort()).toEqual(
-      ['cc', 'di', 'f', 'ip', 'lp', 'lr', 'r', 'sp', 'w'].sort(),
+      ['cc', 'd', 'di', 'f', 'ip', 'lp', 'lr', 'r', 'sp', 'w'].sort(),
     );
-    expect([...TX_SOS_DECLARATION_STATUS.keys()].sort()).toEqual(['a', 'di', 'p', 'r', 'wde']);
+    expect([...TX_SOS_DECLARATION_STATUS.keys()].sort()).toEqual(['a', 'd', 'di', 'p', 'r', 'wde']);
     expect(() => mapStatus(TX_SOS_STATUS, 'FIXTURE STATUS')).toThrow(UnmappedStatusError);
-    // Deceased has no status that means it, in either table.
-    expect(() => txSosStatus('D', null, 'general')).toThrow(UnmappedStatusError);
-    expect(() => txSosStatus(null, 'D', 'general')).toThrow(UnmappedStatusError);
   });
 
   it('an outcome code is filed: won and lost come only from certified results', () => {
@@ -42,6 +39,11 @@ describe('the Texas status and party maps', () => {
     expect(txSosStatus('IP', 'WDE', 'primary')).toBe('withdrawn');
     expect(txSosStatus('IP', 'R', 'primary')).toBe('disqualified');
     expect(txSosStatus('CG', 'P', 'general')).toBe('on_ballot');
+  });
+
+  it('someone who has died runs no more, by either code', () => {
+    expect(txSosStatus('D', null, 'general')).toBe('withdrawn');
+    expect(txSosStatus('CG', 'D', 'general')).toBe('withdrawn');
   });
 
   it('a party cell reads through its alias, then filingParty', () => {

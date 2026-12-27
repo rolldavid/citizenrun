@@ -405,6 +405,21 @@ export const officeOpeningOrder = pgTable(
 );
 
 /**
+ * The offices a load changed something of that scoring reads, until J-score.offices has scored them
+ * (T-offices_to_score, D-1140). It is the waiting list itself, so lists of several loads are one and a
+ * job that is dropped or fails loses none. No foreign key: a row whose office is gone is only passed
+ * over, and a load that names many offices then locks none of them.
+ */
+export const officesToScore = pgTable(
+  'offices_to_score',
+  {
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ name: 'offices_to_score_pkey', columns: [table.officeId] })],
+);
+
+/**
  * The same for someone who named one level of government and nothing else: the first offices of each
  * level, by place. Made with office_opening_order; a level without a row keeps the order of the scores.
  */

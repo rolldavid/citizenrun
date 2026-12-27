@@ -18,7 +18,7 @@ import {
 } from '../testing/index.ts';
 import { applyFilingDecision } from './apply-filing-decision.ts';
 import { revertBundle } from './load.ts';
-import { noticeEnqueue, stageFilings, zzElection } from './match.fixtures.ts';
+import { noticeEnqueue, readNow, stageFilings, zzElection } from './match.fixtures.ts';
 import type { ZzElection } from './match.fixtures.ts';
 import { matchFilings } from './match.ts';
 import type { MatchCounts } from './match.ts';
@@ -56,7 +56,7 @@ async function matched(
   rows: readonly BFiling[] = [row],
 ): Promise<{ bundleId: string; counts: MatchCounts }> {
   const bundle = await insertDataBundle(db, { kind: 'filings', status: 'loaded', loadedAt: now });
-  await stageFilings(db, bundle.id, rows, []);
+  await stageFilings(db, bundle.id, rows, readNow(rows, now));
   const outcome = await matchFilings(db, bundle.id, {
     approved: true,
     now,

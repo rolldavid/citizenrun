@@ -815,6 +815,7 @@ function snapshot(partyLabels: string[]): SourceSnapshot {
 /** A ZZ state with a person's party, a result candidate's party and a filing's party, and the labels its sources printed. */
 function partyState(): { input: StateInputs; filings: BFiling[] } {
   const filings = [filingRow('working_families')];
+  const list = snapshot(['Working Families Party', 'Nonpartisan']);
   const input: StateInputs = {
     ...stateInputs({
       known: { people: [person('openstates:zz-1', { party: 'democratic' })] },
@@ -832,7 +833,14 @@ function partyState(): { input: StateInputs; filings: BFiling[] } {
       results: [resultRow('zz-commission', 'constitution')],
     },
     filings: {
-      sources: [{ snapshot: snapshot(['Working Families Party', 'Nonpartisan']), rows: filings }],
+      sources: [
+        {
+          snapshot: list,
+          rows: filings,
+          readAt: list.fetched_at,
+          proven: { complete: true, incomplete: null, unstated: [] },
+        },
+      ],
       facts: [],
       failures: [],
     },

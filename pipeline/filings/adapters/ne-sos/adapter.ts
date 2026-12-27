@@ -24,6 +24,7 @@ import type {
   ParsedFiling,
   RawPart,
   RawSnapshot,
+  UnstatedFiling,
 } from '../../types.ts';
 import { electionOfLabel } from '../election-label.ts';
 
@@ -97,14 +98,16 @@ const COLUMN = {
 
 /**
  * The petitions sheet's status labels, keyed lower-cased, mapped by meaning: a verified petition
- * puts the candidate on the ballot (`qualified`); a rejected petition is `disqualified`. "Did Not
- * Submit by Deadline" is not mapped: no status means a petition that was never filed.
+ * puts the candidate on the ballot (`qualified`); a rejected petition is `disqualified`.
  */
 export const NE_PETITION_STATUS: StatusMap = new Map([
   ['verified', 'qualified'],
   ['rejected - insufficient signatures', 'disqualified'],
   ['rejected - insufficient signatures and no filing fee submitted', 'disqualified'],
 ]);
+
+/** A petition that was never filed: read, and no status means it. */
+const NE_NOT_SUBMITTED = 'did not submit by deadline';
 
 /** Party cells that name no party: a petition candidate's ballot designation. */
 const NO_PARTY: ReadonlySet<string> = new Set(['by petition', 'n/a']);
@@ -181,6 +184,8 @@ type Read = {
   readonly row: AllowedFilingRow;
   readonly electionKind: ElectionKind;
   readonly officeHint: string | null;
+  /** Of a petition that was never filed: the row's status says nothing. */
+  readonly notSubmitted: boolean;
 };
 
 /**
@@ -216,6 +221,7 @@ function readRecord(
   const parts = nameParts(name, 'first_last');
   let status: CandidacyStatusFromFiling = 'on_ballot';
   let kind: ElectionKind = election.kind;
+  let notSubmitted = false;
   if (sheet === NE_SHEETS.retention) {
     kind = 'retention';
   } else if (sheet === NE_SHEETS.petitions) {
@@ -223,8 +229,10 @@ function readRecord(
     if (key !== null && candidatesSheetNames.has(key)) {
       return 'skip';
     }
+    const label = cell(record, COLUMN.status);
+    notSubmitted = label.toLowerCase() === NE_NOT_SUBMITTED;
     try {
-      status = mapStatus(NE_PETITION_STATUS, cell(record, COLUMN.status));
+      status = notSubmitted ? 'filed' : mapStatus(NE_PETITION_STATUS, label);
     } catch (error) {
       if (error instanceof UnmappedStatusError) {
         return null;
@@ -247,7 +255,7 @@ function readRecord(
     source_url: url,
   };
   // No contest map yet: the worker's matcher places Nebraska's rows.
-  return { row, electionKind: kind, officeHint: null };
+  return { row, electionKind: kind, officeHint: null, notSubmitted };
 }
 
 const BOM = String.fromCharCode(0xfeff);
@@ -290,6 +298,7 @@ export function parseNeLists(raw: Uint8Array): ParseResult {
   const statusLabels = new Set<string>();
   const seen = new Map<string, string>();
   const rows: ParsedFiling[] = [];
+  const unstated: UnstatedFiling[] = [];
   for (const record of data) {
     const party = cell(record, COLUMN.party);
     if (party !== '') {
@@ -323,10 +332,20 @@ export function parseNeLists(raw: Uint8Array): ParseResult {
       continue;
     }
     seen.set(key, plain);
-    rows.push({ ...read, facts: [] });
+    const { notSubmitted, ...filing } = read;
+    if (notSubmitted) {
+      unstated.push({
+        electionDate: read.row.election_date,
+        officeText: read.row.office_text,
+        rawName: read.row.name,
+      });
+    } else {
+      rows.push({ ...filing, facts: [] });
+    }
   }
   return {
     rows,
+    unstated,
     errors,
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [...statusLabels].sort(byteOrder),

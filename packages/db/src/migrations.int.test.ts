@@ -521,6 +521,7 @@ const EXPECTED_OBJECTS = {
     'office_powers',
     'office_power_tops',
     'office_opening_order',
+    'offices_to_score',
     'office_level_order',
     'office_next_votes',
     'search_words',
@@ -648,6 +649,7 @@ const EXPECTED_OBJECTS = {
     'office_powers_pkey',
     'office_power_tops_pkey',
     'office_opening_order_pkey',
+    'offices_to_score_pkey',
     'office_level_order_pkey',
     'office_next_votes_pkey',
     'search_words_pkey',
@@ -913,6 +915,7 @@ const EXPECTED_OBJECTS = {
     'jurisdictions_kind_check',
     'jurisdictions_state_check',
     'jurisdictions_website_check',
+    'jurisdictions_county_gov_site_check',
     'districts_level_check',
     'districts_geometry_quality_check',
     'districts_lean_check',
@@ -1098,6 +1101,7 @@ const EXPECTED_OBJECTS = {
     'office_powers_pkey',
     'office_power_tops_pkey',
     'office_opening_order_pkey',
+    'offices_to_score_pkey',
     'office_level_order_pkey',
     'office_next_votes_pkey',
     'search_words_pkey',
@@ -4321,6 +4325,28 @@ describe('the approved facts migrations', () => {
     expect(await columnsOf('offices', ['seats_known'])).toEqual([
       { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },
     ]);
+  });
+
+  it('a jurisdiction has a nullable county_gov_site that is a bare .gov address', async () => {
+    const db = getTestDb();
+    expect(await columnsOf('jurisdictions', ['county_gov_site'])).toEqual([
+      { name: 'county_gov_site', type: 'text', nullable: 'YES', default: null },
+    ]);
+    const { id } = await insertJurisdiction(db);
+    const set = (site: string | null) =>
+      db.execute(sql`update jurisdictions set county_gov_site = ${site} where id = ${id}::uuid`);
+    await set('https://fixture-county.gov/');
+    await set(null);
+    for (const site of ['https://fixture-county.org/', 'https://fixture-county.gov/page']) {
+      const error = await set(site).then(
+        () => null,
+        (caught: unknown) => caught,
+      );
+      expect(databaseError(error), site).toMatchObject({
+        code: '23514',
+        constraint: 'jurisdictions_county_gov_site_check',
+      });
+    }
   });
 
   it('a jurisdiction has a nullable last day and a successor that is a jurisdiction', async () => {

@@ -50,7 +50,7 @@ export const STATES = {
   withdrawn: {
     steps: [
       FILED,
-      { status: 'withdrawn', label: 'Withdrew', date: 'Fri, Apr 9, 2027', reached: true },
+      { status: 'withdrawn', label: 'No longer running', date: 'Fri, Apr 9, 2027', reached: true },
     ],
     testID: 'gallery.filing-timeline-withdrawn',
   },

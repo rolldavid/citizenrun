@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { attachFiling, insertAliases, insertFilingPerson } from './match-candidacy.ts';
 import type { ChangeRecorder } from './match-changes.ts';
+import { historyWith } from './match-status.ts';
 import { rowSuppressed } from './suppressions.ts';
 
 export type { ChangeRecorder } from './match-changes.ts';
@@ -146,14 +147,14 @@ async function closeCandidacy(
     throw new FilingDecisionError('action_not_allowed');
   }
   const status = raw.winner ? 'won' : 'lost';
-  const entry = {
+  const history = historyWith(candidacy.status_history, {
     status,
     on: candidacy.election_date,
     source_url: typeof raw.source_url === 'string' ? raw.source_url : null,
-  };
+  });
   await tx.execute(
     sql`update candidacies
-        set status = ${status}, status_history = status_history || ${JSON.stringify([entry])}::jsonb
+        set status = ${status}, status_history = ${JSON.stringify(history)}::jsonb
         where id = ${candidacyId}::uuid`,
   );
   await record?.({
@@ -191,6 +192,8 @@ export async function applyFilingDecision(
     /** The nine features of D-291 from matchFeatures; null for match_result, reject, and a create with no suggested person. */
     features: MatchFeatures | null;
     now: Date;
+    /** When the list with the filing was read; `now` when the caller does not know. */
+    seenAt?: Date;
     /** Records every write in bundle_changes: the worker's re-application inside a bundle's match. */
     recordChange?: ChangeRecorder;
   },
@@ -244,7 +247,7 @@ export async function applyFilingDecision(
       personId,
       electionId: decision.electionId,
       matchConfidence: ADMIN_MATCH_CONFIDENCE,
-      now,
+      seenAt: input.seenAt ?? now,
       today,
       record,
     });

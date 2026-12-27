@@ -12,7 +12,7 @@ export const profile = {
     timelineQualified: 'Qualified, {{date}}',
     timelineOnBallot: 'On the ballot, {{date}}',
     timelineAdvanced: 'Advanced, {{date}}',
-    timelineWithdrawn: 'Withdrew, {{date}}',
+    timelineWithdrawn: 'No longer running, {{date}}',
     timelineDisqualified: 'Disqualified, {{date}}',
     timelineWon: 'Won, {{date}}',
     timelineLost: 'Lost, {{date}}',

@@ -5,15 +5,20 @@ import {
   BJurisdictionSchema,
   BOfficeSchema,
   BundleManifestSchema,
+  COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
 } from '@citizenrun/shared';
-import type { BContactPoint } from '@citizenrun/shared';
+import type { BContactPoint, BJurisdiction } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
 import { buildContactPoint } from '../contacts/schema.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { runStage } from '../lib/runner.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema, writeDatasetRows } from '../sources/dataset.ts';
+import { DOTGOV_DATASET, DOTGOV_FILE, DOTGOV_HEADER, DOTGOV_URL } from '../sources/dotgov.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -69,6 +74,15 @@ async function readContactPoints(
     .split('\n')
     .filter((line) => line !== '')
     .map((line) => BContactPointSchema.parse(JSON.parse(line)));
+}
+
+async function readUnits(bucket: DataBucket): Promise<readonly BJurisdiction[]> {
+  const key = bucketKeys.bundleFile(EXPECTED_VERSION, 'jurisdictions.ndjson.gz');
+  return gunzipSync((await bucket.getBytes(key)) ?? new Uint8Array())
+    .toString('utf8')
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => BJurisdictionSchema.parse(JSON.parse(line)));
 }
 
 describe('contact_points in full bundles (schema revision 35 gating)', () => {
@@ -272,5 +286,109 @@ describe('contact_points in full bundles (schema revision 35 gating)', () => {
     );
     expect(manifest?.files.some((file) => file.name === 'contact_points')).toBe(false);
     expect(await readContactPoints(bucket, EXPECTED_VERSION)).toBeNull();
+  }, 60_000);
+
+  /** Two counties with a FIPS code each and a registered .gov name each, as stage 1 stores them. */
+  async function writeCountyRegister(bucket: DataBucket, setupCtx: RunContext): Promise<void> {
+    const listing = [];
+    for await (const row of readParsedListing(setupCtx, '2026')) {
+      listing.push(row.pid6 === '990007' ? { ...row, fips_county: '003' } : row);
+    }
+    await writeDatasetRows(
+      setupCtx,
+      { dataset: LISTING_DATASET, edition: '2026', file: PARSED_LISTING_FILE },
+      listing,
+    );
+    const edition = '2026-05-01';
+    const lines = [
+      DOTGOV_HEADER.join(','),
+      'wrencounty.gov,County,Fixture County,,Fixture,ZZ,',
+      'ferncounty.gov,County,Fixture Second County,,Fixture,ZZ,',
+    ];
+    const body = await bucket.putBytes(
+      bucketKeys.dataset(DOTGOV_DATASET, edition, DOTGOV_FILE),
+      Buffer.from(`${lines.join('\n')}\n`),
+      'text/csv',
+    );
+    await bucket.putJson(
+      bucketKeys.dataset(DOTGOV_DATASET, edition, EDITION_RECORD_FILE),
+      {
+        dataset: DOTGOV_DATASET,
+        edition,
+        downloaded_on: edition,
+        source_url: DOTGOV_URL,
+        seeded: false,
+        files: [
+          {
+            name: DOTGOV_FILE,
+            url: DOTGOV_URL,
+            sha256: body.sha256,
+            bytes: body.bytes,
+            etag: null,
+            last_modified: null,
+          },
+        ],
+      },
+      EditionRecordSchema,
+    );
+  }
+
+  it("writes the .gov name registered to each unit's county and takes a contact it proves, from revision 38", async () => {
+    const { bucket, templatesDir, setupCtx, jurisdictions } =
+      await setupRevisionBucket(COUNTY_SITE_REVISION);
+    const city = jurisdictions.find((unit) => unit.source_key === 'census:990002');
+    expect(city).toMatchObject({ kind: 'city', website: null });
+    await writeCountyRegister(bucket, setupCtx);
+    const at = (host: string, value: string) =>
+      buildContactPoint({
+        owner_kind: 'unit',
+        owner_key: 'census:990002',
+        kind: 'phone',
+        value,
+        label: 'Main office',
+        source_id: 'zz-county-page',
+        source_url: `https://www.${host}/cities`,
+        quote: `Main Office ${value}`,
+        checked_at: '2026-11-20',
+        confirmation: 'single_source',
+        agreeing_sources: ['zz-county-page'],
+      });
+    const own = at('wrencounty.gov', '(336) 555-2371');
+    const stage = fixtureStage(CONTACT_POINTS_STAGE, 'ZZ', {
+      [CONTACT_POINTS_FILE]: [own, at('ferncounty.gov', '(336) 555-2372')],
+    });
+    expect((await runStage(stage, setupCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const ctx = await zzContext(bucket, new Date(PROCESS_START), 'zz-contacts-county');
+    const outcome = await runBundle(
+      ctx,
+      { kind: 'full', dryRun: false, states: [] },
+      zzBundleDeps(templatesDir, { writerRevision: COUNTY_SITE_REVISION }),
+    );
+    expect(outcome).toMatchObject({ status: 'published', fullVersion: EXPECTED_VERSION });
+    expect(await readContactPoints(bucket, EXPECTED_VERSION)).toEqual([own]);
+    const sites = new Map(
+      (await readUnits(bucket)).map((unit) => [unit.source_key, unit.county_gov_site]),
+    );
+    expect(sites.get('census:990002')).toBe('https://wrencounty.gov/');
+    expect(sites.get('census:990007')).toBe('https://ferncounty.gov/');
+    expect(sites.get('state:ZZ')).toBeNull();
+    // The county a unit belongs to is not filled in from this.
+    const written = (await readUnits(bucket)).find((unit) => unit.source_key === 'census:990002');
+    expect(written?.parent_key).toBe(city?.parent_key);
+  }, 60_000);
+
+  it('leaves the field out below revision 38, where the loader refuses it', async () => {
+    const before = COUNTY_SITE_REVISION - 1;
+    const { bucket, templatesDir, setupCtx } = await setupRevisionBucket(before);
+    await writeCountyRegister(bucket, setupCtx);
+    const ctx = await zzContext(bucket, new Date(PROCESS_START), 'zz-contacts-before-county');
+    const outcome = await runBundle(
+      ctx,
+      { kind: 'full', dryRun: false, states: [] },
+      zzBundleDeps(templatesDir, { writerRevision: before }),
+    );
+    expect(outcome).toMatchObject({ status: 'published' });
+    expect((await readUnits(bucket)).some((unit) => 'county_gov_site' in unit)).toBe(false);
   }, 60_000);
 });
