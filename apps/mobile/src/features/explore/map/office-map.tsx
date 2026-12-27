@@ -563,9 +563,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   /** Tells the view-model where the camera is sent, so a press on the way there leads back to it. */
-  const sent = (center: LngLat, zoom: number, room: MapPadding): void => {
+  const sent = (
+    center: LngLat,
+    zoom: number,
+    { padding: room, durationMs }: { padding: MapPadding; durationMs: number },
+  ): void => {
     if (size === null) return;
-    core.cameraSent({ bounds: viewAround(center, zoom, size, room), zoom, area }, onViewportChange);
+    const viewport = { bounds: viewAround(center, zoom, size, room), zoom, area };
+    core.cameraSent(viewport, onViewportChange, durationMs);
   };
   const fly = (
     handle: MapHandle,
@@ -573,7 +578,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     opts: Parameters<MapHandle['flyTo']>[1],
   ): void => {
     handle.flyTo(target, opts);
-    sent(target.center, target.zoom, opts.padding);
+    sent(target.center, target.zoom, opts);
   };
   const fit = (
     handle: MapHandle,
@@ -582,7 +587,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   ): void => {
     handle.fitBounds(bounds, opts);
     const zoom = size === null ? null : fittedZoom(bounds, size, opts.padding, opts.maxZoom);
-    if (zoom !== null) sent(drawnCentre(bounds), Math.max(zoom, MIN_ZOOM), opts.padding);
+    if (zoom !== null) sent(drawnCentre(bounds), Math.max(zoom, MIN_ZOOM), opts);
   };
 
   /** How long a move takes that ends `change` zoom levels away. */

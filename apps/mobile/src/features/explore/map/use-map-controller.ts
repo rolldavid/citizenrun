@@ -118,8 +118,15 @@ export type MapControllerCore = {
   cameraIdle(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
   /** Reports a view that is still held back: what comes next is told after it. */
   reportViewport(): void;
-  /** The camera has been sent to `viewport`: reported at once, in the place of any view not reported yet. */
-  cameraSent(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
+  /**
+   * The camera has been sent to `viewport`, and is there after `durationMs`: reported at once, in the place
+   * of any view not reported yet. Where a press stops it on the way, the map still says where it was going.
+   */
+  cameraSent(
+    viewport: MapViewport,
+    report: (viewport: MapViewport) => void,
+    durationMs: number,
+  ): void;
   hover(target: HoverTarget | null, point: ScreenPoint | null, clear?: number): void;
   // MAP-first-open-sequence: what the surface did, as FirstOpenControls words it.
   flightStarted(start: MapCamera): void;
@@ -290,6 +297,9 @@ function buildOverlay(input: ControllerInput): MapFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
+/** A camera this near the end of its way has arrived. */
+const ARRIVING_MS = 50;
+
 export function createMapControllerCore(
   initial: ControllerInput,
   clock?: Partial<ControllerClock>,
@@ -315,6 +325,8 @@ export function createMapControllerCore(
   let tooltip: ControllerSnapshot['tooltip'] = null;
   let tooltipTimer: unknown = null;
   let viewportTimer: unknown = null;
+  /** Runs while the camera is on a way that was reported. */
+  let onTheWay: unknown = null;
   let pendingViewport: { viewport: MapViewport; report: (viewport: MapViewport) => void } | null =
     null;
   let overlayInputs: readonly unknown[] = [];
@@ -531,6 +543,7 @@ export function createMapControllerCore(
   function sleep(): void {
     finishLevelRun();
     flushViewport();
+    onTheWay = stopTimeout(onTheWay);
     tooltipTimer = stopTimeout(tooltipTimer);
     watchdogTimer = stopTimeout(watchdogTimer);
     pinsTimer = stopTimeout(pinsTimer);
@@ -573,14 +586,24 @@ export function createMapControllerCore(
       };
     },
     cameraIdle(viewport, report) {
+      if (onTheWay !== null) {
+        onTheWay = stopTimeout(onTheWay);
+        return;
+      }
       // A trailing throttle: the newest viewport, once, VIEWPORT_THROTTLE_MS after the first unreported one.
       pendingViewport = { viewport, report };
       viewportTimer ??= time.setTimeout(flushViewport, VIEWPORT_THROTTLE_MS);
     },
     reportViewport: flushViewport,
-    cameraSent(viewport, report) {
+    cameraSent(viewport, report, durationMs) {
       viewportTimer = stopTimeout(viewportTimer);
       pendingViewport = null;
+      onTheWay = stopTimeout(onTheWay);
+      if (durationMs > ARRIVING_MS) {
+        onTheWay = time.setTimeout(() => {
+          onTheWay = null;
+        }, durationMs - ARRIVING_MS);
+      }
       report(viewport);
     },
     hover(target, point, clear = 0) {

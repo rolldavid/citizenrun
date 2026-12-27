@@ -47,7 +47,6 @@ const gl = vi.hoisted(() => {
     readonly sources = new Set<string>();
     readonly touchZoomRotate = { disableRotation: vi.fn() };
     readonly keyboard = { disableRotation: vi.fn() };
-    readonly doubleClickZoom = { enable: vi.fn(), disable: vi.fn() };
     /** What every rendered-feature query answers; null: the query throws. */
     answer: Feature[] | null = [];
     /** What `coveringTiles` answers. */
@@ -952,7 +951,7 @@ describe('the web map surface', () => {
     expect(presses).toHaveLength(1);
   });
 
-  it('a double press on something it hit does not zoom, and one on nothing does', async () => {
+  it('a second press on what the first one hit is kept from the library, and one on nothing is not', async () => {
     const map = await load();
     const presses: MapHit[] = [];
     const { glMap } = await mount(
@@ -964,37 +963,49 @@ describe('the web map surface', () => {
       }),
     );
     fire(glMap, 'style.load');
-    const { enable, disable } = glMap.doubleClickZoom;
-    const at = { point: { x: 10, y: 20 }, lngLat: { lng: -78.6, lat: 35.7 } };
-    vi.useFakeTimers();
-    try {
-      fire(glMap, 'click', at);
-      expect(disable).not.toHaveBeenCalled();
-      expect(presses).toHaveLength(1);
-
-      glMap.answer = [
-        { id: 7, layer: { id: 'cr-local-fill-a' }, source: 's', properties: {}, geometry: null },
-      ];
-      fire(glMap, 'click', at);
-      expect(disable).toHaveBeenCalledTimes(1);
-      expect(enable).not.toHaveBeenCalled();
-      expect(presses).toHaveLength(2);
-      // A finger's second tap says nothing of being one: it is known by its place and its time.
-      vi.advanceTimersByTime(300);
-      fire(glMap, 'click', { ...at, point: { x: 14, y: 22 } });
-      expect(presses).toHaveLength(2);
-      // Another number pressed as quickly is a press.
-      fire(glMap, 'click', { ...at, point: { x: 90, y: 22 } });
-      expect(presses).toHaveLength(3);
-      vi.advanceTimersByTime(499);
-      expect(enable).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(1);
-      expect(enable).toHaveBeenCalledTimes(1);
-      fire(glMap, 'click', { ...at, point: { x: 90, y: 22 } });
-      expect(presses).toHaveLength(4);
-    } finally {
-      vi.useRealTimers();
+    const heard: string[] = [];
+    const kinds = ['mousedown', 'touchstart', 'touchend', 'dblclick'];
+    for (const kind of kinds) {
+      glMap.canvas.addEventListener(kind, () => {
+        heard.push(kind);
+      });
     }
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    /** One press as the browser tells it: what reaches the library of it. */
+    const press = (x: number, isPrimary = true): string[] => {
+      heard.length = 0;
+      const down = new MouseEvent('pointerdown', { bubbles: true, clientX: x, clientY: 20 });
+      Object.defineProperty(down, 'isPrimary', { value: isPrimary });
+      glMap.canvas.dispatchEvent(down);
+      for (const kind of kinds) glMap.canvas.dispatchEvent(new Event(kind, { bubbles: true }));
+      if (isPrimary) fire(glMap, 'click', { point: { x, y: 20 }, lngLat: { lng: -78, lat: 35 } });
+      return [...heard];
+    };
+
+    // On nothing the second press is the library's, which zooms.
+    expect(press(10)).toEqual(kinds);
+    now += 200;
+    expect(press(10)).toEqual(kinds);
+
+    glMap.answer = [
+      { id: 7, layer: { id: 'cr-local-fill-a' }, source: 's', properties: {}, geometry: null },
+    ];
+    now += 200;
+    expect(press(10)).toEqual(kinds);
+    expect(presses).toHaveLength(3);
+    // It would stop the move that answers the first one.
+    now += 300;
+    expect(press(14)).toEqual([]);
+    expect(presses).toHaveLength(3);
+    // A second finger is a pinch, and another place is another press, however quick.
+    expect(press(14, false)).toEqual(kinds);
+    expect(press(90)).toEqual(kinds);
+    expect(presses).toHaveLength(4);
+    // Later it is a press again.
+    now += 500;
+    expect(press(90)).toEqual(kinds);
+    expect(presses).toHaveLength(5);
   });
 
   it('hover is reported when the feature under the pointer changes, and the cursor follows', async () => {

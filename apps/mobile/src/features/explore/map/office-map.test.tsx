@@ -2200,6 +2200,12 @@ describe('OfficeMap, mounted again', () => {
     await open(view.container);
     expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([ASKED, ASKED]);
 
+    // The move takes its time: the view it ends on is the one that is kept.
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, motion.duration.cameraFly);
+      });
+    });
     act(() => {
       mapFake.emitCameraIdle(CAMERA);
     });

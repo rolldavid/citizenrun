@@ -477,9 +477,22 @@ describe('MAP-controller', () => {
     core.reportViewport();
     expect(report.mock.calls).toEqual([[at(4)]]);
     core.cameraIdle(at(5), report);
-    core.cameraSent(at(7), report);
-    vi.advanceTimersByTime(1000);
+    core.cameraSent(at(7), report, 1200);
     expect(report.mock.calls).toEqual([[at(4)], [at(7)]]);
+    // A press stops the map on the way: that is no view of the person's, the next one is.
+    vi.advanceTimersByTime(600);
+    core.cameraIdle(at(6), report);
+    vi.advanceTimersByTime(1000);
+    expect(report).toHaveBeenCalledTimes(2);
+    core.cameraIdle(at(6.5), report);
+    core.reportViewport();
+    expect(report.mock.calls.at(-1)).toEqual([at(6.5)]);
+    // Arrived, the map says where it stands.
+    core.cameraSent(at(8), report, 1200);
+    vi.advanceTimersByTime(1200);
+    core.cameraIdle(at(8.1), report);
+    core.reportViewport();
+    expect(report.mock.calls.at(-1)).toEqual([at(8.1)]);
   });
 
   it('tooltip delay', () => {
