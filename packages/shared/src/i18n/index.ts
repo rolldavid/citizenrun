@@ -13,6 +13,7 @@ import { system } from './en/system.ts';
 import { onboarding } from './en/onboarding.ts';
 import { profile } from './en/profile.ts';
 import { settings } from './en/settings.ts';
+import { share } from './en/share.ts';
 import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
@@ -51,6 +52,7 @@ export const RESOURCES = {
     feed,
     explore,
     cards,
+    share,
     calendar,
     run,
     forms,
@@ -81,6 +83,7 @@ export const NAMESPACES = [
   'feed',
   'explore',
   'cards',
+  'share',
   'calendar',
   'run',
   'forms',

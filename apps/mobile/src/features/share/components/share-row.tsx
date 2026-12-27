@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from 'react';
+import type { JSX, ReactNode } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
+
+import { useHoverOrFocusWithin } from '@/ui/components/carousel-pager';
+import { isElement } from '@/ui/components/focus-rest';
+import { space } from '@/ui/tokens';
+
+import { openShare } from '../view-models/share-store';
+import type { ShareTarget } from '../view-models/share-sheet.types';
+
+import { ShareButton } from './share-button';
+
+const PLACE: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: space.x2,
+  justifyContent: 'center',
+};
+const SHOWN: ViewStyle = { opacity: 1, pointerEvents: 'auto' };
+const HIDDEN: ViewStyle = { opacity: 0, pointerEvents: 'none' };
+
+export type ShareRowProps = {
+  target: ShareTarget;
+  /** What the row says, for the control's name: "Share Dana Okafor". */
+  name: string;
+  testID: string;
+  /** The row. Its press target takes `onLongPress`. */
+  children: (row: { onLongPress: () => void }) => ReactNode;
+};
+
+/**
+ * Whether the share icon of a row has to stand in view on a phone: a screen reader there passes over
+ * what cannot be seen. A page reads a hidden button out as it is.
+ */
+function useStandsForReader(): readonly [boolean, (host: ViewInstance | null) => void] {
+  const [stands, setStands] = useState(false);
+  const host = useRef<ViewInstance | null>(null);
+  useEffect(() => {
+    const inPage: unknown = host.current;
+    if (isElement(inPage)) return undefined;
+    let current = true;
+    const heard = AccessibilityInfo.addEventListener('screenReaderChanged', setStands);
+    void AccessibilityInfo.isScreenReaderEnabled().then((on) => {
+      if (current) setStands(on);
+    });
+    return () => {
+      current = false;
+      heard.remove();
+    };
+  }, []);
+  const [hold] = useState(() => (view: ViewInstance | null): void => {
+    host.current = view;
+  });
+  return [stands, hold];
+}
+
+/**
+ * A row whose thing can be shared: under a pointer, and with the keyboard's focus on it, the share
+ * icon stands at its end; a long press opens the window on a phone; and a screen reader meets a
+ * button that names what it shares.
+ */
+export function ShareRow({ target, name, testID, children }: ShareRowProps): JSX.Element {
+  const within = useHoverOrFocusWithin(`${target.type}|${target.key}`);
+  const [stands, hold] = useStandsForReader();
+  return (
+    <View ref={hold} {...within.rootProps}>
+      {children({
+        onLongPress: () => {
+          openShare(target);
+        },
+      })}
+      <View style={[PLACE, within.visible || stands ? SHOWN : HIDDEN]}>
+        <ShareButton
+          target={target}
+          name={name}
+          variant="framed"
+          size="sm"
+          onFocusChange={within.onFocusChange}
+          testID={testID}
+        />
+      </View>
+    </View>
+  );
+}
