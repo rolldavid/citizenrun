@@ -7,12 +7,12 @@
 //
 // Streams the JSON strictly in memory (`transientStream: true`) and never opens
 // individual official pages. Keeps sitting elected Soil and Water Conservation
-// District Supervisors (88 districts, 5-seat cap) and any County Commissioners
-// carrying an explicit district seat (87 counties, 5- or 7-seat statutory cap).
-// Excludes unmatchable districtless commissioners, unmatched judicial rows, and
-// all appointed state boards, watershed districts, metropolitan agencies,
-// authorities, and staff. Records Minn. Stat. § 10A.35 non-commercial notice in
-// source metadata.
+// District Supervisors (88 districts, 5-seat cap), County Commissioners carrying
+// an explicit district seat (87 counties, 5- or 7-seat statutory cap), and
+// sitting elected Minnesota appellate and district court judges (322 seats).
+// Excludes unmatchable districtless commissioners and all appointed state boards,
+// watershed districts, metropolitan agencies, authorities, and staff. Records
+// Minn. Stat. § 10A.35 non-commercial notice in source metadata.
 import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -63,25 +63,39 @@ const MN_SEVEN_SEAT_COUNTIES: ReadonlySet<string> = new Set([
   'anoka',
   'dakota',
   'hennepin',
+  'olmsted',
   'ramsey',
   'st. louis',
   'saint louis',
 ]);
 
-/** Statutory active seat counts for Minnesota's elected courts. */
+/** Statutory active seat counts for Minnesota's elected courts (296 district + 19 appeals + 7 supreme = 322). */
 export const MN_COURT_SEAT_CAPS: Readonly<Record<string, number>> = {
   'Minnesota Supreme Court': 7,
   'Minnesota Court of Appeals': 19,
   '1st Judicial District': 36,
   '2nd Judicial District': 29,
-  '3rd Judicial District': 23,
-  '4th Judicial District': 62,
-  '5th Judicial District': 17,
+  '3rd Judicial District': 24,
+  '4th Judicial District': 63,
+  '5th Judicial District': 18,
   '6th Judicial District': 16,
-  '7th Judicial District': 29,
+  '7th Judicial District': 30,
   '8th Judicial District': 11,
   '9th Judicial District': 24,
   '10th Judicial District': 45,
+};
+
+const ORDINAL_WORDS: Readonly<Record<string, string>> = {
+  '1st': 'First',
+  '2nd': 'Second',
+  '3rd': 'Third',
+  '4th': 'Fourth',
+  '5th': 'Fifth',
+  '6th': 'Sixth',
+  '7th': 'Seventh',
+  '8th': 'Eighth',
+  '9th': 'Ninth',
+  '10th': 'Tenth',
 };
 
 const ORDINALS: Readonly<Record<string, string>> = {
@@ -177,6 +191,7 @@ function normalizeCourt(
   rawAgency: string,
   rawTitle: string,
 ): {
+  readonly groupKey: string;
   readonly unitName: string;
   readonly officeTitle: string;
   readonly bodyName: string;
@@ -186,17 +201,28 @@ function normalizeCourt(
   if (NON_ELECTED_ROLE_RE.test(combined)) return null;
 
   if (/\bSupreme\s+Court\b/iu.test(combined)) {
-    return {
-      unitName: 'Minnesota Supreme Court',
-      officeTitle: 'Supreme Court Justice',
-      bodyName: 'Minnesota Supreme Court',
-      maxSeats: MN_COURT_SEAT_CAPS['Minnesota Supreme Court'] ?? 7,
-    };
+    const isChief = /\bChief\s+Justice\b/iu.test(rawTitle);
+    return isChief
+      ? {
+          groupKey: 'court:supreme:chief',
+          unitName: 'Minnesota',
+          officeTitle: 'Chief Justice of the Minnesota Supreme Court',
+          bodyName: 'Minnesota Supreme Court',
+          maxSeats: 1,
+        }
+      : {
+          groupKey: 'court:supreme:associate',
+          unitName: 'Minnesota',
+          officeTitle: 'Associate Justice of the Minnesota Supreme Court',
+          bodyName: 'Minnesota Supreme Court',
+          maxSeats: 6,
+        };
   }
   if (/\bCourt\s+of\s+Appeals\b/iu.test(combined)) {
     return {
-      unitName: 'Minnesota Court of Appeals',
-      officeTitle: 'Court of Appeals Judge',
+      groupKey: 'court:appeals',
+      unitName: 'Minnesota',
+      officeTitle: 'Judge of the Minnesota Court of Appeals',
       bodyName: 'Minnesota Court of Appeals',
       maxSeats: MN_COURT_SEAT_CAPS['Minnesota Court of Appeals'] ?? 19,
     };
@@ -211,13 +237,15 @@ function normalizeCourt(
   if (distMatch?.[1]) {
     const ord = ORDINALS[distMatch[1].toLowerCase()];
     if (ord !== undefined) {
-      const unitName = `${ord} Judicial District`;
-      const maxSeats = MN_COURT_SEAT_CAPS[unitName];
-      if (maxSeats !== undefined) {
+      const capKey = `${ord} Judicial District`;
+      const maxSeats = MN_COURT_SEAT_CAPS[capKey];
+      const wordOrd = ORDINAL_WORDS[ord];
+      if (maxSeats !== undefined && wordOrd !== undefined) {
         return {
-          unitName,
-          officeTitle: 'District Court Judge',
-          bodyName: `${unitName} Court`,
+          groupKey: `court:district:${ord}`,
+          unitName: 'Minnesota',
+          officeTitle: `Judge of the District Court, ${wordOrd} Judicial District`,
+          bodyName: `${wordOrd} Judicial District Court`,
           maxSeats,
         };
       }
@@ -230,7 +258,7 @@ type ClassifiedMnEntry = {
   readonly holder: NonNullable<ReturnType<typeof holderName>>;
   readonly groupKey: string;
   readonly unitName: string;
-  readonly unitKind: DirectoryUnitKind;
+  readonly unitKind: DirectoryUnitKind | null;
   readonly county: string | null;
   readonly officeTitle: string;
   readonly bodyName: string;
@@ -331,15 +359,29 @@ function classifyMnOfficial(
     };
   }
 
-  // 3. Minnesota courts in the CFB grid carry no matching roster unit; exclude cleanly.
+  // 3. Minnesota elected judges (Supreme Court, Court of Appeals, 1st–10th Judicial Districts).
+  // Emits state-level judicial rows matching `data/templates/mn/courts.yaml` with no contact PII.
   if (
     /\b(?:Supreme\s+Court|Court\s+of\s+Appeals|Judicial\s+District|District\s+Court)\b/iu.test(
       `${agency} ${title}`,
     ) &&
     /\b(?:Judge|Justice|Chief\s+Judge|Chief\s+Justice|Associate\s+Justice)\b/iu.test(title)
   ) {
-    void normalizeCourt(agency, title);
-    return null;
+    const court = normalizeCourt(agency, title);
+    if (court === null) return null;
+    return {
+      holder: parsedHolder,
+      groupKey: court.groupKey,
+      unitName: court.unitName,
+      unitKind: null,
+      county: null,
+      officeTitle: court.officeTitle,
+      bodyName: court.bodyName,
+      seat,
+      maxSeats: court.maxSeats,
+      fullName: parsedHolder.full,
+      asOf,
+    };
   }
 
   return null;
@@ -424,7 +466,7 @@ export function parseMnCfbOfficialsJson(
     string,
     {
       readonly unitName: string;
-      readonly unitKind: DirectoryUnitKind;
+      readonly unitKind: DirectoryUnitKind | null;
       readonly county: string | null;
       readonly officeTitle: string;
       readonly bodyName: string;

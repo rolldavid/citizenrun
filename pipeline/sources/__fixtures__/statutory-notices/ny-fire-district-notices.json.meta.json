@@ -1,0 +1,11 @@
+{
+  "url": "https://api.column.us/v1/column/default/search/public-notices",
+  "fetchedAt": "2026-12-27T05:58:00.000Z",
+  "sha256": "76fc8763e00ff7f8b4bebd33a652aef0c1ce54c01c33eda28bf7ef4e87002c7f",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "b98b75732473de210867c5a478ffadce60fac8070c20a39af083c373a65644f3",
+  "transformations": [
+    "selected 6 representative 2026 New York fire district annual election notices from the 533-row Column search response",
+    "redacted personal email addresses, phone numbers, PO boxes, and street addresses from notice text"
+  ]
+}

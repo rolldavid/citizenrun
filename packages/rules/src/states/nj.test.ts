@@ -134,7 +134,7 @@ const MUNICIPAL_RULES: readonly RuleDeclaration[] = [
       never: true,
       fields: ['closesOn', 'petitionDue'],
       reason:
-        "The 75th day before the second Tuesday in May (May 8 to 14) is a Thursday from February 22 to 28, and the 64th day before it, in force until July 19, 2023, a Monday from March 5 to 11: Washington's Birthday is the third Monday in February (February 15 to 21) and Lincoln's Birthday February 12 (kept on Monday the 13th after a Sunday), so no day R.S.36:1-1 names falls on either.",
+        "The 75th day before the second Tuesday in May (May 8 to 14) is a Thursday from February 22 to 28, the 64th day before it (in force until July 19, 2023) a Monday from March 5 to 11, and the 75th day before the November general election (November 2 to 8) a Thursday from August 19 to 25: Washington's Birthday is the third Monday in February (February 15 to 21) and Lincoln's Birthday February 12 (kept on Monday the 13th after a Sunday), and no day R.S.36:1-1 names falls in late August, so no legal holiday falls on any of them.",
     },
   },
 ];
@@ -273,6 +273,7 @@ describe('New Jersey composed rules', () => {
       'nj_county_term',
       'nj_muni_general',
       'nj_muni_nonpartisan',
+      'nj_muni_nonpartisan_november',
       'nj_muni_local',
       'nj_school_annual',
       'nj_school_november',

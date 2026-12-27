@@ -719,7 +719,7 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'soil-water-supervisor',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?soil (?:and|&) water conservation district(?: supervisor| board of supervisors)?`,
+      String.raw`(?:supervisors? (?:of )?)?(?:(?<county>[a-z .'-]+?) )?(?:county )?soil(?: (?:and|&) water)? conservation(?: district)?(?: supervisors?| board of supervisors)?`,
     ),
     resolve: (m, row, parse) => {
       const base = countyBase(m.groups?.['county'] || row.jurisdiction_text || '');

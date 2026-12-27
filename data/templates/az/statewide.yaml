@@ -170,12 +170,10 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers:
-      - power: 'state-legislation'
-        relevance: 1
-        source_url: 'https://www.azleg.gov/const/5/6.htm'
-        quote: "In the event of the death of the governor, or the governor's resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify."
-        citation: 'Ariz. Const. art. V, § 6(A)'
+    # Ariz. Const. art. V, § 6(A) governs gubernatorial succession only, not legislative power;
+    # art. V, § 9 leaves other duties to be prescribed by law. No statutory salary has been enacted
+    # yet and the JLBC FY 2027 Appropriations Report, p. 426, lists no line for this office.
+    powers: []
     pay: null
     pay_range: null
     benefits: null

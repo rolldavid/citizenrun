@@ -1259,4 +1259,174 @@ describe('resolveResultContest through the contest inventory', () => {
       ),
     ).toBeNull();
   });
+
+  it('refuses a namesake district in another county on county-scoped sources unless the district crosses the county line', () => {
+    const orParse: ParseContext = {
+      state: 'OR',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [
+        {
+          key: 'census:410500',
+          kind: 'special_district',
+          name: 'Columbia Rural Fire Protection District',
+          parentKey: null,
+        },
+        {
+          key: 'census:410501',
+          kind: 'special_district',
+          name: 'Borderline Rural Fire Protection District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          title: 'Columbia Rural Fire Protection District Board of Directors',
+          jurisdictionKey: 'census:410500',
+          districtKey: 'county_approx:census:410500',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          title: 'Borderline Rural Fire Protection District Board of Directors',
+          jurisdictionKey: 'census:410501',
+          districtKey: 'county_approx:census:410501',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const orInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'OR',
+          source: 'or-county-results',
+          office_pattern: '^(?<unit>.+?) Director$',
+          office_type_id: 'fire-district-board',
+          unit_kind: 'special_district',
+          unit_from: 'unit',
+          strip_words: [],
+          district_from: 'none',
+          title: 'Director',
+        },
+      ],
+      units: [
+        {
+          key: 'census:410001',
+          kind: 'county',
+          name: 'Columbia County',
+          folded: 'columbia county',
+          countyGeoids: ['41009'],
+          active: true,
+        },
+        {
+          key: 'census:410002',
+          kind: 'county',
+          name: 'Wasco County',
+          folded: 'wasco county',
+          countyGeoids: ['41065'],
+          active: true,
+        },
+        {
+          key: 'census:410500',
+          kind: 'special_district',
+          name: 'Columbia Rural Fire Protection District',
+          folded: 'columbia rural fire protection district',
+          countyGeoids: ['41065'],
+          active: true,
+        },
+        {
+          key: 'census:410501',
+          kind: 'special_district',
+          name: 'Borderline Rural Fire Protection District',
+          folded: 'borderline rural fire protection district',
+          countyGeoids: ['41009', '41065'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          identity: 'census:410500|fire-board|county_approx:census:410500',
+          jurisdiction_key: 'census:410500',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410500',
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          identity: 'census:410501|fire-board|county_approx:census:410501',
+          jurisdiction_key: 'census:410501',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410501',
+        },
+      ],
+    };
+
+    const makeTally = (contestName: string, jurisdictionText: string): ContestTally => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: 'Regular Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Alice Candidate', partyText: null, votes: 420, writeIn: false },
+        { name: 'Ben Candidate', partyText: null, votes: 310, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    const countySource = {
+      id: 'or-county-results' as const,
+      resolver: 'inventory' as const,
+      countyScoped: true,
+    };
+
+    // Columbia County file cannot place onto Wasco County's Columbia Rural Fire Protection District.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Columbia Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        countySource,
+        orInventory,
+      ),
+    ).toBeNull();
+
+    // Even a filing-map county-scoped source is guarded against cross-county placement.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Columbia Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        { id: 'or-county-results', resolver: 'filing_map', countyScoped: true },
+        orInventory,
+      ),
+    ).toBeNull();
+
+    // A genuine cross-county district (41009 + 41065) IS accepted from Columbia County.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Borderline Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        countySource,
+        orInventory,
+      )?.officeSlug,
+    ).toBe('or-borderline-rfpd-board');
+  });
 });

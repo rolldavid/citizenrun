@@ -7,6 +7,7 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { isOrRecalledOfficial } from './or-recalled.ts';
 import {
   cleanRows,
   countsOf,
@@ -235,13 +236,26 @@ export function parseOrBlueBookCitiesJson(
     if (seenCities.has(dedupKey)) continue;
     seenCities.add(dedupKey);
 
-    if (cityInfo.mayor === null && cityInfo.unitSite === null) {
+    const mayor =
+      cityInfo.mayor !== null &&
+      isOrRecalledOfficial({
+        unitName: cityInfo.city,
+        unitKind: 'city',
+        officeTitle: 'Mayor',
+        first: cityInfo.mayor.first,
+        last: cityInfo.mayor.last,
+        readOn,
+      })
+        ? null
+        : cityInfo.mayor;
+
+    if (mayor === null && cityInfo.unitSite === null) {
       unread += 1;
       continue;
     }
 
     const quoteParts = [`City: ${cityInfo.city}`];
-    if (cityInfo.mayor !== null) quoteParts.push(`Mayor: ${cityInfo.mayor.full}`);
+    if (mayor !== null) quoteParts.push(`Mayor: ${mayor.full}`);
     if (cityInfo.unitSite !== null) quoteParts.push(`Web: ${cityInfo.unitSite}`);
 
     rawRows.push(
@@ -253,8 +267,8 @@ export function parseOrBlueBookCitiesJson(
           kind: 'city',
           county: cityInfo.county,
         },
-        officeTitle: cityInfo.mayor !== null ? 'Mayor' : null,
-        holder: cityInfo.mayor,
+        officeTitle: mayor !== null ? 'Mayor' : null,
+        holder: mayor,
         unitSite: cityInfo.unitSite,
         sourceUrl: cityInfo.sourceUrl,
         quote: quoteParts.join(' … '),

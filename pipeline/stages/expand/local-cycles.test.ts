@@ -546,4 +546,29 @@ describe('mergeCycles', () => {
       checked_at: savedAt,
     });
   });
+
+  it('parses all 213 Oregon May 2027 local-cycle seats across 77 boards in Clackamas, Deschutes, and Multnomah', async () => {
+    const orRows = await readLocalCycles('OR');
+    expect(orRows).toHaveLength(213);
+    expect(new Set(orRows.map((r) => r.unit_key)).size).toBe(77);
+    expect(orRows.every((r) => r.first === 2027)).toBe(true);
+
+    // Verify all 8 boards corrected from prior estimates against the live clerk lists.
+    const countFor = (unitKey: string) => orRows.filter((r) => r.unit_key === unitKey).length;
+    expect(countFor('census:202451')).toBe(4); // Burlington Water (Pos 2, 3, 4 + Pos 5 unexpired)
+    expect(countFor('census:202466')).toBe(3); // David Douglas SD 40 (Pos 4, 5, 7)
+    expect(countFor('census:182452')).toBe(2); // Parkrose SD 3 (Pos 2, 3)
+    expect(countFor('census:211829')).toBe(4); // Canby Fire District (Zones 1, 2, 3, 5)
+    expect(countFor('census:154632')).toBe(2); // Palatine Hill Water (Pos 4, 5)
+    expect(countFor('census:133257')).toBe(2); // Southwood Park Water (Pos 1, 4)
+    expect(countFor('census:133251')).toBe(3); // Wildwood Annex Water (Pos 1, 2, 3)
+    expect(countFor('census:207053')).toBe(2); // Oak Lodge Water Services Authority (Pos 4, 5)
+
+    // Unexpired two-year seats carry every: 2 so they also appear in 2029.
+    const burlington5 = orRows.find(
+      (r) => r.unit_key === 'census:202451' && r.seat_label === 'Position 5',
+    );
+    expect(burlington5?.every).toBe(2);
+    expect(burlington5?.quote).toContain('2-year unexpired term');
+  });
 });

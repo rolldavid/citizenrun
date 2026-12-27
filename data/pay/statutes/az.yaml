@@ -1,6 +1,8 @@
 # FY 2027 Appropriations Report p. 426. The source prints January 1 columns
 # for 2024 through 2027. The stored rate is the 2026 column. Expansion reads
 # 2027 directly from the same grounded row, never by adding a projected raise.
+# Justices of the Peace earn 25% to 70% of a Superior Court judge under
+# A.R.S. § 22-125(D), derived from the grounded Superior Court row.
 schema_version: 1
 state: AZ
 entries:
@@ -214,3 +216,30 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: az-justice-of-the-peace
+    office_types: ['justice-of-the-peace']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 14000000
+      period: year
+      annual_cap_cents: 14000000
+      source_url: https://www.azleg.gov/ars/22/00125.htm
+      quote: 'Each justice of the peace shall be paid a percentage of the salary of a superior court judge based on the following schedule: 1. Five hundred or more judicial productivity credits equals seventy percent. 2. Two hundred or more but less than five hundred judicial productivity credits equals sixty-five percent. 3. One hundred fifty or more but less than two hundred judicial productivity credits equals fifty-five percent. 4. One hundred or more but less than one hundred fifty judicial productivity credits equals fifty percent. 5. Fifty or more but less than one hundred judicial productivity credits equals forty-five percent. 6. Twenty-five or more but less than fifty judicial productivity credits equals thirty-five percent. 7. Twenty-four or fewer judicial productivity credits equals twenty-five percent.'
+      citation: 'A.R.S. § 22-125(D)(1); 70% of Superior Court judge salary (Arizona JLBC, FY 2027 Appropriations Report, p. 426, https://www.azjlbc.gov/27AR/425.pdf)'
+    pay_min:
+      amount_cents: 5000000
+      period: year
+      annual_floor_cents: 5000000
+      source_url: https://www.azleg.gov/ars/22/00125.htm
+      quote: 'Each justice of the peace shall be paid a percentage of the salary of a superior court judge based on the following schedule: 1. Five hundred or more judicial productivity credits equals seventy percent. 2. Two hundred or more but less than five hundred judicial productivity credits equals sixty-five percent. 3. One hundred fifty or more but less than two hundred judicial productivity credits equals fifty-five percent. 4. One hundred or more but less than one hundred fifty judicial productivity credits equals fifty percent. 5. Fifty or more but less than one hundred judicial productivity credits equals forty-five percent. 6. Twenty-five or more but less than fifty judicial productivity credits equals thirty-five percent. 7. Twenty-four or fewer judicial productivity credits equals twenty-five percent.'
+      citation: 'A.R.S. § 22-125(D)(7); 25% of Superior Court judge salary (Arizona JLBC, FY 2027 Appropriations Report, p. 426, https://www.azjlbc.gov/27AR/425.pdf)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory workload schedule: 25% to 70% of a Superior Court judge salary ($50,000 to $140,000 in 2026; $52,500 to $147,000 effective January 1, 2027) based on annual judicial productivity credits reported to each county board of supervisors.'

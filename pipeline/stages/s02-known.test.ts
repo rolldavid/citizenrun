@@ -109,6 +109,7 @@ function senator(bioguide: string, senateClass: 1 | 2 | 3): Legislator {
     fullName: `Fixture Senator ${bioguide}`,
     nickname: null,
     wikipediaTitle: null,
+    url: null,
   };
 }
 
@@ -1005,6 +1006,39 @@ describe('federal elections and Congress pay', () => {
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2028-11-07']);
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
+
+  it('writes both constitutional Senate offices of a state even when one Senate seat is vacant', async () => {
+    const mnClass1Senator = {
+      ...senator('Z000101', 1),
+      state: 'MN',
+    };
+    const out = buildKnownBodies(
+      await knownInput({
+        state: 'MN',
+        stateFips: '27',
+        stateName: 'Minnesota',
+        today: '2027-01-03',
+        now: new Date('2027-01-03T12:00:00.000Z'),
+        districts: [
+          district('MN', 'tiger:state:27', 'Minnesota'),
+          district('MN', 'tiger:cd:2701', 'Congressional District 1'),
+        ],
+        legislators: [mnClass1Senator],
+      }),
+    );
+    const senateOffices = out.offices.filter((o) => o.office_type_id === 'us-senate');
+    expect(senateOffices.map((o) => o.slug).sort()).toEqual([
+      'mn-minnesota-u-s-senator-class-1',
+      'mn-minnesota-u-s-senator-class-2',
+    ]);
+    // Class 1 keeps its senator; vacant Class 2 keeps its office page with no holder.
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-1'),
+    ).toHaveLength(1);
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-2'),
+    ).toEqual([]);
+  });
 });
 
 describe('holder since and term end', () => {
@@ -1537,7 +1571,12 @@ describe('the US step', () => {
 });
 
 describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term limits', () => {
-  function rep(state: string, bioguide: string, districtNum: number): Legislator {
+  function rep(
+    state: string,
+    bioguide: string,
+    districtNum: number,
+    url: string | null = null,
+  ): Legislator {
     return {
       bioguide,
       type: 'rep',
@@ -1552,6 +1591,7 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
       fullName: `Fixture Rep ${bioguide}`,
       nickname: null,
       wikipediaTitle: null,
+      url,
     };
   }
 
@@ -1584,13 +1624,20 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
         today: '2026-12-25',
         now: new Date('2026-12-25T15:00:00.000Z'),
         districts: coDistricts,
-        legislators: [rep('CO', 'Z000801', 1), rep('CO', 'Z000804', 4)],
+        legislators: [
+          rep('CO', 'Z000801', 1, 'https://z000801.house.gov'),
+          rep('CO', 'Z000804', 4, 'https://z000804.house.gov'),
+        ],
         clerkHouse: { rows: xmlDec22, checkedAt: '2026-12-25T15:00:00.000Z' },
       }),
     );
     const co04Holder = outEnded.officeholders.find((h) => h.person_key === 'bioguide:Z000804');
     expect(co04Holder?.until).toBe('2026-12-21');
     expect(outEnded.counts.house_clerk_vacancies).toBe(1);
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000801')?.website).toBe(
+      'https://z000801.house.gov',
+    );
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000804')?.website).toBeNull();
 
     // Case 2: Dec 3 MemberData.xml still lists CO04, while congress-legislators already removed CO04.
     // Keeping the shared Congress file as second record means CO04 stays empty (never resurrected).

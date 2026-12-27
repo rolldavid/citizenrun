@@ -56,6 +56,7 @@ export type ContestGroup = {
   readonly districtText: string | null;
   readonly jurisdictionText: string | null;
   readonly countyFips: string | null;
+  readonly countyScoped?: boolean;
   readonly magnitude: number | null;
   readonly sourceUrl: string;
   readonly rows: number;

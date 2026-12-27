@@ -47,8 +47,8 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { isCountyScopedSource, resolveResultContest, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
-import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
 import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
@@ -82,6 +82,7 @@ import { ilElectionStatsResults } from './il-electionstats.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
+import { SOURCE as ksLocalResults } from './ks-local-2023-2025.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { ksOpenElectionsCountyResults } from './openelections-county-officers.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
@@ -134,6 +135,7 @@ import type { ResultsState, StateResultsSource, StoredExport } from './types.ts'
 import { SOURCE as utLtgovResults } from './ut.ts';
 import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
+import { vtOpenResults } from './vt-open-results.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { wiCountyCanvassResults } from './wi-county-canvass.ts';
@@ -201,7 +203,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilPlatinumResults,
   ],
   IN: [inResults],
-  KS: [ksSosResults, ksOpenElectionsCountyResults],
+  KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
@@ -231,7 +233,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   TX: [txSosResults, txTlcResults, txSosUnopposedResults],
   UT: [utLtgovResults],
   VA: [vaResults],
-  VT: [vtSosResults],
+  VT: [vtSosResults, vtOpenResults],
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
@@ -873,11 +875,13 @@ function rowsOfDate(input: {
     }
   }
   const top = concurrentTopOffice(seen);
+  const countyScoped = isCountyScopedSource(input.source);
   const unitCountyGeoids = new Map<string, readonly string[]>(
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    input.source.uncertifiedCopy !== true &&
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
     certifiedOf({
       today: ctx.today,
@@ -890,10 +894,30 @@ function rowsOfDate(input: {
       archivedCertification: input.archivedCertification,
     });
 
+  const scopedResolved: typeof resolved = [];
+  for (const entry of resolved) {
+    const office = input.offices.get(entry.contest.officeSlug);
+    const expectedCounties =
+      countyScoped && office !== undefined
+        ? unitCountyGeoids.get(office.jurisdictionKey)
+        : undefined;
+    if (countyScoped && expectedCounties !== undefined && expectedCounties.length > 0) {
+      const base = entry.item.stored.objectKey.split('/').at(-1) ?? '';
+      const fipsFromKey = /^(\d{5})-/u.exec(base)?.[1] ?? null;
+      const reportingFips =
+        fipsFromKey ?? siteCountyFips(entry.tally.jurisdictionText, input.inventory?.units ?? []);
+      if (reportingFips !== null && !expectedCounties.includes(reportingFips)) {
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+        continue;
+      }
+    }
+    scopedResolved.push(entry);
+  }
   const partition = aggregateMultiCountyContests({
     source: input.source,
     date,
-    entries: resolved,
+    entries: scopedResolved,
     offices: input.offices,
     units: input.inventory?.units ?? [],
   });

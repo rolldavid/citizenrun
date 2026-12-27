@@ -1,0 +1,279 @@
+# Pre-proclamation watch list of seats expected to need a 2027 special election.
+# Validated by SpecialWatchListFileSchema (pipeline/lib/data-files.ts).
+# Entries here NEVER emit elections, contests, or filing tracks: a seat moves into
+# data/special-elections.yaml only after an official writ, proclamation, or election
+# notice is published naming the seat, election date, and filing window.
+# Four entries are contingent on another election or appointment; the sitting officeholder
+# remains on screen until the seat is vacated.
+
+- id: ca-senate-11
+  state: CA
+  seat: 'Senate 11'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:06011'
+  seat_label: null
+  reason: 'Seat expected to open January 3, 2027'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://www.gov.ca.gov/newsroom/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor special-election proclamation; show no special election until signed.'
+
+- id: ca-assembly-17
+  state: CA
+  seat: 'Assembly 17'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:06017'
+  seat_label: null
+  reason: 'Contingent vacancy if incumbent wins Senate 11 special election'
+  contingent: true
+  contingent_on: 'ca-senate-11'
+  order_source_url: https://www.gov.ca.gov/newsroom/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Depends on the outcome of the Senate 11 special election; incumbent remains on screen until seat is vacated.'
+
+- id: dc-council-ward-5
+  state: DC
+  seat: 'Council Ward 5'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:11005'
+  seat_label: 'Ward 5'
+  reason: 'Contingent vacancy if incumbent is elected At-Large Member of the Council'
+  contingent: true
+  contingent_on: 'dc-2027-council-at-large'
+  order_source_url: https://www.dcboe.org/elections
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Depends on the April 6, 2027 At-Large Council special election; incumbent remains on screen until seat is vacated.'
+
+- id: fl-house-14
+  state: FL
+  seat: 'House 14'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:12014'
+  seat_label: null
+  reason: 'Incumbent running for a county office'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://dos.elections.myflorida.com/candidates/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check Florida Division of Elections special-election notices and executive orders; show no special election until called.'
+
+- id: ia-house-20
+  state: IA
+  seat: 'House 20'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:19020'
+  seat_label: null
+  reason: 'Representative-elect departs January 11, 2027'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://governor.iowa.gov/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor writ of special election; show no special election until signed.'
+
+- id: ia-senate-14
+  state: IA
+  seat: 'Senate 14'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:19014'
+  seat_label: null
+  reason: 'Seat expected to open January 3, 2027'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://governor.iowa.gov/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor writ of special election; show no special election until signed.'
+
+- id: mn-house-51a
+  state: MN
+  seat: 'House 51A'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:2751A'
+  seat_label: null
+  reason: 'Seat expected to open January 3, 2027'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://officialdocuments.sos.mn.gov/Document/DocumentSearch
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check Minnesota Official Documents search daily for governor writ of special election; show no special election until signed.'
+
+- id: mn-us-senate
+  state: MN
+  seat: 'US Senate seat'
+  office_type_id: us-senate
+  district_key: null
+  seat_label: null
+  reason: 'Gubernatorial appointment expected in January with 2027 special election'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://officialdocuments.sos.mn.gov/Document/DocumentSearch
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check Minnesota Official Documents search daily for appointment and special-election writ; show no special election until signed.'
+
+- id: mn-us-house-3
+  state: MN
+  seat: 'US House 3'
+  office_type_id: us-house
+  district_key: 'tiger:cd:2703'
+  seat_label: null
+  reason: 'Contingent vacancy if incumbent is appointed to the US Senate'
+  contingent: true
+  contingent_on: 'mn-us-senate'
+  order_source_url: https://officialdocuments.sos.mn.gov/Document/DocumentSearch
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Depends on US Senate appointment; incumbent remains on screen until seat is vacated.'
+
+- id: ms-senate-45
+  state: MS
+  seat: 'Senate 45'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:28045'
+  seat_label: null
+  reason: 'Incumbent elected to another Senate seat'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://governorreeves.ms.gov/newsroom/
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check Mississippi governor newsroom and Secretary of State notices daily for special-election writ; show no special election until signed.'
+
+- id: ny-senate-35
+  state: NY
+  seat: 'Senate 35'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:36035'
+  seat_label: null
+  reason: 'Vacant since November 26, 2026; special-election call expected in January'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://www.governor.ny.gov/news
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor proclamation calling the special election; show no special election until signed.'
+
+- id: ny-assembly-92
+  state: NY
+  seat: 'Assembly 92'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:36092'
+  seat_label: null
+  reason: 'Contingent vacancy if incumbent wins Senate 35 special election'
+  contingent: true
+  contingent_on: 'ny-senate-35'
+  order_source_url: https://www.governor.ny.gov/news
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Depends on the outcome of the Senate 35 special election; incumbent remains on screen until seat is vacated.'
+
+- id: tn-senate-31
+  state: TN
+  seat: 'Senate 31'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:47031'
+  seat_label: null
+  reason: 'Seat expected to open January 3, 2027'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://sos.tn.gov/elections
+  order_source_access: blocked
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'sos.tn.gov refuses automated HTTP clients (HTTP 403); verify by hand once a week until a writ of election is published.'
+
+- id: tx-senate-14
+  state: TX
+  seat: 'Senate 14'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:48014'
+  seat_label: null
+  reason: 'Incumbent resigned December 7, 2026'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://gov.texas.gov/news
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor special-election proclamation; show no special election until signed.'
+
+- id: tx-senate-16
+  state: TX
+  seat: 'Senate 16'
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:48016'
+  seat_label: null
+  reason: 'Incumbent resigned December 7, 2026'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://gov.texas.gov/news
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check daily for governor special-election proclamation; show no special election until signed.'
+
+- id: wi-assembly-15
+  state: WI
+  seat: 'Assembly 15'
+  office_type_id: state-house
+  district_key: 'tiger:sldl:55015'
+  seat_label: null
+  reason: 'Incumbent assuming county office'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://evers.wi.gov/Pages/Newsroom/Executive-Orders.aspx
+  order_source_access: reachable
+  watch_from: '2027-01-02'
+  watch_to: '2027-02-15'
+  status: awaiting_order
+  verified_on: '2026-12-27'
+  notes: 'Check Wisconsin governor executive orders daily for special-election call; show no special election until signed.'

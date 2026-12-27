@@ -1,0 +1,11 @@
+{
+  "url": "https://www.garlandcountyvote.org/uploads/6/3/0/4/63045401/2026g_candidates_not_on_ballot.pdf",
+  "fetchedAt": "2026-12-27T04:39:00.000Z",
+  "sha256": "4c2e9b5b2dd64ec0e0a7735ecb72bdb4a0d5b37c43683805aa910c61d11e95b7",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "084af088c7f4bda58640b9cd09319fc6a8436b642915a751a069d0621bd4d726",
+  "transformations": [
+    "extracted PDF text layer to UTF-8 plain text with LF line endings",
+    "removed election commission street address, telephone number, and commissioner email footer"
+  ]
+}

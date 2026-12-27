@@ -102,7 +102,7 @@ describe('Washington official county primary election status', () => {
       await fetcher.close();
     }
   });
-  it('requires county-specific party labels and preserves the printed contest in the proof', () => {
+  it('normalizes long dashes and trailing spaces in race titles and precinct labels while rejecting county-specific mismatches', () => {
     for (const [name, title] of [
       ['lewis', 'Democrat Precinct Committee Officer'],
       ['stevens', 'Precinct Committee Officer-Democratic'],
@@ -116,6 +116,59 @@ describe('Washington official county primary election status', () => {
       expect(waElectedCsv(county, bytes, day)?.rows).toEqual([]);
       expect(waElectedCsv(s, csv(winner), day)?.rows).toEqual([]);
     }
+    // En-dash / em-dash and extra whitespace in race title and precinct label are normalized.
+    const yakima = waElectedSource('wa-yakima-elected-pcos');
+    const snohomish = waElectedSource('wa-snohomish-elected-pcos');
+    const thurston = waElectedSource('wa-thurston-elected-pcos');
+    if (!yakima || !snohomish || !thurston) throw Error('missing WA county');
+    expect(
+      waElectedCsv(
+        yakima,
+        csv(
+          winner
+            .replace('02-101', '0102')
+            .replace(
+              'Precinct Committee Officer - Democratic',
+              'Precinct Committee Officer – Democratic',
+            ),
+        ),
+        day,
+      )?.rows,
+    ).toMatchObject([
+      {
+        seat: '0102',
+        party: 'democratic',
+        officeTitle: 'Precinct Committee Officer - Democratic',
+      },
+    ]);
+    expect(
+      waElectedCsv(
+        snohomish,
+        csv(
+          winner
+            .replace('02-101', 'ARLINGTON  8')
+            .replace(
+              'Precinct Committee Officer - Democratic',
+              'Precinct Committee Officer - Democratic   ',
+            ),
+        ),
+        day,
+      )?.rows,
+    ).toMatchObject([{ seat: 'ARLINGTON 8', party: 'democratic' }]);
+    expect(
+      waElectedCsv(
+        thurston,
+        csv(
+          winner
+            .replace('02-101', 'NORTH – EAST')
+            .replace(
+              'Precinct Committee Officer - Democratic',
+              'Precinct Committee Officer — Democratic',
+            ),
+        ),
+        day,
+      )?.rows,
+    ).toMatchObject([{ seat: 'NORTH - EAST', party: 'democratic' }]);
   });
   it('rejects incomplete, ambiguous and non-elected rows, including duplicate normalized names', () => {
     expect(

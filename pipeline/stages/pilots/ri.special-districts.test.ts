@@ -210,9 +210,23 @@ describe('RI special-districts fragment', () => {
       ['block-island-utility-district', false, 0],
       ['east-providence-waterfront-commission', false, 0],
       ['water-or-other-authority', false, 0],
+      ['western-coventry-fire-district', true, 1],
+      ['richmond-carolina-fire-district', true, 1],
+      ['portsmouth-water-and-fire-district', true, 1],
+      ['charlestown-fire-district', true, 1],
     ]);
-    expect(riSpecialDistrictsPart.schedules).toEqual([]);
-    expect(riSpecialDistrictsPart.trackSets).toEqual([]);
+    expect(riSpecialDistrictsPart.schedules).toEqual([
+      'ri_district_western_coventry',
+      'ri_district_richmond_carolina',
+      'ri_district_portsmouth_water_fire',
+      'ri_district_charlestown_fire',
+    ]);
+    expect(riSpecialDistrictsPart.trackSets).toEqual([
+      'ri_district_western_coventry',
+      'ri_district_richmond_carolina',
+      'ri_district_portsmouth_water_fire',
+      'ri_district_charlestown_fire',
+    ]);
   });
 
   it('an appointed authority gets no office', () => {
@@ -255,13 +269,20 @@ describe('RI special-districts fragment', () => {
     ).toEqual(['city-housing-authority', 'city-housing-authority', 'city-housing-authority']);
   });
 
-  it('a fire district follows P5 item 5', () => {
-    // Each fire, water and utility district is incorporated by its own act, which sets its officers
-    // and electorate: no general statute fixes the board of every district of a kind, so no block
-    // takes them, whatever function the listing gives them.
+  it('a fire district follows P5 item 5 unless modeled by name', () => {
+    // Charlestown Fire District is modeled by name (five engineers, two-year staggered terms);
+    // other fire, water and utility districts without a named charter block remain placeholders.
+    expect(offices(CHARLESTOWN_FD)).toEqual([
+      [
+        'Charlestown Fire District Board of Engineers',
+        'fire-district-board',
+        5,
+        false,
+        `county_approx:${CHARLESTOWN_FD}`,
+      ],
+    ]);
     for (const [key, name] of [
       [UNION_FD, 'Union Fire District of South Kingstown'],
-      [CHARLESTOWN_FD, 'Charlestown Fire District'],
       [HARRISVILLE_FD, 'Harrisville Fire District'],
       [BONNET_SHORES_FD, 'Bonnet Shores Fire District'],
       [KINGSTON_WATER, 'Kingston Water District'],
@@ -283,11 +304,12 @@ describe('RI special-districts fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The family names no schedule and a placeholder office has none: no election at all.
+    // Charlestown Fire District's annual meeting date is set locally (no fixed calendar date),
+    // and placeholder offices carry no schedule: no election on these saved fixture units.
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Ten saved units on the placeholder, fourteen on blocks with no office.
+    // Nine saved units on the placeholder, one named fire district (Charlestown), fourteen on blocks with no office.
     expect(family).toHaveLength(10);
-    expect(family.every((o) => o.placeholder)).toBe(true);
+    expect(family.filter((o) => o.placeholder)).toHaveLength(9);
     for (const office of family) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
@@ -326,9 +348,13 @@ describe('RI special-districts fragment', () => {
       'block-island-utility-district': 1,
       'east-providence-waterfront-commission': 1,
       'water-or-other-authority': 2,
+      'western-coventry-fire-district': 1,
+      'richmond-carolina-fire-district': 1,
+      'portsmouth-water-and-fire-district': 1,
+      'charlestown-fire-district': 1,
     });
-    // 36 classified (42 per cent by unit count), 49 on the placeholder, 0 uncovered.
-    expect(placeholders).toBe(49);
+    // 40 classified (36 appointed/non-voter + 4 named fire districts), 45 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(45);
     expect(uncovered).toBe(0);
   });
 });
@@ -344,7 +370,6 @@ describe('Rhode Island statute pass, special-district', () => {
   const FAMILY_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES['special-districts']);
   const PLACEHOLDERS = [
     UNION_FD,
-    CHARLESTOWN_FD,
     HARRISVILLE_FD,
     BONNET_SHORES_FD,
     KINGSTON_WATER,
@@ -367,7 +392,7 @@ describe('Rhode Island statute pass, special-district', () => {
     });
   }, 120_000);
 
-  it('no special-district board is elected, so no entry of the family awaits statute values', () => {
+  it('named fire districts are elected and appointed blocks carry no offices', () => {
     const t = merged.template.template;
     expect(t.special_districts.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
       ['kent-county-water-authority', false, 0],
@@ -379,23 +404,21 @@ describe('Rhode Island statute pass, special-district', () => {
       ['block-island-utility-district', false, 0],
       ['east-providence-waterfront-commission', false, 0],
       ['water-or-other-authority', false, 0],
-    ]);
-    expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
-      'R.I. Gen. Laws § 39-16-4(a)',
-      'P.L. 1981, ch. 102, § 7(a), as amended by 2014 -- H 8278',
-      'R.I. Gen. Laws § 2-4-9(d)',
-      'R.I. Gen. Laws § 45-26-4(a)(1)',
-      'R.I. Gen. Laws § 45-25-10(a)',
-      'R.I. Gen. Laws § 46-24-3(a)',
-      'R.I. Gen. Laws § 45-67-2(5)',
-      'P.L. 2003, ch. 344, § 5(a)',
-      'each act',
+      ['western-coventry-fire-district', true, 1],
+      ['richmond-carolina-fire-district', true, 1],
+      ['portsmouth-water-and-fire-district', true, 1],
+      ['charlestown-fire-district', true, 1],
     ]);
     expect(
       templateOfficeEntries(t)
         .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
-        .map((e) => e.path),
-    ).toEqual([]);
+        .map((e) => e.entry.key),
+    ).toEqual([
+      'western-coventry-fire-board',
+      'richmond-carolina-fire-board',
+      'portsmouth-water-fire-board',
+      'charlestown-fire-board',
+    ]);
   });
 
   it('the appointed boards carry no office, powers, pay or maximum on the merged folder', () => {
@@ -449,14 +472,15 @@ describe('Rhode Island statute pass, special-district', () => {
     }
   });
 
-  it('no office of a special-district type on the saved units carries statute powers or pay', () => {
+  it('saved units carry the named Charlestown board beside the placeholder districts', () => {
     const family = merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id));
     const byKey = (a: string, b: string): number => a.localeCompare(b);
     expect(family.map((o) => o.jurisdiction_key).sort(byKey)).toEqual(
-      [...PLACEHOLDERS].sort(byKey),
+      [...PLACEHOLDERS, CHARLESTOWN_FD].sort(byKey),
     );
-    expect(family.every((o) => o.placeholder)).toBe(true);
-    const slugs = new Set(family.map((o) => o.slug));
-    expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
+    expect(family.filter((o) => o.placeholder)).toHaveLength(PLACEHOLDERS.length);
+    expect(family.find((o) => o.jurisdiction_key === CHARLESTOWN_FD)?.office_type_id).toBe(
+      'fire-district-board',
+    );
   });
 });

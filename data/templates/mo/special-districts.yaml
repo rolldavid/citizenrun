@@ -1115,3 +1115,92 @@ special_districts:
             to select three or five persons to act as the first board of directors ... Thereafter, members of the board shall
             be elected to serve terms of six years
           citation: RSMo 321.120
+  # Kansas City Main Street Rail Transportation Development District is elected by registered
+  # voters residing in the district (RSMo 238.220; KCEB notice for April 6, 2027 electing three
+  # directors to three-year terms on a larger staggered board). Other transportation development
+  # districts without resident voters are chosen by property owners and remain unclassified here.
+  - key: kansas-city-main-street-rail-tdd
+    enabling_statute:
+      value: RSMo 238.220 (transportation development districts)
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=238.220
+      quote:
+        The board of directors of a district shall consist of not less than five nor more than fifteen persons, each of whom
+        shall be a registered voter and at least twenty-one years of age.
+      citation: RSMo 238.220
+    elected:
+      value: true
+      source_url: https://kceb.org/tdd-candidate-filing/
+      quote:
+        Candidate filing for the Kansas City Main Street Rail Transportation Development District April 6, 2027 election
+        to elect three directors for three-year terms opens December 15, 2026 and closes January 5, 2027.
+      citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '^kansas city main street rail'
+      extra_unit_keys:
+        - census:251031
+    offices:
+      - key: kansas-city-main-street-rail-tdd-directors
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://kceb.org/tdd-candidate-filing/
+          quote:
+            Candidate filing for the Kansas City Main Street Rail Transportation Development District April 6, 2027 election
+            to elect three directors for three-year terms opens December 15, 2026 and closes January 5, 2027.
+          citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)
+        term_limit_terms: null
+        schedule: mo_district_april
+        track_set: mo_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.124
+          quote:
+            Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special
+            district
+          citation: RSMo 115.124.1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=238.220
+            quote: Each director shall be a registered voter and at least twenty-one years of age.
+            citation: RSMo 238.220
+          - kind: residency
+            value: resident of Missouri for at least one year and resident within the district
+            source_url: https://kceb.org/tdd-candidate-filing/
+            quote:
+              Candidates must be U.S. citizens, residents of Missouri for at least one year prior to the election, registered
+              voters, at least 21 years old, and residents within the district boundaries.
+            citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)
+          - kind: registered_voter
+            value: registered voter residing in the district
+            source_url: https://kceb.org/tdd-candidate-filing/
+            quote:
+              Candidates must be U.S. citizens, residents of Missouri for at least one year prior to the election, registered
+              voters, at least 21 years old, and residents within the district boundaries.
+            citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://kceb.org/tdd-candidate-filing/
+          quote: Three directors are elected at the April 6, 2027 election for three-year terms on the staggered district board.
+          citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)

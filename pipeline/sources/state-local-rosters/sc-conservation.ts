@@ -17,7 +17,11 @@ import {
 } from './types.ts';
 
 export const SC_DNR = { key: 'sc-dnr-conservation', url: 'https://www.dnr.sc.gov/conservation/' };
-export const scDnrPeriod = (day: string) => day >= '2026-12-21' && day < '2027-02-01';
+export const scDnrPeriod = (day: string) =>
+  /^\d{4}-\d{2}-\d{2}$/u.test(day) &&
+  day >= '2026-12-21' &&
+  Number.isFinite(Date.parse(day)) &&
+  new Date(day).toISOString().slice(0, 10) === day;
 export const scDistricts = scCounties.map((county, i) => {
   const area = county.replace(/ County$/u, '');
   return {
@@ -50,18 +54,40 @@ const positions = new Set([
 ]);
 const unsafe =
   /\b(?:retired|resigned|deceased|vacan\w*|candidate|elect|acting|interim|pending|unknown|staff|appointed|assistant|former|position|open|unfilled|district|office|commissioner|alternate|tbd)\b/iu;
-const elected = /^01\/31\/(?:20)?(27|29) \(E\)$/u;
+const elected = /^01\/31\/(?:20)?(\d{2}) \(E\)$/u;
+
+/**
+ * True when an elected SC soil and water commissioner's `YYYY-01-31` term is active on `day`.
+ * Four-year terms run February 1 through January 31 (S.C. Code § 48-9-1220).
+ */
+export function isActiveScDnrTermEnd(termEnd: string, day: string): boolean {
+  if (!scDnrPeriod(day)) return false;
+  const m = /^(\d{4})-01-31$/u.exec(termEnd);
+  if (m === null) return false;
+  const endYear = Number(m[1]);
+  if (endYear % 2 !== 1 || endYear < 2025) return false;
+  const startDay = `${String(endYear - 4)}-02-01`;
+  return day >= startDay && day <= termEnd;
+}
+
+/** True for the two-seat cohort (2027, 2031, ...); false for the one-seat cohort (2029, 2033, ...). */
+export function isScDnrTwoSeatCohort(termEnd: string): boolean {
+  const endYear = Number(termEnd.slice(0, 4));
+  return (endYear - 2027) % 4 === 0;
+}
 
 export function scDnrFact(d: District, day: string, quote: string) {
   const parts = quote.split(' | '),
     [heading, header, name, position, expires] = parts;
   const year = expires && elected.exec(expires)?.[1];
+  const termEnd = year ? '20' + year + '-01-31' : null;
   if (
     !scDnrPeriod(day) ||
     parts.length !== 5 ||
     heading !== d.heading ||
     header !== 'Expiration of Term' ||
-    !year ||
+    !termEnd ||
+    !isActiveScDnrTermEnd(termEnd, day) ||
     !name ||
     !position ||
     !positions.has(position) ||
@@ -83,7 +109,7 @@ export function scDnrFact(d: District, day: string, quote: string) {
     quote,
     readOn: day,
     sourceUrl: d.url,
-    termEnd: '20' + year + '-01-31',
+    termEnd,
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -154,8 +180,9 @@ export function scDnrPage(html: string, d: District, day: string) {
     if (identity) seen.add(identity);
     if (!/\(E\)/u.test(expires)) continue;
     const year = elected.exec(expires)?.[1];
-    if (!year) continue;
-    if (year === '27') early++;
+    const termEnd = year ? '20' + year + '-01-31' : null;
+    if (!termEnd || !isActiveScDnrTermEnd(termEnd, day)) continue;
+    if (isScDnrTwoSeatCohort(termEnd)) early++;
     else late++;
     if (early > 2 || late > 1) return null;
     if (cells.find('*').length || cells.is('[hidden]') || $(line).is('[hidden]')) continue;

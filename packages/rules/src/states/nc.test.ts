@@ -1086,4 +1086,74 @@ describe('NC sanitary districts, Wake districts, and quadrennial county boards',
       }
     });
   });
+
+  it('honors derivedCycle on municipal schedules for October runoffs, quadrennial, and even-year towns', async () => {
+    await eachZone(() => {
+      const citation = {
+        citation: 'State candidate listing (2025)',
+        sourceUrl:
+          'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2025/Candidate%20Filing/Candidate_Listing_2025.csv',
+        quote: 'TOWN OF CARY TOWN COUNCIL AT-LARGE; term=4',
+        validFrom: '2025-11-04',
+        validTo: null,
+      };
+
+      const cary = office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        jurisdictionKey: 'census:131775',
+        schedule: 'nc_municipal_runoff',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+        derivedCycle: { first: 2025, every: 2, citation },
+      });
+      expect(ncRules.contests({ office: cary, year: 2027 }).map((c) => [c.date, c.kind])).toEqual([
+        ['2027-10-05', 'general'],
+        ['2027-11-02', 'general_runoff'],
+      ]);
+      expect(ncRules.contests({ office: cary, year: 2026 })).toEqual([]);
+
+      const quadrennial = office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'nc_municipal',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+        derivedCycle: { first: 2025, every: 4, citation },
+      });
+      expect(ncRules.contests({ office: quadrennial, year: 2027 })).toEqual([]);
+      expect(ncRules.contests({ office: quadrennial, year: 2029 }).map((c) => c.date)).toEqual([
+        '2029-11-06',
+      ]);
+
+      const evenYear = office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'nc_municipal',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+        derivedCycle: { first: 2026, every: 2, citation },
+      });
+      expect(ncRules.contests({ office: evenYear, year: 2027 })).toEqual([]);
+      expect(ncRules.contests({ office: evenYear, year: 2028 }).map((c) => c.date)).toEqual([
+        '2028-11-07',
+      ]);
+
+      // Charter-keyed Raleigh offices keep their charter cycle even if a derivedCycle is present.
+      const raleighA = office({
+        templateKey: 'raleigh-city-council-district-a',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'nc_municipal_primary',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+        derivedCycle: { first: 2025, every: 2, citation },
+      });
+      expect(ncRules.contests({ office: raleighA, year: 2027 })).toEqual([]);
+      expect(generalYears(raleighA, 2026, 2034)).toEqual([2026, 2030, 2034]);
+    });
+  });
 });

@@ -29,12 +29,15 @@ export type UnifiedWinnerInput = {
   readonly officeSlug?: string | null;
   readonly winner: UnopposedWinnerRecord;
   readonly kind?: ElectionKind;
+  /** Whether the off-ballot source is an official certified record (default `true`). */
+  readonly certified?: boolean;
   readonly dataset?: string;
 };
 
 export type WinnerWriterSkipReason =
   | 'unmatched_or_ambiguous_office'
   | 'placeholder_office'
+  | 'county_mismatch'
   | 'missing_election_date'
   | 'unsafe_source_url'
   | 'pii_in_winner_name'
@@ -67,18 +70,41 @@ function normalizePartyKey(raw: string | null): string | null {
   return parsed.success ? parsed.data : null;
 }
 
+function normalizeCountyKey(raw: string | null | undefined): string {
+  if (raw === null || raw === undefined) return '';
+  return normalizeContestKey(raw)
+    .replace(/\b(?:county|parish|borough)\b/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function countiesConflict(
+  winnerCounty: string | null | undefined,
+  officeCounty: string | null | undefined,
+): boolean {
+  const w = normalizeCountyKey(winnerCounty);
+  const o = normalizeCountyKey(officeCounty);
+  return w !== '' && o !== '' && w !== o;
+}
+
 function matchUniqueOffice(
   winner: UnopposedWinnerRecord,
   offices: readonly BOffice[],
   jurisdictionNames?: ReadonlyMap<string, string>,
+  jurisdictionCounties?: ReadonlyMap<string, string>,
 ):
   | { readonly office: BOffice }
   | { readonly reason: 'unmatched_or_ambiguous_office' | 'placeholder_office' } {
   const targetTitle = normalizeContestKey(winner.officeTitle);
   const targetSeat = winner.seat ? normalizeContestKey(winner.seat) : '';
   const targetJuris = winner.jurisdiction ? normalizeContestKey(winner.jurisdiction) : '';
+  const targetCounty = normalizeCountyKey(winner.county);
 
   const candidates = offices.filter((office) => {
+    if (targetCounty !== '') {
+      const officeCounty = jurisdictionCounties?.get(office.jurisdiction_key);
+      if (countiesConflict(winner.county, officeCounty)) return false;
+    }
     const officeTitle = normalizeContestKey(office.title);
     const titleMatches =
       officeTitle === targetTitle ||
@@ -136,6 +162,7 @@ export function mergeUnifiedWinnersIntoResults(input: {
   readonly winners: readonly UnifiedWinnerInput[];
   readonly checkedAt: string;
   readonly jurisdictionNames?: ReadonlyMap<string, string>;
+  readonly jurisdictionCounties?: ReadonlyMap<string, string>;
 }): MergedWinnerResults {
   if (input.winners.length === 0) {
     return { results: input.results, added: [], skipped: [] };
@@ -221,9 +248,23 @@ export function mergeUnifiedWinnersIntoResults(input: {
         });
         continue;
       }
+      const directCounty = input.jurisdictionCounties?.get(direct.jurisdiction_key);
+      if (countiesConflict(winner.county, directCounty)) {
+        skipped.push({
+          candidateName: winner.candidateName,
+          officeTitle: winner.officeTitle,
+          reason: 'county_mismatch',
+        });
+        continue;
+      }
       office = direct;
     } else {
-      const matched = matchUniqueOffice(winner, input.offices, input.jurisdictionNames);
+      const matched = matchUniqueOffice(
+        winner,
+        input.offices,
+        input.jurisdictionNames,
+        input.jurisdictionCounties,
+      );
       if ('reason' in matched) {
         skipped.push({
           candidateName: winner.candidateName,
@@ -349,7 +390,7 @@ export function mergeUnifiedWinnersIntoResults(input: {
           votes: 0,
           winner: true,
         })),
-      certified: true,
+      certified: deduped.every((entry) => entry.item.certified !== false),
       source_url: first.item.winner.sourceUrl,
       checked_at: input.checkedAt,
     });

@@ -173,7 +173,7 @@ const GOVERNANCE_WORDS =
   /\b(?:agendas?|minutes|ordinances?|resolutions?|public notices?|board meetings?|meeting (?:schedule|dates|notices?)|board of (?:directors|commissioners|trustees|supervisors|education|selectmen)|board members?|city council|town board|village board|town council|township trustees|commissioners|clerk|superintendent|transparency|budgets?)\b/gi;
 
 const DEPARTMENT_WORDS =
-  /\b(?:utilit(?:y|ies)|water|sewer|sheriff\w*|ems|911|9 1 1|library|police|fire|electric|fiber\w*|hospital|schools?|chamber|tourism|parks|airport|housing|economic development|football|club|church|gas|cemetery|humane|museum|communications|telephone|internet|cable|broadband|telecom\w*)\b/g;
+  /\b(?:utilit(?:y|ies)|water|sewer|sheriff\w*|ems|911|9 1 1|library|police|fire|electric|fiber\w*|hospital|schools?|chamber|tourism|parks|airport|housing|economic development|football|club|church|gas|cemetery|humane|museum|foundation|communications|telephone|internet|cable|broadband|telecom\w*)\b/g;
 
 const GUIDE_PATTERN =
   /\b(?:guide to|local guide|chamber of commerce|visit|tourism|real estate|for sale|directory of|things to do|hotels|gateway to)\b/i;
@@ -493,6 +493,13 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   for (const m of kindMatches) {
     if (m[1]) mentionedKinds.add(m[1]);
     if (m[2]) mentionedKinds.add(m[2]);
+  }
+  if (
+    unit.kind === 'township' &&
+    /\bcity\b/.test(titleAndH1Norm) &&
+    !/\bcity\b/.test(unitNameNorm)
+  ) {
+    mentionedKinds.add('city');
   }
   const otherKind =
     mentionedKinds.size > 0 &&

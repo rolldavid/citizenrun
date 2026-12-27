@@ -1,9 +1,11 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
-  conservationDay,
   conservationBooks,
+  conservationCohortSeats,
+  conservationDay,
   conservationMember,
+  isActiveConservationTerm,
 } from '../../sources/state-local-rosters/ky-conservation.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -35,12 +37,32 @@ export function conservationSeats(input: {
     const check = resolveDirectoryCheckOnDay(read, directory, today);
     if (check === null || !conservationDay(check.day)) continue;
     const { at, day } = check;
-    const rows = payload.rows.filter(
+    const districtRows = payload.rows.filter(
       (r) =>
         r.directory === directory &&
         (r.source_url === url || r.unit_name === book.label + ' Conservation District'),
     );
-    if (rows.length !== 4) continue;
+    if (
+      !districtRows.length ||
+      districtRows.length > 7 ||
+      districtRows.some((r) => !r.term_end || !isActiveConservationTerm(r.term_end, day))
+    )
+      continue;
+    const rows = districtRows.filter(
+      (r) => r.term_end && isActiveConservationTerm(r.term_end, today),
+    );
+    if (!rows.length) continue;
+    const cohortCounts = new Map<string, number>();
+    for (const row of rows) {
+      if (!row.term_end) continue;
+      cohortCounts.set(row.term_end, (cohortCounts.get(row.term_end) ?? 0) + 1);
+    }
+    if (
+      [...cohortCounts.entries()].some(
+        ([termEnd, count]) => count !== conservationCohortSeats(termEnd),
+      )
+    )
+      continue;
     const candidates = offices.filter((r) => r.county_geoid === book.fips);
     const [r] = candidates;
     if (
@@ -100,10 +122,11 @@ export function conservationSeats(input: {
     const group: RosterHolding[] = [];
     const seen = new Set<string>();
     for (const row of rows) {
-      const fact = conservationMember(book, row.name ?? '', day);
+      const fact = conservationMember(book, row.name ?? '', day, row.term_end ?? '');
       const p = fact?.holder,
         key = nameKey(row.first, row.last);
       if (
+        !fact ||
         !p ||
         !key ||
         seen.has(key) ||
@@ -117,7 +140,8 @@ export function conservationSeats(input: {
         row.middle !== p.middle ||
         row.suffix !== p.suffix ||
         row.read_on !== day ||
-        row.term_end !== '2028' ||
+        !fact.termEnd ||
+        row.term_end !== fact.termEnd ||
         row.roster_party ||
         row.term_start ||
         row.term_years ||
@@ -151,7 +175,7 @@ export function conservationSeats(input: {
         proof: { source_url: url, quote: fact.quote, confidence: 'medium', checked_at: at },
       });
     }
-    if (group.length === 4) {
+    if (group.length === rows.length) {
       out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
     }
   }

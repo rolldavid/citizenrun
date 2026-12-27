@@ -361,6 +361,25 @@ const SPACED_PROPER_PREFIX =
   /\b(de|la|du)\s+(kalb|soto|witt|baca|porte|crosse|salle|grange|rue|paz|plata|moure|page)\b/giu;
 const SPACED_MC_PREFIX = /\bmc\s+([a-z]{2,})\b/giu;
 
+const ROMAN_DISTRICT_NUMBERS: Readonly<Record<string, string>> = {
+  i: '1',
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  x: '10',
+  xi: '11',
+  xii: '12',
+  xiii: '13',
+  xiv: '14',
+  xv: '15',
+  o: '0',
+};
+
 /** Normalized school-district comparison key handling abbreviations, `No.`, leading zeros, and codes. */
 export function schoolDistrictKey(name: string): string {
   const prepared = name
@@ -375,6 +394,14 @@ export function schoolDistrictKey(name: string): string {
     .replace(SPACED_MC_PREFIX, 'mc$1')
     .replace(/(\d+)\s*\(\s*([a-z])\s*\)/gu, '$1$2')
     .replace(/\b0*(\d+)\s*-\s*([a-z])\b/gu, '$1$2')
+    .replace(
+      /\br\s*-\s*(xv|xiv|xiii|xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i|o)\b/gu,
+      (_m, rom: string) => `r${ROMAN_DISTRICT_NUMBERS[rom] ?? rom}`,
+    )
+    .replace(
+      /\br\s+(xv|xiv|xiii|xii|xi|ix|viii|vii|vi|v|iv|iii|ii)\b/gu,
+      (_m, rom: string) => `r${ROMAN_DISTRICT_NUMBERS[rom] ?? rom}`,
+    )
     .replace(/\b(re|r|jt|j|c)\s*-\s*0*(\d+[a-z]?)\b/gu, '$1$2')
     .replace(/\b(j|jt)\s+0*(\d+)\b/gu, '$1$2')
     .replace(/[^a-z0-9]+/gu, ' ')
@@ -454,16 +481,8 @@ function isCityNamedCounty(unitName: string, rowName: string): boolean {
   return rawUnit === `${rawRow} county` || rawUnit === `${rawRow} parish`;
 }
 
-function parsePartyUnitName(name: string): {
-  readonly locality: string;
-  readonly party: string;
-  readonly exactKey: string;
-} | null {
-  const match = PARTY_UNIT_CUE.exec(name.trim());
-  if (match?.[1] === undefined || match[2] === undefined) return null;
-  const locality = match[1].trim();
-  const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
-  const exactLocality = locality
+function normalizePartyLocality(locality: string): string {
+  return locality
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
@@ -477,38 +496,70 @@ function parsePartyUnitName(name: string): {
     .replace(/\bft\.(?=\S)/gu, 'fort ')
     .replace(/\bft\.?\s+/gu, 'fort ')
     .replace(/[^a-z0-9\s]+/gu, ' ')
+    .replace(/\bward\s+0*(\d+)\b/gu, 'ward $1')
     .replace(/\s+/gu, ' ')
     .trim();
+}
+
+function foldBoroSpelling(text: string): string {
+  return text.replace(/borough\b/gu, 'boro');
+}
+
+function parsePartyUnitName(name: string): {
+  readonly locality: string;
+  readonly party: string;
+  readonly exactKey: string;
+} | null {
+  const match = PARTY_UNIT_CUE.exec(name.trim());
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  const locality = match[1].trim();
+  const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
+  const exactLocality = normalizePartyLocality(locality);
   if (exactLocality === '') return null;
   return { locality, party, exactKey: `${exactLocality}|${party}` };
 }
 
-function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): string | null {
-  const target = parsePartyUnitName(rowName);
-  if (target === null) return null;
-  const partyUnits = units.filter((unit) => unit.kind === 'party');
-  if (partyUnits.length === 0) return null;
+function extractWardNumberFromSeat(seat: string | null | undefined): string | null {
+  if (seat === null || seat === undefined) return null;
+  const m = /\bward\s+0*(\d+)\b/iu.exec(seat);
+  return m?.[1] ?? null;
+}
 
-  const exact = partyUnits.filter(
-    (unit) => parsePartyUnitName(unit.name)?.exactKey === target.exactKey,
-  );
+function matchPartyLocalityKey(
+  exactKey: string,
+  locality: string,
+  party: string,
+  partyUnits: readonly DirectoryUnitRef[],
+): string | null {
+  const exact = partyUnits.filter((unit) => parsePartyUnitName(unit.name)?.exactKey === exactKey);
   if (exact.length === 1) return exact[0]?.source_key ?? null;
   if (exact.length > 1) return null;
 
-  const targetPlace = directoryPlaceKey(target.locality);
+  // Fold -borough / -boro spelling variants (e.g. Foxboro <-> Foxborough, North Attleboro <-> North Attleborough).
+  const foldedExactKey = foldBoroSpelling(exactKey);
+  if (foldedExactKey !== exactKey || partyUnits.some((u) => /borough\b/iu.test(u.name))) {
+    const folded = partyUnits.filter((unit) => {
+      const parsed = parsePartyUnitName(unit.name);
+      return parsed !== null && foldBoroSpelling(parsed.exactKey) === foldedExactKey;
+    });
+    if (folded.length === 1) return folded[0]?.source_key ?? null;
+    if (folded.length > 1) return null;
+  }
+
+  const targetPlace = directoryPlaceKey(locality);
   if (targetPlace === '') return null;
   const byPlace = partyUnits.filter((unit) => {
     const parsed = parsePartyUnitName(unit.name);
     return (
       parsed !== null &&
-      parsed.party === target.party &&
+      parsed.party === party &&
       directoryPlaceKey(parsed.locality) === targetPlace
     );
   });
   if (byPlace.length === 1) return byPlace[0]?.source_key ?? null;
   if (byPlace.length > 1) {
-    const hasCounty = EXPLICIT_COUNTY_CUE.test(target.locality);
-    const hasCity = EXPLICIT_CITY_CUE.test(target.locality) && !hasCounty;
+    const hasCounty = EXPLICIT_COUNTY_CUE.test(locality);
+    const hasCity = EXPLICIT_CITY_CUE.test(locality) && !hasCounty;
     if (hasCounty) {
       const counties = byPlace.filter((unit) => {
         const parsed = parsePartyUnitName(unit.name);
@@ -528,6 +579,40 @@ function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): st
       if (cities.length === 1) return cities[0]?.source_key ?? null;
     }
   }
+  return null;
+}
+
+function matchPartyUnit(
+  rowName: string,
+  units: readonly DirectoryUnitRef[],
+  seat?: string | null,
+): string | null {
+  const target = parsePartyUnitName(rowName);
+  if (target === null) return null;
+  const partyUnits = units.filter((unit) => unit.kind === 'party');
+  if (partyUnits.length === 0) return null;
+
+  // When a municipal committee row names a specific ward in its seat field (e.g. unit "Boston
+  // Democratic Committee", seat "Boston — Ward 1"), resolve strictly to that ward's dedicated
+  // party committee unit. When no dedicated ward unit exists (e.g. Fall River, Brockton), leave
+  // the ward row unplaced rather than routing it onto the single city committee.
+  const seatWard = extractWardNumberFromSeat(seat);
+  const localityHasWard = /\bward\s+\d+\b/iu.test(target.exactKey);
+  const seatHasWard = seatWard !== null || /\bward\s+[a-z0-9-]+\b/iu.test(seat ?? '');
+  const isCountyParty = EXPLICIT_COUNTY_CUE.test(target.locality);
+  if (seatHasWard && !localityHasWard && !isCountyParty) {
+    if (seatWard !== null) {
+      const wardLocality = `${target.locality} Ward ${seatWard}`;
+      const wardExactKey = `${normalizePartyLocality(wardLocality)}|${target.party}`;
+      const wardHit = matchPartyLocalityKey(wardExactKey, wardLocality, target.party, partyUnits);
+      if (wardHit !== null) return wardHit;
+    }
+    return null;
+  }
+
+  const direct = matchPartyLocalityKey(target.exactKey, target.locality, target.party, partyUnits);
+  if (direct !== null) return direct;
+
   return null;
 }
 
@@ -641,6 +726,7 @@ type DirectoryUnitRow = Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
   readonly county?: string | null | undefined;
   readonly office_title?: string | null | undefined;
   readonly body_name?: string | null | undefined;
+  readonly seat?: string | null | undefined;
 };
 
 /**
@@ -1081,7 +1167,7 @@ export function matchDirectoryUnit(
 /** The unique unit of the row's name and kind, inside the row's county when it prints one. */
 function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef[]): string | null {
   if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
-    return matchPartyUnit(row.unit_name, units);
+    return matchPartyUnit(row.unit_name, units, row.seat);
   }
   const trimmedName = row.unit_name.trim();
   const hasCountyCue = EXPLICIT_COUNTY_CUE.test(trimmedName);
@@ -1445,9 +1531,10 @@ const BODY_WORDS =
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
-  /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|tax\s+commissioner|highway\s+commissioner)\b/iu;
+  /\b(?:elections?|canvass|zoning|planning|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|drain\s+commissioner|license\s+commissioner|revenue\s+commissioner|commissioner\s+of\s+(?:the\s+)?revenue|tax\s+commissioner|highway\s+commissioner)\b/iu;
 
-const GENERAL_UNIT_OTHER_BODY_WORDS = /\b(?:library|health|(?:hwy\.?|road)\s+commissioner)\b/iu;
+const GENERAL_UNIT_OTHER_BODY_WORDS =
+  /\b(?:library|health|public\s+affairs|(?:hwy\.?|road)\s+commissioner)\b/iu;
 
 /** States where a township Trustee is a separate single-seat executive officer, not a board seat. */
 const TOWNSHIP_EXECUTIVE_TRUSTEE_STATES: ReadonlySet<string> = new Set(['IN', 'MO']);
@@ -1498,6 +1585,20 @@ export function townshipBodyOfficeTypes(
   }
   return ['township-board'];
 }
+
+/**
+ * Specialized municipal/county boards and commissions whose members are often titled "Commissioner"
+ * or "Trustee" but must never be placed on a city council, select board, or county commission.
+ */
+const GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS =
+  /\b(?:parks?|cemeter(?:y|ies)|water|sewer|wastewater|light|electric|utilit(?:y|ies)|housing|redevelopment|conservation|trust\s+funds?|recreation|playground|finance|public\s+works|dpw|harbor|waterway|airport|parking|transit|hospital|veterans|historic(?:al)?|cultural|community\s+preservation|open\s+space|retirement|pension|sinking\s+fund|memorial|endowment|scholarship|cable|energy|forestry|shade\s+tree|solid\s+waste|sanitation|assessors?|fire\s+(?:commission|board|district)|police\s+(?:commission|board))\b/iu;
+
+/**
+ * In Massachusetts cities and towns, ONLY Select Board / Board of Selectmen / Town Council /
+ * City Council / Board of Aldermen posts belong on the municipal governing body.
+ */
+const MA_MUNICIPAL_GOVERNING_BODY_WORDS =
+  /\b(?:select\s?board|board\s+of\s+selectm[ae]n|select(?:m[ae]n|wom[ae]n|persons?)|(?:city|town|common)\s+council|council(?:member|man|woman|person|lor|or)?s?|board\s+of\s+alder(?:m[ae]n|wom[ae]n|persons?)|alder(?:m[ae]n|wom[ae]n|persons?))\b/iu;
 
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
 
@@ -1582,6 +1683,19 @@ export function classifyDirectoryRole(
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
   if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;
+  if (
+    (unitKind === 'city' || unitKind === 'township' || unitKind === 'county') &&
+    GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS.test(named)
+  ) {
+    return null;
+  }
+  // In Massachusetts cities and towns, never classify bare "Commissioner", "Trustee", or
+  // specialized town boards onto the Select Board or City/Town Council.
+  if (unitState === 'MA' && (unitKind === 'city' || unitKind === 'township')) {
+    return MA_MUNICIPAL_GOVERNING_BODY_WORDS.test(named) || VICE_MAYOR.test(title)
+      ? 'member'
+      : null;
+  }
   if (unitKind === 'township' && DEPUTY_OR_ASSISTANT_BODY_ROLE.test(title)) {
     return null;
   }
@@ -3085,7 +3199,7 @@ const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?commi
 const PARTY_WARD_TOWNSHIP_TITLE =
   /^(?:(?:democratic|republican|libertarian|green)\s+)?(?:ward|township)\s+(?:or\s+(?:ward|township)\s+)?committee(?:man|woman|person|member|officer|chair(?:man|woman|person)?)\b/iu;
 const PARTY_LOCAL_MUNICIPAL_COMMITTEE_TITLE =
-  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:chair(?:man|woman|person)?|member|officer)|municipal\s+(?:chair(?:man|woman|person)?|organization\s+leader))\b/iu;
+  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:(?:co-?)?chair(?:man|woman|person)?|member|officer)|municipal\s+(?:(?:co-?)?chair(?:man|woman|person)?|organization\s+leader))\b/iu;
 const PARTY_PRECINCT_TITLE =
   /\b(?:precinct\s+(?:committee(?:\s*(?:man|woman|person|officer|member))?|delegate|chair(?:man|woman|person)?)|county\s+(?:central\s+)?committee\s+(?:member|person|man|woman)|member\s+of\s+(?:the\s+)?county\s+(?:central\s+)?committee|division\s+committee|(?:central\s+)?committee(?:man|woman|person))\b/iu;
 const PARTY_COUNTY_COMMITTEE_TITLE =
@@ -3292,8 +3406,8 @@ function precinctLabelTier1(raw: string): string {
     .replace(/\bmt\.?\s+/gu, 'mount ')
     .replace(/\bft\.(?=\S)/gu, 'fort ')
     .replace(/\bft\.?\s+/gu, 'fort ')
-    .replace(/\b(?:charter|civil)\s+township\b/gu, 'township')
     .replace(/\btwp\.?(?=\s|$|[,-])/gu, 'township')
+    .replace(/\b(?:charter|civil)\s+township\b/gu, 'township')
     .replace(/\bboro\.?(?=\s|$|[,-])/gu, 'borough')
     .replace(/\b(?:vlg|vil)\.?(?=\s|$|[,-])/gu, 'village')
     .replace(/\bpct\.?(?=\s|$|[,-])/gu, 'precinct')
@@ -3305,20 +3419,24 @@ function precinctLabelTier1(raw: string): string {
     .replace(SPACED_MC_PREFIX, 'mc$1')
     .trim();
 
-  // Rewrite leading `city/township/borough/village/town of <place>` to `<place> <class>`.
+  // Rewrite leading `city/township/borough/village/town of <place>` to `<place> <class>`,
+  // without duplicating `<class>` when `<place>` already ends in it (e.g. `City of Bay City`).
   const leadClass = /^(city|township|borough|village|town)\s+of\s+(.+)$/u.exec(s);
   if (leadClass?.[1] !== undefined && leadClass[2] !== undefined) {
     const cls = leadClass[1];
     const rest = leadClass[2];
+    const withClass = (place: string): string =>
+      place.endsWith(` ${cls}`) || place === cls ? place : `${place} ${cls}`;
     const commaIdx = rest.indexOf(',');
     if (commaIdx !== -1) {
-      s = `${rest.slice(0, commaIdx).trim()} ${cls} ${rest.slice(commaIdx + 1).trim()}`;
+      const place = rest.slice(0, commaIdx).trim();
+      s = `${withClass(place)} ${rest.slice(commaIdx + 1).trim()}`;
     } else {
       const subIdx = rest.search(/\b(?:ward|precinct|district|division)\b/u);
       s =
         subIdx > 0
-          ? `${rest.slice(0, subIdx).trim()} ${cls} ${rest.slice(subIdx).trim()}`
-          : `${rest} ${cls}`;
+          ? `${withClass(rest.slice(0, subIdx).trim())} ${rest.slice(subIdx).trim()}`
+          : withClass(rest.trim());
     }
   }
 
@@ -3328,12 +3446,11 @@ function precinctLabelTier1(raw: string): string {
     (_, ord: string, kind: string) => `${kind} ${PRECINCT_ORDINALS[ord] ?? ord}`,
   );
 
-  // Normalize compact ward-district / ward-precinct (`14-4` <-> `ward 14 district 4` / `ward 14 precinct 4`).
+  // Normalize compact ward-district / ward-precinct / district-precinct
+  // (`14-4` <-> `ward 14 district 4` / `ward 14 precinct 4` / `district 2, precinct 4`).
   s = s
-    .replace(
-      /\bward\s+0*(\d+)\s*,?\s*(?:precinct|district|division)\s+0*(\d+[a-z]?)\b/gu,
-      'ward $1 $2',
-    )
+    .replace(/\b(?:ward|district)\s+0*(\d+)\s*,?\s*precinct\s+0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
+    .replace(/\bward\s+0*(\d+)\s*,?\s*(?:district|division)\s+0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
     .replace(/\bward\s+0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
     .replace(/(?<=\s|^)0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2');
 
@@ -3401,6 +3518,83 @@ function precinctLabelSingleWard(label: string): string {
   return label.replace(/\bward\s+(\d+[a-z]?)$/u, '$1');
 }
 
+/**
+ * Drops an intermediate `ward <W>` from `<place> ward <W> <P>` -> `<place> <P>` so cities whose
+ * precinct numbers are unique across wards (Pontiac, Rochester Hills, Muskegon, Detroit, Warren)
+ * match when one side omits the ward/district number. Never used to match two different explicit
+ * wards, and never accepts ambiguous multi-ward precinct numbers (like Bay City Precinct 1).
+ */
+function precinctLabelDropWard(label: string): string | null {
+  const match = /^(.+?)\s+ward\s+\d+\s+(\d+[a-z]?)$/u.exec(label);
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  return `${match[1]} ${match[2]}`;
+}
+
+/** Extracts `<place> ward <W>` when the label names a ward without a trailing precinct number. */
+function precinctLabelWardOnly(label: string): string | null {
+  const match = /^(.+?\s+ward\s+\d+)$/u.exec(label);
+  return match?.[1] ?? null;
+}
+
+/** Extracts `<place> ward <W>` prefix from `<place> ward <W> <P>`. */
+function precinctLabelWardPrefix(label: string): string | null {
+  const match = /^(.+?\s+ward\s+\d+)\s+\d+[a-z]?$/u.exec(label);
+  return match?.[1] ?? null;
+}
+
+const ROMAN_MULTI_PRECINCT: Readonly<Record<string, string>> = {
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  xi: '11',
+  xii: '12',
+};
+
+/**
+ * Replaces a trailing multi-letter Roman numeral (`II..XII`) with its Arabic digit (`2..12`), and
+ * replaces trailing `I` with `1` only when `romanPrefixes` proves a sibling `II` exists for that
+ * exact prefix (preventing alphabetical suffixes like `Aboite I` from collapsing onto `1`).
+ */
+function precinctLabelRomanToArabic(label: string, romanPrefixes: ReadonlySet<string>): string {
+  const multi = /^(.+?)\s+(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/u.exec(label);
+  if (multi?.[1] !== undefined && multi[2] !== undefined) {
+    const mapped = ROMAN_MULTI_PRECINCT[multi[2]];
+    if (mapped !== undefined) return `${multi[1]} ${mapped}`;
+  }
+  const singleI = /^(.+?)\s+i$/u.exec(label);
+  if (singleI?.[1] !== undefined && romanPrefixes.has(singleI[1])) {
+    return `${singleI[1]} 1`;
+  }
+  return label;
+}
+
+function uniqueOneSidedWardMatch<T>(
+  rowLabel: string,
+  candidates: readonly T[],
+  labelOf: (candidate: T) => string,
+): T | 'ambiguous' | null {
+  const rowHasWard = /\bward\b/u.test(rowLabel);
+  const rowDropped = rowHasWard ? precinctLabelDropWard(rowLabel) : rowLabel;
+  if (rowDropped === null) return null;
+  const matches: T[] = [];
+  for (const cand of candidates) {
+    const candLabel = labelOf(cand);
+    const candHasWard = /\bward\b/u.test(candLabel);
+    if (rowHasWard === candHasWard) continue;
+    const candDropped = candHasWard ? precinctLabelDropWard(candLabel) : candLabel;
+    if (candDropped === rowDropped) {
+      matches.push(cand);
+    }
+  }
+  if (matches.length === 1 && matches[0] !== undefined) return matches[0];
+  if (matches.length > 1) return 'ambiguous';
+  return null;
+}
+
 function precinctVtdResult(
   office: BodyOffice,
   rec: DirectoryOfficeRecord | undefined,
@@ -3443,6 +3637,7 @@ function matchPrecinctVtdOffice(input: {
   const allCandidates: VtdCandidate[] = [];
   const vtdClassesByBase = new Map<string, Set<MunicipalPlaceClass>>();
   const classlessStylesByBase = new Map<string, { ward: boolean; district: boolean }>();
+  const romanPrefixes = new Set<string>();
 
   for (const office of input.vtdOffices) {
     const rec = input.records.get(office.slug);
@@ -3452,6 +3647,12 @@ function matchPrecinctVtdOffice(input: {
     const t1 = precinctLabelTier1(vtdLabel);
     if (t1 === '') continue;
     const t2 = precinctLabelTier2(t1);
+    const romanPair = /^(.+?)\s+ii$/u.exec(t2);
+    if (romanPair?.[1] !== undefined) {
+      romanPrefixes.add(romanPair[1]);
+      const strippedPrefix = precinctLabelStripClass(romanPair[1]);
+      if (strippedPrefix !== '') romanPrefixes.add(strippedPrefix);
+    }
     const placeClass = extractMunicipalClass(t2);
     const base = municipalBasePlaceName(vtdLabel);
     const hasWard = /\bward\b/u.test(t1);
@@ -3519,6 +3720,23 @@ function matchPrecinctVtdOffice(input: {
       }
       if (tier2WardMatches.length > 1) return { listed: 'seat_unknown' };
     }
+
+    const tier2Dropped = uniqueOneSidedWardMatch(rowT2, allCandidates, (c) => c.t2);
+    if (tier2Dropped === 'ambiguous') return { listed: 'seat_unknown' };
+    if (tier2Dropped !== null) {
+      return precinctVtdResult(tier2Dropped.office, tier2Dropped.rec, input.seat);
+    }
+
+    const rowWardOnly = precinctLabelWardOnly(rowT2);
+    if (rowWardOnly !== null) {
+      const singlePctInWard = allCandidates.filter(
+        (c) => precinctLabelWardPrefix(c.t2) === rowWardOnly,
+      );
+      if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
+        return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
+      }
+      if (singlePctInWard.length > 1) return { listed: 'seat_unknown' };
+    }
   }
 
   // Class-optional fallback: ONLY when the base place does NOT have multiple municipal classes
@@ -3549,6 +3767,35 @@ function matchPrecinctVtdOffice(input: {
       if (wardMatches.length === 1 && wardMatches[0] !== undefined) {
         return precinctVtdResult(wardMatches[0].office, wardMatches[0].rec, input.seat);
       }
+      if (wardMatches.length > 1) return { listed: 'seat_unknown' };
+    }
+
+    const tier3Dropped = uniqueOneSidedWardMatch(rowT3, tier3Compatible, (c) =>
+      precinctLabelStripClass(c.t2),
+    );
+    if (tier3Dropped === 'ambiguous') return { listed: 'seat_unknown' };
+    if (tier3Dropped !== null) {
+      return precinctVtdResult(tier3Dropped.office, tier3Dropped.rec, input.seat);
+    }
+
+    const rowT3WardOnly = precinctLabelWardOnly(rowT3);
+    if (rowT3WardOnly !== null) {
+      const singlePctInWard = tier3Compatible.filter(
+        (c) => precinctLabelWardPrefix(precinctLabelStripClass(c.t2)) === rowT3WardOnly,
+      );
+      if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
+        return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
+      }
+    }
+
+    // Safe Roman numeral fallback (`Bloomfield 1..4` <-> `BLOOMFIELD I..IV`, `Salem 3` <-> `SALEM III`):
+    // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II` exists.
+    const rowRoman = precinctLabelRomanToArabic(rowT3, romanPrefixes);
+    const romanMatches = tier3Compatible.filter(
+      (c) => precinctLabelRomanToArabic(precinctLabelStripClass(c.t2), romanPrefixes) === rowRoman,
+    );
+    if (romanMatches.length === 1 && romanMatches[0] !== undefined) {
+      return precinctVtdResult(romanMatches[0].office, romanMatches[0].rec, input.seat);
     }
   }
 
@@ -3694,8 +3941,33 @@ export function matchPartyOffice(input: {
   if (isLocalMunicipal) {
     const localOffices = partyOffices.filter((o) => {
       const title = input.records?.get(o.slug)?.title ?? '';
-      return /\b(?:ward|town|municipal|local)\b/iu.test(title);
+      return /\b(?:city|ward|town|municipal|local)\b/iu.test(title);
     });
+    const isChairRow = /\b(?:co-?)?chair(?:man|woman|person)?\b/iu.test(rawTitle);
+    const isMemberRow = !isChairRow && /\bmember\b/iu.test(rawTitle);
+    if (isChairRow) {
+      const chairOffices = localOffices.filter(
+        (o) =>
+          o.officeTypeId === 'party-committee' &&
+          /\bchair\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
+      );
+      if (chairOffices.length === 1 && chairOffices[0] !== undefined) {
+        const officeTitle = input.records.get(chairOffices[0].slug)?.title ?? '';
+        const seatNamesWard = input.seat !== null && /\bward\s+[a-z0-9-]+\b/iu.test(input.seat);
+        if (seatNamesWard && !/\bward\b/iu.test(officeTitle)) {
+          return { listed: 'no_office' };
+        }
+        return { slug: chairOffices[0].slug, seat: input.seat };
+      }
+    }
+    if (isMemberRow) {
+      const memberOffices = localOffices.filter(
+        (o) => o.officeTypeId === 'party-precinct-committee',
+      );
+      if (memberOffices.length === 1 && memberOffices[0] !== undefined) {
+        return { slug: memberOffices[0].slug, seat: input.seat };
+      }
+    }
     if (localOffices.length === 1 && localOffices[0] !== undefined) {
       return { slug: localOffices[0].slug, seat: input.seat };
     }
@@ -3940,3 +4212,6 @@ export function actionableDirectoryTelemetry(
     )
     .slice(0, limit);
 }
+
+export { buildWinnerSeatIndex, wardFromWinner } from './lost-office-remap.ts';
+export type { WinnerSeatIndex, WinnerWardCandidateOffice } from './lost-office-remap.ts';

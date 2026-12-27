@@ -41,9 +41,17 @@ import {
   LA_LAA_ASSESSORS,
   readLaLaaAssessors,
 } from '../../../sources/state-local-rosters/la-laa-assessors.ts';
+import {
+  LA_PARTY_COMMITTEE_CONFIGS,
+  readLaPartyCommittee,
+} from '../../../sources/state-local-rosters/la-party-committees.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
+  ...LA_PARTY_COMMITTEE_CONFIGS.map((cfg): DirectoryReader => [
+    cfg.key,
+    (ctx) => readLaPartyCommittee(ctx, cfg),
+  ]),
   [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
   [LA_LOCAL_OFFICIALS.key, (ctx) => readLaLocalOfficials(ctx)],
   [LA_JUDGES.key, (ctx) => readLaJudges(ctx)],
@@ -59,5 +67,6 @@ export const READERS: readonly DirectoryReader[] = [
 
 export const GATED_READERS: readonly string[] = [
   ...laSources.map((s) => s.key),
+  ...LA_PARTY_COMMITTEE_CONFIGS.map((cfg) => cfg.key),
   LA_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key,
 ];
