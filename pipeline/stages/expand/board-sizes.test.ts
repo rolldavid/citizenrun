@@ -1063,7 +1063,7 @@ describe('verified board sizes', () => {
       expect(wa.sizes.has(`${heldKey}|fire-district-board`), heldKey).toBe(false);
     }
 
-    // replaces_default upgrades a 3-seat default upward to 5, and remove_sized removes appointed fire authorities.
+    // replaces_default upgrades Central Pierce Fire from its 3-seat default to 12 seats, and remove_sized removes appointed fire authorities.
     const out = applyVerifiedBoardSizes({
       data: wa,
       checkedAt: '2026-12-27T00:00:00.000Z',
@@ -1109,7 +1109,7 @@ describe('verified board sizes', () => {
     expect(out.sized).toBe(1);
     expect(out.removed).toBe(1);
     expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
-      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+      ['wa-central-pierce-fire-and-rescue-commissioner', 12, 12],
     ]);
     expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
   });

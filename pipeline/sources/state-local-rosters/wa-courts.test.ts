@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { recordRawSnapshot } from '../../filings/raw-snapshot.ts';
+import type { Fetcher, FetchRequest, FetchResult } from '../../lib/fetch/fetcher.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { stateJudgeSeatsBatch2 } from '../../stages/local/state-judges-batch2.ts';
+import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   WA_COUNTY_PAGES,
+  WA_COURTS,
   WA_SUPERIOR_COURT_SEAT_COUNTS,
   parseWaCountyCourtHtml,
   parseWaSuperiorBenchWithPositions,
+  readWaCourts,
 } from './wa-courts.ts';
 
 describe('wa-courts', () => {
@@ -71,7 +80,7 @@ describe('wa-courts', () => {
     `;
     const positions = new Map([
       ['avery stone', 1],
-      ['casey lin', 24],
+      ['casey a. lin', 24],
       ['robin shaw', 58],
     ]);
     const rows = parseWaSuperiorBenchWithPositions(html, 'King', {
@@ -83,6 +92,176 @@ describe('wa-courts', () => {
       ['Superior Court Judge, King County, Position 1', 'Position 1', 'Avery Stone'],
       ['Superior Court Judge, King County, Position 24', 'Position 24', 'Casey Lin'],
       ['Superior Court Judge, King County, Position 58', 'Position 58', 'Robin Shaw'],
+    ]);
+  });
+
+  it('wires King County and multi-seat Superior Court positions in readWaCourts from stored scheduled-race exports and seats them via stateJudgeSeatsBatch2', async () => {
+    const bucket = createMemoryBucket();
+    const csv2028 = Buffer.from(
+      [
+        '"District","Lead County","County","Office","Term","Incumbent","Filing Fee"',
+        '"King County Superior Court","State","King","Judge Position 1","4-year Regular term, Nonpartisan","Avery Stone","$2,446.31"',
+        '"King County Superior Court","State","King","Judge Position 24","4-year Regular term, Nonpartisan","Casey A. Lin","$2,446.31"',
+        '"King County Superior Court","State","King","Judge Position 56","4-year Regular term, Nonpartisan","Robin Shaw","$2,446.31"',
+        '"Benton, Franklin Superior Court","State","Benton, Franklin","Judge Position 2","4-year Regular term, Nonpartisan","Morgan Hale","$2,446.31"',
+      ].join('\n'),
+    );
+    const bodyKey = 'raw/filings/WA/2026-12-27/wa-scheduled-races/200000Z-2028.csv';
+    const written = await bucket.putBytes(bodyKey, csv2028, 'text/csv');
+    await recordRawSnapshot(bucket, {
+      bodyKey,
+      url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2028',
+      fetchedAt: '2026-12-27T20:00:00.000Z',
+      status: 200,
+      etag: null,
+      lastModified: null,
+      sha256: written.sha256,
+      bytes: written.bytes,
+    });
+
+    const pagesByUrl = new Map<string, string>([
+      [
+        'https://www.courts.wa.gov/court_dir/orgs/190.html',
+        `<table>
+          <tr class="bgheader"><td colspan="3">Superior Court</td></tr>
+          <tr><td>Avery Stone, Presiding Judge</td><td></td><td>206-555-0100</td></tr>
+          <tr class="bgheader"><td colspan="3">Maleng Regional Justice Center (MRJC)</td></tr>
+          <tr><td>Casey Lin, Judge</td><td></td><td>206-555-0101</td></tr>
+          <tr class="bgheader"><td colspan="3">Juvenile Court</td></tr>
+          <tr><td>Robin Shaw, Judge</td><td></td><td>206-555-0102</td></tr>
+          <tr class="bgheader"><td colspan="3">District Court</td></tr>
+          <tr><td>Quinn Foster, Judge</td><td></td><td>206-555-0103</td></tr>
+        </table>`,
+      ],
+      [
+        'https://www.courts.wa.gov/court_dir/orgs/263.html',
+        `<table>
+          <tr class="bgheader"><td colspan="3">Superior Court</td></tr>
+          <tr><td>Morgan Hale, Judge</td><td></td><td>509-555-0100</td></tr>
+        </table>`,
+      ],
+      [
+        'https://www.courts.wa.gov/court_dir/orgs/271.html',
+        `<table>
+          <tr class="bgheader"><td colspan="3">Superior Court</td></tr>
+          <tr><td>Morgan Hale, Judge</td><td></td><td>509-555-0100</td></tr>
+        </table>`,
+      ],
+    ]);
+
+    const fetcher: Fetcher = {
+      userAgent: 'test',
+      fetch: async (req: FetchRequest): Promise<FetchResult> => {
+        const body = pagesByUrl.get(req.url);
+        if (body === undefined) {
+          return { kind: 'error', reason: 'http_status', status: 404 };
+        }
+        const bytes = Buffer.from(body, 'utf8');
+        const cacheKey = `cache/${encodeURIComponent(req.url)}`;
+        const stored = await bucket.putBytes(cacheKey, bytes, 'text/html');
+        return {
+          kind: 'ok',
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'text/html',
+          cacheKey,
+          sha256: stored.sha256,
+          bytes: stored.bytes,
+          notModified: false,
+          etag: null,
+          lastModified: null,
+        };
+      },
+    };
+    const ctx: RunContext = {
+      runId: 'test-wa-courts',
+      stage: 'local',
+      now: new Date('2026-12-27T21:00:00.000Z'),
+      today: '2026-12-27',
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    };
+
+    const result = await readWaCourts(ctx);
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+
+    // King County 3 sections (Pos 1, 24, 56) + King District Court + deduplicated Benton/Franklin Pos 2.
+    expect(result.rows.map((r) => [r.officeTitle, r.seat, r.holder?.full])).toEqual([
+      ['King County District Court Judge', null, 'Quinn Foster'],
+      [
+        'Superior Court Judge, Benton and Franklin Counties, Position 2',
+        'Position 2',
+        'Morgan Hale',
+      ],
+      ['Superior Court Judge, King County, Position 1', 'Position 1', 'Avery Stone'],
+      ['Superior Court Judge, King County, Position 24', 'Position 24', 'Casey Lin'],
+      ['Superior Court Judge, King County, Position 56', 'Position 56', 'Robin Shaw'],
+    ]);
+
+    // Verify zero-collision placement onto King County Superior Court template offices.
+    const storedRead: RosterRead<StoredDirectories> = {
+      state: 'WA',
+      source: 'directories',
+      read_at: '2026-12-27T21:00:00.000Z',
+      payload: {
+        outcomes: { [WA_COURTS.key]: 'ok' },
+        rows: result.rows.map((r) => ({
+          directory: r.directory,
+          unit_name: r.unit.name,
+          unit_kind: r.unit.kind,
+          office_title: r.officeTitle,
+          seat: r.seat,
+          name: r.holder?.full ?? null,
+          first: r.holder?.first ?? null,
+          middle: r.holder?.middle ?? null,
+          last: r.holder?.last ?? null,
+          suffix: r.holder?.suffix ?? null,
+          source_url: r.sourceUrl,
+          quote: r.quote,
+          read_on: r.readOn,
+        })),
+      },
+    };
+    const makeKingOffice = (pos: number) => ({
+      slug: `wa-superior-court-judge-king-county-position-${String(pos)}`,
+      source_key: `wa-superior-court-judge-king-county-position-${String(pos)}`,
+      jurisdiction_key: 'state:WA',
+      office_type_id: 'trial-judge',
+      title: `Superior Court Judge, King County, Position ${String(pos)}`,
+      district_key: `wa:superior-court-king:position-${String(pos)}`,
+      seats: 1,
+      placeholder: false,
+      partisan: false,
+      term_years: 4,
+      term_limit_terms: null,
+      schedule_id: null,
+      track_set_id: null,
+      field_meta: {},
+    });
+    const offices = [1, 24, 56].map(makeKingOffice);
+    const holdings = stateJudgeSeatsBatch2({
+      read: storedRead,
+      now: new Date('2026-12-27T21:00:00.000Z'),
+      refs: offices.map((o) => ({
+        slug: o.slug,
+        jurisdiction_key: o.jurisdiction_key,
+        jurisdiction_kind: 'state' as const,
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+        district_key: o.district_key,
+        county_geoid: null,
+        state: 'WA',
+      })),
+      records: new Map(offices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+    expect(holdings.map((h) => [h.officeKey, h.seatLabel, h.name])).toEqual([
+      ['wa-superior-court-judge-king-county-position-1', 'Position 1', 'Avery Stone'],
+      ['wa-superior-court-judge-king-county-position-24', 'Position 24', 'Casey Lin'],
+      ['wa-superior-court-judge-king-county-position-56', 'Position 56', 'Robin Shaw'],
     ]);
   });
 });
