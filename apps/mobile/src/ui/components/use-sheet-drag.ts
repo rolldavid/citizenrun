@@ -95,6 +95,13 @@ export function useSheetDrag({ open, onClose }: { open: boolean; onClose: () => 
   return {
     pulled: {
       style: HELD,
+      // A mouse is off the grabber at its next move when it is fast: what it pressed keeps it.
+      onPointerDown: (event) => {
+        const { pointerId, pointerType } = event.nativeEvent;
+        const pressed: unknown = event.target;
+        if (pointerType !== 'mouse' || typeof pressed !== 'object' || pressed === null) return;
+        if ('setPointerCapture' in pressed) (pressed as Element).setPointerCapture(pointerId);
+      },
       onStartShouldSetResponderCapture: (event) => {
         begin(event);
         return false;

@@ -310,6 +310,13 @@ describe('Sheet', () => {
       for (const y of steps) send('touchMove', 300 + y);
       send('touchEnd', 300 + (steps.at(-1) ?? 0));
     };
+    // What a mouse presses keeps it, however fast it leaves; a finger is the page's own to follow.
+    const kept = vi.fn<(id: number) => void>();
+    Object.defineProperty(grabber, 'setPointerCapture', { value: kept });
+    fireEvent.pointerDown(grabber, { pointerId: 7, pointerType: 'touch' });
+    expect(kept).not.toHaveBeenCalled();
+    fireEvent.pointerDown(grabber, { pointerId: 7, pointerType: 'mouse' });
+    expect(kept).toHaveBeenCalledExactlyOnceWith(7);
     // Up and sideways it does not move.
     pull([-10, -40], 100);
     expect(onClose).not.toHaveBeenCalled();
