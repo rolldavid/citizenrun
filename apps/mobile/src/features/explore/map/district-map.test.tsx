@@ -240,8 +240,9 @@ describe('District preview', () => {
       const reach = link.firstElementChild as HTMLElement;
       expect([reach.style.top, reach.style.bottom]).toEqual([`-${String(space.x2)}px`, '-20px']);
     }
-    // Where they take two lines, the lines stand far enough apart that no two targets overlap.
-    expect(screen.getByTestId('fixture.credit').style.rowGap).toBe('28px');
+    // Where they take two lines, the lines stand close, and the lower one's target starts under the
+    // words of the upper one: a press on a credit's words opens that credit.
+    expect(screen.getByTestId('fixture.credit').style.rowGap).toBe(`${String(space.x2)}px`);
   });
   it('the place of the credits holds the same words, unseen, unread and with nothing to press', () => {
     const { container, unmount } = renderWithProviders(
@@ -257,7 +258,7 @@ describe('District preview', () => {
     expect(held?.textContent).toBe(words);
     expect(held?.style.opacity).toBe('0');
     // It breaks into lines as the credits do, as far apart, so it is as high as they are.
-    expect(rowGap).toBe('28px');
+    expect(rowGap).toBe('8px');
     expect(held?.style).toMatchObject({ rowGap, columnGap, flexWrap });
   });
 });

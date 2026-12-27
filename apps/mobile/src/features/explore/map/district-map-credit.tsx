@@ -10,15 +10,15 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 import { ATTRIBUTION_LINKS } from './map-constants';
 
-/** The gap between the map's card, which may be pressed, and its credit. */
+/** The gap over a line of credits: to the map's card, which may be pressed, or to the line above. */
 const ROOM = { top: space.x2 };
 const UNSEEN: ViewStyle = { opacity: 0 };
 
 /**
  * The row of the credits and the height of one line of it, for the credits and for the place held for
- * them, so that both take the same height. On a narrow column the credits take two lines. The lines
- * stand as far apart as two of the smallest targets do, so that a press on one credit never opens the
- * one under it.
+ * them, so that both take the same height. On a narrow column the credits take two lines, which stand
+ * close. Each credit is pressed from the end of the line over it to a full target's height: a press
+ * on its words always opens it, and what is left between two lines belongs to the lower one.
  */
 function useCreditRow(): { row: ViewStyle; line: number } {
   const theme = useTheme();
@@ -30,7 +30,7 @@ function useCreditRow(): { row: ViewStyle; line: number } {
       flexWrap: 'wrap',
       alignItems: 'center',
       columnGap: space.x2,
-      rowGap: Math.max(0, size.target - line),
+      rowGap: ROOM.top,
     },
     line,
   };
