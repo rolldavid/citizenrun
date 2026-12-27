@@ -1,0 +1,11 @@
+{
+  "url": "https://prod-container.trueprodigyapi.com/public/meetingboardmembers",
+  "fetchedAt": "2026-12-27T10:12:33.584Z",
+  "sha256": "0937ab2ff957ac3907796565ebf651f0cb2984589c91a9a6c38ef9a6f83d706f",
+  "contentType": "application/json",
+  "originalSha256": "c261c7b63c8997559c6ad9026df8411519bce2f40ee2fb0797cc7a3b92f7ab17",
+  "transformations": [
+    "redacted email, createdBy, and updatedBy fields from TrueProdigy Bowie meetingboardmembers response",
+    "formatted JSON with LF line endings"
+  ]
+}

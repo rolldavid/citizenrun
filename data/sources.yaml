@@ -67526,7 +67526,7 @@
   url: https://comalad.org/board-of-director-members/
   terms_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
   terms_read_on: 2026-12-27
-  basis: 'Official county appraisal district board of directors pages published under Tex. Tax Code § 6.0301; extracts only explicitly marked elected seats (Places 1-3), excludes appointed, ex-officio, vacant, and member-elect entries, and discards all contact information on read.'
+  basis: 'Official county appraisal district board of directors pages and TrueProdigy public CAD portal JSON endpoints published under Tex. Tax Code § 6.0301 across 20 populous counties; extracts only explicitly marked elected seats (Places 1-3), excludes appointed, ex-officio, vacant, and member-elect entries, and discards all contact information on read.'
   licence_spdx: null
   attribution: 'Texas County Appraisal Districts'
   robots_checked_on: 2026-12-27
@@ -67546,7 +67546,7 @@
       kaufman-cad.org,
     ]
   fetch_class: adapter
-  notes: 'Live robots.txt checked 2026-12-27 across all 13 county CAD hosts (all answered 200 and allow their board pages; Nueces, Orange, and Tarrant CAD hosts are registered in tx-appraisal-directors-hosts). Streams HTML without caching, keeps only explicitly elected seats, and gates November 2026 cancelled-election winners on termStart=2027-01-01.'
+  notes: 'Live robots.txt checked 2026-12-27 across all 16 CAD hosts covering 20 counties (15 HTML CAD pages plus TrueProdigy public portal API for Ellis, Potter, Randall, Victoria, and Webb; additional hosts registered in tx-appraisal-directors-hosts). Streams HTML and JSON without caching, keeps only explicitly elected seats, and gates November 2026 cancelled-election winners on termStart=2027-01-01.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '19 4 * * 1' }
 
@@ -67557,15 +67557,23 @@
   url: https://www.tad.org/about/board-of-directors
   terms_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
   terms_read_on: 2026-12-27
-  basis: 'Additional county appraisal district board of directors hosts read by tx-appraisal-directors under Tex. Tax Code § 6.0301 (Nueces, Orange, and Tarrant counties).'
+  basis: 'Additional county appraisal district board of directors hosts and TrueProdigy public CAD portal API read by tx-appraisal-directors under Tex. Tax Code § 6.0301 (Bastrop, Cameron, Ellis, Nueces, Orange, Potter, Randall, Tarrant, Victoria, and Webb counties).'
   licence_spdx: null
   attribution: 'Texas County Appraisal Districts'
   robots_checked_on: 2026-12-27
   ci_status: unknown
   state: TX
-  hosts: [nuecescad.net, orangecad.net, www.tad.org]
+  hosts:
+    [
+      bastropcad.org,
+      www.cameroncad.org,
+      nuecescad.net,
+      orangecad.net,
+      prod-container.trueprodigyapi.com,
+      www.tad.org,
+    ]
   fetch_class: adapter
-  notes: 'Live robots.txt checked 2026-12-27 on nuecescad.net, orangecad.net, and www.tad.org (all 200, board paths allowed). Read by the tx-appraisal-directors adapter.'
+  notes: 'Live robots.txt checked 2026-12-27 on bastropcad.org (200 empty), www.cameroncad.org (404), nuecescad.net (200), orangecad.net (200), prod-container.trueprodigyapi.com (404), and www.tad.org (200) — all allow their board paths/endpoints. Read by the tx-appraisal-directors adapter.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '19 4 * * 1' }
 

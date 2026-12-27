@@ -24,14 +24,19 @@ import {
   cleanRows,
   countsOf,
   directoryRow,
-  failureOf,
   fetchBody,
   hasUnsafeComma,
   holderName,
   readFailure,
   words,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectorySource,
+  DirectoryUnit,
+  FetchFailure,
+} from './types.ts';
 
 export const SOURCE_IDS = ['tx-appraisal-openelections'] as const;
 
@@ -442,7 +447,6 @@ async function resolvePinnedTxHeadSha(ctx: RunContext): Promise<string | null> {
     class: 'api',
     state: 'TX',
     maxBytes: 256_000,
-    headers: { accept: 'application/vnd.github+json' },
   });
   if (fetched.kind !== 'ok') return null;
   try {
@@ -474,13 +478,14 @@ export async function readTxAppraisalOpenElections(
         : null
       : await resolvePinnedTxHeadSha(ctx);
   if (commitSha === null) {
-    return readFailure(directory, { url: GITHUB_API_HEAD, reason: 'unpinned_commit_sha' });
+    return readFailure(directory, { kind: 'fetch_error', url: GITHUB_API_HEAD });
   }
 
   const targets = opts?.counties ?? TX_APPRAISAL_OPENELECTIONS_COUNTIES;
   const allRows: DirectoryRow[] = [];
-  const failed: { url: string; reason: string }[] = [];
-  const refused: { url: string; reason: string }[] = [];
+  const failed: string[] = [];
+  const refused: string[] = [];
+  let firstFailure: FetchFailure | null = null;
   let pagesRead = 0;
   let droppedContact = 0;
   let skipped = 0;
@@ -494,11 +499,11 @@ export async function readTxAppraisalOpenElections(
       maxBytes: MAX_CSV_BYTES,
     });
     if (fetched.kind !== 'ok') {
-      const fail = failureOf(url, fetched);
-      if (fetched.kind === 'disallowed') {
-        refused.push(fail);
+      firstFailure ??= fetched;
+      if (fetched.kind === 'refused') {
+        refused.push(url);
       } else {
-        failed.push(fail);
+        failed.push(url);
       }
       continue;
     }
@@ -510,11 +515,8 @@ export async function readTxAppraisalOpenElections(
     skipped += parsed.skipped;
   }
 
-  if (pagesRead === 0 && failed.length > 0) {
-    return readFailure(
-      directory,
-      failed[0] ?? { url: TX_APPRAISAL_OPENELECTIONS.url, reason: 'no_files' },
-    );
+  if (pagesRead === 0 && firstFailure !== null) {
+    return readFailure(directory, firstFailure);
   }
 
   allRows.sort(

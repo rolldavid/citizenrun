@@ -36,18 +36,11 @@ describe('tx-appraisal-openelections November 2026 county CSV parser', () => {
     expect(pinnedTxCountyCsvUrl(PINNED_SHA, '../bell')).toBeNull();
   });
 
-  it('extracts three winners per county across explicit CAD, generic county-mapped, and 3-seat at-large fixtures', async () => {
-    const slugs = [
-      'bell',
-      'bexar',
-      'brazoria',
-      'collin',
-      'fort_bend',
-      'harris',
-      'midland',
-      'travis',
-    ] as const;
+  it('extracts three winners per county across all 16 OpenElections county fixtures', async () => {
+    const slugs = TX_APPRAISAL_OPENELECTIONS_COUNTIES.map((c) => c.slug);
+    expect(slugs).toHaveLength(16);
 
+    let totalRows = 0;
     for (const slug of slugs) {
       const target = countyFor(slug);
       const csv = await loadCsv(`${slug}.csv`);
@@ -76,7 +69,9 @@ describe('tx-appraisal-openelections November 2026 county CSV parser', () => {
         expect(row.holder.full.toLowerCase()).not.toContain('under vote');
         expect(row.holder.full.toLowerCase()).not.toContain('over vote');
       }
+      totalRows += parsed.rows.length;
     }
+    expect(totalRows).toBe(48);
   });
 
   it('filters Under Votes and Over Votes even when Under Votes exceed the unopposed candidate (Collin)', async () => {

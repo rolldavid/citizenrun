@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__denton__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.725Z",
+  "sha256": "edcd9c4c217db3ae60afd1cd1a7760a5091b258133798205bc69eea31389b6d5",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "674ba19b2c3bf22cd44ba0ac0931489771eb0afcb13a2d4bdf8a7aea2087a271",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

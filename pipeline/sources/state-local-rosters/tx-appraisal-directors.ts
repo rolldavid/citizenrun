@@ -26,13 +26,21 @@ import {
   readFailure,
   words,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectorySource,
+  DirectoryUnit,
+  FetchFailure,
+} from './types.ts';
 
 export const SOURCE_IDS = ['tx-appraisal-directors'] as const;
 
 export type TxCadPageKind =
   | 'angelina_list'
+  | 'bastrop_table'
   | 'brazos_table'
+  | 'cameron_cards'
   | 'elected_section_table'
   | 'dallas_election'
   | 'ector_list'
@@ -59,10 +67,22 @@ export const TX_APPRAISAL_CAD_PAGES: readonly TxAppraisalCadPage[] = [
     kind: 'angelina_list',
   },
   {
+    county: 'Bastrop',
+    url: 'https://bastropcad.org/bastrop-cad-board-of-directors/',
+    host: 'bastropcad.org',
+    kind: 'bastrop_table',
+  },
+  {
     county: 'Brazos',
     url: 'https://brazoscad.org/board-of-directors/',
     host: 'brazoscad.org',
     kind: 'brazos_table',
+  },
+  {
+    county: 'Cameron',
+    url: 'https://www.cameroncad.org/Pages/BOD',
+    host: 'www.cameroncad.org',
+    kind: 'cameron_cards',
   },
   {
     county: 'Comal',
@@ -132,13 +152,38 @@ export const TX_APPRAISAL_CAD_PAGES: readonly TxAppraisalCadPage[] = [
   },
 ] as const;
 
+export const TX_APPRAISAL_TRUEPRODIGY_HOST = 'prod-container.trueprodigyapi.com';
+export const TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL = `https://${TX_APPRAISAL_TRUEPRODIGY_HOST}/trueprodigy/cadpublic/auth/token`;
+export const TX_APPRAISAL_TRUEPRODIGY_MEMBERS_URL = `https://${TX_APPRAISAL_TRUEPRODIGY_HOST}/public/meetingboardmembers`;
+
+export type TxAppraisalTrueProdigyOffice = {
+  /** TrueProdigy public portal office key (e.g. `Ellis`, `PotterRandall`). */
+  readonly office: string;
+  /** Texas counties (without `County` suffix) served by this portal office. */
+  readonly counties: readonly string[];
+  /** Official public CAD portal URL cited as `sourceUrl` on emitted rows. */
+  readonly sourceUrl: string;
+};
+
+/** Verified TrueProdigy public CAD portals that explicitly mark elected directors (Places 1–3). */
+export const TX_APPRAISAL_TRUEPRODIGY_OFFICES: readonly TxAppraisalTrueProdigyOffice[] = [
+  { office: 'Ellis', counties: ['Ellis'], sourceUrl: 'https://www.elliscad.org/' },
+  {
+    office: 'PotterRandall',
+    counties: ['Potter', 'Randall'],
+    sourceUrl: 'https://www.prad.org/',
+  },
+  { office: 'Victoria', counties: ['Victoria'], sourceUrl: 'https://www.victoriacad.org/' },
+  { office: 'Webb', counties: ['Webb'], sourceUrl: 'https://www.webbcad.org/' },
+] as const;
+
 export const TX_APPRAISAL_DIRECTORS: DirectorySource = {
   key: 'tx-appraisal-directors',
   state: 'TX',
   name: 'Texas County Appraisal District Elected Directors (CAD Board Pages)',
   publisher: 'Texas County Appraisal Districts',
   url: 'https://comalad.org/board-of-director-members/',
-  hosts: TX_APPRAISAL_CAD_PAGES.map((p) => p.host),
+  hosts: [...TX_APPRAISAL_CAD_PAGES.map((p) => p.host), TX_APPRAISAL_TRUEPRODIGY_HOST],
   form: 'html',
   cadence: 'weekly',
   terms: {
@@ -149,7 +194,7 @@ export const TX_APPRAISAL_DIRECTORS: DirectorySource = {
   },
   fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection', 'termStart', 'termEnd'],
   notes:
-    'Elected places (1-3) of Texas county appraisal district boards under Tex. Tax Code § 6.0301 across verified county CAD board pages. Seats only members explicitly marked elected, never appointed or ex-officio directors, never seats Board Member-Elect entries, and retains zero contact data.',
+    'Elected places (1-3) of Texas county appraisal district boards under Tex. Tax Code § 6.0301 across 20 populous counties (15 county CAD board HTML pages and 4 TrueProdigy public CAD portal offices covering Ellis, Potter, Randall, Victoria, and Webb). Seats only members explicitly marked elected, never appointed or ex-officio directors, never seats Board Member-Elect entries, and retains zero contact data.',
 };
 
 const MAX_BYTES = 1_500_000;
@@ -229,6 +274,77 @@ function cleanDirectorName(raw: string): string {
   let cleaned = stripContactNoise(raw).replace(HONORIFIC_RE, '');
   cleaned = cleaned.replace(ROLE_TAIL_RE, '').trim();
   return words(cleaned.replace(/^[–—-]\s*|\s*[–—-]$/gu, ''));
+}
+
+const ROMAN_SUFFIX_RE = /^(?:II|III|IV|V|VI)$/u;
+
+/** Title-cases an ALL-CAPS director name while keeping mixed-case names and Roman numerals intact. */
+function normalizeAllCapsName(raw: string): string {
+  const cleaned = cleanDirectorName(raw);
+  if (!/[A-Z]/u.test(cleaned) || /[a-z]/u.test(cleaned)) return cleaned;
+  return cleaned
+    .split(' ')
+    .map((word) => {
+      if (ROMAN_SUFFIX_RE.test(word)) return word;
+      return word
+        .split('-')
+        .map((part) => (part.length > 0 ? part.slice(0, 1) + part.slice(1).toLowerCase() : part))
+        .join('-');
+    })
+    .join(' ');
+}
+
+function parseTrueProdigyDate(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const m = /^(20\d{2}-\d{2}-\d{2})(?:$|[ T])/u.exec(raw.trim());
+  return m?.[1] ?? null;
+}
+
+function parseBastropTable($: CheerioAPI): RawElectedEntry[] {
+  const out: RawElectedEntry[] = [];
+  $('table tr').each((_, tr) => {
+    const cells = $(tr)
+      .find('td')
+      .toArray()
+      .map((td) => words($(td).text()));
+    if (cells.length < 2) return;
+    const position = cells[1] ?? '';
+    const m = /^elected\s*[-–—]\s*place\s+([1-3])$/iu.exec(position);
+    if (m?.[1] === undefined) return;
+    const seat = placeLabel(m[1]);
+    if (seat === null) return;
+    const name = cleanDirectorName(cells[0] ?? '');
+    if (name === '') return;
+    const rawExpires = cells[3] ?? cells[cells.length - 1] ?? '';
+    const termEnd = parseCadDate(rawExpires, 'end');
+    out.push({
+      name,
+      seat,
+      termStart: null,
+      termEnd,
+      quote: `${name} | ${position}${termEnd !== null ? ` | Expires ${termEnd}` : ''}`,
+    });
+  });
+  return out;
+}
+
+function parseCameronCards($: CheerioAPI): RawElectedEntry[] {
+  const out: RawElectedEntry[] = [];
+  $('.review-style-01').each((_, card) => {
+    const roleText = words($(card).find('span').last().text());
+    if (!/^elected\s+board\s+member$/iu.test(roleText)) return;
+    const rawName = words($(card).find('p').first().text());
+    if (rawName === '') return;
+    const name = cleanDirectorName(rawName);
+    out.push({
+      name,
+      seat: null,
+      termStart: null,
+      termEnd: null,
+      quote: `${name} | ${roleText}`,
+    });
+  });
+  return out;
 }
 
 function parseAngelinaList($: CheerioAPI): RawElectedEntry[] {
@@ -541,8 +657,12 @@ function extractEntries(kind: TxCadPageKind, $: CheerioAPI): RawElectedEntry[] {
   switch (kind) {
     case 'angelina_list':
       return parseAngelinaList($);
+    case 'bastrop_table':
+      return parseBastropTable($);
     case 'brazos_table':
       return parseBrazosTable($);
+    case 'cameron_cards':
+      return parseCameronCards($);
     case 'elected_section_table':
       return parseElectedSectionTable($);
     case 'dallas_election':
@@ -564,25 +684,17 @@ function extractEntries(kind: TxCadPageKind, $: CheerioAPI): RawElectedEntry[] {
   }
 }
 
-/**
- * Parses one Texas county CAD board HTML page into elected-only `DirectoryRow` records.
- * Returns zero rows (never guesses) when the page does not explicitly distinguish elected seats.
- */
-export function parseTxAppraisalCadPage(
-  page: TxAppraisalCadPage,
-  html: string,
+function buildCountyElectedRows(
+  county: string,
+  sourceUrl: string,
+  raw: readonly RawElectedEntry[],
   day: string,
 ): {
   readonly rows: readonly DirectoryRow[];
   readonly droppedContact: number;
   readonly skipped: number;
 } {
-  if (!ISO_DAY.test(day) || html.trim() === '') {
-    return { rows: [], droppedContact: 0, skipped: 0 };
-  }
-  const $ = load(html);
-  const raw = extractEntries(page.kind, $);
-  const unit = countyUnit(page.county);
+  const unit = countyUnit(county);
   const seenNames = new Set<string>();
   const seenSeats = new Set<string>();
   const candidates: DirectoryRow[] = [];
@@ -617,13 +729,13 @@ export function parseTxAppraisalCadPage(
         directory: TX_APPRAISAL_DIRECTORS.key,
         unit,
         officeTitle: 'Appraisal District Board of Directors',
-        bodyName: `${page.county} County Appraisal District Board of Directors`,
+        bodyName: `${county} County Appraisal District Board of Directors`,
         seat: entry.seat,
         holder,
         selection: 'elected',
         termStart: entry.termStart,
         termEnd: entry.termEnd,
-        sourceUrl: page.url,
+        sourceUrl,
         quote: entry.quote,
         readOn: day,
       }),
@@ -640,64 +752,287 @@ export function parseTxAppraisalCadPage(
   return { rows, droppedContact, skipped };
 }
 
-/** Streams all verified Texas county CAD board pages without caching, resilient to per-page failures. */
+/**
+ * Parses one Texas county CAD board HTML page into elected-only `DirectoryRow` records.
+ * Returns zero rows (never guesses) when the page does not explicitly distinguish elected seats.
+ */
+export function parseTxAppraisalCadPage(
+  page: TxAppraisalCadPage,
+  html: string,
+  day: string,
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+  readonly skipped: number;
+} {
+  if (!ISO_DAY.test(day) || html.trim() === '') {
+    return { rows: [], droppedContact: 0, skipped: 0 };
+  }
+  const $ = load(html);
+  const raw = extractEntries(page.kind, $);
+  return buildCountyElectedRows(page.county, page.url, raw, day);
+}
+
+const EXCLUDED_TP_TYPE_RE = /\b(?:appointed|assessor[- ]?collector|ex[\s-]*officio)\b/iu;
+const EXCLUDED_TP_DESIG_RE = /\b(?:appointed|ex[\s-]*officio|tax\s+assessor)\b/iu;
+
+function resolveTrueProdigyCounty(
+  rawCounty: unknown,
+  allowedCounties: readonly string[],
+): string | null {
+  const cleaned = typeof rawCounty === 'string' ? words(rawCounty).replace(/\s+county$/iu, '') : '';
+  if (cleaned === '') {
+    return allowedCounties.length === 1 ? (allowedCounties[0] ?? null) : null;
+  }
+  const lower = cleaned.toLowerCase();
+  return allowedCounties.find((c) => c.toLowerCase() === lower) ?? null;
+}
+
+/**
+ * Parses one TrueProdigy public CAD portal `/public/meetingboardmembers` JSON response into
+ * elected-only `DirectoryRow` records. Strictly excludes ARB/AAAB boards, inactive rows,
+ * appointed/ex-officio directors, unmarked boards, and all contact/audit email fields.
+ */
+export function parseTxAppraisalTrueProdigyJson(
+  target: TxAppraisalTrueProdigyOffice,
+  jsonText: string,
+  day: string,
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+  readonly skipped: number;
+} {
+  if (!ISO_DAY.test(day) || jsonText.trim() === '') {
+    return { rows: [], droppedContact: 0, skipped: 0 };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    return { rows: [], droppedContact: 0, skipped: 0 };
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return { rows: [], droppedContact: 0, skipped: 0 };
+  }
+  const results = (parsed as Record<string, unknown>)['results'];
+  if (!Array.isArray(results)) {
+    return { rows: [], droppedContact: 0, skipped: 0 };
+  }
+
+  const allRows: DirectoryRow[] = [];
+  let droppedContact = 0;
+  let skipped = 0;
+
+  for (const group of results) {
+    if (typeof group !== 'object' || group === null || Array.isArray(group)) continue;
+    const grp = group as Record<string, unknown>;
+    const county = resolveTrueProdigyCounty(grp['county'], target.counties);
+    if (county === null) continue;
+    const members = grp['members'];
+    if (!Array.isArray(members)) continue;
+
+    const rawEntries: RawElectedEntry[] = [];
+    for (const item of members) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue;
+      const member = item as Record<string, unknown>;
+      if (member['publicMeetingTypeCode'] !== 'BOD') continue;
+      if (member['activeMember'] !== 1) continue;
+
+      const rawType =
+        typeof member['membershipType'] === 'string' ? words(member['membershipType']) : '';
+      const rawDesig =
+        typeof member['memberDesignation'] === 'string' ? words(member['memberDesignation']) : '';
+      if (EXCLUDED_TP_TYPE_RE.test(rawType) || EXCLUDED_TP_DESIG_RE.test(rawDesig)) continue;
+
+      const placeMatch = /\bplace\s+([1-3])\b/iu.exec(rawDesig);
+      const isMarkedElected = /^elected$/iu.test(rawType) || placeMatch !== null;
+      if (!isMarkedElected) continue;
+
+      const seat = placeMatch?.[1] !== undefined ? placeLabel(placeMatch[1]) : null;
+      const rawName = typeof member['memberName'] === 'string' ? member['memberName'] : '';
+      const name = normalizeAllCapsName(rawName);
+      if (name === '') {
+        skipped += 1;
+        continue;
+      }
+      const termStart = parseTrueProdigyDate(member['termStartDate']);
+      const termEnd = parseTrueProdigyDate(member['termEndDate']);
+      const label = [rawType, rawDesig].filter((s) => s !== '').join(' | ');
+      const termPart =
+        termStart !== null || termEnd !== null ? ` | ${termStart ?? ''}..${termEnd ?? ''}` : '';
+      rawEntries.push({
+        name,
+        seat,
+        termStart,
+        termEnd,
+        quote: `${name} | ${label || 'Elected'}${termPart}`,
+      });
+    }
+
+    const built = buildCountyElectedRows(county, target.sourceUrl, rawEntries, day);
+    allRows.push(...built.rows);
+    droppedContact += built.droppedContact;
+    skipped += built.skipped;
+  }
+
+  allRows.sort(
+    (a, b) =>
+      a.unit.name.localeCompare(b.unit.name) ||
+      (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full),
+  );
+  return { rows: allRows, droppedContact, skipped };
+}
+
+async function streamTextResponse(
+  ctx: RunContext,
+  req: {
+    readonly url: string;
+    readonly class: 'adapter' | 'api';
+    readonly method?: 'GET' | 'POST';
+    readonly body?: Uint8Array;
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly acceptTypes: readonly string[];
+  },
+): Promise<
+  | { readonly kind: 'ok'; readonly text: string }
+  | { readonly kind: 'fail'; readonly failure: FetchFailure; readonly refused: boolean }
+> {
+  const chunks: Uint8Array[] = [];
+  const result = await ctx.fetcher.stream(
+    {
+      url: req.url,
+      class: req.class,
+      state: 'TX',
+      maxBytes: MAX_BYTES,
+      transientStream: true,
+      ...(req.method !== undefined ? { method: req.method } : {}),
+      ...(req.body !== undefined ? { body: req.body } : {}),
+      ...(req.headers !== undefined ? { headers: req.headers } : {}),
+    },
+    async (stream, meta) => {
+      const ct = meta.contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
+      if (!req.acceptTypes.includes(ct)) return 'abort';
+      for await (const chunk of stream) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed') {
+    const failure = failureOf(req.url, result);
+    return { kind: 'fail', failure, refused: failure.kind === 'refused' };
+  }
+  if (result.status !== 200 || result.aborted) {
+    return {
+      kind: 'fail',
+      failure: { kind: 'fetch_error', url: req.url },
+      refused: false,
+    };
+  }
+  return { kind: 'ok', text: new TextDecoder().decode(Buffer.concat(chunks)) };
+}
+
+/**
+ * Streams all verified Texas county CAD board HTML pages and TrueProdigy public CAD portal JSON
+ * endpoints without caching, resilient to per-page and per-office failures.
+ */
 export async function readTxAppraisalDirectors(
   ctx: RunContext,
   pages: readonly TxAppraisalCadPage[] = TX_APPRAISAL_CAD_PAGES,
+  trueProdigyOffices: readonly TxAppraisalTrueProdigyOffice[] = TX_APPRAISAL_TRUEPRODIGY_OFFICES,
 ): Promise<DirectoryRead> {
   const directory = TX_APPRAISAL_DIRECTORS.key;
   const allRows: DirectoryRow[] = [];
-  const failed: { url: string; reason: string }[] = [];
-  const refused: { url: string; reason: string }[] = [];
+  const failed: string[] = [];
+  const refused: string[] = [];
+  let firstFailure: FetchFailure | null = null;
   let pagesRead = 0;
   let droppedContact = 0;
   let skipped = 0;
 
   for (const page of pages) {
-    const chunks: Uint8Array[] = [];
-    const result = await ctx.fetcher.stream(
-      {
-        url: page.url,
-        class: 'adapter',
-        state: 'TX',
-        maxBytes: MAX_BYTES,
-      },
-      async (stream, meta) => {
-        const ct = meta.contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
-        if (ct !== 'text/html' && ct !== 'application/xhtml+xml') return 'abort';
-        for await (const chunk of stream) {
-          if (!(chunk instanceof Uint8Array)) return 'abort';
-          chunks.push(chunk);
-        }
-        return 'done';
-      },
-    );
-    if (result.kind !== 'streamed') {
-      const fail = failureOf(page.url, result);
-      if (result.kind === 'disallowed') {
-        refused.push(fail);
+    const fetched = await streamTextResponse(ctx, {
+      url: page.url,
+      class: 'adapter',
+      acceptTypes: ['text/html', 'application/xhtml+xml'],
+    });
+    if (fetched.kind !== 'ok') {
+      firstFailure ??= fetched.failure;
+      if (fetched.refused) {
+        refused.push(page.url);
       } else {
-        failed.push(fail);
+        failed.push(page.url);
       }
       continue;
     }
-    if (result.status !== 200 || result.aborted) {
-      failed.push({ url: page.url, reason: `status_${String(result.status)}` });
-      continue;
-    }
     pagesRead += 1;
-    const html = new TextDecoder().decode(Buffer.concat(chunks));
-    const parsed = parseTxAppraisalCadPage(page, html, ctx.today);
+    const parsed = parseTxAppraisalCadPage(page, fetched.text, ctx.today);
     allRows.push(...parsed.rows);
     droppedContact += parsed.droppedContact;
     skipped += parsed.skipped;
   }
 
-  if (pagesRead === 0 && failed.length > 0) {
-    return readFailure(
-      directory,
-      failed[0] ?? { url: TX_APPRAISAL_DIRECTORS.url, reason: 'no_pages' },
-    );
+  for (const target of trueProdigyOffices) {
+    const tokenRes = await streamTextResponse(ctx, {
+      url: TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL,
+      class: 'api',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: new TextEncoder().encode(JSON.stringify({ office: target.office })),
+      acceptTypes: ['application/json'],
+    });
+    if (tokenRes.kind !== 'ok') {
+      firstFailure ??= tokenRes.failure;
+      if (tokenRes.refused) {
+        refused.push(target.sourceUrl);
+      } else {
+        failed.push(target.sourceUrl);
+      }
+      continue;
+    }
+    let token: string | null = null;
+    try {
+      const parsedToken = JSON.parse(tokenRes.text) as Record<string, unknown>;
+      const userObj = parsedToken['user'];
+      const candidate =
+        typeof userObj === 'object' && userObj !== null && !Array.isArray(userObj)
+          ? (userObj as Record<string, unknown>)['token']
+          : parsedToken['token'];
+      token = typeof candidate === 'string' && candidate.trim() !== '' ? candidate.trim() : null;
+    } catch {
+      token = null;
+    }
+    if (token === null) {
+      firstFailure ??= { kind: 'fetch_error', url: TX_APPRAISAL_TRUEPRODIGY_TOKEN_URL };
+      failed.push(target.sourceUrl);
+      continue;
+    }
+
+    const membersRes = await streamTextResponse(ctx, {
+      url: TX_APPRAISAL_TRUEPRODIGY_MEMBERS_URL,
+      class: 'api',
+      headers: { Authorization: token },
+      acceptTypes: ['application/json'],
+    });
+    if (membersRes.kind !== 'ok') {
+      firstFailure ??= membersRes.failure;
+      if (membersRes.refused) {
+        refused.push(target.sourceUrl);
+      } else {
+        failed.push(target.sourceUrl);
+      }
+      continue;
+    }
+    pagesRead += 1;
+    const parsed = parseTxAppraisalTrueProdigyJson(target, membersRes.text, ctx.today);
+    allRows.push(...parsed.rows);
+    droppedContact += parsed.droppedContact;
+    skipped += parsed.skipped;
+  }
+
+  if (pagesRead === 0 && firstFailure !== null) {
+    return readFailure(directory, firstFailure);
   }
 
   allRows.sort(
