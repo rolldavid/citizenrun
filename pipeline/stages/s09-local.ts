@@ -1177,6 +1177,12 @@ import {
   sdSdsaaStatesAttorneyTitle,
 } from '../sources/state-local-rosters/sd-sdsaa-states-attorneys.ts';
 import {
+  SD_SOS_AUDITORS,
+  SD_SOS_REGISTERS_OF_DEEDS,
+  sdSosAuditorTitle,
+  sdSosRegisterOfDeedsTitle,
+} from '../sources/state-local-rosters/sd-sos-county-officers.ts';
+import {
   PA_PRODA_RECORDERS,
   paProdaRecorderTitle,
 } from '../sources/state-local-rosters/pa-proda-recorders.ts';
@@ -1419,6 +1425,7 @@ import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage
 import { appendAll } from '../lib/arrays.ts';
 import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 import type { LocalBrowser } from './local/readers/index.ts';
+export { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 export type { LocalBrowser } from './local/readers/index.ts';
 export { withoutMoSosCountyRows } from './local/readers/mo.ts';
 
@@ -2481,6 +2488,8 @@ const exactTitles = new Map<
   [SC_SCATT_OFFICERS.key, scScattOfficerTitle],
   [OH_CTAO_TREASURERS.key, ohCtaoTreasurerTitle],
   [SD_SDSAA_STATES_ATTORNEYS.key, sdSdsaaStatesAttorneyTitle],
+  [SD_SOS_AUDITORS.key, sdSosAuditorTitle],
+  [SD_SOS_REGISTERS_OF_DEEDS.key, sdSosRegisterOfDeedsTitle],
   [PA_PRODA_RECORDERS.key, paProdaRecorderTitle],
   [IL_CHICAGO_ALDERPERSONS.key, ilChicagoAlderpersonTitle],
   [GA_PACGA_PROSECUTORS.key, gaPacgaProsecutorTitle],
@@ -4709,6 +4718,62 @@ export function resolveTexasCountyTreasurerHoldings<
   return {
     holdings: holdings.filter((holding) => !dropped.has(holding)),
     resolved,
+  };
+}
+
+/**
+ * Holds both competing directory holdings whenever two South Dakota lists disagree on a
+ * single-seat county office without a verified term start, including when one list is held past
+ * term end and the competing list is undated (such as the February 2025 Register of Deeds PDF).
+ * Agreeing lists are kept intact so `mergeRosterHolders` corroborates the sitting holder.
+ */
+export function holdSouthDakotaOneSeatConflicts<
+  T extends Pick<
+    RosterHolding,
+    'kind' | 'directory' | 'officeKey' | 'first' | 'last' | 'name' | 'since'
+  >,
+>(
+  holdings: readonly T[],
+  seats: ReadonlyMap<string, number>,
+): {
+  readonly holdings: readonly T[];
+  readonly heldOffices: readonly string[];
+  readonly heldRows: number;
+} {
+  const byOffice = new Map<string, T[]>();
+  for (const holding of holdings) {
+    if (holding.kind !== 'directory' || holding.since !== null) continue;
+    if ((seats.get(holding.officeKey) ?? 1) !== 1) continue;
+    const list = byOffice.get(holding.officeKey) ?? [];
+    list.push(holding);
+    byOffice.set(holding.officeKey, list);
+  }
+
+  const dropped = new Set<T>();
+  const heldOffices: string[] = [];
+  for (const [officeKey, entries] of byOffice) {
+    if (entries.length < 2) continue;
+    const directories = new Set<string>();
+    const names = new Set<string>();
+    for (const entry of entries) {
+      if (entry.directory !== undefined) directories.add(entry.directory);
+      const key = holderNameKey(entry.first, entry.last, entry.name);
+      if (key !== null) names.add(key);
+    }
+    if (directories.size >= 2 && names.size >= 2) {
+      for (const entry of entries) dropped.add(entry);
+      heldOffices.push(officeKey);
+    }
+  }
+
+  if (dropped.size === 0) {
+    return { holdings, heldOffices: [], heldRows: 0 };
+  }
+  heldOffices.sort(byteOrder);
+  return {
+    holdings: holdings.filter((holding) => !dropped.has(holding)),
+    heldOffices,
+    heldRows: dropped.size,
   };
 }
 
@@ -8270,6 +8335,15 @@ async function runRosters(
       counts['ca_roster_stale_cities_held'] = filtered.heldCities.length;
       counts['ca_roster_stale_rows_held'] = filtered.heldRows;
       mergeHoldings = filtered.holdings;
+    }
+  }
+
+  if (state === 'SD') {
+    const sdFiltered = holdSouthDakotaOneSeatConflicts(mergeHoldings, seats);
+    if (sdFiltered.heldOffices.length > 0) {
+      counts['sd_one_seat_conflicts_held'] = sdFiltered.heldOffices.length;
+      counts['sd_one_seat_conflict_rows_held'] = sdFiltered.heldRows;
+      mergeHoldings = sdFiltered.holdings;
     }
   }
 

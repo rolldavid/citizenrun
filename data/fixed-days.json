@@ -1,0 +1,2270 @@
+{
+  "schema_version": 1,
+  "horizon_days": 14,
+  "entries": [
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "packages/rules/src/states/mo/municipal.ts",
+      "state": "MO",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/finance/states/la.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ca/base.ts",
+      "state": "CA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/in/courts.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/in/municipal.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ky/courts.ts",
+      "state": "KY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/la.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ma/counties.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ma/statewide.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ms/courts.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/nm/counties.ts",
+      "state": "NM",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ny/counties.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ny/courts.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ny/municipal.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ny/party.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ny/statewide.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/sc/counties.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/sc/courts.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/sc/schools.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/sc/statewide.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/tn/statewide.ts",
+      "state": "TN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ut/holidays.ts",
+      "state": "UT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/ut/statewide.ts",
+      "state": "UT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/va.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "packages/rules/src/states/vt/salary.ts",
+      "state": "VT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/pay/county-period.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/county-period.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/pay/massachusetts-senate.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/massachusetts-senate.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/pay/service-schedule.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/service-schedule.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/ar.ts",
+      "state": "AR",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ar.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/mo-sos-roster.ts",
+      "state": "MO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo-sos-roster.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/mo.ts",
+      "state": "MO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/nj-mayors.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/nj-mayors.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/sc-county.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-county.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/sc-party.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-party.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/tx-courts.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/tx-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/stages/local/ar-courts.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/ar-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/stages/local/oh-courts.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/oh-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-01",
+      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-01",
+      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/finance/states/la.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/az/courts.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ca/base.ts",
+      "state": "CA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/courts.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/municipal.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/nomination.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/statewide.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ga/courts.ts",
+      "state": "GA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ia/special-districts.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ia/statewide.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/counties.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/holidays.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/municipal.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ky/courts.ts",
+      "state": "KY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ms/candidate-guide.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ms/qualifying.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/local-petitions.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/party.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/oh/base.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/counties.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/courts.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/municipal.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/schools.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/statewide.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/tn/counties.ts",
+      "state": "TN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/tn/statewide.ts",
+      "state": "TN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ut/holidays.ts",
+      "state": "UT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/va.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/arizona-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/arizona-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/mississippi-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/mississippi-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/pennsylvania-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/pennsylvania-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/service-schedule.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/service-schedule.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/navajo-chapters.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Reviewed hardcoded date in pipeline/sources/navajo-chapters.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/la-judges.ts",
+      "state": "LA",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/la-judges.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mn-townships.ts",
+      "state": "MN",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mn-townships.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/sc-ec-winners.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-ec-winners.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/deadlines/ohio-municipal.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/deadlines/ohio-municipal.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/expand/offices.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/s09-local.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/s09-local.ts (2027-01-01)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05001-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05003-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05005-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05007-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05009-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05011-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05013-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05015-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05017-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05019-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05021-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05023-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05025-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05027-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05029-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05031-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05033-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05035-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05037-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05039-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05041-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05043-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05045-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05047-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05049-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05051-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05053-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05055-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05057-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05059-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05061-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05063-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05065-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05067-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05069-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05071-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05073-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05075-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05077-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05079-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05081-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05083-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05085-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05087-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05089-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05091-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05093-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05095-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05097-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05099-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05101-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05103-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05105-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05107-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05109-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05111-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05113-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05115-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05117-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05119-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05121-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05123-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05125-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05127-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05129-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05131-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05133-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05135-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05137-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05139-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05141-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05143-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05145-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05147-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "ar-05149-officials",
+      "state": "AR",
+      "status": "review",
+      "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "sc-democratic-county-chairs",
+      "state": "SC",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-01 (SC); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-01",
+      "target": "tx-oca-county-officers",
+      "state": "TX",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-01 (TX); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-02)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
+      "state": "DC",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/dc-anc.ts (2027-01-02)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-02",
+      "target": "dc-oanc",
+      "state": "DC",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-02 (DC); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-03",
+      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-03",
+      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/ca-county.ts",
+      "state": "CA",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ca-county.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/ky-courts.ts",
+      "state": "KY",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ky-courts.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/ky.ts",
+      "state": "KY",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ky.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/mo-sos-roster.ts",
+      "state": "MO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo-sos-roster.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/mo.ts",
+      "state": "MO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/ok.ts",
+      "state": "OK",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ok.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/sd.ts",
+      "state": "SD",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sd.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/wi-circuit.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit.ts (2027-01-03)."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-003.html",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "sd.inSouthDakotaManualPeriod:RegisterOfDeeds",
+      "state": "SD",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "sd.inSouthDakotaManualPeriod:Sheriff",
+      "state": "SD",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "wi.inWisconsinCircuitPeriod",
+      "state": "WI",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ms/candidate-guide.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ms/qualifying.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/pay/rhode-island.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/rhode-island.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/ca-county.ts",
+      "state": "CA",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ca-county.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/ky-courts.ts",
+      "state": "KY",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ky-courts.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/wi-circuit-pdf.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit-pdf.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/stages/local/kentucky.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/kentucky.ts (2027-01-04)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ca-boe-assessors",
+      "state": "CA",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (CA); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-ag-attorneys",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-eec-executives",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-election-clerks",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "wi-courts-circuit-clerks",
+      "state": "WI",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (WI); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://legislature.maine.gov/statutes/2/title2sec1.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://www.nhcounties.org/_files/ugd/2d2e8b_b8bca616ce36491bbb64015b497a8d5e.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/pay/new-hampshire-county.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/new-hampshire-county.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/pay/rhode-island.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/rhode-island.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/ct-towns.ts",
+      "state": "CT",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ct-towns.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/fl-fac-commissioners.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/fl-fac-commissioners.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/fl-fac-counties.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/fl-fac-counties.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/fl-voter-focus.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/fl-voter-focus.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "packages/rules/src/states/in/municipal.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-06)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/pay/new-hampshire-county.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/new-hampshire-county.ts (2027-01-06)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-06",
+      "target": "ct-sots-registrars",
+      "state": "CT",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-06 (CT); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-08",
+      "target": "pipeline/filings/adapters/la-sos/adapter.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Expected end of empty candidate list grace period."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-09",
+      "target": "packages/rules/src/states/vt/salary.ts",
+      "state": "VT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-10",
+      "target": "packages/rules/src/states/vt/salary.ts",
+      "state": "VT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-10",
+      "target": "pipeline/sources/state-local-rosters/ks-townships.ts",
+      "state": "KS",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ks-townships.ts (2027-01-10)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/co-term-limits.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Published official swearing-in or qualifying calendar date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-even-year-cities.ts",
+      "state": "KS",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ks-even-year-cities.ts (2027-01-11)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-townships.ts",
+      "state": "KS",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ks-townships.ts (2027-01-11)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/mo-sos-roster.ts",
+      "state": "MO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo-sos-roster.ts (2027-01-11)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/stages/people/holders.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Expected end of unexpired term."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-12",
+      "target": "pay.payWindowLines:https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "packages/rules/src/states/mo/municipal.ts",
+      "state": "MO",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-12)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/sources/state-local-rosters/co-courts.ts",
+      "state": "CO",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/co-courts.ts (2027-01-12)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/stages/local/co-courts.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/co-courts.ts (2027-01-12)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/stages/local/co-denver-courts.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/co-denver-courts.ts (2027-01-12)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-13)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/sources/la-proclamations.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Published official swearing-in or qualifying calendar date."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-15",
+      "target": "pay.payWindowLines:https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-15",
+      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-15",
+      "target": "pay.payWindowLines:https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-15",
+      "target": "pay.payWindowLines:https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-15",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-15)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-15",
+      "target": "pipeline/sources/la-proclamations.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Published official swearing-in or qualifying calendar date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-18",
+      "target": "packages/rules/src/states/in/holidays.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-19",
+      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "packages/rules/src/states/in/holidays.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "packages/rules/src/states/mo/municipal.ts",
+      "state": "MO",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-19)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-20",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-20)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-31",
+      "target": "pipeline/stages/local/sc-conservation.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/local/sc-conservation.ts (2027-01-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-01",
+      "target": "pipeline/sources/state-local-rosters/ga-sheriffs.ts",
+      "state": "GA",
+      "status": "repaired",
+      "notes": "Georgia sheriff and county officer manual window extended through 2028 term end."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-01",
+      "target": "pipeline/sources/state-local-rosters/sc-conservation.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "South Carolina conservation district roster stop date; review for turnover handling."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-01",
+      "target": "pipeline/sources/state-local-rosters/vt-justice-scope.ts",
+      "state": "VT",
+      "status": "review",
+      "notes": "Vermont justice of the peace scope cutoff; review before February turnover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-01",
+      "target": "pipeline/sources/state-local-rosters/wv-officers.ts",
+      "state": "WV",
+      "status": "review",
+      "notes": "West Virginia county officer roster cutoff; review before February."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-02",
+      "target": "pipeline/sources/state-local-rosters/nyc-authority-review.ts",
+      "state": "NY",
+      "status": "review",
+      "notes": "New York City election district authority review date; re-review before base run."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-27",
+      "target": "pipeline/sources/state-local-rosters/vt-towns.ts",
+      "state": "VT",
+      "status": "review",
+      "notes": "Vermont town officer roster stop date before March town meeting vote."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-01",
+      "target": "pipeline/sources/state-local-rosters/ca-county.ts",
+      "state": "CA",
+      "status": "repaired",
+      "notes": "California county sheriff stop date extended through 2029 term end."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-01",
+      "target": "pipeline/sources/state-local-rosters/nd-townships.ts",
+      "state": "ND",
+      "status": "review",
+      "notes": "North Dakota township roster stop date; review before March elections."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-01",
+      "target": "pipeline/sources/state-local-rosters/sd.ts",
+      "state": "SD",
+      "status": "review",
+      "notes": "South Dakota county manual auditor term cutoff; auditors also covered by live SOS reader."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-01",
+      "target": "pipeline/stages/local/illinois.ts",
+      "state": "IL",
+      "status": "review",
+      "notes": "Illinois comptroller fiscal year window cutoff; review before March."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-08",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "OH",
+      "status": "review",
+      "notes": "Ohio county auditor statutory pay schedule update date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-09",
+      "target": "pipeline/ops/collection/form-watch.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Scheduled retirement date for watched candidate forms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-17",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "DC",
+      "status": "expected",
+      "notes": "District of Columbia statutory pay period end date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-01",
+      "target": "pipeline/sources/state-local-rosters/sc-masc.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "South Carolina municipal mayor roster cutoff before April elections."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-01",
+      "target": "pipeline/sources/state-local-rosters/va-sheriffs.ts",
+      "state": "VA",
+      "status": "review",
+      "notes": "Virginia sheriffs directory stop date; review before April."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-01",
+      "target": "pipeline/sources/state-local-rosters/wi-towns.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Wisconsin town board roster stop date before April election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-01",
+      "target": "pipeline/stages/local/bodies.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "School board weak-heading fallback cutoff date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-06",
+      "target": "pipeline/stages/local/il-iasb.ts",
+      "state": "IL",
+      "status": "review",
+      "notes": "Illinois school board roster cutoff on April election day."
+    },
+    {
+      "finder": "line",
+      "day": "2027-05-01",
+      "target": "pipeline/sources/state-local-rosters/il-register.ts",
+      "state": "IL",
+      "status": "review",
+      "notes": "Rock Island county register stop date; review for per-row term handling."
+    },
+    {
+      "finder": "line",
+      "day": "2027-05-01",
+      "target": "pipeline/sources/state-local-rosters/ky-conservation.ts",
+      "state": "KY",
+      "status": "review",
+      "notes": "Kentucky soil conservation district roster stop date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-06-01",
+      "target": "pipeline/sources/fire-district-sites.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Fire district site link validity cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2027-06-08",
+      "target": "pipeline/sources/state-local-rosters/nj-sussex.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Sussex County committee roster cutoff before June primary."
+    },
+    {
+      "finder": "line",
+      "day": "2027-06-08",
+      "target": "pipeline/stages/expand/nj-sussex.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Sussex County committee expansion cutoff before June primary."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-01",
+      "target": "pipeline/pay/county-period.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Iowa and Florida county fiscal year pay schedule rollover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-01",
+      "target": "pipeline/sources/state-local-rosters/fl-fac-commissioners.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Florida Duval County council term stop date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-01",
+      "target": "pipeline/sources/state-local-rosters/nj-party-batch3.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Union County Democratic committee roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-01",
+      "target": "pipeline/sources/state-local-rosters/sc-county.ts",
+      "state": "SC",
+      "status": "repaired",
+      "notes": "South Carolina county officer book stop date extended through 2028."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-01",
+      "target": "pipeline/sources/state-local-rosters/wi-county.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Wisconsin county officer directory cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2027-10-01",
+      "target": "pipeline/pay/county-period.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Florida county fiscal year pay schedule rollover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-10-01",
+      "target": "pipeline/pay/michigan-service.ts",
+      "state": "MI",
+      "status": "review",
+      "notes": "Michigan state board fiscal year pay schedule rollover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-01",
+      "target": "pipeline/sources/state-local-rosters/ct-towns.ts",
+      "state": "CT",
+      "status": "repaired",
+      "notes": "Connecticut town clerks stop date extended through 2028 term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-01",
+      "target": "pipeline/sources/state-local-rosters/ia-league.ts",
+      "state": "IA",
+      "status": "review",
+      "notes": "Iowa League of Cities mayor directory cutoff before municipal election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-01",
+      "target": "pipeline/sources/state-local-rosters/ia.ts",
+      "state": "IA",
+      "status": "review",
+      "notes": "Iowa city and school register cutoff before municipal election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-01",
+      "target": "pipeline/sources/state-local-rosters/pa-common-pleas.ts",
+      "state": "PA",
+      "status": "review",
+      "notes": "Pennsylvania Common Pleas judges roster cutoff before judicial election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-01",
+      "target": "pipeline/sources/state-local-rosters/sc-masc.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "South Carolina municipal mayor roster cutoff before November election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-02",
+      "target": "pipeline/sources/state-local-rosters/pa-borough-council.ts",
+      "state": "PA",
+      "status": "review",
+      "notes": "Pennsylvania borough council roster cycle cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2027-12-01",
+      "target": "pipeline/sources/state-local-rosters/va-circuit.ts",
+      "state": "VA",
+      "status": "review",
+      "notes": "Virginia circuit court clerks roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-01",
+      "target": "packages/rules/src/states/in/holidays.ts",
+      "state": "IN",
+      "status": "review",
+      "notes": "Indiana court holiday calendar ends after 2027; load next year table in autumn."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-01",
+      "target": "pipeline/sources/state-local-rosters/in-aim.ts",
+      "state": "IN",
+      "status": "review",
+      "notes": "Indiana municipal officials directory cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-01",
+      "target": "pipeline/sources/state-local-rosters/pa-statewide.ts",
+      "state": "PA",
+      "status": "review",
+      "notes": "Pennsylvania statewide borough and township officer cycle cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-01",
+      "target": "pipeline/sources/state-local-rosters/wv-courts.ts",
+      "state": "WV",
+      "status": "review",
+      "notes": "West Virginia judicial roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-01",
+      "target": "pipeline/stages/expand/fl-cdd.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Florida community development district expansion cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2028-01-03",
+      "target": "pipeline/sources/state-local-rosters/ms.ts",
+      "state": "MS",
+      "status": "review",
+      "notes": "Mississippi county officials roster cutoff."
+    }
+  ]
+}

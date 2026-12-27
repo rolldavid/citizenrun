@@ -1065,6 +1065,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-democratic-county-officers',
     'sd-sdsa-sheriffs',
     'sd-sdsaa-states-attorneys',
+    'sd-sos-auditors',
+    'sd-sos-registers-of-deeds',
   ],
   TN: [
     'tn-comptroller-assessors-trustees',

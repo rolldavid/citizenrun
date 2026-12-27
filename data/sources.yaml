@@ -63303,7 +63303,7 @@
   fetch_class: api
   notes: 'Reads all 66 South Dakota county auditors in one JSON call while holding combined Finance Office counties (Brookings and Perkins) from standalone auditor placement.'
   cadence: weekly
-  schedule: { none: 'Read by the South Dakota county auditors adapter.' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-sos-registers-of-deeds
   kind: crawl_host
@@ -63322,7 +63322,7 @@
   fetch_class: adapter
   notes: 'Streams SDCountyROD.pdf strictly in memory and holds undated entries that disagree with confirmed November winners during the January turnover window.'
   cadence: weekly
-  schedule: { none: 'Read by the South Dakota Registers of Deeds adapter.' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: tn-local-boards
   kind: crawl_host

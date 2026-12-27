@@ -29,6 +29,12 @@ import {
   SD_DEMOCRATIC_COUNTY_OFFICERS,
   readSdDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/sd-party-batch1.ts';
+import {
+  SD_SOS_AUDITORS,
+  SD_SOS_REGISTERS_OF_DEEDS,
+  readSdSosAuditors,
+  readSdSosRegistersOfDeeds,
+} from '../../../sources/state-local-rosters/sd-sos-county-officers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, readSouthDakotaManual],
@@ -40,6 +46,8 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_DEMOCRATIC_COUNTY_OFFICERS.key, readSdDemocraticCountyOfficers],
   [SD_SDSA_SHERIFFS.key, readSdSdsaSheriffs],
   [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
+  [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
+  [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];
