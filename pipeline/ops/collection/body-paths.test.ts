@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { activeDirectoryPaths, directoryIndex, directoryPath } from '../../lib/body-paths.ts';
+import {
+  activeDirectoryPaths,
+  directoryIndex,
+  directoryPath,
+  schoolDirectoryPath,
+} from '../../lib/body-paths.ts';
 import { pathFinder } from './body-paths.ts';
 
 const site = 'https://town.example.gov/';
@@ -151,5 +156,86 @@ describe('navigation paths for active government sites', () => {
       url.replace('https', 'http'),
     ])
       expect(directoryPath(s), s).toBe(false);
+  });
+
+  it('accepts checked school district board pages including digits, CMS IDs, Google Sites, and migrated hosts', () => {
+    const validSchoolUrls = [
+      'https://www.aps48.com/boardofeducation',
+      'https://www.camdentonschools.org/10196_1',
+      'https://www.chadwickcardinals.org/apps/pages/index.jsp?uREC_ID=4389941&type=d&pREC_ID=2601478',
+      'https://ironc4.k12.mo.us/?page_id=81',
+      'https://sites.google.com/bradleyviller1.com/goeagles/district/board-of-education',
+      'https://sites.google.com/craigr3school.org/craigr-3schooldistrict/district-info',
+      'https://www.bonclbluejays.com/vnews/display.v/SEC/DISTRICT%7CBoard%20of%20Education',
+    ];
+    for (const s of validSchoolUrls) {
+      expect(schoolDirectoryPath(s), s).toBe(true);
+    }
+    for (const bad of [
+      'http://www.aps48.com/boardofeducation',
+      'https://www.aps48.com/2025/boardofeducation',
+      'https://www.aps48.com/board#section',
+      'https://www.aps48.com/board?login=1',
+      'https://sites.google.com/',
+      'https://sites.google.com/only-one-segment',
+      'https://facebook.com/board-of-education',
+    ]) {
+      expect(schoolDirectoryPath(bad), bad).toBe(false);
+    }
+
+    // Two distinct Google Sites school districts do not collide in directoryIndex, and
+    // activeDirectoryPaths activates a school path even when Census holds an older website host.
+    const index = directoryIndex({
+      revision,
+      paths: [
+        [
+          'MO',
+          'census:108097',
+          'school_district',
+          'Bradleyville School District R 1',
+          'https://sites.google.com/bradleyviller1.com/goeagles/district/board-of-education',
+        ],
+        [
+          'MO',
+          'census:117187',
+          'school_district',
+          'Craig School District R 3',
+          'https://sites.google.com/craigr3school.org/craigr-3schooldistrict/district-info',
+        ],
+        [
+          'MO',
+          'census:117217',
+          'school_district',
+          'Altenburg School District 48',
+          'https://www.aps48.com/boardofeducation',
+        ],
+      ],
+    });
+    const active = activeDirectoryPaths(
+      'MO',
+      [
+        {
+          state: 'MO',
+          source_key: 'census:108097',
+          kind: 'school_district',
+          name: 'Bradleyville School District R 1',
+          census_active: true,
+          website: 'https://old-census.k12.mo.us/',
+        },
+        {
+          state: 'MO',
+          source_key: 'census:117217',
+          kind: 'school_district',
+          name: 'Altenburg School District 48',
+          census_active: true,
+          website: null,
+        },
+      ],
+      index,
+    );
+    expect(active.get('census:108097')).toBe(
+      'https://sites.google.com/bradleyviller1.com/goeagles/district/board-of-education',
+    );
+    expect(active.get('census:117217')).toBe('https://www.aps48.com/boardofeducation');
   });
 });

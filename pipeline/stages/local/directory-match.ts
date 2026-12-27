@@ -323,6 +323,25 @@ const SPACED_PROPER_PREFIX =
   /\b(de|la|du)\s+(kalb|soto|witt|baca|porte|crosse|salle|grange|rue|paz|plata|moure|page)\b/giu;
 const SPACED_MC_PREFIX = /\bmc\s+([a-z]{2,})\b/giu;
 
+const ROMAN_DISTRICT_NUMBERS: Readonly<Record<string, string>> = {
+  i: '1',
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  x: '10',
+  xi: '11',
+  xii: '12',
+  xiii: '13',
+  xiv: '14',
+  xv: '15',
+  o: '0',
+};
+
 /** Normalized school-district comparison key handling abbreviations, `No.`, leading zeros, and codes. */
 export function schoolDistrictKey(name: string): string {
   const prepared = name
@@ -336,6 +355,14 @@ export function schoolDistrictKey(name: string): string {
     .replace(SPACED_MC_PREFIX, 'mc$1')
     .replace(/(\d+)\s*\(\s*([a-z])\s*\)/gu, '$1$2')
     .replace(/\b0*(\d+)\s*-\s*([a-z])\b/gu, '$1$2')
+    .replace(
+      /\br\s*-\s*(xv|xiv|xiii|xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i|o)\b/gu,
+      (_m, rom: string) => `r${ROMAN_DISTRICT_NUMBERS[rom] ?? rom}`,
+    )
+    .replace(
+      /\br\s+(xv|xiv|xiii|xii|xi|ix|viii|vii|vi|v|iv|iii|ii)\b/gu,
+      (_m, rom: string) => `r${ROMAN_DISTRICT_NUMBERS[rom] ?? rom}`,
+    )
     .replace(/\b(re|r|jt|j|c)\s*-\s*0*(\d+[a-z]?)\b/gu, '$1$2')
     .replace(/\b(j|jt)\s+0*(\d+)\b/gu, '$1$2')
     .replace(/[^a-z0-9]+/gu, ' ')

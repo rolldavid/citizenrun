@@ -64090,5 +64090,29 @@
   hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
   fetch_class: adapter
   notes: 'Queries the Colorado OSA submissions search in batches of up to 80 local governments per request for fiscal years 2025 and 2026, refuses fiscal year 2024 forms, follows verified submission PDF links without guessing addresses, reads Governing Body Signatures with fallback to the attached board resolution when the name block is blank, and strips all contact and preparer fields in memory.'
+
+- id: mo-edcounsel-school-boards
+  kind: crawl_host
+  name: 'EdCounsel Guide Service — Missouri School District Handbooks (Section G-100-S)'
+  publisher: 'EdCounsel, LLC'
+  url: https://egs.edcounsel.law/
+  terms_url: https://egs.edcounsel.law/robots.txt
+  terms_read_on: 2026-12-26
+  basis: 'Public annual board-adopted Missouri public school district Student/Parent Handbooks published via EdCounsel Guide Service (RSMo § 162.459). Reads only Section G-100-S school board member names, roles, and term dates with zero contact details.'
+  licence_spdx: null
+  attribution: 'EdCounsel, LLC / Missouri Public School Districts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [egs.edcounsel.law, irp.cdn-website.com]
+  robots_decisions:
+    - {
+        url: 'https://egs.edcounsel.law/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: egs.edcounsel.law/robots.txt allows User-agent * with no disallow rules. Reads Section G-100-S across known Missouri school district handbooks while rejecting stale school years, expired terms, TBD/vacant seats, and non-member secretary/treasurer staff.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
