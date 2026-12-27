@@ -86,7 +86,6 @@ function makeFakeRunContext(
           finalUrl: req.url,
           aborted: false,
           bytes: bytes.byteLength,
-          contentType: 'text/html',
         };
       },
     },

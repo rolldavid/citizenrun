@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import {
   SD_AUDITORS_API_URL,
@@ -132,9 +133,7 @@ describe('South Dakota county auditors and registers of deeds reader wiring', ()
             elapsedMs: 1,
           };
         }
-        const stream = (async function* () {
-          yield await Promise.resolve(rodPdf);
-        })();
+        const stream = Readable.from([rodPdf]);
         const result = await consume(stream, {
           status: 200,
           contentType: 'application/pdf',
@@ -147,10 +146,8 @@ describe('South Dakota county auditors and registers of deeds reader wiring', ()
           kind: 'streamed',
           finalUrl: req.url,
           status: 200,
-          contentType: 'application/pdf',
           bytes: rodPdf.byteLength,
           aborted: result === 'abort',
-          elapsedMs: 1,
         };
       },
     };
