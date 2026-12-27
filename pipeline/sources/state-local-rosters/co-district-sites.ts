@@ -1407,9 +1407,8 @@ export function parseCoDistrictSitePage(
 ): CoSiteParseResult {
   const $ = load(html);
   const titleText = normalizeText($('title').first().text());
-  const rawBodyText = normalizeText($('body').text());
 
-  if (isSuspiciousPage(titleText, rawBodyText)) {
+  if (isSuspiciousPage(html)) {
     return { kind: 'suspicious' };
   }
 

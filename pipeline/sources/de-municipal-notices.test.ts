@@ -171,7 +171,7 @@ describe('Delaware municipal election tables and Candidate Solicitation Notice p
       municipality: 'Frankford',
       electionDate: '2027-02-06',
       holidays: (year) => ({ state: 'DE', year, holidays: federalHolidays(year) }),
-      notice: frankford,
+      notice: frankford ?? null,
     });
     expect(resolved.source).toBe('solicitation_notice');
     expect(resolved.closesOn).toBe('2027-01-15');

@@ -1137,7 +1137,7 @@
       "district_text": null,
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
-      "key": "IA|census:940120|township-board|all"
+      "key": "IA|census:940220|township-board|all"
     },
     {
       "state": "IA",
@@ -1147,7 +1147,7 @@
       "district_text": null,
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
-      "key": "IA|census:940120|township-officer|all"
+      "key": "IA|census:940220|township-officer|all"
     },
     {
       "state": "IA",
@@ -1157,7 +1157,7 @@
       "district_text": null,
       "jurisdiction_text": "Decatur",
       "county_fips": "19053",
-      "key": "IA|census:940121|township-board|all"
+      "key": "IA|census:940221|township-board|all"
     },
     {
       "state": "IA",
@@ -1167,7 +1167,496 @@
       "district_text": null,
       "jurisdiction_text": "Decatur",
       "county_fips": "19053",
-      "key": "IA|census:940121|township-officer|all"
+      "key": "IA|census:940221|township-officer|all"
+    }
+  ],
+  "unplaced": [
+    {
+      "state": "CT",
+      "source": "ct-sots-results",
+      "year": 2025,
+      "office_text": "Board of Finance To Fill Vacancy",
+      "district_text": null,
+      "jurisdiction_text": "Greenwich"
+    }
+  ],
+  "units": [
+    {
+      "key": "census:940001",
+      "kind": "city",
+      "name": "Asheville city",
+      "county_geoids": [
+        "37021"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940002",
+      "kind": "city",
+      "name": "Apex town",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940003",
+      "kind": "school_district",
+      "name": "Wake County Schools",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940004",
+      "kind": "county",
+      "name": "Wake County",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940005",
+      "kind": "special_district",
+      "name": "Wake Soil and Water Conservation District",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940006",
+      "kind": "special_district",
+      "name": "Sedgefield Sanitary District",
+      "county_geoids": [
+        "37081"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940010",
+      "kind": "city",
+      "name": "Olympia city",
+      "county_geoids": [
+        "53067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940011",
+      "kind": "school_district",
+      "name": "Olympia School District",
+      "county_geoids": [
+        "53067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940020",
+      "kind": "township",
+      "name": "Dover township",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940021",
+      "kind": "city",
+      "name": "Red Lion borough",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940022",
+      "kind": "township",
+      "name": "Bullskin township",
+      "county_geoids": [
+        "42051"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940023",
+      "kind": "city",
+      "name": "Masontown borough",
+      "county_geoids": [
+        "42051"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940024",
+      "kind": "school_district",
+      "name": "Red Lion Area School District",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940030",
+      "kind": "township",
+      "name": "Naperville township",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940031",
+      "kind": "township",
+      "name": "Algonquin township",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940032",
+      "kind": "city",
+      "name": "Addison village",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940033",
+      "kind": "city",
+      "name": "Algonquin village",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940034",
+      "kind": "special_district",
+      "name": "Addison Park District",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940035",
+      "kind": "special_district",
+      "name": "Addison Public Library District",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940036",
+      "kind": "special_district",
+      "name": "Algonquin Public Library District",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940040",
+      "kind": "city",
+      "name": "Marietta city",
+      "county_geoids": [
+        "13067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940041",
+      "kind": "school_district",
+      "name": "Marietta City Schools",
+      "county_geoids": [
+        "13067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940050",
+      "kind": "city",
+      "name": "Orem city",
+      "county_geoids": [
+        "49049"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940060",
+      "kind": "city",
+      "name": "Meridian city",
+      "county_geoids": [
+        "16001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940070",
+      "kind": "school_district",
+      "name": "Acadia Parish School District",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940071",
+      "kind": "city",
+      "name": "Crowley city",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940072",
+      "kind": "county",
+      "name": "Acadia Parish",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940080",
+      "kind": "school_district",
+      "name": "Fairfax County Public Schools",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940081",
+      "kind": "county",
+      "name": "Fairfax County",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940082",
+      "kind": "city",
+      "name": "Herndon town",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940083",
+      "kind": "city",
+      "name": "Fairfax city",
+      "county_geoids": [
+        "51600"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940090",
+      "kind": "township",
+      "name": "Greenwich town",
+      "county_geoids": [
+        "09001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940091",
+      "kind": "school_district",
+      "name": "Greenwich Town Schools",
+      "county_geoids": [
+        "09001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940100",
+      "kind": "school_district",
+      "name": "Baldwin County School District",
+      "county_geoids": [
+        "01003"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940110",
+      "kind": "city",
+      "name": "Las Cruces city",
+      "county_geoids": [
+        "35013"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940111",
+      "kind": "school_district",
+      "name": "Las Cruces Public Schools",
+      "county_geoids": [
+        "35013"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:140043",
+      "kind": "county",
+      "name": "DuPage County",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:190153",
+      "kind": "county",
+      "name": "Polk County",
+      "county_geoids": [
+        "19153"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:190901",
+      "kind": "special_district",
+      "name": "Polk County Soil and Water Conservation District",
+      "county_geoids": [
+        "19153"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940120",
+      "kind": "city",
+      "name": "Goessel city",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940121",
+      "kind": "city",
+      "name": "Park city",
+      "county_geoids": [
+        "20063"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940122",
+      "kind": "city",
+      "name": "Park City city",
+      "county_geoids": [
+        "20173"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940123",
+      "kind": "city",
+      "name": "Overland Park city",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940124",
+      "kind": "city",
+      "name": "Phillipsburg city",
+      "county_geoids": [
+        "20147"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940125",
+      "kind": "school_district",
+      "name": "Goessel Unified School District 411",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940126",
+      "kind": "school_district",
+      "name": "Shawnee Mission Public Schools",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940127",
+      "kind": "school_district",
+      "name": "Johnson County Community College District",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940128",
+      "kind": "special_district",
+      "name": "Water District 1 of Johnson County",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940129",
+      "kind": "special_district",
+      "name": "Bucklin Hospital District",
+      "county_geoids": [
+        "20057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950100",
+      "kind": "county",
+      "name": "Addison County",
+      "county_geoids": [
+        "50001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950101",
+      "kind": "township",
+      "name": "Orwell town",
+      "county_geoids": [
+        "50001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940220",
+      "kind": "township",
+      "name": "Center Township",
+      "county_geoids": [
+        "19005"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940221",
+      "kind": "township",
+      "name": "Center Township",
+      "county_geoids": [
+        "19053"
+      ],
+      "active": true
     }
   ]
 }

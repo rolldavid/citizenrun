@@ -50,7 +50,7 @@ function deElection(slug: string, electionDate: string): BElection {
     election_date: electionDate,
     kind: 'general',
     party: null,
-    turnout_class: 'off_cycle_local',
+    turnout_class: 'standalone_local',
     deadline_conflict: null,
     elects_outright: true,
     field_meta: {},

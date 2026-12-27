@@ -189,6 +189,7 @@ async function readDivision(
       readonly rows: readonly DirectoryRow[];
       readonly unread: readonly string[];
       readonly url: string;
+      readonly pages: number;
     }
   | Exclude<DirectoryRead, { readonly kind: 'ok' }>
 > {
@@ -197,6 +198,7 @@ async function readDivision(
   const unread: string[] = [];
   const seen = new Set<string>();
   let firstUrl = ncJudicialDirectoryUrl(group, 0);
+  let pagesRead = 0;
 
   for (let page = 0; page < MAX_PAGES_PER_GROUP; page += 1) {
     const url = ncJudicialDirectoryUrl(group, page);
@@ -205,7 +207,12 @@ async function readDivision(
       maxBytes: MAX_HTML_BYTES,
       state: 'NC',
     });
-    if (file.kind !== 'ok') return readFailure(directory, file);
+    if (file.kind !== 'ok') {
+      const fail = readFailure(directory, file);
+      if (fail.kind === 'ok') return { kind: 'format', directory, url };
+      return fail;
+    }
+    pagesRead += 1;
     if (page === 0) firstUrl = file.finalUrl;
 
     const html = new TextDecoder('utf-8').decode(file.bytes);
@@ -230,7 +237,7 @@ async function readDivision(
     }
   }
 
-  return { kind: 'ok', rows, unread, url: firstUrl };
+  return { kind: 'ok', rows, unread, url: firstUrl, pages: pagesRead };
 }
 
 /**
@@ -259,11 +266,19 @@ export async function readNcCourtsJudges(
     return { kind: 'format', directory, url: district.url };
   }
 
+  const unreadLines = withoutContact([...district.unread, ...superior.unread]);
   return {
     kind: 'ok',
     directory,
     rows: clean.rows,
-    counts: countsOf(clean.rows, [...district.unread, ...superior.unread], clean.droppedContact),
-    unread: withoutContact([...district.unread, ...superior.unread]),
+    counts: countsOf(
+      clean.rows,
+      district.pages + superior.pages,
+      clean.droppedContact,
+      unreadLines.length,
+    ),
+    refused: [],
+    failed: [],
+    unreadLines,
   };
 }

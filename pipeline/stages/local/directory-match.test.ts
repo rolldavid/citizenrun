@@ -5552,14 +5552,62 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
 
   it('routes Connecticut multi-seat elected town boards cleanly via canonical row-officer families without collisions', () => {
     const unitOffices: BodyOffice[] = [
-      { slug: 'ct-ashford-pz', officeTypeId: 'township-officer', label: null, seats: 9 },
-      { slug: 'ct-ashford-zba', officeTypeId: 'township-officer', label: null, seats: 5 },
-      { slug: 'ct-ashford-lib', officeTypeId: 'township-officer', label: null, seats: 6 },
-      { slug: 'ct-ashford-pf', officeTypeId: 'township-officer', label: null, seats: 5 },
-      { slug: 'ct-ashford-sw', officeTypeId: 'township-officer', label: null, seats: 6 },
-      { slug: 'ct-ashford-bof', officeTypeId: 'township-officer', label: null, seats: 6 },
-      { slug: 'ct-ashford-baa', officeTypeId: 'township-officer', label: null, seats: 3 },
-      { slug: 'ct-ashford-sel', officeTypeId: 'township-board', label: null, seats: 2 },
+      {
+        slug: 'ct-ashford-pz',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 9,
+      },
+      {
+        slug: 'ct-ashford-zba',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 5,
+      },
+      {
+        slug: 'ct-ashford-lib',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-pf',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 5,
+      },
+      {
+        slug: 'ct-ashford-sw',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-bof',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-baa',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 3,
+      },
+      {
+        slug: 'ct-ashford-sel',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-board',
+        label: null,
+        seats: 2,
+      },
     ];
     const records = new Map<string, DirectoryOfficeRecord>([
       [

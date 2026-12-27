@@ -87,7 +87,7 @@ export function parseIndependencePrimaryNoticeText(text: string): ParseResult {
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const parts = nameParts(name);
+    const parts = nameParts(name, 'first_last');
     const row: AllowedFilingRow = {
       name,
       first_name: parts.first_name,

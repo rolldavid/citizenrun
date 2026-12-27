@@ -27,18 +27,16 @@ function mockFetcher(
       const hit = responses.get(req.url);
       if (hit === undefined) {
         return {
-          kind: 'http_error' as const,
+          kind: 'error' as const,
           status: 404,
-          url: req.url,
-          finalUrl: req.url,
+          reason: 'http_status' as const,
         };
       }
       if (hit.status >= 400) {
         return {
-          kind: 'http_error' as const,
+          kind: 'error' as const,
           status: hit.status,
-          url: req.url,
-          finalUrl: req.url,
+          reason: 'http_status' as const,
         };
       }
       const cacheKey = `cache/${encodeURIComponent(req.url)}`;
@@ -47,14 +45,13 @@ function mockFetcher(
       return {
         kind: 'ok' as const,
         status: hit.status,
-        url: req.url,
         finalUrl: req.url,
         cacheKey,
         contentType: req.url.endsWith('.json') ? 'application/json' : 'text/plain',
         etag: null,
         lastModified: null,
-        fetchedAt: '2027-01-02T00:00:00Z',
-        fromCache: false,
+        sha256: '0'.repeat(64),
+        bytes: bytes.byteLength,
       };
     },
   };
@@ -417,15 +414,14 @@ describe('readIaClarityTownships', () => {
       ],
     ]);
 
-    const { logger } = captureLogger();
+    const { log } = captureLogger();
     const bucket = createMemoryBucket();
     const ctx = createRunContext({
       env: {} as PipelineEnv,
-      today: '2027-01-02',
       now: new Date('2027-01-02T12:00:00Z'),
       bucket,
       fetcher: mockFetcher(bucket, responses),
-      logger,
+      log,
     });
 
     const result = await readIaClarityTownships(ctx, { sites: IA_CLARITY_TOWNSHIP_SITES });
