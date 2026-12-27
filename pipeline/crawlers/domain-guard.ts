@@ -3,11 +3,7 @@
 import { load } from 'cheerio';
 
 export type SuspiciousReason =
-  | 'gambling_spam'
-  | 'adult_content'
-  | 'parked_domain'
-  | 'foreign_spam'
-  | 'non_us_tld';
+  'gambling_spam' | 'adult_content' | 'parked_domain' | 'foreign_spam' | 'non_us_tld';
 
 export type SuspiciousVerdict = {
   readonly suspicious: true;
