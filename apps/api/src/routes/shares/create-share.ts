@@ -28,12 +28,12 @@ export const createShareRoute = defineRoute({
   responses: {
     200: {
       description:
-        "The viewer's share of the same thing from the last 7 days, or the answer to a repeat of this request.",
+        "The viewer's earlier share of the same thing, or the answer to a repeat of this request.",
       content: { 'application/json': { schema: CreateShareResponseSchema } },
     },
     201: {
       description:
-        'The share, live, or processing while its note is screened; it may have replaced an earlier one.',
+        'The share, live, or processing while its note is screened; it may have replaced the earlier one it names.',
       content: { 'application/json': { schema: CreateShareResponseSchema } },
     },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
@@ -83,7 +83,12 @@ export function createShareHandler(deps: Deps): Handler<RouterEnv, string, Creat
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    const { stored, outcome, post } = await createShare(deps, viewer, body);
-    return respond(c, CreateShareResponseSchema, { outcome, post }, stored ? 201 : 200);
+    const { stored, outcome, post, replaceable } = await createShare(deps, viewer, body);
+    return respond(
+      c,
+      CreateShareResponseSchema,
+      { outcome, post, replaceable },
+      stored ? 201 : 200,
+    );
   };
 }

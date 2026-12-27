@@ -363,16 +363,15 @@ export async function shareOffice(
   if (office === undefined) {
     throw new ApiError('not_found');
   }
-  // 2. One share per user and office: the earlier one for 7 days, then a new one in its place.
+  // 2. One share per user and office. This address cannot say that the person chose to replace the
+  //    earlier one, so it stands whatever its age (D-1160).
   const thing = { type: 'office', key: officeId } as const;
   const earlier = await earlierShare(deps, viewerId, thing, now);
-  if (earlier !== null && !earlier.replaceable) {
+  if (earlier !== null) {
     return { created: false, post: await ownView(deps, viewerId, earlier.postId, now) };
   }
   // 3. E-POST-07 steps 4 and 5 with the office instead of an original.
-  const id = await insertRepostRow(deps, viewer, { kind: 'share', officeId }, note, now, {
-    replacesId: earlier?.postId ?? null,
-  });
+  const id = await insertRepostRow(deps, viewer, { kind: 'share', officeId }, note, now);
   if (id === null) {
     const raced = await earlierShare(deps, viewerId, thing, now);
     if (raced === null) {

@@ -87,6 +87,17 @@ describe('GET /v1/shares/preview', () => {
     }
   });
 
+  it('sends the card of an office out of use with the reason, and tells it from no office', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db);
+    await db.execute(sql`update offices set retired_at = now() where id = ${office.id}::uuid`);
+    expect(await previewOf(office.id)).toMatchObject({
+      refusal: 'not_shareable',
+      shared: { state: 'ok', statement: { template: 'share.office_retired' } },
+    });
+    await expectEnvelope(await ask({ type: 'office', key: UNKNOWN_ID }), 'not_found');
+  });
+
   it('answers 404 for a key nobody made and 400 for no kind', async () => {
     const money = moneyShareKey({ personId: UNKNOWN_ID, scope: 'federal', cycle: 2026 });
     for (const [type, key] of [

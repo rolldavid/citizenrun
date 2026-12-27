@@ -6,7 +6,7 @@ import { recordContextReader } from '../records/context.ts';
 import { loadShared } from './load-shared.ts';
 
 // The viewer's earlier share of the same thing (D-1160): for 7 days the app leads to it, later a new
-// share takes its place. A thing is the same after two people are merged, whoever's key it was
+// share that names it takes its place. A thing is the same after two people are merged, whoever's key it was
 // shared under.
 
 /** How long an earlier share stands before a new one may take its place. */
