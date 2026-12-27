@@ -1157,18 +1157,13 @@ import {
 } from '../sources/state-local-rosters/ut-usa-sheriffs.ts';
 import { VA_VCCA_CLERKS, vaVccaClerkTitle } from '../sources/state-local-rosters/va-vcca-clerks.ts';
 import { WI_WCCA_CLERKS, wiWccaClerkTitle } from '../sources/state-local-rosters/wi-wcca-clerks.ts';
+import { AZ_LAPAZ_DISTRICT_BOARDS } from '../sources/state-local-rosters/az-lapaz-district-boards.ts';
 import {
-  AZ_LAPAZ_DISTRICT_BOARDS,
-  readAzLapazDistrictBoards,
-} from '../sources/state-local-rosters/az-lapaz-district-boards.ts';
-import {
-  AZ_MARICOPA_SCHOOL_BOARDS,
-  readAzMaricopaSchoolBoards,
-} from '../sources/state-local-rosters/az-maricopa-school-boards.ts';
-import {
-  AZ_MOHAVE_SCHOOL_BOARDS,
-  readAzMohaveSchoolBoards,
-} from '../sources/state-local-rosters/az-mohave-school-boards.ts';
+  AZ_MARICOPA_JUSTICES,
+  isAzMaricopaJusticesTermRefreshDue,
+} from '../sources/state-local-rosters/az-maricopa-justices.ts';
+import { AZ_MARICOPA_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-maricopa-school-boards.ts';
+import { AZ_MOHAVE_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-mohave-school-boards.ts';
 import {
   TN_CTAS_COUNTY_OFFICERS,
   tnCtasCountyOfficerTitle,
