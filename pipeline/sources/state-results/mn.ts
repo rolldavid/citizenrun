@@ -1054,33 +1054,93 @@ export function parseMnText(
   );
 }
 
-/** Official Minnesota November general and August primary/special election dates (2022–2026). */
-export const MN_ELECTION_DATES: readonly string[] = Object.freeze([
-  '2022-08-09',
-  '2022-11-08',
-  '2023-08-08',
-  '2023-11-07',
-  '2024-08-13',
-  '2024-11-05',
-  '2025-08-12',
-  '2025-11-04',
-  '2026-08-11',
-  '2026-11-03',
-]);
+const MN_RESULTS_FIRST_YEAR = 2022;
+const MN_UNIFORM_DATES_START_YEAR = 2027;
+const MN_LISTED_DATES_END_YEAR = 2027;
+
+function isoDateUtc(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** The `n`th occurrence of `weekday` (0 = Sunday .. 6 = Saturday) in 1-based `month` of `year`. */
+function nthWeekdayIso(year: number, month: number, weekday: number, n: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  return isoDateUtc(year, month, 1 + offset + (n - 1) * 7);
+}
+
+/** First Tuesday after the first Monday in November (general election day). */
+function novemberElectionIso(year: number): string {
+  const firstDow = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const firstMonday = 1 + ((1 - firstDow + 7) % 7);
+  return isoDateUtc(year, 11, firstMonday + 1);
+}
+
+/**
+ * Official Minnesota uniform election dates for one year (Minn. Stat. 205.10, subd. 3a):
+ * - 2022–2026: the regular August primary and November general folders published by MN SOS.
+ * - 2027+: all five statutory uniform election dates (second Tuesday in February, April, May,
+ *   and August, plus the first Tuesday after the first Monday in November). Spring dates with no
+ *   special election return HTTP 404, which `fetchDate` treats as unpublished.
+ */
+export function mnUniformElectionDatesForYear(year: number): readonly string[] {
+  if (!Number.isInteger(year) || year < MN_RESULTS_FIRST_YEAR) {
+    return [];
+  }
+  const august = nthWeekdayIso(year, 8, 2, 2);
+  const november = novemberElectionIso(year);
+  if (year < MN_UNIFORM_DATES_START_YEAR) {
+    return [august, november];
+  }
+  return [
+    nthWeekdayIso(year, 2, 2, 2),
+    nthWeekdayIso(year, 4, 2, 2),
+    nthWeekdayIso(year, 5, 2, 2),
+    august,
+    november,
+  ];
+}
+
+/**
+ * Computes every Minnesota results date from 2022 through `today` using the Minn. Stat. 205.10,
+ * subd. 3a calendar rule so 2027 and later years need no manual date-list updates.
+ */
+export function mnElectionDatesUpTo(today: string): readonly string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(today)) {
+    return [];
+  }
+  const endYear = Number(today.slice(0, 4));
+  const out: string[] = [];
+  for (let year = MN_RESULTS_FIRST_YEAR; year <= endYear; year += 1) {
+    for (const date of mnUniformElectionDatesForYear(year)) {
+      if (date <= today) out.push(date);
+    }
+  }
+  return out;
+}
+
+/** Official Minnesota election dates (2022–2027), computed from Minn. Stat. 205.10, subd. 3a. */
+export const MN_ELECTION_DATES: readonly string[] = Object.freeze(
+  Array.from(
+    { length: MN_LISTED_DATES_END_YEAR - MN_RESULTS_FIRST_YEAR + 1 },
+    (_, offset) => MN_RESULTS_FIRST_YEAR + offset,
+  ).flatMap((year) => mnUniformElectionDatesForYear(year)),
+);
 
 /**
  * Static media files to download for one Minnesota election date.
- * Even-year `allracesbycounty.txt` already includes every county race, so `cntyRaces.txt` is only
- * needed on odd-year dates that publish no `allracesbycounty.txt`. `BallotQuestions.txt` is always
- * fetched so passed township Option B and Option D questions nullify same-day clerk/treasurer
- * contests (Minn. Stat. 367.34 / 367.36).
+ * Regular even-year August and November folders publish `allracesbycounty.txt` (which includes
+ * county races); odd-year elections and spring uniform special election dates publish
+ * `cntyRaces.txt` instead. `BallotQuestions.txt` is always fetched so passed township Option B
+ * and Option D questions nullify same-day clerk/treasurer contests (Minn. Stat. 367.34 / 367.36).
  */
 export function mnExportFilesForDate(date: string): readonly string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
     throw new ResultsFormatError(SOURCE_ID, 'election date must be YYYY-MM-DD');
   }
   const year = Number(date.slice(0, 4));
-  return year % 2 === 0
+  const month = Number(date.slice(5, 7));
+  return year % 2 === 0 && (month === 8 || month === 11)
     ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt', 'BallotQuestions.txt']
     : ['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'BallotQuestions.txt'];
 }
@@ -1111,7 +1171,7 @@ export const SOURCE: StateResultsSource = {
   parserVersion: 6,
 
   listDates(ctx: RunContext): Promise<readonly string[] | null> {
-    return Promise.resolve(MN_ELECTION_DATES.filter((date) => date <= ctx.today));
+    return Promise.resolve(mnElectionDatesUpTo(ctx.today));
   },
 
   expectedExportUrls(date: string): readonly string[] {

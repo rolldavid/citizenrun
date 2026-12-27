@@ -165,6 +165,7 @@ export function appliesTo(
   population: number | null,
   unitKey?: string | null,
   geoids?: readonly (string | null | undefined)[],
+  asOf?: string,
 ): boolean {
   const narrow = entry.applies_to;
   if (narrow === null) {
@@ -188,6 +189,15 @@ export function appliesTo(
   }
   if (narrow.exclude_unit_keys !== undefined) {
     if (narrow.exclude_unit_keys.some((key) => unitIds.has(key))) {
+      return false;
+    }
+  }
+  if (narrow.exclude_unit_keys_from !== undefined && asOf !== undefined) {
+    if (
+      narrow.exclude_unit_keys_from.some(
+        ({ unit_key, from }) => unitIds.has(unit_key) && asOf >= from,
+      )
+    ) {
       return false;
     }
   }
@@ -961,10 +971,15 @@ export function unitOffices(
   const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
     .filter(({ entry, path }) =>
-      appliesTo(entry, path, unit.name, unit.population, unit.key, [
-        unit.placeGeoid,
-        unit.countyGeoid,
-      ]),
+      appliesTo(
+        entry,
+        path,
+        unit.name,
+        unit.population,
+        unit.key,
+        [unit.placeGeoid, unit.countyGeoid],
+        ctx.today,
+      ),
     );
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;

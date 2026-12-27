@@ -21,7 +21,9 @@ import {
   mnContestWinners,
   mnCountyName,
   mnDateFolderUrls,
+  mnElectionDatesUpTo,
   mnExportFilesForDate,
+  mnUniformElectionDatesForYear,
   parseMnBallotQuestions,
   parseMnElectionFolder,
   parseMnMediaFile,
@@ -251,7 +253,7 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
-  it('lists November 2022–2026 and August election dates and fetches their static media files', async () => {
+  it('lists 2022–2027 uniform election dates from the statutory rule and fetches static media files', async () => {
     const localRow =
       'MN;62;;5001;Council Member Ward 4 (City of St. Paul);58000;1001;Molly Coleman;;;NP;10;10;3200;58.18;5500\n';
     const { ctx, fetcher } = tableContext({
@@ -271,13 +273,37 @@ describe('mn-sos-results source', () => {
       '2025-11-04',
       '2026-08-11',
       '2026-11-03',
+      '2027-02-09',
+      '2027-04-13',
+      '2027-05-11',
+      '2027-08-10',
+      '2027-11-02',
     ]);
-    expect(await SOURCE.listDates(ctx)).toEqual(
-      MN_ELECTION_DATES.filter((date) => date <= ctx.today),
-    );
+    expect(mnUniformElectionDatesForYear(2028)).toEqual([
+      '2028-02-08',
+      '2028-04-11',
+      '2028-05-09',
+      '2028-08-08',
+      '2028-11-07',
+    ]);
+    expect(await SOURCE.listDates(ctx)).toEqual(mnElectionDatesUpTo(ctx.today));
+    expect(await SOURCE.listDates({ ...ctx, today: '2027-11-02' })).toContain('2027-11-02');
+    expect(await SOURCE.listDates({ ...ctx, today: '2028-11-07' })).toContain('2028-11-07');
     expect(mnExportFilesForDate('2026-11-03')).toEqual([
       'allracesbycounty.txt',
       'local.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(mnExportFilesForDate('2027-11-02')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(mnExportFilesForDate('2028-02-08')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
       'SDRace.txt',
       'BallotQuestions.txt',
     ]);
@@ -294,10 +320,13 @@ describe('mn-sos-results source', () => {
       'https://electionresultsfiles.sos.mn.gov/20250812/BallotQuestions.txt',
     ]);
 
+    // A spring uniform special-election date with no published SOS folder returns null cleanly.
+    expect(await SOURCE.fetchDate(ctx, '2027-02-09', null)).toBeNull();
+
     const stored = await SOURCE.fetchDate(ctx, '2025-08-12', null);
     expect(stored).not.toBeNull();
     expect(stored?.url).toBe('https://electionresultsfiles.sos.mn.gov/20250812/local.txt');
-    expect(fetcher.calls.length).toBe(4);
+    expect(fetcher.calls.length).toBe(8);
     if (stored !== null) {
       const parsed = await SOURCE.parseStored?.(stored, new TextEncoder().encode(localRow));
       expect(parsed?.map((t) => [t.contestName, t.districtText, t.unitCode])).toEqual([
