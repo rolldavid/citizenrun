@@ -28,6 +28,7 @@ export const NM_OFFICIAL_CSV_BASE = 'https://electionresults.sos.nm.gov/resultsC
  */
 export const NM_OFFICIAL_EIDS: Readonly<Record<string, number>> = Object.freeze({
   '2025-11-04': 2897,
+  '2026-11-03': 2917,
 });
 
 /** The official Secretary of State CSV export URL for a verified election ID. */
@@ -50,6 +51,285 @@ const OFFICIAL_SPLIT_COLUMN = /precinct$|^precinct|county|^ward|vote ?type|count
 const OFFICIAL_NONPARTISAN_PARTY = /^(?:non|np|n\/a|nonpartisan)$/iu;
 const OFFICIAL_WRITE_IN_TAG = /\s*\(write[- ]?in\)\s*$/iu;
 const OFFICIAL_BARE_WRITE_IN = /^write[- ]?in$/iu;
+const OFFICIAL_STATEWIDE_AREA_TYPE = /^(?:state|sw|statewide)$/iu;
+const OFFICIAL_STATEWIDE_AREA_NUM = /^(?:state|statewide|nm|new mexico|0+)$/iu;
+const OFFICIAL_COUNTY_AREA_TYPE = /^(?:county|cty|cn)$/iu;
+
+/** New Mexico's 33 counties indexed by folded name (diacritics stripped, lowercase). */
+const NM_COUNTIES: ReadonlyMap<string, string> = new Map(
+  [
+    'Bernalillo',
+    'Catron',
+    'Chaves',
+    'Cibola',
+    'Colfax',
+    'Curry',
+    'De Baca',
+    'Doña Ana',
+    'Eddy',
+    'Grant',
+    'Guadalupe',
+    'Harding',
+    'Hidalgo',
+    'Lea',
+    'Lincoln',
+    'Los Alamos',
+    'Luna',
+    'McKinley',
+    'Mora',
+    'Otero',
+    'Quay',
+    'Rio Arriba',
+    'Roosevelt',
+    'Sandoval',
+    'San Juan',
+    'San Miguel',
+    'Santa Fe',
+    'Sierra',
+    'Socorro',
+    'Taos',
+    'Torrance',
+    'Union',
+    'Valencia',
+  ].map((name) => [foldCountyName(name), name]),
+);
+
+/**
+ * The two New Mexico counties whose magistrate courts are modelled as separate per-division
+ * offices (`by_district` in `data/templates/nm/courts.yaml`). All other 30 magistrate counties
+ * share one countywide office (`at_large`), so multi-division contests there must be joined before
+ * placement to avoid `repeatedResults` dropping every division.
+ */
+const NM_BY_DISTRICT_MAGISTRATE_COUNTIES: ReadonlySet<string> = new Set(['lea', 'san juan']);
+
+function foldCountyName(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+county$/u, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function matchNmCountyFromPrefix(raw: string | null): string | null {
+  if (raw === null || raw.trim() === '') return null;
+  const folded = foldCountyName(raw);
+  const direct = NM_COUNTIES.get(folded);
+  if (direct !== undefined) return direct;
+  const beforeDash = raw.split(/\s*[-,:]\s*/u)[0] ?? '';
+  const dashCounty = NM_COUNTIES.get(foldCountyName(beforeDash));
+  if (dashCounty !== undefined) return dashCounty;
+  for (const [key, canonical] of NM_COUNTIES) {
+    if (folded.startsWith(`${key} county`) || folded.startsWith(`${key} `)) {
+      return canonical;
+    }
+  }
+  return null;
+}
+
+function officialElectionLabel(date: string): string | null {
+  const year = Number(date.slice(0, 4));
+  const month = date.slice(5, 7);
+  if (!Number.isInteger(year)) return null;
+  if (month === '11') {
+    return year % 2 === 0 ? 'General' : 'Regular Local Election';
+  }
+  if (month === '06' && year % 2 === 0) {
+    return 'Primary';
+  }
+  return null;
+}
+
+const OFFICIAL_LEGISLATIVE_TITLE =
+  /^state\s+(?<chamber>representative|senator|senate)(?:(?:\s*[-,:]\s*|\s+)(?:(?:house|senate)\s+)?dist(?:rict)?\.?\s*0*(?<dist>[1-9]\d?))?(?:\s*(?:[-,(]\s*)?(?:[246][- ]year\s+term|unexpired\s+term|to\s+fill\s+vacancy)\)?\s*)*$/iu;
+const OFFICIAL_DISTRICT_NUM =
+  /^(?:(?:state\s+)?(?:house|senate|representative|senator|legislative|hd|sd|ld)\s+)?(?:dist(?:rict)?\.?\s*)?0*([1-9]\d?)$/iu;
+
+function normalizeOfficialLegislative(
+  raceName: string,
+  areaNum: string | null,
+): {
+  readonly contestName: 'State Representative' | 'State Senator';
+  readonly districtText: string;
+} | null {
+  const match = OFFICIAL_LEGISLATIVE_TITLE.exec(raceName.trim());
+  if (match?.groups?.['chamber'] === undefined) return null;
+  const upper = match.groups['chamber'].toLowerCase() !== 'representative';
+  const maxDistrict = upper ? 42 : 70;
+  let numStr = match.groups['dist'] ?? null;
+  if (numStr === null && areaNum !== null) {
+    const areaMatch = OFFICIAL_DISTRICT_NUM.exec(areaNum.trim());
+    numStr = areaMatch?.[1] ?? null;
+  }
+  if (numStr === null) return null;
+  const num = Number(numStr);
+  if (!Number.isInteger(num) || num < 1 || num > maxDistrict) return null;
+  return {
+    contestName: upper ? 'State Senator' : 'State Representative',
+    districtText: String(num),
+  };
+}
+
+const MAGISTRATE_TITLE_RE =
+  /^(?:(?<county>.+?)(?:\s+county)?\s+)?magistrate(?:\s+court)?\s+judge(?:\s*[-,:]?\s*(?:division|div\.?)\s*0*(?<div>[1-9]\d?))?(?:\s+[246][- ]year\s+term)?$/iu;
+const MAGISTRATE_DIVISION_RE = /(?:division|div\.?)\s*0*([1-9]\d?)\b/iu;
+
+function parseMagistrateMeta(
+  contestName: string,
+  districtText: string | null,
+  jurisdictionText: string | null,
+): {
+  readonly countyKey: string;
+  readonly canonicalCounty: string;
+  readonly division: string | null;
+} | null {
+  const match = MAGISTRATE_TITLE_RE.exec(contestName.trim());
+  if (match === null) return null;
+  const canonicalCounty =
+    matchNmCountyFromPrefix(jurisdictionText) ??
+    matchNmCountyFromPrefix(districtText) ??
+    matchNmCountyFromPrefix(match.groups?.['county'] ?? null);
+  if (canonicalCounty === null) return null;
+  const countyKey = foldCountyName(canonicalCounty);
+  if (countyKey === 'bernalillo') return null;
+  let division = match.groups?.['div'] ?? null;
+  if (division === null && districtText !== null) {
+    const divMatch = MAGISTRATE_DIVISION_RE.exec(districtText);
+    if (divMatch?.[1] !== undefined) {
+      division = divMatch[1];
+    } else {
+      const countyNum = /^(?<county>.+?)\s*-\s*0*([1-9]\d?)$/u.exec(districtText.trim());
+      if (
+        countyNum?.groups?.['county'] !== undefined &&
+        countyNum[2] !== undefined &&
+        foldCountyName(countyNum.groups['county']) === countyKey
+      ) {
+        division = countyNum[2];
+      }
+    }
+  }
+  return {
+    countyKey,
+    canonicalCounty,
+    division: division === null ? null : String(Number(division)),
+  };
+}
+
+function isOfficialCountyRace(raceName: string): boolean {
+  return /\b(?:magistrate(?:\s+court)?\s+judge|county\s+(?:commissioner|councilor|sheriff|assessor|clerk|treasurer)|probate\s+judge|^sheriff)\b/iu.test(
+    raceName.trim(),
+  );
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Resolves the unambiguous winning candidate(s) of a single magistrate division contest.
+ * Returns empty when the division is tied at the seat cutoff, won by an aggregate write-in line,
+ * or has no positive-vote candidate.
+ */
+function divisionWinners(tally: ContestTally): readonly ContestTally['candidates'][number][] {
+  const seats = tally.magnitude !== null && tally.magnitude > 0 ? tally.magnitude : 1;
+  type Ranked =
+    | { readonly kind: 'candidate'; readonly candidate: ContestTally['candidates'][number] }
+    | { readonly kind: 'aggregate_writein'; readonly votes: number };
+  const ranked: Ranked[] = tally.candidates.map((candidate) => ({ kind: 'candidate', candidate }));
+  if (tally.writeInTotal > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: tally.writeInTotal });
+  }
+  ranked.sort((a, b) => {
+    const av = a.kind === 'candidate' ? a.candidate.votes : a.votes;
+    const bv = b.kind === 'candidate' ? b.candidate.votes : b.votes;
+    if (bv !== av) return bv - av;
+    if (a.kind === 'aggregate_writein' && b.kind !== 'aggregate_writein') return -1;
+    if (b.kind === 'aggregate_writein' && a.kind !== 'aggregate_writein') return 1;
+    if (a.kind === 'candidate' && b.kind === 'candidate') {
+      return byteOrder(a.candidate.name, b.candidate.name);
+    }
+    return 0;
+  });
+  const last = ranked[seats - 1];
+  const next = ranked[seats];
+  if (last === undefined) return [];
+  const lastVotes = last.kind === 'candidate' ? last.candidate.votes : last.votes;
+  const nextVotes =
+    next === undefined ? -1 : next.kind === 'candidate' ? next.candidate.votes : next.votes;
+  if (next !== undefined && lastVotes === nextVotes) {
+    return [];
+  }
+  const winners: ContestTally['candidates'][number][] = [];
+  for (const entry of ranked.slice(0, seats)) {
+    if (entry.kind === 'candidate' && entry.candidate.votes > 0) {
+      winners.push(entry.candidate);
+    }
+  }
+  return winners;
+}
+
+/**
+ * Joins multi-division magistrate contests in New Mexico counties that share a single countywide
+ * at-large magistrate office (30 of 32 magistrate counties; Lea and San Juan have separate
+ * `by_district` division offices and stay separate). Each division is resolved independently so a
+ * runner-up in a high-turnout division can never displace a winner from another division.
+ */
+export function mergeSharedMagistrateDivisions(
+  tallies: readonly ContestTally[],
+): readonly ContestTally[] {
+  const out: ContestTally[] = [];
+  const groups = new Map<
+    string,
+    { readonly canonicalCounty: string; readonly items: ContestTally[] }
+  >();
+  for (const tally of tallies) {
+    const meta = parseMagistrateMeta(tally.contestName, tally.districtText, tally.jurisdictionText);
+    if (meta === null || NM_BY_DISTRICT_MAGISTRATE_COUNTIES.has(meta.countyKey)) {
+      out.push(tally);
+      continue;
+    }
+    const key = `${meta.countyKey}\u0000${tally.electionLabel ?? ''}\u0000${tally.partyText ?? ''}`;
+    let group = groups.get(key);
+    if (group === undefined) {
+      group = { canonicalCounty: meta.canonicalCounty, items: [] };
+      groups.set(key, group);
+    }
+    group.items.push(tally);
+  }
+  for (const { canonicalCounty, items } of groups.values()) {
+    const first = items[0];
+    if (first === undefined) continue;
+    if (items.length === 1) {
+      out.push(
+        first.jurisdictionText === null ? { ...first, jurisdictionText: canonicalCounty } : first,
+      );
+      continue;
+    }
+    const winnersByName = new Map<string, ContestTally['candidates'][number]>();
+    for (const item of items) {
+      for (const winner of divisionWinners(item)) {
+        const existing = winnersByName.get(winner.name);
+        if (existing === undefined || winner.votes > existing.votes) {
+          winnersByName.set(winner.name, winner);
+        }
+      }
+    }
+    const candidates = [...winnersByName.values()].sort((a, b) => byteOrder(a.name, b.name));
+    if (candidates.length === 0) continue;
+    out.push({
+      contestName: 'Magistrate Judge',
+      jurisdictionText: canonicalCounty,
+      districtText: null,
+      partyText: first.partyText,
+      electionLabel: first.electionLabel,
+      magnitude: candidates.length,
+      candidates,
+      writeInTotal: 0,
+    });
+  }
+  return sortTallies(out);
+}
 
 type HeldContestRule = {
   readonly place: string;
@@ -310,20 +590,40 @@ export function parseNmOfficialCsv(text: string, date: string): readonly Contest
       contestRows.map((row) => cell(row, 'County')).filter((name) => name !== ''),
     );
     const [onlyCounty] = counties;
+    const isStatewideArea =
+      OFFICIAL_STATEWIDE_AREA_TYPE.test(areaType) &&
+      (areaNum === null || OFFICIAL_STATEWIDE_AREA_NUM.test(areaNum));
+    const rawDistrict = isStatewideArea ? null : areaNum;
+    const legislative = normalizeOfficialLegislative(raceName, rawDistrict);
+    const magistrate =
+      legislative === null ? parseMagistrateMeta(raceName, rawDistrict, onlyCounty ?? null) : null;
+    const countyFromArea = OFFICIAL_COUNTY_AREA_TYPE.test(areaType)
+      ? (matchNmCountyFromPrefix(areaNum) ?? areaNum)
+      : isOfficialCountyRace(raceName)
+        ? (matchNmCountyFromPrefix(areaNum) ?? matchNmCountyFromPrefix(raceName))
+        : null;
     const jurisdiction =
       counties.size === 1 && onlyCounty !== undefined
         ? onlyCounty
-        : /^county$/iu.test(areaType)
-          ? areaNum
-          : null;
-    const district = /^state$/iu.test(areaType) ? null : areaNum;
-    const contest = new ContestAccumulator(raceName, {
+        : (magistrate?.canonicalCounty ?? countyFromArea);
+    const contestName =
+      legislative !== null
+        ? legislative.contestName
+        : magistrate !== null
+          ? 'Magistrate Judge'
+          : raceName;
+    const district =
+      legislative !== null
+        ? legislative.districtText
+        : magistrate !== null
+          ? magistrate.division !== null
+            ? `Division ${magistrate.division}`
+            : null
+          : rawDistrict;
+    const contest = new ContestAccumulator(contestName, {
       districtText: district,
       partyText: null,
-      electionLabel:
-        date.slice(5, 7) === '11' && Number(date.slice(0, 4)) % 2 === 1
-          ? 'Regular Local Election'
-          : null,
+      electionLabel: officialElectionLabel(date),
     });
 
     for (const [rawName, votes] of resolvedVotes) {
@@ -345,7 +645,7 @@ export function parseNmOfficialCsv(text: string, date: string): readonly Contest
     }
     tallies.push(contest.tally(SOURCE_ID, jurisdiction));
   }
-  return sortTallies(tallies);
+  return mergeSharedMagistrateDivisions(tallies);
 }
 /** The oldest election the source lists for the history read (D-1016). */
 export const NM_HISTORY_FROM = '2018-01-01';
@@ -575,7 +875,7 @@ export function parseNmText(text: string, date: string): readonly ContestTally[]
     }
     tallies.push(contest.tally(SOURCE_ID, jurisdiction));
   }
-  return sortTallies(tallies);
+  return mergeSharedMagistrateDivisions(tallies);
 }
 
 export const nmResults: StateResultsSource = {
@@ -586,12 +886,12 @@ export const nmResults: StateResultsSource = {
   resolver: 'inventory',
   // No certified label of the database is recorded.
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const events = await runEvents(ctx);
     if (events === null) return null;
-    return [...new Set(events.map((event) => event.date))]
+    return [...new Set([...events.map((event) => event.date), ...Object.keys(NM_OFFICIAL_EIDS)])]
       .filter((date) => date >= NM_HISTORY_FROM)
       .sort();
   },

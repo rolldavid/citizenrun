@@ -20,8 +20,11 @@ import {
   isCurrentRole,
   isLegislativeRole,
   loadExecutives,
+  loadPastGovernors,
   loadPastLegislators,
+  mergeGovernorRoleSpans,
   parseExecutive,
+  pastGovernorRoles,
   pastLegislativeRoles,
   readTarGz,
 } from './openstates-executive.ts';
@@ -450,6 +453,103 @@ describe('loadPastLegislators', () => {
     expect(fetcher.requests.map((r) => [r.mode, r.req.url])).toEqual([
       ['fetch', OPENSTATES_PEOPLE_COMMIT_URL],
       ['download', OPENSTATES_PEOPLE_TARBALL],
+    ]);
+  });
+});
+
+describe('pastGovernorRoles and loadPastGovernors', () => {
+  it('merges consecutive governor terms, preserves non-consecutive ones, and supports handover-day endings', () => {
+    const leaving = parseExecutive(
+      [
+        'id: ocd-person/00000000-0000-4000-8000-000000000601',
+        'name: Fixture Leaving Governor',
+        'ids:',
+        '  wikidata: Q5607720',
+        'other_identifiers:',
+        '  - scheme: bioguide',
+        '    identifier: Z000901',
+        'roles:',
+        '  - type: governor',
+        "    start_date: '2019-01-01'",
+        "    end_date: '2023-01-01'",
+        '  - type: governor',
+        "    start_date: '2023-01-01'",
+        "    end_date: '2027-01-01'",
+        '',
+      ].join('\n'),
+      'mi',
+    );
+    expect(leaving?.wikidataQid).toBe('Q5607720');
+    expect(leaving?.bioguideId).toBe('Z000901');
+    if (leaving === null) throw new Error('expected parsed executive');
+
+    // Before handover day, both consecutive terms belong to the current run.
+    expect(pastGovernorRoles(leaving, '2026-12-31')).toEqual([]);
+    // On handover day with includeEndedToday, both ended terms are returned and merge into one span.
+    const handoverRoles = pastGovernorRoles(leaving, '2027-01-01', { includeEndedToday: true });
+    expect(mergeGovernorRoleSpans(handoverRoles)).toEqual([
+      { since: '2019-01-01', until: '2027-01-01' },
+    ]);
+
+    // Non-consecutive tenures stay separate spans.
+    expect(
+      mergeGovernorRoleSpans([
+        { type: 'governor', startDate: '2015-01-01', endDate: '2019-01-01' },
+        { type: 'governor', startDate: '2023-01-01', endDate: '2027-01-01' },
+      ]),
+    ).toEqual([
+      { since: '2015-01-01', until: '2019-01-01' },
+      { since: '2023-01-01', until: '2027-01-01' },
+    ]);
+  });
+
+  it('loads ended governor roles from retired/, executive/, and legislature/ in the tarball', async () => {
+    const retiredGov = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000611',
+      name: 'Fixture Retired Governor',
+      given: 'Fixture',
+      family: 'RetiredGov',
+      role: 'governor',
+      start: '2019-01-01',
+      end: '2025-01-01',
+    });
+    const leavingGov = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000612',
+      name: 'Fixture Leaving Governor',
+      given: 'Fixture',
+      family: 'LeavingGov',
+      role: 'governor',
+      start: '2019-01-01',
+      end: '2026-11-26',
+    });
+    const sittingGov = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000613',
+      name: 'Fixture Sitting Governor',
+      given: 'Fixture',
+      family: 'SittingGov',
+      role: 'governor',
+      start: '2025-01-01',
+      end: '2029-01-01',
+    });
+    const bucket = createMemoryBucket();
+    const archive = buildTarGz([
+      { path: `${ROOT}/data/mi/retired/Fixture-Retired-Gov.yml`, body: retiredGov },
+      { path: `${ROOT}/data/mi/executive/Fixture-Leaving-Gov.yml`, body: leavingGov },
+      { path: `${ROOT}/data/mi/executive/Fixture-Sitting-Gov.yml`, body: sittingGov },
+    ]);
+    const fetcher = scriptFetcher(bucket, (req) => {
+      if (req.url === OPENSTATES_PEOPLE_COMMIT_URL) {
+        return { body: JSON.stringify({ sha: COMMIT }), contentType: 'application/json' };
+      }
+      return req.url === OPENSTATES_PEOPLE_TARBALL
+        ? { body: archive, contentType: 'application/x-gzip' }
+        : undefined;
+    });
+    const ctx = s09Context(bucket, fetcher);
+    const loaded = await loadPastGovernors(ctx);
+    expect(loaded.people.map((p) => [p.id, p.state, p.folder])).toEqual([
+      ['ocd-person/00000000-0000-4000-8000-000000000611', 'MI', 'retired'],
+      ['ocd-person/00000000-0000-4000-8000-000000000612', 'MI', 'executive'],
     ]);
   });
 });

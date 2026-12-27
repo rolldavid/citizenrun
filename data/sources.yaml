@@ -6461,9 +6461,9 @@
   basis: 'Public information published on the RI.gov portal; its copyright policy says: "The compiled information presented on this WWW site is considered public information and may be distributed or copied."'
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-26
   ci_status: unknown
-  hosts: [www.ri.gov, rigov.s3.amazonaws.com]
+  hosts: [www.ri.gov, rigov.s3.amazonaws.com, electionresults.ri.gov]
   results_host: true
   state: RI
   robots_decisions:
@@ -6473,8 +6473,20 @@
         rule: null,
         checked_on: 2026-12-14,
       }
+    - {
+        url: 'https://electionresults.ri.gov/results/public/api/jurisdictions/RhodeIsland',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://electionresults.ri.gov/results/public/api/elections/RhodeIsland/2026StatewideGeneralElection/data',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
   fetch_class: adapter
-  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. The results page lists each election by year and kind (general, statewide primary, presidential preference primary, special) from 2008; each election's data page links a fixed-width zip (<kind><year>l.zip), and its statewide totals are read from statewide.json on rigov.s3.amazonaws.com (/election/results/<path>/statewide.json). Read from 2018. The Board of Elections' own site (elections.ri.gov) challenges the fetcher and is not needed. Election-night reading: none is allowed."
+  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. Robots, electionresults.ri.gov: /robots.txt answered 404 on 2026-12-26, so every path is allowed. Elections from 2024 specials onward are read from the Board of Elections Enhanced Voting API on electionresults.ri.gov (jurisdiction listing and each election's /data JSON with isOfficialResults; verified live on 2026StatewideGeneralElection with 345 candidate contests and 108 ballot measures). Historical 2018-2024 elections remain on www.ri.gov/election/results/ (statewide.json on rigov.s3.amazonaws.com and fixed-width <kind><year>l.zip). Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -49425,12 +49437,12 @@
 
 - id: nd-ndaco-commissioners
   kind: crawl_host
-  name: 'North Dakota Association of Counties County Commissioners Directory'
+  name: 'North Dakota Association of Counties County Officials Directory'
   publisher: 'North Dakota Association of Counties (NDACo)'
-  url: https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=Commission&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters
+  url: https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters
   terms_url: https://www.ndaco.org/disclaimer/
   terms_read_on: 2026-12-23
-  basis: 'Public directory of sitting elected North Dakota county commissioners (N.D.C.C. ch. 11-11) published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published public official listings.'
+  basis: 'Public directory of sitting elected North Dakota county officials (N.D.C.C. chs. 11-10, 11-11) published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published public official listings.'
   licence_spdx: null
   attribution: 'North Dakota Association of Counties (NDACo)'
   robots_checked_on: 2026-12-23
@@ -49445,7 +49457,7 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of sitting County Commissioners (Chair, Vice Chair, Commissioner) across all 53 North Dakota counties (233 holders, droppedContact: 0); addresses, PO boxes, phones, and emails are dropped at parse.'
+  notes: "Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of current elected North Dakota county commissioners and county officers (including combined posts) across all 53 counties; addresses, PO boxes, phones, and emails are dropped at parse. Post-handover rows are held until verified against certified November 2026 winners (Dec 7 commissioners, Jan 1 sheriff/state's attorney/recorder/clerk, Apr 1 auditor, May 1 treasurer)."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -61856,6 +61868,25 @@
   cadence: monthly
   schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
 
+- id: ne-auditor-reports
+  kind: crawl_host
+  name: 'Nebraska Auditor of Public Accounts Audit and Waiver Filings'
+  publisher: 'Nebraska Auditor of Public Accounts'
+  url: https://www.nebraska.gov/auditor/reports/index.cgi
+  terms_url: https://auditors.nebraska.gov/
+  terms_read_on: 2026-12-26
+  basis: 'Public audit and audit waiver filings of Nebraska political subdivisions published online by the Nebraska Auditor of Public Accounts. Extracts elected Sanitary and Improvement District trustee schedules and Village Audit Waiver board records while stripping contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Nebraska Auditor of Public Accounts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NE
+  hosts: [www.nebraska.gov, auditors.nebraska.gov]
+  fetch_class: adapter
+  notes: 'Posts type=audit queries to the Nebraska Auditor report index for Sanitary Improvement Districts and Cities and Villages, inspects first pages for Village Audit Waiver Request Forms regardless of initial Audit vs Waiver classification, gates village board seating to minutes after the first December meeting, and strips contact fields in memory.'
+  cadence: weekly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
 - id: wa-filing-fee
   kind: dataset
   name: 'Washington Scheduled Races Filing-Fee Salary Schedule'
@@ -64141,6 +64172,80 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: il-electionstats-results
+  kind: adapter
+  name: Illinois county ElectionStats CSV election results (Madison and Hancock)
+  publisher: Madison County Clerk and Hancock County Clerk
+  url: https://electionhistory.madisoncountyil.gov/eng/contests/search/date:2025-04-01/show_granularity_dt_id:7.csv
+  terms_url: https://electionhistory.madisoncountyil.gov/
+  terms_read_on: 2026-12-26
+  basis: Public official consolidated election records published by the Madison County and Hancock County Clerks through their public ElectionStats CSV feeds under the Illinois Freedom of Information Act (5 ILCS 140).
+  licence_spdx: null
+  attribution: Madison County Clerk and Hancock County Clerk
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts:
+    - electionhistory.madisoncountyil.gov
+    - electionstats.hancockcounty-il.gov
+  results_host: true
+  state: IL
+  notes: 'Streams ElectionStats v1 precinct CSV feeds (/eng/contests/search/date:<date>/show_granularity_dt_id:7.csv) for April 2023 and April 2025 consolidated elections; derives vote-for counts from ballot totals and falls back to office size when Hancock contests print 0 ballots. Never reads the Hancock April 2025 election-night PDF.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Illinois county consolidated election results (ElectionStats CSV)', every_days: 730 }
+
+- id: il-county-results
+  kind: adapter
+  name: Illinois county official consolidated election abstract PDFs
+  publisher: Illinois County Clerks (St. Clair, Clinton, Wayne, Bond, Montgomery, Menard, Fulton, Jasper)
+  url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2025%20Consolidated%20Election%20Abstract.pdf
+  terms_url: https://www.stclaircountyil.gov/
+  terms_read_on: 2026-12-26
+  basis: Official post-canvass consolidated election abstracts and final summary PDFs published by Illinois county clerks under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
+  licence_spdx: null
+  attribution: Illinois County Clerks
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts:
+    - www.stclaircountyil.gov
+    - clintonco.illinois.gov
+    - waynecountyil.gov
+    - bondcountyil.gov
+    - montgomerycountyil.gov
+    - menardcountyil.gov
+    - fultoncountyilelections.gov
+    - jaspercountyillinois.gov
+  results_host: true
+  state: IL
+  notes: 'Reads verified machine-readable official county abstract and summary PDFs for April 2023 and April 2025 consolidated elections, enforcing election-night guards and arithmetic verification while excluding Hancock PDFs, Ford, McDonough, and image-only scans.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Illinois county official consolidated election abstracts', every_days: 730 }
+
+- id: il-platinum-results
+  kind: adapter
+  name: Illinois county consolidated election summaries (Platinum Technology Resource)
+  publisher: Illinois County Clerks via Platinum Technology Resource
+  url: https://platinumelectionresults.com/history/reports/summary/2025_ce/66
+  terms_url: https://platinumelectionresults.com/
+  terms_read_on: 2026-12-26
+  basis: Public consolidated election summary reports published for ten Illinois counties (DeKalb, Marion, Clinton, Wayne, Franklin, Pike, Randolph, Fayette, Union, Williamson) on platinumelectionresults.com.
+  licence_spdx: null
+  attribution: Illinois County Clerks (Platinum Election Results)
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [platinumelectionresults.com]
+  results_host: true
+  state: IL
+  notes: 'Reads April 2023 and April 2025 consolidated election summary reports (/history/reports/summary/<year>_ce/<id>) across ten verified Illinois counties; uses office-size fallback for Williamson County and keeps unmarked summaries uncertified unless explicitly marked official or backed by a signed county abstract.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Illinois Platinum consolidated election summary reports', every_days: 730 }
 
 - id: ny-otsego-results
   kind: adapter

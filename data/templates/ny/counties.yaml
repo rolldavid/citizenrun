@@ -458,6 +458,67 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-comptroller'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Albany|Dutchess|Oneida|Onondaga|Suffolk|Ulster) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT575'
+            quote: 'The office of county comptroller may be created in any county upon the adoption of a proposition submitted at a general election.'
+            citation: 'N.Y. County Law § 575'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT575'
+          quote: 'The office of county comptroller may be created in any county upon the adoption of a proposition submitted at a general election.'
+          citation: 'N.Y. County Law § 575'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT577'
+            quote: 'keep a record of all bonded indebtedness and other loans and conduct the sale of all bonds pursuant to the provisions of the local finance law'
+            citation: 'N.Y. County Law § 577(1)(g)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'county-legislature'
         office_type: 'county-commission'
         applies_to:
@@ -1042,7 +1103,11 @@ government_types:
             seats: 1
             every: 4
             first: 2023
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT926'
+          quote: 'There shall continue to be elected in each of the counties of New York, Kings, Bronx, Queens and Richmond a district attorney who shall hold office for the term of four years from and including the first day of January succeeding his election.'
+          citation: 'N.Y. County Law § 926(1)'
         term_limit_terms: null
         term_start:
           value:
@@ -1108,7 +1173,11 @@ government_types:
             seats: 1
             every: 4
             first: 2025
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT926'
+          quote: 'There shall continue to be elected in each of the counties of New York, Kings, Bronx, Queens and Richmond a district attorney who shall hold office for the term of four years from and including the first day of January succeeding his election.'
+          citation: 'N.Y. County Law § 926(1)'
         term_limit_terms: null
         term_start:
           value:
@@ -1174,7 +1243,11 @@ government_types:
             seats: 1
             every: 4
             first: 2025
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT926'
+          quote: 'There shall continue to be elected in each of the counties of New York, Kings, Bronx, Queens and Richmond a district attorney who shall hold office for the term of four years from and including the first day of January succeeding his election.'
+          citation: 'N.Y. County Law § 926(1)'
         term_limit_terms: null
         term_start:
           value:
@@ -1240,7 +1313,11 @@ government_types:
             seats: 1
             every: 4
             first: 2023
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT926'
+          quote: 'There shall continue to be elected in each of the counties of New York, Kings, Bronx, Queens and Richmond a district attorney who shall hold office for the term of four years from and including the first day of January succeeding his election.'
+          citation: 'N.Y. County Law § 926(1)'
         term_limit_terms: null
         term_start:
           value:
@@ -1306,7 +1383,11 @@ government_types:
             seats: 1
             every: 4
             first: 2023
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT926'
+          quote: 'There shall continue to be elected in each of the counties of New York, Kings, Bronx, Queens and Richmond a district attorney who shall hold office for the term of four years from and including the first day of January succeeding his election.'
+          citation: 'N.Y. County Law § 926(1)'
         term_limit_terms: null
         term_start:
           value:

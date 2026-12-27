@@ -926,4 +926,153 @@ describe('resolveResultContest through the contest inventory', () => {
       ),
     ).toBeNull();
   });
+
+  it('resolves Illinois statutory consolidated and primary election dates and enforces county-line checks on countyScoped sources', () => {
+    // 10 ILCS 5/2A-1.1(b): odd-year first Tuesday in April consolidated general election
+    expect(kindFromDate('IL', '2023-04-04')).toBe('general');
+    expect(kindFromDate('IL', '2025-04-01')).toBe('general');
+    expect(kindFromDate('IL', '2027-04-06')).toBe('general');
+    // 10 ILCS 5/2A-1.1(a): even-year third Tuesday in March primary (and 2022-06-28 override)
+    expect(kindFromDate('IL', '2024-03-19')).toBe('primary');
+    expect(kindFromDate('IL', '2026-03-17')).toBe('primary');
+    expect(kindFromDate('IL', '2022-06-28')).toBe('primary');
+    expect(kindFromDate('IL', '2024-11-05')).toBe('general');
+    expect(kindFromDate('IL', '2025-05-06')).toBeNull();
+
+    const ilParse: ParseContext = {
+      state: 'IL',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'il-collinsville-cusd-10',
+          title: 'Collinsville Community Unit School District 10 Board of Education',
+          jurisdictionKey: 'census:179010',
+          districtKey: 'tiger:unsd:1710740',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const ilInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'IL',
+          source: 'il-county-results',
+          office_pattern: '^(?<unit>.+) CUSD 10 BOARD OF EDUCATION$',
+          office_type_id: 'school-board',
+          unit_kind: 'school_district',
+          unit_from: 'unit',
+          strip_words: ['community unit school district 10'],
+          district_from: 'none',
+          title: 'Board of Education',
+        },
+      ],
+      units: [
+        {
+          key: 'census:170119',
+          kind: 'county',
+          name: 'Madison County',
+          folded: 'madison county',
+          countyGeoids: ['17119'],
+          active: true,
+        },
+        {
+          key: 'census:170163',
+          kind: 'county',
+          name: 'St. Clair County',
+          folded: 'st clair county',
+          countyGeoids: ['17163'],
+          active: true,
+        },
+        {
+          key: 'census:170167',
+          kind: 'county',
+          name: 'Sangamon County',
+          folded: 'sangamon county',
+          countyGeoids: ['17167'],
+          active: true,
+        },
+        {
+          key: 'census:179010',
+          kind: 'school_district',
+          name: 'Collinsville Community Unit School District 10',
+          folded: 'collinsville community unit school district 10',
+          countyGeoids: ['17119', '17163'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'il-collinsville-cusd-10',
+          identity: 'census:179010|school-board|tiger:unsd:1710740',
+          jurisdiction_key: 'census:179010',
+          office_type_id: 'school-board',
+          district_key: 'tiger:unsd:1710740',
+          title: 'Collinsville Community Unit School District 10 Board of Education',
+        },
+      ],
+    };
+    const makeBoardTally = (county: string): ContestTally => ({
+      contestName: 'COLLINSVILLE CUSD 10 BOARD OF EDUCATION',
+      jurisdictionText: county,
+      districtText: null,
+      partyText: null,
+      electionLabel: null,
+      magnitude: 4,
+      candidates: [{ name: 'Alice Mercer', partyText: null, votes: 500, writeIn: false }],
+      writeInTotal: 0,
+    });
+    const countySource = {
+      id: 'il-county-results' as const,
+      resolver: 'inventory' as const,
+      countyScoped: true,
+    };
+    // Both participating counties resolve cleanly using IL's April consolidated calendar.
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('Madison County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      ),
+    ).toEqual({
+      officeSlug: 'il-collinsville-cusd-10',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('St. Clair County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      )?.officeSlug,
+    ).toBe('il-collinsville-cusd-10');
+    // A non-participating third county is refused even when severalPerDate is unset.
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('Sangamon County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      ),
+    ).toBeNull();
+  });
 });

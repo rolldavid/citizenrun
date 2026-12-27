@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { looksPersonal, personSlug } from '@citizenrun/shared';
 import type { BPerson } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadParties } from '../../lib/data-files.ts';
+import { loadGovernorTerms, loadParties, loadStatewideWikidata } from '../../lib/data-files.ts';
 import type { PartiesFile } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
 import {
@@ -24,6 +24,15 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
+import {
+  HolderJurisdictionRowSchema,
+  HolderOfficeRowSchema,
+  HolderOfficeholderRowSchema,
+  HolderPersonRowSchema,
+  buildHolderIndex,
+  resolveHolder,
+} from '../../records/executive-holders.ts';
+import { executiveActionsFromBillActions } from '../../records/executive-states.ts';
 import { buildHolders, executiveTerms, mapYearOf, mapYearsOf } from './holders.ts';
 import { resolveParty } from './party.ts';
 import type { HolderHistory, PeopleInput } from './holders.ts';
@@ -1267,5 +1276,597 @@ describe('past service admission', () => {
     expect(
       afterTermEnd.officeholders.find((h) => h.office_key === 'oh-attorney-general')?.person_key,
     ).toBe(`openstates:${incomingArchiveAg.id}`);
+  });
+});
+
+describe('past governors and January 2027 handover transitions', () => {
+  function stateGovTemplate(state: string, termStartDay: number | null): TemplateOutput {
+    const baseGov = template.template.statewide.find((e) => e.office_type === 'governor');
+    if (baseGov === undefined) throw new Error('missing statewide governor fixture');
+    return {
+      ...template,
+      template: {
+        ...template.template,
+        state,
+        statewide: [
+          {
+            ...baseGov,
+            key: 'governor',
+            office_type: 'governor',
+            title: `Governor of ${state}`,
+            term_start:
+              termStartDay === null
+                ? {
+                    value: {
+                      kind: 'on_or_after',
+                      month: 1,
+                      from_day: 2,
+                      weekday: 'mon',
+                      year_offset: 1,
+                    },
+                    source_url: 'https://example.test/gov/term-start',
+                    quote: 'First Monday after January 1 following election.',
+                    citation: `${state} Const.`,
+                  }
+                : {
+                    value: { month: 1, day: termStartDay, nth_weekday: null, year_offset: 1 },
+                    source_url: 'https://example.test/gov/term-start',
+                    quote: `Beginning on January ${String(termStartDay)} following election.`,
+                    citation: `${state} Const.`,
+                  },
+          },
+        ],
+      },
+    };
+  }
+
+  function stateGovRef(state: string): OfficeRefRow {
+    const lower = state.toLowerCase();
+    return OfficeRefRowSchema.parse({
+      ...zzStatewideRef('governor', 'governor'),
+      slug: `${lower}-governor`,
+      identity: `state:${state}|governor|state:${state}`,
+      jurisdiction_key: `state:${state}`,
+      district_key: `tiger:state:${state}`,
+      office_type_id: 'governor',
+      template_key: 'governor',
+      schedule: null,
+      track_set: null,
+    });
+  }
+
+  function execIndexFor(state: string, out: ReturnType<typeof buildHolders>) {
+    const slug = `${state.toLowerCase()}-governor`;
+    return buildHolderIndex({
+      fullVersion: '2027-01-04',
+      people: out.people.map((p) =>
+        HolderPersonRowSchema.parse({
+          source_key: p.source_key,
+          name: p.name,
+          first_name: p.first_name,
+          last_name: p.last_name,
+        }),
+      ),
+      officeholders: out.officeholders.map((h) =>
+        HolderOfficeholderRowSchema.parse({
+          office_key: h.office_key,
+          person_key: h.person_key,
+          since: h.since,
+          until: h.until,
+        }),
+      ),
+      offices: [
+        HolderOfficeRowSchema.parse({
+          source_key: slug,
+          office_type_id: 'governor',
+          jurisdiction_key: `state:${state}`,
+        }),
+      ],
+      jurisdictions: [
+        HolderJurisdictionRowSchema.parse({
+          source_key: `state:${state}`,
+          kind: 'state',
+          name: state,
+          state,
+        }),
+      ],
+    });
+  }
+
+  it.each([
+    {
+      state: 'MI',
+      leavingQid: 'Q5607720',
+      priorQid: 'Q887111',
+      priorLabel: 'Fixture Prior Michigan',
+      leavingName: 'Fixture Outgoing Michigan',
+      incomingName: 'Fixture Incoming Michigan',
+    },
+    {
+      state: 'NM',
+      leavingQid: 'Q3917203',
+      priorQid: 'Q256334',
+      priorLabel: 'Fixture Prior NewMexico',
+      leavingName: 'Fixture Outgoing NewMexico',
+      incomingName: 'Fixture Incoming NewMexico',
+    },
+  ])(
+    'preserves the leaving governor with explicit until on the Jan 1 handover in $state and links historical executive acts',
+    async ({ state, leavingQid, priorQid, priorLabel, leavingName, incomingName }) => {
+      const [govTermsFile, swFile] = await Promise.all([
+        loadGovernorTerms(),
+        loadStatewideWikidata(),
+      ]);
+      const statewideWikidata = new Map(
+        swFile.entries.map((entry) => [entry.person_id, entry.wikidata_qid]),
+      );
+      const leavingOcd = swFile.entries.find((e) => e.wikidata_qid === leavingQid)?.person_id;
+      if (leavingOcd === undefined) throw new Error(`missing mapping for ${leavingQid}`);
+      const incomingOcd = `ocd-person/00000000-0000-4000-8000-000000001${state === 'MI' ? '001' : '002'}`;
+
+      // Even if Open States omits end_date on the leaving governor while adding the incoming
+      // governor, the verified governor terms table ends the leaving term on 2027-01-01.
+      const leavingExec: ExecutivePerson = {
+        id: leavingOcd,
+        state,
+        name: leavingName,
+        givenName: 'Fixture',
+        familyName: leavingName.split(' ').at(-1) ?? null,
+        party: 'Democratic',
+        roles: [{ type: 'governor', startDate: '2019-01-01', endDate: null }],
+        links: [],
+        sources: [],
+      };
+      const incomingExec: ExecutivePerson = {
+        id: incomingOcd,
+        state,
+        name: incomingName,
+        givenName: 'Fixture',
+        familyName: incomingName.split(' ').at(-1) ?? null,
+        party: 'Democratic',
+        roles: [{ type: 'governor', startDate: '2027-01-01', endDate: '2031-01-01' }],
+        links: [],
+        sources: [],
+      };
+      const govTerms = govTermsFile.entries.filter((e) => e.state === state);
+      const labels = new Map([
+        [priorQid, { personQid: priorQid, label: priorLabel, enwikiTitle: priorLabel }],
+      ]);
+
+      // Dec 31, 2026: leaving governor is current (until: null), prior governor is past (until: 2019-01-01).
+      const dec31 = buildHolders(
+        input({
+          state,
+          today: '2026-12-31',
+          now: new Date('2026-12-31T15:00:00.000Z'),
+          knownPeople: [],
+          knownSources: [],
+          coopPeople: [],
+          template: stateGovTemplate(state, 1),
+          officeRefs: [stateGovRef(state)],
+          executives: [leavingExec, incomingExec],
+          wikidata: new Map(),
+          statewideWikidata,
+          governorTerms: govTerms,
+          governorLabels: labels,
+        }),
+      );
+      expect(dec31.officeholders.map((h) => [h.person_key, h.since, h.until])).toEqual([
+        [`openstates:${leavingOcd}`, '2019-01-01', null],
+        [`wikidata:${priorQid}`, '2011-01-01', '2019-01-01'],
+      ]);
+
+      // Jan 1, 2027 (handover day): incoming governor becomes current, leaving governor stays as a
+      // past row with explicit until: 2027-01-01 under the exact same openstates: person key.
+      const jan1 = buildHolders(
+        input({
+          state,
+          today: '2027-01-01',
+          now: new Date('2027-01-01T15:00:00.000Z'),
+          knownPeople: [],
+          knownSources: [],
+          coopPeople: [],
+          template: stateGovTemplate(state, 1),
+          officeRefs: [stateGovRef(state)],
+          executives: [leavingExec, incomingExec],
+          wikidata: new Map(),
+          statewideWikidata,
+          governorTerms: govTerms,
+          governorLabels: labels,
+        }),
+      );
+      expect(jan1.officeholders.map((h) => [h.person_key, h.since, h.until])).toEqual([
+        [`openstates:${incomingOcd}`, '2027-01-01', null],
+        [`openstates:${leavingOcd}`, '2019-01-01', '2027-01-01'],
+        [`wikidata:${priorQid}`, '2011-01-01', '2019-01-01'],
+      ]);
+      expect(jan1.counts.executive_ambiguous).toBe(0);
+      expect(jan1.counts.past_governor).toBe(2);
+
+      // Historical bill signings link cleanly to the governor of each date, and handover-day acts
+      // stay unattributed (several_rows) rather than being misattributed to the incoming governor.
+      const holderIdx = execIndexFor(state, jan1);
+      const officeSlug = `${state.toLowerCase()}-governor`;
+      const bills = new Map([
+        [
+          'ocd-bill/00000000-0000-4000-8000-000000000011',
+          { identifier: 'HB 11', title: '2018 Act', sourceUrl: 'https://legislature.gov/hb11' },
+        ],
+        [
+          'ocd-bill/00000000-0000-4000-8000-000000000012',
+          { identifier: 'HB 12', title: '2026 Act', sourceUrl: 'https://legislature.gov/hb12' },
+        ],
+        [
+          'ocd-bill/00000000-0000-4000-8000-000000000013',
+          { identifier: 'HB 13', title: 'Handover Act', sourceUrl: 'https://legislature.gov/hb13' },
+        ],
+        [
+          'ocd-bill/00000000-0000-4000-8000-000000000014',
+          { identifier: 'HB 14', title: '2027 Act', sourceUrl: 'https://legislature.gov/hb14' },
+        ],
+      ]);
+      const actions = [
+        {
+          billId: 'ocd-bill/00000000-0000-4000-8000-000000000011',
+          description: 'Signed by Governor',
+          date: '2018-06-15',
+          classification: ['executive-signature'],
+          order: 1,
+        },
+        {
+          billId: 'ocd-bill/00000000-0000-4000-8000-000000000012',
+          description: 'Signed by Governor',
+          date: '2026-12-31',
+          classification: ['executive-signature'],
+          order: 1,
+        },
+        {
+          billId: 'ocd-bill/00000000-0000-4000-8000-000000000013',
+          description: 'Signed by Governor',
+          date: '2027-01-01',
+          classification: ['executive-signature'],
+          order: 1,
+        },
+        {
+          billId: 'ocd-bill/00000000-0000-4000-8000-000000000014',
+          description: 'Signed by Governor',
+          date: '2027-01-02',
+          classification: ['executive-signature'],
+          order: 1,
+        },
+      ];
+      const execOut = executiveActionsFromBillActions(
+        state,
+        bills,
+        actions,
+        holderIdx,
+        officeSlug,
+        '2027-01-02T12:00:00.000Z',
+      ).output;
+      const byId = new Map(execOut.rows.map((r) => [r.identifier, r]));
+      expect(byId.get('HB 11')?.person_key).toBe(`wikidata:${priorQid}`);
+      expect(byId.get('HB 12')?.person_key).toBe(`openstates:${leavingOcd}`);
+      expect(byId.get('HB 13')?.person_key).toBeNull();
+      expect(byId.get('HB 14')?.person_key).toBe(`openstates:${incomingOcd}`);
+      expect(execOut.report.holder).toMatchObject({ resolved: 3, several_rows: 1, no_row: 0 });
+    },
+  );
+
+  it.each([
+    { state: 'CA', leavingQid: 'Q461391', leavingSince: '2019-01-07' },
+    { state: 'MN', leavingQid: 'Q2434360', leavingSince: '2019-01-07' },
+    { state: 'NV', leavingQid: 'Q28033703', leavingSince: '2023-01-02' },
+    { state: 'WI', leavingQid: 'Q7822309', leavingSince: '2019-01-07' },
+    { state: 'WY', leavingQid: 'Q6767775', leavingSince: '2019-01-07' },
+  ])(
+    'transitions $state cleanly on Jan 4, 2027 while keeping the leaving governor as a past row',
+    async ({ state, leavingQid, leavingSince }) => {
+      const [govTermsFile, swFile] = await Promise.all([
+        loadGovernorTerms(),
+        loadStatewideWikidata(),
+      ]);
+      const statewideWikidata = new Map(
+        swFile.entries.map((entry) => [entry.person_id, entry.wikidata_qid]),
+      );
+      const leavingOcd = swFile.entries.find((e) => e.wikidata_qid === leavingQid)?.person_id;
+      if (leavingOcd === undefined) throw new Error(`missing mapping for ${leavingQid}`);
+      const incomingOcd = `ocd-person/00000000-0000-4000-8000-0000000020${state.charCodeAt(0).toString().slice(-2)}`;
+      const leavingExec: ExecutivePerson = {
+        id: leavingOcd,
+        state,
+        name: `Fixture Outgoing ${state}`,
+        givenName: 'Fixture',
+        familyName: state,
+        party: 'Democratic',
+        roles: [{ type: 'governor', startDate: leavingSince, endDate: '2027-01-04' }],
+        links: [],
+        sources: [],
+      };
+      const incomingExec: ExecutivePerson = {
+        id: incomingOcd,
+        state,
+        name: `Fixture Incoming ${state}`,
+        givenName: 'Fixture',
+        familyName: `Next${state}`,
+        party: 'Democratic',
+        roles: [{ type: 'governor', startDate: '2027-01-04', endDate: '2031-01-06' }],
+        links: [],
+        sources: [],
+      };
+      const govTerms = govTermsFile.entries.filter((e) => e.state === state);
+      const labels = new Map(
+        govTerms
+          .filter((e) => e.person_id !== leavingQid)
+          .map((e, idx) => [
+            e.person_id,
+            {
+              personQid: e.person_id,
+              label: `Fixture Former ${state} ${String(idx + 1)}`,
+              enwikiTitle: null,
+            },
+          ]),
+      );
+
+      const jan4 = buildHolders(
+        input({
+          state,
+          today: '2027-01-04',
+          now: new Date('2027-01-04T15:00:00.000Z'),
+          knownPeople: [],
+          knownSources: [],
+          coopPeople: [],
+          template: stateGovTemplate(state, null),
+          officeRefs: [stateGovRef(state)],
+          executives: [leavingExec, incomingExec],
+          wikidata: new Map(),
+          statewideWikidata,
+          governorTerms: govTerms,
+          governorLabels: labels,
+        }),
+      );
+      const leavingRow = jan4.officeholders.find(
+        (h) => h.person_key === `openstates:${leavingOcd}`,
+      );
+      const incomingRow = jan4.officeholders.find(
+        (h) => h.person_key === `openstates:${incomingOcd}`,
+      );
+      expect(leavingRow).toMatchObject({ since: leavingSince, until: '2027-01-04' });
+      expect(incomingRow).toMatchObject({ since: '2027-01-04', until: null });
+
+      const holderIdx = execIndexFor(state, jan4);
+      const slug = `${state.toLowerCase()}-governor`;
+      expect(resolveHolder(holderIdx, slug, '2027-01-03', null).personKey).toBe(
+        `openstates:${leavingOcd}`,
+      );
+      expect(resolveHolder(holderIdx, slug, '2027-01-04', null)).toEqual({
+        personKey: null,
+        basis: null,
+        conflict: null,
+        reason: 'several_rows',
+      });
+      expect(resolveHolder(holderIdx, slug, '2027-01-05', null).personKey).toBe(
+        `openstates:${incomingOcd}`,
+      );
+      // Nevada has two prior governors before the 2023-01-02 governor (2011..2019 and 2019..2023).
+      if (state === 'NV') {
+        expect(resolveHolder(holderIdx, slug, '2021-06-01', null).personKey).toBe(
+          'wikidata:Q16185594',
+        );
+        expect(resolveHolder(holderIdx, slug, '2018-06-01', null).personKey).toBe(
+          'wikidata:Q714516',
+        );
+      }
+    },
+  );
+
+  it('joins a past governor who sits in Congress by Wikidata ID as one person, not two', async () => {
+    const govTerms = (await loadGovernorTerms()).entries.filter((e) => e.state === 'WV');
+    const senator = person('bioguide:J000312', 'Fixture WV Senator', 'Fixture', 'Senator');
+    const currentGov: ExecutivePerson = {
+      id: 'ocd-person/cf5ab5dc-33c4-4d93-a810-f42cd6f98f5d',
+      state: 'WV',
+      name: 'Fixture Current WV Governor',
+      givenName: 'Fixture',
+      familyName: 'CurrentGov',
+      party: 'Republican',
+      roles: [{ type: 'governor', startDate: '2025-01-13', endDate: '2029-01-15' }],
+      links: [],
+      sources: [],
+    };
+    const retiredJustice: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000777',
+      state: 'WV',
+      name: 'Fixture WV Senator',
+      givenName: 'Fixture',
+      familyName: 'Senator',
+      party: 'Republican',
+      wikidataQid: 'Q20684288',
+      roles: [{ type: 'governor', startDate: '2017-01-16', endDate: '2025-01-13' }],
+      links: [],
+      sources: [],
+    };
+    const out = buildHolders(
+      input({
+        state: 'WV',
+        today: '2026-12-26',
+        now: new Date('2026-12-26T15:00:00.000Z'),
+        knownPeople: [senator],
+        knownSources: [
+          {
+            person_key: 'bioguide:J000312',
+            bioguide: 'J000312',
+            wikipedia_urls: [],
+            wikidata_qid: 'Q20684288',
+            nickname_alias: null,
+          },
+        ],
+        coopPeople: [],
+        template: stateGovTemplate('WV', 13),
+        officeRefs: [stateGovRef('WV')],
+        executives: [currentGov],
+        wikidata: new Map(),
+        governorTerms: govTerms,
+        governorLabels: new Map([
+          ['Q888517', { personQid: 'Q888517', label: 'Fixture Prior WV', enwikiTitle: null }],
+        ]),
+        history: {
+          stateFips: '54',
+          currentMembers: [
+            {
+              bioguide: 'J000312',
+              wikidata: 'Q20684288',
+              terms: [
+                {
+                  type: 'sen',
+                  start: '2025-01-14',
+                  end: '2031-01-03',
+                  state: 'WV',
+                  district: null,
+                  senateClass: 1,
+                },
+              ],
+            },
+          ],
+          pastMembers: [],
+          congressCheckedAt: CONGRESS_CHECKED,
+          legislators: [],
+          pastGovernors: [{ ...retiredJustice, folder: 'retired' }],
+          openStatesCheckedAt: OPENSTATES_CHECKED,
+          overlap: new Map(),
+          overlapYears: [],
+        },
+      }),
+    );
+
+    // One person record for the senator/ex-governor under bioguide:J000312, never duplicated under
+    // openstates: or wikidata:.
+    expect(out.people.filter((p) => p.source_key === 'bioguide:J000312')).toHaveLength(1);
+    expect(out.people.some((p) => p.source_key === 'wikidata:Q20684288')).toBe(false);
+    expect(out.people.some((p) => p.source_key === `openstates:${retiredJustice.id}`)).toBe(false);
+    expect(out.officeholders.map((h) => [h.person_key, h.since, h.until])).toEqual([
+      ['bioguide:J000312', '2017-01-16', '2025-01-13'],
+      [`openstates:${currentGov.id}`, '2025-01-13', null],
+      ['wikidata:Q888517', '2010-11-15', '2017-01-16'],
+    ]);
+  });
+
+  it('retains a short acting governor alongside a concurrent legislative term and keeps held governors non-duplicated', async () => {
+    const nhTerms = (await loadGovernorTerms()).entries.filter((e) => e.state === 'NH');
+    const currentNh: ExecutivePerson = {
+      id: 'ocd-person/3eabef50-7d86-44cf-87db-8c549d2d21bd',
+      state: 'NH',
+      name: 'Fixture Current NH',
+      givenName: 'Fixture',
+      familyName: 'CurrentNH',
+      party: 'Republican',
+      roles: [{ type: 'governor', startDate: '2025-01-09', endDate: '2027-01-07' }],
+      links: [],
+      sources: [],
+    };
+    const actingSenator: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000881',
+      state: 'NH',
+      name: 'Fixture Acting NH',
+      givenName: 'Fixture',
+      familyName: 'ActingNH',
+      party: 'Republican',
+      wikidataQid: 'Q16193758',
+      roles: [{ type: 'upper', district: '22', startDate: '2016-12-07', endDate: '2018-12-05' }],
+      links: [],
+      sources: [],
+    };
+    const nhSenateRef = OfficeRefRowSchema.parse({
+      ...zzStatewideRef('senate-22', 'state-senate'),
+      slug: 'nh-state-senate-22',
+      identity: 'state:NH|state-senate|tiger:sldu:33022',
+      origin: 's02-known',
+      jurisdiction_key: 'state:NH',
+      district_key: 'tiger:sldu:33022',
+      template_key: null,
+    });
+    const out = buildHolders(
+      input({
+        state: 'NH',
+        today: '2026-12-26',
+        now: new Date('2026-12-26T15:00:00.000Z'),
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+        template: stateGovTemplate('NH', 9),
+        officeRefs: [stateGovRef('NH'), nhSenateRef],
+        executives: [currentNh],
+        wikidata: new Map(),
+        statewideWikidata: new Map([[actingSenator.id, 'Q16193758']]),
+        governorTerms: nhTerms,
+        governorLabels: new Map([
+          ['Q24053', { personQid: 'Q24053', label: 'Fixture NH First', enwikiTitle: null }],
+          ['Q16193758', { personQid: 'Q16193758', label: 'Fixture Acting NH', enwikiTitle: null }],
+          ['Q16215583', { personQid: 'Q16215583', label: 'Fixture NH Third', enwikiTitle: null }],
+        ]),
+        history: {
+          stateFips: '33',
+          currentMembers: [],
+          pastMembers: [],
+          congressCheckedAt: CONGRESS_CHECKED,
+          legislators: [{ ...actingSenator, folder: 'retired' }],
+          pastGovernors: [],
+          openStatesCheckedAt: OPENSTATES_CHECKED,
+          overlap: new Map([['2016|sldu|33022', 'tiger:sldu:33022']]),
+          overlapYears: [2016],
+        },
+      }),
+    );
+    const actingGovRow = out.officeholders.find(
+      (h) => h.office_key === 'nh-governor' && h.since === '2017-01-02',
+    );
+    expect(actingGovRow).toMatchObject({
+      person_key: `openstates:${actingSenator.id}`,
+      since: '2017-01-02',
+      until: '2017-01-05',
+    });
+    const actingSenateRow = out.officeholders.find((h) => h.office_key === 'nh-state-senate-22');
+    expect(actingSenateRow).toMatchObject({
+      person_key: `openstates:${actingSenator.id}`,
+      since: '2016-12-07',
+      until: '2018-12-05',
+    });
+
+    // When Open States has not yet added an incoming governor on handover day, the outgoing
+    // governor remains held (until: null) and is not duplicated as a past row.
+    const miTerms = (await loadGovernorTerms()).entries.filter((e) => e.state === 'MI');
+    const miLeaving: ExecutivePerson = {
+      id: 'ocd-person/9b425a88-36ae-439c-b2f9-8da167b9ff27',
+      state: 'MI',
+      name: 'Fixture Held Michigan',
+      givenName: 'Fixture',
+      familyName: 'HeldMI',
+      party: 'Democratic',
+      roles: [{ type: 'governor', startDate: '2019-01-01', endDate: '2027-01-01' }],
+      links: [],
+      sources: [],
+    };
+    const heldOnJan1 = buildHolders(
+      input({
+        state: 'MI',
+        today: '2027-01-01',
+        now: new Date('2027-01-01T15:00:00.000Z'),
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+        template: stateGovTemplate('MI', 1),
+        officeRefs: [stateGovRef('MI')],
+        executives: [miLeaving],
+        wikidata: new Map(),
+        statewideWikidata: new Map([[miLeaving.id, 'Q5607720']]),
+        governorTerms: miTerms,
+        governorLabels: new Map([
+          ['Q887111', { personQid: 'Q887111', label: 'Fixture Prior MI', enwikiTitle: null }],
+        ]),
+      }),
+    );
+    expect(heldOnJan1.officeholders.map((h) => [h.person_key, h.since, h.until])).toEqual([
+      [`openstates:${miLeaving.id}`, '2019-01-01', null],
+      ['wikidata:Q887111', '2011-01-01', '2019-01-01'],
+    ]);
   });
 });

@@ -574,7 +574,25 @@ describe('New Mexico courts part', () => {
         contest: { date: '2026-06-02', kind: 'primary', party: 'democratic' },
       })?.value,
     ).toBe('2026-06-23');
-    for (const ref of [secondDistrict, metro, magistrate, probate]) {
+    // Magistrates and county probate judges receive certificates on day 31 (§ 1-13-13(C)).
+    for (const ref of [magistrate, probate]) {
+      const generalCert = rules.certificationDate({ office: ref, contest: GENERAL_2026 });
+      expect(generalCert?.value).toBe('2026-12-04');
+      expect(generalCert?.citation.citation).toBe('NMSA 1978, § 1-13-13(C)');
+      const primaryCert = rules.certificationDate({
+        office: ref,
+        contest: { date: '2026-06-02', kind: 'primary', party: 'democratic' },
+      });
+      expect(primaryCert?.value).toBe('2026-07-03');
+      expect(primaryCert?.citation.citation).toBe('NMSA 1978, § 1-13-13(C)');
+      expect(
+        rules.certificationDate({
+          office: ref,
+          contest: { date: '2026-11-03', kind: 'special', party: null },
+        }),
+      ).toBeNull();
+    }
+    for (const ref of [secondDistrict, metro]) {
       expect(rules.certificationDate({ office: ref, contest: GENERAL_2026 })).toBeNull();
     }
   });
@@ -675,7 +693,12 @@ describe('New Mexico courts part', () => {
       '2030-03-12',
       { kind: 'fixed', cents: 5000 },
     ]);
-    expect(rules.certificationDate({ office: losAlamos, contest: GENERAL_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: losAlamos, contest: GENERAL_2026 })?.value).toBe(
+      '2026-12-04',
+    );
+    expect(
+      rules.certificationDate({ office: losAlamos, contest: GENERAL_2026 })?.citation.citation,
+    ).toBe('NMSA 1978, § 1-13-13(C)');
   });
 
   it('no computed 2028 date in a fixture', () => {
