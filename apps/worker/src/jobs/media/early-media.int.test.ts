@@ -597,6 +597,22 @@ describe('a file nobody posts', () => {
     expect((await uploadOf(file)).objectDeletedAt).not.toBeNull();
   });
 
+  it('a photo nobody posts is never shown to a matcher that can match', async () => {
+    const clock = new FakeClock();
+    const file = await arrived(clock);
+    const knownMaterial = stubKnownMaterial('match');
+    const classifier = new FakeClassifier();
+    await runEarly(file, { clock, knownMaterial, classifier });
+    expect((await earlyRow(file))?.status).toBe('left');
+    expect(await getTestObject('media', file.upload.key)).not.toBeNull();
+    clock.advance(25 * HOUR_MS);
+    await runJob(cleanupRetention, { scope: 'hourly' }, { clock, knownMaterial });
+    await nothingLeft(file);
+    expect(knownMaterial.calls).toEqual([]);
+    expect(classifier.calls).toEqual([]);
+    expect(await queued('legal.hold')).toEqual([]);
+  });
+
   it('the files finished for another post go once their upload is in one', async () => {
     const clock = new FakeClock();
     const file = await arrived(clock);
