@@ -33,6 +33,7 @@ import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
+import { meCertifiedNov2026WinnersByOffice } from './local/maine.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
@@ -5194,6 +5195,125 @@ describe('live cloud drop and matching leak fixes', () => {
     expect(mePlaced.holdings.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
       ['me-york-da-1', 'me-mpa-district-attorneys', 'Morgan Vance'],
       ['me-york-da-1', 'me-mcca-county-officials', 'Morgan Vance'],
+    ]);
+
+    // From January 1, 2027 onward, pre-2027 Maine MCCA and MPA directory rows cannot overwrite
+    // certified November 2026 winners until a 2027 directory edition is published, while re-elected
+    // incumbents and off-cycle county officers whose seats were not up in 2026 stay placed.
+    const yorkSheriff = rowOffice('me-york-sheriff', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'sheriff',
+      title: 'York County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const yorkRegProbate = rowOffice('me-york-reg-probate', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'county-row-other',
+      title: 'York County Register of Probate',
+      placeholder: false,
+      seats: 1,
+    });
+    const meHandoverRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mpa-district-attorneys',
+          unit: { state: 'ME', kind: null, name: 'Maine', county: null },
+          officeTitle: 'District Attorney, Prosecutorial District 1',
+          seat: 'Prosecutorial District 1',
+          holder: holder('Morgan Vance', 'Morgan', 'Vance'),
+          sourceUrl: 'https://www.maineprosecutorsassociation.org/districts',
+          quote: 'District 1 | Morgan Vance - District Attorney',
+          readOn: '2027-01-01',
+          asOf: '2026-01-30',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Sheriff',
+          holder: holder('Outgoing Sheriff', 'Outgoing', 'Sheriff'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Sheriff: Outgoing Sheriff',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Register of Probate',
+          holder: holder('Offcycle Officer', 'Offcycle', 'Officer'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Register of Probate: Offcycle Officer',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+    const meCertifiedNov2026Winners = meCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'me-york-da-1',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Vance, Morgan', party: 'democratic', votes: 85188, winner: true }],
+      },
+      {
+        office_key: 'me-york-sheriff',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Incoming, Winner', party: 'democratic', votes: 65805, winner: true },
+          { name: 'Sheriff, Outgoing', party: 'republican', votes: 39771, winner: false },
+        ],
+      },
+    ]);
+    const mePostTurnover = placeDirectoryRows({
+      rows: meHandoverRows,
+      units: [york],
+      offices: [bodyOfficeOf(yorkDa), bodyOfficeOf(yorkSheriff), bodyOfficeOf(yorkRegProbate)],
+      records: new Map([
+        [yorkDa.slug, yorkDa],
+        [yorkSheriff.slug, yorkSheriff],
+        [yorkRegProbate.slug, yorkRegProbate],
+      ]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-01-01T12:00:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(mePostTurnover.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-da-1', 'Morgan Vance'],
+      ['me-york-reg-probate', 'Offcycle Officer'],
+    ]);
+
+    // Once MCCA publishes a verified 2027 directory edition (asOf >= 2027-01-01), it is accepted.
+    const me2027Row = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+        officeTitle: 'Sheriff',
+        holder: holder('Appointed Sheriff', 'Appointed', 'Sheriff'),
+        sourceUrl: 'https://www.mainecounties.org/uploads/2027_directory_complete.pdf',
+        quote: 'York County — Sheriff: Appointed Sheriff',
+        readOn: '2027-03-15',
+        asOf: '2027-03-10',
+      }),
+    );
+    const me2027Placed = placeDirectoryRows({
+      rows: me2027Row ? [me2027Row] : [],
+      units: [york],
+      offices: [bodyOfficeOf(yorkSheriff)],
+      records: new Map([[yorkSheriff.slug, yorkSheriff]]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-03-15T12:00:00.000Z',
+      today: '2027-03-15',
+    });
+    expect(me2027Placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-sheriff', 'Appointed Sheriff'],
     ]);
 
     // 3. Kentucky KACo places Magistrates onto placeholder Fiscal Court, Commonwealth's Attorney

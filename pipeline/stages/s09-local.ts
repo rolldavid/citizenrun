@@ -167,6 +167,12 @@ import {
   type KyCertifiedNov2026Winners,
 } from './local/kentucky.ts';
 import {
+  ME_COUNTY_NEW_TERM_START,
+  meCertifiedNov2026WinnersByOffice,
+  meCountyDirectoryRowAcceptedAfterTurnover,
+  type MeCertifiedNov2026Winners,
+} from './local/maine.ts';
+import {
   conservationDay,
   conservationGroups,
   readConservation,
@@ -2706,6 +2712,7 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly meCertifiedNov2026Winners?: MeCertifiedNov2026Winners;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -3987,6 +3994,25 @@ export function placeDirectoryRows(input: {
         noteDrop(row, 'not_current');
         continue;
       }
+    }
+    if (
+      (row.directory === ME_MCCA_COUNTY_OFFICIALS.key ||
+        row.directory === ME_MPA_DISTRICT_ATTORNEYS.key) &&
+      !meCountyDirectoryRowAcceptedAfterTurnover({
+        today: input.today,
+        asOf: row.as_of ?? null,
+        officeSlug: placement.slug,
+        holder: {
+          first: row.first,
+          middle: row.middle,
+          last: row.last,
+          suffix: row.suffix,
+        },
+        certifiedNov2026Winners: input.meCertifiedNov2026Winners,
+      })
+    ) {
+      noteDrop(row, 'not_current');
+      continue;
     }
     bump('placed');
     if (placedViaCanonicalRow) bump('canonical_row_placed');
@@ -7509,6 +7535,18 @@ async function runRosters(
             await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
           )
         : undefined;
+    const meCertifiedNov2026Winners =
+      state === 'ME' &&
+      ctx.today >= ME_COUNTY_NEW_TERM_START &&
+      directories.read.payload.rows.some(
+        (r) =>
+          r.directory === ME_MCCA_COUNTY_OFFICIALS.key ||
+          r.directory === ME_MPA_DISTRICT_ATTORNEYS.key,
+      )
+        ? meCertifiedNov2026WinnersByOffice(
+            await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
+          )
+        : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
         ? {
@@ -7521,6 +7559,7 @@ async function runRosters(
           }
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
+      ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,
