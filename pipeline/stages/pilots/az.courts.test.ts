@@ -650,6 +650,11 @@ describe('Arizona statute pass, court', () => {
       'A.R.S. § 22-111',
     ]);
     expect(byKey.get('justice-of-the-peace-placeholder')?.term_years?.value).toBe(4);
+    expect(byKey.get('justice-of-the-peace-placeholder')?.pay_range).toMatchObject({
+      min_cents: 5_000_000,
+      max_cents: 14_000_000,
+      source_url: 'https://www.azleg.gov/ars/22/00125.htm',
+    });
     // Ariz. Const. art. VI, sec. 12(A): superior court terms begin on the first Monday in January
     // next succeeding the election, including in retention counties.
     expect(start('superior-court-judge-maricopa')).toEqual([
