@@ -78,6 +78,7 @@ import { s07Money } from '../stages/s07-money.ts';
 import { s07Registration } from '../stages/s07-registration.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
+import { extractBaselineHoldersByState, writeHolderBaseline } from '../stages/derive/baseline.ts';
 import { s10Derive } from '../stages/s10-derive.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
@@ -1439,6 +1440,13 @@ export async function runBundle(
   enter('files');
   const fileRows: Record<string, number> = {};
   let fullManifest: BundleManifest | null = null;
+  const yearEndBaselines =
+    opts.kind === 'full' && !opts.dryRun && ctx.today.endsWith('-12-31')
+      ? extractBaselineHoldersByState({
+          officeholders: rows.officeholders,
+          people: new Map(rows.people.map((person) => [person.source_key, person])),
+        })
+      : null;
   if (opts.kind === 'full') {
     // Compute coverage, attribution summaries and field-report resolutions before streaming tables
     // so per-state row copies (`states`) and each encoded table can be released immediately.
@@ -1838,6 +1846,26 @@ export async function runBundle(
       }
       if (fallenBackStates.size > 0 || Object.keys(fallbackHistory.states).length > 0) {
         await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
+      }
+      if (yearEndBaselines !== null && yearEndBaselines.size > 0) {
+        let savedOffices = 0;
+        for (const [state, holders] of yearEndBaselines) {
+          await writeHolderBaseline(ctx, {
+            period: ctx.today,
+            state,
+            holders,
+            source: 'bundle',
+            bundleVersion: fullVersion,
+            overwrite: true,
+          });
+          savedOffices += Object.keys(holders).length;
+        }
+        ctx.log.info('bundle.holder_baselines_saved', {
+          period: ctx.today,
+          states: yearEndBaselines.size,
+          offices: savedOffices,
+          version: fullVersion,
+        });
       }
     }
   }

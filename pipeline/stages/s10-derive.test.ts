@@ -11,6 +11,7 @@ import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
+import { writeHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
 import {
@@ -911,5 +912,112 @@ describe('s10-derive', () => {
       derived_holders: 0,
       winner_holds_applied: 1,
     });
+  });
+
+  it('loads Dec 31 baseline holder names so a certified winner replaces a retired officer with no prior election result', async () => {
+    const runWithBaseline = async (withBaseline: boolean) => {
+      const bucket = createMemoryBucket();
+      await seedDeriveInputs(bucket);
+      const jan5 = new Date('2027-01-05T12:00:00.000Z');
+      const retired = person('openstates:ocd-person/zz-retired-gov', {
+        name: 'Martha Retired',
+        first_name: 'Martha',
+        last_name: 'Retired',
+      });
+      const govOffice = office('zz-governor', {
+        office_type_id: 'governor',
+        jurisdiction_key: 'state:ZZ',
+        title: 'Governor of Fixtureland',
+        seats: 1,
+        term_years: 4,
+      });
+      const govRef: OfficeRefRow = OfficeRefRowSchema.parse({
+        slug: 'zz-governor',
+        identity: 'state:ZZ|governor|tiger:state:99',
+        origin: 's02-known',
+        template_key: 'governor',
+        office_type_id: 'governor',
+        jurisdiction_key: 'state:ZZ',
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:state:99',
+        county_geoid: null,
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: 'even',
+        track_set: 'state',
+        stagger: [],
+        stagger_group: null,
+        term_years: 4,
+        seats: 1,
+        body_size: null,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+        term_start: { month: 1, day: 4, nth_weekday: null, year_offset: 1 },
+      });
+      // Re-checked AFTER the Jan 4 handover, with no term_end and no prior election result for Martha Retired.
+      const staleHolder = holder('zz-governor', retired.source_key, {
+        source_key: `zz-governor|${retired.source_key}|`,
+        since: null,
+        until: null,
+        term_end: null,
+        field_meta: {
+          person: {
+            source_url: 'https://state.zz.example/governor',
+            quote: 'Governor Martha Retired',
+            confidence: 'medium',
+            checked_at: '2027-01-05T04:00:00.000Z',
+          },
+        },
+      });
+      const certifiedNov2026 = result('zz-governor', '2026-11-03', {
+        candidates: [
+          { name: 'Jordan Winner', party: 'democratic', votes: 610_000, winner: true },
+          { name: 'Casey Runnerup', party: 'republican', votes: 540_000, winner: false },
+        ],
+      });
+      const ctx = filingsRunContext({ bucket, now: jan5 });
+      await writeOutput(bucket, 's02-known', {
+        offices: [govOffice],
+        [OFFICE_REFS_FILE]: [govRef],
+        people: [retired],
+        officeholders: [staleHolder],
+        elections: [election('zz-governor', '2026-11-03')],
+      });
+      await writeOutput(bucket, 's07-results', {
+        results: [certifiedNov2026],
+      });
+      if (withBaseline) {
+        await writeHolderBaseline(ctx, {
+          period: '2026-12-31',
+          state: STATE,
+          holders: { 'zz-governor': ['martha retired'] },
+          source: 'bundle',
+          bundleVersion: '20261231T090700Z',
+        });
+      }
+      expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      return {
+        derivedHolders: await rows(bucket, 'officeholders', BOfficeholderSchema),
+        stageCounts: await counts(bucket),
+      };
+    };
+
+    // Without the Dec 31 baseline, the re-checked retired incumbent cannot be replaced.
+    const withoutBaseline = await runWithBaseline(false);
+    expect(withoutBaseline.derivedHolders.some((h) => h.office_key === 'zz-governor')).toBe(false);
+    expect(withoutBaseline.stageCounts['derived_replaced_sourced'] ?? 0).toBe(0);
+
+    // With the Dec 31 baseline loaded, the certified winner replaces the retired incumbent.
+    const withBaseline = await runWithBaseline(true);
+    expect(withBaseline.derivedHolders.find((h) => h.office_key === 'zz-governor')).toMatchObject({
+      office_key: 'zz-governor',
+      person_key: 'result:zz-governor:jordan winner',
+      since: '2027-01-04',
+      term_end: '2031-01-04',
+    });
+    expect(withBaseline.stageCounts['derived_replaced_sourced']).toBe(1);
   });
 });

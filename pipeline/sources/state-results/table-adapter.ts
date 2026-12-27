@@ -825,6 +825,7 @@ export function countyTableSource(
     resolver: 'inventory' as const,
     // Each adapter records its own certified label.
     certifiedLabel: null,
+    backfillListedDates: true,
     parserVersion: 1,
 
     async listDates(): Promise<readonly string[] | null> {

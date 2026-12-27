@@ -778,6 +778,7 @@ export function enhancedVotingSource(
     // The answer's own official flag says whether it is certified; no label is read.
     certifiedLabel: null,
     severalPerDate: true,
+    ...(state === 'CA' ? { backfillListedDates: true } : {}),
     parserVersion: 2,
 
     async listDates(): Promise<readonly string[] | null> {

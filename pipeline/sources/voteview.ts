@@ -500,8 +500,8 @@ export type VoteviewCongressFiles =
 /**
  * The three files of one Congress for the records stage, each header checked against its
  * recorded fields (VoteviewHeaderError: the blocking `voteview_header` gate). When `mayBeEmpty`
- * (the newest Congress, before its first vote) a 404 for the roll calls is an empty Congress; any
- * other 404 throws DatasetUnavailableError.
+ * (the newest Congress, before all three files are published) a 404 for any of the three files
+ * is treated as an empty Congress; any other 404 throws DatasetUnavailableError.
  */
 export async function readVoteviewCongress(
   ctx: RunContext,
@@ -516,7 +516,8 @@ export async function readVoteviewCongress(
     const dataset = `voteview-${kind}`;
     const got = await downloadVoteview(ctx, kind, congress);
     if (got.kind === 'not_found') {
-      if (mayBeEmpty && kind === 'rollcalls') {
+      if (mayBeEmpty) {
+        ctx.log.info('voteview.congress_file_missing', { congress, dataset });
         return { kind: 'empty', congress };
       }
       throw new DatasetUnavailableError(dataset, 'not_found');

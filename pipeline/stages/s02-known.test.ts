@@ -1005,6 +1005,39 @@ describe('federal elections and Congress pay', () => {
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2028-11-07']);
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
+
+  it('writes both constitutional Senate offices of a state even when one Senate seat is vacant', async () => {
+    const mnClass1Senator = {
+      ...senator('Z000101', 1),
+      state: 'MN',
+    };
+    const out = buildKnownBodies(
+      await knownInput({
+        state: 'MN',
+        stateFips: '27',
+        stateName: 'Minnesota',
+        today: '2027-01-03',
+        now: new Date('2027-01-03T12:00:00.000Z'),
+        districts: [
+          district('MN', 'tiger:state:27', 'Minnesota'),
+          district('MN', 'tiger:cd:2701', 'Congressional District 1'),
+        ],
+        legislators: [mnClass1Senator],
+      }),
+    );
+    const senateOffices = out.offices.filter((o) => o.office_type_id === 'us-senate');
+    expect(senateOffices.map((o) => o.slug).sort()).toEqual([
+      'mn-minnesota-u-s-senator-class-1',
+      'mn-minnesota-u-s-senator-class-2',
+    ]);
+    // Class 1 keeps its senator; vacant Class 2 keeps its office page with no holder.
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-1'),
+    ).toHaveLength(1);
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-2'),
+    ).toEqual([]);
+  });
 });
 
 describe('holder since and term end', () => {

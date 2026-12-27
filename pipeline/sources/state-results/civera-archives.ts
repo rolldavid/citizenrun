@@ -1154,6 +1154,7 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
+      ...(archive.state === 'CA' ? { backfillListedDates: true } : {}),
       parserVersion: 1,
 
       async listDates(ctx: RunContext): Promise<readonly string[] | null> {

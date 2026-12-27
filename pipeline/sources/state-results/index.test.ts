@@ -523,6 +523,12 @@ describe('the registered sources', () => {
       'ca-county-results',
       'enhanced-voting',
     ]);
+    // California county sources backfill listed past dates (such as the June 2026 primary) during scheduled runs.
+    for (const id of ['ca-county-results', 'enhanced-voting'] as const) {
+      expect(STATE_RESULTS_SOURCES.CA?.find((s) => s.id === id)?.backfillListedDates, id).toBe(
+        true,
+      );
+    }
     expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
       'il-sbe-results',
       'il-electionstats-results',
@@ -1865,5 +1871,38 @@ describe('results stage winner guard and shared-district guard', () => {
       ['mn-hennepin-county-sheriff|2025-11-04|general|', 320000, 120000],
       ['mn-hennepin-county-sheriff|2026-11-03|general|', 320000, 120000],
     ]);
+  });
+
+  it('backfills California June 2026 county primary dates in late December when backfillListedDates is enabled', async () => {
+    const bucket = createMemoryBucket();
+    const fetchedDates: string[] = [];
+    const caCountyStub = STATE_RESULTS_SOURCES.CA?.find((s) => s.id === 'ca-county-results');
+    expect(caCountyStub?.backfillListedDates).toBe(true);
+    const caEnhancedStub = STATE_RESULTS_SOURCES.CA?.find((s) => s.id === 'enhanced-voting');
+    expect(caEnhancedStub?.backfillListedDates).toBe(true);
+    const { ctx } = runOf(bucket, NO_FETCHER, new Date('2026-12-27T15:00:00.000Z'));
+    await runStateResults(ctx, 'CA', {
+      parseContext: { state: 'CA', offices: [], elections: [] },
+      certificationByElectionKey: new Map(),
+      sources: [
+        {
+          id: 'ca-county-results',
+          state: 'CA',
+          status: 'export',
+          resolver: 'inventory',
+          certifiedLabel: null,
+          severalPerDate: true,
+          backfillListedDates: true,
+          parserVersion: 1,
+          listDates: () => Promise.resolve(['2026-06-02', '2026-11-03']),
+          fetchDate: (_ctx, date) => {
+            fetchedDates.push(date);
+            return Promise.resolve(null);
+          },
+          parse: () => Promise.resolve([]),
+        },
+      ],
+    });
+    expect(fetchedDates).toEqual(['2026-06-02', '2026-11-03']);
   });
 });
