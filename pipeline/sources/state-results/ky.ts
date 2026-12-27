@@ -415,6 +415,12 @@ type ActiveTable = {
   totals: number[] | null;
 };
 
+/** The open table when one of these counties stands in it already. */
+const tableWithCounties = (
+  open: ActiveTable | null,
+  labels: readonly string[],
+): ActiveTable | null => (open && labels.some((label) => open.counties.has(label)) ? open : null);
+
 export type KyParsedPdf = {
   readonly official: boolean;
   readonly tallies: readonly ContestTally[];
@@ -1780,7 +1786,7 @@ function comparedVotes(
   const sheet = tally.candidates
     .filter((c) => !c.writeIn)
     .map((c) => ({ votes: c.votes, words: nameWords(c.name) }));
-  let sums: ComparedVotes | null = null;
+  const sums = { certified: 0, sheet: 0, difference: 0 };
   for (const candidate of sheet) {
     const best = Math.max(0, ...named.map((row) => sharedWords(candidate.words, row.words)));
     if (best === 0) continue;
@@ -1799,13 +1805,12 @@ function comparedVotes(
       .map((row) => row.votes)
       .sort((a, b) => Math.abs(a - candidate.votes) - Math.abs(b - candidate.votes))[0];
     if (votes === undefined || votes === 0 || candidate.votes === 0) continue;
-    sums = {
-      certified: (sums?.certified ?? 0) + votes,
-      sheet: (sums?.sheet ?? 0) + candidate.votes,
-      difference: (sums?.difference ?? 0) + Math.abs(votes - candidate.votes),
-    };
+    sums.certified += votes;
+    sums.sheet += candidate.votes;
+    sums.difference += Math.abs(votes - candidate.votes);
   }
-  return sums;
+  // Only votes above 0 are added.
+  return sums.sheet === 0 ? null : sums;
 }
 
 function overTolerance(races: readonly ComparedVotes[]): boolean {
@@ -2273,11 +2278,10 @@ export async function parseKyPdf(
       }
 
       // The next columns of a table too wide for one page: its counties stand there again.
-      const open: ActiveTable | null = active;
-      const columnsBefore: ActiveTable | null =
-        open !== null && seg.rows.some(({ row }) => !row.isTotal && open.counties.has(row.label))
-          ? open
-          : null;
+      const columnsBefore = tableWithCounties(
+        active,
+        seg.rows.filter(({ row }) => !row.isTotal).map(({ row }) => row.label),
+      );
       const startsNew =
         active === null ||
         columnsBefore !== null ||
