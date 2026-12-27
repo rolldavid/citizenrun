@@ -21,6 +21,7 @@ import {
   discoverEditionUrl,
   evaluateCountyDirectoryRefreshSchedule,
   excelSerialToIso,
+  extractCsvLines,
   extractHtmlLines,
   extractPdfTextLines,
   matchCountyBodyToCensusUnit,
@@ -110,7 +111,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 148 county lists across 16 states with unique keys and 1-line reader export', () => {
+  it('loads all 178 county lists across 16 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -122,13 +123,13 @@ describe('county-local-directories register and reader wiring', () => {
     const ilEntries = countyLocalDirectories('IL');
     const mnEntries = countyLocalDirectories('MN');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(148);
+    expect(allEntries).toHaveLength(178);
     expect(caEntries).toHaveLength(10);
     expect(wiEntries).toHaveLength(32);
     expect(nyEntries).toHaveLength(33);
     expect(miEntries).toHaveLength(16);
     expect(ilEntries).toHaveLength(14);
-    expect(mnEntries).toHaveLength(17);
+    expect(mnEntries).toHaveLength(47);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(6);
     expect(orEntries).toHaveLength(2);
@@ -164,8 +165,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(txEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('tx-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(148);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(148);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(178);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(178);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -190,7 +191,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
 
     const mnReaders = countyLocalDirectoryReaders('MN');
-    expect(mnReaders).toHaveLength(17);
+    expect(mnReaders).toHaveLength(47);
     expect(mnReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mn-')));
 
     const nyReaders = countyLocalDirectoryReaders('NY');
@@ -3391,6 +3392,136 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Numedal Township', 'Clerk', 'Victor Alvarez'],
       ['Numedal Township', 'Treasurer', 'Elena Brooks'],
     ]);
+  });
+
+  it('enforces Minnesota 2027 city handover, excludes appointed city clerks (Crow Wing), caps cities at 5 seats, and parses Jackson CSV and Itasca split-name sheets', () => {
+    const crowWing = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-crow-wing-cities-directory',
+    );
+    const jackson = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-jackson-local-directory',
+    );
+    const itascaCities = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-itasca-cities-directory',
+    );
+    if (!crowWing || !jackson || !itascaCities) {
+      throw new Error('missing MN directory entries');
+    }
+
+    // 1. Crow Wing 2026 city list is deferred before 2027-01-05 and refused even after 2027-01-05.
+    const crowWingPre = parseCountyLocalDirectory({
+      entry: crowWing,
+      lines: ['City of Baxter', 'Mayor: Alice Carter', 'Council Member: Brian Lopez'],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-04',
+    });
+    expect(crowWingPre.diagnostics.heldFutureEdition).toBe(true);
+    expect(crowWingPre.rows).toHaveLength(0);
+
+    const crowWing2026AfterHandover = parseCountyLocalDirectory({
+      entry: crowWing,
+      lines: ['City of Baxter', 'Mayor: Alice Carter', 'Council Member: Brian Lopez'],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-10',
+    });
+    expect(crowWing2026AfterHandover.diagnostics.refusedPreElectionEdition).toBe(true);
+    expect(crowWing2026AfterHandover.rows).toHaveLength(0);
+
+    // 2. Post-2027-01-04 Crow Wing edition admits mayor + 4 council (5 seats) and excludes clerks!
+    const crowWing2027Entry = { ...crowWing, edition_date: '2027-01-15' };
+    const crowWing2027 = parseCountyLocalDirectory({
+      entry: crowWing2027Entry,
+      lines: [
+        'City of Nisswa',
+        'Mayor: Alice Carter',
+        'Council Member: Brian Lopez',
+        'Council Member: Clara Nguyen',
+        'Council Member: David Patel',
+        'Council Member: Elena Rivera',
+        'City Clerk: Appointed ClerkName',
+        'Clerk-Treasurer: Appointed ClerkTreas',
+        'City Administrator: Appointed AdminName',
+      ],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(crowWing2027.diagnostics.guardFailed).toBe(false);
+    expect(crowWing2027.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Mayor', 'Alice Carter'],
+      ['Councilmember', 'Brian Lopez'],
+      ['Councilmember', 'Clara Nguyen'],
+      ['Councilmember', 'David Patel'],
+      ['Councilmember', 'Elena Rivera'],
+    ]);
+
+    // 3. Over-seat Minnesota city (mayor + 5 council = 6 > 5) fails closed!
+    const crowWingOverSeat = parseCountyLocalDirectory({
+      entry: crowWing2027Entry,
+      lines: [
+        'City of Nisswa',
+        'Mayor: Alice Carter',
+        'Council Member: Brian Lopez',
+        'Council Member: Clara Nguyen',
+        'Council Member: David Patel',
+        'Council Member: Elena Rivera',
+        'Council Member: Frank Extra',
+      ],
+      sourceUrl: crowWing.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(crowWingOverSeat.diagnostics.guardFailed).toBe(true);
+    expect(crowWingOverSeat.diagnostics.overSeatBodies).toHaveLength(1);
+    expect(crowWingOverSeat.rows).toHaveLength(0);
+
+    // 4. Jackson CSV drops contact columns, strips appointed rows, parses townships now, and holds pre-2027 cities.
+    const csvLines = extractCsvLines(
+      [
+        'Unit,Office,First Name,Last Name,Term End,Address,Phone,Email,Appointed',
+        'Alba Township,Chair,Owen,Carter,2028,100 Main St,507-555-0101,owen@example.invalid,No',
+        'Alba Township,Clerk,Hannah,Brooks,2027,200 Oak Rd,507-555-0102,hannah@example.invalid,No',
+        'Alba Township,Treasurer,Skipped,Appointed,2027,300 Pine St,507-555-0103,skip@example.invalid,Yes',
+        'City of Heron Lake,Mayor,Stale,CityMayor,2026,400 Elm St,507-555-0104,mayor@example.invalid,No',
+      ].join('\n'),
+    );
+    expect(csvLines.every((l) => !/Main St|507-555|example\.invalid/iu.test(l))).toBe(true);
+    const jacksonParsed = parseCountyLocalDirectory({
+      entry: jackson,
+      lines: csvLines,
+      sourceUrl: jackson.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(jacksonParsed.diagnostics.guardFailed).toBe(false);
+    expect(jacksonParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(jacksonParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Alba', 'Town Board Chair', 'Owen Carter'],
+      ['Alba', 'Clerk', 'Hannah Brooks'],
+    ]);
+
+    // 5. Itasca Cities split First/Last name sheet parses mayor + council after 2027 handover while excluding clerks.
+    const itascaLines = extractCsvLines(
+      [
+        'City,Title,First Name,Last Name,Address,Phone,Term',
+        'City of Cohasset,Mayor,Grace,Kim,123 River Rd,218-555-0150,2028',
+        'City of Cohasset,Council Member,Devon,Reid,456 Lake Dr,218-555-0151,2030',
+        'City of Cohasset,City Clerk,Ignored,Clerk,789 Pine Ave,218-555-0152,2028',
+      ].join('\n'),
+    );
+    const itasca2027 = parseCountyLocalDirectory({
+      entry: { ...itascaCities, edition_date: '2027-01-15' },
+      lines: itascaLines,
+      sourceUrl: itascaCities.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(itasca2027.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Cohasset', 'Mayor', 'Grace Kim'],
+      ['Cohasset', 'Councilmember', 'Devon Reid'],
+    ]);
+
+    // 6. Verify no duplicate entries for counties handled separately (Mille Lacs, Kanabec, Watonwan, Dodge, Goodhue).
+    const mnCounties = new Set(countyLocalDirectories('MN').map((e) => e.county));
+    for (const excluded of ['Mille Lacs', 'Kanabec', 'Watonwan', 'Dodge', 'Goodhue']) {
+      expect(mnCounties.has(excluded)).toBe(false);
+    }
   });
 
   it('registers the complete Langlade WI URL with closing parenthesis and enforces WI turnover holds', () => {

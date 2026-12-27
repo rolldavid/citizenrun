@@ -3577,7 +3577,7 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 148 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 178 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -3588,13 +3588,13 @@ describe('data/county-local-directories.yaml', () => {
     const mi = byState('MI');
     const il = byState('IL');
     const mn = byState('MN');
-    expect(entries).toHaveLength(148);
+    expect(entries).toHaveLength(178);
     expect(ca).toHaveLength(10);
     expect(wi).toHaveLength(32);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(16);
     expect(il).toHaveLength(14);
-    expect(mn).toHaveLength(17);
+    expect(mn).toHaveLength(47);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(2);
@@ -3605,7 +3605,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(148);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(178);
     expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
@@ -3620,8 +3620,36 @@ describe('data/county-local-directories.yaml', () => {
     });
     expect(mn.find((entry) => entry.county === 'Martin')?.edition_date).toBe('2027');
     expect(
-      mn.filter((entry) => entry.effective_from === '2027-01-05').map((e) => e.county),
-    ).toEqual(['Cottonwood', 'Swift']);
+      mn.filter((entry) => entry.effective_from === '2027-01-05').map((e) => e.directory),
+    ).toEqual([
+      'mn-cottonwood-local-directory',
+      'mn-swift-local-directory',
+      'mn-itasca-cities-directory',
+      'mn-chippewa-cities-directory',
+      'mn-rock-cities-directory',
+      'mn-crow-wing-cities-directory',
+      'mn-freeborn-cities-directory',
+      'mn-clay-cities-directory',
+      'mn-mower-cities-directory',
+      'mn-morrison-cities-directory',
+      'mn-stevens-cities-directory',
+      'mn-fillmore-cities-directory',
+      'mn-polk-cities-directory',
+      'mn-kandiyohi-cities-directory',
+    ]);
+    expect(
+      mn
+        .filter((entry) => entry.expected_kinds.includes('township'))
+        .every((entry) => entry.turnover_hold_on === '2027-03-09'),
+    ).toBe(true);
+    expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
+      'Otter Tail',
+      'Aitkin',
+      'McLeod',
+      'Grant',
+      'Todd',
+      'Stearns',
+    ]);
     expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
       'Alcona',
       'Cass',

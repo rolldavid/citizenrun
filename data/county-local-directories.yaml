@@ -6558,3 +6558,1247 @@
   column_split: false
   name_order: first_last
   notes: Winona County June 2026 Local Officials tabular PDF covering 19 townships; pre-2027 cities held until post-handover edition.
+
+- directory: mn-itasca-townships-directory
+  state: MN
+  county: Itasca
+  county_geoid: '27061'
+  publisher: Itasca County Auditor-Treasurer
+  landing_url: https://www.itascacountymn.gov/DocumentCenter/View/12319/Township-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.itascacountymn.gov/DocumentCenter/View/12319/Township-Officials
+    pick: direct
+  format: xlsx
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Itasca County Township Officials XLSX covering 39 townships; converts Excel serial dates, drops appointed rows and contact columns, and holds on 2027-03-09.
+
+- directory: mn-itasca-cities-directory
+  state: MN
+  county: Itasca
+  county_geoid: '27061'
+  publisher: Itasca County Auditor-Treasurer
+  landing_url: https://www.itascacountymn.gov/DocumentCenter/View/10596/City-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.itascacountymn.gov/DocumentCenter/View/10596/City-Officials
+    pick: direct
+  format: xlsx
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-05-05'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Itasca County City Officials XLSX with split first and last name columns; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-otter-tail-townships-directory
+  state: MN
+  county: Otter Tail
+  county_geoid: '27111'
+  publisher: Otter Tail County Auditor-Treasurer
+  landing_url: https://ottertailcounty.gov/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ottertailcounty.gov/townships/
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - road supervisor
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Otter Tail County multi-page township directory covering 62 townships; strips home addresses, phones, and emails in memory and holds on 2027-03-09.
+
+- directory: mn-steele-local-directory
+  state: MN
+  county: Steele
+  county_geoid: '27147'
+  publisher: Steele County Auditor
+  landing_url: https://www.steelecountymn.gov/Documents/Your%20Government/Township%20Officials/26TWPOFF.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.steelecountymn.gov/Documents/Your%20Government/Township%20Officials/26TWPOFF.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-03-18'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Steele County 2026 Township and City Officials PDF covering 13 townships; pre-2027 cities held until a post-2027-01-04 edition.
+
+- directory: mn-chippewa-local-directory
+  state: MN
+  county: Chippewa
+  county_geoid: '27023'
+  publisher: Chippewa County Auditor-Treasurer
+  landing_url: https://www.chippewacountymn.gov/DocumentCenter/View/4462/2026-Town-Board-List
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.chippewacountymn.gov/DocumentCenter/View/4462/2026-Town-Board-List
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-12-15'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Chippewa County December 2026 Town Board List PDF covering 16 townships; drops appointed flags and contact columns and holds on 2027-03-09.
+
+- directory: mn-chippewa-cities-directory
+  state: MN
+  county: Chippewa
+  county_geoid: '27023'
+  publisher: Chippewa County Auditor-Treasurer
+  landing_url: https://www.chippewacountymn.gov/DocumentCenter/View/3993/2025-City-List
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.chippewacountymn.gov/DocumentCenter/View/3993/2025-City-List
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2025-10-28'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Chippewa County City List PDF; deferred until a post-2027-01-04 edition is posted, mayor and council only (clerks excluded).
+
+- directory: mn-jackson-local-directory
+  state: MN
+  county: Jackson
+  county_geoid: '27063'
+  publisher: Jackson County Auditor-Treasurer
+  landing_url: https://docs.google.com/spreadsheets/d/1_OmJyIYfkh7a9JnR93rLdpzAoWAqPuUJ5WXIRVq0XVY/export?format=csv
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://docs.google.com/spreadsheets/d/1_OmJyIYfkh7a9JnR93rLdpzAoWAqPuUJ5WXIRVq0XVY/export?format=csv
+    pick: direct
+  format: csv
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Jackson County Township and City Officers CSV sheet covering 14 townships; pre-2027 cities held until a post-2027-01-04 edition.
+
+- directory: mn-le-sueur-local-directory
+  state: MN
+  county: Le Sueur
+  county_geoid: '27079'
+  publisher: Le Sueur County Auditor-Treasurer
+  landing_url: https://www.lesueurcounty.gov/DocumentCenter/View/7904
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lesueurcounty.gov/DocumentCenter/View/7904
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-11-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Le Sueur County 2026 Township Officers PDF covering 14 townships; strips contact columns and holds on 2027-03-09.
+
+- directory: mn-renville-local-directory
+  state: MN
+  county: Renville
+  county_geoid: '27129'
+  publisher: Renville County Auditor-Treasurer
+  landing_url: https://www.renvillecountymn.gov/vidoc/city-and-township-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.renvillecountymn.gov/vidoc/city-and-township-officials/
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-09-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Renville County City and Township Officials tabular PDF; townships active through 2027-03-09, pre-2027 cities held until post-2027-01-04 edition.
+
+- directory: mn-pipestone-local-directory
+  state: MN
+  county: Pipestone
+  county_geoid: '27117'
+  publisher: Pipestone County Auditor-Treasurer
+  landing_url: https://cms3.revize.com/revize/pipestonecomn/Document%20Center/Government/Department/Auditor/2026Officerstownship-city.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms3.revize.com/revize/pipestonecomn/Document%20Center/Government/Department/Auditor/2026Officerstownship-city.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-04-09'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: true
+  name_order: first_last
+  notes: Pipestone County two-column 2026 Township and City Officers PDF covering 12 townships; pre-2027 cities held until post-2027-01-04 edition.
+
+- directory: mn-kittson-local-directory
+  state: MN
+  county: Kittson
+  county_geoid: '27069'
+  publisher: Kittson County Auditor-Treasurer
+  landing_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+    pick: direct
+  format: xlsx
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2024'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Kittson County 2024 Twp-City List XLSX; keeps only township rows with continuing terms past read date and holds pre-2027 cities.
+
+- directory: mn-lincoln-local-directory
+  state: MN
+  county: Lincoln
+  county_geoid: '27081'
+  publisher: Lincoln County Auditor-Treasurer
+  landing_url: https://cms2.revize.com/revize/lincolncountymn/Documents/Tourism/Township%20Board%20Listing.pdf?t=202504291635150
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/lincolncountymn/Documents/Tourism/Township%20Board%20Listing.pdf?t=202504291635150
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2025-03-18'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Lincoln County March 2025 Township Board Listing PDF covering 15 townships; drops expired 2026 terms and holds on 2027-03-09.
+
+- directory: mn-red-lake-local-directory
+  state: MN
+  county: Red Lake
+  county_geoid: '27125'
+  publisher: Red Lake County Auditor
+  landing_url: https://www.redlakecounty.gov/Documents/Government/Township%20Officers%202025.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.redlakecounty.gov/Documents/Government/Township%20Officers%202025.xlsx
+    pick: direct
+  format: xlsx
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2025'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Red Lake County 2025 Township Officers XLSX covering 13 townships; keeps only continuing terms, drops contact columns, and holds pre-2027 cities.
+
+- directory: mn-traverse-local-directory
+  state: MN
+  county: Traverse
+  county_geoid: '27155'
+  publisher: Traverse County Auditor-Treasurer
+  landing_url: https://traversecountymn.gov/wp-content/uploads/2026/03/Township-Officers-3.2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://traversecountymn.gov/wp-content/uploads/2026/03/Township-Officers-3.2026.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-03-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: true
+  name_order: first_last
+  notes: Traverse County two-column March 2026 Township Officers PDF covering 15 townships; drops expired 2026 terms after handover and holds on 2027-03-09.
+
+- directory: mn-rock-local-directory
+  state: MN
+  county: Rock
+  county_geoid: '27133'
+  publisher: Rock County Auditor-Treasurer
+  landing_url: https://cms9files1.revize.com/rockcountymnnew/Document%20Center/Department%20Directory/Auditor%20Treasurer/TOWNSHIP%20OFFICIALS%20-%2001-07-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms9files1.revize.com/rockcountymnnew/Document%20Center/Department%20Directory/Auditor%20Treasurer/TOWNSHIP%20OFFICIALS%20-%2001-07-2026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-01-07'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Rock County January 2026 Township Officials one-column-per-office tabular PDF covering 12 townships; drops appointed flags and holds on 2027-03-09.
+
+- directory: mn-rock-cities-directory
+  state: MN
+  county: Rock
+  county_geoid: '27133'
+  publisher: Rock County Auditor-Treasurer
+  landing_url: https://cms9files1.revize.com/rockcountymnnew/CITY%20OFFICIALS%20-%2004-15-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms9files1.revize.com/rockcountymnnew/CITY%20OFFICIALS%20-%2004-15-2025.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2025-04-15'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: true
+  name_order: first_last
+  notes: Rock County City Officials two-column PDF; deferred until a post-2027-01-04 edition is posted, mayor and council only (clerks excluded).
+
+- directory: mn-crow-wing-cities-directory
+  state: MN
+  county: Crow Wing
+  county_geoid: '27035'
+  publisher: Crow Wing County Auditor-Treasurer
+  landing_url: https://www.crowwing.gov/DocumentCenter/View/23740
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crowwing.gov/DocumentCenter/View/23740
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-20'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Crow Wing County City Officials PDF covering 18 cities (83 elected mayor and council seats when appointed clerks are excluded); deferred until post-2027-01-04 edition.
+
+- directory: mn-freeborn-cities-directory
+  state: MN
+  county: Freeborn
+  county_geoid: '27047'
+  publisher: Freeborn County Auditor-Treasurer
+  landing_url: https://www.freeborncountymn.gov/DocumentCenter/View/9143/City-Officers-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.freeborncountymn.gov/DocumentCenter/View/9143/City-Officers-2026
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-06-29'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Freeborn County City Officers PDF covering 14 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-clay-cities-directory
+  state: MN
+  county: Clay
+  county_geoid: '27027'
+  publisher: Clay County Auditor-Treasurer
+  landing_url: https://claycountymn.gov/144/Cities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://claycountymn.gov/144/Cities
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Clay County Cities HTML directory covering 11 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-mower-cities-directory
+  state: MN
+  county: Mower
+  county_geoid: '27099'
+  publisher: Mower County Auditor-Treasurer
+  landing_url: https://www.mowercountymn.gov/DocumentCenter/View/5253/City-Officials-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mowercountymn.gov/DocumentCenter/View/5253/City-Officials-2026
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-09-29'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Mower County City Officials PDF covering 14 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-morrison-cities-directory
+  state: MN
+  county: Morrison
+  county_geoid: '27097'
+  publisher: Morrison County Auditor-Treasurer
+  landing_url: https://www.morrisoncountymn.gov/DocumentCenter/View/1146/2026-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.morrisoncountymn.gov/DocumentCenter/View/1146/2026-Elected-Officials
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - sewer district
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Morrison County Elected Officials PDF city section covering 16 cities (excludes sewer district board and appointed clerks); deferred until post-2027-01-04 edition.
+
+- directory: mn-stevens-cities-directory
+  state: MN
+  county: Stevens
+  county_geoid: '27149'
+  publisher: Stevens County Auditor-Treasurer
+  landing_url: https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Stevens County Township and City Officers PDF city section covering 5 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-fillmore-cities-directory
+  state: MN
+  county: Fillmore
+  county_geoid: '27045'
+  publisher: Fillmore County Auditor-Treasurer
+  landing_url: https://www.co.fillmore.mn.us/CITY%20OFFICIALS%202026.pdf?t=202602191344530
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.fillmore.mn.us/CITY%20OFFICIALS%202026.pdf?t=202602191344530
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-02-19'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: true
+  name_order: first_last
+  notes: Fillmore County two-column City Officials PDF covering 13 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-polk-cities-directory
+  state: MN
+  county: Polk
+  county_geoid: '27119'
+  publisher: Polk County Auditor-Treasurer
+  landing_url: https://www.polkcountymn.gov/DocumentCenter/View/3713/City-Officials-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.polkcountymn.gov/DocumentCenter/View/3713/City-Officials-2026
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-07-02'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Polk County City Officials PDF covering 15 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-kandiyohi-cities-directory
+  state: MN
+  county: Kandiyohi
+  county_geoid: '27067'
+  publisher: Kandiyohi County Administrator
+  landing_url: https://www.kcmn.us/departments/administrator/city_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.kcmn.us/departments/administrator/city_officials.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - city clerk
+    - clerk-treasurer
+    - administrator
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Kandiyohi County City Officials HTML directory covering 12 cities; deferred until post-2027-01-04 edition, mayor and council only (clerks excluded).
+
+- directory: mn-aitkin-townships-directory
+  state: MN
+  county: Aitkin
+  county_geoid: '27001'
+  publisher: Aitkin County Auditor
+  landing_url: https://www.aitkincountymn.gov/towns/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.aitkincountymn.gov/towns/
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Aitkin County per-township pages (40 townships total; reads the 14 March-election towns only, drops hidden emails and home addresses, holds on 2027-03-09).
+
+- directory: mn-mcleod-townships-directory
+  state: MN
+  county: McLeod
+  county_geoid: '27085'
+  publisher: McLeod County Administration
+  landing_url: https://www.mcleodcountymn.gov/departments/administration/county_directory/township_offices.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mcleodcountymn.gov/departments/administration/county_directory/township_offices.php
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: McLeod County per-township directory pages (14 townships total; reads the 7 March-election towns with Supervisor A/B/C seat letters, strips contact details, holds on 2027-03-09).
+
+- directory: mn-grant-townships-directory
+  state: MN
+  county: Grant
+  county_geoid: '27051'
+  publisher: Grant County Auditor
+  landing_url: https://www.grantcountymn.gov/580/County-Township-Boards
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.grantcountymn.gov/580/County-Township-Boards
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Grant County per-township board pages (16 townships total; reads the 4 March-election towns with Supervisor A/B/C seats, strips contact details, holds on 2027-03-09).
+
+- directory: mn-todd-townships-directory
+  state: MN
+  county: Todd
+  county_geoid: '27153'
+  publisher: Todd County Auditor-Treasurer
+  landing_url: https://www.toddcountymn.gov/about_us/cities_townships/townships/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.toddcountymn.gov/about_us/cities_townships/townships/index.php
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Todd County per-township pages (28 townships total; reads the 21 March-election towns for Town Board Chair and Clerk only, strips contact details, holds on 2027-03-09).
+
+- directory: mn-stearns-townships-directory
+  state: MN
+  county: Stearns
+  county_geoid: '27145'
+  publisher: Stearns County Auditor-Treasurer
+  landing_url: https://www.stearnscountymn.gov/sitemap.xml
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.stearnscountymn.gov/sitemap.xml
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Stearns County sitemap-discovered township pages (reads only pages modified since 2025 for March-election towns, explicitly skipping the 21 stale 2023 pages; strips contact details and holds on 2027-03-09).

@@ -35,6 +35,7 @@ import {
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
+import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import {
   directoryRow,
   holderName,
@@ -200,6 +201,36 @@ export const SOURCE_IDS = [
   'mn-waseca-local-directory',
   'mn-wilkin-local-directory',
   'mn-winona-local-directory',
+  'mn-itasca-townships-directory',
+  'mn-itasca-cities-directory',
+  'mn-otter-tail-townships-directory',
+  'mn-steele-local-directory',
+  'mn-chippewa-local-directory',
+  'mn-chippewa-cities-directory',
+  'mn-jackson-local-directory',
+  'mn-le-sueur-local-directory',
+  'mn-renville-local-directory',
+  'mn-pipestone-local-directory',
+  'mn-kittson-local-directory',
+  'mn-lincoln-local-directory',
+  'mn-red-lake-local-directory',
+  'mn-traverse-local-directory',
+  'mn-rock-local-directory',
+  'mn-rock-cities-directory',
+  'mn-crow-wing-cities-directory',
+  'mn-freeborn-cities-directory',
+  'mn-clay-cities-directory',
+  'mn-mower-cities-directory',
+  'mn-morrison-cities-directory',
+  'mn-stevens-cities-directory',
+  'mn-fillmore-cities-directory',
+  'mn-polk-cities-directory',
+  'mn-kandiyohi-cities-directory',
+  'mn-aitkin-townships-directory',
+  'mn-mcleod-townships-directory',
+  'mn-grant-townships-directory',
+  'mn-todd-townships-directory',
+  'mn-stearns-townships-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -1248,6 +1279,9 @@ export function classifyOfficeHeading(
   }
 
   if (/^(?:town|village|city|borough|township)?\s*clerk\s*[-/]\s*treasurer$/iu.test(text)) {
+    if (state?.toUpperCase() === 'MN' && unitKind === 'city') {
+      return { kind: 'closed', reason: text };
+    }
     return { kind: 'elected', officeTitle: 'Clerk-Treasurer', bodyName: null, seat, role: null };
   }
   if (
@@ -1255,9 +1289,15 @@ export function classifyOfficeHeading(
       text,
     )
   ) {
+    if (state?.toUpperCase() === 'MN' && unitKind === 'city') {
+      return { kind: 'closed', reason: text };
+    }
     return { kind: 'elected', officeTitle: 'Clerk', bodyName: null, seat, role: null };
   }
   if (/^(?:town|village|city|borough|township)?\s*treasurer$/iu.test(text)) {
+    if (state?.toUpperCase() === 'MN' && unitKind === 'city') {
+      return { kind: 'closed', reason: text };
+    }
     return { kind: 'elected', officeTitle: 'Treasurer', bodyName: null, seat, role: null };
   }
   if (
@@ -1617,6 +1657,11 @@ export function evaluateCountyDirectoryGuards(input: {
     string,
     { readonly unitName: string; readonly names: Set<string> }
   >();
+  // Minn. Stat. 412.02 / 412.572: Standard Plan Minnesota cities elect 1 Mayor + 4 Councilmembers (5 total).
+  const mnCityBoardMembers = new Map<
+    string,
+    { readonly unitName: string; readonly names: Set<string>; readonly mayors: Set<string> }
+  >();
   for (const row of rows) {
     if (row.holder === null || row.officeTitle === null) continue;
     const normUnit = normalizePlaceKey(row.unit.name);
@@ -1643,6 +1688,26 @@ export function evaluateCountyDirectoryGuards(input: {
       };
       board.names.add(row.holder.full.toLowerCase());
       wiTownBoardMembers.set(normUnit, board);
+    }
+
+    if (
+      state === 'MN' &&
+      row.unit.kind === 'city' &&
+      (row.officeTitle === 'Mayor' ||
+        row.officeTitle === 'Councilmember' ||
+        row.officeTitle === 'Alderperson' ||
+        row.bodyName === 'City Council')
+    ) {
+      const cityBoard = mnCityBoardMembers.get(normUnit) ?? {
+        unitName: row.unit.name,
+        names: new Set<string>(),
+        mayors: new Set<string>(),
+      };
+      cityBoard.names.add(row.holder.full.toLowerCase());
+      if (row.officeTitle === 'Mayor') {
+        cityBoard.mayors.add(row.holder.full.toLowerCase());
+      }
+      mnCityBoardMembers.set(normUnit, cityBoard);
     }
   }
 
@@ -1687,6 +1752,30 @@ export function evaluateCountyDirectoryGuards(input: {
         officeTitle: 'Town Board',
         count: board.names.size,
         maxSeats,
+      });
+    }
+  }
+
+  for (const [normUnit, cityBoard] of mnCityBoardMembers) {
+    const mayorLimit = seatLimits?.get(`${normUnit}|mayor`) ?? 1;
+    if (cityBoard.mayors.size > mayorLimit) {
+      overSeatBodies.push({
+        unitName: cityBoard.unitName,
+        unitKind: 'city',
+        officeTitle: 'Mayor',
+        count: cityBoard.mayors.size,
+        maxSeats: mayorLimit,
+      });
+    }
+    const maxCitySeats =
+      seatLimits?.get(`${normUnit}|city council`) ?? seatLimits?.get(normUnit) ?? 5;
+    if (cityBoard.names.size > maxCitySeats) {
+      overSeatBodies.push({
+        unitName: cityBoard.unitName,
+        unitKind: 'city',
+        officeTitle: 'City Council',
+        count: cityBoard.names.size,
+        maxSeats: maxCitySeats,
       });
     }
   }
@@ -2078,14 +2167,15 @@ export function parseCountyLocalDirectory(
     (editionIso === null || editionIso < turnoverHoldOn);
 
   // Minnesota city terms turn over on the first Monday in January (2027-01-04): take city rows
-  // only from post-handover / 2027+ editions once the 2027 handover date has arrived.
+  // only from editions made after 2027-01-04 (or 2027+ annual editions) once 2027-01-05 arrives.
   const mnCityHandoverOn = '2027-01-04';
+  const mnCityEffectiveOn = '2027-01-05';
   const isMnPostHandoverEdition =
     editionDate !== null &&
     ((/^\d{4}$/u.test(editionDate) && Number(editionDate) >= 2027) ||
-      (editionIso !== null && editionIso >= mnCityHandoverOn));
+      (editionIso !== null && editionIso > mnCityHandoverOn));
   const mnCityHoldActive =
-    entry.state === 'MN' && (!isMnPostHandoverEdition || readOn < mnCityHandoverOn);
+    entry.state === 'MN' && (!isMnPostHandoverEdition || readOn < mnCityEffectiveOn);
 
   const { placeNames, expectedPlaces: censusPlaces } = buildCountyPlaceIndex(
     entry,
@@ -3322,9 +3412,128 @@ export function extractPdfTextLines(
 }
 
 const XLSX_CONTACT_HEADER_RE =
-  /\b(?:address|street|mailing|zip|phone|tel|cell|fax|email|e-mail|voter\s*(?:id|no\.?|#|number))\b/iu;
+  /\b(?:address|street|mailing|zip|phone|tel|cell|fax|email|e-mail|voter\s*(?:id|no\.?|#|number)|city\/?state|state\/?zip|home\s*city)\b/iu;
 
 const XLSX_DATE_HEADER_RE = /\b(?:term|expir|end|thru|through|date)\b/iu;
+
+type SheetColumnMap = {
+  readonly dropCols: ReadonlySet<number>;
+  readonly dateCols: ReadonlySet<number>;
+  readonly unitCol: number;
+  readonly officeCol: number;
+  readonly nameCol: number;
+  readonly firstNameCol: number;
+  readonly lastNameCol: number;
+  readonly termCol: number;
+  readonly appointedCol: number;
+};
+
+function buildSheetColumnMap(headers: readonly string[]): SheetColumnMap {
+  const dropCols = new Set<number>();
+  const dateCols = new Set<number>();
+  let unitCol = -1;
+  let officeCol = -1;
+  let nameCol = -1;
+  let firstNameCol = -1;
+  let lastNameCol = -1;
+  let termCol = -1;
+  let appointedCol = -1;
+
+  headers.forEach((rawHeader, idx) => {
+    const header = words(rawHeader).toLowerCase();
+    if (XLSX_CONTACT_HEADER_RE.test(header)) {
+      dropCols.add(idx);
+      return;
+    }
+    if (XLSX_DATE_HEADER_RE.test(header)) {
+      dateCols.add(idx);
+      if (termCol < 0) termCol = idx;
+    }
+    if (
+      unitCol < 0 &&
+      /^(?:township|town|city|municipality|city\/?township|township\/?city|jurisdiction|unit|entity|place|local\s+unit)$/iu.test(
+        header,
+      )
+    ) {
+      unitCol = idx;
+    } else if (
+      officeCol < 0 &&
+      /^(?:office|title|position|role|office\s+title|elected\s+office)$/iu.test(header)
+    ) {
+      officeCol = idx;
+    } else if (firstNameCol < 0 && /^(?:first\s*name|fname|first)$/iu.test(header)) {
+      firstNameCol = idx;
+    } else if (lastNameCol < 0 && /^(?:last\s*name|lname|last|surname)$/iu.test(header)) {
+      lastNameCol = idx;
+    } else if (
+      nameCol < 0 &&
+      /^(?:name|full\s*name|official|officer|incumbent|member|holder)$/iu.test(header)
+    ) {
+      nameCol = idx;
+    } else if (
+      appointedCol < 0 &&
+      /\b(?:appointed|appt|elected\s*\/\s*appointed|selection|status)\b/iu.test(header)
+    ) {
+      appointedCol = idx;
+    }
+  });
+
+  return {
+    dropCols,
+    dateCols,
+    unitCol,
+    officeCol,
+    nameCol,
+    firstNameCol,
+    lastNameCol,
+    termCol,
+    appointedCol,
+  };
+}
+
+function formatStructuredSheetRow(cells: readonly string[], colMap: SheetColumnMap): string | null {
+  const isAppointedRow =
+    colMap.appointedCol >= 0 &&
+    /\b(?:yes|true|appointed|appt\.?)\b/iu.test(cells[colMap.appointedCol] ?? '');
+
+  if (
+    colMap.unitCol >= 0 &&
+    colMap.officeCol >= 0 &&
+    (colMap.nameCol >= 0 || (colMap.firstNameCol >= 0 && colMap.lastNameCol >= 0))
+  ) {
+    const unit = words(cells[colMap.unitCol] ?? '');
+    const office = words(cells[colMap.officeCol] ?? '');
+    const holder =
+      colMap.firstNameCol >= 0 && colMap.lastNameCol >= 0
+        ? words(`${cells[colMap.firstNameCol] ?? ''} ${cells[colMap.lastNameCol] ?? ''}`)
+        : words(cells[colMap.nameCol] ?? '');
+    if (unit === '' && office === '' && holder === '') return null;
+    if (isAppointedRow) return null;
+    const term = colMap.termCol >= 0 ? words(cells[colMap.termCol] ?? '') : '';
+    return term !== ''
+      ? [unit, office, holder, term].join(' | ')
+      : [unit, office, holder].join(' | ');
+  }
+
+  const kept: string[] = [];
+  for (let idx = 0; idx < cells.length; idx++) {
+    if (colMap.dropCols.has(idx)) continue;
+    if (colMap.firstNameCol >= 0 && colMap.lastNameCol >= 0) {
+      if (idx === colMap.firstNameCol) {
+        kept.push(words(`${cells[colMap.firstNameCol] ?? ''} ${cells[colMap.lastNameCol] ?? ''}`));
+        continue;
+      }
+      if (idx === colMap.lastNameCol) continue;
+    }
+    if (idx === colMap.appointedCol) {
+      if (isAppointedRow) return null;
+      continue;
+    }
+    kept.push(words(cells[idx] ?? ''));
+  }
+  while (kept.length > 0 && kept.at(-1) === '') kept.pop();
+  return kept.some((c) => c !== '') ? kept.join(' | ') : null;
+}
 
 /** Converts an Excel serial day number (1900 date system) into an ISO `YYYY-MM-DD` date. */
 export function excelSerialToIso(serial: number): string | null {
@@ -3344,48 +3553,108 @@ function isZipBytes(bytes: Uint8Array): boolean {
   );
 }
 
-/** Extracts pipe-delimited tabular lines from an XLSX workbook, stripping contact columns and converting Excel serial dates. */
+/**
+ * Extracts pipe-delimited tabular lines from an XLSX workbook, stripping contact columns in
+ * memory, merging split First/Last name columns, dropping appointed flags, and converting Excel
+ * serial day numbers to ISO dates.
+ */
 export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
   const lines: string[] = [];
   let currentSheet: string | null = null;
-  let dropCols = new Set<number>();
-  let dateCols = new Set<number>();
+  let colMap: SheetColumnMap | null = null;
 
   for await (const row of readXlsxSheets(Readable.from([Buffer.from(bytes)]), {})) {
     if (row.sheet !== currentSheet) {
       currentSheet = row.sheet;
-      dropCols = new Set<number>();
-      dateCols = new Set<number>();
+      colMap = null;
     }
     const rawCells = row.values.map((v) => (v === null ? '' : words(String(v))));
     if (rawCells.every((c) => c === '')) continue;
 
-    if (row.rowNumber === 1) {
-      rawCells.forEach((header, idx) => {
-        if (XLSX_CONTACT_HEADER_RE.test(header)) dropCols.add(idx);
-        if (XLSX_DATE_HEADER_RE.test(header)) dateCols.add(idx);
-      });
+    if (colMap === null) {
+      colMap = buildSheetColumnMap(rawCells);
       continue;
     }
 
-    const kept: string[] = [];
-    for (let idx = 0; idx < row.values.length; idx++) {
-      if (dropCols.has(idx)) continue;
-      const val = row.values[idx];
-      if (val === null || val === undefined) {
-        kept.push('');
-        continue;
+    const activeMap = colMap;
+    const formattedCells = row.values.map((val, idx) => {
+      if (val === null) return '';
+      if (
+        typeof val === 'number' &&
+        (activeMap.dateCols.has(idx) || (val >= 43831 && val <= 55153))
+      ) {
+        return excelSerialToIso(val) ?? String(val);
       }
-      if (typeof val === 'number' && (dateCols.has(idx) || (val >= 43831 && val <= 55153))) {
-        kept.push(excelSerialToIso(val) ?? String(val));
+      return words(String(val));
+    });
+    const line = formatStructuredSheetRow(formattedCells, activeMap);
+    if (line !== null) lines.push(line);
+  }
+  return lines;
+}
+
+function parseCsvRows(csvText: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i] ?? '';
+    if (inQuotes) {
+      if (ch === '"' && csvText[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
       } else {
-        kept.push(words(String(val)));
+        cell += ch;
       }
+      continue;
     }
-    while (kept.length > 0 && kept.at(-1) === '') kept.pop();
-    if (kept.some((c) => c !== '')) {
-      lines.push(kept.join(' | '));
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(words(cell));
+      cell = '';
+    } else if (ch === '\r') {
+      if (csvText[i + 1] === '\n') i += 1;
+      row.push(words(cell));
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(words(cell));
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
     }
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(words(cell));
+    rows.push(row);
+  }
+  return rows;
+}
+
+/**
+ * Extracts pipe-delimited tabular lines from a CSV export, dropping contact/PII columns in memory,
+ * merging split First/Last name columns, and excluding appointed rows.
+ */
+export function extractCsvLines(csvText: string): string[] {
+  const rawRows = parseCsvRows(csvText).filter((r) => r.some((c) => c !== ''));
+  if (rawRows.length === 0) return [];
+  const headerIdx = rawRows.findIndex((r) =>
+    r.some((c) => /^(?:township|city|unit|office|title|name|first\s*name)$/iu.test(words(c))),
+  );
+  const startIdx = headerIdx >= 0 ? headerIdx : 0;
+  const colMap = buildSheetColumnMap(rawRows[startIdx] ?? []);
+  const lines: string[] = [];
+  for (let i = startIdx + 1; i < rawRows.length; i++) {
+    const line = formatStructuredSheetRow(rawRows[i] ?? [], colMap);
+    if (line !== null) lines.push(line);
   }
   return lines;
 }
@@ -4182,6 +4451,14 @@ export async function readCountyLocalDirectory(
     return { kind: 'deferred', directory: entry.directory };
   }
 
+  if (entry.shape === 'town_pages') {
+    return readMnCountyTownPages(
+      ctx,
+      entry,
+      options.units !== undefined ? { units: options.units } : {},
+    );
+  }
+
   let targetUrl = entry.edition_link.direct_url;
   let documents = 0;
 
@@ -4257,6 +4534,8 @@ export async function readCountyLocalDirectory(
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
     }
     lines = await extractXlsxLines(fetched.bytes);
+  } else if (entry.format === 'csv') {
+    lines = extractCsvLines(fetched.bytes.toString('utf8'));
   } else {
     lines = extractHtmlLines(fetched.bytes.toString('utf8'));
   }

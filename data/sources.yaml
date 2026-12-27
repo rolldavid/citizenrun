@@ -60578,25 +60578,25 @@
   kind: crawl_host
   name: 'Meeker County Township and City Officers'
   publisher: 'Meeker County Auditor'
-  url: https://www.meekercountymn.gov/DocumentCenter/View/1764/Township--City-Offices-?bidId=
+  url: https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026
   terms_url: https://www.meekercountymn.gov/site/copyright
-  terms_read_on: 2026-12-23
+  terms_read_on: 2026-12-26
   basis: 'Official Minnesota county auditor directory of sitting township supervisors, clerks, treasurers, and city council/mayor officeholders; standard copyright notice places no restriction on automated reading or public-record reuse.'
   licence_spdx: null
   attribution: 'Meeker County Auditor'
-  robots_checked_on: 2026-12-23
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MN
   hosts: [www.meekercountymn.gov]
   robots_decisions:
     - {
-        url: 'https://www.meekercountymn.gov/DocumentCenter/View/1764/Township--City-Offices-?bidId=',
+        url: 'https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026',
         decision: allowed,
         rule: null,
-        checked_on: 2026-12-23,
+        checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; discards all home address, phone, and email columns at parse.'
+  notes: 'Updated to December 10, 2026 edition (file 9240). Streamed transiently in memory; discards all home address, phone, and email columns at parse, holds pre-2027-01-05 cities on or after 2027-01-04, and holds townships on 2027-03-09.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -66717,5 +66717,605 @@
   hosts: [www.winonacounty.gov]
   fetch_class: adapter
   notes: 'Winona County June 2026 Local Officials tabular PDF covering 19 townships; pre-2027 cities held until post-handover edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-itasca-townships-directory
+  kind: crawl_host
+  name: 'Itasca County Township Officials Directory'
+  publisher: 'Itasca County Auditor-Treasurer'
+  url: https://www.itascacountymn.gov/DocumentCenter/View/12319/Township-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer XLSX directory of elected township officers; streamed transiently in memory with contact columns discarded.'
+  licence_spdx: null
+  attribution: 'Itasca County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27061'
+  hosts: [www.itascacountymn.gov]
+  fetch_class: adapter
+  notes: 'Itasca County Township Officials XLSX covering 39 townships; converts Excel serial dates, excludes appointed rows and contact columns, and holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-itasca-cities-directory
+  kind: crawl_host
+  name: 'Itasca County City Officials Directory'
+  publisher: 'Itasca County Auditor-Treasurer'
+  url: https://www.itascacountymn.gov/DocumentCenter/View/10596/City-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer XLSX directory of elected city officials; streamed transiently in memory with contact columns discarded.'
+  licence_spdx: null
+  attribution: 'Itasca County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27061'
+  hosts: [www.itascacountymn.gov]
+  fetch_class: adapter
+  notes: 'Itasca County City Officials XLSX; deferred until post-2027-01-04 edition, mayor and council only with appointed clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-otter-tail-townships-directory
+  kind: crawl_host
+  name: 'Otter Tail County Township Officials Pages'
+  publisher: 'Otter Tail County Auditor-Treasurer'
+  url: https://ottertailcounty.gov/townships/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML pages for 62 townships; streamed transiently in memory with home addresses, phones, and emails stripped.'
+  licence_spdx: null
+  attribution: 'Otter Tail County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27111'
+  hosts: [ottertailcounty.gov]
+  fetch_class: adapter
+  notes: 'Otter Tail County per-township directory covering 62 townships; zero PII retained and holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-steele-local-directory
+  kind: crawl_host
+  name: 'Steele County Township and City Officials Directory'
+  publisher: 'Steele County Auditor'
+  url: https://www.steelecountymn.gov/Documents/Your%20Government/Township%20Officials/26TWPOFF.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor PDF directory of elected township and city officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Steele County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27147'
+  hosts: [www.steelecountymn.gov]
+  fetch_class: adapter
+  notes: 'Steele County 2026 Township and City Officials PDF covering 13 townships; pre-2027 cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-chippewa-local-directory
+  kind: crawl_host
+  name: 'Chippewa County Town Board Directory'
+  publisher: 'Chippewa County Auditor-Treasurer'
+  url: https://www.chippewacountymn.gov/DocumentCenter/View/4462/2026-Town-Board-List
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of township board officers; streamed transiently in memory with contact columns discarded.'
+  licence_spdx: null
+  attribution: 'Chippewa County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27023'
+  hosts: [www.chippewacountymn.gov]
+  fetch_class: adapter
+  notes: 'Chippewa County December 2026 Town Board List PDF covering 16 townships; holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-chippewa-cities-directory
+  kind: crawl_host
+  name: 'Chippewa County City Officials Directory'
+  publisher: 'Chippewa County Auditor-Treasurer'
+  url: https://www.chippewacountymn.gov/DocumentCenter/View/3993/2025-City-List
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Chippewa County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27023'
+  hosts: [www.chippewacountymn.gov]
+  fetch_class: adapter
+  notes: 'Chippewa County City List PDF; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-jackson-local-directory
+  kind: crawl_host
+  name: 'Jackson County Township and City Officers Sheet'
+  publisher: 'Jackson County Auditor-Treasurer'
+  url: https://docs.google.com/spreadsheets/d/1_OmJyIYfkh7a9JnR93rLdpzAoWAqPuUJ5WXIRVq0XVY/export?format=csv
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'County-linked public spreadsheet of Jackson County elected township and city officers; streamed transiently with contact columns dropped.'
+  licence_spdx: null
+  attribution: 'Jackson County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27063'
+  hosts: [docs.google.com]
+  fetch_class: adapter
+  notes: 'Jackson County CSV officer sheet covering 14 townships; pre-2027 cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-le-sueur-local-directory
+  kind: crawl_host
+  name: 'Le Sueur County Township Officers Directory'
+  publisher: 'Le Sueur County Auditor-Treasurer'
+  url: https://www.lesueurcounty.gov/DocumentCenter/View/7904
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Le Sueur County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27079'
+  hosts: [www.lesueurcounty.gov]
+  fetch_class: adapter
+  notes: 'Le Sueur County 2026 Township Officers PDF covering 14 townships; holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-renville-local-directory
+  kind: crawl_host
+  name: 'Renville County City and Township Officials Directory'
+  publisher: 'Renville County Auditor-Treasurer'
+  url: https://www.renvillecountymn.gov/vidoc/city-and-township-officials/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Renville County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27129'
+  hosts: [www.renvillecountymn.gov]
+  fetch_class: adapter
+  notes: 'Renville County City and Township Officials tabular PDF; townships valid through 2027-03-09, pre-2027 cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-pipestone-local-directory
+  kind: crawl_host
+  name: 'Pipestone County Township and City Officers Directory'
+  publisher: 'Pipestone County Auditor-Treasurer'
+  url: https://cms3.revize.com/revize/pipestonecomn/Document%20Center/Government/Department/Auditor/2026Officerstownship-city.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer two-column PDF directory of elected township and city officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pipestone County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27117'
+  hosts: [cms3.revize.com]
+  fetch_class: adapter
+  notes: 'Pipestone County 2026 Township and City Officers PDF covering 12 townships; pre-2027 cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kittson-local-directory
+  kind: crawl_host
+  name: 'Kittson County Township and City Officers List'
+  publisher: 'Kittson County Auditor-Treasurer'
+  url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer XLSX directory; keeps only continuing elected township terms and strips all contact columns.'
+  licence_spdx: null
+  attribution: 'Kittson County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27069'
+  hosts: [www.co.kittson.mn.us]
+  fetch_class: adapter
+  notes: 'Kittson County 2024 Twp-City List XLSX; keeps only continuing township terms past read date and holds pre-2027 cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-lincoln-local-directory
+  kind: crawl_host
+  name: 'Lincoln County Township Board Listing'
+  publisher: 'Lincoln County Auditor-Treasurer'
+  url: https://cms2.revize.com/revize/lincolncountymn/Documents/Tourism/Township%20Board%20Listing.pdf?t=202504291635150
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF listing township board officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Lincoln County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27081'
+  hosts: [cms2.revize.com]
+  fetch_class: adapter
+  notes: 'Lincoln County March 2025 Township Board Listing PDF covering 15 townships; drops expired 2026 terms and holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-red-lake-local-directory
+  kind: crawl_host
+  name: 'Red Lake County Township Officers Directory'
+  publisher: 'Red Lake County Auditor'
+  url: https://www.redlakecounty.gov/Documents/Government/Township%20Officers%202025.xlsx
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor XLSX directory of elected township officers; streamed transiently in memory with contact columns discarded.'
+  licence_spdx: null
+  attribution: 'Red Lake County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27125'
+  hosts: [www.redlakecounty.gov]
+  fetch_class: adapter
+  notes: 'Red Lake County 2025 Township Officers XLSX covering 13 townships; keeps continuing terms and holds pre-2027 cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-traverse-local-directory
+  kind: crawl_host
+  name: 'Traverse County Township Officers Directory'
+  publisher: 'Traverse County Auditor-Treasurer'
+  url: https://traversecountymn.gov/wp-content/uploads/2026/03/Township-Officers-3.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Traverse County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27155'
+  hosts: [traversecountymn.gov]
+  fetch_class: adapter
+  notes: 'Traverse County two-column March 2026 Township Officers PDF covering 15 townships; holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-rock-local-directory
+  kind: crawl_host
+  name: 'Rock County Township Officials Directory'
+  publisher: 'Rock County Auditor-Treasurer'
+  url: https://cms9files1.revize.com/rockcountymnnew/Document%20Center/Department%20Directory/Auditor%20Treasurer/TOWNSHIP%20OFFICIALS%20-%2001-07-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer tabular PDF directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Rock County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27133'
+  hosts: [cms9files1.revize.com]
+  fetch_class: adapter
+  notes: 'Rock County January 2026 Township Officials PDF covering 12 townships; holds on 2027-03-09.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-rock-cities-directory
+  kind: crawl_host
+  name: 'Rock County City Officials Directory'
+  publisher: 'Rock County Auditor-Treasurer'
+  url: https://cms9files1.revize.com/rockcountymnnew/CITY%20OFFICIALS%20-%2004-15-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Rock County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27133'
+  hosts: [cms9files1.revize.com]
+  fetch_class: adapter
+  notes: 'Rock County City Officials PDF; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-crow-wing-cities-directory
+  kind: crawl_host
+  name: 'Crow Wing County City Officials Directory'
+  publisher: 'Crow Wing County Auditor-Treasurer'
+  url: https://www.crowwing.gov/DocumentCenter/View/23740
+  terms_url: https://www.crowwing.gov/site/copyright
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city mayors and councilmembers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Crow Wing County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27035'
+  hosts: [www.crowwing.gov]
+  fetch_class: adapter
+  notes: 'Crow Wing County City Officials PDF covering 18 cities (83 elected mayor and council seats, excluding appointed clerks); deferred until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-freeborn-cities-directory
+  kind: crawl_host
+  name: 'Freeborn County City Officers Directory'
+  publisher: 'Freeborn County Auditor-Treasurer'
+  url: https://www.freeborncountymn.gov/DocumentCenter/View/9143/City-Officers-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Freeborn County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27047'
+  hosts: [www.freeborncountymn.gov]
+  fetch_class: adapter
+  notes: 'Freeborn County City Officers PDF covering 14 cities; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-clay-cities-directory
+  kind: crawl_host
+  name: 'Clay County City Officials Directory'
+  publisher: 'Clay County Auditor-Treasurer'
+  url: https://claycountymn.gov/144/Cities
+  terms_url: https://claycountymn.gov/disclaimer
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory of elected city mayors and councilmembers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Clay County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27027'
+  hosts: [claycountymn.gov]
+  fetch_class: adapter
+  notes: 'Clay County Cities HTML table covering 11 cities; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-mower-cities-directory
+  kind: crawl_host
+  name: 'Mower County City Officials Directory'
+  publisher: 'Mower County Auditor-Treasurer'
+  url: https://www.mowercountymn.gov/DocumentCenter/View/5253/City-Officials-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mower County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27099'
+  hosts: [www.mowercountymn.gov]
+  fetch_class: adapter
+  notes: 'Mower County City Officials PDF covering 14 cities; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-morrison-cities-directory
+  kind: crawl_host
+  name: 'Morrison County City Elected Officials Directory'
+  publisher: 'Morrison County Auditor-Treasurer'
+  url: https://www.morrisoncountymn.gov/DocumentCenter/View/1146/2026-Elected-Officials
+  terms_url: https://www.morrisoncountymn.gov/privacy
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Morrison County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27097'
+  hosts: [www.morrisoncountymn.gov]
+  fetch_class: adapter
+  notes: 'Morrison County Elected Officials PDF city section covering 16 cities; deferred until post-2027-01-04 edition, excludes sewer district and appointed clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-stevens-cities-directory
+  kind: crawl_host
+  name: 'Stevens County City Elected Officials Directory'
+  publisher: 'Stevens County Auditor-Treasurer'
+  url: https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Stevens County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27149'
+  hosts: [www.stevenscountymn.gov]
+  fetch_class: adapter
+  notes: 'Stevens County Township and City Officers PDF city section covering 5 cities; deferred until post-2027-01-04 edition, mayor and council only.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-fillmore-cities-directory
+  kind: crawl_host
+  name: 'Fillmore County City Officials Directory'
+  publisher: 'Fillmore County Auditor-Treasurer'
+  url: https://www.co.fillmore.mn.us/CITY%20OFFICIALS%202026.pdf?t=202602191344530
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer two-column PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Fillmore County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27045'
+  hosts: [www.co.fillmore.mn.us]
+  fetch_class: adapter
+  notes: 'Fillmore County City Officials PDF covering 13 cities; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-polk-cities-directory
+  kind: crawl_host
+  name: 'Polk County City Officials Directory'
+  publisher: 'Polk County Auditor-Treasurer'
+  url: https://www.polkcountymn.gov/DocumentCenter/View/3713/City-Officials-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer PDF directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Polk County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27119'
+  hosts: [www.polkcountymn.gov]
+  fetch_class: adapter
+  notes: 'Polk County City Officials PDF covering 15 cities; deferred until post-2027-01-04 edition, mayor and council only with clerks excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kandiyohi-cities-directory
+  kind: crawl_host
+  name: 'Kandiyohi County City Officials Directory'
+  publisher: 'Kandiyohi County Administrator'
+  url: https://www.kcmn.us/departments/administrator/city_officials.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kandiyohi County Administrator'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27067'
+  hosts: [www.kcmn.us]
+  fetch_class: adapter
+  notes: 'Kandiyohi County City Officials HTML directory covering 12 cities; deferred until post-2027-01-04 edition, mayor and council only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-aitkin-townships-directory
+  kind: crawl_host
+  name: 'Aitkin County Township Pages Directory'
+  publisher: 'Aitkin County Auditor'
+  url: https://www.aitkincountymn.gov/towns/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML pages for township officers; streamed transiently in memory with home addresses, phones, and hidden emails stripped.'
+  licence_spdx: null
+  attribution: 'Aitkin County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27001'
+  hosts: [www.aitkincountymn.gov]
+  fetch_class: adapter
+  notes: 'Aitkin County per-township pages (reads the 14 March-election towns only, skips November towns and city pages, holds on 2027-03-09).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-mcleod-townships-directory
+  kind: crawl_host
+  name: 'McLeod County Township Directory Pages'
+  publisher: 'McLeod County Administration'
+  url: https://www.mcleodcountymn.gov/departments/administration/county_directory/township_offices.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory pages for township officers; streamed transiently in memory with contact details stripped.'
+  licence_spdx: null
+  attribution: 'McLeod County Administration'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27085'
+  hosts: [www.mcleodcountymn.gov]
+  fetch_class: adapter
+  notes: 'McLeod County per-township directory pages (reads the 7 March-election towns only with Supervisor A/B/C seat letters, holds on 2027-03-09).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-grant-townships-directory
+  kind: crawl_host
+  name: 'Grant County Township Board Pages'
+  publisher: 'Grant County Auditor'
+  url: https://www.grantcountymn.gov/580/County-Township-Boards
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML pages for township boards; streamed transiently in memory with home addresses, phones, and emails stripped.'
+  licence_spdx: null
+  attribution: 'Grant County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27051'
+  hosts: [www.grantcountymn.gov]
+  fetch_class: adapter
+  notes: 'Grant County per-township pages (reads the 4 March-election towns only with Supervisor A/B/C seats, holds on 2027-03-09).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-todd-townships-directory
+  kind: crawl_host
+  name: 'Todd County Township Pages Directory'
+  publisher: 'Todd County Auditor-Treasurer'
+  url: https://www.toddcountymn.gov/about_us/cities_townships/townships/index.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML pages for township officers; streamed transiently in memory with contact details stripped.'
+  licence_spdx: null
+  attribution: 'Todd County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27153'
+  hosts: [www.toddcountymn.gov]
+  fetch_class: adapter
+  notes: 'Todd County per-township pages (reads the 21 March-election towns for Town Board Chair and Clerk only, holds on 2027-03-09).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-stearns-townships-directory
+  kind: crawl_host
+  name: 'Stearns County Township Pages Sitemap Directory'
+  publisher: 'Stearns County Auditor-Treasurer'
+  url: https://www.stearnscountymn.gov/sitemap.xml
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county sitemap and township HTML pages; streamed transiently in memory with home addresses, phones, and emails stripped.'
+  licence_spdx: null
+  attribution: 'Stearns County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27145'
+  hosts: [www.stearnscountymn.gov]
+  fetch_class: adapter
+  notes: 'Stearns County sitemap-discovered township pages; reads only pages modified since 2025 for March-election towns, skipping the 21 stale 2023 pages, and holds on 2027-03-09.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

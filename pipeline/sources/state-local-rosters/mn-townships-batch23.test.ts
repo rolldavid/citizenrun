@@ -14,9 +14,12 @@ function item(x: number, y: number, str: string): PdfItem {
 }
 
 describe('Minnesota batch 23 county township and municipal adapters', () => {
-  it('exposes active MN batch 23 source ids and readers', () => {
+  it('exposes active MN batch 23 source ids and readers pointing Meeker at file 9240', () => {
     expect(SOURCE_IDS).toEqual(['mn-meeker-townships', 'mn-beltrami-townships']);
     expect(MN_BATCH23_CONFIGS).toHaveLength(2);
+    expect(MN_BATCH23_CONFIGS[0]?.url).toBe(
+      'https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026',
+    );
     expect(MN_BATCH23_READERS.map(([id]) => id)).toEqual([...SOURCE_IDS]);
   });
 
@@ -75,6 +78,36 @@ describe('Minnesota batch 23 county township and municipal adapters', () => {
       ['township', 'Cedar', 'Supervisor', 'Chair', 'Casey Bennett'],
       ['city', 'Oakville', 'City Council Member', null, 'Taylor Brooks'],
       ['city', 'Oakville', 'Mayor', null, 'Riley Hayes'],
+    ]);
+
+    // On/after 2027-01-04, a 2026 edition (file 9240 dated Dec 10, 2026) holds all city rows
+    // while continuing township rows remain active until 2027-03-09.
+    const rows2027PreNewEdition = parseMeekerLines(
+      [page1, page2],
+      'https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026',
+      '2027-01-05',
+    );
+    expect(rows2027PreNewEdition.every((r) => r.unit.kind === 'township')).toBe(true);
+    expect(rows2027PreNewEdition).toHaveLength(4);
+
+    // A post-2027-01-04 edition admits city rows again.
+    const rows2027PostNewEdition = parseMeekerLines(
+      [page1, page2],
+      'https://www.meekercountymn.gov/DocumentCenter/View/9999/Township--City-Officers-Listing-Jan-15-2027',
+      '2027-01-20',
+    );
+    expect(rows2027PostNewEdition.filter((r) => r.unit.kind === 'city')).toHaveLength(2);
+
+    // On/after 2027-03-09, a pre-turnover edition drops township rows ending in 2027 while keeping 2028 terms.
+    const rowsAfterMarch = parseMeekerLines(
+      [page1, page2],
+      'https://www.meekercountymn.gov/DocumentCenter/View/9240/Township--City-Officers-Listing-Dec-10-2026',
+      '2027-03-10',
+    );
+    expect(rowsAfterMarch.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Alex Mercer'],
+      ['Treasurer', 'Morgan Ellis'],
+      ['Supervisor', 'Casey Bennett'],
     ]);
   });
 
