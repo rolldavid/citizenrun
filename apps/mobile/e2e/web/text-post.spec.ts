@@ -63,14 +63,11 @@ test.afterEach(async ({ page }) => {
 
 test('words on a color go live and are heard', async ({ page }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const desktop = testInfo.project.name.startsWith('desktop');
   await page.goto('/');
   await expect(page.getByTestId(feed.home)).toBeVisible();
   await page
-    .getByTestId(
-      testInfo.project.name.startsWith('desktop')
-        ? shell.createOpenDesktop.id('post')
-        : shell.createOpenPhone.id('post'),
-    )
+    .getByTestId(desktop ? shell.createOpenDesktop.id('post') : shell.createOpenPhone.id('post'))
     .click();
   await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
   await picture(page, '1-start');
@@ -85,7 +82,9 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   const stage = await canvas.boundingBox();
   if (stage === null) throw new Error('the slide is drawn');
   // A press beside the words ends the typing.
-  await page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
+  const pressBeside = (): Promise<void> =>
+    page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
+  await pressBeside();
   await expect(field).toHaveCount(0);
   const box = page.getByTestId(post.canvasBox.id('0'));
   await expect(box).toHaveAccessibleName(new RegExp(WORDS, 'u'));
@@ -109,7 +108,9 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
 
   await picture(page, '3-moved');
 
-  // A sticker is one press in the tray, and says its word with the text.
+  // A sticker is one press in the tray, and says its word with the text. On a phone the tools of
+  // the text the pointer left selected stand where the stickers do.
+  if (!desktop) await pressBeside();
   await page.getByTestId(post.addSticker).click();
   await page
     .getByTestId(post.stickers)

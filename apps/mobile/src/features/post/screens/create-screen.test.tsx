@@ -542,6 +542,13 @@ describe('CreateScreenView', () => {
     expect(stop.style.outlineWidth).toBe('0px');
   });
 
+  it('in a dialog the stickers stay within one press while a text is selected', async () => {
+    await draw(withStudio('createTextSelected', {}), {}, EXPANDED);
+    screen.getByTestId('post.font');
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    expect(await screen.findByTestId('post.stickers')).not.toBeNull();
+  });
+
   it('Escape steps out of a dialog one thing at a time', async () => {
     const onEndTyping = vi.fn();
     const onSelectBox = vi.fn();

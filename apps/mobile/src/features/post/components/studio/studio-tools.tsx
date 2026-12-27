@@ -210,7 +210,8 @@ function ShapeOutline({
 /**
  * What floats on the slide. With nothing selected: the shape of the post at the left, and at the
  * right the zoom of a photo or the background of a text slide, and the way to add a text. In a
- * dialog with a pane the last two stand there. On a phone a selected text has its two here.
+ * dialog with a pane the last two stand there. A selected box has its two here on a phone; in a
+ * dialog, where its tools stand beside the slide, what adds another one stays.
  */
 export function PictureTools({
   vm,
@@ -240,8 +241,49 @@ export function PictureTools({
 }): JSX.Element | null {
   const theme = useTheme();
   const { studio } = vm;
+  const adds = (
+    <>
+      <StageTool
+        ref={stickersRef}
+        label={studio.canAddSticker ? t('post:studio.stickers') : t('post:studio.stickerLimit')}
+        glyph={(tone) => <StickerGlyph tone={tone} />}
+        on="picture"
+        open={stickers}
+        disabled={!studio.canAddSticker}
+        onPress={onStickers}
+        testID="post.add-sticker"
+      />
+      {pane ? null : (
+        <StageTool
+          label={studio.canAddBox ? t('post:studio.addText') : t('post:studio.boxLimit')}
+          glyph={(tone) => (
+            <Text role="bodyStrong" tone={tone}>
+              {t('post:studio.fanSample')}
+            </Text>
+          )}
+          on="picture"
+          disabled={!studio.canAddBox}
+          onPress={() => {
+            studio.onAddBox();
+          }}
+          testID="post.add-text"
+        />
+      )}
+    </>
+  );
+  if (box !== null && (pane || dock)) {
+    // The tools of the selected box stand beside the slide: the next one can be added at once.
+    return studio.typingBoxId === null ? (
+      <View style={FLOATS} pointerEvents="box-none">
+        <View style={ENDS} pointerEvents="box-none">
+          <View />
+          <View style={ROW}>{adds}</View>
+        </View>
+      </View>
+    ) : null;
+  }
   if (box !== null) {
-    return pane || dock ? null : (
+    return (
       <View style={FLOATS} pointerEvents="box-none">
         <View style={ENDS} pointerEvents="box-none">
           {keys || studio.positionOpen ? <PositionTool vm={vm} on="picture" t={t} /> : <View />}
@@ -306,32 +348,7 @@ export function PictureTools({
               testID="post.background-toggle"
             />
           )}
-          <StageTool
-            ref={stickersRef}
-            label={studio.canAddSticker ? t('post:studio.stickers') : t('post:studio.stickerLimit')}
-            glyph={(tone) => <StickerGlyph tone={tone} />}
-            on="picture"
-            open={stickers}
-            disabled={!studio.canAddSticker}
-            onPress={onStickers}
-            testID="post.add-sticker"
-          />
-          {pane ? null : (
-            <StageTool
-              label={studio.canAddBox ? t('post:studio.addText') : t('post:studio.boxLimit')}
-              glyph={(tone) => (
-                <Text role="bodyStrong" tone={tone}>
-                  {t('post:studio.fanSample')}
-                </Text>
-              )}
-              on="picture"
-              disabled={!studio.canAddBox}
-              onPress={() => {
-                studio.onAddBox();
-              }}
-              testID="post.add-text"
-            />
-          )}
+          {adds}
         </View>
       </View>
     </View>
