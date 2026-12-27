@@ -423,10 +423,14 @@ describe('leaving Create on a phone', () => {
     expect(has('post.file-input')).toBe(true);
   });
 
-  it('the X of the details asks, and its answer closes the whole post', async () => {
+  it('the details have Back alone: it goes to the slides, and there asks for the whole post', async () => {
     await open();
     await toDetails(1);
-    press('post.close');
+    expect(has('post.close')).toBe(false);
+    press('post.back');
+    expect(has('post.discard-dialog')).toBe(false);
+    expect(has('post.crop-confirm')).toBe(true);
+    press('post.back');
     expect(has('post.discard-dialog')).toBe(true);
     press('post.discard');
     expect(routerCalls).toHaveLength(1);
