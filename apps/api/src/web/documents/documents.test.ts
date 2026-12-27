@@ -12,7 +12,7 @@ import {
   createLogger,
 } from '@citizenrun/shared';
 import type { BrandContacts } from '@citizenrun/shared';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { defaultPreviewDataHash } from '../og-hash.ts';
 import { pendingContactKeys, placeholderValues } from './contacts.ts';
 import {
@@ -1135,8 +1135,13 @@ describe('the default preview image', () => {
     const hostile = 'A "quoted" <b>title</b>';
     // The real catalog for every key but the preview's title.
     const i18n = createI18n({ lng: 'en' });
-    i18n.addResource('en', 'cards', 'preview.defaultTitle', hostile);
     const hostileT = i18n.getFixedT('en');
+    // Every instance reads the one catalog, so the title is put back.
+    const title = hostileT('cards:preview.defaultTitle');
+    onTestFinished(() => {
+      i18n.addResource('en', 'cards', 'preview.defaultTitle', title);
+    });
+    i18n.addResource('en', 'cards', 'preview.defaultTitle', hostile);
     const pages = loadLegalDocuments({
       dir: DOCUMENTS_DIR,
       appName: APP_NAME,
