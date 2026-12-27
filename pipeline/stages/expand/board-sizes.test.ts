@@ -128,6 +128,20 @@ describe('verified board sizes', () => {
       expect(council?.seats, unitKey).toBe(6);
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
+    // Virginia town council charter overrides from data/board-size-rules/va-town-councils.yaml.
+    for (const [unitKey, expectedSeats] of [
+      ['census:140656', 5], // Port Royal
+      ['census:136032', 7], // Fries
+      ['census:209707', 5], // Waverly
+      ['census:136027', 5], // Berryville (vice mayor + four ward council members)
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'VA' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+      expect(council?.replaces_default, unitKey).toBe(true);
+      expect(council?.mayor_in_number, unitKey).toBeUndefined();
+    }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
     expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
     expect(
@@ -165,8 +179,10 @@ describe('verified board sizes', () => {
     expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
       53,
     );
+    // Port Royal, Fries, and Waverly are replaced with exact charter council sizes in
+    // data/board-size-rules/va-town-councils.yaml, leaving 17 mayor_in_number rows in VA.
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
-      20,
+      17,
     );
     // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
     const charlesCity = file.sizes.find(
