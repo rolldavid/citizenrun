@@ -897,6 +897,74 @@ describe('result-derived cycles in the other uncited branches (D-942)', () => {
       expect(generalYearsOf(ncRules, derived, [2026, 2028])).toEqual([2028]);
     });
   });
+
+  it('municipalYear respects verified cycle rows across municipal schedules while keeping charter cycles authoritative', async () => {
+    await eachZone(() => {
+      // Cary (nc_municipal_runoff, odd biennial cycle): main election 2027-10-05, runoff 2027-11-02.
+      const cary = withDerivedCycle(
+        office({
+          jurisdictionKey: 'census:131775',
+          schedule: 'nc_municipal_runoff',
+          trackSet: 'nc_municipal',
+          termYears: 4,
+        }),
+        fixtureDerivedCycle(2025, 2),
+      );
+      expect(ncRules.contests({ office: cary, year: 2026 })).toEqual([]);
+      expect(ncRules.contests({ office: cary, year: 2027 }).map((c) => [c.date, c.kind])).toEqual([
+        ['2027-10-05', 'general'],
+        ['2027-11-02', 'general_runoff'],
+      ]);
+      // Quadrennial odd-year runoff city (e.g. New Bern): elected in 2025 and 2029, not 2027.
+      const quadRunoff = withDerivedCycle(
+        office({
+          jurisdictionKey: 'census:202302',
+          schedule: 'nc_municipal_runoff',
+          trackSet: 'nc_municipal',
+          termYears: 4,
+        }),
+        fixtureDerivedCycle(2025, 4),
+      );
+      expect(generalYears(quadRunoff, 2025, 2030)).toEqual([2025, 2029]);
+      expect(ncRules.contests({ office: quadRunoff, year: 2027 })).toEqual([]);
+      expect(
+        ncRules.contests({ office: quadRunoff, year: 2029 }).map((c) => [c.date, c.kind]),
+      ).toEqual([
+        ['2029-10-09', 'general'],
+        ['2029-11-06', 'general_runoff'],
+      ]);
+      // Even-year municipal council (e.g. Montreat): elected in even years only, not odd years.
+      const evenMuni = withDerivedCycle(
+        office({
+          jurisdictionKey: 'census:110044',
+          schedule: 'nc_municipal',
+          trackSet: 'nc_municipal',
+          termYears: 4,
+        }),
+        fixtureDerivedCycle(2026, 2),
+      );
+      expect(generalYears(evenMuni, 2025, 2030)).toEqual([2026, 2028, 2030]);
+      expect(ncRules.contests({ office: evenMuni, year: 2027 })).toEqual([]);
+      const evenContest = only(ncRules.contests({ office: evenMuni, year: 2028 }));
+      expect(evenContest.date).toBe('2028-11-07');
+      expect(evenContest.dateCitation.sourceUrl).not.toBe(
+        evenMuni.derivedCycle?.citation.sourceUrl,
+      );
+      // Keyed charter cycles (Raleigh) continue to win over any derivedCycle.
+      const raleigh = office({
+        templateKey: 'raleigh-city-council-district-a',
+        schedule: 'nc_municipal_primary',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+      });
+      const years = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(ncRules, withDerivedCycle(raleigh, cycle), years)).toEqual(
+          contestsByYear(ncRules, raleigh, years),
+        );
+      }
+    });
+  });
 });
 
 describe('notice-of-candidacy tracks require no petition signatures', () => {
