@@ -36,8 +36,10 @@ export function shortTermSeatSql(r: SQL): SQL {
 /**
  * The order of one day's contests of an office where one of them speaks for the day: the closest. So
  * nobody is said to have run unopposed while another seat was fought over. The shared stageResults
- * sorts in the same order.
+ * sorts in the same order. A reader whose rows of one day can be of two parties as well passes `when`,
+ * outside of which the order is by id alone.
  */
-export function closestContestSql(r: SQL): SQL {
-  return sql`(${r}.contested is false), ${r}.margin_votes nulls last, ${r}.id`;
+export function closestContestSql(r: SQL, when: SQL = sql`true`): SQL {
+  return sql`(${when} and ${r}.contested is false),
+             case when ${when} then ${r}.margin_votes end nulls last, ${r}.id`;
 }

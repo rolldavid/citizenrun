@@ -1,6 +1,7 @@
 import {
   activeElections,
   activeOffices,
+  closestContestSql,
   elections,
   offices,
   opportunitySql,
@@ -72,6 +73,9 @@ async function resultCards(tx: Tx, ctx: ViewerContext, now: Date): Promise<FeedC
   // A zone's today is never before Pago Pago's and at most one day after it, so this window holds
   // every row the exact test below keeps.
   const span = CAPS.resultsWithinDays + 1;
+  // The primaries of two parties are no seats of a board: on such a day the order stays by id, so the
+  // card of the day is the one a viewer has already seen.
+  const bySeat = sql`bool_or(r.seat is not null) over (partition by r.office_id, r.election_date)`;
   // index: results_date; offices_pkey
   const rows = await tx.execute<{
     id: string;
@@ -88,7 +92,8 @@ async function resultCards(tx: Tx, ctx: ViewerContext, now: Date): Promise<FeedC
           and ${activeOffices(ro)} and not ${ro.placeholder}
           and (${ro.districtId} = any(${sql.param(districtIds)}::uuid[])
                or ${ro.state}::text = ${ctx.state}::text)
-        order by r.office_id, r.election_date desc, r.certified desc, r.id`,
+        order by r.office_id, r.election_date desc, r.certified desc,
+                 ${closestContestSql(sql`r`, bySeat)}`,
     'objects',
   );
   const facts = await loadOfficeFacts(
