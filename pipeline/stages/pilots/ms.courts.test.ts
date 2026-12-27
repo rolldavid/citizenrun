@@ -166,11 +166,11 @@ describe('Mississippi courts family', () => {
       ].sort(),
     );
     // The fragment's 56 statewide entries (3 Supreme Court, 5 Court of Appeals, 23 circuit and 25
-    // chancery) and its 11 county entries (the justice courts and 10 county court entries).
+    // chancery) and its 15 county entries (5 justice court size bands and 10 county court entries).
     const courts = templateOfficeEntries(fragment.template)
       .map(({ entry }) => entry)
       .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    expect(courts).toHaveLength(67);
+    expect(courts).toHaveLength(71);
     // Each id the fragment names is the part's, and each id of the part is named.
     expect([...new Set(courts.map((e) => e.schedule))].sort()).toEqual(
       [...msCourtsPart.schedules].sort(),
@@ -341,24 +341,24 @@ describe('Mississippi courts family', () => {
         'parent_fallback:state:MS:circuit-subdistrict-21-1',
       ),
     ]);
-    // Each county: its justice court judges, a placeholder whose count and districts the county sets
-    // (Miss. Code Ann. § 9-11-2), and its county court judges, as many as the county's own section
+    // Each county: its justice court judges (sized from the 2026 State & County Directory under
+    // Miss. Code Ann. § 9-11-2) and its county court judges, as many as the county's own section
     // gives (§§ 9-9-18.5, 9-9-14, 9-9-15, 9-9-18.6).
-    for (const [key, name, geoid, judges] of [
-      [DESOTO, 'DeSoto', '28033', 2],
-      [HARRISON, 'Harrison', '28047', 3],
-      [HINDS, 'Hinds', '28049', 3],
-      [LEE, 'Lee', '28081', 2],
+    for (const [key, name, geoid, judges, justiceSeats] of [
+      [DESOTO, 'DeSoto', '28033', 2, 5],
+      [HARRISON, 'Harrison', '28047', 3, 5],
+      [HINDS, 'Hinds', '28049', 3, 5],
+      [LEE, 'Lee', '28081', 2, 4],
     ] as const) {
       const rows = [
         [
           `${name} County Justice Court Judge`,
           'justice-of-the-peace',
-          1,
-          null,
-          null,
+          justiceSeats,
+          justiceSeats,
+          4,
           false,
-          true,
+          false,
           `tiger:county:${geoid}`,
         ],
         trial(`Judge of the County Court of ${name} County`, judges, `tiger:county:${geoid}`),
@@ -759,7 +759,13 @@ describe('Mississippi statute pass, court', () => {
       courtEntries()
         .filter((e) => e.term_start === null)
         .map((e) => e.key),
-    ).toEqual(['justice-court-judge']);
+    ).toEqual([
+      'justice-court-judge',
+      'justice-court-judge-2b',
+      'justice-court-judge-3',
+      'justice-court-judge-4',
+      'justice-court-judge-5',
+    ]);
   });
 
   it('no court has a retention election', () => {

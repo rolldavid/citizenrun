@@ -20,6 +20,10 @@ import {
   MS_MSCHCA_CHANCERY_CLERKS,
   readMsMschcaChanceryClerks,
 } from '../../../sources/state-local-rosters/ms-mschca-chancery-clerks.ts';
+import {
+  MS_LEVEE_BOARDS,
+  readMsLeveeBoards,
+} from '../../../sources/state-local-rosters/ms-levee-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MS_DIRECTORY.key, readMississippi],
@@ -28,6 +32,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
   [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
   [MS_MML_TOWN_PAGES.key, (ctx) => readMsMmlTownPages(ctx)],
+  [MS_LEVEE_BOARDS.key, readMsLeveeBoards],
 ];
 
 export const GATED_READERS: readonly string[] = [MS_DIRECTORY.key];

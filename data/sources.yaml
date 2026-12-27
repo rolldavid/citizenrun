@@ -48475,6 +48475,38 @@
         checked_on: 2026-12-22,
       }
 
+- id: ms-levee-boards
+  kind: crawl_host
+  name: 'Mississippi Levee District and Yazoo-Mississippi Delta Levee District Commissioners'
+  publisher: 'Board of Mississippi Levee Commissioners; Yazoo-Mississippi Delta Levee District'
+  url: 'https://www.msleveeboard.com/index.php/about/board-of-commissioners'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public commissioner roster pages published by the two constitutional Mississippi levee districts (Miss. Const. art. 11, § 229). robots.txt allows /index.php/about/board-of-commissioners on www.msleveeboard.com and returns 404 (no restrictions) on www.leveeboard.org. Staff and appointed commissioners are excluded at parse.'
+  licence_spdx: null
+  attribution: 'Board of Mississippi Levee Commissioners; Yazoo-Mississippi Delta Levee District'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: null
+  state: MS
+  hosts: [www.msleveeboard.com, www.leveeboard.org]
+  fetch_class: adapter
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.msleveeboard.com/index.php/about/board-of-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.leveeboard.org/commissioners2.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+
 - id: co-ccca-clerks
   kind: crawl_host
   name: 'Colorado County Clerks Association Roster'
