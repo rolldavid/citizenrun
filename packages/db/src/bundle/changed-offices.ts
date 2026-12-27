@@ -19,6 +19,7 @@ export const NOT_SCORED_COLUMNS = {
     'slug',
     'title',
     'party_selection',
+    'unnamed_seats',
     'pay_amount_cents',
     'pay_period',
     'pay_change_note',

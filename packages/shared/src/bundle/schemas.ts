@@ -5,6 +5,7 @@ import {
   ElectionKindSchema,
   FieldMetaMapSchema,
   Hex64Schema,
+  HolderMetaMapSchema,
   IanaZoneSchema,
   IsoDateSchema,
   IsoInstantSchema,
@@ -22,6 +23,7 @@ import {
   text,
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
+import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX } from './unnamed-seats.ts';
 
 /** A value is proved by an entry with a source URL; no value, no entry. */
 function sourced(
@@ -320,6 +322,9 @@ export const BOfficeSchema = z
     pay_min_cents: z.int().min(0).nullable().optional(),
     pay_min_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().optional(),
     pay_min_annual_cents: z.int().min(0).nullable().optional(),
+    // From UNNAMED_SEATS_REVISION: why seats have no name. Absent and null both mean that no answer is
+    // held; an empty list says nothing and is refused.
+    unnamed_seats: z.array(BUnnamedSeatSchema).min(1).max(UNNAMED_SEATS_MAX).nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine(
@@ -792,7 +797,7 @@ const BOfficeholderObject = z.strictObject({
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
   // The proof of the holder, since, term_end, term_ended_on, not_running and term_limited only (D-944, D-945, D-942 O-A, D-1111); defaulted like term_end.
-  field_meta: FieldMetaMapSchema.refine(
+  field_meta: HolderMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
     'officeholder field_meta holds person, since, term_end, term_ended_on, not_running and term_limited only',
   ).default({}),

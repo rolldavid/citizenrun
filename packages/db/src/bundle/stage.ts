@@ -1,5 +1,12 @@
-import { BGeometrySchema, civicId, filingsReadOf, personalFields } from '@citizenrun/shared';
-import type { BGeometry, BundleManifest } from '@citizenrun/shared';
+import {
+  BGeometrySchema,
+  addLeftOut,
+  civicId,
+  filingsReadOf,
+  personalFields,
+  withoutWrongItems,
+} from '@citizenrun/shared';
+import type { BGeometry, BundleManifest, LeftOut } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
@@ -44,6 +51,8 @@ export type StageReport = {
   personalData: (LineRef & { field: string })[]; // at most 20
   /** Every contact_points line that is no row of the file: left out and counted, never a reason to reject (D-1125). */
   contactPoints: { line: number; problem: string }[];
+  /** By file, the wrong items inside rows that were taken: never a reason to reject. */
+  leftOut: Record<string, LeftOut>;
   duplicateKeys: LineRef[]; // the second and later rows of a file with the same source_key, at most 20
 };
 
@@ -59,6 +68,7 @@ export function emptyStageReport(): StageReport {
     schemaFailures: [],
     personalData: [],
     contactPoints: [],
+    leftOut: {},
     duplicateKeys: [],
   };
 }
@@ -73,16 +83,30 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Adds what was left out of a row of `file` to the report. */
+export function recordLeftOut(report: StageReport, file: string, leftOut: LeftOut): void {
+  if (Object.keys(leftOut).length > 0) {
+    addLeftOut((report.leftOut[file] ??= {}), leftOut);
+  }
+}
+
 /** The parsed row of one line, or null when the line is not JSON or fails its strict schema. */
 function parseLine(
   schema: (typeof ROW_SCHEMAS)[keyof typeof ROW_SCHEMAS],
   text: string,
+  file: string,
+  report: StageReport,
 ): Record<string, unknown> | null {
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
     return null;
+  }
+  if (isRecord(value)) {
+    const { row, leftOut } = withoutWrongItems(file, value);
+    value = row;
+    recordLeftOut(report, file, leftOut);
   }
   const parsed = schema.safeParse(value);
   if (!parsed.success || !isRecord(parsed.data) || typeof parsed.data.source_key !== 'string') {
@@ -187,7 +211,7 @@ async function stageRows(
   try {
     for await (const text of reader.lines(entry.path, entry)) {
       line += 1;
-      const row = parseLine(schema, text);
+      const row = parseLine(schema, text, file, report);
       if (row === null) {
         if (file === 'contact_points' && isJsonObject(text)) {
           report.contactPoints.push({ line, problem: 'row_not_valid' });
@@ -246,7 +270,7 @@ async function checkDeferredRows(
   try {
     for await (const text of reader.lines(entry.path, entry)) {
       line += 1;
-      if (parseLine(schema, text) === null) {
+      if (parseLine(schema, text, file, report) === null) {
         recordSchemaFailure(report, { file, line });
         continue;
       }

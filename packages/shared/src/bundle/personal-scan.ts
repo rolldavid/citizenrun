@@ -33,6 +33,9 @@ const NAME_FIELDS: Readonly<Record<string, readonly string[]>> = {
 /** The files of which the names of the candidates are scanned, and nothing else. */
 const CANDIDATE_FILES: ReadonlySet<string> = new Set(['results', 'elector_contests']);
 
+/** The one field of an office that is scanned: where_to_file holds the address of the filing desk. */
+const OFFICE_FIELD = 'unnamed_seats';
+
 /** The keys that hold the address of the page a value was read on. */
 const PAGE_KEYS: ReadonlySet<string | number | undefined> = new Set([
   'source_url',
@@ -50,7 +53,7 @@ function isOfficialPage(
   row: Readonly<Record<string, unknown>>,
   path: readonly (string | number)[],
 ): boolean {
-  if (!WHOLE_FILES.has(file) && NAME_FIELDS[file] === undefined) {
+  if (!WHOLE_FILES.has(file) && NAME_FIELDS[file] === undefined && file !== 'offices') {
     return false;
   }
   if (path.includes('photo') || row.source_kind === 'campaign_site') {
@@ -141,6 +144,8 @@ export function personalHits(
     for (const [field, value] of Object.entries(row)) {
       judge(field, [field], value);
     }
+  } else if (file === 'offices') {
+    judge(OFFICE_FIELD, [OFFICE_FIELD], row[OFFICE_FIELD]);
   } else if (names !== undefined) {
     for (const field of names) {
       judge(field, [field], row[field]);

@@ -728,9 +728,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the writer sends revision 38 and the loader reads up to 39', () => {
+  it('the writer sends revision 38 and the loader reads up to 41', () => {
     expect(BUNDLE_SCHEMA_REVISION).toBe(38);
-    expect(LOADER_SCHEMA_REVISION).toBe(39);
+    expect(LOADER_SCHEMA_REVISION).toBe(41);
   });
 
   it('a budget_basis says what a budget is, and stands only beside one', () => {

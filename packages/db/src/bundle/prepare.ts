@@ -25,6 +25,7 @@ import type { StageReport, StagedFile } from './stage.ts';
 import { BundleStatsSchema, emptyStats, initialStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
 import { countKey } from './tables.ts';
+import { fitUnnamedSeats, leftOutWarnings } from './unnamed-seats.ts';
 
 // The first half of PIPE-loader: read the manifest, stage, and evaluate every gate before any live
 // table, media object or user row is written (CTL-30, D-504).
@@ -222,6 +223,10 @@ export async function prepareLoad(
     })),
   );
   gates.push(personalDataGate(report));
+  if (files.includes('offices')) {
+    await fitUnnamedSeats(db, bundleId, report, unchanged.names.has('officeholders'));
+  }
+  gates.push(...leftOutWarnings(report));
   let assets: { gate: GateResult; assets: AssetRef[] } | null = null;
   if (!filings) {
     // A filings bundle has no geometry and no asset (PIPE-loader, last paragraph).
@@ -233,6 +238,7 @@ export async function prepareLoad(
   const stats = {
     ...withCounts(base, report, gates),
     ...(refused === null ? {} : { refused_rows: refused }),
+    ...(Object.keys(report.leftOut).length === 0 ? {} : { left_out_items: report.leftOut }),
   };
   if (gates.some((result) => !result.passed)) {
     return reject(db, bundleId, stats);

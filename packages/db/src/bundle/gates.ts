@@ -553,6 +553,7 @@ export async function sqlGates(
     schemaFailures: [],
     personalData: [],
     contactPoints: [],
+    leftOut: {},
     duplicateKeys: [],
   },
   kind: 'full' | 'filings' = 'full',

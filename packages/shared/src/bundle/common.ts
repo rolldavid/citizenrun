@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
+import { startsAfter } from '../freshness/part-day.ts';
+import { PartDaySchema } from './part-day.ts';
 
 export const BUNDLE_SCHEMA_VERSION = 1;
 /** Raised for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms;
@@ -37,7 +39,8 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r38 the jurisdiction's county_gov_site (D-1140),
  *  r39 the campaign and place figures of a person cycle, the winners' median spending, the files
  *  money_reports and money_seat_cycles, money_scopes.source_changed_on, local scopes on the breakdown
- *  and benchmark rows, the jurisdiction's budget_basis and the winner's person_key on a result.
+ *  and benchmark rows, the jurisdiction's budget_basis and the winner's person_key on a result,
+ *  r41 the office's unnamed_seats, and stated_on with stated_by in the proof of an officeholder's name.
  *  The loader reads a new revision before the writer sends it (D-702). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
@@ -53,9 +56,10 @@ export const RESULT_FIRST_DAY_REVISION = 36;
 export const VOTE_BASIS_REVISION = 37;
 export const COUNTY_SITE_REVISION = 38;
 export const CAMPAIGN_FIGURES_REVISION = 39;
+export const UNNAMED_SEATS_REVISION = 41;
 export const BUNDLE_SCHEMA_REVISION = COUNTY_SITE_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
-export const LOADER_SCHEMA_REVISION = CAMPAIGN_FIGURES_REVISION;
+export const LOADER_SCHEMA_REVISION = UNNAMED_SEATS_REVISION;
 
 // Refuses U+0000 to U+001F and U+007F; a code-unit check, because no lint rule may be disabled (D-804).
 const noControl = (s: string) => {
@@ -150,7 +154,10 @@ export const DerivedMarkSchema = z.strictObject({
   inputs: z.array(SourceKeySchema).min(1).max(10),
 });
 
-/** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url, conflict and derived (D-439, D-944, D-942 O-A). */
+/** What says the day of a list: the list itself, or the file it is in, which can only be younger. */
+export const STATED_BY = ['printed', 'file'] as const;
+
+/** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url, conflict and derived (D-439, D-944, D-942 O-A), and for a holder's name stated_on and stated_by. */
 export const FieldMetaRowSchema = z
   .strictObject({
     source_url: SafeUrlSchema.nullable(),
@@ -163,6 +170,9 @@ export const FieldMetaRowSchema = z
     second_source_url: SafeUrlSchema.optional(), // D-944: the second distinct source that agreed
     conflict: z.array(FieldConflictSchema).max(5).optional(), // D-944: grounded values of other sources that disagree
     derived: DerivedMarkSchema.optional(), // D-942 O-A: worked out from the named rows
+    // The day of the list a holder's name stands on, beside the day it was read.
+    stated_on: PartDaySchema.optional(),
+    stated_by: z.enum(STATED_BY).optional(),
   })
   .refine(
     (m) => m.confidence === 'low' || (m.source_url !== null && m.quote !== null),
@@ -172,10 +182,27 @@ export const FieldMetaRowSchema = z
     // A derived value is never above low, except a term count (Congress has no limit).
     (m) => m.derived === undefined || m.confidence === 'low' || m.derived.rule === 'term_count',
     'a derived value is low unless it is a term count',
+  )
+  .refine(
+    (m) => (m.stated_on === undefined) === (m.stated_by === undefined),
+    'stated_on and stated_by stand together',
+  )
+  .refine(
+    (m) => m.stated_on === undefined || !startsAfter(m.stated_on, m.checked_at),
+    'a list is not from after the day it was read',
   );
-export const FieldMetaMapSchema = z.record(
-  z.string().regex(/^[a-z][a-z0-9_]*$/),
-  FieldMetaRowSchema,
+const ProofMapSchema = z.record(z.string().regex(/^[a-z][a-z0-9_]*$/), FieldMetaRowSchema);
+/** Whether no proof but those of `keys` has the day of a list. */
+const listDayOnlyIn = (map: z.infer<typeof ProofMapSchema>, keys: readonly string[]): boolean =>
+  Object.entries(map).every(([key, proof]) => proof.stated_on === undefined || keys.includes(key));
+export const FieldMetaMapSchema = ProofMapSchema.refine(
+  (map) => listDayOnlyIn(map, []),
+  'only the proof of a holder has the day of a list',
+);
+/** The proofs of an officeholder, of which the name's has the day of the list. */
+export const HolderMetaMapSchema = ProofMapSchema.refine(
+  (map) => listDayOnlyIn(map, ['person']),
+  'only the proof of the name has the day of a list',
 );
 
 export type DerivedRule = z.infer<typeof DerivedRuleSchema>;

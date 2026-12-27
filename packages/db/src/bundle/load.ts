@@ -466,6 +466,9 @@ export async function loadBundle(
   if (prepared.unchanged.names.size > 0) {
     progress('unchanged_files_skipped', { files: prepared.unchanged.names.size });
   }
+  for (const [file, reasons] of Object.entries(prepared.stats.left_out_items ?? {})) {
+    opts.log?.warn('bundle.items_left_out', { bundleId, file, ...reasons });
+  }
   progress('assets_checked', { assets: prepared.assets.length });
   let photos;
   try {
