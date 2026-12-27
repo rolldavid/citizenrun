@@ -38,3 +38,4 @@ export {
   STUDIO_SNAP,
 } from './geometry.ts';
 export type { SnappedMove } from './geometry.ts';
+export { slideCaretAt } from './caret.ts';

@@ -779,32 +779,42 @@ describe('CreateScreenView', () => {
     }
   });
 
-  it('Enter opens a text for typing, and the release of the key does not end it', async () => {
-    const onStartTyping = vi.fn();
-    const onEndTyping = vi.fn();
-    const vm: PostStudioViewModel = {
-      ...withStudio('createTextSelected', { onStartTyping, onEndTyping }),
-      presentation: 'dialog',
-    };
-    const { redraw } = await draw(vm, {}, EXPANDED);
-    const { slides, slideId, boxId } = vm.studio;
-    const at = slides
-      .find((slide) => slide.id === slideId)
-      ?.boxes.findIndex((box) => box.id === boxId);
-    const stop = screen.getByTestId(`post.canvas-box-${String(at)}`);
-    act(() => {
-      stop.focus();
-    });
-    fireEvent.keyDown(stop, { key: 'Enter' });
-    expect(onStartTyping).toHaveBeenCalledTimes(1);
-    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
-    fireEvent.keyUp(screen.getByTestId('post.canvas-typing'), { key: 'Enter' });
-    await act(async () => {
-      await new Promise((done) => setTimeout(done, 50));
-    });
-    expect(onEndTyping).not.toHaveBeenCalled();
-    expect(onStartTyping).toHaveBeenCalledTimes(1);
-  });
+  it.each([
+    ['Enter', 'Enter'],
+    ['Space', ' '],
+  ])(
+    '%s opens a text at its end, and the release of the key does not end it',
+    async (_name, key) => {
+      const onStartTyping = vi.fn();
+      const onEndTyping = vi.fn();
+      const vm: PostStudioViewModel = {
+        ...withStudio('createTextSelected', { onStartTyping, onEndTyping }),
+        presentation: 'dialog',
+      };
+      const { redraw } = await draw(vm, {}, EXPANDED);
+      const { slides, slideId, boxId } = vm.studio;
+      const at = slides
+        .find((slide) => slide.id === slideId)
+        ?.boxes.findIndex((box) => box.id === boxId);
+      const stop = screen.getByTestId(`post.canvas-box-${String(at)}`);
+      act(() => {
+        stop.focus();
+      });
+      fireEvent.keyDown(stop, { key });
+      expect(onStartTyping).toHaveBeenCalledTimes(1);
+      redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
+      const field = screen.getByTestId<HTMLTextAreaElement>('post.canvas-typing');
+      field.setSelectionRange(0, 0);
+      fireEvent.keyUp(field, { key });
+      await act(async () => {
+        await new Promise((done) => setTimeout(done, 50));
+      });
+      expect(onEndTyping).not.toHaveBeenCalled();
+      expect(onStartTyping).toHaveBeenCalledTimes(1);
+      expect(field.value).not.toBe('');
+      expect(field.selectionStart).toBe(field.value.length);
+    },
+  );
 
   it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {
     const onBoxChange = vi.fn();

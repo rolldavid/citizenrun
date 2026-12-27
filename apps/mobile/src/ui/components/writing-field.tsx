@@ -8,6 +8,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 
 import { useFieldTextStyle } from './field-frame';
+import { focusAt } from './focus-at';
 
 export type WritingFieldProps = {
   value: string;
@@ -39,7 +40,7 @@ const NO_HANDLE = { resize: 'none' } as TextStyle;
 
 /**
  * Words written on the page itself: a field with no box and no label drawn, which is ready for
- * typing when it appears. C-TextField is the field of a form.
+ * typing when it appears, behind the words that are there. C-TextField is the field of a form.
  */
 export function WritingField({
   value,
@@ -53,10 +54,14 @@ export function WritingField({
   const theme = useTheme();
   const { fontScale } = useBreakpoint();
   const field = useRef<TextInputInstance>(null);
+  const end = useRef(value.length);
+  useEffect(() => {
+    end.current = value.length;
+  }, [value]);
   useEffect(() => {
     // After the frame that draws the field: a dialog places its own focus first.
     const frame = requestAnimationFrame(() => {
-      field.current?.focus();
+      focusAt(field.current, end.current);
     });
     return () => {
       cancelAnimationFrame(frame);

@@ -1,13 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { TextInput } from 'react-native';
 import type { TextInputInstance, TextStyle } from 'react-native';
 
 import { opacity } from '@/ui/tokens';
 
+import { focusAt } from './focus-at';
+
 export type BareFieldProps = {
   value: string;
   onChange: (text: string) => void;
+  /** Where the caret stands at first, as an index of the words; without it, at their end. */
+  caret?: number;
   placeholder: string;
   /** The accessible name. */
   label: string;
@@ -49,6 +53,7 @@ const AS_DRAWN = {
 export function BareField({
   value,
   onChange,
+  caret,
   placeholder,
   label,
   onEscape,
@@ -58,16 +63,21 @@ export function BareField({
   testID,
 }: BareFieldProps): JSX.Element {
   const field = useRef<TextInputInstance>(null);
+  const [first] = useState(caret ?? value.length);
+  const begun = useRef(false);
   useEffect(() => {
     if (waits) return undefined;
     // After the frame that draws the field: a dialog that opens a menu gives the focus back first.
     const frame = requestAnimationFrame(() => {
-      field.current?.focus();
+      // Once typing has begun the caret is the person's: it is where they left it.
+      if (begun.current) field.current?.focus();
+      else focusAt(field.current, first);
+      begun.current = true;
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [waits]);
+  }, [first, waits]);
   return (
     <TextInput
       ref={field}

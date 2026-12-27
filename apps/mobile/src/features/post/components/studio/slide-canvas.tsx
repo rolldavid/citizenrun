@@ -1,4 +1,4 @@
-import { layoutSlide, SLIDE } from '@citizenrun/cards/slide';
+import { layoutSlide, SLIDE, slideCaretAt } from '@citizenrun/cards/slide';
 import type { SlideItemLayout } from '@citizenrun/cards/slide';
 import type { TFunction } from '@citizenrun/shared';
 import { isSlideSticker, slideColorsFor } from '@citizenrun/shared/slide';
@@ -374,9 +374,12 @@ export function SlideCanvas({
   }, []);
   /** The last focus that the canvas gave: it is not the person's own doing. */
   const given = useRef(0);
+  // Where a press on the words of a box puts the caret, until they are changed.
+  const [caret, setCaret] = useState<number | null>(null);
   const [typed, setTyped] = useState(typingBoxId);
   if (typed !== typingBoxId) {
     setTyped(typingBoxId);
+    if (typingBoxId === null) setCaret(null);
     if (typed !== null && typed === selectedBoxId) giveFocus(typed);
   }
 
@@ -434,8 +437,10 @@ export function SlideCanvas({
         onRaiseBox(box.id);
         if (isSlideSticker(box)) {
           if (!touch) onSelectBox(box.id);
-        } else if (touch || wasSelected) onStartTyping(box.id);
-        else onSelectBox(box.id);
+        } else if (touch || wasSelected) {
+          setCaret(slideCaretAt(box, ratio, { x: (x - left) / unit, y: (y - top) / unit }));
+          onStartTyping(box.id);
+        } else onSelectBox(box.id);
         return;
       }
       if (selectedBoxId !== null) onSelectBox(null);
@@ -531,7 +536,9 @@ export function SlideCanvas({
     }
     switch (key) {
       case 'Enter':
+      case ' ':
         if (isSlideSticker(box)) return false;
+        setCaret(null);
         onStartTyping(box.id);
         return true;
       case 'Delete':
@@ -578,7 +585,9 @@ export function SlideCanvas({
         }
         turn={focused ? 0 : typing.rotation}
         label={words(typing)}
+        caret={caret}
         onChange={(text) => {
+          setCaret(null);
           onBoxChange(typing.id, { text });
         }}
         onEscape={hearsEscape ? onEndTyping : null}

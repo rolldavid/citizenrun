@@ -50,6 +50,7 @@ export function TypingField({
   centre,
   turn,
   label,
+  caret,
   onChange,
   onEscape,
   waits,
@@ -65,6 +66,8 @@ export function TypingField({
   centre: { x: number; y: number };
   turn: number;
   label: string;
+  /** The letter that was pressed, as an index of the words; null puts the caret behind them. */
+  caret: number | null;
   onChange: (text: string) => void;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
@@ -132,6 +135,7 @@ export function TypingField({
         <BareField
           value={box.text}
           onChange={onChange}
+          {...(caret === null ? {} : { caret })}
           placeholder=""
           label={label}
           onEscape={onEscape}
