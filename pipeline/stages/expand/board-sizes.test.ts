@@ -91,6 +91,17 @@ describe('verified board sizes', () => {
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
+    // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
+    for (const [unitKey, expectedSeats] of [
+      ['census:108299', 5],
+      ['census:180615', 5],
+      ['census:248772', 11],
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MT' && r.unit_key === unitKey && r.office_type_id === 'school-board',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+    }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
       expect(

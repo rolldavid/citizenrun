@@ -64108,11 +64108,109 @@
   robots_decisions:
     - {
         url: 'https://egs.edcounsel.law/',
+
+- id: mt-missoula-schools
+  kind: crawl_host
+  name: 'Missoula County School Directory 2026-2027'
+  publisher: 'Missoula County Superintendent of Schools'
+  url: https://www.missoulacounty.gov/media/slbhcsls/teacher-directory-2026-2027.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Missoula County Superintendent of Schools 2026-2027 School Directory PDF covering Boards of Trustees for all 13 public school districts; streams strictly in memory and discards all emails, telephone numbers, addresses, and clerk/staff entries at parse time.'
+  licence_spdx: null
+  attribution: 'Missoula County Superintendent of Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  hosts: [www.missoulacounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.missoulacounty.gov/media/slbhcsls/teacher-directory-2026-2027.pdf',
         decision: allowed,
         rule: null,
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-26: egs.edcounsel.law/robots.txt allows User-agent * with no disallow rules. Reads Section G-100-S across known Missouri school district handbooks while rejecting stale school years, expired terms, TBD/vacant seats, and non-member secretary/treasurer staff.'
+
+  notes: 'Streams the Missoula County School Directory PDF strictly in memory (`transientStream: true`), parses BOARD OF TRUSTEES blocks for all 13 public school districts, rejects expired school-year directories after May 15, enforces per-district board caps, and drops all contact details.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-carter-schools
+  kind: crawl_host
+  name: 'Carter County Superintendent of Schools Directory'
+  publisher: 'Carter County Superintendent of Schools'
+  url: https://www.cartercountymt.gov/departments/schools.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Carter County Superintendent of Schools public HTML directory listing Board of Trustees members for District #1 (Hawks Home Elementary School District); streams strictly in memory and excludes teachers, clerks, and any contact details.'
+  licence_spdx: null
+  attribution: 'Carter County Superintendent of Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  hosts: [www.cartercountymt.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cartercountymt.gov/departments/schools.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams the Carter County Superintendent of Schools HTML directory strictly in memory (`transientStream: true`), extracts Board of Trustees members for Hawks Home Elementary School District, excludes teachers and clerks, and strips all contact fields.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-fire-district-results
+  kind: crawl_host
+  name: 'New Jersey County Clerk Fire District Election Results (6 Counties)'
+  publisher: 'Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May County Clerks'
+  url: https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2026-12-26
+  basis: 'Official certified New Jersey county clerk election result exports (PDF, XML, and XLSX) for elected boards of fire commissioners under N.J.S.A. 40A:14-70 across Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May counties; rejects unofficial files and carries zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Camden, Burlington, Hunterdon, Salem, Cumberland, and Cape May County Clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NJ
+  hosts:
+    [
+      www.camdencounty.com,
+      www.burlingtoncountynj.gov,
+      www.co.hunterdon.nj.us,
+      www.livevoterturnout.com,
+      cumberlandcountyclerknj.gov,
+      www.capemaycountyvotes.com,
+    ]
+  robots_decisions:
+    - {
+        url: 'https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/salemnjenr/11/summary_11.xml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://cumberlandcountyclerknj.gov/wp-content/uploads/2026/03/FIRE-ELECTION-OFFICIAL-RESULTS-2026-FINAL.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Reads official fire district election results across Camden (Nov 2024-2026 PDFs), Burlington (Nov 2026 PDF), Hunterdon (certified PDF only, holding unofficial drafts), Salem (Feb 2025-2026 LiveVoterTurnout XMLs), Cumberland (Feb 2026 certified XLSX), and Cape May (Feb 2024-2025 PDFs and 2026 index), applying N.J.S.A. 40A:14-70 staggered 3-year and unexpired term handovers (first Tuesday in March for February districts; first Tuesday in December for November districts).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
