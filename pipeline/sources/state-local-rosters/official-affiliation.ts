@@ -3,6 +3,7 @@
 import { PartySchema, looksPersonal } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
+import { isAzPrecinctCommitteemenKey } from './az-precinct-committeemen.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { paEvidence } from './pa-statewide.ts';
@@ -125,7 +126,8 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== PA_DCED_OFFICIALS.key &&
     trimmed !== 'va-vsa-sheriffs' &&
     trimmed !== 'la-sos-dpec' &&
-    trimmed !== 'la-sos-rpec'
+    trimmed !== 'la-sos-rpec' &&
+    !isAzPrecinctCommitteemenKey(trimmed)
   );
 }
 

@@ -4282,6 +4282,14 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
         (row.party === 'republican' &&
           /\brepublican\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
             row.unit.name,
+          )) ||
+        (row.party === 'libertarian' &&
+          /\blibertarian\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+            row.unit.name,
+          )) ||
+        (row.party === 'green' &&
+          /\bgreen\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+            row.unit.name,
           ))))
       ? row.party
       : (singleCountyParty(row) ?? officialPartyLabel(row));
