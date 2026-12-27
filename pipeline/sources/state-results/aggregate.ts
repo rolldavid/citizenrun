@@ -54,7 +54,7 @@ const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runo
 
 /** Contest headings that identify one specific seat on a multi-member board (never board-wide). */
 const SINGLE_SEAT_TERM_TITLE =
-  /\b(?:(?:full\s+)?term\s+commencing|(?:unexpired|partial|short)\s+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+  /\b(?:(?:full\s+)?term\s+commencing|unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|(?:partial|short)\s+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
 
 /** Uppercase statutory term abbreviations printed on single-seat contests (case-sensitive so place names like "Ute" never match). */
 const SINGLE_SEAT_TERM_ABBREV = /\b(?:FTC|UTE|TFV)\b/u;
@@ -247,7 +247,8 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
 }
 
 /**
- * Resolves how many seats a contest fills, without guessing on multi-seat boards:
+ * Resolves how many seats a contest fills, capping the result at `officeSeats` whenever the
+ * office size is known so no contest can ever seat more winners than the office has:
  * 1. Positive `tally.magnitude` read from the export's vote-for field
  * 2. Seat count embedded in the contest title
  * 3. Explicit single-seat term or slot qualifier in the contest title (`Term Commencing`,
@@ -256,7 +257,7 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
  *    or returning `null` when groups differ and none fits `electionDate`); or `seatsUpNext` for
  *    non-staggered offices
  * 5. Full office seat count ONLY when the office has a known 1 seat (not an unsized or placeholder
- *    stand-in)
+ *    stand-in), or when `allowOfficeSizeFallback` is explicitly enabled for a whole-board export
  * 6. Vote ratio against the busiest known single-seat contest of the same unit on the same ballot:
  *    returns 1 when contest votes are at most 1.1x that benchmark, else `null`
  * Otherwise returns `null` so no candidate is falsely marked as a winner.
@@ -274,13 +275,23 @@ export function resolveContestMagnitude(input: {
   readonly officePlaceholder?: boolean | undefined;
   readonly contestTotalVotes?: number | null | undefined;
   readonly unitSingleSeatMaxVotes?: number | null | undefined;
+  readonly allowOfficeSizeFallback?: boolean | undefined;
 }): number | null {
+  const officeCap =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const clamp = (n: number): number => (officeCap !== null ? Math.min(n, officeCap) : n);
+
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
-    return input.tally.magnitude;
+    return clamp(input.tally.magnitude);
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
   if (fromTitle !== null && fromTitle >= 1) {
-    return fromTitle;
+    return clamp(fromTitle);
   }
   if (namesSingleSeatInTitle(input.tally.contestName)) {
     return 1;
@@ -311,13 +322,9 @@ export function resolveContestMagnitude(input: {
     return null;
   }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
-    return input.seatsUpNext;
+    return clamp(input.seatsUpNext);
   }
-  if (
-    input.officeSeats === 1 &&
-    input.seatCountKnown !== false &&
-    input.officePlaceholder !== true
-  ) {
+  if (officeCap === 1 && input.seatCountKnown !== false && input.officePlaceholder !== true) {
     return 1;
   }
   const contestVotes =
@@ -338,6 +345,9 @@ export function resolveContestMagnitude(input: {
     contestVotes * 10 <= unitRefVotes * 11
   ) {
     return 1;
+  }
+  if (input.allowOfficeSizeFallback === true && officeCap !== null) {
+    return officeCap;
   }
   return null;
 }
@@ -397,6 +407,7 @@ export function tallyToResult(input: {
   readonly kind: ElectionKind;
   readonly party: string | null;
   readonly magnitude: number | null;
+  readonly officeSeats?: number | null | undefined;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
   readonly certified: boolean;
@@ -420,7 +431,20 @@ export function tallyToResult(input: {
       }
     }
   }
-  const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const rawMagnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const maxSeats =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const magnitude =
+    rawMagnitude === null
+      ? null
+      : maxSeats !== null
+        ? Math.min(rawMagnitude, maxSeats)
+        : rawMagnitude;
   const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,

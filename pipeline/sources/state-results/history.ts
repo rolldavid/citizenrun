@@ -28,6 +28,7 @@ import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
+import { aggregateMultiCountyContests } from './multi-county.ts';
 import { fetchPage, withZip } from './read.ts';
 import { expandJointGovernorTallies } from './ticket-split.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -268,9 +269,27 @@ function historyRows(input: {
     }
   }
   const top = concurrentTopOffice(seen);
+  const partition = aggregateMultiCountyContests({
+    source,
+    date,
+    entries: resolved,
+    offices,
+    units: input.inventory?.units ?? [],
+  });
+  counts.unmapped += partition.withheldCount;
+
   const rows: BResult[] = [];
-  for (const { stored, tally, contest } of resolved) {
+  const emitHistoryRow = (
+    tally: ContestTally,
+    contest: ResolvedResultContest,
+    certified: boolean,
+    sourceUrl: string,
+  ): void => {
     const office = offices.get(contest.officeSlug);
+    const allowOfficeSizeFallback =
+      typeof source.allowOfficeSizeFallback === 'function'
+        ? source.allowOfficeSizeFallback(tally)
+        : source.allowOfficeSizeFallback === true;
     const magnitude = resolveContestMagnitude({
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
@@ -279,6 +298,7 @@ function historyRows(input: {
       stagger: input.stagger.get(contest.officeSlug),
       seatCountKnown: input.seatCountKnown.get(contest.officeSlug),
       officePlaceholder: office?.placeholder,
+      allowOfficeSizeFallback,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);
@@ -297,7 +317,7 @@ function historyRows(input: {
     }
     if (turnoutClass === null) {
       counts.unmapped += 1;
-      continue;
+      return;
     }
     const built = tallyToResult({
       tally,
@@ -307,22 +327,41 @@ function historyRows(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
+      officeSeats: office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified:
-        (!fromOwnerSave(stored) || reviewedFor(source, date, stored)) &&
-        input.certified(contest.electionKey, stored),
-      sourceUrl: stored.url,
+      certified,
+      sourceUrl,
       checkedAt: input.ctx.now.toISOString(),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
       else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
       else counts.unmapped += 1;
-      continue;
+      return;
     }
     counts.mapped += 1;
     rows.push(built);
+  };
+
+  for (const group of partition.combined) {
+    const [first] = group.entries;
+    if (first === undefined) continue;
+    const allCertified = group.entries.every(
+      (e) =>
+        (!fromOwnerSave(e.stored) || reviewedFor(source, date, e.stored)) &&
+        input.certified(e.contest.electionKey, e.stored),
+    );
+    emitHistoryRow(group.tally, group.contest, allCertified, first.stored.url);
+  }
+  for (const { stored, tally, contest } of partition.ordinary) {
+    emitHistoryRow(
+      tally,
+      contest,
+      (!fromOwnerSave(stored) || reviewedFor(source, date, stored)) &&
+        input.certified(contest.electionKey, stored),
+      stored.url,
+    );
   }
   // Rows that share a source key cannot be told apart (an unexpired term beside the regular seat,
   // or one office's contest in several county sites' exports): none of them is kept, as on the

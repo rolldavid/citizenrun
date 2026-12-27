@@ -168,6 +168,15 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ny-alb-comp',
+    title: 'Albany County Comptroller',
+    jurisdictionKey: 'census:360001',
+    districtKey: 'census:360001',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'ny-org-fam',
     title: 'Orange County Family Court Judge',
     jurisdictionKey: 'census:360002',
@@ -255,6 +264,10 @@ describe('NY results contest map', () => {
     expect(resolveOffice(row('Brooklyn Borough President'), PARSE)).toBe('ny-nyc-bp-kings');
     expect(resolveOffice(row('Manhattan District Attorney'), PARSE)).toBe('ny-nyc-da-ny');
     expect(resolveOffice(row('Albany County Executive TFV'), PARSE)).toBe('ny-alb-exec');
+    expect(resolveOffice(row('Albany County Comptroller'), PARSE)).toBe('ny-alb-comp');
+    expect(
+      resolveOffice(row('County Comptroller', { jurisdiction_text: 'Albany County' }), PARSE),
+    ).toBe('ny-alb-comp');
     expect(resolveOffice(row('Orange County Family Court Judge'), PARSE)).toBe('ny-org-fam');
     expect(resolveOffice(row('Town of Copake Town Supervisor'), PARSE)).toBe('ny-copake-sup');
     expect(resolveOffice(row('Town of Copake Town Clerk'), PARSE)).toBe('ny-copake-clk');

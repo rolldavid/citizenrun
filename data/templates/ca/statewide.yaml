@@ -893,11 +893,11 @@ legislature:
       - group: A
         districts: odd
         every: 4
-        first: 2026
+        first: 2024
       - group: B
         districts: even
         every: 4
-        first: 2024
+        first: 2026
     term_years:
       value: 4
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV

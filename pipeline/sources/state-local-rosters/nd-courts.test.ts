@@ -97,4 +97,44 @@ describe('nd-courts', () => {
     expect(northDakotaCourtOfficerTitle('Morton County', 'Court Recorder')).toBeNull();
     expect(northDakotaCourtOfficerTitle('Morton County', 'Auditor/Treasurer')).toBeNull();
   });
+
+  it('holds unverified post-handover courthouse rows across Jan 1, Apr 1, and May 1 while accepting winner-confirmed rows', () => {
+    const url = 'https://www.ndcourts.gov/court-locations/morton-county';
+    // Jan 4: Sheriff, State's Attorney, and Recorder turned over Jan 1 -> held; Auditor (Apr 1) and Treasurer (May 1) stay.
+    const jan4 = parseNorthDakotaCountyPage(SAMPLE_MORTON_HTML, 'Morton County', url, '2027-01-04');
+    expect(jan4.heldPostHandover).toBe(3);
+    expect(jan4.rows.map((r) => r.officeTitle)).toEqual(['Auditor', 'Treasurer']);
+
+    // Jan 4 with certified winner verification: confirmed Sheriff stays while unconfirmed State's Attorney and Recorder stay held.
+    const jan4Verified = parseNorthDakotaCountyPage(
+      SAMPLE_MORTON_HTML,
+      'Morton County',
+      url,
+      '2027-01-04',
+      {
+        winners: [
+          { county: 'Morton County', officeTitle: 'County Sheriff', winnerName: 'Erin Fixture' },
+          {
+            county: 'Morton County',
+            officeTitle: "County State's Attorney",
+            winnerName: 'New Winner',
+          },
+        ],
+      },
+    );
+    expect(jan4Verified.rows.map((r) => r.officeTitle)).toEqual([
+      'Auditor',
+      'Treasurer',
+      'Sheriff',
+    ]);
+
+    // Apr 2: Auditor is also held; only Treasurer remains until May 1.
+    const apr2 = parseNorthDakotaCountyPage(SAMPLE_MORTON_HTML, 'Morton County', url, '2027-04-02');
+    expect(apr2.rows.map((r) => r.officeTitle)).toEqual(['Treasurer']);
+
+    // May 2: all five offices have turned over.
+    const may2 = parseNorthDakotaCountyPage(SAMPLE_MORTON_HTML, 'Morton County', url, '2027-05-02');
+    expect(may2.rows).toEqual([]);
+    expect(may2.heldPostHandover).toBe(5);
+  });
 });

@@ -8,6 +8,7 @@
 // and every output row passes `cleanRows`.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { filterNdCountyRowsForTurnover, type NdExpectedWinner } from './nd-ndaco-commissioners.ts';
 import {
   cleanRows,
   countsOf,
@@ -70,8 +71,17 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export type ReadNdAuditorsOptions = {
+  readonly winners?: readonly NdExpectedWinner[];
+  readonly allowUnverifiedPostHandover?: boolean;
+};
+
 /** Parses the North Dakota Secretary of State County Election Officials HTML table. */
-export function parseNdCountyAuditors(html: string, readOn: string): DirectoryRead {
+export function parseNdCountyAuditors(
+  html: string,
+  readOn: string,
+  opts: ReadNdAuditorsOptions = {},
+): DirectoryRead {
   const $ = load(html);
   const seen = new Set<string>();
   const rawRows: DirectoryRow[] = [];
@@ -148,11 +158,22 @@ export function parseNdCountyAuditors(html: string, readOn: string): DirectoryRe
     return { kind: 'format', directory: ND_COUNTY_AUDITORS.key, url: ND_AUDITORS_URL };
   }
 
+  const filtered = filterNdCountyRowsForTurnover(cleaned.rows, {
+    readOn,
+    ...(opts.winners !== undefined ? { winners: opts.winners } : {}),
+    ...(opts.allowUnverifiedPostHandover !== undefined
+      ? { allowUnverifiedPostHandover: opts.allowUnverifiedPostHandover }
+      : {}),
+  });
+  if (filtered.rows.length === 0 && filtered.heldPostHandover > 0) {
+    return { kind: 'not_found', directory: ND_COUNTY_AUDITORS.key, url: ND_AUDITORS_URL };
+  }
+
   return {
     kind: 'ok',
     directory: ND_COUNTY_AUDITORS.key,
-    rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, unread),
+    rows: filtered.rows,
+    counts: countsOf(filtered.rows, 1, cleaned.droppedContact, unread),
     refused: [],
     failed: [],
     unreadLines: [],
@@ -160,7 +181,10 @@ export function parseNdCountyAuditors(html: string, readOn: string): DirectoryRe
 }
 
 /** Fetches the North Dakota Secretary of State County Auditors page through the fetcher. */
-export async function readNdCountyAuditors(ctx: RunContext): Promise<DirectoryRead> {
+export async function readNdCountyAuditors(
+  ctx: RunContext,
+  opts: ReadNdAuditorsOptions = {},
+): Promise<DirectoryRead> {
   const res = await fetchBody(ctx, ND_AUDITORS_URL, {
     class: 'adapter',
     maxBytes: MAX_PAGE_BYTES,
@@ -168,5 +192,5 @@ export async function readNdCountyAuditors(ctx: RunContext): Promise<DirectoryRe
   });
   if (res.kind !== 'ok') return readFailure(ND_COUNTY_AUDITORS.key, res);
   const html = Buffer.from(res.bytes).toString('utf8');
-  return parseNdCountyAuditors(html, ctx.today);
+  return parseNdCountyAuditors(html, ctx.today, opts);
 }

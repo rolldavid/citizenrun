@@ -34,6 +34,8 @@ import {
   NE_DISTRICT_PARENT_ELECTION,
   NE_DISTRICT_ROAD_IMPROVEMENT,
   NE_DISTRICT_ROAD_TRUSTEE,
+  NE_DISTRICT_SID,
+  NE_DISTRICT_SID_TRUSTEE,
   neSpecialDistrictsPart,
 } from './special-districts.ts';
 
@@ -259,6 +261,37 @@ describe('NE special-district rules', () => {
       '2027-08-02',
       { kind: 'fixed', cents: 500 },
     ]);
+  });
+
+  it('sanitary and improvement trustees have district-specific cycles and file fifty days before election with no fee', () => {
+    const sid: OfficeRef = {
+      ...HOSPITAL,
+      templateKey: 'sanitary-and-improvement-trustees',
+      officeTypeId: 'water-district-board',
+      schedule: NE_DISTRICT_SID,
+      trackSet: NE_DISTRICT_SID_TRUSTEE,
+      termYears: 2,
+    };
+    // 31-735(1): each district's biennial September cycle depends on its founding judgment date.
+    for (const year of [2026, 2027, 2028]) {
+      expect(rules.contests({ office: sid, year }), String(year)).toEqual([]);
+    }
+    // 2026-09-15 (first Tuesday after second Monday in September): 50 days before is Monday 2026-07-27.
+    const [trustee] = rules.filingTracks({
+      office: sid,
+      contest: { date: '2026-09-15', kind: 'general', party: null },
+    });
+    expect([trustee?.track, trustee?.closesOn.value, trustee?.fee?.value]).toEqual([
+      'nonpartisan',
+      '2026-07-27',
+      { kind: 'none' },
+    ]);
+    // 2027-09-14: 50 days before is Monday 2027-07-26.
+    const [oddYearTrustee] = rules.filingTracks({
+      office: sid,
+      contest: { date: '2027-09-14', kind: 'general', party: null },
+    });
+    expect(oddYearTrustee?.closesOn.value).toBe('2027-07-26');
   });
 
   it('the 2022 primary write-in waits for the state holidays', () => {

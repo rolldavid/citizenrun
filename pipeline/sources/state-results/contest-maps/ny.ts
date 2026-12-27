@@ -276,6 +276,7 @@ function nyTown(
 
 const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
   executive: { type: 'county-executive', suffix: 'executive' },
+  comptroller: { type: 'county-row-other', suffix: 'comptroller' },
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
   'district attorney': { type: 'district-attorney', suffix: 'district attorney' },
@@ -572,7 +573,7 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
   {
     id: 'county-row-and-court',
     test: rx(
-      String.raw`(?:county )?(?<role>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|sheriff|clerk|treasurer|surrogate)(?: (?:for|of) (?<county2>[a-z .]+))?|(?<county1>[a-z .]+?) (?:county )?(?<role2>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|sheriff|clerk|treasurer|surrogate)`,
+      String.raw`(?:county )?(?<role>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate)(?: (?:for|of) (?<county2>[a-z .]+))?|(?<county1>[a-z .]+?) (?:county )?(?<role2>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate)`,
     ),
     resolve: (m, row, parse) => {
       const county = nyCounty(m.groups?.['county1'] || m.groups?.['county2'] || '', row, parse);

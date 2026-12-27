@@ -46,7 +46,7 @@ import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { isCountyScopedSource, resolveResultContest } from './contest.ts';
+import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -59,7 +59,8 @@ import {
   isElectionNight,
   localDateTime,
 } from './due.ts';
-import { CrossCountyContestAggregator } from './county-canvass-pdf.ts';
+import { aggregateCrossSourceMultiCounty, aggregateMultiCountyContests } from './multi-county.ts';
+import type { PendingMultiCountyGroup } from './multi-county.ts';
 import {
   normalizeWinnerKey,
   normalizeWinnerScope,
@@ -72,6 +73,9 @@ import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
+import { ilCountyPdfResults } from './il-county-pdfs.ts';
+import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilPlatinumResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
@@ -180,7 +184,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
-  IL: [ilSbeResults],
+  IL: [ilSbeResults, ilElectionStatsResults, ilCountyPdfResults, ilPlatinumResults],
   IN: [inResults],
   KS: [ksSosResults],
   KY: [kySbeResults],
@@ -695,12 +699,24 @@ function classifyYesNoTally(tally: Pick<ReadExport['tallies'][number], 'candidat
   return { yesVotes, noVotes, hasYes, hasNo };
 }
 
-/** Extracts the 5-digit county FIPS prefix from a stored county export key, or falls back to tally text. */
-function countyKeyOfExport(item: ReadExport, tally: ReadExport['tallies'][number]): string | null {
-  const base = item.stored.objectKey.split('/').at(-1) ?? '';
-  const fips = /^(\d{5})-/u.exec(base)?.[1];
-  if (fips !== undefined) return fips;
-  return tally.jurisdictionText;
+type PendingCountySlice = {
+  readonly stored: StoredExport;
+  readonly item: ReadExport;
+  readonly tally: ReadExport['tallies'][number];
+  readonly contest: ResolvedResultContest;
+  readonly certified: boolean;
+  readonly allowOfficeSizeFallback: boolean;
+  readonly top: ReturnType<typeof concurrentTopOffice>;
+};
+
+function allowsOfficeSizeFallback(
+  source: Pick<StateResultsSource, 'allowOfficeSizeFallback'>,
+  tally: ReadExport['tallies'][number],
+): boolean {
+  if (typeof source.allowOfficeSizeFallback === 'function') {
+    return source.allowOfficeSizeFallback(tally);
+  }
+  return source.allowOfficeSizeFallback === true;
 }
 
 // Count the resolved contests before ties, unknown magnitudes and turnout checks.
@@ -777,6 +793,7 @@ function rowsOfDate(input: {
   readonly inventory: InventoryResolveContext | null;
   readonly counts: Counts;
   readonly years: Map<string, YearTally>;
+  readonly pendingMultiCounty?: PendingMultiCountyGroup<PendingCountySlice>[];
 }): BResult[] {
   if (input.source.inventoryOnly) return [];
   const { ctx, state, date, parse, counts } = input;
@@ -797,6 +814,7 @@ function rowsOfDate(input: {
           expectedCountiesByCity === undefined ? undefined : { expectedCountiesByCity },
         );
   const resolved: {
+    stored: StoredExport;
     item: ReadExport;
     tally: ReadExport['tallies'][number];
     contest: ResolvedResultContest;
@@ -834,7 +852,7 @@ function rowsOfDate(input: {
         counts.unmapped += 1;
         continue;
       }
-      resolved.push({ item, tally, contest });
+      resolved.push({ stored: item.stored, item, tally, contest });
       noteOffice(seen, input.offices.get(contest.officeSlug), state);
     }
   }
@@ -842,7 +860,6 @@ function rowsOfDate(input: {
   const unitCountyGeoids = new Map<string, readonly string[]>(
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
-  const countyScoped = isCountyScopedSource(input.source);
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
@@ -857,41 +874,33 @@ function rowsOfDate(input: {
       archivedCertification: input.archivedCertification,
     });
 
-  const sharedGroups = new Map<
-    string,
-    {
-      readonly expectedCounties: readonly string[];
-      readonly entries: {
-        item: ReadExport;
-        tally: ReadExport['tallies'][number];
-        contest: ResolvedResultContest;
-      }[];
-    }
-  >();
-  const ordinary: typeof resolved = [];
-  for (const entry of resolved) {
-    const office = input.offices.get(entry.contest.officeSlug);
-    const expectedCounties =
-      countyScoped && office !== undefined
-        ? unitCountyGeoids.get(office.jurisdictionKey)
-        : undefined;
-    if (expectedCounties !== undefined && expectedCounties.length >= 2) {
-      const k = resultSourceKey(
-        entry.contest.officeSlug,
-        date,
-        entry.contest.kind,
-        entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
-          ? entry.contest.party
-          : null,
-      );
-      let group = sharedGroups.get(k);
-      if (group === undefined) {
-        group = { expectedCounties, entries: [] };
-        sharedGroups.set(k, group);
-      }
-      group.entries.push(entry);
-    } else {
-      ordinary.push(entry);
+  const partition = aggregateMultiCountyContests({
+    source: input.source,
+    date,
+    entries: resolved,
+    offices: input.offices,
+    units: input.inventory?.units ?? [],
+  });
+  if (partition.withheldCount > 0) {
+    counts.unplaced.sharedKey += partition.withheldCount;
+    counts.unmapped += partition.withheldCount;
+  }
+  if (input.pendingMultiCounty !== undefined) {
+    for (const group of partition.pending) {
+      input.pendingMultiCounty.push({
+        date: group.date,
+        sourceKey: group.sourceKey,
+        expectedCounties: group.expectedCounties,
+        entries: group.entries.map((e) => ({
+          stored: e.stored,
+          item: e.item,
+          tally: e.tally,
+          contest: e.contest,
+          certified: canCertifyItem(e.item, e.contest),
+          allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, e.tally),
+          top,
+        })),
+      });
     }
   }
 
@@ -939,11 +948,14 @@ function rowsOfDate(input: {
     }
   };
 
-  const repeated = repeatedResults(date, ordinary);
-  for (const { tally, contest } of ordinary) {
+  const repeated = repeatedResults(date, partition.ordinary);
+  for (const { tally, contest } of partition.ordinary) {
     if (!repeated(contest)) {
       noteSingleSeatBenchmark(tally, contest);
     }
+  }
+  for (const group of partition.combined) {
+    noteSingleSeatBenchmark(group.tally, group.contest);
   }
 
   const emitRow = (
@@ -973,6 +985,7 @@ function rowsOfDate(input: {
         office === undefined
           ? null
           : (unitSingleSeatMaxVotes.get(unitBenchmarkKey(office.jurisdictionKey, contest)) ?? null),
+      allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, tally),
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
@@ -1048,6 +1061,7 @@ function rowsOfDate(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
+      officeSeats: office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
       certified,
@@ -1073,69 +1087,16 @@ function rowsOfDate(input: {
     });
   };
 
-  // Multi-county shared districts on county-scoped sources: sum across every participating county
-  // via CrossCountyContestAggregator; withhold any partial/single-county slice.
-  const completedShared: {
-    readonly tally: ReadExport['tallies'][number];
-    readonly contest: ResolvedResultContest;
-    readonly allCertified: boolean;
-    readonly sourceUrl: string;
-  }[] = [];
-  if (sharedGroups.size > 0) {
-    const aggregator = new CrossCountyContestAggregator();
-    for (const [sourceKey, group] of sharedGroups) {
-      aggregator.register({
-        contestKey: sourceKey,
-        electionDate: date,
-        expectedCounties: group.expectedCounties,
-      });
-      let invalid = false;
-      for (const entry of group.entries) {
-        const county = countyKeyOfExport(entry.item, entry.tally);
-        if (county === null) {
-          invalid = true;
-          break;
-        }
-        try {
-          aggregator.addCountyTally({
-            electionDate: date,
-            contestKey: sourceKey,
-            county,
-            tally: entry.tally,
-          });
-        } catch {
-          invalid = true;
-          break;
-        }
-      }
-      if (invalid) {
-        counts.unplaced.sharedKey += group.entries.length;
-        counts.unmapped += group.entries.length;
-        continue;
-      }
-      const status = aggregator.resolve(date, sourceKey);
-      if (status.status !== 'complete') {
-        counts.unplaced.sharedKey += group.entries.length;
-        counts.unmapped += group.entries.length;
-        continue;
-      }
-      const [first] = group.entries;
-      if (first === undefined) continue;
-      const allCertified = group.entries.every((e) => canCertifyItem(e.item, e.contest));
-      noteSingleSeatBenchmark(status.tally, first.contest);
-      completedShared.push({
-        tally: status.tally,
-        contest: first.contest,
-        allCertified,
-        sourceUrl: first.item.stored.url,
-      });
-    }
-  }
-  for (const item of completedShared) {
-    emitRow('__cross_county__', item.tally, item.contest, item.allCertified, item.sourceUrl);
+  // Multi-county shared districts on county-scoped sources: emit only contests where every
+  // participating county reported and was summed across all counties.
+  for (const group of partition.combined) {
+    const [first] = group.entries;
+    if (first === undefined) continue;
+    const allCertified = group.entries.every((e) => canCertifyItem(e.item, e.contest));
+    emitRow('__cross_county__', group.tally, group.contest, allCertified, first.item.stored.url);
   }
 
-  for (const { item, tally, contest } of ordinary) {
+  for (const { item, tally, contest } of partition.ordinary) {
     if (repeated(contest)) {
       counts.unplaced.sharedKey++;
       counts.unmapped++;
@@ -1253,6 +1214,7 @@ type SourceRun = {
   readonly dates: number;
   readonly counts: Counts;
   readonly years: ReadonlyMap<string, YearTally>;
+  readonly pendingMultiCounty: readonly PendingMultiCountyGroup<PendingCountySlice>[];
 };
 
 type StateInput = {
@@ -1319,6 +1281,7 @@ async function runSource(
     refusedByGuardKeys: new Set<string>(),
   };
   const years = new Map<string, YearTally>();
+  const pendingMultiCounty: PendingMultiCountyGroup<PendingCountySlice>[] = [];
   const done = (
     status: SourceRun['status'],
     rows: readonly BResult[],
@@ -1339,7 +1302,7 @@ async function runSource(
       skipped: counts.tooMany + counts.tie,
       durationMs: Date.now() - started,
     });
-    return { source, rows, datasets, failures, status, dates, counts, years };
+    return { source, rows, datasets, failures, status, dates, counts, years, pendingMultiCounty };
   };
 
   // A terms-only reader can use a reviewed manual copy without contacting the host.
@@ -1568,6 +1531,7 @@ async function runSource(
         inventory: input.inventory ?? null,
         counts,
         years,
+        pendingMultiCounty,
       }),
     );
   }
@@ -1712,6 +1676,61 @@ export async function runStateResults(
       if (!rows.has(row.source_key)) rows.set(row.source_key, row);
     }
     Object.assign(datasets, run.datasets);
+  }
+  const crossSourcePending = runs.flatMap((run) => run.pendingMultiCounty);
+  if (crossSourcePending.length >= 2) {
+    const joined = aggregateCrossSourceMultiCounty({
+      groups: crossSourcePending,
+      units: input.inventory?.units ?? [],
+    });
+    for (const group of joined.combined) {
+      if (rows.has(group.sourceKey)) continue;
+      const [first] = group.entries;
+      if (first === undefined) continue;
+      const office = shared.offices.get(group.contest.officeSlug);
+      const magnitude = resolveContestMagnitude({
+        tally: group.tally,
+        seatsUpNext: shared.facts.seatsUpNext.get(group.contest.officeSlug),
+        officeSeats: office?.seats,
+        allowOfficeSizeFallback: group.entries.some((e) => e.allowOfficeSizeFallback),
+      });
+      let turnoutClass: TurnoutClass | null =
+        group.contest.electionKey === null
+          ? null
+          : (shared.facts.turnout.get(group.contest.electionKey) ?? null);
+      if (turnoutClass === null) {
+        try {
+          turnoutClass = classifyTurnout({
+            date: group.date,
+            state,
+            kind: group.contest.kind,
+            party: group.contest.party,
+            concurrentTopOffice: first.top,
+          });
+        } catch (error) {
+          if (!(error instanceof RangeError)) throw error;
+        }
+      }
+      if (turnoutClass === null) continue;
+      const built = tallyToResult({
+        tally: group.tally,
+        officeSlug: group.contest.officeSlug,
+        electionDate: group.date,
+        kind: group.contest.kind,
+        party: group.contest.party,
+        magnitude,
+        officeSeats: office?.seats,
+        electionKey: group.contest.electionKey,
+        turnoutClass,
+        certified: group.entries.every((e) => e.certified),
+        sourceUrl: first.stored.url,
+        checkedAt: ctx.now.toISOString(),
+      });
+      if ('skipped' in built) continue;
+      const winners = (built.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
+      if (winners.some((name) => suspiciousWinnerReason(name) !== null)) continue;
+      rows.set(built.source_key, built);
+    }
   }
   const sorted = [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
   const years = yearCounts(runs, sorted, ctx.today);

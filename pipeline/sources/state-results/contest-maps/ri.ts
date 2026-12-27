@@ -126,14 +126,54 @@ function riSchoolDistrict(
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
-function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseContext): string | null {
+function resolveMunicipal(
+  rawText: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  let text = rawText;
+  let explicitPlace: string | null = null;
+  const colonIdx = text.indexOf(':');
+  if (colonIdx > 0) {
+    const left = text.slice(0, colonIdx).trim();
+    const right = cleanRiContest(text.slice(colonIdx + 1));
+    if (left !== '' && right !== '') {
+      explicitPlace = left;
+      text = right;
+    }
+  }
+  const fallbackPlace = explicitPlace ?? row.jurisdiction_text;
+  const resolveUnit = (
+    placeInTitle: string | undefined,
+    allowedKinds: readonly ('city' | 'township')[] = ['city', 'township'],
+  ): ContestJurisdiction | null => {
+    const candidate =
+      placeInTitle !== undefined && placeInTitle.trim() !== '' ? placeInTitle : fallbackPlace;
+    if (candidate === null || candidate.trim() === '') return null;
+    if (
+      explicitPlace !== null &&
+      placeInTitle !== undefined &&
+      placeInTitle.trim() !== '' &&
+      placeBase(explicitPlace) !== placeBase(placeInTitle)
+    ) {
+      return null;
+    }
+    return riMunicipality(candidate, row, parse, allowedKinds);
+  };
+  const resolveSchool = (placeInTitle: string | undefined): ContestJurisdiction | null => {
+    const candidate =
+      placeInTitle !== undefined && placeInTitle.trim() !== '' ? placeInTitle : fallbackPlace;
+    if (candidate === null || candidate.trim() === '') return null;
+    return riSchoolDistrict(candidate, row, parse);
+  };
+
   // Party committee contests are never municipal offices.
   if (/\bcommittee\b/u.test(text) && !/\b(?:school|fire) committee\b/u.test(text)) return null;
 
-  // Mayor: `Mayor City of Warwick`, `Mayor Town of Cumberland`, `Mayor Providence`.
-  const mayor = /^mayor (?:(?:city|town) of )?(?<place>[a-z][a-z ]+)$/u.exec(text);
-  if (mayor?.groups?.['place'] !== undefined) {
-    const unit = riMunicipality(mayor.groups['place'], row, parse);
+  // Mayor: `Mayor City of Warwick`, `Mayor Town of Cumberland`, `Mayor Providence`, or bare `Mayor` with jurisdiction_text.
+  const mayor = /^mayor(?: (?:(?:city|town) of )?(?<place>[a-z][a-z ]+))?$/u.exec(text);
+  if (mayor !== null) {
+    const unit = resolveUnit(mayor.groups?.['place']);
     if (unit === null) return null;
     return pickOne(
       parse.offices.filter(
@@ -147,9 +187,13 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
     );
   }
 
-  // Council by ward or district, in either order:
+  // Council by ward or district, in either order or bare with jurisdiction_text:
   // `Council Ward 8 Warwick`, `City Council Member Ward 1 Providence`, `Town Council District 2 Cumberland`,
-  // `City Council Central Falls Ward 1`, `Town Council Coventry District 3`.
+  // `City Council Central Falls Ward 1`, `Town Council Coventry District 3`, `City Council Ward 1`.
+  const councilSeatBare =
+    /^(?:(?<kind>city|town) )?council(?: member)? (?<label>ward|district) 0*(?<num>\d{1,2})$/u.exec(
+      text,
+    );
   const councilSeatBefore =
     /^(?:(?<kind>city|town) )?council(?: member)? (?<label>ward|district) 0*(?<num>\d{1,2}) (?:(?:city|town) of )?(?<place>[a-z][a-z -]+)$/u.exec(
       text,
@@ -158,12 +202,12 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
     /^(?:(?<kind>city|town) )?council(?: member)? (?:(?:city|town) of )?(?<place>[a-z][a-z -]+?) (?<label>ward|district) 0*(?<num>\d{1,2})$/u.exec(
       text,
     );
-  const seatMatch = councilSeatBefore ?? councilSeatAfter;
+  const seatMatch = councilSeatBare ?? councilSeatBefore ?? councilSeatAfter;
   if (seatMatch !== null) {
     const kindWord = seatMatch.groups?.['kind'] ?? '';
     const allowedKinds: readonly ('city' | 'township')[] =
       kindWord === 'city' ? ['city'] : kindWord === 'town' ? ['township'] : ['city', 'township'];
-    const unit = riMunicipality(seatMatch.groups?.['place'] ?? '', row, parse, allowedKinds);
+    const unit = resolveUnit(seatMatch.groups?.['place'], allowedKinds);
     if (unit === null) return null;
     const expectedType = unit.kind === 'city' ? 'city-council' : 'township-board';
     const label = seatMatch.groups?.['label'] ?? '';
@@ -182,20 +226,20 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
     );
   }
 
-  // Council at large: `City Council At-Large Cranston`, `Council-At-Large City of Newport`,
-  // `Town Council Member At Large Town of Coventry`.
+  // Council at large / city-wide: `City Council At-Large Cranston`, `Council-At-Large City of Newport`,
+  // `Town Council Member At Large Town of Coventry`, `City Council At-Large`, `City Council - City Wide`.
   const councilAtLarge =
-    /^(?:(?<kind>city|town) )?council(?: member)?[- ]at[- ]large (?:(?:city|town) of )?(?<place>[a-z][a-z -]+)$/u.exec(
+    /^(?:(?<kind>city|town) )?council(?: member)?(?:[- ]at[- ]large| - city[- ]?wide| city[- ]?wide)(?: (?:(?:city|town) of )?(?<place>[a-z][a-z -]+))?$/u.exec(
       text,
     ) ??
-    /^(?:(?<kind>city|town) )?council(?: member)? (?:(?:city|town) of )?(?<place>[a-z][a-z -]+?) at[- ]large$/u.exec(
+    /^(?:(?<kind>city|town) )?council(?: member)? (?:(?:city|town) of )?(?<place>[a-z][a-z -]+?) (?:at[- ]large|city[- ]?wide)$/u.exec(
       text,
     );
   if (councilAtLarge !== null) {
     const kindWord = councilAtLarge.groups?.['kind'] ?? '';
     const allowedKinds: readonly ('city' | 'township')[] =
       kindWord === 'city' ? ['city'] : kindWord === 'town' ? ['township'] : ['city', 'township'];
-    const unit = riMunicipality(councilAtLarge.groups?.['place'] ?? '', row, parse, allowedKinds);
+    const unit = resolveUnit(councilAtLarge.groups?.['place'], allowedKinds);
     if (unit === null) return null;
     const expectedType = unit.kind === 'city' ? 'city-council' : 'township-board';
     const prefix =
@@ -214,16 +258,16 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
   }
 
   // Whole-municipality at-large council (e.g. Woonsocket City Council, Barrington Town Council,
-  // Council Town of Barrington, New Shoreham Town Council).
+  // Council Town of Barrington, New Shoreham Town Council, or bare `Town Council` / `City Council`).
   const wholeCouncil =
-    /^(?:(?<kind>city|town) )?council(?: member)? (?:(?<ofKind>city|town) of )?(?<place>[a-z][a-z -]+)$/u.exec(
+    /^(?:(?<kind>city|town) )?council(?: member)?(?: (?:(?<ofKind>city|town) of )?(?<place>[a-z][a-z -]+))?$/u.exec(
       text,
     );
   if (wholeCouncil !== null) {
     const kindWord = wholeCouncil.groups?.['kind'] || wholeCouncil.groups?.['ofKind'] || '';
     const allowedKinds: readonly ('city' | 'township')[] =
       kindWord === 'city' ? ['city'] : kindWord === 'town' ? ['township'] : ['city', 'township'];
-    const unit = riMunicipality(wholeCouncil.groups?.['place'] ?? '', row, parse, allowedKinds);
+    const unit = resolveUnit(wholeCouncil.groups?.['place'], allowedKinds);
     if (unit === null) return null;
     const isCity = unit.kind === 'city';
     const expectedType = isCity ? 'city-council' : 'township-board';
@@ -241,13 +285,18 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
     );
   }
 
-  // Fire Committee (e.g. Cumberland Fire Committee by district or at large).
-  const fire =
+  // Fire Committee (e.g. Cumberland Fire Committee by district or at large, with or without place in title).
+  const fireBare =
+    /^fire committee(?: member)?(?: (?<atlarge>at[- ]large)| district 0*(?<num>\d{1,2}))?$/u.exec(
+      text,
+    );
+  const fireWithPlace =
     /^fire committee(?: member)? (?:(?<atlarge>at[- ]large) |district 0*(?<num>\d{1,2}) )?(?:town of )?(?<place>[a-z][a-z -]+?)(?: (?<atlarge2>at[- ]large)| district 0*(?<num2>\d{1,2}))?$/u.exec(
       text,
     );
+  const fire = fireBare ?? fireWithPlace;
   if (fire !== null) {
-    const unit = riMunicipality(fire.groups?.['place'] ?? '', row, parse, ['township']);
+    const unit = resolveUnit(fire.groups?.['place'], ['township']);
     if (unit === null) return null;
     const num = fire.groups?.['num'] ?? fire.groups?.['num2'] ?? '';
     const isAtLarge = (fire.groups?.['atlarge'] ?? fire.groups?.['atlarge2'] ?? '') !== '';
@@ -270,13 +319,18 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
   }
 
   // School Committee / School Board (e.g. Providence School Board Region 1..5, Newport School Committee,
-  // hyphenated regional districts).
-  const school =
+  // hyphenated regional districts, or bare `School Committee [At-Large | - City Wide | Ward/District/Region N]`).
+  const schoolBare =
+    /^school (?:committee|board)(?: member)?(?: (?<label>ward|district|region) 0*(?<num>\d{1,2})|(?: (?<atlarge>at[- ]large)| - (?<atlarge2>city[- ]?wide)| (?<atlarge3>city[- ]?wide)))?$/u.exec(
+      text,
+    );
+  const schoolWithPlace =
     /^school (?:committee|board)(?: member)? (?:(?<label>ward|district|region) 0*(?<num>\d{1,2}) |(?<atlarge>at[- ]large) )?(?:(?:city|town) of )?(?<place>[a-z][a-z -]+?)(?: (?<label2>ward|district|region) 0*(?<num2>\d{1,2})| (?<atlarge2>at[- ]large))?$/u.exec(
       text,
     );
+  const school = schoolBare ?? schoolWithPlace;
   if (school !== null) {
-    const unit = riSchoolDistrict(school.groups?.['place'] ?? '', row, parse);
+    const unit = resolveSchool(school.groups?.['place']);
     if (unit === null) return null;
     const candidates = parse.offices.filter(
       (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'school-board',
@@ -291,7 +345,11 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
         parse,
       );
     }
-    const isAtLarge = (school.groups?.['atlarge'] ?? school.groups?.['atlarge2'] ?? '') !== '';
+    const isAtLarge =
+      (school.groups?.['atlarge'] ??
+        school.groups?.['atlarge2'] ??
+        school.groups?.['atlarge3'] ??
+        '') !== '';
     if (isAtLarge && candidates.length > 1) {
       return pickOne(
         candidates.filter((o) => /\bat[- ]large\b/iu.test(normaliseOfficeText(o.title))),
@@ -302,11 +360,11 @@ function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseConte
     return pickOne(candidates, row, parse);
   }
 
-  // Named town officers, wardens, and probate judges.
+  // Named town officers, wardens, and probate judges (with place in title or bare with jurisdiction_text).
   for (const [rolePrefix, [officeTypeId, canonicalTitle]] of RI_TOWN_OFFICERS) {
-    if (!text.startsWith(`${rolePrefix} `)) continue;
-    const rest = text.slice(rolePrefix.length + 1).trim();
-    const unit = riMunicipality(rest, row, parse, ['township']);
+    if (text !== rolePrefix && !text.startsWith(`${rolePrefix} `)) continue;
+    const rest = text === rolePrefix ? undefined : text.slice(rolePrefix.length + 1).trim();
+    const unit = resolveUnit(rest, ['township']);
     if (unit === null) return null;
     const expectedTitle = `${canonicalTitle}, ${normaliseOfficeText(unit.name)}`;
     return pickOne(

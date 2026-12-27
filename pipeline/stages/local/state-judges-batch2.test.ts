@@ -5,6 +5,11 @@ import {
   IL_SBE_JUDICIAL_PDF_URL,
   IL_SBE_OFFICIALS,
 } from '../../sources/state-local-rosters/il-sbe-officials.ts';
+import {
+  IN_COURTS_JUDGES,
+  IN_COURTS_PDF_URL,
+  parseInCourtsPages,
+} from '../../sources/state-local-rosters/in-courts-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
@@ -630,5 +635,219 @@ describe('state-judges-batch2 placer', () => {
         undefined,
       ],
     ]);
+  });
+
+  it('places Indiana Elkhart, Clinton, Jay, St. Joseph, and Lake Superior division judges without city/town bleed or vacant-bench contamination', () => {
+    const page = `Elkhart County
+Superior Court #6
+Hon. David Bonfiglio, Judge
+Elkhart City Court
+Hon. Charles H. Grodnik, Judge
+Clinton County
+Superior Court
+Hon. Justin Hunter, Judge
+Frankfort City Court
+Hon. Matthew K. Beardsley, Judge
+Jay County
+Superior Court
+Hon. Gail M. Dues, Judge
+Portland City Court
+Hon. Donald C. Gillespie, Judge
+St. Joseph County
+Probate Court
+Hon. Loris Zappia, Judge
+Superior Court (South Bend)
+Hon. David Francisco, Judge
+Superior Court (Mishawaka)
+Hon. Jenny Pitts Manier, Judge
+Walkerton Town Court
+Hon. Daniel P. Chamberlin, Judge
+Boone County
+Superior Court #2
+Zionsville Town Court
+Hon. Samantha H. Spencer, Judge
+Lake County
+Superior Court - Civil Division 1
+Hon. John M. Sedia, Judge
+Superior Court - Criminal Division 3
+Hon. Gina Jones
+Superior Court - County Division 4
+Hon. Aleksandra Dimitrijevic, Judge
+Superior Court - Juvenile Division
+Hon. Thomas P. Stefaniak, Jr.
+Crown Point City Court
+Hon. Kent A. Jeffirs, Judge`;
+
+    const parsed = parseInCourtsPages([page], {
+      sourceUrl: IN_COURTS_PDF_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsed).not.toBeNull();
+
+    const inOffices: BOffice[] = [
+      makeOffice({
+        slug: 'in/elkhart-superior-court-6',
+        source_key: 'in/elkhart-superior-court-6',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Elkhart Superior Court No. 6',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/clinton-superior-court',
+        source_key: 'in/clinton-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Clinton Superior Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/jay-superior-court',
+        source_key: 'in/jay-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Jay Superior Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/st-joseph-probate-court',
+        source_key: 'in/st-joseph-probate-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, St. Joseph Probate Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/st-joseph-superior-court',
+        source_key: 'in/st-joseph-superior-court',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, St. Joseph Superior Court',
+        seats: 8,
+        body_size: 8,
+      }),
+      makeOffice({
+        slug: 'in/boone-superior-court-2',
+        source_key: 'in/boone-superior-court-2',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Boone Superior Court No. 2',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-civil-1',
+        source_key: 'in/lake-superior-court-civil-1',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Civil Division 1',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-criminal-3',
+        source_key: 'in/lake-superior-court-criminal-3',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Criminal Division 3',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-county-4',
+        source_key: 'in/lake-superior-court-county-4',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, County Division 4',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'in/lake-superior-court-juvenile',
+        source_key: 'in/lake-superior-court-juvenile',
+        jurisdiction_key: 'state:IN',
+        office_type_id: 'trial-judge',
+        title: 'Judge, Lake Superior Court, Juvenile Division',
+        seats: 1,
+        body_size: 1,
+      }),
+    ];
+    const inRefs = inOffices.map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:IN',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: o.seats,
+        body_size: o.body_size,
+        template_seats: o.seats,
+      }),
+    );
+
+    const rows: DirectoryHolder[] = (parsed?.rows ?? []).map((r) =>
+      makeRow({
+        directory: IN_COURTS_JUDGES.key,
+        unit_name: 'Indiana',
+        unit_kind: null,
+        office_title: r.officeTitle,
+        seat: null,
+        name: r.holder?.full ?? null,
+        first: r.holder?.first ?? null,
+        middle: r.holder?.middle ?? null,
+        last: r.holder?.last ?? null,
+        suffix: r.holder?.suffix ?? null,
+        role: r.role,
+        term_start: null,
+        term_end: null,
+        source_url: r.sourceUrl,
+        quote: r.quote,
+        read_on: r.readOn,
+      }),
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'IN',
+      source: 'directories',
+      read_on: '2026-12-26',
+      read_at: '2026-12-26T12:00:00.000Z',
+      payload: {
+        outcomes: { [IN_COURTS_JUDGES.key]: 'ok' },
+        rows,
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-26T18:00:00.000Z'),
+      refs: inRefs,
+      records: new Map(inOffices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+
+    expect(
+      placed
+        .map((h) => [h.officeKey, h.name])
+        .sort(
+          (a, b) =>
+            (a[0] ?? '').localeCompare(b[0] ?? '') || (a[1] ?? '').localeCompare(b[1] ?? ''),
+        ),
+    ).toEqual([
+      ['in/clinton-superior-court', 'Justin Hunter'],
+      ['in/elkhart-superior-court-6', 'David Bonfiglio'],
+      ['in/jay-superior-court', 'Gail M. Dues'],
+      ['in/lake-superior-court-civil-1', 'John M. Sedia'],
+      ['in/lake-superior-court-county-4', 'Aleksandra Dimitrijevic'],
+      ['in/lake-superior-court-criminal-3', 'Gina Jones'],
+      ['in/lake-superior-court-juvenile', 'Thomas P. Stefaniak, Jr.'],
+      ['in/st-joseph-probate-court', 'Loris Zappia'],
+      ['in/st-joseph-superior-court', 'David Francisco'],
+      ['in/st-joseph-superior-court', 'Jenny Pitts Manier'],
+    ]);
+    expect(placed.some((h) => h.officeKey === 'in/boone-superior-court-2')).toBe(false);
   });
 });
