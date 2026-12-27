@@ -47,6 +47,18 @@ import {
   MN_MASWCD_SWCD_WEBSITES,
   readMnMaswcdSwcdWebsites,
 } from '../../../sources/state-local-rosters/mn-maswcd-swcd-websites.ts';
+import {
+  MN_TOWN_RESULTS,
+  readMnTownResults,
+} from '../../../sources/state-local-rosters/mn-town-results.ts';
+import {
+  MN_PAPER_TOWN_NOTICES,
+  readMnPaperTownNotices,
+} from '../../../sources/state-local-rosters/mn-paper-town-notices.ts';
+import {
+  MN_TOWN_BOARD_PAGES,
+  readMnTownBoardPages,
+} from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -74,6 +86,9 @@ export const READERS: readonly DirectoryReader[] = [
           : {}),
       }),
   ],
+  [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
+  [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
+  [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];
