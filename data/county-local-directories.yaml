@@ -1,0 +1,352 @@
+# Table-driven register of county-published directories of local elected officials.
+# One entry per county list with its own unique directory key, landing page URL, edition link
+# discovery rule, layout shape, term-date order, skip words, and expected refresh deadline.
+
+- directory: ca-alameda-local-directory
+  state: CA
+  county: Alameda
+  county_geoid: '06001'
+  publisher: Alameda County Registrar of Voters
+  landing_url: https://alamedacountyca.gov/rov_app/electedofficials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://alamedacountyca.gov/rov_app/electedofficials
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - governor
+    - superior court
+    - judge
+    - justice
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: HTML directory covering cities, school districts, and special districts with terms through 2030.
+
+- directory: ca-butte-local-directory
+  state: CA
+  county: Butte
+  county_geoid: '06007'
+  publisher: Butte County Clerk-Recorder / Registrar of Voters
+  landing_url: https://www.buttevotes.ca.gov/
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*Elected[-_ ]?Officials'
+    text_pattern: 'Elected\s+Officials'
+    direct_url: https://www.buttevotes.ca.gov/DocumentCenter/View/1507/Elected-Officials-2025?bidId=
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: PDF directory; terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: ca-madera-local-directory
+  state: CA
+  county: Madera
+  county_geoid: '06039'
+  publisher: Madera County Clerk-Recorder / Elections Division
+  landing_url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: HTML directory of school and special district boards; prints no term dates.
+
+- directory: ca-mariposa-local-directory
+  state: CA
+  county: Mariposa
+  county_geoid: '06043'
+  publisher: Mariposa County Clerk / Elections
+  landing_url: https://www.mariposacounty.gov/
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*(?:Office[-_ ]?Holders|Blue[-_ ]?Book)'
+    text_pattern: '(?:Office\s*Holders|Blue\s*Book)'
+    direct_url: https://www.mariposacounty.gov/DocumentCenter/View/59879/Current-Office-Holders---Blue-Book
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Mariposa County Blue Book PDF covering school and special district boards.
+
+- directory: ca-placer-local-directory
+  state: CA
+  county: Placer
+  county_geoid: '06061'
+  publisher: Placer County Office of Elections
+  landing_url: https://www.placercountyelections.gov/
+  edition_link:
+    href_pattern: 'Uploads/documents/.*Elected[-_ ]?Official[-_ ]?Index.*\.pdf'
+    text_pattern: 'Elected\s+Official'
+    direct_url: https://www.placercountyelections.gov/Uploads/documents/05132026_Elected_Official_Index_FINAL.pdf
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-05-13'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: PDF Elected Official Index; rows with terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: ca-san-mateo-school-directory
+  state: CA
+  county: San Mateo
+  county_geoid: '06081'
+  publisher: San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer
+  landing_url: https://smcacre.gov/elections/school-offices
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smcacre.gov/elections/school-offices
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - superintendent
+    - appointed
+    - secretary
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: San Mateo County school district offices page with terms through 2030.
+
+- directory: ca-san-mateo-special-district-directory
+  state: CA
+  county: San Mateo
+  county_geoid: '06081'
+  publisher: San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer
+  landing_url: https://smcacre.gov/elections/special-district-offices
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smcacre.gov/elections/special-district-offices
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - general manager
+    - appointed
+    - secretary
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: San Mateo County special district offices page with terms through 2030.
+
+- directory: ca-stanislaus-local-directory
+  state: CA
+  county: Stanislaus
+  county_geoid: '06099'
+  publisher: Stanislaus County Clerk-Recorder & Registrar of Voters
+  landing_url: https://www.stanvote.gov/
+  edition_link:
+    href_pattern: 'pdf/elected-officials-list.*\.pdf'
+    text_pattern: 'Elected\s+Officials'
+    direct_url: https://www.stanvote.gov/pdf/elected-officials-list.pdf
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-12-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Stanislaus County Elected Officials List PDF; cities (including Waterford), school districts, and special districts.
+
+- directory: ca-yolo-local-directory
+  state: CA
+  county: Yolo
+  county_geoid: '06113'
+  publisher: Yolo County Elections Office
+  landing_url: https://elections.yolocounty.gov/330/All-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.yolocounty.gov/330/All-Elected-Officials
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Yolo County All Elected Officials page; rows with terms ending in 2026 expired in December 2026 and are filtered per row.

@@ -64063,3 +64063,183 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: ca-alameda-local-directory
+  kind: crawl_host
+  name: 'Alameda County Elected Officials Directory'
+  publisher: 'Alameda County Registrar of Voters'
+  url: https://alamedacountyca.gov/rov_app/electedofficials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Alameda County Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06001'
+  hosts: [alamedacountyca.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-butte-local-directory
+  kind: crawl_host
+  name: 'Butte County Elected Officials Directory'
+  publisher: 'Butte County Clerk-Recorder / Registrar of Voters'
+  url: https://www.buttevotes.ca.gov/DocumentCenter/View/1507/Elected-Officials-2025?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar PDF directory of sitting municipal, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Butte County Clerk-Recorder / Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06007'
+  hosts: [www.buttevotes.ca.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops contact lines and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-madera-local-directory
+  kind: crawl_host
+  name: 'Madera County Elected Officials List'
+  publisher: 'Madera County Clerk-Recorder / Elections Division'
+  url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting school district and special district board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Madera County Clerk-Recorder / Elections Division'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06039'
+  hosts: [votemadera.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-mariposa-local-directory
+  kind: crawl_host
+  name: 'Mariposa County Current Office Holders Blue Book'
+  publisher: 'Mariposa County Clerk / Elections'
+  url: https://www.mariposacounty.gov/DocumentCenter/View/59879/Current-Office-Holders---Blue-Book
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county Blue Book PDF listing sitting school district and special district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mariposa County Clerk / Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06043'
+  hosts: [www.mariposacounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops all contact text.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-placer-local-directory
+  kind: crawl_host
+  name: 'Placer County Elected Official Index'
+  publisher: 'Placer County Office of Elections'
+  url: https://www.placercountyelections.gov/Uploads/documents/05132026_Elected_Official_Index_FINAL.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections PDF index of sitting city, town, school district, and special district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Placer County Office of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06061'
+  hosts: [www.placercountyelections.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops contact lines and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-school-directory
+  kind: crawl_host
+  name: 'San Mateo County School Offices Directory'
+  publisher: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  url: https://smcacre.gov/elections/school-offices
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting school district governing board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [smcacre.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-special-district-directory
+  kind: crawl_host
+  name: 'San Mateo County Special District Offices Directory'
+  publisher: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  url: https://smcacre.gov/elections/special-district-offices
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting special district governing board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [smcacre.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-stanislaus-local-directory
+  kind: crawl_host
+  name: 'Stanislaus County Elected Officials List'
+  publisher: 'Stanislaus County Clerk-Recorder & Registrar of Voters'
+  url: https://www.stanvote.gov/pdf/elected-officials-list.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar PDF directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Stanislaus County Clerk-Recorder & Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06099'
+  hosts: [www.stanvote.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops all contact text and guards against place-name misreads.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-yolo-local-directory
+  kind: crawl_host
+  name: 'Yolo County All Elected Officials Directory'
+  publisher: 'Yolo County Elections Office'
+  url: https://elections.yolocounty.gov/330/All-Elected-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Yolo County Elections Office'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06113'
+  hosts: [elections.yolocounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

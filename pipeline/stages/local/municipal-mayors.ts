@@ -371,23 +371,66 @@ export function municipalMayorSeats(
   return seats;
 }
 
-// Never let the association displace the city's own roster, a separate
-// directory, an independently known holder or a recorded vacancy.
+const EMPTY_FALLBACK_DIRECTORIES: ReadonlySet<string> = new Set();
+
+// Never let the association or a fallback county directory displace the city's own roster,
+// a separate directory, an independently known holder or a recorded vacancy. When multiple
+// fallback directories cover the same otherwise-uncovered office, keep only one fallback
+// directory for that office so a second list with one extra name never wipes a board.
 export function leagueFallback<
-  T extends { kind: string; officeKey: string; proof: { source_url: string | null } },
+  T extends {
+    kind: string;
+    officeKey: string;
+    directory?: string | null;
+    proof: { source_url: string | null };
+  },
 >(
   holdings: readonly T[],
   current: readonly { office_key: string; until: string | null }[],
   vacancies: readonly { office_key: string }[],
+  fallbackDirectories: ReadonlySet<string> = EMPTY_FALLBACK_DIRECTORIES,
 ) {
-  const league = (r: T) =>
+  const isFallback = (r: T) =>
     r.kind === 'directory' &&
-    (r.proof.source_url?.startsWith('https://iowaleague.org/cities/') ||
-      r.proof.source_url?.startsWith('https://www.masc.sc/municipality/'));
+    ((r.directory !== undefined && r.directory !== null && fallbackDirectories.has(r.directory)) ||
+      r.proof.source_url?.startsWith('https://iowaleague.org/cities/') === true ||
+      r.proof.source_url?.startsWith('https://www.masc.sc/municipality/') === true);
+
   const blocked = new Set([
     ...current.filter((h) => h.until === null).map((h) => h.office_key),
     ...vacancies.map((v) => v.office_key),
-    ...holdings.filter((h) => !league(h)).map((h) => h.officeKey),
+    ...holdings.filter((h) => !isFallback(h)).map((h) => h.officeKey),
   ]);
-  return holdings.filter((h) => !league(h) || !blocked.has(h.officeKey));
+
+  const fallbackSourceOf = (r: T) => r.directory ?? r.proof.source_url ?? '';
+
+  // For each unblocked office with fallback holdings from multiple distinct fallback directories,
+  // choose a single winning fallback directory (largest row count, deterministic tie-break by key).
+  const countsByOffice = new Map<string, Map<string, number>>();
+  for (const h of holdings) {
+    if (!isFallback(h) || blocked.has(h.officeKey)) continue;
+    const src = fallbackSourceOf(h);
+    const bySource = countsByOffice.get(h.officeKey) ?? new Map<string, number>();
+    bySource.set(src, (bySource.get(src) ?? 0) + 1);
+    countsByOffice.set(h.officeKey, bySource);
+  }
+
+  const chosenFallback = new Map<string, string>();
+  for (const [officeKey, bySource] of countsByOffice) {
+    let bestSrc = '';
+    let bestCount = -1;
+    for (const [src, count] of bySource) {
+      if (count > bestCount || (count === bestCount && src < bestSrc)) {
+        bestSrc = src;
+        bestCount = count;
+      }
+    }
+    chosenFallback.set(officeKey, bestSrc);
+  }
+
+  return holdings.filter(
+    (h) =>
+      !isFallback(h) ||
+      (!blocked.has(h.officeKey) && chosenFallback.get(h.officeKey) === fallbackSourceOf(h)),
+  );
 }

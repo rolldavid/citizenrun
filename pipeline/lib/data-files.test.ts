@@ -87,6 +87,10 @@ import {
   WinnerHoldsFileSchema,
   loadSpecialElections,
   loadWinnerHolds,
+  COUNTY_LOCAL_DIRECTORIES_FILE,
+  CountyLocalDirectoriesFileSchema,
+  loadCountyLocalDirectories,
+  loadCountyLocalDirectoriesSync,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3562,6 +3566,74 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-local-directories.yaml', () => {
+  it('validates the committed county local directories register with all 9 California lists', async () => {
+    const entries = await loadCountyLocalDirectories();
+    expect(entries).toHaveLength(9);
+    expect(entries.every((entry) => entry.state === 'CA')).toBe(true);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(9);
+    expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(loadCountyLocalDirectoriesSync()).toEqual(entries);
+    expect(DATA_FILE_LOADERS['countyLocalDirectories']).toBe(loadCountyLocalDirectories);
+    expect(COUNTY_LOCAL_DIRECTORIES_FILE).toBe('county-local-directories.yaml');
+  });
+
+  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, and missing link rules', () => {
+    const valid = [
+      '- directory: ca-fixture-local-directory',
+      '  state: CA',
+      '  county: Fixture',
+      "  county_geoid: '06099'",
+      '  publisher: Fixture County Registrar',
+      '  landing_url: https://example.gov/elections',
+      '  edition_link:',
+      "    href_pattern: 'elected.*\\\\.pdf'",
+      '    text_pattern: null',
+      '    direct_url: https://example.gov/elected.pdf',
+      '    pick: newest_year',
+      '  format: pdf',
+      '  shape: block',
+      '  term_date_order: after_name',
+      '  skip_words: [appointed]',
+      "  expected_refresh_by: '2027-01-31'",
+      '  expected_kinds: [city, school_district]',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyLocalDirectoriesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyLocalDirectoriesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('ca-fixture-local-directory', 'tx-fixture-local-directory'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('shape: block', 'shape: unknown'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("href_pattern: 'elected.*\\\\.pdf'", 'href_pattern: null'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-local-directories.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-local-dirs-'));
+    try {
+      await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
+      expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
