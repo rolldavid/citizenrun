@@ -211,4 +211,159 @@ describe('winner holds before holder derivation', () => {
     });
     expect(seated.people.map((p) => p.name)).toEqual(['Alex Rivera', 'Taylor Moss']);
   });
+
+  it('holds all four November 2026 Richland Township (Monroe County, IN) winners without affecting other Richland Townships', async () => {
+    const holds = await loadWinnerHolds();
+    const monroeTrustee = office('in-richland-township-monroe-trustee', {
+      office_type_id: 'township-officer',
+      jurisdiction_key: 'census:164024',
+      district_key: 'tiger:cousub:1810564152',
+      title: 'Richland township Trustee',
+      seats: 1,
+      term_years: 4,
+    });
+    const monroeBoard = office('in-richland-township-monroe-board', {
+      office_type_id: 'township-board',
+      jurisdiction_key: 'census:164024',
+      district_key: 'tiger:cousub:1810564152',
+      title: 'Richland township Board',
+      seats: 3,
+      term_years: 4,
+    });
+    const bentonTrustee = office('in-richland-township-benton-trustee', {
+      office_type_id: 'township-officer',
+      jurisdiction_key: 'census:163739',
+      district_key: 'tiger:cousub:1800764116',
+      title: 'Richland township Trustee',
+      seats: 1,
+      term_years: 4,
+    });
+    const trusteeResult = makeResult(monroeTrustee.slug, '2026-11-03', [
+      { name: 'Dawn M. Durnil', party: 'republican', votes: 3337, winner: true },
+    ]);
+    const boardResult = makeResult(monroeBoard.slug, '2026-11-03', [
+      { name: 'Jay M. Thrasher', party: 'republican', votes: 2318, winner: true },
+      { name: 'Elaine Thomsen', party: 'republican', votes: 2238, winner: true },
+      { name: 'David Willibey', party: 'republican', votes: 1801, winner: true },
+    ]);
+    const bentonResult = makeResult(bentonTrustee.slug, '2026-11-03', [
+      { name: 'Other County Trustee', party: 'republican', votes: 250, winner: true },
+    ]);
+
+    const held = applyWinnerHolds({
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      results: [trusteeResult, boardResult, bentonResult],
+      holds,
+    });
+    expect(held.heldCount).toBe(4);
+    // Underlying Stage 7 election results remain intact for historical record.
+    expect(trusteeResult.candidates?.[0]?.winner).toBe(true);
+    expect(boardResult.candidates?.every((c) => c.winner)).toBe(true);
+
+    const termStarts = new Map([
+      [monroeTrustee.slug, JAN_1],
+      [monroeBoard.slug, JAN_1],
+      [bentonTrustee.slug, JAN_1],
+    ]);
+
+    const beforeJan1 = deriveHolders({
+      today: '2026-12-27',
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      termStarts,
+      results: held.results,
+      resultsCheckedAt: '2026-12-27T00:00:00.000Z',
+      datasetOf: () => 'in-results',
+      holders: [],
+      people: new Map(),
+    });
+    expect(beforeJan1.elects.map((e) => e.office_key)).toEqual([bentonTrustee.slug]);
+
+    const onJan1 = deriveHolders({
+      today: '2027-01-01',
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      termStarts,
+      results: held.results,
+      resultsCheckedAt: '2026-12-27T00:00:00.000Z',
+      datasetOf: () => 'in-results',
+      holders: [],
+      people: new Map(),
+    });
+    expect(onJan1.officeholders.map((h) => h.office_key)).toEqual([bentonTrustee.slug]);
+    expect(onJan1.people.map((p) => p.name)).toEqual(['Other County Trustee']);
+  });
+
+  it('holds resigned Nevada November winners and activates the Department 6 judge hold on January 5, 2027', async () => {
+    const holds = await loadWinnerHolds();
+    const assembly3 = office('nv-assembly-district-3', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldl:32003',
+      title: 'Nevada State Assembly, District 3',
+      seats: 1,
+      term_years: 2,
+    });
+    const assembly37 = office('nv-assembly-district-37', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldl:32037',
+      title: 'Nevada State Assembly, District 37',
+      seats: 1,
+      term_years: 2,
+    });
+    const senate6 = office('nv-senate-district-6', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:NV',
+      district_key: 'tiger:sldu:32006',
+      title: 'Nevada State Senate, District 6',
+      seats: 1,
+      term_years: 4,
+    });
+    const dept6 = office('nv-district-court-judge-8-department-6', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:NV',
+      district_key: 'county_union:NV:court-district-8',
+      title: 'Nevada District Court Judge, Eighth Judicial District, Department 6',
+      seats: 1,
+      term_years: 6,
+    });
+
+    const results = [
+      makeResult(assembly3.slug, '2026-11-03', [
+        { name: 'Selena Torres-Fossett', party: 'democratic', votes: 14100, winner: true },
+      ]),
+      makeResult(assembly37.slug, '2026-11-03', [
+        { name: 'Shea M. Backus', party: 'democratic', votes: 16200, winner: true },
+      ]),
+      makeResult(senate6.slug, '2024-11-05', [
+        { name: 'Nicole Cannizzaro', party: 'democratic', votes: 37171, winner: true },
+      ]),
+      makeResult(dept6.slug, '2026-11-03', [
+        { name: 'Jacqueline M. Bluth', party: null, votes: 486175, winner: true },
+      ]),
+    ];
+
+    // On January 4, 2027 (before Judge Bluth retires effective January 5), the 3 legislative holds apply.
+    const onJan4 = applyWinnerHolds({
+      state: 'NV',
+      today: '2027-01-04',
+      offices: [assembly3, assembly37, senate6, dept6],
+      results,
+      holds,
+    });
+    expect(onJan4.heldCount).toBe(3);
+
+    // On January 5, 2027, all 4 Nevada holds apply while leaving Stage 7 results unmutated.
+    const onJan5 = applyWinnerHolds({
+      state: 'NV',
+      today: '2027-01-05',
+      offices: [assembly3, assembly37, senate6, dept6],
+      results,
+      holds,
+    });
+    expect(onJan5.heldCount).toBe(4);
+    expect(results.every((r) => r.candidates?.[0]?.winner === true)).toBe(true);
+  });
 });

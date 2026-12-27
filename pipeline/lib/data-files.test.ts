@@ -1275,6 +1275,42 @@ describe('UnitOverrideSchema', () => {
     ).toBe(false);
   });
 
+  it('accepts dated dissolution and merger overrides and rejects inverted date ranges', () => {
+    const base = {
+      pid6: '164024',
+      reason: 'Dissolved into reorganized Town of Ellettsville effective January 1, 2027.',
+    };
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '163619',
+        source_url: 'https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        name: 'Tri-Township',
+        effective_on: '2026-01-01',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        effective_on: '2027-02-01',
+        ended_on: '2027-01-01',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '16361',
+      }).success,
+    ).toBe(false);
+  });
+
   it('closes the five dissolved SC school units, keeps Barnwell (182724) open, moves 185785 to Maine, and adds Clarendon', async () => {
     const overrides = await loadUnitOverrides();
     const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));

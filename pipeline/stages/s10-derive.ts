@@ -29,8 +29,8 @@ import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { FILINGS_STAGE } from '../filings/state-files.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
-import { loadWinnerHolds } from '../lib/data-files.ts';
-import type { WinnerHoldEntry } from '../lib/data-files.ts';
+import { loadVerifiedHolderChanges, loadWinnerHolds } from '../lib/data-files.ts';
+import type { VerifiedHolderChangeEntry, WinnerHoldEntry } from '../lib/data-files.ts';
 import { FactSchema, factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { dataDir } from '../lib/paths.ts';
@@ -59,6 +59,10 @@ import {
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import {
+  mergeVerifiedHolderPlacements,
+  prepareVerifiedHolderChanges,
+} from './derive/holder-changes.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
@@ -91,6 +95,8 @@ export type S10Deps = {
   ) => Promise<readonly UnifiedWinnerInput[]>;
   /** Optional verified person-level winner holds (`data/winner-holds.yaml`) filtered out before `deriveHolders`. */
   readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
+  /** Optional verified appointments, special winners, and vacancies (`data/verified-holder-changes.yaml`). */
+  readonly verifiedHolderChanges?: () => Promise<readonly VerifiedHolderChangeEntry[]>;
 };
 
 const NATION = 'US';
@@ -559,12 +565,27 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const winnerHoldEntries = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
       const heldWinners = applyWinnerHolds({
         state,
+        today: ctx.today,
         offices,
         results: mergedWinners.results,
         holds: winnerHoldEntries,
       });
       if (heldWinners.heldCount > 0) {
         bump(counts, 'winner_holds_applied', heldWinners.heldCount);
+      }
+
+      const verifiedChangeEntries =
+        deps.verifiedHolderChanges === undefined ? [] : await deps.verifiedHolderChanges();
+      const preparedChanges = prepareVerifiedHolderChanges({
+        state,
+        today: ctx.today,
+        offices,
+        officeRefs,
+        sourced,
+        changes: verifiedChangeEntries,
+      });
+      if (preparedChanges.vacancyCount > 0) {
+        bump(counts, 'verified_vacancies_applied', preparedChanges.vacancyCount);
       }
 
       // Step 1: derived holders.
@@ -578,15 +599,30 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         results: heldWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
-        holders: sourced,
+        holders: preparedChanges.sourced,
         people,
+        ...(preparedChanges.vacantOffices.size > 0
+          ? { vacantOffices: preparedChanges.vacantOffices }
+          : {}),
         fullRosterOffices,
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
       });
+      const mergedChanges = mergeVerifiedHolderPlacements({
+        today: ctx.today,
+        placements: preparedChanges.activePlacements,
+        sourced: preparedChanges.sourced,
+        sourcedPeople: people,
+        derivedPeople: holders.people,
+        derivedAliases: holders.aliases,
+        derivedHolders: holders.officeholders,
+      });
+      if (mergedChanges.appliedCount > 0) {
+        bump(counts, 'verified_holder_changes_applied', mergedChanges.appliedCount);
+      }
 
       // Step 2: not running, over every current holder.
       const allPeople = new Map(people);
-      for (const person of holders.people) allPeople.set(person.source_key, person);
+      for (const person of mergedChanges.people) allPeople.set(person.source_key, person);
       const unflagged = new Map(
         filings.facts
           .filter((fact) => fact.table === 'officeholders' && fact.field === 'not_running')
@@ -601,7 +637,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         levelOf: (office) => coverageLevel(levels.get(office.office_type_id)),
         elections,
         tracks,
-        holders: [...sourced, ...holders.officeholders],
+        holders: [...preparedChanges.sourced, ...mergedChanges.officeholders],
         people: allPeople,
         sources: filingSources(state, filings, nationFailures, deps.filingAdapters),
         unflagged,
@@ -682,9 +718,9 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .slice(0, 2000);
       ctx.log.info('derive.state', { state, ...counts });
       const files = [
-        await opts.out.writeRows(S10_DERIVE_FILES.people, holders.people),
-        await opts.out.writeRows(S10_DERIVE_FILES.personAliases, holders.aliases),
-        await opts.out.writeRows(S10_DERIVE_FILES.officeholders, holders.officeholders),
+        await opts.out.writeRows(S10_DERIVE_FILES.people, mergedChanges.people),
+        await opts.out.writeRows(S10_DERIVE_FILES.personAliases, mergedChanges.aliases),
+        await opts.out.writeRows(S10_DERIVE_FILES.officeholders, mergedChanges.officeholders),
         await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),
         await opts.out.writeRows(S10_DERIVE_FILES.facts, facts),
       ];
@@ -702,4 +738,5 @@ export const s10Derive: StageModule = makeS10Derive({
   filingAdapters: FILING_ADAPTERS,
   officeLevels: loadOfficeLevels,
   winnerHolds: loadWinnerHolds,
+  verifiedHolderChanges: loadVerifiedHolderChanges,
 });

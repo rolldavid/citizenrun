@@ -191,6 +191,7 @@ import {
 import {
   UNIT_KINDS,
   applyUnitOverrides,
+  isUnitOverrideActive,
   loadKnownUnitTypes,
   nationalCounts,
   readCheckedListing,
@@ -853,7 +854,7 @@ export async function runState(
   // target FIPS state and added units appear in their state.
   const listedByPid6 = new Map(listing.rows.map((row) => [row.pid6, row]));
   const overridesByPid6 = new Map(overrides.map((row) => [row.pid6, row]));
-  const overriddenRows = applyUnitOverrides(listing.rows, overrides).filter(
+  const overriddenRows = applyUnitOverrides(listing.rows, overrides, ctx.today).filter(
     (row) => row.fips_state === fips,
   );
   const mismatched = overriddenRows.filter((row) => row.state !== state).length;
@@ -861,7 +862,11 @@ export async function runState(
     ctx.log.warn('listing.state_mismatch', { state, count: mismatched });
   }
   const overrideNames = new Map(
-    overrides.flatMap((row) => (row.name === undefined ? [] : [[row.pid6, row.name] as const])),
+    overrides.flatMap((row) =>
+      row.name === undefined || !isUnitOverrideActive(row, ctx.today)
+        ? []
+        : [[row.pid6, row.name] as const],
+    ),
   );
   const units: Unit[] = overriddenRows.map((row) => ({
     row,
@@ -2089,7 +2094,7 @@ export async function refreshWebsites(
     }
   }
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
-  const listed = applyUnitOverrides(await parsedListingOnce(ctx), overrides).filter(
+  const listed = applyUnitOverrides(await parsedListingOnce(ctx), overrides, ctx.today).filter(
     (row) => row.fips_state === fips,
   );
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));

@@ -1208,12 +1208,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       if (results.length > 0) bump(counts, 'ct_minority_rep_skipped');
       continue;
     }
-    const hasSpecialOrUnexpiredAfter = (date: string) =>
+    // A certified special or unexpired-term election held strictly before the first day of a
+    // regular term filled only the remainder of the prior term and says nothing about the new
+    // term; a special election on or after term start (or when term start is unknown) quarantines.
+    const hasSpecialOrUnexpiredForTerm = (
+      electionDate: string,
+      termStartDay: string | null = null,
+    ) =>
       results.some(
         (result) =>
           result.certified &&
           (result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key)) &&
-          result.election_date > date,
+          result.election_date > electionDate &&
+          (termStartDay === null || result.election_date >= termStartDay),
       );
 
     type SeatedCohort = {
@@ -1238,7 +1245,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         continue;
       }
       if (addYears(precinct.result.election_date, office.term_years) <= input.today) continue;
-      if (!hasSpecialOrUnexpiredAfter(precinct.result.election_date)) {
+      if (!hasSpecialOrUnexpiredForTerm(precinct.result.election_date)) {
         seatedCohorts.push({ result: precinct.result, claim: null });
       }
     } else {
@@ -1250,6 +1257,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       let pending: {
         readonly result: BResult;
         readonly takesOfficeOn: string | null;
+        readonly termStartDay: string | null;
         readonly basis: SeatClaimBasis;
       } | null = null;
       let termUnknown: BResult | null = null;
@@ -1315,6 +1323,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               pending = {
                 result: candidateResult,
                 takesOfficeOn: claim.takesOfficeOn,
+                termStartDay: claim.takesOfficeOn ?? claim.window?.earliest ?? null,
                 basis: claim.basis,
               };
             }
@@ -1322,9 +1331,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'seated') {
-          // Quarantine any cohort predating a certified special or unexpired-term contest so
-          // resigned incumbents on unlabeled at-large boards are not stacked alongside active ones.
-          if (hasSpecialOrUnexpiredAfter(candidateResult.election_date)) {
+          const termStartDay =
+            claim.basis === 'cited_term_start'
+              ? claim.from
+              : claim.basis === 'window_start'
+                ? (claim.startWindow?.earliest ?? null)
+                : null;
+          // Quarantine any cohort predating a certified special or unexpired-term contest during
+          // its own term so resigned incumbents are not stacked alongside active ones, while
+          // allowing a pre-handover short-term special that filled only the prior term.
+          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date, termStartDay)) {
             if (office.seats === 1) break;
             continue;
           }
@@ -1356,7 +1372,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'expired') {
-          if (hasSpecialOrUnexpiredAfter(candidateResult.election_date)) {
+          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date)) {
             if (office.seats === 1) break;
             continue;
           }
@@ -1510,7 +1526,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
       }
 
-      if (pending !== null && !hasSpecialOrUnexpiredAfter(pending.result.election_date)) {
+      if (
+        pending !== null &&
+        !hasSpecialOrUnexpiredForTerm(pending.result.election_date, pending.termStartDay)
+      ) {
         const pendingWinners = (pending.result.candidates ?? []).filter((c) => c.winner);
         if (pendingWinners.length <= office.seats) {
           const pendingCheckedAt = pending.result.checked_at ?? input.resultsCheckedAt;
@@ -1547,7 +1566,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         if (
           termUnknown !== null &&
           sourced.length === 0 &&
-          !hasSpecialOrUnexpiredAfter(termUnknown.election_date)
+          !hasSpecialOrUnexpiredForTerm(termUnknown.election_date)
         ) {
           const unknownWinners = (termUnknown.candidates ?? []).filter((c) => c.winner);
           if (unknownWinners.length > 0) {
