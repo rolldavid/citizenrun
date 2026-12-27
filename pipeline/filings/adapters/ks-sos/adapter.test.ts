@@ -8,6 +8,7 @@ import type { SelectOption, TablePage } from '../../../lib/fetch/browser.ts';
 import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { filingKey } from '../../filing-key.ts';
 import { FilingSidecarSchema } from '../../raw-snapshot.ts';
+import { readParts } from '../../state-files.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { RawPart } from '../../types.ts';
 import { ksParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
@@ -602,6 +603,12 @@ describe('the Kansas adapter', () => {
       );
       expect(sidecar.url).toBe(KS_LIST_PAGE);
       expect(sidecar.parts).toEqual([KS_LIST_PAGE]);
+      // Every election has the page's one address, so each is kept by its label too.
+      const kept = await readParts(bucket, 'ks-sos');
+      expect(Object.keys(kept)).toHaveLength(2);
+      for (const [key, { label }] of Object.entries(kept)) {
+        expect(key).toBe(`${KS_LIST_PAGE}#${label ?? ''}`);
+      }
       const stored = await bucket.getBytes(snapshot?.bodyKey ?? '');
       const expected = combineKsParts([part(PART), part(partFor(PRIMARY), PRIMARY)]);
       expect(Buffer.from(stored ?? []).equals(Buffer.from(expected))).toBe(true);

@@ -118,7 +118,15 @@ export type HostUnit = {
   readonly website: string | null;
   /** The website of the county the unit lies in. */
   readonly countyWebsite: string | null;
+  /** The .gov name registered to that county (county_gov_site, D-1140); absent or null for none. */
+  readonly countyGovSite?: string | null;
 };
+
+/** The registered .gov name of the unit's county; any other address there proves nothing. */
+function countyGovOf(unit: HostUnit): Site | null {
+  const site = siteOf(unit.countyGovSite ?? null);
+  return site !== null && site.path === '/' && site.host.endsWith('.gov') ? site : null;
+}
 
 const LOCALITY = /^(ci|city|town|tn|vil|village|boro|borough|twp|township|co|county)$/;
 
@@ -268,9 +276,11 @@ export function sourceOf(url: URL, unit: HostUnit): 'own' | 'government' | null 
   }
   const host = withoutWww(url.hostname);
   const county = siteOf(unit.countyWebsite);
+  const countyGov = countyGovOf(unit);
   return isNationalDirectoryUrl(url, host) ||
     isStateHost(host, unit) ||
-    (county !== null && county.path === '/' && isWithin(host, county.host))
+    (county !== null && county.path === '/' && isWithin(host, county.host)) ||
+    (countyGov !== null && isWithin(host, countyGov.host))
     ? 'government'
     : null;
 }
@@ -283,7 +293,7 @@ export function siteBegin(
   const host = withoutWww(url.hostname);
   const below = (domain: string): string[] =>
     host === domain ? [] : host.slice(0, -domain.length - 1).split('.');
-  for (const website of [unit.website, unit.countyWebsite]) {
+  for (const website of [unit.website, unit.countyWebsite, unit.countyGovSite ?? null]) {
     const site = siteOf(website);
     if (site !== null && isWithin(host, site.host)) {
       const front = `https://${new URL(website ?? '').hostname}${site.path}`;

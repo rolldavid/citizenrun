@@ -232,6 +232,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
         if (online) withdrawal.withdraw();
       },
       onOpenSource: openExternal,
+      onOpenContact: (target) => links.openContact(target),
     };
   };
 

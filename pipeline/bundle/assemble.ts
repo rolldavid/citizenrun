@@ -39,6 +39,7 @@ import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
+import { listRowOf } from '../stages/local/later-vote-rows.ts';
 import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
@@ -132,6 +133,8 @@ export type Assembled = {
   readonly assets: readonly AssetRow[];
   /** The elector contests of the nation's two offices with their results (B-elector_contests). */
   readonly electorContests: readonly BElectorContest[];
+  /** The nation's own rows of the people it leaves to a state's row, by key. */
+  readonly nationPeople: ReadonlyMap<string, BPerson>;
 };
 
 /** The coverage counters of the nation (PIPE-coverage-stats, `US`). */
@@ -593,6 +596,21 @@ function assembleState(
         !heldOfficesWithUnreplacedSourced.has(holder.office_key),
     );
     derivedSuperseded = inBundle.length - candidates.length - appliedDerivedKeys.size;
+    // A winner stage 10 compared with an older list sits beside the members that list keeps, while
+    // the board has seats for all of them.
+    for (const [officeKey, derivedCohort] of derivedByOffice) {
+      const compared = derivedCohort.filter(
+        (derived) => listRowOf(derived) !== null && !appliedDerivedKeys.has(derived.source_key),
+      );
+      if (compared.length === 0 || !heldOfficesWithUnreplacedSourced.has(officeKey)) continue;
+      const sitting = currentSourcedByOffice.get(officeKey) ?? [];
+      const beside = compared.filter(
+        (derived) => !sitting.some((sourced) => samePerson(sourced, derived)),
+      );
+      if (sitting.length + beside.length > (officeByKey.get(officeKey)?.seats ?? 1)) continue;
+      candidates.push(...beside);
+      derivedSuperseded -= beside.length;
+    }
     // A cached result may describe more winners than the latest office has
     // seats. Keep the election result intact and withhold the entire cohort.
     const byOffice = new Map<string, Set<string>>();
@@ -809,12 +827,16 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   // The nation (D-943) after the states, under `US`: its geometry is a file of its own, and a
   // person a state already carries (a holder who also sits in Congress) keeps that state's row.
   let electorContests: BElectorContest[] = [];
+  const nationPeople = new Map<string, BPerson>();
   const nation = inputs.nation ?? null;
   if (nation !== null) {
     const built = assembleState(nation, activity);
     const statePeople = new Set<string>();
     for (const state of states) {
       for (const person of state.rows.people) statePeople.add(person.source_key);
+    }
+    for (const person of built.state.rows.people) {
+      if (statePeople.has(person.source_key)) nationPeople.set(person.source_key, person);
     }
     const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
     electorContests = merged.rows;
@@ -839,6 +861,7 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   }
   return {
     electorContests,
+    nationPeople,
     states,
     givenNameAliases: [...inputs.givenNameAliases],
     powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({

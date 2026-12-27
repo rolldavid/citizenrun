@@ -32,6 +32,7 @@ export {
 } from './present-field-proof';
 export { besideName, isFromResult, presentNameLine, presentNameProof } from './present-name-proof';
 export type { FieldProofBind } from './present-field-proof';
+export { presentElectionOffice } from './present-election-office';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';
 export type { OfficeCardContext } from './present-office-card';

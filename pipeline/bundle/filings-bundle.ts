@@ -10,7 +10,7 @@ import {
   filesOfRevision,
   filingRowLooksPersonal,
 } from '@citizenrun/shared';
-import type { BFiling, BundleManifest } from '@citizenrun/shared';
+import type { BFiling, BundleManifest, FilingsRead } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -19,12 +19,17 @@ import type { PublishedFile } from '../filings/state-files.ts';
 import { sha256Hex } from './files.ts';
 import { filingsArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
+import { incompleteSources } from './incomplete-sources.ts';
+import { rowCutsCheck } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
+import { soundRows } from './row-values.ts';
 
 export type FilingsBundleSource = {
   readonly source: string;
   readonly state: string;
-  readonly snapshot?: 'full' | 'none';
   readonly fetchedAt: string;
+  /** What the read proves (provenBy). */
+  readonly proven: FilingsRead;
   readonly rows: readonly BFiling[];
   /**
    * One state's part of a national source (`state` 'US' in its adapter): `published.json` keeps one
@@ -109,10 +114,11 @@ export async function writeFilingsArtifact(
 
 /**
  * Publishes one filings-only bundle with every source given, each its complete current list
- * (`snapshot: 'full'`). Refuses, writing nothing, when there is no source, below the revision
- * that carries filings, when the deployed loader is missing or older, or when a row looks like
- * personal data. Throws FilingsBundleGitShaError outside a git checkout. With `artifactDir` a
- * published bundle's promotion artifact is written after it.
+ * (`snapshot: 'full'`); a row that looks like personal data or whose election day does not exist is
+ * left out, and its source is then `'none'` (D-1140). Refuses, writing nothing, when there is no
+ * source, below the revision that carries filings, or when the deployed loader is missing or older.
+ * Throws FilingsBundleGitShaError outside a git checkout. With `artifactDir` a published bundle's
+ * promotion artifact is written after it.
  */
 export async function publishFilingsBundle(
   ctx: RunContext,
@@ -135,9 +141,23 @@ export async function publishFilingsBundle(
   if (loader.kind === 'missing') return refuse('loader_missing');
   if (loader.kind === 'too_old') return refuse('loader_too_old');
 
-  const all = sources.flatMap((source) => source.rows.map((row) => BFilingSchema.parse(row)));
-  // The count only: a matched value is never logged (D-084).
+  // A row whose election day does not exist, or that holds personal data, is left out, and its source
+  // is then written as not read in full, so nothing is inferred from what it lacks (D-328).
+  const cuts: RowCuts = new Map();
+  const real = new Map(
+    sources.map((source) => [
+      source,
+      soundRows(
+        'filings',
+        source.rows.map((row) => BFilingSchema.parse(row)),
+        cuts,
+      ),
+    ]),
+  );
+  const all = [...real.values()].flat();
+  // Nothing is left for this to find: it stands behind the scan above. No value is logged (D-084).
   if (all.some(filingRowLooksPersonal)) return refuse('personal_data');
+  if (cuts.size > 0) ctx.log.warn('filings.rows_cut', { cuts: Object.fromEntries(cuts) });
 
   const gitSha = checkoutGitSha();
   if (gitSha === null) {
@@ -148,6 +168,24 @@ export async function publishFilingsBundle(
   const body = encodeNdjsonGz(rows);
   const ordered = [...sources].sort(
     (a, b) => byteOrder(a.source, b.source) || byteOrder(a.state, b.state),
+  );
+  const filingSources = ordered.map((source) => {
+    const written = real.get(source)?.length ?? 0;
+    return {
+      source: source.source,
+      state: source.state,
+      snapshot: written === source.rows.length ? ('full' as const) : ('none' as const),
+      fetched_at: source.fetchedAt,
+      rows: written,
+    };
+  });
+  const incomplete = await incompleteSources(
+    ctx,
+    filingSources,
+    ordered.map((source, at) => ({
+      proven: source.proven,
+      cut: source.rows.length - (filingSources[at]?.rows ?? 0),
+    })),
   );
   const manifest: BundleManifest = BundleManifestSchema.parse({
     format: 'citizenrun-bundle',
@@ -172,14 +210,12 @@ export async function publishFilingsBundle(
     ],
     assets: [],
     datasets: {},
-    checks: [{ name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` }],
-    filing_sources: ordered.map((source) => ({
-      source: source.source,
-      state: source.state,
-      snapshot: source.snapshot ?? 'full',
-      fetched_at: source.fetchedAt,
-      rows: source.rows.length,
-    })),
+    checks: [
+      { name: 'personal_data', passed: true, detail: `rows ${String(rows.length)}` },
+      ...(cuts.size > 0 ? [rowCutsCheck(cuts)] : []),
+      ...incomplete.checks,
+    ],
+    filing_sources: filingSources,
     two_source_fields: 0,
     coverage_path: null,
     attribution_path: null,
@@ -226,6 +262,7 @@ export async function publishFilingsBundle(
       published_at: publishedAt,
     };
   }
+  await incomplete.save();
   await writePublished(ctx.bucket, published);
 
   const counts: Record<string, number> = {};

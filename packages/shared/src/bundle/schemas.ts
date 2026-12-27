@@ -70,6 +70,13 @@ const BJurisdictionObject = z.strictObject({
   // with its proof in field_meta. A unit merely absent from an edition is not ended.
   ended_on: IsoDateSchema.nullable().optional(),
   successor_key: SourceKeySchema.nullable().optional(),
+  // D-1140: the .gov name registered to the county the unit lies in, by FIPS code: a second site that
+  // proves an official contact. Never shown, and never the unit's own site.
+  county_gov_site: z
+    .string()
+    .regex(/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gov\/$/)
+    .nullable()
+    .optional(),
   field_meta: FieldMetaMapSchema,
 });
 export const BJurisdictionSchema = BJurisdictionObject.refine(

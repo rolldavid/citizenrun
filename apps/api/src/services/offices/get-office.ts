@@ -47,6 +47,7 @@ import {
   listDeclaredRunners,
 } from './declared-runners.ts';
 import { loadContactPoints } from './contact-points.ts';
+import { loadElectionOffice } from './election-office.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
 import { loadLastBallot } from './last-ballot.ts';
@@ -645,6 +646,7 @@ export async function loadOfficeDetail(
     fundingPointer,
     financeReports,
     contactPoints,
+    electionOffice,
     incomingWinners,
     lastBallot,
     payYears,
@@ -685,6 +687,7 @@ export async function loadOfficeDetail(
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
     loadContactPoints(db, summary),
+    loadElectionOffice(db, { officeId, now }),
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
     loadPayYears(db, officeId),
@@ -761,6 +764,7 @@ export async function loadOfficeDetail(
       declaredRunnersCount: runnersCount,
       financeReports: financeReports.get(officeId) ?? [],
       contactPoints,
+      electionOffice,
       win: { row: entry.row, money: winMoney, record: winRecord, today },
     },
     (column) => {

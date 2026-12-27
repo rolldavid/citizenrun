@@ -58,10 +58,15 @@ import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
+import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
+import type { DroppedKeys, HeldRow } from './row-hold.ts';
+import { addCuts } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
 export const MAX_FALLBACK_STATES = 10;
@@ -356,6 +361,57 @@ export function splitEditionByState(
 }
 
 /**
+ * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
+ * refers to a row left out gone: an older writer may have let through what the loader now refuses. A
+ * person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state
+ * that loses too much of its accepted rows by it (`settleScopes`): there is nothing older to take.
+ */
+export function soundAcceptedRows(
+  accepted: AssembledRows,
+  failedStates: ReadonlySet<string>,
+  fresh: AssembledRows,
+): {
+  readonly rows: AssembledRows;
+  readonly heldRows: readonly HeldRow[];
+  readonly clearedRows: readonly HeldRow[];
+  readonly dropped: readonly DroppedKeys[];
+  readonly cuts: RowCuts;
+  readonly failures: ReturnType<typeof settleScopes>['failures'];
+} {
+  const split = splitEditionByState(accepted);
+  const otherPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
+  const scopes = [...failedStates].sort(byteOrder).map((state) => {
+    const before = emptyRows();
+    for (const table of STATE_TABLES) {
+      (before as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
+    }
+    const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
+    // There are no older rows to take, so a value taken out of these is logged and fails nothing.
+    return { state, before, ...held, cleared: new Map() };
+  });
+  const settled = settleScopes(scopes);
+  const cuts: RowCuts = new Map();
+  for (const scope of scopes) addCuts(cuts, scope.cuts);
+  addCuts(cuts, settled.cuts);
+  const rows = emptyRows();
+  for (const table of STATE_TABLES) {
+    const byKey = new Map<string, KeyedRow>();
+    for (const own of settled.rows) {
+      for (const row of (own[table] ?? []) as readonly KeyedRow[]) byKey.set(row.source_key, row);
+    }
+    (rows as Record<string, unknown>)[table] = [...byKey.values()];
+  }
+  return {
+    rows,
+    heldRows: scopes.flatMap((scope) => scope.heldRows),
+    clearedRows: scopes.flatMap((scope) => scope.clearedRows),
+    dropped: scopes.map((scope) => scope.dropped),
+    cuts,
+    failures: settled.failures,
+  };
+}
+
+/**
  * Replaces every row belonging to `failedStates` in `next` with the corresponding rows from
  * `accepted`, preserving all other states' fresh rows. When a person holds offices in both a
  * failed state and a good state, the good state's copy wins.
@@ -476,7 +532,8 @@ export async function readAcceptedEdition(
   }
   const availableStates = new Set(manifest.states);
   for (const state of statesNeeded) {
-    if (!availableStates.has(state)) {
+    // The manifest names the states only; the nation is looked for among the rows.
+    if (state !== NATION_STATE && !availableStates.has(state)) {
       return { ok: false, reason: `accepted_missing_state:${state}` };
     }
   }
@@ -531,6 +588,12 @@ export async function readAcceptedEdition(
     const loaded = await readVerifiedBundleRows(ctx.bucket, version, manifest, name, schema);
     if (loaded === null) return { ok: false, reason: `accepted_file_unverified:${name}` };
     assign(loaded);
+  }
+  if (
+    statesNeeded.has(NATION_STATE) &&
+    !rows.jurisdictions.some((row) => row.source_key === NATION_KEY)
+  ) {
+    return { ok: false, reason: `accepted_missing_state:${NATION_STATE}` };
   }
   const filings = await readVerifiedBundleRows(
     ctx.bucket,

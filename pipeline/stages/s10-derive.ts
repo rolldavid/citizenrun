@@ -41,7 +41,7 @@ import { CONGRESS_DATASET } from '../sources/congress.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
-import { deriveHolders } from './derive/holders.ts';
+import type { HoldersInput } from './derive/holders.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
 import type { CoverageLevel, FilingSourceView } from './derive/not-running.ts';
@@ -57,6 +57,7 @@ import {
   isCurrentHolder,
 } from './derive/output.ts';
 import type { Counts, DerivedFact } from './derive/output.ts';
+import { deriveHoldersWithOpenSeats } from './derive/open-seats.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
 import {
@@ -76,6 +77,7 @@ import type { TermStartTemplate } from './shared/term-starts.ts';
 export { resolveTermStarts };
 export type { TermStartTemplate };
 import { VacancyRowSchema } from './local/holders.ts';
+import { LaterVoteRowSchema, ListDayRowSchema } from './local/later-vote-rows.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
@@ -474,8 +476,27 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ctx.log.warn('derive.baseline_missing', { state, period: baselinePeriod });
       }
 
+      // The holders of lists that stage 9b found to be of the new term, and the offices whose list is
+      // older than the last vote.
+      const listDays =
+        (await loadStageRows(
+          ctx,
+          's09-local',
+          state,
+          S09_LOCAL_FILES.listDays,
+          ListDayRowSchema,
+        )) ?? [];
+      const laterVotes =
+        (await loadStageRows(
+          ctx,
+          's09-local',
+          state,
+          S09_LOCAL_FILES.laterVotes,
+          LaterVoteRowSchema,
+        )) ?? [];
+
       // Step 1: derived holders.
-      const holders = deriveHolders({
+      const holdersInput: HoldersInput = {
         ...(idaho ? { idaho } : {}),
         today: ctx.today,
         state,
@@ -495,7 +516,15 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           ? { baselineHolderNames }
           : {}),
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
-      });
+        ...(listDays.length > 0
+          ? {
+              turnoverEvidence: new Map(
+                listDays.map((row) => [row.holder_key, { printedDate: row.listed_on }]),
+              ),
+            }
+          : {}),
+      };
+      const holders = deriveHoldersWithOpenSeats(holdersInput, laterVotes);
       const mergedChanges = mergeVerifiedHolderPlacements({
         today: ctx.today,
         placements: preparedChanges.activePlacements,

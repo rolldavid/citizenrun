@@ -688,7 +688,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed. Party not known yet. Filed Mar 2 · created from public filings',
         'Fixture Candidate Ortiz. Qualified. Party not known yet. Filed Feb 20 · created from public filings',
         'Fixture Candidate Park. Committee registered. Party not known yet. Registered a campaign committee',
-        'Fixture Candidate Reyes. Withdrew. Party not known yet. Filed Feb 25 · created from public filings',
+        'Fixture Candidate Reyes. No longer running. Party not known yet. Filed Feb 25 · created from public filings',
       ]);
       const head = within(section).getByText("Says they're running");
       const declared = within(section).getByTestId('office.declared-runners');
@@ -769,7 +769,7 @@ describe('OfficeScreenView', () => {
         expect(follows(row, menu)).toBe(true);
         // With the control at its end, the row keeps its status: the tag stands before the line.
         const tag = within(row).getByText(
-          ['Filed', 'Qualified', 'Committee registered', 'Withdrew'][index] ?? '',
+          ['Filed', 'Qualified', 'Committee registered', 'No longer running'][index] ?? '',
         );
         const line = within(row).getByText(/created from public filings|Registered a campaign/u);
         expect(follows(tag, line)).toBe(true);
@@ -823,7 +823,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed Mar 2 · created from public filings. Filed. Party not known yet',
         'Fixture Candidate Ortiz. Filed Feb 20 · created from public filings. Qualified. Party not known yet',
         'Fixture Candidate Park. Registered a campaign committee. Committee registered. Party not known yet',
-        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. Withdrew. Party not known yet',
+        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. No longer running. Party not known yet',
       ]);
       const [first] = rows;
       if (first === undefined) throw new Error('four rows');
@@ -2770,6 +2770,41 @@ describe('the office in depth', () => {
     ).toEqual([newest.sourceUrl]);
   });
 
+  it(
+    'two seats of one day are told apart in the list and in the sheet',
+    { timeout: 60_000 },
+    () => {
+      const [first] = dataOf(fixtures.officeResultSeats).office.results;
+      for (const theme of ['light', 'dark'] as const) {
+        for (const viewport of [
+          [360, 740],
+          [430, 932],
+          [820, 1180],
+          [1440, 900],
+        ] as const) {
+          cleanup();
+          setViewport(viewport[0], viewport[1]);
+          draw(fixtures.officeResultSeats, { theme });
+          const table = screen.getByTestId('office.results');
+          expect(
+            within(table)
+              .getAllByTestId('office.result-seat')
+              .map((seat) => seat.textContent),
+          ).toEqual(['Ward 1', 'Ward 2', 'Position 3, short term']);
+          expect(table.textContent).not.toMatch(/ward-|chancellor/iu);
+          fireEvent.click(screen.getByTestId(`office.results-${first?.id ?? ''}`));
+          const sheet = screen.getByTestId('office.proof-sheet');
+          expect(within(sheet).getByTestId('office.result-sheet-seat').textContent).toBe('Ward 1');
+          expect(within(sheet).getAllByTestId('office.result-people-row')).toHaveLength(2);
+        }
+      }
+      // An office whose results name no seat has no such line.
+      cleanup();
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('office.result-seat')).toBeNull();
+    },
+  );
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);
@@ -2821,6 +2856,37 @@ describe('the office in depth', () => {
     expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
       /^Turnout is not known yet for /u,
     );
+  });
+
+  it('the election office stands once, under the sentence that sends a person to it', () => {
+    const onOpenContact = vi.fn<OfficeReadyData['onOpenContact']>(() => Promise.resolve('opened'));
+    const vm = readyWith({ ...dataOf(fixtures.officeElectionOffice), onOpenContact });
+    for (const [width, height] of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      setViewport(width, height);
+      draw(vm);
+      const row = screen.getByTestId('office.election-office');
+      expect(row.textContent).toContain(
+        'County elections office Fixture Wren County (336) 555-2368',
+      );
+      expect(follows(screen.getByTestId('office.deadline-live'), row)).toBe(true);
+      expect(follows(row, screen.getByTestId('office.field-filingFeeCents'))).toBe(true);
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
+    const call = screen.getByTestId('office.election-office-call');
+    expect(nameOf(call)).toBe('Call County elections office, 336 555 2368');
+    fireEvent.click(call);
+    expect(onOpenContact).toHaveBeenCalledOnce();
+  });
+
+  it('with no election office, or an answer that has no such key, Filing is as it was', () => {
+    const data = dataOf(fixtures.officeElectionOffice);
+    const { electionOffice, ...older } = data.office;
+    expect(electionOffice).not.toBeNull();
+    for (const office of [{ ...older, electionOffice: null }, older as typeof data.office]) {
+      draw(readyWith({ ...data, office }));
+      expect(screen.queryByTestId('office.election-office')).toBeNull();
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
   });
 
   it('one link leads to the page of the state on where to vote, once the vote is near', () => {

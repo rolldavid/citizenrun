@@ -3,6 +3,7 @@ import {
   officeSummaryRows,
   personTakenDown,
   personToolsStateSql,
+  wholeElectorateSql,
 } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
@@ -1131,6 +1132,7 @@ type ResultDbRow = {
   electionDate: string;
   kind: ElectionKind;
   party: string | null;
+  seat: string | null;
   turnoutClass: TurnoutClass;
   totalVotes: number | null;
   winnerVotes: number | null;
@@ -1165,7 +1167,10 @@ function retentionOf(row: ResultDbRow): ResultView['retention'] {
   };
 }
 
-/** ResultView of each id; turnoutPct over the office district's adult population (D-532). */
+/**
+ * ResultView of each id; turnoutPct over the office district's adult population (D-532), null for a seat
+ * that not every voter of the office may have voted on.
+ */
 export async function loadResultViews(
   db: Db | Tx,
   input: { ids: readonly string[] },
@@ -1181,6 +1186,7 @@ export async function loadResultViews(
                r.election_date::text as "electionDate",
                r.kind,
                r.party,
+               r.seat,
                r.turnout_class as "turnoutClass",
                r.total_votes as "totalVotes",
                r.winner_votes as "winnerVotes",
@@ -1193,7 +1199,7 @@ export async function loadResultViews(
                r.yes_votes as "yesVotes",
                r.no_votes as "noVotes",
                r.retained,
-               d.population_18 as "population18"
+               case when ${wholeElectorateSql(sql`r`)} then d.population_18 end as "population18"
         from results r
         join offices o on o.id = r.office_id
         join districts d on d.id = o.district_id
@@ -1210,6 +1216,7 @@ export async function loadResultViews(
       electionDate: row.electionDate,
       kind: row.kind,
       party: row.party,
+      seat: row.seat,
       turnoutClass: row.turnoutClass,
       totalVotes: row.totalVotes,
       turnoutPct: known === null ? null : roundDiv(100 * known.votes, known.population),

@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1384e4a1-f23d-48db-ac28-06bb6fc0d1bd",
+  "prevIds": [
+    "ebb25978-063f-4036-833f-506edcac370a",
+    "5a486259-7864-4b25-a7a6-57e0f4e8b8b9",
+    "93ef5419-501e-4979-b23d-6367350e1f3e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "seat"
+      ],
+      "writes": [
+        "s|col|public.results.seat",
+        "n|col|public.results.seat",
+        "e|col|public.results.seat"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "results"
+      ],
+      "writes": [
+        "s|uq|public.results.results_contest_key"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public",
+        "n|col|public.results.office_id",
+        "n|col|public.results.election_date",
+        "n|col|public.results.kind",
+        "n|col|public.results.party",
+        "n|col|public.results.seat",
+        "e|col|public.results.office_id",
+        "e|col|public.results.election_date",
+        "e|col|public.results.kind",
+        "e|col|public.results.party"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.results.election_date.kind.office_id.party"
+      ],
+      "sqlHash": "169432b70d231c62"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "seat",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"results\",\"results_contest_key\"]",
+      "set": {
+        "columns": [
+          "office_id",
+          "election_date",
+          "kind",
+          "party",
+          "seat"
+        ]
+      }
+    }
+  ]
+}

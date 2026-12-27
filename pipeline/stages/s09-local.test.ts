@@ -120,6 +120,8 @@ import {
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
+import { DEPS, result } from './derive/zz-derive.fixtures.ts';
+import { makeS10Derive } from './s10-derive.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -2236,6 +2238,64 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 1 });
   });
 
+  it('keeps a term end without the quote that holds a contact value beside it', () => {
+    const seat = R_COUNCIL(2);
+    const out = applyLocalRosters({
+      state: STATE,
+      built: {
+        people: [rosterPerson(seat, 'blake marrow', 'Blake Marrow')],
+        aliases: [],
+        officeholders: [rosterHolder(seat, 'blake marrow')],
+        committees: [],
+        committeeMemberships: [],
+        candidates: [],
+        counts: {},
+        conflicts: [],
+        partyEvidence: new Map(),
+      },
+      holderRows: [
+        holderRow('Blake Marrow', seat, {
+          quote: 'Blake Marrow, 1234 Old Mill Creek Ranch House Road, 555-010-0199',
+          term_end: '2029-01-04',
+          term_end_quote:
+            'Blake Marrow, 1234 Old Mill Creek Ranch House Road, 555-010-0199, to January 4, 2029',
+        }),
+      ],
+      officeRefs: [officeRef(seat, { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' })],
+      local: new Map(),
+    });
+    expect(out.officeholders[0]).toMatchObject({
+      term_end: '2029-01-04',
+      field_meta: {
+        person: { quote: 'Blake Marrow', confidence: 'medium' },
+        term_end: { source_url: page, quote: null, confidence: 'low' },
+      },
+    });
+  });
+
+  it('takes no proof from a page whose address holds a phone number', () => {
+    const seat = R_COUNCIL(2);
+    const url = 'https://www.fixturecity.example.gov/staff/555-010-0199';
+    const out = applyLocalRosters({
+      state: STATE,
+      built: {
+        people: [rosterPerson(seat, 'blake marrow', 'Blake Marrow')],
+        aliases: [],
+        officeholders: [rosterHolder(seat, 'blake marrow')],
+        committees: [],
+        committeeMemberships: [],
+        candidates: [],
+        counts: {},
+        conflicts: [],
+        partyEvidence: new Map(),
+      },
+      holderRows: [holderRow('Blake Marrow', seat, { url, term_end: '2029-01-04' })],
+      officeRefs: [officeRef(seat, { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' })],
+      local: new Map(),
+    });
+    expect(out.officeholders).toEqual([rosterHolder(seat, 'blake marrow')]);
+  });
+
   it('leaves a statewide roster holder stage 9b holds to it and keeps the other unchanged', () => {
     const court = (n: number) => `wa-fixture-court-of-appeals-division-${String(n)}`;
     const built: HoldersOutput = {
@@ -2275,7 +2335,7 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 0 });
   });
 
-  it('cuts a page quote before its contact value and uses none that cannot be cleared', () => {
+  it('keeps only the name of a page quote with a contact value, and a term end without its quote', () => {
     // Every name, address, number and email here is made up.
     const built: HoldersOutput = {
       people: [
@@ -2314,13 +2374,12 @@ describe('stage 9 beside stage 9b (B4)', () => {
       local: new Map(),
     });
     const quill = out.officeholders.find((row) => row.office_key === R_COUNCIL(1));
-    expect(quill?.field_meta['person']?.quote).toBe('Council Member Avery Quill');
-    // The term end's quote names the holder only after a phone number, so the term end is unused.
-    expect(quill?.term_end).toBeNull();
-    expect(quill?.field_meta['term_end']).toBeUndefined();
+    expect(quill?.field_meta['person']?.quote).toBe('Avery Quill');
+    expect(quill?.term_end).toBe('2029-01-04');
+    expect(quill?.field_meta['term_end']).toMatchObject({ quote: null, confidence: 'low' });
     expect(quill?.seat_label).toBe('District 1');
     const marrow = out.officeholders.find((row) => row.office_key === R_COUNCIL(2));
-    expect(marrow?.field_meta['person']).toBeUndefined();
+    expect(marrow?.field_meta['person']?.quote).toBe('Blake Marrow');
     const check = personalDataCheck({
       people: [...out.people],
       person_aliases: [...out.aliases],
@@ -3575,7 +3634,7 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(withoutContactData(clean)).toBe(clean);
   });
 
-  it('cuts the quote before its contact value and leaves out a seat or page holding one', () => {
+  it('keeps only the name of a quote with a contact value and leaves out a seat or page holding one', () => {
     const out = withoutContactData(
       holding(R_COUNCIL(1), 'Town Clerk Avery Quill, P.O. Box 77, clerk@fixture.example.test', {
         seatLabel: 'Call 555-010-0199',
@@ -3585,15 +3644,17 @@ describe('contact values in roster holdings (D-084)', () => {
       }),
     );
     expect(out).toMatchObject({
-      proof: proofOf('Town Clerk Avery Quill'),
+      proof: proofOf('Avery Quill'),
       seatLabel: null,
       website: null,
       termEnd: '2029-01-04',
     });
   });
 
-  it('refuses a holding whose name or only proof holds a contact value, and drops such a date', () => {
-    expect(withoutContactData(holding(R_COUNCIL(1), 'Reach 555-010-0199: Avery Quill'))).toBeNull();
+  it('refuses a holding whose name holds a contact value or whose proof is one, and keeps such a date without its quote', () => {
+    expect(
+      withoutContactData(holding(R_COUNCIL(1), 'Clerk: clerk@fixture.example.test')),
+    ).toBeNull();
     expect(
       withoutContactData(
         holding(R_COUNCIL(1), 'Avery Quill', { name: 'Avery Quill 555-010-0199' }),
@@ -3602,10 +3663,48 @@ describe('contact values in roster holdings (D-084)', () => {
     const dated = withoutContactData(
       holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
         termEnd: '2029-01-04',
-        termEndProof: proofOf('Phone 555-010-0199; Avery Quill serves to January 4, 2029'),
+        termEndProof: proofOf(
+          'Avery Quill, 1234 Old Mill Creek Ranch House Road, 555-010-0199, to January 4, 2029',
+        ),
+        termEndedOn: '2025-01-04',
+        termEndedProof: proofOf('Phone 555-010-0199; ended January 4, 2025'),
       }),
     );
-    expect(dated).toMatchObject({ termEnd: null, termEndProof: null });
+    const bare = { ...proofOf(''), quote: null, confidence: 'low' };
+    expect(dated).toMatchObject({
+      termEnd: '2029-01-04',
+      termEndProof: bare,
+      termEndedOn: '2025-01-04',
+      termEndedProof: bare,
+    });
+  });
+
+  it('judges the address of a proof as the address of a page', () => {
+    const at = (path: string) =>
+      withoutContactData(
+        holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+          proof: {
+            ...proofOf('Town Clerk Avery Quill'),
+            source_url: `https://www.fixturecity.example.gov/${path}`,
+          },
+        }),
+      );
+    // Digits of a page or a document are no phone number.
+    expect(at('Directory%202022-2026.pdf')).not.toBeNull();
+    expect(at('staff/5550100199')).not.toBeNull();
+    expect(at('staff/555-010-0199')).toBeNull();
+    expect(at('?to=clerk%40fixture.example.test')).toBeNull();
+    // A date whose only proof stands at such an address goes, and the holder stays.
+    const dated = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+        termEnd: '2029-01-04',
+        termEndProof: {
+          ...proofOf('Avery Quill, term ends January 4, 2029'),
+          source_url: 'https://www.fixturecity.example.gov/staff/555-010-0199',
+        },
+      }),
+    );
+    expect(dated).toMatchObject({ name: 'Avery Quill', termEnd: null, termEndProof: null });
   });
 
   it('merges only holdings whose rows pass the bundle personal-data check', () => {
@@ -3615,7 +3714,7 @@ describe('contact values in roster holdings (D-084)', () => {
       holdings: [
         holding(R_COUNCIL(1), 'Town Clerk Avery Quill'),
         holding(R_COUNCIL(2), 'Town Clerk Avery Quill (555) 010-0199'),
-        holding(R_COUNCIL(3), 'clerk@fixture.example.test or Avery Quill'),
+        holding(R_COUNCIL(3), 'clerk@fixture.example.test'),
       ],
       seats: new Map(),
       derived: [],
@@ -10051,5 +10150,242 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       derived: [],
     });
     expect(emptyOfficeMerged.officeholders).toHaveLength(2);
+  });
+});
+
+describe('a directory older than the last certified vote', () => {
+  const FIRST_MONDAY = {
+    term_start: {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    },
+  } as const;
+  const seed = async (ref: Parameters<typeof officeRef>[1] = {}) => {
+    const bucket = createMemoryBucket();
+    const county = rowJurisdiction('census:42001', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Adams County',
+    });
+    const recorder = rowOffice('pa-adams-county-recorder-of-deeds', {
+      jurisdiction_key: county.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Adams County Recorder of Deeds',
+      term_years: 4,
+    });
+    await writeStageOutput(bucket, 's01-base', 'PA', { jurisdictions: [county] });
+    await writeStageOutput(bucket, 's04-expand', 'PA', {
+      offices: [recorder],
+      [OFFICE_REFS_FILE]: [
+        officeRef(recorder.slug, {
+          jurisdiction_key: county.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+          ...ref,
+        }),
+      ],
+    });
+    await writeStageOutput(bucket, 's07-results', 'PA', {
+      results: [
+        result(recorder.slug, '2026-11-03', {
+          candidates: [
+            { name: 'Dana Q. Winner', party: null, votes: 900, winner: true },
+            { name: 'Lee Sitting', party: null, votes: 700, winner: false },
+          ],
+        }),
+      ],
+    });
+    // The list is read again every day and says each time that it is of May.
+    const night = async (today: string, asOf: string | null, name = 'Lee Sitting') => {
+      const [first = '', last = ''] = name.split(' ');
+      const { ctx } = await setup(`${today}T03:17:00.000Z`, bucket);
+      const module = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: 0,
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+          directories: () =>
+            Promise.resolve([
+              {
+                kind: 'ok' as const,
+                directory: 'pa-proda-recorders',
+                rows: [
+                  makeDirectoryRow({
+                    directory: 'pa-proda-recorders',
+                    unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                    officeTitle: 'Recorder of Deeds',
+                    holder: {
+                      full: name,
+                      first,
+                      middle: null,
+                      last,
+                      suffix: null,
+                      nickname: null,
+                    },
+                    selection: 'elected',
+                    sourceUrl: 'https://padeeds.com/county-officials',
+                    quote: `Adams County | Recorder of Deeds | ${name}`,
+                    asOf,
+                    readOn: today,
+                  }),
+                ],
+                counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]),
+        },
+      });
+      expect((await runStage(module, ctx, ['PA'], { dryRun: false })).exitCode).toBe(0);
+      expect((await runStage(makeS10Derive(DEPS), ctx, ['PA'], { dryRun: false })).exitCode).toBe(
+        0,
+      );
+      const derived: string[] = [];
+      for await (const row of readStageRows(bucket, 's10-derive', 'PA', 'people', BPersonSchema)) {
+        derived.push(row.name);
+      }
+      const holders: string[] = [];
+      for (const stage of ['s09-local', 's10-derive'] as const) {
+        for await (const row of readStageRows(
+          bucket,
+          stage,
+          'PA',
+          'officeholders',
+          BOfficeholderSchema,
+        )) {
+          holders.push(`${row.source_key} ${row.since ?? 'no day'}`);
+        }
+      }
+      const checks = (await readStageMeta(bucket, 's09-local', 'PA'))?.checks ?? [];
+      return {
+        holders,
+        rosters: checks.find((check) => check.name === 'rosters')?.detail,
+        warnings: checks.filter((check) => !check.passed).map((check) => check.detail),
+        listed: (await rows(bucket, 'people', BPersonSchema, 'PA')).map((row) => row.name),
+        reasons: (await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'PA')).map(
+          (row) => row.reason,
+        ),
+        files: (await readStageMeta(bucket, 's09-local', 'PA'))?.files.map((file) => file.name),
+        derived,
+      };
+    };
+
+    return { night, bucket };
+  };
+
+  it('gives the office to the winner once the new term has begun, through stage 10', async () => {
+    const { night } = await seed(FIRST_MONDAY);
+    const before = await night('2027-01-03', '2026-05-20');
+    expect(before).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(before.files).toContain('list_names');
+    expect(before.files).not.toContain('later_votes');
+
+    const after = await night('2027-01-04', '2026-05-20');
+    expect(after).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+
+    // A list of the new term is later than the vote and wins, whomever it names.
+    const newer = await night('2027-02-21', '2027-01-15');
+    expect(newer).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(newer.files).toContain('list_days');
+  });
+
+  it('keeps the sitting member where no rule states the first day, and counts the office', async () => {
+    const { night } = await seed();
+    await night('2026-12-28', null);
+    const after = await night('2027-02-20', null);
+    expect(after).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(after.rosters).toContain('first_day_unknown=1');
+    expect(after.rosters).toContain('first_day_unknown:county-row-other=1');
+  });
+
+  it('goes on when the rows stage 10 wrote before are damaged, and says so', async () => {
+    const { night, bucket } = await seed(FIRST_MONDAY);
+    await night('2027-01-05', null);
+    await bucket.putBytes(
+      bucketKeys.stageOut('s10-derive', 'PA', 'officeholders.ndjson.gz'),
+      new TextEncoder().encode('broken'),
+      'application/gzip',
+    );
+    const after = await night('2027-01-06', null);
+    expect(after.derived).toEqual(['Dana Q. Winner']);
+    expect(after.warnings).toEqual(['s10-derive/officeholders is damaged: read as absent']);
+  });
+
+  it('knows a page without a day by its names from night to night', async () => {
+    const { night } = await seed(FIRST_MONDAY);
+    await night('2026-12-28', null);
+    expect(await night('2027-02-20', null)).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+    // Somebody new on the page since the first day: an appointed successor.
+    expect(await night('2027-02-21', null, 'New Nut')).toMatchObject({
+      listed: ['New Nut'],
+      reasons: [],
+      derived: [],
+    });
+    expect(await night('2027-03-20', null, 'New Nut')).toMatchObject({
+      listed: ['New Nut'],
+      derived: [],
+    });
+  });
+
+  it.each(['damaged', 'missing'] as const)(
+    'says that its names of the nights before are %s, and starts again',
+    async (loss) => {
+      const { night, bucket } = await seed(FIRST_MONDAY);
+      expect((await night('2026-12-28', null)).warnings).toEqual([]);
+      const key = bucketKeys.stageOut('s09-local', 'PA', 'list_names.ndjson.gz');
+      const broken = new TextEncoder().encode('broken');
+      if (loss === 'damaged') await bucket.putBytes(key, broken, 'application/gzip');
+      else await bucket.delete([key]);
+
+      // A first reading of the member the vote replaced proves nothing, also in April.
+      const after = await night('2027-04-10', null);
+      expect(after.warnings).toEqual([
+        `list_names_${loss}: every list counts as read for the first time`,
+      ]);
+      expect(after).toMatchObject({ listed: [], derived: ['Dana Q. Winner'] });
+      expect(await bucket.getBytes(key)).not.toEqual(broken);
+      const beside = await bucket.getBytes(
+        bucketKeys.stageOut('s09-local', 'PA', 'list_names_damaged_2027_04_10.ndjson.gz'),
+      );
+      expect(beside === null ? null : new TextDecoder().decode(beside)).toBe(
+        loss === 'damaged' ? 'broken' : null,
+      );
+      expect((await night('2027-04-11', null)).warnings).toEqual([]);
+    },
+  );
+
+  it('shows the same holder from the same day when a new list names the winner', async () => {
+    const { night } = await seed(FIRST_MONDAY);
+    await night('2027-01-03', null);
+    const vote = await night('2027-01-04', null);
+    const holder =
+      'pa-adams-county-recorder-of-deeds|result:pa-adams-county-recorder-of-deeds:dana winner|';
+    expect(vote).toMatchObject({ derived: ['Dana Q. Winner'], holders: [`${holder} 2027-01-04`] });
+    for (const today of ['2027-01-12', '2027-01-13', '2027-02-20']) {
+      expect(await night(today, null, 'Dana Winner')).toMatchObject({
+        listed: ['Dana Winner'],
+        derived: [],
+        holders: [`${holder} 2027-01-04`],
+      });
+    }
+    // Somebody else on the list is another holder, from a day nobody states.
+    expect((await night('2027-02-21', null, 'New Nut')).holders).toEqual([
+      'pa-adams-county-recorder-of-deeds|roster:pa-adams-county-recorder-of-deeds:new nut| no day',
+    ]);
   });
 });

@@ -559,15 +559,20 @@ async function futureDeadlines(
 
 /**
  * The offices the hold does not count (D-1135): a term began there with a certified winner or the same
- * people in the seats (certifiedTurnovers), and nothing else about the office changes.
+ * people in the seats (certifiedTurnovers), and nothing else about the office changes. The pipeline
+ * seats a winner on the day it is in UTC, `utcDay`, when `today` can still be the day before.
  */
 async function turnoversAlone(
   db: Db,
   bundleId: string,
   today: string,
+  utcDay: string,
   officesLeftOut: boolean,
 ): Promise<string[]> {
-  const turnovers = await certifiedTurnovers(db, bundleId, { today, zone: HOLD_TODAY_ZONE });
+  const turnovers = await certifiedTurnovers(db, bundleId, {
+    begunBy: utcDay,
+    zone: HOLD_TODAY_ZONE,
+  });
   if (turnovers.length === 0) {
     return [];
   }
@@ -635,14 +640,16 @@ async function contactPointsRetired(
 /**
  * The holds the staged bundle crosses: `future_deadlines`, then `offices_changed:<ST>` in state
  * order, then `contact_points_refused` and `contact_points_retired`; `detail` gives each crossed
- * hold's `C of D`. `today` is the Pacific/Pago_Pago calendar date of the load, `contactPoints` the
- * rows of the bundle's contact_points file and how many were refused, null for a bundle without it,
- * `officesLeftOut` whether the load leaves the office file out as unchanged (D-1135).
+ * hold's `C of D`. `today` is the Pacific/Pago_Pago calendar date of the load, `utcDay` its date in
+ * UTC, `contactPoints` the rows of the bundle's contact_points file and how many were refused, null
+ * for a bundle without it, `officesLeftOut` whether the load leaves the office file out as unchanged
+ * (D-1135).
  */
 export async function evaluateHolds(
   db: Db,
   bundleId: string,
   today: string,
+  utcDay: string,
   contactPoints: { readonly rows: number; readonly refused: number } | null = null,
   officesLeftOut = false,
 ): Promise<{ holds: string[]; detail: Record<string, string> }> {
@@ -656,7 +663,7 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  const turnovers = await turnoversAlone(db, bundleId, today, officesLeftOut);
+  const turnovers = await turnoversAlone(db, bundleId, today, utcDay, officesLeftOut);
   const changed = await officesChanged(db, bundleId, today, officesLeftOut, turnovers);
   for (const { state, c, d } of changed) {
     // A state with no live offices is not counted: a first load of a state never holds.

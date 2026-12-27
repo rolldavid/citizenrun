@@ -277,6 +277,17 @@ const HEADER_ALIASES: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
+ * True for the header of a candidate table in columns this source has not used before. Such a table is
+ * kept as one empty row, which the parser counts as unreadable.
+ */
+export function looksLikeListHeader(cells: readonly string[]): boolean {
+  return (
+    cells.filter((cell) => cell.trim() !== '').length >= 3 &&
+    cells.some((cell) => /\bcandidate|\bballot name\b|\bname on ballot\b/iu.test(cell))
+  );
+}
+
+/**
  * Extracts candidate rows from a Virginia `.xlsx` workbook and projects each row onto
  * `targetColumns` (canonical `VA_COLUMNS`), dropping contact columns. Supports multiple
  * spreadsheet header layouts (full, federal, special, primary, and compact layouts) and skips
@@ -319,7 +330,12 @@ export function extractVaXlsxRows(
       }
     }
 
-    if (headerIndex === -1) continue;
+    if (headerIndex === -1) {
+      if (sheetRows.slice(0, 10).some(looksLikeListHeader)) {
+        rows.push(targetColumns.map(() => ''));
+      }
+      continue;
+    }
     tables += 1;
     for (let r = headerIndex + 1; r < sheetRows.length; r += 1) {
       const sourceRow = sheetRows[r] ?? [];

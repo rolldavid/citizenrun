@@ -2756,6 +2756,67 @@
           "retention"
         ]
       },
+      "ElectionOfficeView": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "desk": {
+            "type": "string",
+            "enum": [
+              "elections",
+              "clerk"
+            ]
+          },
+          "place": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/JurisdictionKind"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "state"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "desk",
+          "place",
+          "phone",
+          "pageUrl",
+          "sourceUrl",
+          "checkedOn"
+        ]
+      },
       "ElectionView": {
         "type": [
           "object",
@@ -12000,6 +12061,9 @@
               "$ref": "#/components/schemas/ContactPointView"
             }
           },
+          "electionOffice": {
+            "$ref": "#/components/schemas/ElectionOfficeView"
+          },
           "voterInfoUrl": {
             "type": [
               "string",
@@ -12874,6 +12938,52 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "earlier": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "names": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    },
+                    "takesOfficeOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "electionDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "names",
+                    "takesOfficeOn",
+                    "electionDate",
+                    "sourceUrl",
+                    "checkedAt"
+                  ]
+                }
               }
             },
             "required": [
@@ -12881,7 +12991,8 @@
               "takesOfficeOn",
               "electionDate",
               "sourceUrl",
-              "checkedAt"
+              "checkedAt",
+              "earlier"
             ]
           },
           "lastBallot": {
@@ -13196,6 +13307,7 @@
           "bodyPageUrl",
           "contactUrl",
           "contactPoints",
+          "electionOffice",
           "voterInfoUrl",
           "partySelection",
           "eligibility",
@@ -19075,6 +19187,12 @@
               "null"
             ]
           },
+          "seat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "turnoutClass": {
             "$ref": "#/components/schemas/TurnoutClass"
           },
@@ -19200,6 +19318,7 @@
           "electionDate",
           "kind",
           "party",
+          "seat",
           "turnoutClass",
           "totalVotes",
           "turnoutPct",
@@ -19758,6 +19877,9 @@
               "meta"
             ]
           },
+          "electionOffice": {
+            "$ref": "#/components/schemas/ElectionOfficeView"
+          },
           "fee": {
             "type": "object",
             "properties": {
@@ -20160,6 +20282,7 @@
           "steps",
           "governmentEndsOn",
           "whereToFile",
+          "electionOffice",
           "fee",
           "signatures",
           "petition",

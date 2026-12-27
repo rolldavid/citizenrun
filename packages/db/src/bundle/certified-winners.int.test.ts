@@ -192,6 +192,29 @@ describe('certified winners who take their seats', { timeout: TIMEOUT_MS }, () =
     expect(await holdsOf(rows, seated(rows, FIVE))).toEqual([]);
   });
 
+  it('are the winners of either of two seats of one day', async () => {
+    const rows = before();
+    const other = rowsOf(rows, 'results').map((row) => ({
+      ...row,
+      source_key: `${String(row.source_key)}|ward-1`,
+      candidates: [{ name: 'Fixture Other', party: null, votes: 9, winner: true }],
+    }));
+    const both = { ...rows, results: [...other, ...rowsOf(rows, 'results')] };
+    expect(await holdsOf(both, seated(both, FIVE))).toEqual([]);
+  });
+
+  it('are judged by the day the pipeline seated them, which begins before the day of the load', async () => {
+    const rows = before();
+    expect((await load('2027-01-14T12:00:00Z', rows)).status).toBe('loaded');
+    // It is still the 14th in Pago Pago.
+    const at = '2027-01-15T10:50:00Z';
+    const early = await load(at, seated(rows, FIVE, { since: '2027-01-16' }));
+    expect(early.stats.holds).toEqual(HELD);
+    const next = await load('2027-01-15T10:55:00Z', seated(rows, FIVE, { since: '2027-01-15' }));
+    expect(next.stats.holds).toEqual([]);
+    expect(next.status).toBe('loaded');
+  });
+
   it('leave the other changed offices counted: four pass and five hold', async () => {
     const rows = before();
     const others = (n: number): FixtureRows => ({

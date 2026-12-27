@@ -5,8 +5,8 @@ import {
   refreshOfficePowerTops,
   writeNextVotes,
 } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
-import { retireEndedOffices } from '@citizenrun/db/bundle';
+import type { Db, Tx } from '@citizenrun/db';
+import { SCORE_LIST_KEY, retireEndedOffices } from '@citizenrun/db/bundle';
 import {
   EASE_WEIGHTS,
   EaseInputsSchema,
@@ -25,17 +25,23 @@ import { loadScoringBatch } from './offices-inputs.ts';
 import type { ScoringBatch } from './offices-inputs.ts';
 import { loadActiveVotesModels } from './votes-models.ts';
 
-// J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
-// one transaction per batch, under the civic lock. First it retires the offices of the governments
-// that have ended, so nothing scored or listed after it offers one (D-1111). It writes only the
-// values that changed, never `search` or `changed_at` (D-459), and snapshots Ease as it stood when
-// filing closed. With each batch it stores the day of each office's next vote, which the list and the map filter
-// by. Last it rewrites the first offices of each power, which the search reads, and those of the list.
+// J-score.offices: recomputes the stored scores of offices with scoreOffice, in id order and one
+// transaction per batch, under the civic lock. A full pass takes every live office; the pass after
+// a load takes those listed in offices_to_score, where each load adds the offices it changed. An
+// office leaves the list in the transaction that scores it, so a run that fails keeps the rest, and
+// a full pass empties it. With each batch it stores the day of each office's next vote, which the
+// list and the map filter by. What looks at all offices, the first offices of each power and those
+// of the list, and the vote days of offices that are gone, is for the full pass alone (D-1140).
+// First it retires the offices of the governments that have ended, so nothing scored or listed after
+// it offers one (D-1111). It writes only the values that changed, never `search` or `changed_at`
+// (D-459), and snapshots Ease as it stood when filing closed.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
 
 type RunCounts = {
+  /** What was scored: a scoped run that finds no opening order yet makes the full pass. */
+  scope: 'all' | 'offices';
   offices: number;
   updated: number;
   snapshots: number;
@@ -169,6 +175,30 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
 // The zone whose date is the earliest anywhere: a filing that is still open somewhere is open on it.
 const TODAY_ZONE = 'Pacific/Pago_Pago';
 
+/** Takes the next `limit` offices off the list, in the caller's transaction. */
+async function takeFromList(tx: Tx, limit: number): Promise<string[]> {
+  // index: offices_to_score_pkey
+  const rows = await tx.execute<{ id: string }>(
+    sql`delete from offices_to_score q
+        using (select office_id from offices_to_score order by office_id limit ${limit}) x
+        where q.office_id = x.office_id
+        returning q.office_id::text as id`,
+    'objects',
+  );
+  return rows.map((row) => row.id);
+}
+
+/** Whether the full pass has made the orders the office list opens with, of all levels and of each. */
+async function hasOpeningOrders(db: Db): Promise<boolean> {
+  // index: office_opening_order_pkey; office_level_order_pkey
+  const [row] = await db.execute<{ made: boolean }>(
+    sql`select exists (select 1 from office_opening_order)
+               and exists (select 1 from office_level_order) as made`,
+    'objects',
+  );
+  return row?.made === true;
+}
+
 /** A J-score.offices definition that walks the offices `batchSize` at a time. */
 export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinition<'score.offices'> {
   return {
@@ -179,7 +209,10 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       // One instant for every batch, so a run that crosses midnight scores one date.
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
+        // A database whose orders are not made yet does not wait for the night.
+        const listed = payload.scope === 'offices' && (await hasOpeningOrders(ctx.db));
         const counts: RunCounts = {
+          scope: listed ? 'offices' : 'all',
           offices: 0,
           updated: 0,
           snapshots: 0,
@@ -197,14 +230,15 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
           }
           const from: string | null = afterId;
           const done = await ctx.db.transaction(async (tx) => {
+            const ids = listed ? await takeFromList(tx, opts.batchSize) : null;
             const batch = await loadScoringBatch(tx, {
-              afterId: from,
-              limit: opts.batchSize,
+              ...(ids === null ? { afterId: from, limit: opts.batchSize } : { ids }),
               now,
               votesModels,
             });
             if (batch.offices.length === 0) {
-              return { size: 0, lastId: null };
+              // Listed offices that are retired by now are passed over.
+              return { taken: ids?.length ?? 0, size: 0, lastId: null };
             }
             const records: Record<string, unknown>[] = [];
             for (const office of batch.offices) {
@@ -223,23 +257,41 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
               })),
             );
             // Those of an office that a writer without search_words added or brought back.
-            await addOfficeWords(
-              tx,
-              batch.offices.map((office) => office.id),
-            );
-            return { size: batch.offices.length, lastId: batch.offices.at(-1)?.id ?? null };
+            const scored = batch.offices.map((office) => office.id);
+            await addOfficeWords(tx, scored);
+            if (ids === null) {
+              // index: offices_to_score_pkey
+              await tx.execute(
+                sql`delete from offices_to_score where office_id = any(${sql.param(scored)}::uuid[])`,
+              );
+            }
+            return {
+              taken: ids?.length ?? scored.length,
+              size: scored.length,
+              lastId: scored.at(-1) ?? null,
+            };
           });
-          if (done.size === 0) {
+          if (done.taken === 0) {
             break;
           }
           counts.offices += done.size;
           counts.batches += 1;
           await ctx.touch();
           afterId = done.lastId;
-          if (done.size < opts.batchSize) {
+          if (done.taken < opts.batchSize) {
             break;
           }
         }
+        if (listed) {
+          return counts;
+        }
+        // What is left names offices that are retired or gone.
+        // index: offices_to_score_pkey; offices_pkey
+        await ctx.db.execute(
+          sql`delete from offices_to_score q
+              where not exists (select 1 from offices o
+                                where o.id = q.office_id and o.retired_at is null)`,
+        );
         await dropRetiredNextVotes(ctx.db);
         await refreshOfficePowerTops(ctx.db);
         await refreshOfficeOpeningOrder(ctx.db, localDateTimeIn(TODAY_ZONE, now).date);
@@ -247,7 +299,13 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       };
       const locked = await withCivicLock(ctx.db, run);
       if (!locked.ran) {
-        await deferForCivicLock(ctx, 'score.offices', payload);
+        // With its own key a waiting list never takes the one place of a full pass, nor the reverse.
+        await deferForCivicLock(
+          ctx,
+          'score.offices',
+          payload,
+          payload.scope === 'offices' ? { singletonKey: SCORE_LIST_KEY } : {},
+        );
         return;
       }
       // A null id is a send the stately queue refused: a pre-warm is already queued and will run
@@ -255,6 +313,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       const queued = await ctx.enqueue('tiles.prewarm', { reason: 'score' });
       ctx.log.info('score.offices.done', {
         reason: payload.reason,
+        scope: locked.value.scope,
         offices: locked.value.offices,
         updated: locked.value.updated,
         snapshots: locked.value.snapshots,

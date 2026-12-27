@@ -33,6 +33,12 @@ import { MONEY_GATE_LIMIT_MS, MoneyGateTimeoutError, withGateLimit } from './mon
 import { moneyGate14, runMoneyGates } from './money-gates.ts';
 import { NOTICE_DELAY_SECONDS } from './notice-wait.ts';
 import type { KindBundleReader } from './reader.ts';
+import {
+  chooseUnchangedMoneyFiles,
+  unchangedCounts,
+  unchangedMoneyStats,
+  withoutMoneyFiles,
+} from './unchanged-money.ts';
 
 // loadMoneyBundle of PIPE-money-loader: the eleven steps of the money loader, in order. Every
 // rejection and hold goes through finish(), which writes the bundle row and clears this bundle's
@@ -136,12 +142,21 @@ const NEW_MONEY_PEOPLE_MAX = 2000;
  * scope, the people whose staged money_person_cycles row of the scope's newest cycle is `covered`,
  * carries a total, and is new or has a total_receipts_cents different from the live row's, in id
  * order, at most 2,000. A scope with no live money_scopes row is loaded for the first time and has
- * none: a backfill is not news. Every staged scope is present, with an empty list for none.
+ * none: a backfill is not news. Every staged scope is present, with an empty list for none. When the
+ * scopes are left out as unchanged, so are the cycles, and every live scope has none.
  */
 async function newMoneyPeople(
   tx: Tx,
-  input: { bundleId: string; persons: ReadonlyMap<string, string> },
+  input: { bundleId: string; persons: ReadonlyMap<string, string>; scopesLeftOut: boolean },
 ): Promise<Record<string, string[]>> {
+  if (input.scopesLeftOut) {
+    // index: none; the scopes are few
+    const live = await tx.execute<{ scope: string }>(
+      sql`select scope from money_scopes order by scope`,
+      'objects',
+    );
+    return Object.fromEntries(live.map(({ scope }) => [scope, []]));
+  }
   const { keys, ids } = personArrays(input.persons);
   // index: staging.money_records_rows primary key; money_scopes_scope_key; money_person_cycles_pkey
   const rows = await tx.execute<{ scope: string; person_id: string | null }>(
@@ -270,8 +285,11 @@ export async function loadMoneyBundle(
   }
   gates.push(passed('pipeline_checks'));
 
-  // 2. Stage.
-  const report = await stageMoneyFiles(db, reader, manifest, bundleId);
+  // 2. Stage, without the files that are those of the live edition (D-1140). The state is read before
+  // the people are resolved, so a merge made while the load runs is a new state to the next one.
+  const unchanged = await chooseUnchangedMoneyFiles(db, manifest, { bundleId, now: opts.now });
+  const read = withoutMoneyFiles(manifest, unchanged.names);
+  const report = await stageMoneyFiles(db, reader, read, bundleId);
   const schemaGate =
     report.schemaFailureTotal === 0
       ? passed('schema_valid')
@@ -320,8 +338,8 @@ export async function loadMoneyBundle(
       return await reject([], { pending_filings: pendingFilings });
     }
 
-    // 5. Hold.
-    if (!opts.approved) {
+    // 5. Hold. Receipts that were left out are the live ones, not fewer.
+    if (!opts.approved && !unchanged.names.has('money_receipts')) {
       const { holds } = await withGateLimit(db, 'money_gate_14', limitMs, (tx) =>
         moneyGate14({ ...context, db: tx }),
       );
@@ -355,13 +373,17 @@ export async function loadMoneyBundle(
 
   // 6 to 11, in one transaction.
   const listed = new Set<MoneyKindFileName>(
-    MONEY_KIND_FILES.filter((file) => manifest.files.some((entry) => entry.name === file)),
+    MONEY_KIND_FILES.filter((file) => read.files.some((entry) => entry.name === file)),
   );
   const files = filesOf(manifest);
   let outcome: { stats: KindBundleStats; ignored: MoneyLoadResult['ignored'] };
   try {
     outcome = await db.transaction(async (tx) => {
-      const fresh = await newMoneyPeople(tx, { bundleId, persons: persons.resolved });
+      const fresh = await newMoneyPeople(tx, {
+        bundleId,
+        persons: persons.resolved,
+        scopesLeftOut: unchanged.names.has('money_scopes'),
+      });
       const counts = await applyMoneyUpsert(tx, {
         bundleId,
         now: opts.now,
@@ -380,10 +402,11 @@ export async function loadMoneyBundle(
       const orphaned = await countOrphanedHolds(tx);
       const loaded = KindBundleStatsSchema.parse({
         ...stats,
-        counts,
+        counts: { ...counts, ...unchangedCounts(manifest, unchanged.names) },
         gates,
         files,
-        parts_loaded: Object.keys(files),
+        parts_loaded: Object.keys(filesOf(read)),
+        ...unchangedMoneyStats(unchanged),
         pending_filings: pendingFilings,
         race_downgrades: raceDowngrades,
         overrides_retired: resolutions.overridesRetired,
