@@ -115,10 +115,23 @@ describe('Iowa county officers', () => {
     ]);
     expect(read(html.replaceAll('2026', '2030'))).toHaveLength(2);
     expect(read(html.replaceAll('2026', '2030'), '2027-01-01')).toHaveLength(2);
+    expect(read(html.replaceAll('2026', '2030'), '2027-01-02')).toHaveLength(5);
+    expect(read(html.replaceAll('2026', '2030'), '2027-01-03')).toHaveLength(5);
     expect(read(html.replaceAll('2026', '2030'), '2027-01-08')).toHaveLength(5);
+    expect(read(html, '2027-01-02')).toHaveLength(2);
     expect(read(html, '2027-01-08')).toHaveLength(2);
     expect(read(page(clerk.replace('2028', '2026')))).toEqual([]);
     expect(countyRule(source, 'Auditor', '2028', '2026-02-30')).toBeNull();
+  });
+  it('keeps county boards on January 3 identical to January 9 once terms start on January 2', () => {
+    const newCouncil = council.replaceAll('2026', '2030');
+    const jan1 = read(page('', newCouncil), '2027-01-01');
+    const jan2 = read(page('', newCouncil), '2027-01-02');
+    const jan3 = read(page('', newCouncil), '2027-01-03');
+    const jan9 = read(page('', newCouncil), '2027-01-09');
+    expect(jan1).toEqual([]);
+    expect(jan2).toHaveLength(9);
+    expect(jan3.map((r) => [r.name, r.term_end])).toEqual(jan9.map((r) => [r.name, r.term_end]));
   });
   it('drops split, hidden, vacant, duplicated and qualified roles and excludes contact fields', () => {
     for (const bad of [

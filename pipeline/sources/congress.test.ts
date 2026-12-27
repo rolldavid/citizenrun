@@ -15,7 +15,7 @@ import {
   SENATE_TERM,
   congressEligibility,
 } from '../stages/federal.ts';
-import { CONGRESS_REQUIRED, parseLegislatorsCsv } from './congress.ts';
+import { CONGRESS_REQUIRED, officialCongressUrl, parseLegislatorsCsv } from './congress.ts';
 import type { Legislator } from './congress.ts';
 
 async function excerpt(): Promise<{ text: string; rows: readonly Legislator[] }> {
@@ -141,7 +141,56 @@ describe('parseLegislatorsCsv', () => {
       fullName: 'John Barrasso',
       nickname: null,
       wikipediaTitle: 'John Barrasso',
+      url: 'https://www.barrasso.senate.gov',
     });
+  });
+
+  it('keeps only valid official HTTPS .house.gov and .senate.gov member URLs', async () => {
+    expect(officialCongressUrl('https://www.barrasso.senate.gov')).toBe(
+      'https://www.barrasso.senate.gov',
+    );
+    expect(officialCongressUrl('https://www.boozman.senate.gov/public')).toBe(
+      'https://www.boozman.senate.gov/public',
+    );
+    expect(officialCongressUrl('https://hageman.house.gov')).toBe('https://hageman.house.gov');
+    for (const bad of [
+      '',
+      null,
+      'http://hageman.house.gov',
+      'https://house.gov',
+      'https://www.house.gov',
+      'https://clerk.house.gov/members/Z000001',
+      'https://senate.gov',
+      'https://www.senate.gov',
+      'https://fixture-member.example.test',
+      'https://evil-house.gov.example.com',
+      'https://member.house.gov:8443',
+      'mailto:member@house.gov',
+    ]) {
+      expect(officialCongressUrl(bad), String(bad)).toBeNull();
+    }
+
+    const header = [...CONGRESS_REQUIRED, 'url'].join(',');
+    const text = [
+      header,
+      'Z000001,rep,ZZ,1,,Democrat,Fixture,,One,,Fixture One,https://one.house.gov',
+      'Z000002,sen,ZZ,,1,Republican,Fixture,,Two,,Fixture Two,https://www.two.senate.gov/public',
+      'Z000003,rep,ZZ,2,,Democrat,Fixture,,Three,,Fixture Three,http://three.house.gov',
+      'Z000004,rep,ZZ,3,,Democrat,Fixture,,Four,,Fixture Four,https://clerk.house.gov/members/Z000004',
+      'Z000005,rep,ZZ,4,,Democrat,Fixture,,Five,,Fixture Five,https://campaign.example.com',
+      'Z000006,rep,ZZ,5,,Democrat,Fixture,,Six,,Fixture Six,',
+    ].join('\n');
+    const parsed = await parseLegislatorsCsv(text);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.rows.map((r) => [r.bioguide, r.url])).toEqual([
+      ['Z000001', 'https://one.house.gov'],
+      ['Z000002', 'https://www.two.senate.gov/public'],
+      ['Z000003', null],
+      ['Z000004', null],
+      ['Z000005', null],
+      ['Z000006', null],
+    ]);
   });
 
   it('a missing required column fails', async () => {
@@ -238,10 +287,15 @@ describe('Congress in the known bodies', () => {
       last_name: 'Hageman',
       suffix: null,
       photo: null,
-      website: null,
+      website: 'https://hageman.house.gov',
       roster_only: false,
       origin: { created_by: 'bundle', key: 'bioguide:H001096', datasets: ['congress-legislators'] },
     });
+    expect(wy.people.map((p) => [p.source_key, p.website])).toEqual([
+      ['bioguide:B001261', 'https://www.barrasso.senate.gov'],
+      ['bioguide:H001096', 'https://hageman.house.gov'],
+      ['bioguide:L000571', 'https://www.lummis.senate.gov'],
+    ]);
     expect(wy.people[1]?.slug).toMatch(/^harriet-m-hageman-[0-9a-f]{8}$/);
     expect(wy.officeholders).toEqual([
       holder(house, 'bioguide:H001096'),

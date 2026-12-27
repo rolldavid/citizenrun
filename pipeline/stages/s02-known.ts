@@ -70,7 +70,7 @@ import {
 } from '../sources/co-term-limits.ts';
 import type { ColoradoTermLimitRow, ColoradoTermLimitsData } from '../sources/co-term-limits.ts';
 import { CongressCommitteesFormatError } from '../sources/congress-committees.ts';
-import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
+import { loadLegislators, officialCongressUrl, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
   CONGRESS_TERMS_DATASET,
@@ -1556,7 +1556,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       suffix: member.suffix,
       party: partyOf(member.party, input.parties),
       photo: null,
-      website: null,
+      website: officialCongressUrl(member.url),
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['congress-legislators'] },
     });
@@ -1879,6 +1879,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         ) {
           holderUntil = clerkVacancy.vacatedOn;
           counts.house_clerk_vacancies += 1;
+          const departed = people.get(personKey);
+          if (departed !== undefined && departed.website !== null) {
+            people.set(personKey, { ...departed, website: null });
+          }
         }
       }
 
