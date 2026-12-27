@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
@@ -111,7 +111,7 @@ export function FieldFrame({
           : theme.color.rule,
     paddingHorizontal: space.x4 - extra,
     paddingVertical: space.x1 - extra,
-    ...(focused ? focusRingStyle(theme, radius.control) : {}),
+    ...(focused ? fieldFocusStyle(theme, radius.control, status === 'error') : {}),
     ...(squareBottom
       ? { borderBottomLeftRadius: radius.none, borderBottomRightRadius: radius.none }
       : {}),

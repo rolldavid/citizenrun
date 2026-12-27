@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
 
 import { elevationStyle } from '@/ui/elevation';
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, textScale } from '@/ui/tokens';
@@ -98,12 +98,7 @@ export function ZipField({
       setTimeout(() => input.current?.focus(), 0);
     }, 0);
   };
-  const ring: ViewStyle = focused
-    ? {
-        ...focusRingStyle(theme, radius.row),
-        ...(onHero ? { outlineColor: theme.color.focusRingOnHero } : {}),
-      }
-    : {};
+  const line = focused ? fieldFocusStyle(theme, radius.row, error !== null) : null;
   const button = (
     <Button
       variant="primary"
@@ -127,7 +122,7 @@ export function ZipField({
             borderWidth: error === null ? 0 : rule.fieldState,
             borderColor: theme.color.danger,
           },
-          ring,
+          line,
         ]}
       >
         <Icon name="pin" size="medium" tone="secondary" />

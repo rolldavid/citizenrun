@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
+import { KEYBOARD_FOCUS } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { rule } from '@/ui/tokens';
 
@@ -13,7 +14,7 @@ import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 const NAME = 'Scrolling page';
 const AREA = 'probe.area';
 const RING = 'probe.ring';
-/** What the browser answers for `:focus-visible`: jsdom knows neither pointer nor keyboard. */
+/** What the browser answers for KEYBOARD_FOCUS: jsdom knows neither pointer nor keyboard. */
 const input = { keyboard: true };
 const measured = { box: 0, held: 0 };
 
@@ -33,7 +34,7 @@ beforeEach(() => {
   input.keyboard = true;
   measured.box = 0;
   measured.held = 0;
-  const matches = (selector: string): boolean => selector === ':focus-visible' && input.keyboard;
+  const matches = (selector: string): boolean => selector === KEYBOARD_FOCUS && input.keyboard;
   vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(matches);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => measured.box);
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => measured.held);

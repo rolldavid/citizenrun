@@ -235,6 +235,7 @@ describe('server CSS from tokens', () => {
       'html,body{background-color:#F6F7FC}',
       '@media (prefers-color-scheme:dark){html,body{background-color:#0C0F24}}',
       ':focus:not(:focus-visible){outline:none!important}',
+      'html[data-focus=pointer] :focus{outline:none!important}',
       '*{scrollbar-width:none}',
       '*::-webkit-scrollbar{display:none}',
     ]);

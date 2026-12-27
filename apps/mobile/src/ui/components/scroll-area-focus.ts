@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import type { ViewStyle } from 'react-native';
 
-import { focusRingStyle } from '@/ui/focus';
+import { KEYBOARD_FOCUS, focusRingStyle } from '@/ui/focus';
 import type { Theme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
@@ -89,7 +89,7 @@ export function useScrollAreaFocus(
       if (host.firstElementChild !== null) sizes.observe(host.firstElementChild);
     }
     const focus = (): void => {
-      setFocused(host.matches(':focus-visible'));
+      setFocused(host.matches(KEYBOARD_FOCUS));
     };
     const blur = (): void => {
       setFocused(false);

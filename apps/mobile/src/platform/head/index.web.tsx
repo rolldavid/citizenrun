@@ -81,11 +81,63 @@ function CoveredView({ target }: Pick<ModalLayerProps, 'target'>): null {
   return null;
 }
 
+/** Keys that only change another key: alone they move no focus. */
+const HELD_KEYS: ReadonlySet<string> = new Set([
+  'Alt',
+  'AltGraph',
+  'CapsLock',
+  'Control',
+  'Fn',
+  'Meta',
+  'Shift',
+]);
+
+/** True for a key that writes into the field it is pressed in. */
+function writes(event: KeyboardEvent): boolean {
+  const { target } = event;
+  if (!(target instanceof HTMLElement) || event.key === 'Tab' || event.key === 'Escape') {
+    return false;
+  }
+  return target.isContentEditable || target.matches('input, textarea, select');
+}
+
+function FocusSource(): null {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    let keys = false;
+    const mark = (): void => {
+      root.dataset.focus = keys ? 'keys' : 'pointer';
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      // A shortcut of the browser or the system moves no focus in the page.
+      if (HELD_KEYS.has(event.key) || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!writes(event)) keys = true;
+    };
+    const onPointer = (): void => {
+      keys = false;
+      mark();
+    };
+    // Before every listener in the page, so each reads the mark of the focus it is told of.
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    window.addEventListener('focus', mark, true);
+    mark();
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+      window.removeEventListener('focus', mark, true);
+      delete root.dataset.focus;
+    };
+  }, []);
+  return null;
+}
+
 export const head: HeadModule = {
   ThemeColor,
   Title,
   ModalLayer,
   CoveredView,
+  FocusSource,
   pageLines: true,
 };
 

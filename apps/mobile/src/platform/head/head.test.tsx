@@ -22,10 +22,70 @@ function titleElement(): HTMLTitleElement | null {
   return document.querySelector('title');
 }
 
+describe('head.FocusSource', () => {
+  const root = document.documentElement;
+  const key = (name: string, target: EventTarget, held: KeyboardEventInit = {}): void => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, ...held }));
+  };
+  const press = (target: EventTarget): void => {
+    target.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  };
+
+  it('marks the page with what moved the focus last', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+        <input aria-label="two" />
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    const field = drawn.getByLabelText('two');
+    // Nobody has used a key yet: a control the page itself gives the focus shows no frame.
+    expect(root.dataset.focus).toBe('pointer');
+
+    press(button);
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    // The next keys move no focus: the clicked control stays without a frame.
+    key('Shift', button);
+    key('4', button, { metaKey: true, shiftKey: true });
+    key('ArrowDown', button);
+    expect(root.dataset.focus).toBe('pointer');
+
+    key('Tab', button);
+    field.focus();
+    expect(root.dataset.focus).toBe('keys');
+    // Writing says nothing about how the person moves.
+    key('a', field);
+    button.focus();
+    expect(root.dataset.focus).toBe('keys');
+
+    // A press takes the frame away at once, also from the control that has the focus.
+    press(button);
+    expect(root.dataset.focus).toBe('pointer');
+    field.focus();
+    key('a', field);
+    key('Enter', field);
+    button.focus();
+    expect(root.dataset.focus).toBe('pointer');
+
+    drawn.unmount();
+    expect(root.dataset.focus).toBeUndefined();
+  });
+
+  it('is nothing on a phone', () => {
+    const drawn = render(<native.head.FocusSource />);
+    expect(root.dataset.focus).toBeUndefined();
+    drawn.unmount();
+  });
+});
+
 describe('head', () => {
   it('both files export the same members', () => {
     expect(Object.keys(native.head).sort()).toEqual([
       'CoveredView',
+      'FocusSource',
       'ModalLayer',
       'ThemeColor',
       'Title',
@@ -33,6 +93,7 @@ describe('head', () => {
     ]);
     expect(Object.keys(web.head).sort()).toEqual([
       'CoveredView',
+      'FocusSource',
       'ModalLayer',
       'ThemeColor',
       'Title',
