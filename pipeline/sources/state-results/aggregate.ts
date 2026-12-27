@@ -39,14 +39,21 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The source key of a result: `<office slug>|<YYYY-MM-DD>|<kind>|<party or empty>` (PIPE-results-state). */
+/**
+ * The source key of a result: `<office slug>|<YYYY-MM-DD>|<kind>|<party or empty>` when no
+ * sub-contest discriminator applies, or with `|<seatKey>` appended when a seat label (e.g.
+ * `seat-3`, `district-2`, `ward-4`, `at-large`) or `short-term` distinguishes multiple contests
+ * of one board on the same date (PIPE-results-state).
+ */
 export function resultSourceKey(
   officeSlug: string,
   electionDate: string,
   kind: ElectionKind,
   party: string | null,
+  seatKey?: string | null,
 ): string {
-  return `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
+  const base = `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
+  return seatKey !== undefined && seatKey !== null && seatKey !== '' ? `${base}|${seatKey}` : base;
 }
 
 /** The kinds whose results carry a party: a party primary and its runoff. */
@@ -137,19 +144,26 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
   };
 }
 
+/** Explicit numbered-seat keys that always elect one seat when no vote-for count is printed. */
+const SINGLE_SEAT_KEY_RE =
+  /^(?:(?:seat|position|place|post)-[0-9a-z]+|(?:ward|district)-[0-9a-z]+-(?:position|place)-[0-9a-z]+)(?:-short-term)?$/iu;
+
 /**
  * Resolves how many seats a contest fills, without guessing on multi-seat boards:
  * 1. Positive `tally.magnitude` read from the export's vote-for field
  * 2. Seat count embedded in the contest title
  * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
- * 4. `seatsUpNext` from expanded schedule metadata
- * 5. Full office seat count ONLY when the office has exactly 1 seat
+ * 4. Explicit numbered single-seat key (`seat-3`, `position-2`, `place-5`, `post-1`)
+ * 5. `seatsUpNext` from expanded schedule metadata (never applied across a sub-contest of a
+ *    multi-seat board when `seatKey` is set and `seatsUpNext > 1`)
+ * 6. Full office seat count ONLY when the office has exactly 1 seat
  * Otherwise returns `null` so no candidate is falsely marked as a winner.
  */
 export function resolveContestMagnitude(input: {
   readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
+  readonly seatKey?: string | null;
 }): number | null {
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
     return input.tally.magnitude;
@@ -161,8 +175,14 @@ export function resolveContestMagnitude(input: {
   if (SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName)) {
     return 1;
   }
+  const hasSeatKey = input.seatKey !== undefined && input.seatKey !== null && input.seatKey !== '';
+  if (hasSeatKey && SINGLE_SEAT_KEY_RE.test(input.seatKey)) {
+    return 1;
+  }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
-    return input.seatsUpNext;
+    if (!hasSeatKey || input.seatsUpNext === 1) {
+      return input.seatsUpNext;
+    }
   }
   if (input.officeSeats === 1) {
     return 1;
@@ -176,6 +196,7 @@ export function tallyToResult(input: {
   readonly electionDate: string;
   readonly kind: ElectionKind;
   readonly party: string | null;
+  readonly seatKey?: string | null;
   readonly magnitude: number | null;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
@@ -232,7 +253,13 @@ export function tallyToResult(input: {
       return { skipped: 'too_many_candidates' };
     }
     return BResultSchema.parse({
-      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      source_key: resultSourceKey(
+        input.officeSlug,
+        input.electionDate,
+        input.kind,
+        party,
+        input.seatKey,
+      ),
       office_key: input.officeSlug,
       election_key: input.electionKey,
       election_date: input.electionDate,
@@ -347,7 +374,13 @@ export function tallyToResult(input: {
   );
   const lowestNamedWinner = namedWinners[namedWinners.length - 1];
   return BResultSchema.parse({
-    source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+    source_key: resultSourceKey(
+      input.officeSlug,
+      input.electionDate,
+      input.kind,
+      party,
+      input.seatKey,
+    ),
     office_key: input.officeSlug,
     election_key: input.electionKey,
     election_date: input.electionDate,

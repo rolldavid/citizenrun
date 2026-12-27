@@ -1,191 +1,5185 @@
 {
-  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) exercising the state-results local contest title rules.",
+  "note": "Local contests across state and county results feeds exercising the published local contest title rules.",
   "groups": [
-    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"CITY OF ASHEVILLE MAYOR","district_text":null,"jurisdiction_text":"Buncombe","county_fips":"37021","key":"NC|census:940001|mayor|all"},
-    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"TOWN OF APEX TOWN COUNCIL AT-LARGE","district_text":"AT-LARGE","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940002|city-council|all"},
-    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE COUNTY BOARD OF EDUCATION DISTRICT 3","district_text":"DISTRICT 3","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940003|school-board|district-3"},
-    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE COUNTY BOARD OF COMMISSIONERS DISTRICT 1","district_text":"DISTRICT 1","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940004|county-commission|district-1"},
-    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR","district_text":null,"jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940005|soil-water-conservation-board|all"},
-    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"SEDGEFIELD SANITARY DISTRICT BOARD MEMBERS","district_text":null,"jurisdiction_text":"Guilford","county_fips":"37081","key":"NC|census:940006|special-district-other|all"},
-
-    {"state":"WA","source":"wa-results","year":2025,"office_text":"City of Olympia Mayor","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940010|mayor|all"},
-    {"state":"WA","source":"wa-results","year":2025,"office_text":"City of Olympia Council Member Position No. 4","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940010|city-council|4"},
-    {"state":"WA","source":"wa-results","year":2025,"office_text":"Olympia School District No. 111 School Director District No. 2","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940011|school-board|2"},
-
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Tax Collector 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Auditor 6 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Supervisor 6 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-board|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Mayor 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|mayor|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Council 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-council|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Tax Collector 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Supervisor (6 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-board|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Auditor (6 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Tax Collector (4 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Mayor (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|mayor|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Council (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|city-council|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Tax Collector (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|city-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"School Director - Red Lion Area School District (Region 1) 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940024|school-board|all"},
-    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Township Supervisor 6yr for Dover Township","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-board|all"},
-    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Township Auditor 6yr for Dover Township","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
-    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Borough Council 4yr for Red Lion Borough","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-council|all"},
-
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Supervisor","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-board|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Clerk","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Highway Commissioner","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-board|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Assessor","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|county-assessor|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Supervisor for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-board|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Clerk for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Highway Commissioner for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustees for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-board|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Assessor for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|county-assessor|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-council|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Village Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-council|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustee for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|city-council|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Village President","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|mayor|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For President for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|mayor|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Village Clerk","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Clerk for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|city-officer|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Park District Commissioners","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940034|special-district-other|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Public Library District Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940035|special-district-other|all"},
-    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustees for Algonquin Public Library District","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940036|special-district-other|all"},
-
-    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Mayor - City of Marietta","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|mayor|all"},
-    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"City of Marietta Mayor","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|mayor|all"},
-    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"City Council Post 2 - City of Marietta","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|city-council|2"},
-    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Marietta City Council Ward 3","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|city-council|3"},
-    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Marietta City Board of Education Ward 1","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940041|school-board|1"},
-
-    {"state":"UT","source":"ut-ltgov-results","year":2025,"office_text":"City of Orem City Council (4 year term) District 2","district_text":null,"jurisdiction_text":"Utah","county_fips":"49049","key":"UT|census:940050|city-council|2"},
-
-    {"state":"ID","source":"enhanced-voting","year":2025,"office_text":"Meridian City Council Seat 3","district_text":null,"jurisdiction_text":"Ada County","county_fips":"16001","key":"ID|census:940060|city-council|3"},
-
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Member of School Board","district_text":"DISTRICT 4","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940070|school-board|district-4"},
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Mayor","district_text":null,"jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|mayor|all"},
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Aldermen","district_text":"WARD 2","jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|city-council|ward-2"},
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Chief of Police","district_text":null,"jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|city-officer|all"},
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Justice of the Peace","district_text":"DISTRICT 2","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940072|justice-of-the-peace|district-2"},
-    {"state":"LA","source":"la-results","year":2026,"office_text":"Constable","district_text":"WARD 3","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940072|county-row-other|ward-3"},
-
-    {"state":"VA","source":"va-results","year":2025,"office_text":"School Board","district_text":null,"jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940080|school-board|all"},
-    {"state":"VA","source":"va-results","year":2023,"office_text":"Board of Supervisors","district_text":null,"jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940081|county-commission|all"},
-    {"state":"VA","source":"va-results","year":2025,"office_text":"Town Council","district_text":"Herndon Town","jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940082|city-council|all"},
-    {"state":"VA","source":"va-results","year":2025,"office_text":"City Council","district_text":"Fairfax City","jurisdiction_text":"Fairfax City","county_fips":"51600","key":"VA|census:940083|city-council|all"},
-    {"state":"VA","source":"va-results","year":2025,"office_text":"Mayor","district_text":"Herndon Town","jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940082|mayor|all"},
-
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Representative Town Meeting","district_text":"DISTRICT 1","jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940090|township-board|district-1"},
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance Full Term","district_text":null,"jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940090|township-officer|all"},
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Education Full Term","district_text":null,"jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940091|school-board|all"},
-
-    {"state":"AL","source":"al-sos-results","year":2026,"office_text":"MEMBER, BALDWIN COUNTY BOARD OF EDUCATION, PL. NO. 2","district_text":null,"jurisdiction_text":"Baldwin","county_fips":"01003","key":"AL|census:940100|school-board|2"},
-
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"},
-
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|school-superintendent|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-commission|3"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Judge of the Superior Court, Office No. 3","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|trial-judge|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Assessor","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-assessor|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-treasurer|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Clerk-Recorder","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-clerk|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Sheriff","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|sheriff|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|county-row-other|all"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Sacramento County","county_fips":"06067","key":"CA|census:161109|district-attorney|all"},
-
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|school-superintendent|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-commission|3"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Judge of the Superior Court, Office No. 5","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|trial-judge|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Assessor","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-assessor|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-treasurer|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Clerk","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-clerk|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Sheriff-Coroner","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|sheriff|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|county-row-other|all"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Alameda County","county_fips":"06001","key":"CA|census:123083|district-attorney|all"},
-
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Superintendent of Schools","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|school-superintendent|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Supervisor, District 3","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-commission|3"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"3rd District Supervisor","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-commission|3"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Judge of the Superior Court, Office 1","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|trial-judge|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Assessor-Recorder-County Clerk","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-assessor|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Auditor-Controller","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Treasurer-Tax Collector","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-treasurer|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Tax Collector","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Clerk","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-clerk|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Recorder","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Sheriff-Coroner","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|sheriff|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"County Coroner","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Public Administrator","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|county-row-other|all"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"District Attorney","district_text":null,"jurisdiction_text":"Marin County","county_fips":"06041","key":"CA|census:940120|district-attorney|all"}
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2025,
+      "office_text": "CITY OF ASHEVILLE MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Buncombe",
+      "county_fips": "37021",
+      "key": "NC|census:940001|mayor|all"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2025,
+      "office_text": "TOWN OF APEX TOWN COUNCIL AT-LARGE",
+      "district_text": "AT-LARGE",
+      "jurisdiction_text": "Wake",
+      "county_fips": "37183",
+      "key": "NC|census:940002|city-council|all"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2026,
+      "office_text": "WAKE COUNTY BOARD OF EDUCATION DISTRICT 3",
+      "district_text": "DISTRICT 3",
+      "jurisdiction_text": "Wake",
+      "county_fips": "37183",
+      "key": "NC|census:940003|school-board|district-3"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2026,
+      "office_text": "WAKE COUNTY BOARD OF COMMISSIONERS DISTRICT 1",
+      "district_text": "DISTRICT 1",
+      "jurisdiction_text": "Wake",
+      "county_fips": "37183",
+      "key": "NC|census:940004|county-commission|district-1"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2026,
+      "office_text": "WAKE SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR",
+      "district_text": null,
+      "jurisdiction_text": "Wake",
+      "county_fips": "37183",
+      "key": "NC|census:940005|soil-water-conservation-board|all"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2025,
+      "office_text": "SEDGEFIELD SANITARY DISTRICT BOARD MEMBERS",
+      "district_text": null,
+      "jurisdiction_text": "Guilford",
+      "county_fips": "37081",
+      "key": "NC|census:940006|special-district-other|all"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "City of Olympia Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Thurston",
+      "county_fips": "53067",
+      "key": "WA|census:940010|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "City of Olympia Council Member Position No. 4",
+      "district_text": null,
+      "jurisdiction_text": "Thurston",
+      "county_fips": "53067",
+      "key": "WA|census:940010|city-council|4"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "Olympia School District No. 111 School Director District No. 2",
+      "district_text": null,
+      "jurisdiction_text": "Thurston",
+      "county_fips": "53067",
+      "key": "WA|census:940011|school-board|2"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Dover Township Tax Collector 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Dover Township Auditor 6 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Dover Township Supervisor 6 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Red Lion Borough Mayor 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Red Lion Borough Council 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Red Lion Borough Tax Collector 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Supervisor (6 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Auditor (6 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Tax Collector (4 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Borough Mayor (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Borough Council (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Borough Tax Collector (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "School Director - Red Lion Area School District (Region 1) 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940024|school-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2023,
+      "office_text": "Township Supervisor 6yr for Dover Township",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2023,
+      "office_text": "Township Auditor 6yr for Dover Township",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2023,
+      "office_text": "Borough Council 4yr for Red Lion Borough",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Naperville Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940030|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Naperville Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940030|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Naperville Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940030|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Naperville Township Trustees",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940030|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Naperville Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940030|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Supervisor for Algonquin Township",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940031|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Clerk for Algonquin Township",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940031|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Highway Commissioner for Algonquin Township",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940031|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Trustees for Algonquin Township",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940031|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Assessor for Algonquin Township",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940031|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Village of Addison Trustees",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940032|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Addison Village Trustees",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940032|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Trustee for the Village of Algonquin",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940033|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Village of Addison Village President",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940032|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For President for the Village of Algonquin",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940033|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Village of Addison Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940032|city-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Clerk for the Village of Algonquin",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940033|city-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Addison Park District Commissioners",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940034|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Addison Public Library District Trustees",
+      "district_text": null,
+      "jurisdiction_text": "DuPage",
+      "county_fips": "17043",
+      "key": "IL|census:940035|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "For Trustees for Algonquin Public Library District",
+      "district_text": null,
+      "jurisdiction_text": "McHenry",
+      "county_fips": "17111",
+      "key": "IL|census:940036|special-district-other|all"
+    },
+    {
+      "state": "GA",
+      "source": "ga-sos-results",
+      "year": 2025,
+      "office_text": "Mayor - City of Marietta",
+      "district_text": null,
+      "jurisdiction_text": "Cobb",
+      "county_fips": "13067",
+      "key": "GA|census:940040|mayor|all"
+    },
+    {
+      "state": "GA",
+      "source": "ga-sos-results",
+      "year": 2025,
+      "office_text": "City of Marietta Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Cobb",
+      "county_fips": "13067",
+      "key": "GA|census:940040|mayor|all"
+    },
+    {
+      "state": "GA",
+      "source": "ga-sos-results",
+      "year": 2025,
+      "office_text": "City Council Post 2 - City of Marietta",
+      "district_text": null,
+      "jurisdiction_text": "Cobb",
+      "county_fips": "13067",
+      "key": "GA|census:940040|city-council|2"
+    },
+    {
+      "state": "GA",
+      "source": "ga-sos-results",
+      "year": 2025,
+      "office_text": "Marietta City Council Ward 3",
+      "district_text": null,
+      "jurisdiction_text": "Cobb",
+      "county_fips": "13067",
+      "key": "GA|census:940040|city-council|3"
+    },
+    {
+      "state": "GA",
+      "source": "ga-sos-results",
+      "year": 2025,
+      "office_text": "Marietta City Board of Education Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Cobb",
+      "county_fips": "13067",
+      "key": "GA|census:940041|school-board|1"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "City of Orem City Council (4 year term) District 2",
+      "district_text": null,
+      "jurisdiction_text": "Utah",
+      "county_fips": "49049",
+      "key": "UT|census:940050|city-council|2"
+    },
+    {
+      "state": "ID",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Meridian City Council Seat 3",
+      "district_text": null,
+      "jurisdiction_text": "Ada County",
+      "county_fips": "16001",
+      "key": "ID|census:940060|city-council|3"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Member of School Board",
+      "district_text": "DISTRICT 4",
+      "jurisdiction_text": "Acadia Parish",
+      "county_fips": "22001",
+      "key": "LA|census:940070|school-board|district-4"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Mayor",
+      "district_text": null,
+      "jurisdiction_text": "City of Crowley",
+      "county_fips": "22001",
+      "key": "LA|census:940071|mayor|all"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Aldermen",
+      "district_text": "WARD 2",
+      "jurisdiction_text": "City of Crowley",
+      "county_fips": "22001",
+      "key": "LA|census:940071|city-council|ward-2"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Chief of Police",
+      "district_text": null,
+      "jurisdiction_text": "City of Crowley",
+      "county_fips": "22001",
+      "key": "LA|census:940071|city-officer|all"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Justice of the Peace",
+      "district_text": "DISTRICT 2",
+      "jurisdiction_text": "Acadia Parish",
+      "county_fips": "22001",
+      "key": "LA|census:940072|justice-of-the-peace|district-2"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "Constable",
+      "district_text": "WARD 3",
+      "jurisdiction_text": "Acadia Parish",
+      "county_fips": "22001",
+      "key": "LA|census:940072|county-row-other|ward-3"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2025,
+      "office_text": "School Board",
+      "district_text": null,
+      "jurisdiction_text": "Fairfax County",
+      "county_fips": "51059",
+      "key": "VA|census:940080|school-board|all"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2023,
+      "office_text": "Board of Supervisors",
+      "district_text": null,
+      "jurisdiction_text": "Fairfax County",
+      "county_fips": "51059",
+      "key": "VA|census:940081|county-commission|all"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2025,
+      "office_text": "Town Council",
+      "district_text": "Herndon Town",
+      "jurisdiction_text": "Fairfax County",
+      "county_fips": "51059",
+      "key": "VA|census:940082|city-council|all"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2025,
+      "office_text": "City Council",
+      "district_text": "Fairfax City",
+      "jurisdiction_text": "Fairfax City",
+      "county_fips": "51600",
+      "key": "VA|census:940083|city-council|all"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2025,
+      "office_text": "Mayor",
+      "district_text": "Herndon Town",
+      "jurisdiction_text": "Fairfax County",
+      "county_fips": "51059",
+      "key": "VA|census:940082|mayor|all"
+    },
+    {
+      "state": "CT",
+      "source": "ct-sots-results",
+      "year": 2025,
+      "office_text": "Representative Town Meeting",
+      "district_text": "DISTRICT 1",
+      "jurisdiction_text": "Greenwich",
+      "county_fips": "09001",
+      "key": "CT|census:940090|township-board|district-1"
+    },
+    {
+      "state": "CT",
+      "source": "ct-sots-results",
+      "year": 2025,
+      "office_text": "Board of Finance Full Term",
+      "district_text": null,
+      "jurisdiction_text": "Greenwich",
+      "county_fips": "09001",
+      "key": "CT|census:940090|township-officer|all"
+    },
+    {
+      "state": "CT",
+      "source": "ct-sots-results",
+      "year": 2025,
+      "office_text": "Board of Education Full Term",
+      "district_text": null,
+      "jurisdiction_text": "Greenwich",
+      "county_fips": "09001",
+      "key": "CT|census:940091|school-board|all"
+    },
+    {
+      "state": "AL",
+      "source": "al-sos-results",
+      "year": 2026,
+      "office_text": "MEMBER, BALDWIN COUNTY BOARD OF EDUCATION, PL. NO. 2",
+      "district_text": null,
+      "jurisdiction_text": "Baldwin",
+      "county_fips": "01003",
+      "key": "AL|census:940100|school-board|2"
+    },
+    {
+      "state": "NM",
+      "source": "nm-sos-results",
+      "year": 2025,
+      "office_text": "City Councilor Position 2",
+      "district_text": "Las Cruces City",
+      "jurisdiction_text": "Dona Ana",
+      "county_fips": "35013",
+      "key": "NM|census:940110|city-council|all"
+    },
+    {
+      "state": "NM",
+      "source": "nm-sos-results",
+      "year": 2025,
+      "office_text": "City Mayor",
+      "district_text": "Las Cruces City",
+      "jurisdiction_text": "Dona Ana",
+      "county_fips": "35013",
+      "key": "NM|census:940110|mayor|all"
+    },
+    {
+      "state": "NM",
+      "source": "nm-sos-results",
+      "year": 2025,
+      "office_text": "School Board Member Position 3",
+      "district_text": "Las Cruces Public Schools",
+      "jurisdiction_text": "Dona Ana",
+      "county_fips": "35013",
+      "key": "NM|census:940111|school-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2025,
+      "office_text": "City of Oto - Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture549 County",
+      "county_fips": "19700",
+      "key": "IA|census:950001|mayor|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2025,
+      "office_text": "City of Tennant - City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fixture550 County",
+      "county_fips": "19701",
+      "key": "IA|census:950002|city-council|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2025,
+      "office_text": "City of Hartwick - Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fixture551 County",
+      "county_fips": "19702",
+      "key": "IA|census:950003|city-officer|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2025,
+      "office_text": "CAL School Director At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fixture552 County",
+      "county_fips": "19703",
+      "key": "IA|census:950004|school-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2025,
+      "office_text": "Hawkeye Community College Director District 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture553 County",
+      "county_fips": "19704",
+      "key": "IA|census:950005|community-college-board|district-3"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "CITY OF TACOMA Council at Large Pos. 7",
+      "district_text": null,
+      "jurisdiction_text": "Fixture554 County",
+      "county_fips": "53705",
+      "key": "WA|census:950006|city-council|position-7"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "VADER CITY Council Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture555 County",
+      "county_fips": "53706",
+      "key": "WA|census:950007|city-council|position-1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "City of Elma Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture556 County",
+      "county_fips": "53707",
+      "key": "WA|census:950008|city-council|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "CITY OF LANGLEY Langley Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture557 County",
+      "county_fips": "53708",
+      "key": "WA|census:950009|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "ST JOHN TOWN Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture558 County",
+      "county_fips": "53709",
+      "key": "WA|census:950010|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "SCH DIST 200 - NORTH RIVER Director Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture559 County",
+      "county_fips": "53710",
+      "key": "WA|census:950011|school-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "CURLEW SD 050 SCHOOL DIRECTOR #1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture560 County",
+      "county_fips": "53711",
+      "key": "WA|census:950012|school-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "FIRE DISTRICT 1 COMMISSIONER 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture561 County",
+      "county_fips": "53712",
+      "key": "WA|census:950014|fire-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "HOSPITAL DISTRICT 1 Commissioner 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture562 County",
+      "county_fips": "53713",
+      "key": "WA|census:950016|hospital-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "CEMETERY DISTRICT 2 COMMISSIONER 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture563 County",
+      "county_fips": "53714",
+      "key": "WA|census:950018|special-district-other|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "WATER DISTRICT 2 Commissioner 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture564 County",
+      "county_fips": "53715",
+      "key": "WA|census:950020|water-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "PORT DISTRICT 2 Commissioner 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture565 County",
+      "county_fips": "53716",
+      "key": "WA|census:950022|special-district-other|2"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "PARK/REC DISTRICT 1 COMMISSIONER NO. 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture566 County",
+      "county_fips": "53717",
+      "key": "WA|census:950024|special-district-other|2"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "Port of Lopez Port Commissioner 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture567 County",
+      "county_fips": "53718",
+      "key": "WA|census:950026|special-district-other|3"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village Mayor Village of Nyack",
+      "district_text": null,
+      "jurisdiction_text": "Fixture568 County",
+      "county_fips": "36719",
+      "key": "NY|census:950027|mayor|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Ava Town Councilperson",
+      "district_text": null,
+      "jurisdiction_text": "Fixture569 County",
+      "county_fips": "36720",
+      "key": "NY|census:950028|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Town Council Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Fixture570 County",
+      "county_fips": "36721",
+      "key": "NY|census:950029|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Supervisor Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Fixture571 County",
+      "county_fips": "36722",
+      "key": "NY|census:950030|township-board|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Hurley Clerk/Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Fixture572 County",
+      "county_fips": "36723",
+      "key": "NY|census:950031|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Town Clerk Clarkstown",
+      "district_text": null,
+      "jurisdiction_text": "Fixture573 County",
+      "county_fips": "36724",
+      "key": "NY|census:950032|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Ava Highway Superintendent",
+      "district_text": null,
+      "jurisdiction_text": "Fixture574 County",
+      "county_fips": "36725",
+      "key": "NY|census:950033|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Supt. of Highways Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Fixture575 County",
+      "county_fips": "36726",
+      "key": "NY|census:950034|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Boonville Village Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fixture576 County",
+      "county_fips": "36727",
+      "key": "NY|census:950035|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village Trustee Village of Nyack",
+      "district_text": null,
+      "jurisdiction_text": "Fixture577 County",
+      "county_fips": "36728",
+      "key": "NY|census:950036|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City Councilmember At Large Geneva",
+      "district_text": null,
+      "jurisdiction_text": "Fixture578 County",
+      "county_fips": "36729",
+      "key": "NY|census:950037|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Rome Councilor, District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture579 County",
+      "county_fips": "36730",
+      "key": "NY|census:950038|city-council|district-1"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Legislator 1st District",
+      "district_text": null,
+      "jurisdiction_text": "Fixture580 County",
+      "county_fips": "36731",
+      "key": "NY|census:950039|county-commission|1"
+    },
+    {
+      "state": "NY",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Comptroller",
+      "district_text": null,
+      "jurisdiction_text": "Fixture581 County",
+      "county_fips": "36732",
+      "key": "NY|census:950040|county-treasurer|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Mayor Township of Hillside",
+      "district_text": null,
+      "jurisdiction_text": "Fixture582 County",
+      "county_fips": "34733",
+      "key": "NJ|census:950041|mayor|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "TOWNSHIP COUNCIL - CHESTER TOWNSHIP",
+      "district_text": null,
+      "jurisdiction_text": "Fixture583 County",
+      "county_fips": "34734",
+      "key": "NJ|census:950042|township-board|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "2nd Ward Council Member Township of Hillside Unexpired Term",
+      "district_text": null,
+      "jurisdiction_text": "Fixture584 County",
+      "county_fips": "34735",
+      "key": "NJ|census:950043|township-board|ward-2"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "MAYOR - BUTLER BOROUGH",
+      "district_text": null,
+      "jurisdiction_text": "Fixture585 County",
+      "county_fips": "34736",
+      "key": "NJ|census:950044|mayor|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "BOROUGH COUNCIL - BUTLER BOROUGH",
+      "district_text": null,
+      "jurisdiction_text": "Fixture586 County",
+      "county_fips": "34737",
+      "key": "NJ|census:950045|city-council|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "BOARD OF ED - BUTLER BOROUGH",
+      "district_text": null,
+      "jurisdiction_text": "Fixture587 County",
+      "county_fips": "34738",
+      "key": "NJ|census:950046|school-board|all"
+    },
+    {
+      "state": "NJ",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "BOARD OF COUNTY COMMISSIONERS",
+      "district_text": null,
+      "jurisdiction_text": "Fixture588 County",
+      "county_fips": "34739",
+      "key": "NJ|census:950047|county-commission|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Member of Council Etna Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture589 County",
+      "county_fips": "42740",
+      "key": "PA|census:950048|city-council|2"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Member of Council Hampton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture590 County",
+      "county_fips": "42741",
+      "key": "PA|census:950049|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Commissioner Leet",
+      "district_text": null,
+      "jurisdiction_text": "Fixture591 County",
+      "county_fips": "42742",
+      "key": "PA|census:950050|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Member of County Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fixture592 County",
+      "county_fips": "42743",
+      "key": "PA|census:950051|county-commission|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "School Director Clairton District 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture593 County",
+      "county_fips": "42744",
+      "key": "PA|census:950052|school-board|2"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "MAYOR Armagh Borough",
+      "district_text": null,
+      "jurisdiction_text": "Fixture594 County",
+      "county_fips": "42745",
+      "key": "PA|census:950053|mayor|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Berea Board of Ed Mem",
+      "district_text": null,
+      "jurisdiction_text": "Fixture595 County",
+      "county_fips": "39746",
+      "key": "OH|census:950054|school-board|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City Of Stow Ward 1 Council",
+      "district_text": null,
+      "jurisdiction_text": "Fixture596 County",
+      "county_fips": "39747",
+      "key": "OH|census:950055|city-council|ward-1"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Shaker Hts Council",
+      "district_text": null,
+      "jurisdiction_text": "Fixture597 County",
+      "county_fips": "39748",
+      "key": "OH|census:950056|city-council|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Parma Hts Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture598 County",
+      "county_fips": "39749",
+      "key": "OH|census:950057|mayor|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Westlake Director of Law",
+      "district_text": null,
+      "jurisdiction_text": "Fixture599 County",
+      "county_fips": "39750",
+      "key": "OH|census:950058|city-officer|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Parma Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fixture600 County",
+      "county_fips": "39751",
+      "key": "OH|census:950059|city-officer|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City Of Barberton President Of Council",
+      "district_text": null,
+      "jurisdiction_text": "Fixture601 County",
+      "county_fips": "39752",
+      "key": "OH|census:950060|city-officer|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Brooklyn Hts Village Clerk-Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fixture602 County",
+      "county_fips": "39753",
+      "key": "OH|census:950061|city-officer|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Bath Township Fiscal Officer",
+      "district_text": null,
+      "jurisdiction_text": "Fixture603 County",
+      "county_fips": "39754",
+      "key": "OH|census:950062|township-officer|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Mayor Bartlett",
+      "district_text": null,
+      "jurisdiction_text": "Fixture615 County",
+      "county_fips": "47766",
+      "key": "TN|census:950063|mayor|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Bartlett Alderman, Position 1 Bartlett",
+      "district_text": null,
+      "jurisdiction_text": "Fixture616 County",
+      "county_fips": "47767",
+      "key": "TN|census:950064|city-council|position-1"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Alderman - Position 4 Arlington",
+      "district_text": null,
+      "jurisdiction_text": "Fixture617 County",
+      "county_fips": "47768",
+      "key": "TN|census:950065|city-council|position-4"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Commissioner Lakeland",
+      "district_text": null,
+      "jurisdiction_text": "Fixture618 County",
+      "county_fips": "47769",
+      "key": "TN|census:950066|city-council|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Bartlett School Board, Position 2 Bartlett",
+      "district_text": null,
+      "jurisdiction_text": "Fixture619 County",
+      "county_fips": "47770",
+      "key": "TN|census:950067|school-board|position-2"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Sheriff Shelby County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture620 County",
+      "county_fips": "47771",
+      "key": "TN|census:950068|sheriff|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Trustee Shelby County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture621 County",
+      "county_fips": "47772",
+      "key": "TN|census:950069|county-treasurer|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Assessor of Property Shelby County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture622 County",
+      "county_fips": "47773",
+      "key": "TN|census:950070|county-assessor|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Clerk Shelby County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture623 County",
+      "county_fips": "47774",
+      "key": "TN|census:950071|county-clerk|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Mayor Shelby County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture624 County",
+      "county_fips": "47775",
+      "key": "TN|census:950072|county-executive|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "City of Keller City Council Place 5",
+      "district_text": null,
+      "jurisdiction_text": "Fixture625 County",
+      "county_fips": "48776",
+      "key": "TX|census:950073|city-council|place-5"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Alderman City of Simonton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture626 County",
+      "county_fips": "48777",
+      "key": "TX|census:950074|city-council|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "City of Keller Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture627 County",
+      "county_fips": "48778",
+      "key": "TX|census:950075|mayor|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Mayor City of Arcola",
+      "district_text": null,
+      "jurisdiction_text": "Fixture628 County",
+      "county_fips": "48779",
+      "key": "TX|census:950076|mayor|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Kennedale Independent School District Place 6",
+      "district_text": null,
+      "jurisdiction_text": "Fixture629 County",
+      "county_fips": "48780",
+      "key": "TX|census:950077|school-board|place-6"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Director Kingsbridge Municipal Utility District",
+      "district_text": null,
+      "jurisdiction_text": "Fixture630 County",
+      "county_fips": "48781",
+      "key": "TX|census:950079|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "COUNTY BOARD - MEMBER DISTRICT ONE",
+      "district_text": null,
+      "jurisdiction_text": "Fixture631 County",
+      "county_fips": "17782",
+      "key": "IL|census:950080|county-commission|district-1"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "TRUSTEE-FPD ROCHESTER FIRE PROTECTION DISTRICT",
+      "district_text": null,
+      "jurisdiction_text": "Fixture632 County",
+      "county_fips": "17783",
+      "key": "IL|census:950082|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "PUBLIC LIBRARY TRUSTEE AUBURN PUBLIC LIBRARY DISTRICT",
+      "district_text": null,
+      "jurisdiction_text": "Fixture633 County",
+      "county_fips": "17784",
+      "key": "IL|census:950084|special-district-other|all"
+    },
+    {
+      "state": "MD",
+      "source": "md-sbe-results",
+      "year": 2025,
+      "office_text": "Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fixture635 County",
+      "county_fips": "24786",
+      "key": "MD|census:950085|school-board|all"
+    },
+    {
+      "state": "MD",
+      "source": "md-sbe-results",
+      "year": 2025,
+      "office_text": "Member City Council",
+      "district_text": "014",
+      "jurisdiction_text": "Fixture636",
+      "county_fips": "24787",
+      "key": "MD|census:950086|city-council|014"
+    },
+    {
+      "state": "ID",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Star Fire District Commissioner Subdistrict 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture639 County",
+      "county_fips": "16790",
+      "key": "ID|census:950088|fire-district-board|subdistrict-3"
+    },
+    {
+      "state": "ID",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Meridian Cemetery Commissioner District 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture640 County",
+      "county_fips": "16791",
+      "key": "ID|census:950090|special-district-other|district-3"
+    },
+    {
+      "state": "CO",
+      "source": "co-sos-results",
+      "year": 2025,
+      "office_text": "City of Brighton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture641 County",
+      "county_fips": "08792",
+      "key": "CO|census:950091|mayor|all"
+    },
+    {
+      "state": "CO",
+      "source": "co-sos-results",
+      "year": 2025,
+      "office_text": "City of Aurora Council Member - Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture642 County",
+      "county_fips": "08793",
+      "key": "CO|census:950092|city-council|ward-1"
+    },
+    {
+      "state": "CO",
+      "source": "co-sos-results",
+      "year": 2025,
+      "office_text": "Ignacio School District 11JT Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Fixture643 County",
+      "county_fips": "08794",
+      "key": "CO|census:950093|school-board|all"
+    },
+    {
+      "state": "SC",
+      "source": "sc-results",
+      "year": 2025,
+      "office_text": "City Council Ward 3 Fountain Inn",
+      "district_text": null,
+      "jurisdiction_text": "Fixture644 County",
+      "county_fips": "45795",
+      "key": "SC|census:950094|city-council|ward-3"
+    },
+    {
+      "state": "SC",
+      "source": "sc-results",
+      "year": 2025,
+      "office_text": "Greenville County School Board District 18",
+      "district_text": null,
+      "jurisdiction_text": "Fixture645 County",
+      "county_fips": "45796",
+      "key": "SC|census:950095|school-board|district-18"
+    },
+    {
+      "state": "SC",
+      "source": "sc-results",
+      "year": 2025,
+      "office_text": "Fire District Commissioner South Lynches",
+      "district_text": null,
+      "jurisdiction_text": "Fixture646 County",
+      "county_fips": "45797",
+      "key": "SC|census:950097|fire-district-board|all"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2025,
+      "office_text": "Selectman",
+      "district_text": "DISTRICT 4",
+      "jurisdiction_text": "Fixture647",
+      "county_fips": "22798",
+      "key": "LA|census:950098|city-council|district-4"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2025,
+      "office_text": "Police Juror",
+      "district_text": "District D",
+      "jurisdiction_text": "Fixture648 Parish",
+      "county_fips": "22799",
+      "key": "LA|census:950099|county-commission|district-d"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2025,
+      "office_text": "Council Member",
+      "district_text": "District  5",
+      "jurisdiction_text": "Fixture649 Parish",
+      "county_fips": "22800",
+      "key": "LA|census:950100|county-commission|district-5"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "Moab City Council - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Fixture650 County",
+      "county_fips": "49801",
+      "key": "UT|census:950101|city-council|all"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "Beaver School Board 4",
+      "district_text": null,
+      "jurisdiction_text": "Fixture651 County",
+      "county_fips": "49802",
+      "key": "UT|census:950102|school-board|4"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "School Board Nebo 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture652 County",
+      "county_fips": "49803",
+      "key": "UT|census:950103|school-board|2"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "School Board 4",
+      "district_text": null,
+      "jurisdiction_text": "Fixture653 County",
+      "county_fips": "49804",
+      "key": "UT|census:950104|school-board|4"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "Commissioner A",
+      "district_text": null,
+      "jurisdiction_text": "Fixture654 County",
+      "county_fips": "49805",
+      "key": "UT|census:950105|county-commission|a"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "County Sheriff County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture655 County",
+      "county_fips": "49806",
+      "key": "UT|census:950106|sheriff|all"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "County Attorney County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture656 County",
+      "county_fips": "49807",
+      "key": "UT|census:950107|district-attorney|all"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "County Clerk County",
+      "district_text": null,
+      "jurisdiction_text": "Fixture657 County",
+      "county_fips": "49808",
+      "key": "UT|census:950108|county-clerk|all"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "COUNTY COUNCIL AT-LARGE A",
+      "district_text": null,
+      "jurisdiction_text": "Fixture658 County",
+      "county_fips": "49809",
+      "key": "UT|census:950109|county-commission|all"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2025,
+      "office_text": "MOREHEAD CITY MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture659 County",
+      "county_fips": "37810",
+      "key": "NC|census:950110|mayor|all"
+    },
+    {
+      "state": "NC",
+      "source": "nc-enrs",
+      "year": 2025,
+      "office_text": "HAYWOOD COUNTY BOARD OF EDUCATION CHAIRMAN",
+      "district_text": null,
+      "jurisdiction_text": "Fixture660 County",
+      "county_fips": "37811",
+      "key": "NC|census:950111|school-board|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Fabens ISD Bd of Trustees, Pl 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture661 County",
+      "county_fips": "48812",
+      "key": "TX|census:950112|school-board|1"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Canutillo ISD Bd of Trustees at Large",
+      "district_text": null,
+      "jurisdiction_text": "Fixture662 County",
+      "county_fips": "48813",
+      "key": "TX|census:950113|school-board|all"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Village of Vinton, Alderman, Pl 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture663 County",
+      "county_fips": "48814",
+      "key": "TX|census:950114|city-council|3"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "City Council Position 2 City of Kendleton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture664 County",
+      "county_fips": "48815",
+      "key": "TX|census:950115|city-council|2"
+    },
+    {
+      "state": "TX",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Director Election Pecan Grove Municipal Utility District No. 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture665 County",
+      "county_fips": "48816",
+      "key": "TX|census:950117|water-district-board|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Brecksville-Broadview Hts Brd of Ed Mem",
+      "district_text": null,
+      "jurisdiction_text": "Fixture671 County",
+      "county_fips": "39822",
+      "key": "OH|census:950118|school-board|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Bay Village Council District 01",
+      "district_text": null,
+      "jurisdiction_text": "Fixture672 County",
+      "county_fips": "39823",
+      "key": "OH|census:950119|city-council|district-1"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village Of Silver Lake District A Council",
+      "district_text": null,
+      "jurisdiction_text": "Fixture673 County",
+      "county_fips": "39824",
+      "key": "OH|census:950120|city-council|district-a"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Bay Village Councilperson at Large (Mayor)",
+      "district_text": null,
+      "jurisdiction_text": "Fixture674 County",
+      "county_fips": "39825",
+      "key": "OH|census:950121|city-council|all"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Oak Ridge School Board, Position 2 Oak Ridge",
+      "district_text": null,
+      "jurisdiction_text": "Fixture675 County",
+      "county_fips": "47826",
+      "key": "TN|census:950122|school-board|2"
+    },
+    {
+      "state": "TN",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County School Board District 01",
+      "district_text": null,
+      "jurisdiction_text": "Fixture676 County",
+      "county_fips": "47827",
+      "key": "TN|census:950123|school-board|district-1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "MARCUS Council #1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture677 County",
+      "county_fips": "53828",
+      "key": "WA|census:950124|city-council|1"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "MARCUS Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture678 County",
+      "county_fips": "53829",
+      "key": "WA|census:950125|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "wa-results",
+      "year": 2025,
+      "office_text": "COUNTY COUNCIL DISTRICT 1 Council District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture679 County",
+      "county_fips": "53830",
+      "key": "WA|census:950126|county-commission|1"
+    },
+    {
+      "state": "NM",
+      "source": "nm-sos-results",
+      "year": 2025,
+      "office_text": "Soil-Water Supervisor Landowner",
+      "district_text": "Fixture680 Soil and Water Conservation District",
+      "jurisdiction_text": "Fixture680 County",
+      "county_fips": "35831",
+      "key": "NM|census:950128|soil-water-conservation-board|all"
+    },
+    {
+      "state": "NM",
+      "source": "nm-sos-results",
+      "year": 2025,
+      "office_text": "College Board Member",
+      "district_text": "Fixture681 Community College",
+      "jurisdiction_text": "Fixture681 County",
+      "county_fips": "35832",
+      "key": "NM|census:950129|community-college-board|all"
+    },
+    {
+      "state": "VA",
+      "source": "va-results",
+      "year": 2025,
+      "office_text": "Soil and Water Conservation Director",
+      "district_text": "Fixture682 Soil and Water Conservation District",
+      "jurisdiction_text": "Fixture682 County",
+      "county_fips": "51833",
+      "key": "VA|census:950131|soil-water-conservation-board|all"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "School Board Seat C",
+      "district_text": null,
+      "jurisdiction_text": "Fixture683 County",
+      "county_fips": "49834",
+      "key": "UT|census:950132|school-board|c"
+    },
+    {
+      "state": "UT",
+      "source": "ut-ltgov-results",
+      "year": 2025,
+      "office_text": "Price River Water Improvement District",
+      "district_text": null,
+      "jurisdiction_text": "Fixture684 County",
+      "county_fips": "49835",
+      "key": "UT|census:950134|special-district-other|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Tax Collector",
+      "district_text": "Fixture685 Township",
+      "jurisdiction_text": "Fixture685 County",
+      "county_fips": "42836",
+      "key": "PA|census:950135|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Tax Collector",
+      "district_text": "Fixture686 Borough",
+      "jurisdiction_text": "Fixture686 County",
+      "county_fips": "42837",
+      "key": "PA|census:950136|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Tax Collector Elizabeth Township",
+      "district_text": null,
+      "jurisdiction_text": "Fixture687 County",
+      "county_fips": "42838",
+      "key": "PA|census:950137|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Tax Collector Allegheny",
+      "district_text": null,
+      "jurisdiction_text": "Fixture688 County",
+      "county_fips": "42839",
+      "key": "PA|census:950138|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Auditor",
+      "district_text": "Fixture689 Township",
+      "jurisdiction_text": "Fixture689 County",
+      "county_fips": "42840",
+      "key": "PA|census:950139|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Auditor",
+      "district_text": "Fixture690 Borough",
+      "jurisdiction_text": "Fixture690 County",
+      "county_fips": "42841",
+      "key": "PA|census:950140|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "TOWNSHIP AUDITOR - OREGON TOWNSHIP",
+      "district_text": null,
+      "jurisdiction_text": "Fixture691 County",
+      "county_fips": "42842",
+      "key": "PA|census:950141|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "FAYETTE TOWNSHIP AUDITOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture692 County",
+      "county_fips": "42843",
+      "key": "PA|census:950142|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Township Auditor T6 Clinton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture693 County",
+      "county_fips": "42844",
+      "key": "PA|census:950143|township-officer|6"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "BOROUGH AUDITOR 4 YEAR TERM - STARRUCCA BOROUGH",
+      "district_text": null,
+      "jurisdiction_text": "Fixture694 County",
+      "county_fips": "42845",
+      "key": "PA|census:950144|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Supervisor",
+      "district_text": "Fixture695 Township",
+      "jurisdiction_text": "Fixture695 County",
+      "county_fips": "42846",
+      "key": "PA|census:950145|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "SUPERVISOR - TEXAS TOWNSHIP",
+      "district_text": null,
+      "jurisdiction_text": "Fixture696 County",
+      "county_fips": "42847",
+      "key": "PA|census:950146|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "PIKE TOWNSHIP SUPERVISOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture697 County",
+      "county_fips": "42848",
+      "key": "PA|census:950147|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Borough Council",
+      "district_text": "Fixture698 Borough",
+      "jurisdiction_text": "Fixture698 County",
+      "county_fips": "42849",
+      "key": "PA|census:950148|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "BOROUGH COUNCIL 4 YR Jennerstown Borough",
+      "district_text": null,
+      "jurisdiction_text": "Fixture699 County",
+      "county_fips": "42850",
+      "key": "PA|census:950149|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Ambler Borough Council Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture700 County",
+      "county_fips": "42851",
+      "key": "PA|census:950150|city-council|1"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Mayor",
+      "district_text": "Fixture701 Borough",
+      "jurisdiction_text": "Fixture701 County",
+      "county_fips": "42852",
+      "key": "PA|census:950151|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "NEW ALBANY BOROUGH MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture702 County",
+      "county_fips": "42853",
+      "key": "PA|census:950152|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Borough Mayor Pleasantville",
+      "district_text": null,
+      "jurisdiction_text": "Fixture703 County",
+      "county_fips": "42854",
+      "key": "PA|census:950153|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "TAX COLLECTOR ROARING BROOK",
+      "district_text": null,
+      "jurisdiction_text": "Fixture704 County",
+      "county_fips": "42855",
+      "key": "PA|census:950154|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Armstrong Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Fixture705 County",
+      "county_fips": "42856",
+      "key": "PA|census:950155|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Tax Collector Monroeville",
+      "district_text": null,
+      "jurisdiction_text": "Fixture706 County",
+      "county_fips": "42857",
+      "key": "PA|census:950156|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Montgomery Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Fixture707 County",
+      "county_fips": "42858",
+      "key": "PA|census:950157|city-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "AUDITOR CLIFFORD",
+      "district_text": "2 YEAR",
+      "jurisdiction_text": "Fixture708 County",
+      "county_fips": "42859",
+      "key": "PA|census:950158|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Porter Auditor (2yr)",
+      "district_text": null,
+      "jurisdiction_text": "Fixture709 County",
+      "county_fips": "42860",
+      "key": "PA|census:950159|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "McHenry Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture710 County",
+      "county_fips": "42861",
+      "key": "PA|census:950160|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "WESLEYVILLE MAYOR 4 YEAR TERM",
+      "district_text": null,
+      "jurisdiction_text": "Fixture711 County",
+      "county_fips": "42862",
+      "key": "PA|census:950161|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "COUNCIL MEMBER FOREST CITY",
+      "district_text": null,
+      "jurisdiction_text": "Fixture712 County",
+      "county_fips": "42863",
+      "key": "PA|census:950162|city-council|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture713 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-assessor|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fixture714 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-treasurer|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Sheriff (Short & Full Term)",
+      "district_text": null,
+      "jurisdiction_text": "Fixture715 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|sheriff|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Clerk of Superior Court",
+      "district_text": null,
+      "jurisdiction_text": "Fixture716 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-clerk|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture717 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-row-other|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Fixture718 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-row-other|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Prosecuting Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Fixture719 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|district-attorney|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Thurston County Commissioner District 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture720 County",
+      "county_fips": "53801",
+      "key": "WA|census:950163|county-commission|3"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "San Juan County Council Residency District 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture721 County",
+      "county_fips": "53802",
+      "key": "WA|census:950164|county-commission|2"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Public Utility District No. 1 Commissioner District 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture722 County",
+      "county_fips": "53801",
+      "key": "WA|census:950165|public-power-board|2"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Olympia Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture723 County",
+      "county_fips": "53801",
+      "key": "WA|census:950166|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Olympia Council Member Position No. 4",
+      "district_text": null,
+      "jurisdiction_text": "Fixture724 County",
+      "county_fips": "53801",
+      "key": "WA|census:950166|city-council|4"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Olympia School District No. 111 School Director District No. 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture725 County",
+      "county_fips": "53801",
+      "key": "WA|census:950167|school-board|2"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "CITY OF TACOMA Council at Large Pos. 7",
+      "district_text": null,
+      "jurisdiction_text": "Fixture726 County",
+      "county_fips": "53877",
+      "key": "WA|census:950168|city-council|position-7"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "VADER CITY Council Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture727 County",
+      "county_fips": "53878",
+      "key": "WA|census:950169|city-council|position-1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Elma Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture728 County",
+      "county_fips": "53879",
+      "key": "WA|census:950170|city-council|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "CITY OF LANGLEY Langley Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture729 County",
+      "county_fips": "53880",
+      "key": "WA|census:950171|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "ST JOHN TOWN Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture730 County",
+      "county_fips": "53881",
+      "key": "WA|census:950172|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "SCH DIST 200 - NORTH RIVER Director Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture731 County",
+      "county_fips": "53882",
+      "key": "WA|census:950173|school-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "CURLEW SD 050 SCHOOL DIRECTOR #1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture732 County",
+      "county_fips": "53883",
+      "key": "WA|census:950174|school-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "FIRE DISTRICT 1 COMMISSIONER 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture733 County",
+      "county_fips": "53884",
+      "key": "WA|census:950176|fire-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "HOSPITAL DISTRICT 1 Commissioner 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture734 County",
+      "county_fips": "53885",
+      "key": "WA|census:950178|hospital-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "CEMETERY DISTRICT 2 COMMISSIONER 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture735 County",
+      "county_fips": "53886",
+      "key": "WA|census:950180|special-district-other|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "WATER DISTRICT 2 Commissioner 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture736 County",
+      "county_fips": "53887",
+      "key": "WA|census:950182|water-district-board|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "PORT DISTRICT 2 Commissioner 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture737 County",
+      "county_fips": "53888",
+      "key": "WA|census:950184|special-district-other|2"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "PARK/REC DISTRICT 1 COMMISSIONER NO. 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture738 County",
+      "county_fips": "53889",
+      "key": "WA|census:950186|special-district-other|2"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Port of Lopez Port Commissioner 3",
+      "district_text": null,
+      "jurisdiction_text": "Fixture739 County",
+      "county_fips": "53890",
+      "key": "WA|census:950188|special-district-other|3"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "MARCUS Council #1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture740 County",
+      "county_fips": "53891",
+      "key": "WA|census:950189|city-council|1"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "MARCUS Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture741 County",
+      "county_fips": "53892",
+      "key": "WA|census:950190|mayor|all"
+    },
+    {
+      "state": "WA",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "COUNTY COUNCIL DISTRICT 1 Council District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture742 County",
+      "county_fips": "53893",
+      "key": "WA|census:950191|county-commission|1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Village Mayor Village of Nyack",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36894",
+      "key": "NY|census:950192|mayor|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Ava Town Councilperson",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36895",
+      "key": "NY|census:950193|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Town Council Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36896",
+      "key": "NY|census:950194|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Supervisor Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36897",
+      "key": "NY|census:950195|township-board|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Hurley Clerk/Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36898",
+      "key": "NY|census:950196|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Town Clerk Clarkstown",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36899",
+      "key": "NY|census:950197|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Ava Highway Superintendent",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36900",
+      "key": "NY|census:950198|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Supt. of Highways Ramapo",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36901",
+      "key": "NY|census:950199|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Boonville Village Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36902",
+      "key": "NY|census:950200|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Village Trustee Village of Nyack",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36903",
+      "key": "NY|census:950201|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "City Councilmember At Large Geneva",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36904",
+      "key": "NY|census:950202|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Rome Councilor, District 1",
+      "district_text": null,
+      "jurisdiction_text": "Otsego County",
+      "county_fips": "36905",
+      "key": "NY|census:950203|city-council|district-1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "County Representative District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture755 County",
+      "county_fips": "36906",
+      "key": "NY|census:950204|county-commission|1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-otsego-results",
+      "year": 2025,
+      "office_text": "Comptroller",
+      "district_text": null,
+      "jurisdiction_text": "Fixture756 County",
+      "county_fips": "36907",
+      "key": "NY|census:950205|county-treasurer|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Superintendent of Schools",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|school-superintendent|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "3rd District Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-commission|3"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Judge of the Superior Court, Office No. 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|trial-judge|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-assessor|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Auditor-Controller",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Treasurer-Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-treasurer|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Clerk-Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-clerk|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|sheriff|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Public Administrator",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:161109|district-attorney|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Superintendent of Schools",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|school-superintendent|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "3rd District Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-commission|3"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "Judge of the Superior Court, Office No. 5",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|trial-judge|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-assessor|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "Auditor-Controller",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "Treasurer-Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-treasurer|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-clerk|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "Sheriff-Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|sheriff|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "Public Administrator",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-results",
+      "year": 2026,
+      "office_text": "District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Alameda County",
+      "county_fips": "06001",
+      "key": "CA|census:123083|district-attorney|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Superintendent of Schools",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|school-superintendent|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Supervisor, District 3",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-commission|3"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "3rd District Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-commission|3"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Judge of the Superior Court, Office 1",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|trial-judge|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Assessor-Recorder-County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-assessor|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Auditor-Controller",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Treasurer-Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-treasurer|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-clerk|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Sheriff-Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|sheriff|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Public Administrator",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|county-row-other|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Marin County",
+      "county_fips": "06041",
+      "key": "CA|census:940120|district-attorney|all"
+    }
   ],
   "unplaced": [
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Treasurer","district_text":null,"jurisdiction_text":"Sacramento County"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Sacramento County"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Controller","district_text":null,"jurisdiction_text":"Sacramento County"},
-    {"state":"CA","source":"enhanced-voting","year":2026,"office_text":"Attorney General","district_text":null,"jurisdiction_text":"Sacramento County"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Alameda County"},
-    {"state":"CA","source":"ca-county-results","year":2026,"office_text":"State Superintendent of Public Instruction","district_text":null,"jurisdiction_text":"Alameda County"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"TREASURER","district_text":null,"jurisdiction_text":"Marin County"},
-    {"state":"CA","source":"civera-archives","year":2026,"office_text":"Soil Conservation District Supervisor, District 2","district_text":null,"jurisdiction_text":"Marin County"}
+    {
+      "state": "CT",
+      "source": "ct-sots-results",
+      "year": 2025,
+      "office_text": "Board of Finance To Fill Vacancy",
+      "district_text": null,
+      "jurisdiction_text": "Greenwich"
+    }
   ],
   "units": [
-    {"key":"census:940001","kind":"city","name":"Asheville city","county_geoids":["37021"],"active":true},
-    {"key":"census:940002","kind":"city","name":"Apex town","county_geoids":["37183"],"active":true},
-    {"key":"census:940003","kind":"school_district","name":"Wake County Schools","county_geoids":["37183"],"active":true},
-    {"key":"census:940004","kind":"county","name":"Wake County","county_geoids":["37183"],"active":true},
-    {"key":"census:940005","kind":"special_district","name":"Wake Soil and Water Conservation District","county_geoids":["37183"],"active":true},
-    {"key":"census:940006","kind":"special_district","name":"Sedgefield Sanitary District","county_geoids":["37081"],"active":true},
-
-    {"key":"census:940010","kind":"city","name":"Olympia city","county_geoids":["53067"],"active":true},
-    {"key":"census:940011","kind":"school_district","name":"Olympia School District","county_geoids":["53067"],"active":true},
-
-    {"key":"census:940020","kind":"township","name":"Dover township","county_geoids":["42133"],"active":true},
-    {"key":"census:940021","kind":"city","name":"Red Lion borough","county_geoids":["42133"],"active":true},
-    {"key":"census:940022","kind":"township","name":"Bullskin township","county_geoids":["42051"],"active":true},
-    {"key":"census:940023","kind":"city","name":"Masontown borough","county_geoids":["42051"],"active":true},
-    {"key":"census:940024","kind":"school_district","name":"Red Lion Area School District","county_geoids":["42133"],"active":true},
-
-    {"key":"census:940030","kind":"township","name":"Naperville township","county_geoids":["17043"],"active":true},
-    {"key":"census:940031","kind":"township","name":"Algonquin township","county_geoids":["17111"],"active":true},
-    {"key":"census:940032","kind":"city","name":"Addison village","county_geoids":["17043"],"active":true},
-    {"key":"census:940033","kind":"city","name":"Algonquin village","county_geoids":["17111"],"active":true},
-    {"key":"census:940034","kind":"special_district","name":"Addison Park District","county_geoids":["17043"],"active":true},
-    {"key":"census:940035","kind":"special_district","name":"Addison Public Library District","county_geoids":["17043"],"active":true},
-    {"key":"census:940036","kind":"special_district","name":"Algonquin Public Library District","county_geoids":["17111"],"active":true},
-
-    {"key":"census:940040","kind":"city","name":"Marietta city","county_geoids":["13067"],"active":true},
-    {"key":"census:940041","kind":"school_district","name":"Marietta City Schools","county_geoids":["13067"],"active":true},
-
-    {"key":"census:940050","kind":"city","name":"Orem city","county_geoids":["49049"],"active":true},
-
-    {"key":"census:940060","kind":"city","name":"Meridian city","county_geoids":["16001"],"active":true},
-
-    {"key":"census:940070","kind":"school_district","name":"Acadia Parish School District","county_geoids":["22001"],"active":true},
-    {"key":"census:940071","kind":"city","name":"Crowley city","county_geoids":["22001"],"active":true},
-    {"key":"census:940072","kind":"county","name":"Acadia Parish","county_geoids":["22001"],"active":true},
-
-    {"key":"census:940080","kind":"school_district","name":"Fairfax County Public Schools","county_geoids":["51059"],"active":true},
-    {"key":"census:940081","kind":"county","name":"Fairfax County","county_geoids":["51059"],"active":true},
-    {"key":"census:940082","kind":"city","name":"Herndon town","county_geoids":["51059"],"active":true},
-    {"key":"census:940083","kind":"city","name":"Fairfax city","county_geoids":["51600"],"active":true},
-
-    {"key":"census:940090","kind":"township","name":"Greenwich town","county_geoids":["09001"],"active":true},
-    {"key":"census:940091","kind":"school_district","name":"Greenwich Town Schools","county_geoids":["09001"],"active":true},
-
-    {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
-
-    {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
-    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true},
-
-    {"key":"census:940120","kind":"county","name":"Marin County","county_geoids":["06041"],"active":true}
+    {
+      "key": "census:940001",
+      "kind": "city",
+      "name": "Asheville city",
+      "county_geoids": [
+        "37021"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940002",
+      "kind": "city",
+      "name": "Apex town",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940003",
+      "kind": "school_district",
+      "name": "Wake County Schools",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940004",
+      "kind": "county",
+      "name": "Wake County",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940005",
+      "kind": "special_district",
+      "name": "Wake Soil and Water Conservation District",
+      "county_geoids": [
+        "37183"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940006",
+      "kind": "special_district",
+      "name": "Sedgefield Sanitary District",
+      "county_geoids": [
+        "37081"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940010",
+      "kind": "city",
+      "name": "Olympia city",
+      "county_geoids": [
+        "53067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940011",
+      "kind": "school_district",
+      "name": "Olympia School District",
+      "county_geoids": [
+        "53067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940020",
+      "kind": "township",
+      "name": "Dover township",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940021",
+      "kind": "city",
+      "name": "Red Lion borough",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940022",
+      "kind": "township",
+      "name": "Bullskin township",
+      "county_geoids": [
+        "42051"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940023",
+      "kind": "city",
+      "name": "Masontown borough",
+      "county_geoids": [
+        "42051"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940024",
+      "kind": "school_district",
+      "name": "Red Lion Area School District",
+      "county_geoids": [
+        "42133"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940030",
+      "kind": "township",
+      "name": "Naperville township",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940031",
+      "kind": "township",
+      "name": "Algonquin township",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940032",
+      "kind": "city",
+      "name": "Addison village",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940033",
+      "kind": "city",
+      "name": "Algonquin village",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940034",
+      "kind": "special_district",
+      "name": "Addison Park District",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940035",
+      "kind": "special_district",
+      "name": "Addison Public Library District",
+      "county_geoids": [
+        "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940036",
+      "kind": "special_district",
+      "name": "Algonquin Public Library District",
+      "county_geoids": [
+        "17111"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940040",
+      "kind": "city",
+      "name": "Marietta city",
+      "county_geoids": [
+        "13067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940041",
+      "kind": "school_district",
+      "name": "Marietta City Schools",
+      "county_geoids": [
+        "13067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940050",
+      "kind": "city",
+      "name": "Orem city",
+      "county_geoids": [
+        "49049"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940060",
+      "kind": "city",
+      "name": "Meridian city",
+      "county_geoids": [
+        "16001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940070",
+      "kind": "school_district",
+      "name": "Acadia Parish School District",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940071",
+      "kind": "city",
+      "name": "Crowley city",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940072",
+      "kind": "county",
+      "name": "Acadia Parish",
+      "county_geoids": [
+        "22001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940080",
+      "kind": "school_district",
+      "name": "Fairfax County Public Schools",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940081",
+      "kind": "county",
+      "name": "Fairfax County",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940082",
+      "kind": "city",
+      "name": "Herndon town",
+      "county_geoids": [
+        "51059"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940083",
+      "kind": "city",
+      "name": "Fairfax city",
+      "county_geoids": [
+        "51600"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940090",
+      "kind": "township",
+      "name": "Greenwich town",
+      "county_geoids": [
+        "09001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940091",
+      "kind": "school_district",
+      "name": "Greenwich Town Schools",
+      "county_geoids": [
+        "09001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940100",
+      "kind": "school_district",
+      "name": "Baldwin County School District",
+      "county_geoids": [
+        "01003"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940110",
+      "kind": "city",
+      "name": "Las Cruces city",
+      "county_geoids": [
+        "35013"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940111",
+      "kind": "school_district",
+      "name": "Las Cruces Public Schools",
+      "county_geoids": [
+        "35013"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950001",
+      "kind": "city",
+      "name": "Oto city",
+      "county_geoids": [
+        "19700"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950002",
+      "kind": "city",
+      "name": "Tennant city",
+      "county_geoids": [
+        "19701"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950003",
+      "kind": "city",
+      "name": "Hartwick city",
+      "county_geoids": [
+        "19702"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950004",
+      "kind": "school_district",
+      "name": "CAL School District",
+      "county_geoids": [
+        "19703"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950005",
+      "kind": "school_district",
+      "name": "Hawkeye Community College",
+      "county_geoids": [
+        "19704"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950006",
+      "kind": "city",
+      "name": "TACOMA city",
+      "county_geoids": [
+        "53705"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950007",
+      "kind": "city",
+      "name": "VADER city",
+      "county_geoids": [
+        "53706"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950008",
+      "kind": "city",
+      "name": "Elma city",
+      "county_geoids": [
+        "53707"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950009",
+      "kind": "city",
+      "name": "LANGLEY city",
+      "county_geoids": [
+        "53708"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950010",
+      "kind": "city",
+      "name": "ST JOHN city",
+      "county_geoids": [
+        "53709"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950011",
+      "kind": "school_district",
+      "name": "NORTH RIVER School District",
+      "county_geoids": [
+        "53710"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950012",
+      "kind": "school_district",
+      "name": "CURLEW School District",
+      "county_geoids": [
+        "53711"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950013",
+      "kind": "county",
+      "name": "Fixture561 County",
+      "county_geoids": [
+        "53712"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950014",
+      "kind": "special_district",
+      "name": "FIRE DISTRICT 1",
+      "county_geoids": [
+        "53712"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950015",
+      "kind": "county",
+      "name": "Fixture562 County",
+      "county_geoids": [
+        "53713"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950016",
+      "kind": "special_district",
+      "name": "HOSPITAL DISTRICT 1",
+      "county_geoids": [
+        "53713"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950017",
+      "kind": "county",
+      "name": "Fixture563 County",
+      "county_geoids": [
+        "53714"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950018",
+      "kind": "special_district",
+      "name": "CEMETERY DISTRICT 2",
+      "county_geoids": [
+        "53714"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950019",
+      "kind": "county",
+      "name": "Fixture564 County",
+      "county_geoids": [
+        "53715"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950020",
+      "kind": "special_district",
+      "name": "WATER DISTRICT 2",
+      "county_geoids": [
+        "53715"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950021",
+      "kind": "county",
+      "name": "Fixture565 County",
+      "county_geoids": [
+        "53716"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950022",
+      "kind": "special_district",
+      "name": "PORT DISTRICT 2",
+      "county_geoids": [
+        "53716"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950023",
+      "kind": "county",
+      "name": "Fixture566 County",
+      "county_geoids": [
+        "53717"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950024",
+      "kind": "special_district",
+      "name": "PARK/REC DISTRICT 1",
+      "county_geoids": [
+        "53717"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950025",
+      "kind": "county",
+      "name": "Fixture567 County",
+      "county_geoids": [
+        "53718"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950026",
+      "kind": "special_district",
+      "name": "Port of Lopez",
+      "county_geoids": [
+        "53718"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950027",
+      "kind": "city",
+      "name": "Nyack city",
+      "county_geoids": [
+        "36719"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950028",
+      "kind": "township",
+      "name": "Ava township",
+      "county_geoids": [
+        "36720"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950029",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36721"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950030",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36722"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950031",
+      "kind": "township",
+      "name": "Hurley township",
+      "county_geoids": [
+        "36723"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950032",
+      "kind": "township",
+      "name": "Clarkstown township",
+      "county_geoids": [
+        "36724"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950033",
+      "kind": "township",
+      "name": "Ava township",
+      "county_geoids": [
+        "36725"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950034",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36726"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950035",
+      "kind": "city",
+      "name": "Boonville city",
+      "county_geoids": [
+        "36727"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950036",
+      "kind": "city",
+      "name": "Nyack city",
+      "county_geoids": [
+        "36728"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950037",
+      "kind": "city",
+      "name": "Geneva city",
+      "county_geoids": [
+        "36729"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950038",
+      "kind": "city",
+      "name": "Rome city",
+      "county_geoids": [
+        "36730"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950039",
+      "kind": "county",
+      "name": "Fixture580 County",
+      "county_geoids": [
+        "36731"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950040",
+      "kind": "county",
+      "name": "Fixture581 County",
+      "county_geoids": [
+        "36732"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950041",
+      "kind": "township",
+      "name": "Township of Hillside township",
+      "county_geoids": [
+        "34733"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950042",
+      "kind": "township",
+      "name": "CHESTER township",
+      "county_geoids": [
+        "34734"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950043",
+      "kind": "township",
+      "name": "Township of Hillside Unexpired Term township",
+      "county_geoids": [
+        "34735"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950044",
+      "kind": "city",
+      "name": "BUTLER city",
+      "county_geoids": [
+        "34736"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950045",
+      "kind": "city",
+      "name": "BUTLER city",
+      "county_geoids": [
+        "34737"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950046",
+      "kind": "school_district",
+      "name": "BUTLER School District",
+      "county_geoids": [
+        "34738"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950047",
+      "kind": "county",
+      "name": "Fixture588 County",
+      "county_geoids": [
+        "34739"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950048",
+      "kind": "city",
+      "name": "Etna city",
+      "county_geoids": [
+        "42740"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950049",
+      "kind": "township",
+      "name": "Hampton township",
+      "county_geoids": [
+        "42741"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950050",
+      "kind": "township",
+      "name": "Leet township",
+      "county_geoids": [
+        "42742"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950051",
+      "kind": "county",
+      "name": "Fixture592 County",
+      "county_geoids": [
+        "42743"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950052",
+      "kind": "school_district",
+      "name": "Clairton School District",
+      "county_geoids": [
+        "42744"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950053",
+      "kind": "city",
+      "name": "Armagh Borough city",
+      "county_geoids": [
+        "42745"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950054",
+      "kind": "school_district",
+      "name": "Berea School District",
+      "county_geoids": [
+        "39746"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950055",
+      "kind": "city",
+      "name": "Stow city",
+      "county_geoids": [
+        "39747"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950056",
+      "kind": "city",
+      "name": "Shaker Hts city",
+      "county_geoids": [
+        "39748"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950057",
+      "kind": "city",
+      "name": "Parma Hts city",
+      "county_geoids": [
+        "39749"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950058",
+      "kind": "city",
+      "name": "Westlake city",
+      "county_geoids": [
+        "39750"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950059",
+      "kind": "city",
+      "name": "Parma city",
+      "county_geoids": [
+        "39751"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950060",
+      "kind": "city",
+      "name": "Barberton city",
+      "county_geoids": [
+        "39752"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950061",
+      "kind": "city",
+      "name": "Brooklyn Hts Village city",
+      "county_geoids": [
+        "39753"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950062",
+      "kind": "township",
+      "name": "Bath township",
+      "county_geoids": [
+        "39754"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950063",
+      "kind": "city",
+      "name": "Bartlett city",
+      "county_geoids": [
+        "47766"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950064",
+      "kind": "city",
+      "name": "Bartlett city",
+      "county_geoids": [
+        "47767"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950065",
+      "kind": "city",
+      "name": "Arlington city",
+      "county_geoids": [
+        "47768"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950066",
+      "kind": "city",
+      "name": "Lakeland city",
+      "county_geoids": [
+        "47769"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950067",
+      "kind": "school_district",
+      "name": "Bartlett School District",
+      "county_geoids": [
+        "47770"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950068",
+      "kind": "county",
+      "name": "Fixture620 County",
+      "county_geoids": [
+        "47771"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950069",
+      "kind": "county",
+      "name": "Fixture621 County",
+      "county_geoids": [
+        "47772"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950070",
+      "kind": "county",
+      "name": "Fixture622 County",
+      "county_geoids": [
+        "47773"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950071",
+      "kind": "county",
+      "name": "Fixture623 County",
+      "county_geoids": [
+        "47774"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950072",
+      "kind": "county",
+      "name": "Fixture624 County",
+      "county_geoids": [
+        "47775"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950073",
+      "kind": "city",
+      "name": "Keller city",
+      "county_geoids": [
+        "48776"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950074",
+      "kind": "city",
+      "name": "Simonton city",
+      "county_geoids": [
+        "48777"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950075",
+      "kind": "city",
+      "name": "Keller city",
+      "county_geoids": [
+        "48778"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950076",
+      "kind": "city",
+      "name": "Arcola city",
+      "county_geoids": [
+        "48779"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950077",
+      "kind": "school_district",
+      "name": "Kennedale Independent School District",
+      "county_geoids": [
+        "48780"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950078",
+      "kind": "county",
+      "name": "Fixture630 County",
+      "county_geoids": [
+        "48781"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950079",
+      "kind": "special_district",
+      "name": "Kingsbridge Municipal Utility District",
+      "county_geoids": [
+        "48781"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950080",
+      "kind": "county",
+      "name": "Fixture631 County",
+      "county_geoids": [
+        "17782"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950081",
+      "kind": "county",
+      "name": "Fixture632 County",
+      "county_geoids": [
+        "17783"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950082",
+      "kind": "special_district",
+      "name": "ROCHESTER FIRE PROTECTION DISTRICT",
+      "county_geoids": [
+        "17783"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950083",
+      "kind": "county",
+      "name": "Fixture633 County",
+      "county_geoids": [
+        "17784"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950084",
+      "kind": "special_district",
+      "name": "AUBURN PUBLIC LIBRARY DISTRICT",
+      "county_geoids": [
+        "17784"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950085",
+      "kind": "school_district",
+      "name": "Fixture635 County School District",
+      "county_geoids": [
+        "24786"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950086",
+      "kind": "city",
+      "name": "Fixture636 city",
+      "county_geoids": [
+        "24787"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950087",
+      "kind": "county",
+      "name": "Fixture639 County",
+      "county_geoids": [
+        "16790"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950088",
+      "kind": "special_district",
+      "name": "Star Fire District",
+      "county_geoids": [
+        "16790"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950089",
+      "kind": "county",
+      "name": "Fixture640 County",
+      "county_geoids": [
+        "16791"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950090",
+      "kind": "special_district",
+      "name": "Meridian Cemetery",
+      "county_geoids": [
+        "16791"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950091",
+      "kind": "city",
+      "name": "Brighton city",
+      "county_geoids": [
+        "08792"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950092",
+      "kind": "city",
+      "name": "Aurora city",
+      "county_geoids": [
+        "08793"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950093",
+      "kind": "school_district",
+      "name": "Ignacio School District 11JT",
+      "county_geoids": [
+        "08794"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950094",
+      "kind": "city",
+      "name": "Fountain Inn city",
+      "county_geoids": [
+        "45795"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950095",
+      "kind": "school_district",
+      "name": "Greenville County School District",
+      "county_geoids": [
+        "45796"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950096",
+      "kind": "county",
+      "name": "Fixture646 County",
+      "county_geoids": [
+        "45797"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950097",
+      "kind": "special_district",
+      "name": "South Lynches",
+      "county_geoids": [
+        "45797"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950098",
+      "kind": "city",
+      "name": "Fixture647 city",
+      "county_geoids": [
+        "22798"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950099",
+      "kind": "county",
+      "name": "Fixture648 Parish",
+      "county_geoids": [
+        "22799"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950100",
+      "kind": "county",
+      "name": "Fixture649 Parish",
+      "county_geoids": [
+        "22800"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950101",
+      "kind": "city",
+      "name": "Moab city",
+      "county_geoids": [
+        "49801"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950102",
+      "kind": "school_district",
+      "name": "Beaver School District",
+      "county_geoids": [
+        "49802"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950103",
+      "kind": "school_district",
+      "name": "Nebo School District",
+      "county_geoids": [
+        "49803"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950104",
+      "kind": "school_district",
+      "name": "Fixture653 County School District",
+      "county_geoids": [
+        "49804"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950105",
+      "kind": "county",
+      "name": "Fixture654 County",
+      "county_geoids": [
+        "49805"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950106",
+      "kind": "county",
+      "name": "Fixture655 County",
+      "county_geoids": [
+        "49806"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950107",
+      "kind": "county",
+      "name": "Fixture656 County",
+      "county_geoids": [
+        "49807"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950108",
+      "kind": "county",
+      "name": "Fixture657 County",
+      "county_geoids": [
+        "49808"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950109",
+      "kind": "county",
+      "name": "Fixture658 County",
+      "county_geoids": [
+        "49809"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950110",
+      "kind": "city",
+      "name": "MOREHEAD CITY city",
+      "county_geoids": [
+        "37810"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950111",
+      "kind": "school_district",
+      "name": "Haywood County Schools",
+      "county_geoids": [
+        "37811"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950112",
+      "kind": "school_district",
+      "name": "Fabens Independent School District",
+      "county_geoids": [
+        "48812"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950113",
+      "kind": "school_district",
+      "name": "Canutillo Independent School District",
+      "county_geoids": [
+        "48813"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950114",
+      "kind": "city",
+      "name": "Vinton city",
+      "county_geoids": [
+        "48814"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950115",
+      "kind": "city",
+      "name": "Kendleton city",
+      "county_geoids": [
+        "48815"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950116",
+      "kind": "county",
+      "name": "Fixture665 County",
+      "county_geoids": [
+        "48816"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950117",
+      "kind": "special_district",
+      "name": "Pecan Grove Municipal Utility District No. 2",
+      "county_geoids": [
+        "48816"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950118",
+      "kind": "school_district",
+      "name": "Brecksville-Broadview Hts School District",
+      "county_geoids": [
+        "39822"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950119",
+      "kind": "city",
+      "name": "Bay Village city",
+      "county_geoids": [
+        "39823"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950120",
+      "kind": "city",
+      "name": "Silver Lake city",
+      "county_geoids": [
+        "39824"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950121",
+      "kind": "city",
+      "name": "Bay Village city",
+      "county_geoids": [
+        "39825"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950122",
+      "kind": "school_district",
+      "name": "Oak Ridge Municipal School District",
+      "county_geoids": [
+        "47826"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950123",
+      "kind": "school_district",
+      "name": "Fixture676 County School District",
+      "county_geoids": [
+        "47827"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950124",
+      "kind": "city",
+      "name": "MARCUS city",
+      "county_geoids": [
+        "53828"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950125",
+      "kind": "city",
+      "name": "MARCUS city",
+      "county_geoids": [
+        "53829"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950126",
+      "kind": "county",
+      "name": "Fixture679 County",
+      "county_geoids": [
+        "53830"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950127",
+      "kind": "county",
+      "name": "Fixture680 County",
+      "county_geoids": [
+        "35831"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950128",
+      "kind": "special_district",
+      "name": "Fixture680 Soil and Water Conservation District",
+      "county_geoids": [
+        "35831"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950129",
+      "kind": "school_district",
+      "name": "Fixture681 Community College District",
+      "county_geoids": [
+        "35832"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950130",
+      "kind": "county",
+      "name": "Fixture682 County",
+      "county_geoids": [
+        "51833"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950131",
+      "kind": "special_district",
+      "name": "Fixture682 Soil and Water Conservation District",
+      "county_geoids": [
+        "51833"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950132",
+      "kind": "school_district",
+      "name": "Fixture683 County School District",
+      "county_geoids": [
+        "49834"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950133",
+      "kind": "county",
+      "name": "Fixture684 County",
+      "county_geoids": [
+        "49835"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950134",
+      "kind": "special_district",
+      "name": "Price River Water Improvement District",
+      "county_geoids": [
+        "49835"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950135",
+      "kind": "township",
+      "name": "Fixture685 township",
+      "county_geoids": [
+        "42836"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950136",
+      "kind": "city",
+      "name": "Fixture686 borough",
+      "county_geoids": [
+        "42837"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950137",
+      "kind": "township",
+      "name": "Elizabeth township",
+      "county_geoids": [
+        "42838"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950138",
+      "kind": "township",
+      "name": "Allegheny township",
+      "county_geoids": [
+        "42839"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950139",
+      "kind": "township",
+      "name": "Fixture689 township",
+      "county_geoids": [
+        "42840"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950140",
+      "kind": "city",
+      "name": "Fixture690 borough",
+      "county_geoids": [
+        "42841"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950141",
+      "kind": "township",
+      "name": "OREGON township",
+      "county_geoids": [
+        "42842"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950142",
+      "kind": "township",
+      "name": "FAYETTE township",
+      "county_geoids": [
+        "42843"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950143",
+      "kind": "township",
+      "name": "Clinton township",
+      "county_geoids": [
+        "42844"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950144",
+      "kind": "city",
+      "name": "STARRUCCA city",
+      "county_geoids": [
+        "42845"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950145",
+      "kind": "township",
+      "name": "Fixture695 township",
+      "county_geoids": [
+        "42846"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950146",
+      "kind": "township",
+      "name": "TEXAS township",
+      "county_geoids": [
+        "42847"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950147",
+      "kind": "township",
+      "name": "PIKE township",
+      "county_geoids": [
+        "42848"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950148",
+      "kind": "city",
+      "name": "Fixture698 borough",
+      "county_geoids": [
+        "42849"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950149",
+      "kind": "city",
+      "name": "Jennerstown city",
+      "county_geoids": [
+        "42850"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950150",
+      "kind": "city",
+      "name": "Ambler city",
+      "county_geoids": [
+        "42851"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950151",
+      "kind": "city",
+      "name": "Fixture701 borough",
+      "county_geoids": [
+        "42852"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950152",
+      "kind": "city",
+      "name": "NEW ALBANY city",
+      "county_geoids": [
+        "42853"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950153",
+      "kind": "city",
+      "name": "Pleasantville city",
+      "county_geoids": [
+        "42854"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950154",
+      "kind": "township",
+      "name": "ROARING BROOK township",
+      "county_geoids": [
+        "42855"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950155",
+      "kind": "township",
+      "name": "Armstrong township",
+      "county_geoids": [
+        "42856"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950156",
+      "kind": "city",
+      "name": "Monroeville city",
+      "county_geoids": [
+        "42857"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950157",
+      "kind": "city",
+      "name": "Montgomery city",
+      "county_geoids": [
+        "42858"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950158",
+      "kind": "township",
+      "name": "CLIFFORD township",
+      "county_geoids": [
+        "42859"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950159",
+      "kind": "township",
+      "name": "Porter township",
+      "county_geoids": [
+        "42860"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950160",
+      "kind": "township",
+      "name": "McHenry township",
+      "county_geoids": [
+        "42861"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950161",
+      "kind": "city",
+      "name": "WESLEYVILLE city",
+      "county_geoids": [
+        "42862"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950162",
+      "kind": "city",
+      "name": "FOREST CITY city",
+      "county_geoids": [
+        "42863"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950163",
+      "kind": "county",
+      "name": "Thurston County",
+      "county_geoids": [
+        "53801"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950164",
+      "kind": "county",
+      "name": "San Juan County",
+      "county_geoids": [
+        "53802"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950165",
+      "kind": "special_district",
+      "name": "Thurston County Public Utility District No. 1",
+      "county_geoids": [
+        "53801"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950166",
+      "kind": "city",
+      "name": "Olympia city",
+      "county_geoids": [
+        "53801"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950167",
+      "kind": "school_district",
+      "name": "Olympia School District",
+      "county_geoids": [
+        "53801"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950168",
+      "kind": "city",
+      "name": "TACOMA city",
+      "county_geoids": [
+        "53877"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950169",
+      "kind": "city",
+      "name": "VADER city",
+      "county_geoids": [
+        "53878"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950170",
+      "kind": "city",
+      "name": "Elma city",
+      "county_geoids": [
+        "53879"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950171",
+      "kind": "city",
+      "name": "LANGLEY city",
+      "county_geoids": [
+        "53880"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950172",
+      "kind": "city",
+      "name": "ST JOHN city",
+      "county_geoids": [
+        "53881"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950173",
+      "kind": "school_district",
+      "name": "NORTH RIVER School District",
+      "county_geoids": [
+        "53882"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950174",
+      "kind": "school_district",
+      "name": "CURLEW School District",
+      "county_geoids": [
+        "53883"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950175",
+      "kind": "county",
+      "name": "Fixture733 County",
+      "county_geoids": [
+        "53884"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950176",
+      "kind": "special_district",
+      "name": "FIRE DISTRICT 1",
+      "county_geoids": [
+        "53884"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950177",
+      "kind": "county",
+      "name": "Fixture734 County",
+      "county_geoids": [
+        "53885"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950178",
+      "kind": "special_district",
+      "name": "HOSPITAL DISTRICT 1",
+      "county_geoids": [
+        "53885"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950179",
+      "kind": "county",
+      "name": "Fixture735 County",
+      "county_geoids": [
+        "53886"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950180",
+      "kind": "special_district",
+      "name": "CEMETERY DISTRICT 2",
+      "county_geoids": [
+        "53886"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950181",
+      "kind": "county",
+      "name": "Fixture736 County",
+      "county_geoids": [
+        "53887"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950182",
+      "kind": "special_district",
+      "name": "WATER DISTRICT 2",
+      "county_geoids": [
+        "53887"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950183",
+      "kind": "county",
+      "name": "Fixture737 County",
+      "county_geoids": [
+        "53888"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950184",
+      "kind": "special_district",
+      "name": "PORT DISTRICT 2",
+      "county_geoids": [
+        "53888"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950185",
+      "kind": "county",
+      "name": "Fixture738 County",
+      "county_geoids": [
+        "53889"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950186",
+      "kind": "special_district",
+      "name": "PARK/REC DISTRICT 1",
+      "county_geoids": [
+        "53889"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950187",
+      "kind": "county",
+      "name": "Fixture739 County",
+      "county_geoids": [
+        "53890"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950188",
+      "kind": "special_district",
+      "name": "Port of Lopez",
+      "county_geoids": [
+        "53890"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950189",
+      "kind": "city",
+      "name": "MARCUS city",
+      "county_geoids": [
+        "53891"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950190",
+      "kind": "city",
+      "name": "MARCUS city",
+      "county_geoids": [
+        "53892"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950191",
+      "kind": "county",
+      "name": "Fixture742 County",
+      "county_geoids": [
+        "53893"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950192",
+      "kind": "city",
+      "name": "Nyack city",
+      "county_geoids": [
+        "36894"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950193",
+      "kind": "township",
+      "name": "Ava township",
+      "county_geoids": [
+        "36895"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950194",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36896"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950195",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36897"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950196",
+      "kind": "township",
+      "name": "Hurley township",
+      "county_geoids": [
+        "36898"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950197",
+      "kind": "township",
+      "name": "Clarkstown township",
+      "county_geoids": [
+        "36899"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950198",
+      "kind": "township",
+      "name": "Ava township",
+      "county_geoids": [
+        "36900"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950199",
+      "kind": "township",
+      "name": "Ramapo township",
+      "county_geoids": [
+        "36901"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950200",
+      "kind": "city",
+      "name": "Boonville city",
+      "county_geoids": [
+        "36902"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950201",
+      "kind": "city",
+      "name": "Nyack city",
+      "county_geoids": [
+        "36903"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950202",
+      "kind": "city",
+      "name": "Geneva city",
+      "county_geoids": [
+        "36904"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950203",
+      "kind": "city",
+      "name": "Rome city",
+      "county_geoids": [
+        "36905"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950204",
+      "kind": "county",
+      "name": "Fixture755 County",
+      "county_geoids": [
+        "36906"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950205",
+      "kind": "county",
+      "name": "Fixture756 County",
+      "county_geoids": [
+        "36907"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940120",
+      "kind": "county",
+      "name": "Marin County",
+      "county_geoids": [
+        "06041"
+      ],
+      "active": true
+    }
   ]
 }
