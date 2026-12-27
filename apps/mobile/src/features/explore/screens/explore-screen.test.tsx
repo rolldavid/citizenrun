@@ -232,6 +232,17 @@ function nativeWords(part: HTMLElement): string {
   return copy.textContent;
 }
 
+/** How high a control can be pressed: its drawing and the reach above and below it. */
+function targetHeightOf(control: HTMLElement): number {
+  const drawn = control.querySelector<HTMLElement>('[style*="min-height"]');
+  const reach = control.firstElementChild;
+  const slop =
+    reach instanceof HTMLElement && reach.style.position === 'absolute'
+      ? -parseFloat(reach.style.top) - parseFloat(reach.style.bottom)
+      : 0;
+  return parseFloat(drawn?.style.minHeight ?? '0') + slop;
+}
+
 /** The grid, laid out as wide as its column. */
 function gridAt(width: number): HTMLElement {
   layOut(EXPLORE_TEST_IDS.grid, width, width);
@@ -1792,7 +1803,13 @@ describe('ExploreScreenView', () => {
         );
         gridAt(viewport[0]);
         const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
-        expect(card.textContent).toBe('Some may not be yours. Sign up to see which are');
+        expect(card.textContent).toBe(
+          'Based on the ZIP center, not your\u00a0address.Sign up to see yours',
+        );
+        // The way on is a button of its own, whose target is as high as every other.
+        const wayOn = screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp);
+        expect(wayOn.textContent).toBe('Sign up to see yours');
+        expect(targetHeightOf(wayOn)).toBeGreaterThanOrEqual(44);
         expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
           'Offices near 00000',
         );

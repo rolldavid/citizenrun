@@ -139,9 +139,11 @@ export const explore = {
     body: 'Show every level, or try fewer filters.',
   },
   visitor: {
-    // A ZIP code can cross district lines. The heading over this line has the code and the count.
-    zipSome: 'Some may not be yours.',
-    seeMine: 'Sign up to see which are',
+    // The list holds the districts at the center of the ZIP code: a person who lives elsewhere in it
+    // can miss an office of theirs and meet one that is not. The heading over this line has the code
+    // and the count, and the line is true for any count, none included.
+    zipCenter: 'Based on the ZIP center, not your\u00a0address.',
+    seeMine: 'Sign up to see yours',
     listEnd: 'Sign up to see more offices',
     listEndBody: 'Without an account, a list stops here.',
   },

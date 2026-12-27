@@ -3,9 +3,9 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
 import { useDropKept, useKept, useKeptFocus } from '@/ui/components/kept-text';
-import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
 import { ZipField } from '@/ui/components/zip-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -20,7 +20,18 @@ import { useExploreT } from './use-explore-t';
 const ANSWER: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 // Over a phone's grid with room at its sides the sentence starts where the heading over it starts.
 const INSET: ViewStyle = { paddingHorizontal: space.x3 };
-const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// The sentence and the way on share a line where both fit; where not, the way on stands under it.
+const LINE: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x3,
+  rowGap: space.x2,
+};
+// A sentence with less room than this beside the button has the button under it.
+const WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 2 * space.x12 };
 // The clear button's round target reaches past the row, so its icon ends where the grid ends.
 const CLEAR: ViewStyle = { margin: -space.x2 };
 // The sentence and the field share a line where both fit, and stand one over the other where not.
@@ -40,7 +51,7 @@ const FIELD: ViewStyle = {
 };
 const WHOLE: ViewStyle = { width: '100%' };
 
-/** That a ZIP code can cover more than one's own districts, the way to the exact answer, and the way back. */
+/** What a ZIP code's list is based on, the way to the exact one, and the way back. */
 function ZipCovers({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   const { t } = useExploreT();
   // The code was used: a field that comes back later starts empty.
@@ -49,13 +60,21 @@ function ZipCovers({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   const inset = layout.breakpoint === 'compact' && phoneGrid(layout).form === 'column';
   return (
     <View style={[ANSWER, inset ? INSET : null]}>
-      <View style={WORDS}>
-        <Text role="label">
-          {`${t('explore:visitor.zipSome')} `}
-          <Link href={visitor.signUpHref} testID={EXPLORE_TEST_IDS.zipSignUp}>
-            {t('explore:visitor.seeMine')}
-          </Link>
-        </Text>
+      <View style={LINE}>
+        <View style={WORDS}>
+          <Text role="caption" tone="secondary">
+            {t('explore:visitor.zipCenter')}
+          </Text>
+        </View>
+        <View>
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t('explore:visitor.seeMine')}
+            href={visitor.signUpHref}
+            testID={EXPLORE_TEST_IDS.zipSignUp}
+          />
+        </View>
       </View>
       <View style={CLEAR}>
         <IconButton
