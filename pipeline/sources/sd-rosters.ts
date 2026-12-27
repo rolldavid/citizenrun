@@ -52,8 +52,15 @@ export const DOLA_OFFICIALS_URL = 'https://dola.colorado.gov/dlg_lgis_ui_pu/';
 
 const DATASET_MAX_BYTES = 200_000_000;
 
-export type SdSource = 'tx-spdpid' | 'co-dola';
+export type SdSource = 'tx-spdpid' | 'co-dola' | 'tx-district-directory' | 'tx-district-site';
 export type SdState = 'TX' | 'CO';
+
+const SD_SOURCE_ENUM = z.enum([
+  'tx-spdpid',
+  'co-dola',
+  'tx-district-directory',
+  'tx-district-site',
+]);
 
 /** A term date as the source writes it: a day, or a month when only the month is given. */
 export const SdTermDateSchema = z
@@ -64,7 +71,7 @@ const notPersonal = (s: string): boolean => !looksPersonal(s);
 
 /** One special district as a roster names it. */
 export const SdDistrictSchema = z.strictObject({
-  source: z.enum(['tx-spdpid', 'co-dola']),
+  source: SD_SOURCE_ENUM,
   state: z.enum(['TX', 'CO']),
   /** The Comptroller's public id, or the Department's five-digit LG ID. */
   district_id: z.string().regex(/^[0-9]{1,12}$/),
@@ -91,7 +98,7 @@ export type SdDistrict = z.infer<typeof SdDistrictSchema>;
 
 /** One board member of a district. No contact field exists in the type. */
 export const SdHolderRowSchema = z.strictObject({
-  source: z.enum(['tx-spdpid', 'co-dola']),
+  source: SD_SOURCE_ENUM,
   state: z.enum(['TX', 'CO']),
   district_id: z.string().regex(/^[0-9]{1,12}$/),
   district_name: text(300),
@@ -945,20 +952,41 @@ export type DolaGovernment = {
   readonly category: string;
   readonly status: string;
   readonly url: string;
+  readonly prevName?: string | null;
 };
 
 /** The local governments of the Department's list. */
 export async function readDolaGovernments(body: Readable): Promise<readonly DolaGovernment[]> {
   const rows: DolaGovernment[] = [];
-  for await (const row of readColumns(body, DOLA_FILES.info, INFO_COLUMNS)) {
-    if (!LG_ID.test(row.LG_ID) || row.DLGNAME === '') continue;
+  let at: readonly number[] | null = null;
+  let prevNameIdx = -1;
+  for await (const { record } of readDelimited(body, {
+    delimiter: ',',
+    header: true,
+    encoding: 'utf8',
+  })) {
+    if (at === null) {
+      const header = record.map((name) => name.trim());
+      at = INFO_COLUMNS.map((column) => header.indexOf(column));
+      if (at.some((index) => index === -1)) {
+        throw new SdHeaderError(DOLA_FILES.info);
+      }
+      prevNameIdx = header.indexOf('PREV_NAME');
+      continue;
+    }
+    const readCol = (i: number): string => cell(record[at?.[i] ?? -1]);
+    const lgId = readCol(0);
+    const dlgName = readCol(1);
+    if (!LG_ID.test(lgId) || dlgName === '') continue;
+    const prevName = prevNameIdx >= 0 ? cell(record[prevNameIdx]) : '';
     rows.push({
-      lgId: row.LG_ID.padStart(5, '0'),
-      name: row.DLGNAME,
-      typeName: row.TYPENAME,
-      category: row.TYPE_CATEGORY,
-      status: row.DESCRIPTION,
-      url: row.URL,
+      lgId: lgId.padStart(5, '0'),
+      name: dlgName,
+      typeName: readCol(2),
+      category: readCol(3),
+      status: readCol(4),
+      url: readCol(5),
+      ...(prevName !== '' ? { prevName } : {}),
     });
   }
   return rows;
@@ -989,6 +1017,7 @@ export type DolaInactiveDistrict = {
   readonly typeName: string;
   readonly status: string;
   readonly countyGeoids: readonly string[];
+  readonly prevName?: string | null;
 };
 
 /**
@@ -1018,6 +1047,7 @@ export function dolaSpecialDistrictStatus(input: {
       typeName: government.typeName,
       status,
       countyGeoids: [...new Set(input.counties.get(government.lgId) ?? [])].sort(),
+      ...(government.prevName ? { prevName: government.prevName } : {}),
     };
     if (status === 'Active') {
       active.push(entry);
@@ -1458,8 +1488,16 @@ const ELECTED_TX_GENERAL_LAW_KINDS: readonly RegExp[] = [
   /^\s*library\s+district\s*$/iu, // Tex. Local Gov't Code § 326.043
 ];
 
+const TX_SD_SOURCES: ReadonlySet<SdSource> = new Set([
+  'tx-spdpid',
+  'tx-district-directory',
+  'tx-district-site',
+]);
+
 function isStatutorilyElectedTxDistrict(district: SdDistrict | undefined): boolean {
-  if (district?.source !== 'tx-spdpid' || district.kind === null) return false;
+  if (district === undefined || !TX_SD_SOURCES.has(district.source) || district.kind === null) {
+    return false;
+  }
   const kind = district.kind.trim();
   if (ELECTED_TX_GENERAL_LAW_KINDS.some((pattern) => pattern.test(kind))) {
     return true;
@@ -1473,6 +1511,359 @@ function isStatutorilyElectedTxDistrict(district: SdDistrict | undefined): boole
   return false;
 }
 
+/**
+ * Resolves a Texas special-district term end date (`YYYY-MM-DD` or even-year `YYYY-05`/`YYYY-11`)
+ * to an exact ISO calendar date. Even-year May terms map to Texas's uniform May election date
+ * (first Saturday in May, Tex. Elec. Code § 41.001(a)(1)), and even-year November terms map to
+ * the uniform November election date (first Tuesday after the first Monday in November,
+ * § 41.001(a)(2)). Non-uniform month-only dates return null.
+ */
+export function resolveTxDistrictTermEnd(termEnd: string | null | undefined): string | null {
+  if (termEnd === null || termEnd === undefined) return null;
+  const trimmed = termEnd.trim();
+  if (IsoDateSchema.safeParse(trimmed).success) return trimmed;
+  const ym = /^(\d{4})-(05|11)$/u.exec(trimmed);
+  if (ym === null) return null;
+  const year = Number(ym[1]);
+  const month = Number(ym[2]);
+  if (year < 1990 || year > 2200 || year % 2 !== 0) return null;
+  if (month === 5) {
+    // First Saturday in May.
+    const firstDow = new Date(Date.UTC(year, 4, 1)).getUTCDay();
+    const day = 1 + ((6 - firstDow + 7) % 7);
+    return `${String(year)}-05-${String(day).padStart(2, '0')}`;
+  }
+  // First Tuesday after the first Monday in November.
+  const firstDow = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const firstMonday = 1 + ((1 - firstDow + 7) % 7);
+  const tuesday = firstMonday + 1;
+  return `${String(year)}-11-${String(tuesday).padStart(2, '0')}`;
+}
+
+/**
+ * Verified Texas state-file-name to Census unit-key aliases for districts whose state filing name
+ * differs from the Census listing spelling (misspellings, Conservancy vs Conservation, omitted
+ * County word, or historical name variants). Excludes every annexed, appointed, or stale-filing
+ * district held out of publication.
+ */
+export type TxDistrictNameAlias = {
+  readonly stateName: string;
+  readonly countyGeoid: string;
+  readonly unitKey: string;
+};
+
+export const TX_DISTRICT_NAME_ALIASES: readonly TxDistrictNameAlias[] = Object.freeze([
+  // 39 empty boards from verified Texas district alias pairs (excluding all HOLD rows)
+  {
+    stateName: 'Siena Municipal Utility District #1',
+    countyGeoid: '48491',
+    unitKey: 'census:237100',
+  },
+  {
+    stateName: 'Siena Municipal Utility District No. 1',
+    countyGeoid: '48491',
+    unitKey: 'census:237100',
+  },
+  {
+    stateName: 'Guadalupe County Groundwater Conservation District',
+    countyGeoid: '48187',
+    unitKey: 'census:195166',
+  },
+  {
+    stateName: 'Hays Trinity Groundwater Conservation District',
+    countyGeoid: '48209',
+    unitKey: 'census:215963',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #151',
+    countyGeoid: '48157',
+    unitKey: 'census:218506',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #161',
+    countyGeoid: '48157',
+    unitKey: 'census:218508',
+  },
+  {
+    stateName: 'Waller-Harris Emergency Services Distict #200',
+    countyGeoid: '48473',
+    unitKey: 'census:247126',
+  },
+  {
+    stateName: 'Texana Groundwater Conservation District',
+    countyGeoid: '48239',
+    unitKey: 'census:215957',
+  },
+  {
+    stateName: 'Refugio Groundwater Conservation District',
+    countyGeoid: '48391',
+    unitKey: 'census:215956',
+  },
+  {
+    stateName: 'Woodcreek Reserve Muncipal Utility District',
+    countyGeoid: '48157',
+    unitKey: 'census:218499',
+  },
+  {
+    stateName: 'Williamson Liberty Hill Municipal Utility District',
+    countyGeoid: '48491',
+    unitKey: 'census:237120',
+  },
+  {
+    stateName: 'South Shore Harbour Municipal Utility District #7',
+    countyGeoid: '48167',
+    unitKey: 'census:218514',
+  },
+  {
+    stateName: 'Fort Bend County Water Control and Improvement District #8',
+    countyGeoid: '48157',
+    unitKey: 'census:222260',
+  },
+  {
+    stateName: 'Rockwall Municipal Utility District #8',
+    countyGeoid: '48397',
+    unitKey: 'census:237373',
+  },
+  {
+    stateName: 'Southern Montgomery County Municipal Utility District',
+    countyGeoid: '48339',
+    unitKey: 'census:205508',
+  },
+  { stateName: 'Houston County Hosiptal District', countyGeoid: '48225', unitKey: 'census:157930' },
+  {
+    stateName: 'Fort Bend Municipal Utility District #129',
+    countyGeoid: '48157',
+    unitKey: 'census:218486',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #149',
+    countyGeoid: '48157',
+    unitKey: 'census:221803',
+  },
+  { stateName: 'Brazoria Drainage District #4', countyGeoid: '48039', unitKey: 'census:135327' },
+  { stateName: 'Reagan Hospital District', countyGeoid: '48383', unitKey: 'census:158224' },
+  {
+    stateName: 'Harris County Water Control and Improvment District No. 92',
+    countyGeoid: '48201',
+    unitKey: 'census:157827',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #189',
+    countyGeoid: '48157',
+    unitKey: 'census:236911',
+  },
+  {
+    stateName: 'Montgomery County Municpal Utility District #191',
+    countyGeoid: '48339',
+    unitKey: 'census:252234',
+  },
+  {
+    stateName: 'Northwest Williamson County Municipal Utility District No. 2',
+    countyGeoid: '48491',
+    unitKey: 'census:252242',
+  },
+  {
+    stateName: 'Bastrop Water Control and Improvement District No. 2',
+    countyGeoid: '48021',
+    unitKey: 'census:202641',
+  },
+  {
+    stateName: 'Bulverde Area Rural Area Library District',
+    countyGeoid: '48091',
+    unitKey: 'census:216706',
+  },
+  {
+    stateName: 'Angelina County Fresh Water District #1',
+    countyGeoid: '48005',
+    unitKey: 'census:191636',
+  },
+  {
+    stateName: 'Galveston Water Supply and Improvement District #19',
+    countyGeoid: '48167',
+    unitKey: 'census:113870',
+  },
+  {
+    stateName: 'Macedonia-Eylau Municipal Utility District',
+    countyGeoid: '48037',
+    unitKey: 'census:113765',
+  },
+  {
+    stateName: 'Tom Green County Fresh Water District #3',
+    countyGeoid: '48451',
+    unitKey: 'census:158315',
+  },
+  { stateName: 'DeWitt County Drainage District', countyGeoid: '48123', unitKey: 'census:135389' },
+  { stateName: 'Meadowcreek Utility District', countyGeoid: '48157', unitKey: 'census:113863' },
+  {
+    stateName: 'Dripping Springs Community Library District',
+    countyGeoid: '48209',
+    unitKey: 'census:216708',
+  },
+  {
+    stateName: 'Harris-Brazoria Counties Municipal Utility District #509',
+    countyGeoid: '48201',
+    unitKey: 'census:236965',
+  },
+  {
+    stateName: 'Sienna Plantation Municipal Utility District #10',
+    countyGeoid: '48157',
+    unitKey: 'census:218661',
+  },
+  {
+    stateName: 'Sienna Plantation Municipal Utility District #12',
+    countyGeoid: '48157',
+    unitKey: 'census:218487',
+  },
+  {
+    stateName: 'Sienna Plantation Municipal Utility District #4',
+    countyGeoid: '48157',
+    unitKey: 'census:191652',
+  },
+  {
+    stateName: 'Sienna Plantation Municipal Utility District #5',
+    countyGeoid: '48157',
+    unitKey: 'census:157448',
+  },
+  {
+    stateName: 'Belmont Fresh Water Supply District',
+    countyGeoid: '48121',
+    unitKey: 'census:236879',
+  },
+  { stateName: 'Midland County Hospital District', countyGeoid: '48329', unitKey: 'census:158090' },
+  // Additional non-HOLD sized pairs verified in the same county-exact alias audit
+  {
+    stateName: 'Fort Bend Municipal Utility District #57',
+    countyGeoid: '48157',
+    unitKey: 'census:157458',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #124',
+    countyGeoid: '48157',
+    unitKey: 'census:218485',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #148',
+    countyGeoid: '48157',
+    unitKey: 'census:218497',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #49',
+    countyGeoid: '48157',
+    unitKey: 'census:157457',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District #132',
+    countyGeoid: '48157',
+    unitKey: 'census:218488',
+  },
+  {
+    stateName: 'East Hays Municipal Utility District No. 2',
+    countyGeoid: '48209',
+    unitKey: 'census:253149',
+  },
+  {
+    stateName: 'Harris County Municipal Utility District No. 576',
+    countyGeoid: '48201',
+    unitKey: 'census:252218',
+  },
+  {
+    stateName: 'Fort Bend Municipal Utility District No. 257',
+    countyGeoid: '48157',
+    unitKey: 'census:253158',
+  },
+]);
+
+const TX_ALIAS_INDEX: ReadonlyMap<string, readonly TxDistrictNameAlias[]> = (() => {
+  const map = new Map<string, TxDistrictNameAlias[]>();
+  for (const entry of TX_DISTRICT_NAME_ALIASES) {
+    const key = districtNameKey(entry.stateName);
+    const list = map.get(key) ?? [];
+    list.push(entry);
+    map.set(key, list);
+  }
+  return map;
+})();
+
+const EMERGENCY_KIND_RE = /\b(?:emergency\s+services?\s+dist(?:r?ict)?|esd)\b/iu;
+const UTILITY_OR_WATER_KIND_RE =
+  /\b(?:municipal\s+utility|water\s+control|fresh\s+water|special\s+utility|utility\s+district|drainage\s+district|levee\s+improvement|groundwater|mud|wcid|fwsd|sud)\b/iu;
+
+/**
+ * Prevents matching a utility/water district with an emergency services district of the same
+ * number (e.g. "Fort Bend MUD 5" vs "Fort Bend ESD 5").
+ */
+export function hasDistrictKindConflict(
+  districtName: string,
+  districtKind: string | null,
+  unitName: string,
+): boolean {
+  const left = `${districtName} ${districtKind ?? ''}`;
+  const leftIsEsd = EMERGENCY_KIND_RE.test(left);
+  const rightIsEsd = EMERGENCY_KIND_RE.test(unitName);
+  const leftIsUtil = UTILITY_OR_WATER_KIND_RE.test(left);
+  const rightIsUtil = UTILITY_OR_WATER_KIND_RE.test(unitName);
+  if (leftIsEsd && rightIsUtil && !rightIsEsd) return true;
+  if (rightIsEsd && leftIsUtil && !leftIsEsd) return true;
+  return false;
+}
+
+const TRAILING_COUNTY_QUALIFIER_RE =
+  /\s+of\s+[a-z][a-z' -]{1,50}?(?:\s+(?:and|&)\s+[a-z][a-z' -]{1,40}?)?\s+(?:counties|county|co\.?)\s*$/iu;
+
+const BARE_KIND_AND_NUMBER_RE =
+  /^(?:municipal utility district|water control and improvement district|fresh water supply district|special utility district|utility district|emergency services district|drainage district|levee improvement district|water district|fire district|hospital district|library district|metropolitan district)(?:\s+\d+[a-z]?)?$/u;
+
+/**
+ * Strips a trailing county qualifier ("of X County", "of X and Y Counties", "of X Co") for
+ * pass-4 matching, returning empty string when only a generic district kind and number remain.
+ */
+export function districtCountySuffixKey(name: string): string {
+  const withoutParens = name.replace(/\s*\([^)]*\)\s*/gu, ' ').trim();
+  const stripped = withoutParens.replace(TRAILING_COUNTY_QUALIFIER_RE, '').trim();
+  const key = districtNameKey(stripped);
+  if (key === '' || BARE_KIND_AND_NUMBER_RE.test(key)) return '';
+  return key;
+}
+
+const SD_SOURCE_PRIORITY: Readonly<Record<SdSource, number>> = {
+  'tx-district-site': 3,
+  'tx-district-directory': 2,
+  'tx-spdpid': 1,
+  'co-dola': 1,
+};
+
+type BoardFreshness = {
+  readonly source: SdSource;
+  readonly priority: number;
+  readonly maxAsOf: string;
+  readonly reportYear: number;
+  readonly holderCount: number;
+  readonly districtId: string;
+};
+
+function compareBoardFreshness(a: BoardFreshness, b: BoardFreshness): number {
+  // Own district pages always win over shared directories and state filings.
+  if ((a.source === 'tx-district-site') !== (b.source === 'tx-district-site')) {
+    return a.source === 'tx-district-site' ? -1 : 1;
+  }
+  // Prefer the board with the newest explicit as_of date (between sources and duplicate filings).
+  if (a.maxAsOf !== b.maxAsOf) {
+    if (a.maxAsOf === '') return 1;
+    if (b.maxAsOf === '') return -1;
+    return a.maxAsOf > b.maxAsOf ? -1 : 1;
+  }
+  if (a.reportYear !== b.reportYear) return b.reportYear - a.reportYear;
+  if (a.priority !== b.priority) return b.priority - a.priority;
+  if (a.holderCount !== b.holderCount) return b.holderCount - a.holderCount;
+  return a.districtId < b.districtId ? -1 : a.districtId > b.districtId ? 1 : 0;
+}
+
+function countiesAreCompatible(a: readonly string[] | null, b: readonly string[] | null): boolean {
+  if (a === null || b === null || a.length === 0 || b.length === 0) return true;
+  const setA = new Set(a);
+  return b.some((code) => setA.has(code));
+}
+
 function isTxPlaceholderFilingFresh(asOf: string, today: string): boolean {
   if (asOf > today) return false;
   const ageMs = Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${asOf}T00:00:00.000Z`);
@@ -1484,17 +1875,27 @@ export function districtRef(source: SdSource, districtId: string): string {
 }
 
 /**
- * The unit of each district: the one special-district unit whose name key equals the district's
- * and, when both name counties, whose county is one of the district's. A unit two districts both
- * claim is placed for neither.
+ * The unit of each district: checks explicit Texas alias pairs first, then exact name key,
+ * fallback key, token bag, and county-suffix-stripped key, always enforcing county agreement and
+ * refusing cross-kind (utility vs emergency services) matches. When multiple compatible districts
+ * claim the same verified unit (duplicate filings or multi-source TX boards), selects the single
+ * newest/highest-precedence board instead of dropping both; incompatible county claims remain
+ * ambiguous.
  */
 function placeDistricts(
   districts: readonly SdDistrict[],
   units: readonly SdUnit[],
-): { readonly placed: Map<string, string>; readonly reasons: Map<string, SdUnmatchedReason> } {
+  holders: readonly SdHolderRow[] = [],
+): {
+  readonly placed: Map<string, string>;
+  readonly reasons: Map<string, SdUnmatchedReason>;
+  readonly multiClaimResolved: number;
+} {
+  const unitByKey = new Map(units.map((u) => [u.key, u]));
   const byKey = new Map<string, SdUnit[]>();
   const byFallback = new Map<string, SdUnit[]>();
   const byBag = new Map<string, SdUnit[]>();
+  const bySuffix = new Map<string, SdUnit[]>();
   for (const unit of units) {
     const key = districtNameKey(unit.name);
     byKey.set(key, [...(byKey.get(key) ?? []), unit]);
@@ -1506,15 +1907,76 @@ function placeDistricts(
     if (bagKey !== '') {
       byBag.set(bagKey, [...(byBag.get(bagKey) ?? []), unit]);
     }
+    const suffixKey = districtCountySuffixKey(unit.name);
+    if (suffixKey !== '') {
+      bySuffix.set(suffixKey, [...(bySuffix.get(suffixKey) ?? []), unit]);
+    }
   }
+  const districtByRef = new Map(districts.map((d) => [districtRef(d.source, d.district_id), d]));
+  const freshnessByRef = new Map<string, BoardFreshness>();
+  const holdersByRef = new Map<string, SdHolderRow[]>();
+  for (const h of holders) {
+    const ref = districtRef(h.source, h.district_id);
+    const list = holdersByRef.get(ref) ?? [];
+    list.push(h);
+    holdersByRef.set(ref, list);
+  }
+  for (const d of districts) {
+    const ref = districtRef(d.source, d.district_id);
+    const rows = holdersByRef.get(ref) ?? [];
+    let maxAsOf = '';
+    for (const r of rows) {
+      if (r.as_of && r.as_of > maxAsOf) maxAsOf = r.as_of;
+    }
+    freshnessByRef.set(ref, {
+      source: d.source,
+      priority: SD_SOURCE_PRIORITY[d.source],
+      maxAsOf,
+      reportYear: d.report_year ?? 0,
+      holderCount: rows.length,
+      districtId: d.district_id,
+    });
+  }
+
   const placed = new Map<string, string>();
   const reasons = new Map<string, SdUnmatchedReason>();
   const claims = new Map<string, string[]>();
   const touchedUnits = new Set<string>();
-  const unmatchedForFallback: SdDistrict[] = [];
+  const unmatchedForPrimary: SdDistrict[] = [];
+
+  // Pass 0: verified explicit Texas state-file-name -> Census unit-key aliases.
   for (const district of districts) {
     const ref = districtRef(district.source, district.district_id);
-    const named = byKey.get(districtNameKey(district.name)) ?? [];
+    if (district.state === 'TX') {
+      const aliasList = TX_ALIAS_INDEX.get(districtNameKey(district.name)) ?? [];
+      const counties = new Set(district.county_geoids ?? []);
+      const fitUnits = aliasList
+        .filter((a) => counties.size === 0 || counties.has(a.countyGeoid))
+        .map((a) => unitByKey.get(a.unitKey))
+        .filter(
+          (u): u is SdUnit =>
+            u !== undefined &&
+            !hasDistrictKindConflict(district.name, district.kind, u.name) &&
+            (counties.size === 0 || u.countyGeoid === null || counties.has(u.countyGeoid)),
+        );
+      const uniqueUnits = [...new Map(fitUnits.map((u) => [u.key, u])).values()];
+      if (uniqueUnits.length === 1 && uniqueUnits[0] !== undefined) {
+        const only = uniqueUnits[0];
+        placed.set(ref, only.key);
+        touchedUnits.add(only.key);
+        claims.set(only.key, [...(claims.get(only.key) ?? []), ref]);
+        continue;
+      }
+    }
+    unmatchedForPrimary.push(district);
+  }
+
+  const unmatchedForFallback: SdDistrict[] = [];
+  for (const district of unmatchedForPrimary) {
+    const ref = districtRef(district.source, district.district_id);
+    const named = (byKey.get(districtNameKey(district.name)) ?? []).filter(
+      (unit) => !hasDistrictKindConflict(district.name, district.kind, unit.name),
+    );
     // A statewide district (null) or one whose source names no county is placed by name alone.
     const counties = new Set(district.county_geoids ?? []);
     const fit =
@@ -1540,7 +2002,9 @@ function placeDistricts(
   for (const district of unmatchedForFallback) {
     const ref = districtRef(district.source, district.district_id);
     const fallbackKey = districtFallbackKey(district.name);
-    const named = fallbackKey === '' ? [] : (byFallback.get(fallbackKey) ?? []);
+    const named = (fallbackKey === '' ? [] : (byFallback.get(fallbackKey) ?? [])).filter(
+      (unit) => !hasDistrictKindConflict(district.name, district.kind, unit.name),
+    );
     const counties = new Set(district.county_geoids ?? []);
     const fit =
       counties.size === 0
@@ -1561,15 +2025,20 @@ function placeDistricts(
   // Third pass: order-independent token-bag matching (e.g. "MUD No. 5 of Harris County" ↔
   // "Harris County MUD No. 5") strictly within verified counties on untouched units.
   const bagClaims = new Map<string, string[]>();
+  const bagTouched = new Set<string>(fallbackTouched);
+  const unmatchedForSuffix: SdDistrict[] = [];
   for (const district of unmatchedForBag) {
     const ref = districtRef(district.source, district.district_id);
     const bagKey = districtTokenBag(district.name);
-    const named = bagKey === '' ? [] : (byBag.get(bagKey) ?? []);
+    const named = (bagKey === '' ? [] : (byBag.get(bagKey) ?? [])).filter(
+      (unit) => !hasDistrictKindConflict(district.name, district.kind, unit.name),
+    );
     const counties = new Set(district.county_geoids ?? []);
     const fit =
       counties.size === 0
         ? named
         : named.filter((unit) => unit.countyGeoid === null || counties.has(unit.countyGeoid));
+    for (const unit of fit) bagTouched.add(unit.key);
     const [only] = fit;
     if (fit.length === 1 && only !== undefined && !fallbackTouched.has(only.key)) {
       placed.set(ref, only.key);
@@ -1577,19 +2046,97 @@ function placeDistricts(
       bagClaims.set(only.key, [...(bagClaims.get(only.key) ?? []), ref]);
     } else if (fit.length > 1) {
       reasons.set(ref, 'ambiguous_unit');
+    } else if (fit.length === 0) {
+      unmatchedForSuffix.push(district);
     }
   }
-  for (const map of [claims, fallbackClaims, bagClaims]) {
-    for (const refs of map.values()) {
-      if (refs.length > 1) {
+  // Fourth pass: drop a trailing county qualifier ("of X County", "of X and Y Counties",
+  // "of X Co") on either side, only when the unit is untouched, one unit fits, the county
+  // explicitly agrees, and the stripped name is more than a generic kind and number.
+  const suffixClaims = new Map<string, string[]>();
+  for (const district of unmatchedForSuffix) {
+    const ref = districtRef(district.source, district.district_id);
+    const counties = new Set(district.county_geoids ?? []);
+    if (counties.size === 0) continue;
+    const suffixKey = districtCountySuffixKey(district.name);
+    if (suffixKey === '') continue;
+    const named = (bySuffix.get(suffixKey) ?? []).filter(
+      (unit) =>
+        unit.countyGeoid !== null &&
+        counties.has(unit.countyGeoid) &&
+        !hasDistrictKindConflict(district.name, district.kind, unit.name),
+    );
+    const [only] = named;
+    if (named.length === 1 && only !== undefined && !bagTouched.has(only.key)) {
+      placed.set(ref, only.key);
+      reasons.delete(ref);
+      suffixClaims.set(only.key, [...(suffixClaims.get(only.key) ?? []), ref]);
+    } else if (named.length > 1) {
+      reasons.set(ref, 'ambiguous_unit');
+    }
+  }
+
+  let multiClaimResolved = 0;
+  for (const map of [claims, fallbackClaims, bagClaims, suffixClaims]) {
+    for (const [unitKey, refs] of map) {
+      if (refs.length <= 1) continue;
+      const unit = unitByKey.get(unitKey);
+      const claimingDistricts = refs
+        .map((r) => districtByRef.get(r))
+        .filter((d): d is SdDistrict => d !== undefined);
+      // Resolve competing claims ONLY when the unit has a verified county AND every claiming TX
+      // district explicitly names a compatible county containing that unit's county (preventing a
+      // county-less or cross-county namesake from ever collapsing an ambiguous unit).
+      const unitCounty = unit?.countyGeoid ?? null;
+      let compatible =
+        unitCounty !== null &&
+        claimingDistricts.every(
+          (d) =>
+            d.state === 'TX' &&
+            d.county_geoids !== null &&
+            d.county_geoids.length > 0 &&
+            d.county_geoids.includes(unitCounty),
+        );
+      if (compatible) {
+        for (let i = 0; i < claimingDistricts.length && compatible; i += 1) {
+          for (let j = i + 1; j < claimingDistricts.length; j += 1) {
+            if (
+              !countiesAreCompatible(
+                claimingDistricts[i]?.county_geoids ?? null,
+                claimingDistricts[j]?.county_geoids ?? null,
+              )
+            ) {
+              compatible = false;
+              break;
+            }
+          }
+        }
+      }
+      if (!compatible) {
         for (const ref of refs) {
           placed.delete(ref);
           reasons.set(ref, 'ambiguous_unit');
         }
+        continue;
+      }
+      // Same verified TX unit claimed by duplicate registrations or multiple sources:
+      // keep only the single newest / highest-precedence board (never merge two boards).
+      const ranked = [...refs].sort((a, b) => {
+        const fa = freshnessByRef.get(a);
+        const fb = freshnessByRef.get(b);
+        if (fa === undefined || fb === undefined) return a < b ? -1 : 1;
+        return compareBoardFreshness(fa, fb);
+      });
+      const winner = ranked[0];
+      multiClaimResolved += 1;
+      for (const ref of ranked.slice(1)) {
+        if (ref !== winner) {
+          placed.delete(ref);
+        }
       }
     }
   }
-  return { placed, reasons };
+  return { placed, reasons, multiClaimResolved };
 }
 
 function isStale(holder: SdHolderRow, today: string): SdUnmatchedReason | null {
@@ -1629,7 +2176,12 @@ export function linkSdHolders(input: {
   readonly today: string;
 }): SdLinkResult {
   const counts: Counts = {};
-  const { placed, reasons } = placeDistricts(input.districts, input.units);
+  const { placed, reasons, multiClaimResolved } = placeDistricts(
+    input.districts,
+    input.units,
+    input.holders,
+  );
+  if (multiClaimResolved > 0) bump(counts, 'units_multi_claim_resolved', multiClaimResolved);
   const officesOf = new Map<string, SdOffice[]>();
   const counties = new Map<string, Set<string>>();
   for (const unit of input.units) {
@@ -1729,7 +2281,7 @@ export function linkSdHolders(input: {
     } else if (match.inventory === 'placeholder') {
       const asOf = holder.as_of;
       const canSeatTxPlaceholder =
-        holder.source === 'tx-spdpid' &&
+        TX_SD_SOURCES.has(holder.source) &&
         holder.selection !== 'appointed' &&
         offices.length === 1 &&
         (match.label === null || match.jurisdictionDistrictLabel === true) &&

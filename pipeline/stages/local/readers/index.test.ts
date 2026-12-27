@@ -1151,6 +1151,11 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-tcole-constables',
     'tx-tml-municipal-officials',
     'tx-tea-school-boards',
+    'tx-district-directory',
+    'tx-williamson-districts',
+    'tx-dallas-tax-districts',
+    'tx-montgomery-tax-districts',
+    'tx-census-district-sites',
   ],
   UT: [
     'ut-ltgov-county-websites',

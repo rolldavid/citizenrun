@@ -1,0 +1,1291 @@
+// Texas county tax-office governing-body readers and verified Census-address district sites:
+// 1. Williamson County Tax Office (`tx-williamson-districts`): open water district boards only
+//    (10 open boards; excludes all 11 appointed ESDs and MUD 17).
+// 2. Dallas County Tax Office (`tx-dallas-tax-districts`): yearly governing-body PDFs for special
+//    districts (flood control and water districts).
+// 3. Montgomery County Tax Office (`tx-montgomery-tax-districts`): AcroForm PDF fields
+//    (`Member NameRow1`..`Row5`) via `unpdf` annotations for open water districts.
+// 4. Verified Census-address own district board pages (`tx-census-district-sites`), explicitly
+//    excluding Woodside MUD 1 (whose Census URL points to The Woodlands MUD 1 in Montgomery County)
+//    and excluding held/spam/stale pages.
+//
+// Strict data quality & privacy gates:
+// - Streams PDFs/HTML in memory (`transientStream: true`) and drops all phones, emails, and
+//   mailing/street addresses before constructing any `DirectoryRow`.
+// - Leaves out ended terms, vacant rows, and appointed/excluded boards.
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import { extractText, getDocumentProxy } from 'unpdf';
+import type { RunContext } from '../../lib/runner.ts';
+import { resolveTxDistrictTermEnd } from '../sd-rosters.ts';
+import { parseTxDirectoryBoardHtml } from './tx-district-directories.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  hasUnsafeComma,
+  holderName,
+  readFailure,
+  withoutContact,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+
+export const SOURCE_IDS = [
+  'tx-williamson-districts',
+  'tx-dallas-tax-districts',
+  'tx-montgomery-tax-districts',
+  'tx-census-district-sites',
+] as const;
+
+const MAX_BYTES = 10_000_000;
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// 1. Williamson County Tax Office (`tx-williamson-districts`)
+
+export const TX_WILLIAMSON_TAX_INDEX_URL = 'https://tax.wilcotx.gov/';
+export const TX_WILLIAMSON_DEFAULT_PDF_URL =
+  'https://tax.wilcotx.gov/Portals/0/2026%20Taxing%20Units%20Governing%20Body.pdf';
+
+export const TX_WILLIAMSON_DISTRICTS: DirectorySource = {
+  key: SOURCE_IDS[0],
+  state: 'TX',
+  name: 'Williamson County Tax Office — Taxing Units Governing Body List',
+  publisher: 'Williamson County Tax Assessor-Collector',
+  url: TX_WILLIAMSON_TAX_INDEX_URL,
+  hosts: ['tax.wilcotx.gov'],
+  form: 'pdf',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: TX_WILLIAMSON_TAX_INDEX_URL,
+    sentence:
+      'Public Texas Tax Code § 26.16(d-1)(2) list of governing body members published by the Williamson County Tax Office.',
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role'],
+  notes:
+    'Reads only the 10 verified open water district boards from the Williamson County Tax Office governing-body PDF so it never overwrites district own pages. Excludes all 11 appointed ESDs and strips all phones and emails.',
+};
+
+/**
+ * The 10 verified open elected water district boards in Williamson County (`open_today === yes`).
+ * Maps normalized PDF district name -> canonical Census unit name + key.
+ * All 11 Williamson County ESDs (appointed under Tex. Health & Safety Code § 775.034) and
+ * MUD #17 (mismatched board mailboxes) are excluded.
+ */
+export const TX_WILLIAMSON_OPEN_BOARDS: Readonly<
+  Record<string, { readonly unitName: string; readonly unitKey: string }>
+> = Object.freeze({
+  'atlas ranch mud': {
+    unitName: 'Atlas Ranch Municipal Utility District',
+    unitKey: 'census:253115',
+  },
+  'lower bushy creek wc&id': {
+    unitName: 'Lower Brushy Creek Water Control and Improvement District',
+    unitKey: 'census:218595',
+  },
+  'lower brushy creek wc&id': {
+    unitName: 'Lower Brushy Creek Water Control and Improvement District',
+    unitKey: 'census:218595',
+  },
+  'parkside on the river mud #2': {
+    unitName: 'Parkside on the River Municipal Utility District 2',
+    unitKey: 'census:253216',
+  },
+  'parkside on the river mud #3': {
+    unitName: 'Parkside on the River Municipal Utility District 3',
+    unitKey: 'census:253217',
+  },
+  'shell road mud': { unitName: 'Shell Road Municipal Utility District', unitKey: 'census:250927' },
+  'williamson county mud #19d': {
+    unitName: 'Williamson County Municipal Utility District 19D',
+    unitKey: 'census:253244',
+  },
+  'williamson county mud #35': {
+    unitName: 'Williamson County Municipal Utility District 35',
+    unitKey: 'census:253247',
+  },
+  'williamson county mud #39': {
+    unitName: 'Williamson County Municipal Utility District 39',
+    unitKey: 'census:253249',
+  },
+  'williamson county mud #46': {
+    unitName: 'Williamson County Municipal Utility District 46',
+    unitKey: 'census:252904',
+  },
+  'woodside mud': { unitName: 'Woodside Mud 1', unitKey: 'census:253252' },
+  'woodside mud 1': { unitName: 'Woodside Mud 1', unitKey: 'census:253252' },
+});
+
+const WILLIAMSON_ESD_RE = /\b(?:esd|emergency\s+services?\s+district)\b/iu;
+const WILLIAMSON_ROLE_RE =
+  /^(President|Vice[\s-]*President|Secretary|Assistant\s+Secretary|Asst\.?\s*Secretary|Treasurer|Assistant\s+Treasurer|Director|Chair(?:man|person|woman)?|Vice[\s-]*Chair(?:man|person|woman)?)\b[:\s-]*(.*)$/iu;
+const CONTACT_STRIP_RE =
+  /(?:\S+@\S+|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\bP\.?\s*O\.?\s*Box\b.*$|\b\d{1,5}\s+[A-Za-z0-9 .]+(?:St|Ave|Blvd|Dr|Rd|Ln|Way|Ct|Pkwy|Hwy)\b.*$)/giu;
+
+/** Discovers the newest Governing Body PDF link on `https://tax.wilcotx.gov/`. */
+export function discoverTxWilliamsonPdfUrl(
+  html: string,
+  baseUrl = TX_WILLIAMSON_TAX_INDEX_URL,
+): string | null {
+  const $ = load(html);
+  const candidates: { readonly year: number; readonly url: string }[] = [];
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    const text = words($(el).text());
+    if (!/\.pdf(?:\?|$)/iu.test(href)) return;
+    if (!/governing\s*body/iu.test(`${href} ${text}`)) return;
+    try {
+      const resolved = new URL(href, baseUrl).toString();
+      const yearMatch = /\b(20\d{2})\b/u.exec(`${resolved} ${text}`);
+      candidates.push({ year: yearMatch ? Number(yearMatch[1]) : 0, url: resolved });
+    } catch {
+      // ignore malformed links
+    }
+  });
+  candidates.sort((a, b) => b.year - a.year || byteOrder(a.url, b.url));
+  return candidates[0]?.url ?? null;
+}
+
+function normalizeWilliamsonKey(raw: string): string {
+  return words(raw)
+    .toLowerCase()
+    .replace(/\bmunicipal\s+utility\s+district\b/gu, 'mud')
+    .replace(/\bwater\s+control\s+(?:and|&)\s+improvement\s+district\b/gu, 'wc&id')
+    .replace(/\bno\.?\s*(\d+[a-z]?)\b/gu, '#$1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Parses extracted text from the Williamson County Taxing Units Governing Body PDF into PII-free
+ * `DirectoryRow` entries for the 10 verified open water districts only.
+ */
+export function parseTxWilliamsonPdfText(
+  pdfText: string,
+  opts: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    /** Minimum total boards expected in the full county PDF (set lower in unit fixtures). */
+    readonly minBoardsParsed?: number;
+  },
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly totalBoardsParsed: number;
+  readonly droppedContact: number;
+  readonly belowBoardFloor: boolean;
+  readonly unread: readonly string[];
+} {
+  if (!IsoDateSchema.safeParse(opts.readOn).success) {
+    return { rows: [], totalBoardsParsed: 0, droppedContact: 0, belowBoardFloor: true, unread: [] };
+  }
+  const lines = pdfText
+    .split(/\r?\n/u)
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  // Group into per-unit sections: a district heading line followed by officer lines starting at President/Chair.
+  type Section = {
+    readonly unitRaw: string;
+    readonly members: { readonly role: string; readonly name: string }[];
+  };
+  const sections: Section[] = [];
+  let currentUnit: string | null = null;
+  let currentMembers: { readonly role: string; readonly name: string }[] = [];
+
+  const flush = (): void => {
+    if (currentUnit !== null && currentMembers.length > 0) {
+      sections.push({ unitRaw: currentUnit, members: currentMembers });
+    }
+    currentMembers = [];
+  };
+
+  for (const line of lines) {
+    const cleanedLine = words(line.replace(CONTACT_STRIP_RE, ' '));
+    if (cleanedLine === '') continue;
+
+    const roleMatch = WILLIAMSON_ROLE_RE.exec(cleanedLine);
+    if (roleMatch !== null) {
+      const role = words(roleMatch[1] ?? '');
+      const rest = words(roleMatch[2] ?? '').replace(/^[-–:,\s]+|[-–:,\s]+$/gu, '');
+      if (rest !== '' && !/^vacan/iu.test(rest) && currentUnit !== null) {
+        currentMembers.push({ role, name: rest });
+      }
+      continue;
+    }
+
+    // Check if the line names a taxing unit / special district heading.
+    if (
+      /\b(?:MUD|WC&?ID|WSID|ESD|Municipal\s+Utility|Water\s+Control|Emergency\s+Services|Limited\s+District|Watershed)\b/iu.test(
+        cleanedLine,
+      ) &&
+      !/^(?:Taxing\s+Units|Governing\s+Body|Page\s+\d)/iu.test(cleanedLine)
+    ) {
+      flush();
+      currentUnit = cleanedLine;
+    }
+  }
+  flush();
+
+  const minBoards = opts.minBoardsParsed ?? 90;
+  const belowBoardFloor = sections.length < minBoards;
+  if (belowBoardFloor) {
+    return {
+      rows: [],
+      totalBoardsParsed: sections.length,
+      droppedContact: 0,
+      belowBoardFloor: true,
+      unread: [],
+    };
+  }
+
+  const rawRows: DirectoryRow[] = [];
+  const unread: string[] = [];
+
+  for (const section of sections) {
+    if (WILLIAMSON_ESD_RE.test(section.unitRaw)) continue;
+    const normKey = normalizeWilliamsonKey(section.unitRaw);
+    const openTarget = TX_WILLIAMSON_OPEN_BOARDS[normKey];
+    if (openTarget === undefined) continue;
+
+    const seen = new Set<string>();
+    for (const member of section.members) {
+      if (looksPersonal(member.name)) continue;
+      const holder = holderName(member.name);
+      if (
+        holder === null ||
+        holder.first === null ||
+        holder.last === null ||
+        hasUnsafeComma(member.name, holder)
+      ) {
+        unread.push(`${openTarget.unitName} | ${member.name}`);
+        continue;
+      }
+      const dedup = `${openTarget.unitKey}|${holder.full.toLowerCase()}`;
+      if (seen.has(dedup)) continue;
+      seen.add(dedup);
+
+      rawRows.push(
+        directoryRow({
+          directory: TX_WILLIAMSON_DISTRICTS.key,
+          unit: {
+            state: 'TX',
+            name: openTarget.unitName,
+            kind: 'special_district',
+            county: 'Williamson County',
+          },
+          officeTitle: 'Board of Directors',
+          bodyName: `${openTarget.unitName} Board of Directors`,
+          holder,
+          role: member.role,
+          sourceUrl: opts.sourceUrl,
+          quote: words(`${section.unitRaw} | ${member.role} | ${holder.full}`),
+          readOn: opts.readOn,
+          asOf: opts.readOn,
+        }),
+      );
+    }
+  }
+
+  rawRows.sort(
+    (a, b) =>
+      byteOrder(a.unit.name, b.unit.name) || byteOrder(a.holder?.full ?? '', b.holder?.full ?? ''),
+  );
+  const clean = cleanRows(rawRows);
+  return {
+    rows: clean.rows,
+    totalBoardsParsed: sections.length,
+    droppedContact: clean.droppedContact,
+    belowBoardFloor: false,
+    unread: withoutContact(unread),
+  };
+}
+
+async function streamBytes(
+  ctx: Pick<RunContext, 'fetcher'>,
+  url: string,
+): Promise<
+  | { readonly kind: 'ok'; readonly bytes: Uint8Array; readonly finalUrl: string }
+  | { readonly kind: 'fail'; readonly read: DirectoryRead; readonly directory?: string }
+> {
+  const chunks: Uint8Array[] = [];
+  const streamed = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'TX',
+      maxBytes: MAX_BYTES,
+      transientStream: true,
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (streamed.kind !== 'streamed') {
+    return {
+      kind: 'fail',
+      read: readFailure(TX_WILLIAMSON_DISTRICTS.key, failureOf(url, streamed)),
+    };
+  }
+  if (streamed.aborted || streamed.status !== 200) {
+    return {
+      kind: 'fail',
+      read: { kind: 'fetch_error', directory: TX_WILLIAMSON_DISTRICTS.key, url: streamed.finalUrl },
+    };
+  }
+  return { kind: 'ok', bytes: new Uint8Array(Buffer.concat(chunks)), finalUrl: streamed.finalUrl };
+}
+
+export async function readTxWilliamsonDistricts(
+  ctx: Pick<RunContext, 'fetcher' | 'today'>,
+): Promise<DirectoryRead> {
+  const directory = TX_WILLIAMSON_DISTRICTS.key;
+  const indexRes = await streamBytes(ctx, TX_WILLIAMSON_TAX_INDEX_URL);
+  const pdfUrl =
+    indexRes.kind === 'ok'
+      ? (discoverTxWilliamsonPdfUrl(
+          Buffer.from(indexRes.bytes).toString('utf8'),
+          indexRes.finalUrl,
+        ) ?? TX_WILLIAMSON_DEFAULT_PDF_URL)
+      : TX_WILLIAMSON_DEFAULT_PDF_URL;
+
+  const pdfRes = await streamBytes(ctx, pdfUrl);
+  if (pdfRes.kind !== 'ok') {
+    return { ...pdfRes.read, directory };
+  }
+  let text = '';
+  try {
+    const extracted = await extractText(pdfRes.bytes, { mergePages: true });
+    text = Array.isArray(extracted.text) ? extracted.text.join('\n') : extracted.text;
+  } catch {
+    return { kind: 'format', directory, url: pdfRes.finalUrl };
+  }
+  const parsed = parseTxWilliamsonPdfText(text, {
+    sourceUrl: pdfRes.finalUrl,
+    readOn: ctx.today,
+  });
+  if (parsed.belowBoardFloor) {
+    return { kind: 'format', directory, url: pdfRes.finalUrl };
+  }
+  return {
+    kind: 'ok',
+    directory,
+    rows: parsed.rows,
+    counts: countsOf(parsed.rows, 1, parsed.droppedContact, parsed.unread.length),
+    refused: [],
+    failed: [],
+    unreadLines: parsed.unread,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// 2. Dallas County Tax Office (`tx-dallas-tax-districts`)
+
+export const TX_DALLAS_TAX_INDEX_URL =
+  'https://www.dallascounty.org/departments/tax/truth-taxation.php';
+
+export const TX_DALLAS_TAX_DISTRICTS: DirectorySource = {
+  key: SOURCE_IDS[1],
+  state: 'TX',
+  name: 'Dallas County Tax Office — Governing Body PDFs (Special Districts)',
+  publisher: 'Dallas County Tax Office',
+  url: TX_DALLAS_TAX_INDEX_URL,
+  hosts: ['www.dallascounty.org'],
+  form: 'pdf',
+  cadence: 'monthly',
+  terms: {
+    decision: 'allow',
+    url: 'https://www.dallascounty.org/about-us/privacy-policy/',
+    sentence:
+      'Public Texas Tax Code § 26.16 governing body information PDFs published by the Dallas County Tax Office.',
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role'],
+  notes:
+    'Reads special-district governing-body PDFs (flood control and water districts) from the Dallas County Tax Office truth-in-taxation page. Strips all phone and email columns.',
+};
+
+const DALLAS_SPECIAL_DISTRICT_RE =
+  /\b(?:flood\s+control|utility\s+district|water\s+(?:control|district|improvement)|levee\s+improvement|mud|fwsd|wcid|fcd)\b/iu;
+const DALLAS_NON_DISTRICT_RE =
+  /\b(?:city\s+of|town\s+of|isd\b|school\s+district|county\s+of\s+dallas|dallas\s+county\s+college|parkland|hospital)\b/iu;
+
+export type DallasDistrictPdfLink = {
+  readonly districtName: string;
+  readonly url: string;
+  readonly year: number;
+};
+
+/** Discovers current-year special-district governing-body PDF links on the Dallas County index page. */
+export function discoverTxDallasDistrictPdfLinks(
+  html: string,
+  opts: { readonly baseUrl?: string; readonly year?: number } = {},
+): readonly DallasDistrictPdfLink[] {
+  const baseUrl = opts.baseUrl ?? TX_DALLAS_TAX_INDEX_URL;
+  const targetYear = opts.year ?? 2026;
+  const yearSegment = `/${String(targetYear)}/`;
+  const $ = load(html);
+  const seen = new Set<string>();
+  const out: DallasDistrictPdfLink[] = [];
+
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (!/\.pdf(?:\?|$)/iu.test(href) || !href.includes(yearSegment)) return;
+    const label = words($(el).text());
+    const combined = `${label} ${decodeURIComponent(href)}`;
+    if (!DALLAS_SPECIAL_DISTRICT_RE.test(combined) || DALLAS_NON_DISTRICT_RE.test(combined)) return;
+    try {
+      const url = new URL(href, baseUrl).toString();
+      if (seen.has(url)) return;
+      seen.add(url);
+      const districtName =
+        label !== '' && !/^pdf|download|view|governing\s+body$/iu.test(label)
+          ? label.replace(/\s*[-–]\s*20\d{2}.*$/u, '').trim()
+          : words(
+              decodeURIComponent(url.split('/').pop() ?? '')
+                .replace(/\.pdf.*$/iu, '')
+                .replace(/[_-]+/gu, ' '),
+            );
+      if (districtName === '' || looksPersonal(districtName)) return;
+      out.push({ districtName, url, year: targetYear });
+    } catch {
+      // ignore invalid URLs
+    }
+  });
+
+  out.sort((a, b) => byteOrder(a.districtName, b.districtName) || byteOrder(a.url, b.url));
+  return out;
+}
+
+const DALLAS_MEMBER_LINE_RE =
+  /^(?:(President|Vice[\s-]*President|Secretary|Assistant\s+Secretary|Treasurer|Director|Board\s+Member|Chair(?:man|person|woman)?|Vice[\s-]*Chair)\s*[:\-–|]\s*)?([A-Z][a-zA-Z.'’"-]+(?:\s+[A-Z][a-zA-Z.'’"-]+){1,4})(?:\s*[,|\-–]\s*(President|Vice[\s-]*President|Secretary|Assistant\s+Secretary|Treasurer|Director|Board\s+Member|Chair(?:man|person|woman)?|Vice[\s-]*Chair))?$/u;
+
+/** Parses names and optional officer roles from a Dallas County governing-body text PDF. */
+export function parseTxDallasDistrictPdfText(
+  pdfText: string,
+  opts: {
+    readonly districtName: string;
+    readonly sourceUrl: string;
+    readonly readOn: string;
+  },
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+  readonly unread: readonly string[];
+} {
+  if (!IsoDateSchema.safeParse(opts.readOn).success) {
+    return { rows: [], droppedContact: 0, unread: [] };
+  }
+  const lines = pdfText
+    .split(/\r?\n/u)
+    .map((l) => words(l.replace(CONTACT_STRIP_RE, ' ')))
+    .filter((l) => l !== '');
+
+  const rawRows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+
+  for (const line of lines) {
+    if (
+      /^(?:governing\s+body|name\s+of|taxing\s+unit|dallas\s+county|phone|email|mailing|address|website|member\s+name|position|title|contact)/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+    const match = DALLAS_MEMBER_LINE_RE.exec(line);
+    if (match === null) continue;
+    const role = words(match[1] ?? match[3] ?? '') || null;
+    const rawName = words(match[2] ?? '');
+    if (
+      rawName === '' ||
+      /^vacan/iu.test(rawName) ||
+      /\b(?:district|county|texas|board|governing|body|flood|water|utility|control|levee|dallas|authority)\b/iu.test(
+        rawName,
+      ) ||
+      looksPersonal(rawName)
+    ) {
+      continue;
+    }
+    const holder = holderName(rawName);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(rawName, holder)
+    ) {
+      unread.push(`${opts.districtName} | ${rawName}`);
+      continue;
+    }
+    const dedup = holder.full.toLowerCase();
+    if (seen.has(dedup)) continue;
+    seen.add(dedup);
+
+    rawRows.push(
+      directoryRow({
+        directory: TX_DALLAS_TAX_DISTRICTS.key,
+        unit: {
+          state: 'TX',
+          name: opts.districtName,
+          kind: 'special_district',
+          county: 'Dallas County',
+        },
+        officeTitle: 'Board of Directors',
+        bodyName: `${opts.districtName} Board of Directors`,
+        holder,
+        role,
+        sourceUrl: opts.sourceUrl,
+        quote: words([opts.districtName, ...(role ? [role] : []), holder.full].join(' | ')),
+        readOn: opts.readOn,
+        asOf: opts.readOn,
+      }),
+    );
+  }
+
+  rawRows.sort((a, b) => byteOrder(a.holder?.full ?? '', b.holder?.full ?? ''));
+  const clean = cleanRows(rawRows);
+  return { rows: clean.rows, droppedContact: clean.droppedContact, unread: withoutContact(unread) };
+}
+
+export async function readTxDallasTaxDistricts(
+  ctx: Pick<RunContext, 'fetcher' | 'today'>,
+): Promise<DirectoryRead> {
+  const directory = TX_DALLAS_TAX_DISTRICTS.key;
+  const indexRes = await streamBytes(ctx, TX_DALLAS_TAX_INDEX_URL);
+  if (indexRes.kind !== 'ok') return { ...indexRes.read, directory };
+
+  const year = Number(ctx.today.slice(0, 4));
+  const links = discoverTxDallasDistrictPdfLinks(Buffer.from(indexRes.bytes).toString('utf8'), {
+    baseUrl: indexRes.finalUrl,
+    year,
+  });
+  if (links.length === 0) {
+    return { kind: 'format', directory, url: indexRes.finalUrl };
+  }
+
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const link of links) {
+    const pdfRes = await streamBytes(ctx, link.url);
+    if (pdfRes.kind !== 'ok') {
+      if (pdfRes.read.kind === 'refused') refused.push(pdfRes.read.url);
+      else failed.push(link.url);
+      continue;
+    }
+    try {
+      const extracted = await extractText(pdfRes.bytes, { mergePages: true });
+      const text = Array.isArray(extracted.text) ? extracted.text.join('\n') : extracted.text;
+      documents += 1;
+      const parsed = parseTxDallasDistrictPdfText(text, {
+        districtName: link.districtName,
+        sourceUrl: pdfRes.finalUrl,
+        readOn: ctx.today,
+      });
+      allRows.push(...parsed.rows);
+      droppedContact += parsed.droppedContact;
+      unreadLines.push(...parsed.unread);
+    } catch {
+      failed.push(pdfRes.finalUrl);
+    }
+  }
+
+  if (documents === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? TX_DALLAS_TAX_INDEX_URL,
+        status: null,
+      };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? TX_DALLAS_TAX_INDEX_URL };
+  }
+
+  const clean = cleanRows(allRows);
+  return {
+    kind: 'ok',
+    directory,
+    rows: clean.rows,
+    counts: countsOf(
+      clean.rows,
+      documents,
+      droppedContact + clean.droppedContact,
+      unreadLines.length,
+    ),
+    refused,
+    failed,
+    unreadLines: withoutContact(unreadLines),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// 3. Montgomery County Tax Office PDF Forms (`tx-montgomery-tax-districts`)
+
+export const TX_MONTGOMERY_TAX_INDEX_URL = 'https://www.mctotx.org/tax_rate_history/index.php';
+
+export const TX_MONTGOMERY_TAX_DISTRICTS: DirectorySource = {
+  key: SOURCE_IDS[2],
+  state: 'TX',
+  name: 'Montgomery County Tax Office — Governing Body Information PDF Forms',
+  publisher: 'Montgomery County Tax Assessor-Collector',
+  url: TX_MONTGOMERY_TAX_INDEX_URL,
+  hosts: ['www.mctotx.org'],
+  form: 'pdf',
+  cadence: 'monthly',
+  terms: {
+    decision: 'allow',
+    url: TX_MONTGOMERY_TAX_INDEX_URL,
+    sentence:
+      'Public Texas Tax Code § 26.16 yearly Governing Body Information PDF forms published by the Montgomery County Tax Office.',
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder'],
+  notes:
+    'Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts. Discards all contact/email/phone/address fields.',
+};
+
+export type MontgomeryOpenDistrictFile = {
+  readonly tceqDistrictNumber: string;
+  readonly name: string;
+  readonly url: string;
+};
+
+/** Open Montgomery County water districts from the 2026 Governing Body Information form list. */
+export const TX_MONTGOMERY_OPEN_DISTRICTS: readonly MontgomeryOpenDistrictFile[] = Object.freeze([
+  {
+    tceqDistrictNumber: '5861313',
+    name: 'Montgomery County WCID 205',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20WCID%20205%20-%202026%20Governing%20Body%20Information.pdf?t=202607291028060',
+  },
+  {
+    tceqDistrictNumber: '5858814',
+    name: 'Audubon MUD 1',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Audubon%20MUD%201%20-%202026%20Governing%20Body%20Information.pdf?t=202607290928410',
+  },
+  {
+    tceqDistrictNumber: '5857557',
+    name: 'Audubon MUD 3',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Audubon%20MUD%203%20-%202026%20Governing%20Body%20Information.pdf?t=202607290929020',
+  },
+  {
+    tceqDistrictNumber: '3035750',
+    name: 'Firefly MUD 1',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Firefly%20MUD%201%20-%202026%20Governing%20Body%20Information.pdf?t=202611241230000',
+  },
+  {
+    tceqDistrictNumber: '3035875',
+    name: 'Firefly MUD 2',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Firefly%20MUD%202%20-%202026%20Governing%20Body%20Information.pdf?t=202611241232310',
+  },
+  {
+    tceqDistrictNumber: '5857980',
+    name: 'Montgomery County MUD 38',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%2038%20-%202026%20Governing%20Body%20Information.pdf?t=202611241655220',
+  },
+  {
+    tceqDistrictNumber: '5860040',
+    name: 'Montgomery County MUD 125',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20125%20-%202026%20Governing%20Body%20Information.pdf?t=202607291003190',
+  },
+  {
+    tceqDistrictNumber: '5863862',
+    name: 'Montgomery County MUD 128B',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Mont%20MUD%20128B_Governing%20Body%20information.pdf?t=202611231603360',
+  },
+  {
+    tceqDistrictNumber: '5862635',
+    name: 'Montgomery County MUD 129',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20129%20-%202026%20Governing%20Body%20information.pdf?t=202607291004140',
+  },
+  {
+    tceqDistrictNumber: '5858018',
+    name: 'Montgomery County MUD 136',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20136%20-%202026%20Governing%20Body%20information.pdf?t=202607291004500',
+  },
+  {
+    tceqDistrictNumber: '5857554',
+    name: 'Montgomery County MUD 152A',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20152A%20-%202026%20Governing%20Body%20Information.pdf?t=202607291009310',
+  },
+  {
+    tceqDistrictNumber: '5857556',
+    name: 'Montgomery County MUD 152B',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20152B%20-%202026%20Governing%20Body%20Information.pdf?t=202607291009540',
+  },
+  {
+    tceqDistrictNumber: '5857561',
+    name: 'Montgomery County MUD 152C',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20152C%20-%202026%20Governing%20Body%20Information.pdf?t=202607291010070',
+  },
+  {
+    tceqDistrictNumber: '9000015',
+    name: 'Montgomery County MUD 155',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20155%20-%202026%20Governing%20Body%20information.pdf?t=202607291010370',
+  },
+  {
+    tceqDistrictNumber: '9000005',
+    name: 'Montgomery County MUD 159',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20159%20-%202026%20Governing%20Body%20Information.pdf?t=202611241235310',
+  },
+  {
+    tceqDistrictNumber: '5857682',
+    name: 'Montgomery County MUD 177',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20177%20-%202026%20Governing%20Body%20Information.pdf?t=202611241724240',
+  },
+  {
+    tceqDistrictNumber: '5857706',
+    name: 'Montgomery County MUD 183',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20183%20-%202026%20Governing%20Body%20Information.pdf?t=202607291014350',
+  },
+  {
+    tceqDistrictNumber: '5857709',
+    name: 'Montgomery County MUD 187',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20187%20-%202026%20Governing%20Body%20Information.pdf?t=202607291015080',
+  },
+  {
+    tceqDistrictNumber: '5855798',
+    name: 'Montgomery County MUD 189',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20189%20-%202026%20Governing%20Body%20Information.pdf?t=202607291015220',
+  },
+  {
+    tceqDistrictNumber: '5857770',
+    name: 'Montgomery County MUD 191',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20191%20-%202026%20Governing%20Body%20Information.pdf?t=202607291016030',
+  },
+  {
+    tceqDistrictNumber: '9000051',
+    name: 'Montgomery County MUD 193',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20193%20-%202026%20Governing%20Body%20Information.pdf?t=202611241236430',
+  },
+  {
+    tceqDistrictNumber: '5857786',
+    name: 'Montgomery County MUD 196',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20196%20-%202026%20Governing%20Body%20Information.pdf?t=202607291016170',
+  },
+  {
+    tceqDistrictNumber: '5857793',
+    name: 'Montgomery County MUD 201',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20201%20-%202026%20Governing%20Body%20Information.pdf?t=202607291016590',
+  },
+  {
+    tceqDistrictNumber: '9000039',
+    name: 'Montgomery County MUD 202A',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20202A%20-%202026%20Governing%20Body%20information.pdf?t=202607291017050',
+  },
+  {
+    tceqDistrictNumber: '9000040',
+    name: 'Montgomery County MUD 202B',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20202B%20-%202026%20Governing%20Body%20information.pdf?t=202607291017120',
+  },
+  {
+    tceqDistrictNumber: '5857788',
+    name: 'Montgomery County MUD 209',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20209%20-%202026%20Governing%20Body%20Information.pdf?t=202607291017450',
+  },
+  {
+    tceqDistrictNumber: '5857795',
+    name: 'Montgomery County MUD 210',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Mont%20MUD%20210_Governing%20Body%20information.pdf?t=202611191112250',
+  },
+  {
+    tceqDistrictNumber: '5857798',
+    name: 'Montgomery County MUD 213',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Mont%20MUD%20213_Governing%20Body%20information.pdf?t=202611191114010',
+  },
+  {
+    tceqDistrictNumber: '9000033',
+    name: 'Montgomery County MUD 219',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20219%20-%202026%20Governing%20Body%20information.pdf?t=202607291018310',
+  },
+  {
+    tceqDistrictNumber: '5857808',
+    name: 'Montgomery County MUD 220',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20220%20-%202026%20Governing%20Body%20information.pdf?t=202607291018390',
+  },
+  {
+    tceqDistrictNumber: '5857838',
+    name: 'Montgomery County MUD 238',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20238%20-%202026%20Governing%20Body%20Information.pdf?t=202611241240410',
+  },
+  {
+    tceqDistrictNumber: '9000074',
+    name: 'Montgomery County MUD 249',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20249%20-%202026%20Governing%20Body%20Information.pdf?t=202611241241410',
+  },
+  {
+    tceqDistrictNumber: '5857875',
+    name: 'Montgomery County MUD 251',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Mont%20MUD%20251_Governing%20Body%20information.pdf?t=202611191115170',
+  },
+  {
+    tceqDistrictNumber: '5857888',
+    name: 'Montgomery County MUD 252',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20252%20-%202026%20Governing%20Body%20Information.pdf?t=202611241700580',
+  },
+  {
+    tceqDistrictNumber: '5857897',
+    name: 'Montgomery County MUD 261',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/MC%20MUD%20261%20-%202026%20Governing%20Body%20Information.pdf?t=202611241242340',
+  },
+  {
+    tceqDistrictNumber: '7323000',
+    name: 'Roman Forest PUD 4',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/707%20-%20Roman%20Forest%20PUD%204%20-%202026%20Governing%20Body%20Information.pdf?t=202610051249540',
+  },
+  {
+    tceqDistrictNumber: '7591800',
+    name: 'Spring Creek UD',
+    url: 'https://www.mctotx.org/Document%20Center/Property/Tax%20Rate%20Information/Tax%20Rate%20Notices%20&%20Worksheets/Governing%20Body%20Information/2026/Spring%20Creek%20UD%20-%202026%20Governing%20Body%20Information.pdf?t=202607291044330',
+  },
+]);
+
+const FORM_NAME_FIELD_RE = /member|name/iu;
+const FORM_EXCLUDE_FIELD_RE = /title|mail|phone|address|unit|contact|fax|zip|city|state|office/iu;
+
+/**
+ * Parses AcroForm field name/value pairs extracted from a Montgomery County Governing Body
+ * Information PDF (e.g. `Member NameRow1`..`Member NameRow5`) into PII-free `DirectoryRow` rows.
+ */
+export function parseTxMontgomeryPdfFormFields(
+  fields: Readonly<Record<string, string>>,
+  opts: {
+    readonly districtName: string;
+    readonly tceqDistrictNumber: string;
+    readonly sourceUrl: string;
+    readonly readOn: string;
+  },
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+  readonly unread: readonly string[];
+} {
+  if (!IsoDateSchema.safeParse(opts.readOn).success) {
+    return { rows: [], droppedContact: 0, unread: [] };
+  }
+  const rawRows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+
+  const keys = Object.keys(fields).sort(byteOrder);
+  for (const fieldName of keys) {
+    if (!FORM_NAME_FIELD_RE.test(fieldName) || FORM_EXCLUDE_FIELD_RE.test(fieldName)) continue;
+    const rawValue = words((fields[fieldName] ?? '').replace(CONTACT_STRIP_RE, ' '));
+    if (rawValue === '' || /^vacan|^n\/?a$|^none$/iu.test(rawValue) || looksPersonal(rawValue)) {
+      continue;
+    }
+    const holder = holderName(rawValue);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(rawValue, holder)
+    ) {
+      unread.push(`${opts.districtName} | ${rawValue}`);
+      continue;
+    }
+    const dedup = holder.full.toLowerCase();
+    if (seen.has(dedup)) continue;
+    seen.add(dedup);
+
+    rawRows.push(
+      directoryRow({
+        directory: TX_MONTGOMERY_TAX_DISTRICTS.key,
+        unit: {
+          state: 'TX',
+          name: opts.districtName,
+          kind: 'special_district',
+          county: 'Montgomery County',
+        },
+        officeTitle: 'Board of Directors',
+        bodyName: `${opts.districtName} Board of Directors`,
+        holder,
+        sourceUrl: opts.sourceUrl,
+        quote: words(
+          `${opts.districtName} (TCEQ ${opts.tceqDistrictNumber}) | ${fieldName} | ${holder.full}`,
+        ),
+        readOn: opts.readOn,
+        asOf: opts.readOn,
+      }),
+    );
+  }
+
+  const clean = cleanRows(rawRows);
+  return { rows: clean.rows, droppedContact: clean.droppedContact, unread: withoutContact(unread) };
+}
+
+/** Extracts non-empty AcroForm field values from a PDF buffer using `unpdf` annotations. */
+export async function extractPdfAcroFormFields(bytes: Uint8Array): Promise<Record<string, string>> {
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+  const fields: Record<string, string> = {};
+  for (let n = 1; n <= pdf.numPages; n += 1) {
+    const page = await pdf.getPage(n);
+    const annotations = (await page.getAnnotations()) as readonly {
+      readonly fieldName?: unknown;
+      readonly fieldValue?: unknown;
+    }[];
+    for (const ann of annotations) {
+      if (
+        typeof ann.fieldName === 'string' &&
+        ann.fieldName.trim() !== '' &&
+        typeof ann.fieldValue === 'string' &&
+        ann.fieldValue.trim() !== ''
+      ) {
+        fields[ann.fieldName] = ann.fieldValue.trim();
+      }
+    }
+  }
+  return fields;
+}
+
+export async function readTxMontgomeryTaxDistricts(
+  ctx: Pick<RunContext, 'fetcher' | 'today'>,
+  targets: readonly MontgomeryOpenDistrictFile[] = TX_MONTGOMERY_OPEN_DISTRICTS,
+): Promise<DirectoryRead> {
+  const directory = TX_MONTGOMERY_TAX_DISTRICTS.key;
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const target of targets) {
+    const pdfRes = await streamBytes(ctx, target.url);
+    if (pdfRes.kind !== 'ok') {
+      if (pdfRes.read.kind === 'refused') refused.push(pdfRes.read.url);
+      else failed.push(target.url);
+      continue;
+    }
+    try {
+      const fields = await extractPdfAcroFormFields(pdfRes.bytes);
+      documents += 1;
+      const parsed = parseTxMontgomeryPdfFormFields(fields, {
+        districtName: target.name,
+        tceqDistrictNumber: target.tceqDistrictNumber,
+        sourceUrl: pdfRes.finalUrl,
+        readOn: ctx.today,
+      });
+      allRows.push(...parsed.rows);
+      droppedContact += parsed.droppedContact;
+      unreadLines.push(...parsed.unread);
+    } catch {
+      failed.push(pdfRes.finalUrl);
+    }
+  }
+
+  if (documents === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? TX_MONTGOMERY_TAX_INDEX_URL,
+        status: null,
+      };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? TX_MONTGOMERY_TAX_INDEX_URL };
+  }
+
+  const clean = cleanRows(allRows);
+  return {
+    kind: 'ok',
+    directory,
+    rows: clean.rows,
+    counts: countsOf(
+      clean.rows,
+      documents,
+      droppedContact + clean.droppedContact,
+      unreadLines.length,
+    ),
+    refused,
+    failed,
+    unreadLines: withoutContact(unreadLines),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// 4. Verified Texas Census-Address Own District Sites (`tx-census-district-sites`)
+
+export type TxCensusDistrictSiteTarget = {
+  readonly unitName: string;
+  readonly unitKey: string;
+  readonly county: string;
+  readonly seats: number;
+  readonly url: string;
+  readonly officeTitle: string;
+};
+
+/**
+ * Verified open Texas district sites discovered from Census unit web addresses.
+ * Explicitly EXCLUDES Woodside MUD 1 (`census:253252`, `woodlandswater.org/mud-1/`, which belongs
+ * to The Woodlands MUD 1 in Montgomery County — Woodside MUD 1 is read from the Williamson County
+ * Tax Office list instead), plus all HOLD / DO NOT USE pages (Orange County WCID 1, East Texas
+ * MUD, Angelina-Nacogdoches WCID 1, Medina FWSD 5, Tom Green WCID 1, Nueces WCID 4).
+ */
+export const EXCLUDED_TX_CENSUS_DISTRICT_SITES: ReadonlySet<string> = new Set([
+  'census:253252', // Woodside MUD 1: URL belongs to The Woodlands MUD 1 in Montgomery County
+  'census:158189', // Orange County WCID 1: page carries injected spam
+  'census:135707', // East Texas MUD of Smith County: undated
+  'census:113749', // Angelina-Nacogdoches WCID 1: undated
+  'census:253193', // Medina County FWSD 5: URL belongs to a water supply corporation
+  'census:158311', // Tom Green County WCID 1: page from 2013
+  'census:135677', // Nueces County WCID 4: expired 2022/2024 terms
+]);
+
+export const TX_CENSUS_OPEN_DISTRICT_SITES: readonly TxCensusDistrictSiteTarget[] = Object.freeze([
+  {
+    unitName: 'Lake Placid Wcid 1',
+    unitKey: 'census:250891',
+    county: 'Guadalupe County',
+    seats: 5,
+    url: 'https://lakeplacidwcid1.com/board-of-directors',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Bridgestone Mud',
+    unitKey: 'census:157772',
+    county: 'Harris County',
+    seats: 5,
+    url: 'https://bridgestonemud.com/board-and-consultants/',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Brazoria County Mud 43',
+    unitKey: 'census:237189',
+    county: 'Brazoria County',
+    seats: 5,
+    url: 'https://www.bcmud43.org/transparency/',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Dallas County Park Cities Municipal Utility District',
+    unitKey: 'census:113810',
+    county: 'Dallas County',
+    seats: 5,
+    url: 'https://parkcitieswater.com/board-staff/',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Brazoria County Drainage District 5',
+    unitKey: 'census:157176',
+    county: 'Brazoria County',
+    seats: 3,
+    url: 'https://bcdd5.com/board-members/',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Wimberley Village Library District',
+    unitKey: 'census:216715',
+    county: 'Hays County',
+    seats: 5,
+    url: 'https://wimberleylibrary.org/district/',
+    officeTitle: 'Board of Trustees',
+  },
+  {
+    unitName: 'Forest Hill Library District',
+    unitKey: 'census:216703',
+    county: 'Tarrant County',
+    seats: 5,
+    url: 'https://www.foresthilllibrary.org/board-of-trustees',
+    officeTitle: 'Board of Trustees',
+  },
+]);
+
+export const TX_CENSUS_DISTRICT_SITES: DirectorySource = {
+  key: SOURCE_IDS[3],
+  state: 'TX',
+  name: 'Texas Open Special Districts — Verified Own Board Pages',
+  publisher: 'Texas Special-Purpose Districts',
+  url: 'https://bridgestonemud.com/board-and-consultants/',
+  hosts: [
+    'lakeplacidwcid1.com',
+    'bridgestonemud.com',
+    'www.bcmud43.org',
+    'parkcitieswater.com',
+    'bcdd5.com',
+    'wimberleylibrary.org',
+    'www.foresthilllibrary.org',
+  ],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: 'https://bridgestonemud.com/board-and-consultants/',
+    sentence:
+      'Public Texas special-district official board pages naming current elected directors and trustees.',
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role', 'termEnd'],
+  notes:
+    'Reads verified open Texas special-district board pages discovered from Census unit web addresses, explicitly excluding Woodside MUD 1 and all held/stale/mismatched sites.',
+};
+
+/** Parses one verified Texas special-district own board page into PII-free `DirectoryRow` records. */
+export function parseTxDistrictBoardPageHtml(
+  html: string,
+  target: TxCensusDistrictSiteTarget,
+  opts: { readonly sourceUrl: string; readonly readOn: string },
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+  readonly unread: readonly string[];
+} {
+  if (
+    !IsoDateSchema.safeParse(opts.readOn).success ||
+    EXCLUDED_TX_CENSUS_DISTRICT_SITES.has(target.unitKey)
+  ) {
+    return { rows: [], droppedContact: 0, unread: [] };
+  }
+  const parsed = parseTxDirectoryBoardHtml(html);
+  if (parsed === null || parsed.temporary) {
+    return { rows: [], droppedContact: 0, unread: [] };
+  }
+  const rawRows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+
+  for (const member of parsed.board) {
+    if (member.name === 'VACANT') continue;
+    // Drop ended terms (whole day, month, or year).
+    if (member.term !== null) {
+      if (/^\d{4}-\d{2}-\d{2}$/u.test(member.term) && member.term <= opts.readOn) continue;
+      if (/^\d{4}-\d{2}$/u.test(member.term)) {
+        const resolved = resolveTxDistrictTermEnd(member.term);
+        if (resolved !== null ? resolved <= opts.readOn : member.term < opts.readOn.slice(0, 7)) {
+          continue;
+        }
+      }
+      if (/^\d{4}$/u.test(member.term) && member.term <= opts.readOn.slice(0, 4)) continue;
+    }
+    if (looksPersonal(member.name)) continue;
+    const holder = holderName(member.name);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(member.name, holder)
+    ) {
+      unread.push(`${target.unitName} | ${member.name}`);
+      continue;
+    }
+    const dedup = holder.full.toLowerCase();
+    if (seen.has(dedup)) continue;
+    seen.add(dedup);
+
+    const resolvedTerm =
+      member.term === null
+        ? null
+        : /^\d{4}-\d{2}-\d{2}$/u.test(member.term)
+          ? member.term
+          : /^\d{4}-\d{2}$/u.test(member.term)
+            ? (resolveTxDistrictTermEnd(member.term) ?? member.term)
+            : null;
+
+    rawRows.push(
+      directoryRow({
+        directory: TX_CENSUS_DISTRICT_SITES.key,
+        unit: {
+          state: 'TX',
+          name: target.unitName,
+          kind: 'special_district',
+          county: target.county,
+        },
+        officeTitle: target.officeTitle,
+        bodyName: `${target.unitName} ${target.officeTitle}`,
+        holder,
+        role: member.role,
+        termEnd: resolvedTerm,
+        bodySize: target.seats,
+        bodyPage: opts.sourceUrl,
+        sourceUrl: opts.sourceUrl,
+        quote: words(
+          [
+            target.unitName,
+            holder.full,
+            ...(member.role ? [member.role] : []),
+            ...(member.term ? [`Term: ${member.term}`] : []),
+          ].join(' | '),
+        ),
+        readOn: opts.readOn,
+        asOf: opts.readOn,
+      }),
+    );
+  }
+
+  rawRows.sort((a, b) => byteOrder(a.holder?.full ?? '', b.holder?.full ?? ''));
+  const clean = cleanRows(rawRows);
+  return { rows: clean.rows, droppedContact: clean.droppedContact, unread: withoutContact(unread) };
+}
+
+export async function readTxCensusDistrictSites(
+  ctx: Pick<RunContext, 'fetcher' | 'today'>,
+  targets: readonly TxCensusDistrictSiteTarget[] = TX_CENSUS_OPEN_DISTRICT_SITES,
+): Promise<DirectoryRead> {
+  const directory = TX_CENSUS_DISTRICT_SITES.key;
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const target of targets) {
+    if (EXCLUDED_TX_CENSUS_DISTRICT_SITES.has(target.unitKey)) continue;
+    const res = await streamBytes(ctx, target.url);
+    if (res.kind !== 'ok') {
+      if (res.read.kind === 'refused') refused.push(res.read.url);
+      else failed.push(target.url);
+      continue;
+    }
+    documents += 1;
+    const parsed = parseTxDistrictBoardPageHtml(Buffer.from(res.bytes).toString('utf8'), target, {
+      sourceUrl: res.finalUrl,
+      readOn: ctx.today,
+    });
+    allRows.push(...parsed.rows);
+    droppedContact += parsed.droppedContact;
+    unreadLines.push(...parsed.unread);
+  }
+
+  if (documents === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? TX_CENSUS_DISTRICT_SITES.url,
+        status: null,
+      };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? TX_CENSUS_DISTRICT_SITES.url };
+  }
+
+  const clean = cleanRows(allRows);
+  return {
+    kind: 'ok',
+    directory,
+    rows: clean.rows,
+    counts: countsOf(
+      clean.rows,
+      documents,
+      droppedContact + clean.droppedContact,
+      unreadLines.length,
+    ),
+    refused,
+    failed,
+    unreadLines: withoutContact(unreadLines),
+  };
+}
