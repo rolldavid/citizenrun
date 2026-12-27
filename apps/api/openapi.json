@@ -39597,7 +39597,7 @@
         },
         "responses": {
           "200": {
-            "description": "The viewer's share of the same thing from the last 7 days, or the answer to a repeat of this request.",
+            "description": "The viewer's earlier share of the same thing, or the answer to a repeat of this request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39607,7 +39607,7 @@
             }
           },
           "201": {
-            "description": "The share, live, or processing while its note is screened; it may have replaced an earlier one.",
+            "description": "The share, live, or processing while its note is screened; it may have replaced the earlier one it names.",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,14 +1,16 @@
 import { posts } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import type { CreateShareBody, CreateShareResponse } from '@citizenrun/shared';
+import type { CreateShareBody, CreateShareResponse, SharedThing } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { normalizeSocialText } from '../moderation/normalize-text.ts';
 import { requireSwitch } from '../moderation/switches.ts';
 import { checkClientId } from '../posts/client-id.ts';
 import { insertRepostRow, ownView } from '../posts/repost.ts';
 import type { RepostWrite } from '../posts/repost.ts';
 import { earlierShare } from './earlier-share.ts';
+import type { EarlierShare } from './earlier-share.ts';
 import type { SharedRead } from './load-shared.ts';
 import { readShare } from './read-share.ts';
 
@@ -18,11 +20,33 @@ import { readShare } from './read-share.ts';
 
 export type CreateShareResult = CreateShareResponse & { stored: boolean };
 
-/** The author's repeat of a request that was already answered; 409 for an id that names anything else. */
+/** Whether the body names the thing this share is about, under any key it has had. */
+async function sameThing(
+  deps: Deps,
+  viewerId: string,
+  body: CreateShareBody,
+  shared: SharedThing | null,
+  now: Date,
+): Promise<boolean> {
+  if (shared === null || shared.type !== body.type) {
+    return false;
+  }
+  if (shared.key === body.key) {
+    return true;
+  }
+  const read = await readShare(deps, viewerId, { type: body.type, key: body.key }, now);
+  return read?.thing.key === shared.key;
+}
+
+/**
+ * The author's repeat of a request that was already answered: `existing` when it brings other words,
+ * so that they are not taken for stored. 409 for an id that names anything else.
+ */
 async function repeated(
   deps: Deps,
   viewerId: string,
   id: string,
+  body: CreateShareBody,
   now: Date,
 ): Promise<CreateShareResult | null> {
   // index: posts primary key
@@ -36,7 +60,32 @@ async function repeated(
   if (row.authorId !== viewerId || (row.kind !== 'share' && row.sharedOfficeId === null)) {
     throw new ApiError('id_conflict');
   }
-  return { outcome: 'created', stored: false, post: await ownView(deps, viewerId, id, now) };
+  const post = await ownView(deps, viewerId, id, now);
+  if (!(await sameThing(deps, viewerId, body, post.shared ?? null, now))) {
+    throw new ApiError('id_conflict');
+  }
+  const words = normalizeSocialText(body.note ?? null);
+  return {
+    outcome: words === post.caption ? 'created' : 'existing',
+    replaceable: false,
+    stored: false,
+    post,
+  };
+}
+
+/** The earlier share as it stands; nothing is stored or taken away. */
+async function existing(
+  deps: Deps,
+  viewerId: string,
+  earlier: EarlierShare,
+  now: Date,
+): Promise<CreateShareResult> {
+  return {
+    outcome: 'existing',
+    replaceable: earlier.replaceable,
+    stored: false,
+    post: await ownView(deps, viewerId, earlier.postId, now),
+  };
 }
 
 /** What the row stores; an office keeps the row every client knows (E-POST-09). */
@@ -68,7 +117,7 @@ export async function createShare(
   const viewerId = viewer.userId;
   // 1. The id, and a repeat answered before any switch or limit.
   const id = checkClientId(body.id, now);
-  const repeat = await repeated(deps, viewerId, id, now);
+  const repeat = await repeated(deps, viewerId, id, body, now);
   if (repeat !== null) {
     return repeat;
   }
@@ -82,11 +131,15 @@ export async function createShare(
   if (read.refusal !== null) {
     throw new ApiError('shared_item_unavailable');
   }
-  // 4. The same thing again: the earlier share for 7 days, then this one in its place.
+  // 4. The same thing again: the earlier share stands, unless it is older than 7 days and the person
+  //    was shown it and chose to replace it. Any other id is refused, whatever it names.
   const earlier = await earlierShare(deps, viewerId, read.thing, now);
-  if (earlier !== null && !earlier.replaceable) {
-    const post = await ownView(deps, viewerId, earlier.postId, now);
-    return { outcome: 'existing', stored: false, post };
+  const replaces = body.replaces ?? null;
+  if (replaces !== null && replaces !== earlier?.postId) {
+    throw new ApiError('invalid_request', { fields: { replaces: 'not_allowed' } });
+  }
+  if (earlier !== null && (replaces === null || !earlier.replaceable)) {
+    return existing(deps, viewerId, earlier, now);
   }
   // 5. The note's gate, the daily limit and the row.
   const stored = await insertRepostRow(deps, viewer, writeOf(read), body.note ?? null, now, {
@@ -99,11 +152,11 @@ export async function createShare(
     if (raced === null) {
       throw new Error('A share that conflicted on insert is gone.');
     }
-    const post = await ownView(deps, viewerId, raced.postId, now);
-    return { outcome: 'existing', stored: false, post };
+    return existing(deps, viewerId, raced, now);
   }
   return {
     outcome: earlier === null ? 'created' : 'replaced',
+    replaceable: false,
     stored: true,
     post: await ownView(deps, viewerId, stored, now),
   };

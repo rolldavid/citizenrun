@@ -14,7 +14,8 @@ import { MAX_MERGE_HOPS } from '../civic/person-summary.ts';
 import { httpsOrNull } from '../funding/figures.ts';
 import { loadRecordChanges } from './read-changes.ts';
 import { recordSectionsOf, voteInSection } from './section-gate.ts';
-import { voteKeyOf } from './votes.ts';
+import { chooseOneRow, voteKeyOf } from './votes.ts';
+import type { LabelChoice } from './votes.ts';
 
 // The votes that shares name (D-1160), under the rules of the Record section: the same switches,
 // scopes, stages, holds and corrections decide what a share may say. A whole page of shares is read
@@ -40,12 +41,15 @@ export type ShareVoteFact =
       state: 'shown';
       option: MemberVoteOption;
       date: string;
-      body: string;
-      measure: { key: string; slug: string; identifier: string; title: string };
+      /** Null where the record names no body. */
+      body: string | null;
+      measure: { key: string; slug: string; identifier: string; title: string | null };
+      /** The topic the list of all votes shows the vote under (E-REC-16). */
+      issueId: string | null;
       motion: string;
       yesMeant: 'stopped_measure' | 'procedure' | null;
-      /** True when a yes is a yes on the measure itself. */
-      onMeasure: boolean;
+      /** True when the vote is known to have been on a motion or an amendment, not on the measure. */
+      onMotion: boolean;
       result: string | null;
       sourceUrl: string | null;
       checkedAt: Date;
@@ -59,6 +63,7 @@ type VoteDbRow = {
   voter_key: string;
   option: MemberVoteOption;
   named: boolean;
+  roll_call_id: string;
   roll_call_key: string;
   body_id: string;
   body_name: string;
@@ -77,9 +82,15 @@ type VoteDbRow = {
   identifier: string;
   title: string;
   titled: boolean;
-  /** The first topic that lists the measure; null where none does. */
-  issue_id: string | null;
 };
+
+/** The kinds whose yes is no yes on the measure itself. An unknown kind says nothing either way. */
+const MOTION_KINDS: ReadonlySet<RollCallKind> = new Set<RollCallKind>([
+  'procedure',
+  'special_rule',
+  'amendment',
+  'killing',
+]);
 
 type ParsedRef = { key: string; personId: string | null; rollCallKey: string; personKey: string };
 
@@ -95,7 +106,7 @@ function parseRef(ref: ShareVoteRef): ParsedRef | null {
  */
 async function readVotes(tx: Db | Tx, refs: readonly ParsedRef[]): Promise<VoteDbRow[]> {
   // index: people_pkey, people_source_key_key, roll_calls_source_key_key, member_votes primary key,
-  // record_bodies_pkey, measures_pkey, measure_labels_measure
+  // record_bodies_pkey, measures_pkey
   return tx.execute<VoteDbRow>(
     sql`with recursive refs as (
           select * from unnest(${sql.param(refs.map((ref) => ref.key))}::text[],
@@ -115,14 +126,11 @@ async function readVotes(tx: Db | Tx, refs: readonly ParsedRef[]): Promise<VoteD
           where c.hops < ${MAX_MERGE_HOPS}
         )
         select r.key, s.id as person_id, s.source_key as person_key, s.slug as person_slug,
-               v.voter_key, v.option, v.named, rc.source_key as roll_call_key, rc.body_id,
+               v.voter_key, v.option, v.named, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
                b.name as body_name, b.scope, b.stage, b.audit_status, rc.vote_date::text as vote_date,
                rc.kind, rc.yes_relation, rc.motion_text, rc.result, rc.source_url, rc.checked_at,
                m.source_key as measure_key, m.slug as measure_slug, m.identifier, m.title,
-               ${readableTitleSql('m')} as titled,
-               (select l.issue_id from measure_labels l join issues i on i.id = l.issue_id
-                where l.measure_id = m.id and l.status <> 'withdrawn' and l.method <> 'title_only'
-                order by i.sort, l.source_key limit 1) as issue_id
+               ${readableTitleSql('m')} as titled
         from refs r
         join chain s on s.key = r.key and s.merged_into is null
         join roll_calls rc on rc.source_key = r.roll_call_key
@@ -136,6 +144,29 @@ async function readVotes(tx: Db | Tx, refs: readonly ParsedRef[]): Promise<VoteD
         ) v on true`,
     'objects',
   );
+}
+
+/**
+ * The topic each roll call is listed under, by its id: the labels a topic lists (E-REC-02), and of
+ * them the one the list of all votes shows (chooseOneRow).
+ */
+async function topicsOf(tx: Db | Tx, rollCallIds: readonly string[]): Promise<Map<string, string>> {
+  // index: roll_calls_pkey, measure_labels_measure, measure_versions_pkey, issue_families_pkey
+  const labels = await tx.execute<LabelChoice>(
+    sql`select rc.id as "rollCallId", rc.source_key as "rollCallKey",
+               rc.vote_date::text as "voteDate", rc.measure_version_id as "votedVersionId",
+               l.issue_id as "issueId", l.id as "labelId", l.measure_version_id as "labelVersionId",
+               v.version_date::text as "labelVersionDate", v.version_code as "labelVersionCode",
+               f.sort as "familySort"
+        from roll_calls rc
+        join measure_labels l on l.measure_id = rc.measure_id
+          and l.status in ('tagged', 'audited') and l.method <> 'title_only'
+        join measure_versions v on v.id = l.measure_version_id
+        left join issue_families f on f.id = l.family_id
+        where rc.id = any(${sql.param([...new Set(rollCallIds)])}::uuid[])`,
+    'objects',
+  );
+  return new Map([...chooseOneRow(labels)].map(([id, label]) => [id, label.issueId]));
 }
 
 /**
@@ -164,6 +195,10 @@ export async function shareVoteFacts(
     ctx,
     rows.map((row) => row.person_id),
   );
+  const topics = await topicsOf(
+    tx,
+    rows.map((row) => row.roll_call_id),
+  );
   // A hold or a correction placed before a merge names the vote by the earlier person's key.
   const keysOf = (row: VoteDbRow): string[] => [
     voteKeyOf(row.roll_call_key, row.person_key),
@@ -180,7 +215,7 @@ export async function shareVoteFacts(
     const section = sections.get(row.person_id);
     // A vote is listed under its topic, or with a readable title among all votes (E-REC-16); one
     // worked out from the result is under no topic.
-    const issueId = row.named ? row.issue_id : null;
+    const issueId = row.named ? (topics.get(row.roll_call_id) ?? null) : null;
     if (
       section === undefined ||
       (issueId === null && !row.titled) ||
@@ -233,16 +268,18 @@ export async function shareVoteFacts(
       state: 'shown',
       option: override?.action === 'set' ? override.option : row.option,
       date: row.vote_date,
-      body: row.body_name,
+      body: row.body_name.trim() === '' ? null : row.body_name,
       measure: {
         key: row.measure_key,
         slug: row.measure_slug,
         identifier: row.identifier,
-        title: row.title,
+        title: row.titled ? row.title : null,
       },
+      // A label that was withdrawn since names no topic any more.
+      issueId: changes.labelOverrides.get(row.measure_key)?.action === 'withdraw' ? null : issueId,
       motion: row.motion_text,
       yesMeant,
-      onMeasure: yesMeant === null && (row.kind === 'passage' || row.kind === 'fast_track'),
+      onMotion: yesMeant !== null || MOTION_KINDS.has(row.kind),
       result: row.result.trim() === '' ? null : row.result,
       sourceUrl: httpsOrNull(row.source_url),
       checkedAt: new Date(row.checked_at),

@@ -1,3 +1,4 @@
+import { APP_PICTURES, buildSharedCard, sharedCardAlt } from '@citizenrun/cards/shared';
 import { posts } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -10,6 +11,7 @@ import {
   insertOffice,
   insertPerson,
   insertRateCounter,
+  insertRecordBodyMember,
   insertRecordHold,
   insertRecordOverride,
   insertResult,
@@ -17,6 +19,7 @@ import {
 } from '@citizenrun/db/testing';
 import {
   CreateShareResponseSchema,
+  ErrorEnvelopeSchema,
   FeedPageSchema,
   LIMITS,
   PostViewPageSchema,
@@ -53,6 +56,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+import { pageTranslator } from '../../web/public-pages/context.ts';
 
 // E-SHR-01 and E-SHR-02 (D-1160): what may be shared, what a share says as the record changes, and
 // where a share is read.
@@ -107,7 +111,7 @@ async function share(
   as: Member,
   type: ShareType,
   key: string,
-  extra: { note?: string; id?: string; status?: number } = {},
+  extra: { note?: string; id?: string; replaces?: string; status?: number } = {},
 ): Promise<CreateShareResponse> {
   const { status = 201, id = idAt(now()), ...rest } = extra;
   const response = await post(as, { id, type, key, ...rest });
@@ -264,8 +268,126 @@ describe('POST /v1/shares: what may be shared', () => {
       sharedOffice: { id: office.id },
       shared: { type: 'office', key: office.id, state: 'ok', href: `/office/${office.slug}` },
     });
+    // The app's own card draws each answer, and none as the quiet card of a thing with no facts.
+    const t = pageTranslator('Fixture');
+    const ctx = { locale: 'en', now: now() };
+    for (const { post: shown } of [vote, raised, won, person, seat]) {
+      const thing = shown.shared;
+      if (thing === null || thing === undefined) {
+        throw new Error('a share says what it is about');
+      }
+      expect(buildSharedCard(thing, t, ctx, APP_PICTURES).kind, thing.type).not.toBe('quiet');
+      expect(sharedCardAlt(thing, t, ctx), thing.type).not.toBe('');
+    }
     // Nobody is told that they were shared about.
     expect(await queuedJobs(db, 'notify.event')).toEqual([]);
+  });
+
+  it('says who the person is to the office, and where the vote was', async () => {
+    const as = await member();
+    // A member until 2025 who runs again.
+    await db.execute(sql`delete from position_claim_evidence`);
+    await db.execute(
+      sql`update member_votes set person_id = ${f.candidate.id}::uuid
+          where person_id = ${f.member.id}::uuid
+            and roll_call_id = (select id from roll_calls where source_key = ${voteKey().split('|')[0]})`,
+    );
+    await insertRecordBodyMember(db, {
+      body: { id: f.bodyId, sourceKey: f.bodyKey },
+      person: { id: f.candidate.id, sourceKey: f.candidate.key },
+      firstDay: '2023-01-03',
+      lastDay: '2025-12-31',
+      isCurrent: false,
+    });
+    const { post: vote } = await share(as, 'vote', voteKey(0, f.candidate));
+    expect(vote.shared).toMatchObject({
+      details: {
+        person: { standing: 'candidate', until: null, office: { state: 'ZZ' } },
+        vote: { issueId: f.issueId },
+      },
+    });
+    if (vote.shared?.type !== 'vote') {
+      throw new Error('not a vote');
+    }
+    expect(vote.shared.details?.person.electionDate).not.toBeNull();
+    const [body] = await db.execute<{ name: string }>(
+      sql`select name from record_bodies`,
+      'objects',
+    );
+    expect(vote.shared.details?.vote.body).toBe(body?.name);
+
+    // Somebody who left the seat is an earlier holder, with the day.
+    await db.execute(
+      sql`update officeholders set since = '2023-01-03', until = '2025-06-30'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    const shown = await preview(null, 'person', f.member.id);
+    expect(shown.shared).toMatchObject({
+      statement: { template: 'share.person_held' },
+      details: { person: { standing: 'held', until: '2025-06-30' } },
+    });
+  });
+
+  it('names the office money was raised for, which is not always the one held', async () => {
+    const as = await member();
+    const money = await funded();
+    await db.execute(sql`update money_person_cycles set office_id = null`);
+    const { post: raised } = await share(as, 'money', money.key);
+    expect(raised.shared).toMatchObject({
+      statement: { values: { cycle: 2026, level: 'federal' } },
+      details: { money: { level: 'federal', campaign: null } },
+    });
+    const sought = await insertOffice(db, { title: 'Fixture Other Seat' });
+    await db.execute(sql`update money_person_cycles set office_id = ${sought.id}::uuid`);
+    const later = await sharedOf(null, raised.id);
+    expect(later).toMatchObject({
+      state: 'ok',
+      details: { money: { campaign: { office: 'Fixture Other Seat', state: sought.state } } },
+    });
+  });
+
+  it('says that a vote was no vote on the measure only where its kind says so', async () => {
+    const as = await member();
+    const { post: vote } = await share(as, 'vote', voteKey());
+    const said: [string, string, string][] = [
+      ['passage', 'for_measure', 'share.vote'],
+      ['fast_track', 'for_measure', 'share.vote'],
+      ['nomination', 'none', 'share.vote'],
+      ['committee', 'none', 'share.vote'],
+      ['unknown', 'none', 'share.vote'],
+      ['amendment', 'none', 'share.vote_motion'],
+      ['killing', 'stopped_measure', 'share.vote_motion'],
+      ['procedure', 'none', 'share.vote_motion'],
+      ['special_rule', 'none', 'share.vote_motion'],
+    ];
+    for (const [kind, relation, template] of said) {
+      await db.execute(sql`update roll_calls set kind = ${kind}, yes_relation = ${relation},
+                             fast_track_statute = ${kind === 'fast_track' ? 'aeca_36b' : null},
+                             not_counted_reason = ${relation === 'for_measure' ? null : 'motion_kind'}
+                           where source_key = ${voteKey().split('|')[0]}`);
+      expect((await sharedOf(null, vote.id))?.statement?.template, kind).toBe(template);
+    }
+  });
+
+  it('names no topic whose label was withdrawn, and no title that only repeats the number', async () => {
+    const as = await member();
+    const [first] = f.measures;
+    if (first === undefined) {
+      throw new Error('no such measure');
+    }
+    const { post: vote } = await share(as, 'vote', voteKey());
+    await db.execute(sql`update measures set title = identifier where id = ${first.id}::uuid`);
+    expect(await sharedOf(null, vote.id)).toMatchObject({
+      details: { vote: { issueId: f.issueId, measure: { title: null } } },
+    });
+    await insertRecordOverride(db, {
+      targetType: 'measure_label',
+      targetKey: first.key,
+      measureId: first.id,
+      action: 'withdraw',
+      value: { target_type: 'measure_label', action: 'withdraw' },
+    });
+    expect(await sharedOf(null, vote.id)).toMatchObject({ details: { vote: { issueId: null } } });
   });
 
   it('refuses a key nobody made', async () => {
@@ -440,13 +562,17 @@ describe('POST /v1/shares: what may be shared', () => {
 });
 
 describe('POST /v1/shares: the same thing again', () => {
-  it('leads to the earlier share for 7 days, then replaces it', async () => {
+  it('leads to the earlier share for 7 days, then replaces it when it is named', async () => {
     const as = await member();
     const first = await share(as, 'vote', voteKey(), { note: 'First words.' });
     testApp.deps.clock.advance(7 * DAY_MS - MINUTE_MS);
     const fresh = await signInAgain(as);
     const again = await share(fresh, 'vote', voteKey(), { note: 'New words.', status: 200 });
-    expect(again).toMatchObject({ outcome: 'existing', post: { caption: 'First words.' } });
+    expect(again).toMatchObject({
+      outcome: 'existing',
+      replaceable: false,
+      post: { caption: 'First words.' },
+    });
     expect(again.post.id).toBe(first.post.id);
     expect((await preview(fresh, 'vote', voteKey())).earlier).toMatchObject({
       postId: first.post.id,
@@ -456,15 +582,88 @@ describe('POST /v1/shares: the same thing again', () => {
 
     testApp.deps.clock.advance(2 * MINUTE_MS);
     expect((await preview(fresh, 'vote', voteKey())).earlier?.replaceable).toBe(true);
-    const later = await share(fresh, 'vote', voteKey(), { note: 'New words.' });
-    expect(later).toMatchObject({ outcome: 'replaced', post: { caption: 'New words.' } });
+    // Nobody said yet that the earlier share goes, with its likes and comments.
+    const unnamed = await share(fresh, 'vote', voteKey(), { note: 'New words.', status: 200 });
+    expect(unnamed).toMatchObject({
+      outcome: 'existing',
+      replaceable: true,
+      post: { id: first.post.id, caption: 'First words.' },
+    });
+    const later = await share(fresh, 'vote', voteKey(), {
+      note: 'New words.',
+      replaces: first.post.id,
+    });
+    expect(later).toMatchObject({
+      outcome: 'replaced',
+      replaceable: false,
+      post: { caption: 'New words.' },
+    });
     expect(await postOf(fresh, first.post.id)).toBeNull();
     // Another person's share of the same thing is their own.
     expect((await share(await member(), 'vote', voteKey())).outcome).toBe('created');
     expect((await preview(null, 'vote', voteKey())).earlier).toBeNull();
   });
 
-  it('keeps one rule for offices, through either address', async () => {
+  it('replaces nothing but the share of the same thing it names', async () => {
+    const as = await member();
+    const { post: vote } = await share(as, 'vote', voteKey());
+    const { post: other } = await share(as, 'vote', voteKey(1));
+    const { post: theirs } = await share(await member(), 'vote', voteKey());
+    testApp.deps.clock.advance(8 * DAY_MS);
+    const fresh = await signInAgain(as);
+    const answers: unknown[] = [];
+    for (const replaces of [other.id, theirs.id, UNKNOWN_ID]) {
+      const response = await post(fresh, {
+        id: idAt(now()),
+        type: 'vote',
+        key: voteKey(),
+        replaces,
+      });
+      expect(response.status).toBe(400);
+      const { error } = ErrorEnvelopeSchema.parse(await response.json());
+      answers.push({ ...error, requestId: null });
+    }
+    // The answer does not say what the id is.
+    expect(answers[0]).toMatchObject({
+      code: 'invalid_request',
+      fields: { replaces: 'not_allowed' },
+    });
+    expect(answers[1]).toEqual(answers[0]);
+    expect(answers[2]).toEqual(answers[0]);
+    // A thing not shared before has nothing to replace.
+    await expectEnvelope(
+      await post(fresh, { id: idAt(now()), type: 'vote', key: voteKey(2), replaces: vote.id }),
+      'invalid_request',
+    );
+    for (const { id } of [vote, other, theirs]) {
+      expect(await postOf(fresh, id)).not.toBeNull();
+    }
+  });
+
+  it('answers a repeat with other words by the words that stand', async () => {
+    const as = await member();
+    const id = idAt(now());
+    await share(as, 'vote', voteKey(), { id, note: 'First words.' });
+    const repeat = await share(as, 'vote', voteKey(), { id, note: ' First words. ', status: 200 });
+    expect(repeat).toMatchObject({ outcome: 'created', replaceable: false });
+    for (const note of ['New words.', undefined]) {
+      const other = await share(as, 'vote', voteKey(), {
+        id,
+        status: 200,
+        ...(note === undefined ? {} : { note }),
+      });
+      expect(other).toMatchObject({
+        outcome: 'existing',
+        replaceable: false,
+        post: { id, caption: 'First words.' },
+      });
+    }
+    // The id names this thing and no other.
+    await expectEnvelope(await post(as, { id, type: 'vote', key: voteKey(1) }), 'id_conflict');
+    await expectEnvelope(await post(as, { id, type: 'person', key: f.member.id }), 'id_conflict');
+  });
+
+  it('keeps one share of an office, whichever address it is made at', async () => {
     const as = await member();
     const { office } = await decided();
     const old = await testApp.request.post(`/v1/offices/${office.id}/share`, {
@@ -481,9 +680,17 @@ describe('POST /v1/shares: the same thing again', () => {
       auth: fresh.auth,
       body: { note: 'New words.' },
     });
-    expect(response.status).toBe(201);
-    const second = PostViewSchema.parse(await response.json());
-    expect(second.caption).toBe('New words.');
+    // This address cannot name the share to replace, so the earlier one stands.
+    expect(response.status).toBe(200);
+    expect(PostViewSchema.parse(await response.json())).toMatchObject({
+      id: first.id,
+      caption: 'First words.',
+    });
+    const second = await share(fresh, 'office', office.id, {
+      note: 'New words.',
+      replaces: first.id,
+    });
+    expect(second).toMatchObject({ outcome: 'replaced', post: { caption: 'New words.' } });
     expect(await postOf(fresh, first.id)).toBeNull();
   });
 

@@ -54,6 +54,22 @@ import type { RecordSection } from './section-gate.ts';
 
 export type ShownRow = LabelledVoteRow & { labelOnVotedVersion: boolean };
 
+/** What the choice of the label a vote shows rests on. */
+export type LabelChoice = Pick<
+  LabelledVoteRow,
+  | 'rollCallId'
+  | 'rollCallKey'
+  | 'voteDate'
+  | 'votedVersionId'
+  | 'issueId'
+  | 'labelId'
+  | 'labelVersionId'
+  | 'labelVersionDate'
+  | 'labelVersionCode'
+  | 'familySort'
+>;
+type Chosen<T> = T & { labelOnVotedVersion: boolean };
+
 /** Ascending, a missing value last. */
 function nullsLast(a: number | null, b: number | null): number {
   if (a === b) {
@@ -77,12 +93,12 @@ function byteOrder(a: string, b: string): number {
 }
 
 /** The label of one version: the lowest family sort, a label with no family last. */
-function byFamily(a: LabelledVoteRow, b: LabelledVoteRow): number {
+function byFamily(a: LabelChoice, b: LabelChoice): number {
   return nullsLast(a.familySort, b.familySort) || byteOrder(a.labelId, b.labelId);
 }
 
 /** The newest labelled version first: version date descending, nulls last, then version code descending. */
-function byNewestVersion(a: LabelledVoteRow, b: LabelledVoteRow): number {
+function byNewestVersion(a: LabelChoice, b: LabelChoice): number {
   if (a.labelVersionDate !== b.labelVersionDate) {
     if (a.labelVersionDate === null) {
       return 1;
@@ -106,8 +122,8 @@ export function byNewestVote(a: { voteDate: string; rollCallKey: string }, b: ty
  * measure's newest labelled version for the issue, which carries no effect. Each issue's rows are
  * in the published order.
  */
-export function chooseRows(lines: readonly LabelledVoteRow[]): Map<string, ShownRow[]> {
-  const groups = new Map<string, LabelledVoteRow[]>();
+export function chooseRows<T extends LabelChoice>(lines: readonly T[]): Map<string, Chosen<T>[]> {
+  const groups = new Map<string, T[]>();
   for (const row of lines) {
     const key = `${row.rollCallId}|${row.issueId}`;
     const group = groups.get(key);
@@ -117,12 +133,12 @@ export function chooseRows(lines: readonly LabelledVoteRow[]): Map<string, Shown
       group.push(row);
     }
   }
-  const byIssue = new Map<string, ShownRow[]>();
+  const byIssue = new Map<string, Chosen<T>[]>();
   for (const group of groups.values()) {
     const onVoted = group.filter(
       (row) => row.votedVersionId !== null && row.labelVersionId === row.votedVersionId,
     );
-    const chosen: ShownRow | undefined =
+    const chosen: Chosen<T> | undefined =
       onVoted.length > 0
         ? [...onVoted].sort(byFamily).map((row) => ({ ...row, labelOnVotedVersion: true }))[0]
         : [...group]
@@ -552,8 +568,8 @@ export async function buildVoteRowsPage(
  * else the one of the newest labelled version. The list writes a vote once, so it picks no label a
  * topic does not show.
  */
-export function chooseOneRow(lines: readonly LabelledVoteRow[]): Map<string, ShownRow> {
-  const chosen = new Map<string, ShownRow>();
+export function chooseOneRow<T extends LabelChoice>(lines: readonly T[]): Map<string, Chosen<T>> {
+  const chosen = new Map<string, Chosen<T>>();
   for (const row of [...chooseRows(lines).values()].flat()) {
     const other = chosen.get(row.rollCallId);
     const wins =
