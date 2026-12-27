@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import {
   SOURCE,
+  inCommitteemanContestKey,
   parseInCategoryJson,
+  parseInCommitteemanOffice,
   parseInElectionDate,
   parseInEnrBundle,
   parseInExport,
+  parseInPrecinctCommitteemenCsv,
   validateInSettings,
 } from './in.ts';
 import type { InEnrCategoryDoc, InEnrSettingsDoc } from './in.ts';
@@ -446,5 +449,92 @@ describe('Indiana ENR results parser', () => {
       },
     };
     expect(() => validateInSettings(uncertified2026, '2026-11-03')).toThrow(ResultsFormatError);
+  });
+});
+
+describe('Indiana streaming primary AllOfficeResults.csv Precinct Committeeman parser', () => {
+  it('parses county spellings, typos, and prefers JurisdictionName precinct labels when distinct', () => {
+    expect(
+      parseInCommitteemanOffice(
+        'First Ward A Democratic Precinct Committeeman, Vigo County',
+        'Vigo',
+        '01-A',
+      ),
+    ).toEqual({ county: 'Vigo', precinctLabel: '01-A', altPrecinctLabel: 'First Ward A' });
+
+    expect(
+      parseInCommitteemanOffice(
+        'Aboite O Repubilcan Precinct Committeeman, Allen Count',
+        'Allen',
+        'Aboite O',
+      ),
+    ).toEqual({ county: 'Allen', precinctLabel: 'Aboite O', altPrecinctLabel: null });
+
+    expect(parseInCommitteemanOffice('Boone County Precinct Committeeman, Union 2')).toEqual({
+      county: 'Boone',
+      precinctLabel: 'Union 2',
+      altPrecinctLabel: null,
+    });
+
+    expect(
+      parseInCommitteemanOffice('592 Republican Precinct Committeeman, Allen County 1/29/2024'),
+    ).toEqual({ county: 'Allen', precinctLabel: '592', altPrecinctLabel: null });
+
+    // Omitted county with no fallback must not guess.
+    expect(parseInCommitteemanOffice('Precinct 01 Republican Precinct Committeeman')).toBeNull();
+  });
+
+  it('streams certified primary CSVs, deduplicates split-precinct rows, and rejects uncertified payloads', async () => {
+    const csv2024 = [
+      '"Election","JurisdictionName","ReportingCountyName","DataEntryJurisdictionName","DataEntryLevelName","Office","OfficeCategory","BallotOrder","NameonBallot","PoliticalParty","Winner","NumberofOfficeSeats","TotalVotes"',
+      // Non-committeeman row must be ignored without entering contest state.
+      '"2024 Primary Election","Statewide","Adams","Berne A","Precinct","US President","US President","10","Alex Sample","Republican","Yes","1","194"',
+      // Split precinct repeating rows across localities: 3 rows for one winner collapse to 1 winner with summed votes.
+      '"2024 Primary Election","Adams","Adams","Berne A","Precinct","Berne C Precinct Committeeman","Precinct Committeeman","1","Jordan Ellis","Republican","Yes","1","0"',
+      '"2024 Primary Election","Adams","Adams","Berne B","Precinct","Berne C Precinct Committeeman","Precinct Committeeman","1","Jordan Ellis","Republican","Yes","1","0"',
+      '"2024 Primary Election","Adams","Adams","Berne C","Precinct","Berne C Precinct Committeeman","Precinct Committeeman","1","Jordan Ellis","Republican","Yes","1","243"',
+      // Contested precinct: winner kept, loser excluded from winners but recorded in certifiedCandidateKeys.
+      '"2024 Primary Election","D 03","Lake","Cl 03","Precinct","D 03 Republican Precinct Committeeman, Lake County","Precinct Committeeman","1","Morgan Reed","Republican","Yes","1","0"',
+      '"2024 Primary Election","D 03","Lake","D 03","Precinct","D 03 Republican Precinct Committeeman, Lake County","Precinct Committeeman","1","Morgan Reed","Republican","Yes","1","89"',
+      '"2024 Primary Election","D 03","Lake","D 03","Precinct","D 03 Republican Precinct Committeeman, Lake County","Precinct Committeeman","2","Casey Vance","Republican","No","1","41"',
+      // Tie/zero-winner contest still enters certifiedContestKeys so a lone filer can never override it.
+      '"2024 Primary Election","Center 01","Boone","Center 01","Precinct","Precinct Committeeman Center 1","Precinct Committeeman","1","Taylor Brooks","Republican","No","1","50"',
+      // Personal contact data in ballot name is rejected.
+      '"2024 Primary Election","Center 02","Boone","Center 02","Precinct","Precinct Committeeman Center 2","Precinct Committeeman","1","bad@example.com","Republican","Yes","1","12"',
+    ].join('\n');
+
+    await expect(
+      parseInPrecinctCommitteemenCsv(csv2024, { electionDate: '2024-05-07', certified: false }),
+    ).rejects.toThrow(ResultsFormatError);
+
+    const parsed = await parseInPrecinctCommitteemenCsv(csv2024, {
+      electionDate: '2024-05-07',
+      certified: true,
+    });
+
+    expect(parsed.rowsScanned).toBe(9);
+    expect(parsed.committeemanRows).toBe(8);
+    expect(parsed.splitRowsDeduplicated).toBe(3);
+    expect(parsed.skippedPersonal).toBe(1);
+    expect(parsed.winners).toHaveLength(2);
+    expect(parsed.winners[0]).toMatchObject({
+      county: 'Adams',
+      party: 'Republican',
+      precinctLabel: 'Berne C',
+      nameOnBallot: 'Jordan Ellis',
+      totalVotes: 243,
+      sourceRows: 3,
+    });
+    expect(parsed.winners[1]).toMatchObject({
+      county: 'Lake',
+      party: 'Republican',
+      precinctLabel: 'D 03',
+      nameOnBallot: 'Morgan Reed',
+      totalVotes: 89,
+      sourceRows: 2,
+    });
+    expect(
+      parsed.certifiedContestKeys.has(inCommitteemanContestKey('Boone', 'Republican', 'Center 1')),
+    ).toBe(true);
   });
 });

@@ -14,6 +14,7 @@ import {
   ExecutiveActionIssuesFileSchema,
   FundingTopicsFileSchema,
   PartiesFileSchema,
+  PrecinctMapsSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
   REGISTER_FILES,
@@ -26,6 +27,7 @@ import {
   WaveDatesSchema,
   checkMedslOfficeMap,
   checkPowerPhrases,
+  checkPrecinctMaps,
   checkSearchSynonyms,
   hasMarker,
   loadBoundarySources,
@@ -37,7 +39,9 @@ import {
   loadMedslOfficeMap,
   loadParties,
   loadPhotoTerms,
+  loadPrecinctMaps,
   loadPrecinctRollout,
+  precinctMapForState,
   loadPowerPhrases,
   loadPowers,
   loadRegistries,
@@ -1548,6 +1552,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'medsl-office-map.yaml',
     'office-types.yaml',
     'bundle-withholds.yaml',
+    'precinct-maps.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3098,6 +3103,95 @@ describe('data/precinct-rollout.yaml', () => {
     expect([
       ...(await precinctSeatStates(join(dataDir(), 'templates'), ['CO', 'AL', 'WA'])),
     ]).toEqual(['WA']);
+  });
+});
+
+describe('data/precinct-maps.yaml', () => {
+  it('validates the committed precinct map register and verifies every dataset exists in sources.yaml', async () => {
+    const [maps, sources] = await Promise.all([loadPrecinctMaps(), loadSources()]);
+    expect(maps.length).toBeGreaterThan(0);
+    const sourceIds = new Set(sources.map((s) => s.id));
+    expect(checkPrecinctMaps(maps, sourceIds)).toEqual([]);
+    const mi = precinctMapForState(maps, 'MI');
+    expect(mi).not.toBeNull();
+    expect(mi?.state_fips).toBe('26');
+    expect(mi?.dataset).toBe('mi-sos-precincts');
+    expect(mi?.expected_count).toBe(3895);
+    expect(mi?.expected_counties).toBe(83);
+    expect(mi?.replaces_2020_vtd).toBe(true);
+    const indiana = precinctMapForState(maps, 'IN');
+    expect(indiana).not.toBeNull();
+    expect(indiana?.state_fips).toBe('18');
+    expect(indiana?.dataset).toBe('in-gio-precincts');
+    expect(indiana?.object_id_field).toBe('objectid');
+    expect(indiana?.expected_count).toBe(5121);
+    expect(indiana?.expected_counties).toBe(92);
+    expect(indiana?.replaces_2020_vtd).toBe(true);
+    expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
+  });
+
+  it('rejects mismatched state_fips, duplicate states, invalid counties, and missing pagination bounds', () => {
+    const base = {
+      state: 'IN',
+      state_fips: '18',
+      dataset: 'in-precincts',
+      edition: '2026-09-11',
+      map_year: 2026,
+      format: 'arcgis_geojson',
+      url: 'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
+      source_url: 'https://gisdata.in.gov/',
+      key_field: 'p26_stfid',
+      county_field: 'p26county',
+      county_fips_mode: '3digit',
+      label_field: 'p26',
+      expected_count: 5121,
+      expected_counties: 92,
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+    expect(() =>
+      parseYamlWith(stringify([base]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).not.toThrow();
+
+    // Wrong state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, state_fips: '26' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Duplicate state
+    expect(() =>
+      parseYamlWith(
+        stringify([base, { ...base, dataset: 'in-precincts-2' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // County not belonging to state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, expected_counties: 1, counties: ['26125'] }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Missing max_record_count for arcgis_geojson
+    const noPage = { ...base } as Record<string, unknown>;
+    delete noPage['max_record_count'];
+    expect(() =>
+      parseYamlWith(stringify([noPage]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).toThrow(DataFileError);
+
+    // Unregistered dataset id reported by checkPrecinctMaps
+    expect(checkPrecinctMaps([base as never], new Set(['mi-sos-precincts']))).toEqual([
+      '[0] (IN): dataset in-precincts is not registered in data/sources.yaml',
+    ]);
   });
 });
 

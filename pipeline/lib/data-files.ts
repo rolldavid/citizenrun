@@ -43,6 +43,19 @@ import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import {
+  PRECINCT_MAPS_FILE,
+  PrecinctMapEntrySchema,
+  PrecinctMapsSchema,
+  checkPrecinctMaps,
+  loadPrecinctMaps,
+  precinctMapForState,
+} from './data-files-precinct-maps.ts';
+import type {
+  CountyFipsMode,
+  PrecinctMapEntry,
+  PrecinctMapFormat,
+} from './data-files-precinct-maps.ts';
 import { validateTermLimitsDir } from './data-files-term-limits.ts';
 import {
   allSites,
@@ -2458,6 +2471,16 @@ export async function loadWinnerHolds(
 }
 
 export {
+  PRECINCT_MAPS_FILE,
+  PrecinctMapEntrySchema,
+  PrecinctMapsSchema,
+  checkPrecinctMaps,
+  loadPrecinctMaps,
+  precinctMapForState,
+};
+export type { CountyFipsMode, PrecinctMapEntry, PrecinctMapFormat };
+
+export {
   PARTIAL_TERM_RULES,
   SessionStartEntrySchema,
   TERM_LIMITS_DIR,
@@ -2525,6 +2548,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
+    precinctMaps: loadPrecinctMaps,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

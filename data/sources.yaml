@@ -7605,6 +7605,42 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: mi-sos-precincts
+  kind: dataset
+  name: Michigan 2026 voting precincts
+  publisher: Michigan Department of State, Bureau of Elections, and Center for Shared Solutions
+  url: https://services3.arcgis.com/dxRQUfTDNtfqZ301/arcgis/rest/services/VotingPrecinct/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=b7df95c78668407280a7dead8e26aad0
+  terms_read_on: 2026-12-27
+  basis: 'The Michigan GIS Open Data item terms state the dataset is a public record with no restrictions on use, reproduction, or distribution, provided as-is without warranty. Only precinct identifiers, labels, and polygon boundaries are used.'
+  licence_spdx: null
+  attribution: Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  notes: 'Official 2026 Voting Precincts ArcGIS FeatureServer (3,895 precincts across all 83 counties, last edited 2026-09-29, editingInfo.lastEditDate 1790715932261). Paginated GeoJSON query (maxRecordCount 2000). Replaces 2020 Census VTDs in Michigan. services3.arcgis.com/robots.txt returns 403 Invalid URL; public ArcGIS REST query endpoint serves open government boundaries.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: in-gio-precincts
+  kind: dataset
+  name: Indiana 2026 voting district boundaries
+  publisher: Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office
+  url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0
+  terms_url: https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0?f=json
+  terms_read_on: 2026-12-27
+  basis: 'The Indiana General Assembly and Indiana Geographic Information Office publish official annual voting district boundaries on IndianaMap ArcGIS REST services for public election and redistricting use. Only county FIPS, precinct identifiers, labels, and polygon boundaries are used.'
+  licence_spdx: null
+  attribution: Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  notes: 'Official 2026 Voting District Boundaries ArcGIS FeatureServer (5,121 precincts across all 92 counties, last edited 2026-09-11, editingInfo.lastEditDate 1789143936101). Paginated GeoJSON query ordered by lowercase objectid (maxRecordCount 2000), keyed by county via p26_stfid because precinct names repeat across counties. Replaces 2020 Census VTDs in Indiana.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: wa-sos
   kind: adapter
   name: Washington candidate list (VoteWA)
@@ -62791,6 +62827,34 @@
   schedule:
     {
       none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
+    }
+
+- id: in-precinct-committeemen
+  kind: crawl_host
+  name: 'Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)'
+  publisher: 'Indiana Election Division'
+  url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-27
+  basis: 'Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [enr.indianavoters.in.gov, www.in.gov]
+  certified_label: Certified=T
+  fetch_class: adapter
+  notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
+  cadence: on_publication
+  publication:
+    {
+      name: 'Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists',
+      every_days: 730,
+    }
+  schedule:
+    {
+      none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.',
     }
 
 - id: boston-roll-calls

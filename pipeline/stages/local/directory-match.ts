@@ -2027,8 +2027,8 @@ function precinctLabelTier1(raw: string): string {
     .replace(/\bmt\.?\s+/gu, 'mount ')
     .replace(/\bft\.(?=\S)/gu, 'fort ')
     .replace(/\bft\.?\s+/gu, 'fort ')
-    .replace(/\b(?:charter|civil)\s+township\b/gu, 'township')
     .replace(/\btwp\.?(?=\s|$|[,-])/gu, 'township')
+    .replace(/\b(?:charter|civil)\s+township\b/gu, 'township')
     .replace(/\bboro\.?(?=\s|$|[,-])/gu, 'borough')
     .replace(/\b(?:vlg|vil)\.?(?=\s|$|[,-])/gu, 'village')
     .replace(/\bpct\.?(?=\s|$|[,-])/gu, 'precinct')
@@ -2040,20 +2040,24 @@ function precinctLabelTier1(raw: string): string {
     .replace(SPACED_MC_PREFIX, 'mc$1')
     .trim();
 
-  // Rewrite leading `city/township/borough/village/town of <place>` to `<place> <class>`.
+  // Rewrite leading `city/township/borough/village/town of <place>` to `<place> <class>`,
+  // without duplicating `<class>` when `<place>` already ends in it (e.g. `City of Bay City`).
   const leadClass = /^(city|township|borough|village|town)\s+of\s+(.+)$/u.exec(s);
   if (leadClass?.[1] !== undefined && leadClass[2] !== undefined) {
     const cls = leadClass[1];
     const rest = leadClass[2];
+    const withClass = (place: string): string =>
+      place.endsWith(` ${cls}`) || place === cls ? place : `${place} ${cls}`;
     const commaIdx = rest.indexOf(',');
     if (commaIdx !== -1) {
-      s = `${rest.slice(0, commaIdx).trim()} ${cls} ${rest.slice(commaIdx + 1).trim()}`;
+      const place = rest.slice(0, commaIdx).trim();
+      s = `${withClass(place)} ${rest.slice(commaIdx + 1).trim()}`;
     } else {
       const subIdx = rest.search(/\b(?:ward|precinct|district|division)\b/u);
       s =
         subIdx > 0
-          ? `${rest.slice(0, subIdx).trim()} ${cls} ${rest.slice(subIdx).trim()}`
-          : `${rest} ${cls}`;
+          ? `${withClass(rest.slice(0, subIdx).trim())} ${rest.slice(subIdx).trim()}`
+          : withClass(rest.trim());
     }
   }
 
@@ -2063,12 +2067,11 @@ function precinctLabelTier1(raw: string): string {
     (_, ord: string, kind: string) => `${kind} ${PRECINCT_ORDINALS[ord] ?? ord}`,
   );
 
-  // Normalize compact ward-district / ward-precinct (`14-4` <-> `ward 14 district 4` / `ward 14 precinct 4`).
+  // Normalize compact ward-district / ward-precinct / district-precinct
+  // (`14-4` <-> `ward 14 district 4` / `ward 14 precinct 4` / `district 2, precinct 4`).
   s = s
-    .replace(
-      /\bward\s+0*(\d+)\s*,?\s*(?:precinct|district|division)\s+0*(\d+[a-z]?)\b/gu,
-      'ward $1 $2',
-    )
+    .replace(/\b(?:ward|district)\s+0*(\d+)\s*,?\s*precinct\s+0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
+    .replace(/\bward\s+0*(\d+)\s*,?\s*(?:district|division)\s+0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
     .replace(/\bward\s+0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2')
     .replace(/(?<=\s|^)0*(\d+)\s*-\s*0*(\d+[a-z]?)\b/gu, 'ward $1 $2');
 
@@ -2136,6 +2139,83 @@ function precinctLabelSingleWard(label: string): string {
   return label.replace(/\bward\s+(\d+[a-z]?)$/u, '$1');
 }
 
+/**
+ * Drops an intermediate `ward <W>` from `<place> ward <W> <P>` -> `<place> <P>` so cities whose
+ * precinct numbers are unique across wards (Pontiac, Rochester Hills, Muskegon, Detroit, Warren)
+ * match when one side omits the ward/district number. Never used to match two different explicit
+ * wards, and never accepts ambiguous multi-ward precinct numbers (like Bay City Precinct 1).
+ */
+function precinctLabelDropWard(label: string): string | null {
+  const match = /^(.+?)\s+ward\s+\d+\s+(\d+[a-z]?)$/u.exec(label);
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  return `${match[1]} ${match[2]}`;
+}
+
+/** Extracts `<place> ward <W>` when the label names a ward without a trailing precinct number. */
+function precinctLabelWardOnly(label: string): string | null {
+  const match = /^(.+?\s+ward\s+\d+)$/u.exec(label);
+  return match?.[1] ?? null;
+}
+
+/** Extracts `<place> ward <W>` prefix from `<place> ward <W> <P>`. */
+function precinctLabelWardPrefix(label: string): string | null {
+  const match = /^(.+?\s+ward\s+\d+)\s+\d+[a-z]?$/u.exec(label);
+  return match?.[1] ?? null;
+}
+
+const ROMAN_MULTI_PRECINCT: Readonly<Record<string, string>> = {
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  xi: '11',
+  xii: '12',
+};
+
+/**
+ * Replaces a trailing multi-letter Roman numeral (`II..XII`) with its Arabic digit (`2..12`), and
+ * replaces trailing `I` with `1` only when `romanPrefixes` proves a sibling `II` exists for that
+ * exact prefix (preventing alphabetical suffixes like `Aboite I` from collapsing onto `1`).
+ */
+function precinctLabelRomanToArabic(label: string, romanPrefixes: ReadonlySet<string>): string {
+  const multi = /^(.+?)\s+(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/u.exec(label);
+  if (multi?.[1] !== undefined && multi[2] !== undefined) {
+    const mapped = ROMAN_MULTI_PRECINCT[multi[2]];
+    if (mapped !== undefined) return `${multi[1]} ${mapped}`;
+  }
+  const singleI = /^(.+?)\s+i$/u.exec(label);
+  if (singleI?.[1] !== undefined && romanPrefixes.has(singleI[1])) {
+    return `${singleI[1]} 1`;
+  }
+  return label;
+}
+
+function uniqueOneSidedWardMatch<T>(
+  rowLabel: string,
+  candidates: readonly T[],
+  labelOf: (candidate: T) => string,
+): T | 'ambiguous' | null {
+  const rowHasWard = /\bward\b/u.test(rowLabel);
+  const rowDropped = rowHasWard ? precinctLabelDropWard(rowLabel) : rowLabel;
+  if (rowDropped === null) return null;
+  const matches: T[] = [];
+  for (const cand of candidates) {
+    const candLabel = labelOf(cand);
+    const candHasWard = /\bward\b/u.test(candLabel);
+    if (rowHasWard === candHasWard) continue;
+    const candDropped = candHasWard ? precinctLabelDropWard(candLabel) : candLabel;
+    if (candDropped === rowDropped) {
+      matches.push(cand);
+    }
+  }
+  if (matches.length === 1 && matches[0] !== undefined) return matches[0];
+  if (matches.length > 1) return 'ambiguous';
+  return null;
+}
+
 function precinctVtdResult(
   office: BodyOffice,
   rec: DirectoryOfficeRecord | undefined,
@@ -2178,6 +2258,7 @@ function matchPrecinctVtdOffice(input: {
   const allCandidates: VtdCandidate[] = [];
   const vtdClassesByBase = new Map<string, Set<MunicipalPlaceClass>>();
   const classlessStylesByBase = new Map<string, { ward: boolean; district: boolean }>();
+  const romanPrefixes = new Set<string>();
 
   for (const office of input.vtdOffices) {
     const rec = input.records.get(office.slug);
@@ -2187,6 +2268,12 @@ function matchPrecinctVtdOffice(input: {
     const t1 = precinctLabelTier1(vtdLabel);
     if (t1 === '') continue;
     const t2 = precinctLabelTier2(t1);
+    const romanPair = /^(.+?)\s+ii$/u.exec(t2);
+    if (romanPair?.[1] !== undefined) {
+      romanPrefixes.add(romanPair[1]);
+      const strippedPrefix = precinctLabelStripClass(romanPair[1]);
+      if (strippedPrefix !== '') romanPrefixes.add(strippedPrefix);
+    }
     const placeClass = extractMunicipalClass(t2);
     const base = municipalBasePlaceName(vtdLabel);
     const hasWard = /\bward\b/u.test(t1);
@@ -2254,6 +2341,23 @@ function matchPrecinctVtdOffice(input: {
       }
       if (tier2WardMatches.length > 1) return { listed: 'seat_unknown' };
     }
+
+    const tier2Dropped = uniqueOneSidedWardMatch(rowT2, allCandidates, (c) => c.t2);
+    if (tier2Dropped === 'ambiguous') return { listed: 'seat_unknown' };
+    if (tier2Dropped !== null) {
+      return precinctVtdResult(tier2Dropped.office, tier2Dropped.rec, input.seat);
+    }
+
+    const rowWardOnly = precinctLabelWardOnly(rowT2);
+    if (rowWardOnly !== null) {
+      const singlePctInWard = allCandidates.filter(
+        (c) => precinctLabelWardPrefix(c.t2) === rowWardOnly,
+      );
+      if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
+        return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
+      }
+      if (singlePctInWard.length > 1) return { listed: 'seat_unknown' };
+    }
   }
 
   // Class-optional fallback: ONLY when the base place does NOT have multiple municipal classes
@@ -2284,6 +2388,35 @@ function matchPrecinctVtdOffice(input: {
       if (wardMatches.length === 1 && wardMatches[0] !== undefined) {
         return precinctVtdResult(wardMatches[0].office, wardMatches[0].rec, input.seat);
       }
+      if (wardMatches.length > 1) return { listed: 'seat_unknown' };
+    }
+
+    const tier3Dropped = uniqueOneSidedWardMatch(rowT3, tier3Compatible, (c) =>
+      precinctLabelStripClass(c.t2),
+    );
+    if (tier3Dropped === 'ambiguous') return { listed: 'seat_unknown' };
+    if (tier3Dropped !== null) {
+      return precinctVtdResult(tier3Dropped.office, tier3Dropped.rec, input.seat);
+    }
+
+    const rowT3WardOnly = precinctLabelWardOnly(rowT3);
+    if (rowT3WardOnly !== null) {
+      const singlePctInWard = tier3Compatible.filter(
+        (c) => precinctLabelWardPrefix(precinctLabelStripClass(c.t2)) === rowT3WardOnly,
+      );
+      if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
+        return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
+      }
+    }
+
+    // Safe Roman numeral fallback (`Bloomfield 1..4` <-> `BLOOMFIELD I..IV`, `Salem 3` <-> `SALEM III`):
+    // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II` exists.
+    const rowRoman = precinctLabelRomanToArabic(rowT3, romanPrefixes);
+    const romanMatches = tier3Compatible.filter(
+      (c) => precinctLabelRomanToArabic(precinctLabelStripClass(c.t2), romanPrefixes) === rowRoman,
+    );
+    if (romanMatches.length === 1 && romanMatches[0] !== undefined) {
+      return precinctVtdResult(romanMatches[0].office, romanMatches[0].rec, input.seat);
     }
   }
 

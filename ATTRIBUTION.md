@@ -106,6 +106,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Wikimedia Foundation: https://commons.wikimedia.org/
 - Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
 - Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
+- Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
+- Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
 - California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services: https://services1.arcgis.com/
