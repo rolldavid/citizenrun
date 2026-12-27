@@ -18,6 +18,7 @@ import type {
   BPerson,
   BResult,
   FieldMetaRow,
+  NameParts,
   PhotoRecord,
 } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -87,6 +88,7 @@ import type {
   WikidataPersonMedia,
 } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
+import { namedAmong, samePersonName } from './derive/moved-seats.ts';
 import { LaterVoteRowSchema } from './local/later-vote.ts';
 import type { LaterVoteRow } from './local/later-vote.ts';
 import { serviceHistory } from './people/history.ts';
@@ -106,6 +108,8 @@ import type { FilingInput, Holding, PartyEvidence } from './people/party.ts';
 import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
 import { ROSTER_COUNTS } from './people/roster.ts';
 import { replaceConflicts } from './s02-known.ts';
+import { ListedHolderRowSchema } from './s09-local.ts';
+import type { ListedHolderRow } from './s09-local.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -668,10 +672,25 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'trial-judge',
 ]);
 
-/** Stage 9b's current local holders of a state, by office: the name keys and the person keys. */
+/** What stage 9b decided on an office whose list is older than its last certified vote. */
+type VotedOffice = {
+  /** The only names that can still join the holders 9b keeps; null when the vote seats nobody. */
+  readonly winners: readonly NameParts[] | null;
+  /** The names 9b held back or refused on the office. */
+  readonly refused: readonly NameParts[];
+};
+
+/**
+ * Stage 9b's current local holders of a state, by office: the name keys and the person keys, and
+ * what a later vote left of the office.
+ */
 export type LocalHeld = ReadonlyMap<
   string,
-  { readonly names: ReadonlySet<string>; readonly people: ReadonlySet<string> }
+  {
+    readonly names: ReadonlySet<string>;
+    readonly people: ReadonlySet<string>;
+    readonly voted?: VotedOffice;
+  }
 >;
 
 /** Stage 9b's latest current holders of the state, by office; empty when it has no output. */
@@ -679,10 +698,20 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
   let people: readonly BPerson[] | null;
   let holders: readonly BOfficeholder[] | null;
   let laterVotes: readonly LaterVoteRow[] | null;
+  let listed: readonly ListedHolderRow[] | null = null;
   try {
     people = await loadStageRows(ctx, 's09-local', state, 'people', BPersonSchema);
     holders = await loadStageRows(ctx, 's09-local', state, 'officeholders', BOfficeholderSchema);
     laterVotes = await loadStageRows(ctx, 's09-local', state, 'later_votes', LaterVoteRowSchema);
+    if (laterVotes !== null) {
+      listed = await loadStageRows(
+        ctx,
+        's09-local',
+        state,
+        'listed_holders',
+        ListedHolderRowSchema,
+      );
+    }
   } catch (error) {
     if (error instanceof StageFileInvalid) {
       ctx.log.warn('people.local_unreadable', { state });
@@ -691,7 +720,7 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
     throw error;
   }
   const byKey = new Map((people ?? []).map((person) => [person.source_key, person]));
-  const out = new Map<string, { names: Set<string>; people: Set<string> }>();
+  const out = new Map<string, { names: Set<string>; people: Set<string>; voted?: VotedOffice }>();
   for (const row of holders ?? []) {
     if (row.until !== null) continue;
     const entry = out.get(row.office_key) ?? {
@@ -705,17 +734,25 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
     }
     out.set(row.office_key, entry);
   }
-  // A name stage 9b held back for a later vote is not brought in again from a page of the crawl.
+  const refusedByOffice = new Map<string, NameParts[]>();
+  for (const row of listed ?? []) {
+    if (row.office_key === null) continue;
+    const names = refusedByOffice.get(row.office_key) ?? [];
+    names.push(parseName(row.name, 'auto'));
+    refusedByOffice.set(row.office_key, names);
+  }
   for (const row of laterVotes ?? []) {
-    const entry = out.get(row.office_key) ?? {
-      names: new Set<string>(),
-      people: new Set<string>(),
-    };
-    const prefix = `roster:${row.office_key}:`;
-    for (const key of [...row.replaced, ...row.moved]) {
-      if (key.startsWith(prefix)) entry.names.add(key.slice(prefix.length));
-    }
-    out.set(row.office_key, entry);
+    const decided = row.election_date !== null || row.replaced.length > 0;
+    out.set(row.office_key, {
+      ...(out.get(row.office_key) ?? { names: new Set<string>(), people: new Set<string>() }),
+      voted: {
+        winners: decided ? row.winners.map((name) => parseName(name, 'auto')) : null,
+        refused: [
+          ...[...row.replaced, ...row.moved].map((name) => parseName(name, 'auto')),
+          ...(refusedByOffice.get(row.office_key) ?? []),
+        ],
+      },
+    });
   }
   return out;
 }
@@ -727,7 +764,8 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
  * end given only to the month leaves the column null. On a judicial office stage 9b already
  * populates from CourtListener or a court directory, uncited stage 9 `roster:` and `wikidata:`
  * rows are left to stage 9b (D-315) so they never stack above seat capacity. Likewise, unmatched
- * `roster:` rows that would push a stage 9b-held office over its seat count are withheld.
+ * `roster:` rows that would push a stage 9b-held office over its seat count are withheld. On an
+ * office whose list a later vote replaced, a name other than the winners' is withheld.
  * A page quote holding a contact value keeps only its part before it that names the holder, and
  * with no such part the proof, and the term end it states, is not used (D-084).
  */
@@ -770,10 +808,20 @@ export function applyLocalRosters(input: {
       held.people.size > 0 && ref !== undefined && JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
     );
   };
+  // A crawled page says nothing of the day of its names. On an office whose list a later vote
+  // replaced, it brings in the winners alone, and never a name stage 9b refused.
+  const refusedByVote = (row: BOfficeholder): boolean => {
+    const voted = input.local.get(row.office_key)?.voted;
+    const person = people.get(row.person_key);
+    if (voted === undefined || row.until !== null || person === undefined) return false;
+    const name = parseName(person.name, 'auto');
+    if (voted.winners !== null) return !namedAmong(name, [name], voted.winners);
+    return voted.refused.some((refused) => samePersonName(refused, name));
+  };
   const remainingRosterByOffice = new Map<string, number>();
   for (const row of input.built.officeholders) {
     if (row.until !== null || !row.person_key.startsWith('roster:')) continue;
-    if (isRosterInLocal(row)) continue;
+    if (isRosterInLocal(row) || refusedByVote(row)) continue;
     remainingRosterByOffice.set(
       row.office_key,
       (remainingRosterByOffice.get(row.office_key) ?? 0) + 1,
@@ -800,6 +848,11 @@ export function applyLocalRosters(input: {
   const officeholders: BOfficeholder[] = [];
   for (const row of input.built.officeholders) {
     if (row.until === null && row.person_key.startsWith('wikidata:')) {
+      if (refusedByVote(row)) {
+        wikidataLeft += 1;
+        droppedWikidata.add(row.person_key);
+        continue;
+      }
       const ref = refBySlug.get(row.office_key);
       const held = input.local.get(row.office_key);
       if (
@@ -819,7 +872,10 @@ export function applyLocalRosters(input: {
       officeholders.push(row);
       continue;
     }
-    if (row.until === null && (isRosterInLocal(row) || overCapacityRoster.has(row.office_key))) {
+    if (
+      row.until === null &&
+      (isRosterInLocal(row) || refusedByVote(row) || overCapacityRoster.has(row.office_key))
+    ) {
       left += 1;
       continue;
     }

@@ -182,20 +182,36 @@ describe('applyLocalRosters appellate and capacity reconciliation', () => {
   });
 });
 
-describe('localHeld', () => {
-  it('leaves out a crawled name stage 9b held back for a later vote', async () => {
-    const council = 'zz-city-council';
+describe('localHeld on an office whose list a later vote replaced', () => {
+  const council = 'zz-city-council';
+  /** The names of the crawl that stage 9 adds beside what stage 9b wrote. */
+  const added = async (
+    laterVote: { winners?: string[]; replaced?: string[]; moved?: string[]; voted?: boolean },
+    crawled: readonly string[],
+    refused: readonly string[] = [],
+  ) => {
     const bucket = createMemoryBucket();
+    const kept = makePerson('legistar:zz:1', 'Ben Birch', 'Ben', 'Birch');
     await writeStageOutput(bucket, 's09-local', STATE, {
-      people: [],
-      officeholders: [],
+      people: [kept],
+      officeholders: [makeHolder(council, kept.source_key)],
+      listed_holders: refused.map((name) => ({
+        source: 'roster_page',
+        unit_key: null,
+        office_key: council,
+        name,
+        seat_label: null,
+        reason: 'over_seats',
+        source_url: 'https://example.test/council',
+      })),
       later_votes: [
         {
           office_key: council,
-          election_date: '2026-11-03',
-          list_row: `${council}|roster:${council}:lee sitting|`,
-          replaced: [`roster:${council}:lee sitting`],
-          moved: [],
+          election_date: laterVote.voted === false ? null : '2026-11-03',
+          list_row: `${council}|${kept.source_key}|`,
+          winners: laterVote.winners ?? [],
+          replaced: laterVote.replaced ?? [],
+          moved: laterVote.moved ?? [],
         },
       ],
     });
@@ -204,20 +220,39 @@ describe('localHeld', () => {
       scriptFetcher(bucket, () => undefined),
       { now: '2027-01-20T03:17:00.000Z' },
     );
-    const crawled = ['Lee Sitting', 'Avery Quill'].map((name) => {
-      const [first = '', last = ''] = name.split(' ');
-      return makePerson(`roster:${council}:${name.toLowerCase()}`, name, first, last);
+    const people = crawled.map((name) => {
+      const parts = name.split(' ');
+      return makePerson(
+        `roster:${council}:${name.toLowerCase()}`,
+        name,
+        parts[0] ?? null,
+        parts.at(-1) ?? null,
+      );
     });
     const out = applyLocalRosters({
       state: STATE,
       built: builtOf(
-        crawled,
-        crawled.map((person) => makeHolder(council, person.source_key)),
+        people,
+        people.map((person) => makeHolder(council, person.source_key)),
       ),
       holderRows: [],
       officeRefs: [officeRef(council, { office_type_id: 'city-council', seats: 5 })],
       local: await localHeld(ctx, STATE),
     });
-    expect(out.people.map((person) => person.name)).toEqual(['Avery Quill']);
+    return out.people.map((person) => person.name);
+  };
+
+  it('brings in no name of an old page but the winners', async () => {
+    const vote = { winners: ['Gus Q. Hazel'], replaced: ['Lee Sitting'] };
+    expect(await added(vote, ['Lee Sitting', 'Zed Past', 'Gus Hazel'], ['Zed Past'])).toEqual([
+      'Gus Hazel',
+    ]);
+  });
+
+  it('brings in no member who took another seat, nor a name stage 9b refused there', async () => {
+    const moved = { moved: ['Cal Cedar'], voted: false };
+    expect(await added(moved, ['Cal Q. Cedar', 'Zed Past', 'Avery Quill'], ['Zed Past'])).toEqual([
+      'Avery Quill',
+    ]);
   });
 });

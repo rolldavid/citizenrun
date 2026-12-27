@@ -5,8 +5,14 @@ import type { TermStartRule } from '../../templates/schema.ts';
 import { deriveHoldersWithOpenSeats, listRowOf } from '../derive/open-seats.ts';
 import { applyWinnerHolds } from '../derive/winner-holds.ts';
 import { RESULTS_URL, result } from '../derive/zz-derive.fixtures.ts';
-import { LaterVoteRowSchema, holdListsOlderThanVote, listDays } from './later-vote.ts';
-import type { ListDay } from './later-vote.ts';
+import {
+  LaterVoteRowSchema,
+  ListNamesRowSchema,
+  holdListsOlderThanVote,
+  listDays,
+  trackListNames,
+} from './later-vote.ts';
+import type { ListDay, ListNamesRow, ListReading } from './later-vote.ts';
 
 const COUNCIL = 'zz-town-council';
 const MAYOR = 'zz-town-mayor';
@@ -41,8 +47,11 @@ function vote(officeKey: string, date: string, names: string[], extra: Partial<B
 
 type Listed = {
   readonly names: readonly string[];
+  /** The day the list states; null for one that states none. */
   readonly day?: string | null;
   readonly readOn?: string;
+  /** What is known of a list that states no day: its last new name, or only its first reading. */
+  readonly kind?: 'changed' | 'read';
   readonly rows?: Readonly<Record<string, Partial<BOfficeholder>>>;
 };
 
@@ -57,7 +66,7 @@ function run(input: {
 }) {
   const people: BPerson[] = [];
   const holders: BOfficeholder[] = [];
-  const days = new Map<string, ListDay>();
+  const days = new Map<string, readonly ListDay[]>();
   for (const [key, list] of Object.entries(input.lists)) {
     const readOn = list.readOn ?? input.today;
     for (const name of list.names) {
@@ -77,7 +86,11 @@ function run(input: {
       });
       holders.push(row);
       const stated = list.day === undefined ? MAY : list.day;
-      days.set(row.source_key, { day: stated ?? readOn, statedDay: stated });
+      days.set(row.source_key, [
+        stated === null
+          ? { day: readOn, kind: list.kind ?? 'read' }
+          : { day: stated, kind: 'stated' },
+      ]);
     }
   }
   const termStarts = new Map<string, TermStartRule>(
@@ -93,7 +106,7 @@ function run(input: {
     termStarts,
     officeholders: holders,
     people,
-    dayOf: (row) => days.get(row.source_key) ?? null,
+    daysOf: (row) => days.get(row.source_key) ?? [],
   });
   const derived = deriveHoldersWithOpenSeats(
     {
@@ -107,10 +120,7 @@ function run(input: {
       holders: after.officeholders,
       people: new Map(people.map((row) => [row.source_key, row])),
       turnoverEvidence: new Map(
-        after.officeholders.flatMap((row) => {
-          const stated = days.get(row.source_key)?.statedDay ?? null;
-          return stated === null ? [] : [[row.source_key, { printedDate: stated }] as const];
-        }),
+        after.listDays.map((row) => [row.holder_key, { printedDate: row.listed_on }] as const),
       ),
     },
     after.rows.map((row) => LaterVoteRowSchema.parse(row)),
@@ -158,13 +168,83 @@ describe('a list older than the last certified vote', () => {
     }
   });
 
-  it('without a day of its own is as old as its reading', () => {
-    const list = (readOn: string) => ({ [MAYOR]: { names: ['New Nut'], day: null, readOn } });
-    const today = '2027-01-20';
-    expect(run({ ...oneSeat, lists: list('2026-10-01'), today }).shown(MAYOR)).toEqual([
-      'Win Wood',
-    ]);
-    expect(run({ ...oneSeat, lists: list('2027-01-12'), today }).shown(MAYOR)).toEqual(['New Nut']);
+  it('without a day of its own counts from its last new name, and a first reading proves little', () => {
+    const at = (readOn: string, kind: 'changed' | 'read', today: string) =>
+      run({
+        ...oneSeat,
+        lists: { [MAYOR]: { names: ['New Nut'], day: null, readOn, kind } },
+        today,
+      }).shown(MAYOR);
+    const today = '2027-06-01';
+    // A new name since the first day: somebody was appointed.
+    expect(at(FIRST_DAY, 'changed', today)).toEqual(['New Nut']);
+    expect(at('2027-01-20', 'changed', '2027-01-20')).toEqual(['New Nut']);
+    // The new name came before that day, so it cannot show the new term.
+    expect(at(BEFORE, 'changed', today)).toEqual(['Win Wood']);
+    // Read first in the weeks after it, the page can be of the old term.
+    expect(at('2027-01-20', 'read', '2027-01-20')).toEqual(['Win Wood']);
+    expect(at('2027-04-03', 'read', today)).toEqual(['Win Wood']);
+    expect(at('2027-04-04', 'read', today)).toEqual(['New Nut']);
+  });
+
+  it('seen between the vote and the first day loses where no rule states that day', () => {
+    const at = (readOn: string, kind: 'changed' | 'read') =>
+      run({
+        ...oneSeat,
+        rule: null,
+        lists: { [MAYOR]: { names: ['Old Oak'], day: null, readOn, kind } },
+        today: '2027-06-01',
+      }).shown(MAYOR);
+    expect(at('2026-12-10', 'read')).toEqual(['Win Wood']);
+    expect(at('2026-12-10', 'changed')).toEqual(['Win Wood']);
+    // The page or item is read again every night and nothing in it is new.
+    expect(at('2027-03-01', 'read')).toEqual(['Win Wood']);
+    // The first day is then taken to be 1 January.
+    expect(at('2026-12-31', 'changed')).toEqual(['Win Wood']);
+    expect(at('2027-01-01', 'changed')).toEqual(['Old Oak']);
+  });
+
+  it('keeps the winner of the full term over who won the rest of the old one that day', () => {
+    const results = [
+      vote(MAYOR, VOTE, ['+Yan Full', 'Old Oak']),
+      vote(MAYOR, VOTE, ['+Xia Short', 'Old Oak'], {
+        source_key: `${MAYOR}|${VOTE}|special|`,
+        kind: 'special',
+      }),
+    ];
+    for (const rule of [undefined, null]) {
+      for (const [name, readOn] of [
+        ['Xia Short', '2026-11-20'],
+        ['Old Oak', '2026-12-10'],
+      ] as const) {
+        const lists = { [MAYOR]: { names: [name], day: null, readOn } };
+        for (const today of ['2027-02-11', '2027-06-01']) {
+          expect(
+            run({
+              offices: [mayor()],
+              results,
+              lists,
+              today,
+              ...(rule === undefined ? {} : { rule }),
+            }).shown(MAYOR),
+          ).toEqual(['Yan Full']);
+        }
+      }
+    }
+  });
+
+  it('is not emptied by a primary for the rest of a term', () => {
+    const primary = vote(MAYOR, '2026-08-04', ['+Ada Ivy', '+Bo Lime', 'Old Oak'], {
+      source_key: `${MAYOR}|2026-08-04|primary||unexpired`,
+      kind: 'primary',
+    });
+    const out = run({
+      offices: [mayor()],
+      results: [primary],
+      lists: { [MAYOR]: { names: ['Old Oak'] } },
+      today: '2026-11-20',
+    });
+    expect(out.shown(MAYOR)).toEqual(['Old Oak']);
   });
 
   it('keeps the sitting member who won again, however the name is written', () => {
@@ -343,6 +423,43 @@ describe('a board that elects in halves', () => {
     ).toEqual(['Dee Elder', 'Eve Fir', 'Gus Hazel', 'Ivy Larch']);
   });
 
+  it('of three seats all filled that day keeps nobody who won only the rest of the old term', () => {
+    const won = ['Gus Hazel', 'Ivy Larch', 'Kay Maple'];
+    const out = run({
+      offices: [council({ seats: 3 })],
+      results: [
+        vote(
+          COUNCIL,
+          VOTE,
+          won.map((name) => `+${name}`),
+        ),
+        vote(COUNCIL, VOTE, ['+Sho Rowan'], {
+          source_key: `${COUNCIL}|${VOTE}|special|`,
+          kind: 'special',
+        }),
+      ],
+      lists: {
+        [COUNCIL]: {
+          names: ['Sho Rowan', 'Ben Birch', 'Cal Cedar'],
+          day: null,
+          readOn: '2026-11-20',
+        },
+      },
+      today: '2027-02-11',
+    });
+    expect(out.shown(COUNCIL)).toEqual(won);
+  });
+
+  it('tells a father who lost from the son who won', () => {
+    const out = run({
+      offices: [council()],
+      results: [vote(COUNCIL, VOTE, ['+Sam Oak Jr.', 'Sam Oak'])],
+      lists: { [COUNCIL]: { names: ['Sam Oak', 'Ben Birch'] } },
+      today,
+    });
+    expect(out.shown(COUNCIL)).toEqual(['Ben Birch', 'Sam Oak Jr.']);
+  });
+
   it('leaves the other judges when one is retained', () => {
     const bench = office('zz-court', { office_type_id: 'trial-judge', term_years: 6, seats: 3 });
     const names = ['Ann Ash', 'Ben Birch', 'Cal Cedar'];
@@ -451,6 +568,59 @@ describe('a winner who takes another seat of the same body', () => {
     expect(both.shown(COUNCIL)).toEqual(FIVE);
   });
 
+  it('stays on both where the old list can be of the new term or its age is not known', () => {
+    for (const [readOn, kind] of [
+      ['2027-02-15', 'read'],
+      ['2027-01-12', 'changed'],
+    ] as const) {
+      const out = run({
+        offices: [council(), mayor()],
+        results: [elected],
+        lists: {
+          [COUNCIL]: { names: FIVE, day: null, readOn, kind },
+          [MAYOR]: { names: ['Cal Cedar'], day: null, readOn },
+        },
+        today: '2027-02-15',
+      });
+      expect(out.shown(COUNCIL)).toEqual(FIVE);
+      expect(out.shown(MAYOR)).toEqual(['Cal Cedar']);
+    }
+  });
+
+  it('stays on both where the council counts its mayor as a member', () => {
+    // The council's own list names the mayor who left, so it will name the next one too.
+    const names = [...FIVE, 'Old Oak'];
+    const lists = { [COUNCIL]: { names }, [MAYOR]: mayorList };
+    const out = run({
+      offices: [council({ seats: 6 }), mayor()],
+      results: [elected],
+      lists,
+      today: FIRST_DAY,
+    });
+    expect(out.shown(COUNCIL)).toContain('Cal Cedar');
+    // The same without a list of mayors, from the vote before.
+    const votes = run({
+      offices: [council({ seats: 6 }), mayor()],
+      results: [elected, vote(MAYOR, '2022-11-08', ['+Old Oak'])],
+      lists: { [COUNCIL]: { names } },
+      today: FIRST_DAY,
+    });
+    expect(votes.shown(COUNCIL)).toContain('Cal Cedar');
+  });
+
+  it('stays when the other term began before November 2025', () => {
+    const out = run({
+      offices: [council(), mayor()],
+      results: [vote(MAYOR, '2024-11-05', ['+Cal Cedar', 'Old Oak'])],
+      lists: {
+        [COUNCIL]: { names: FIVE, day: '2024-06-01' },
+        [MAYOR]: { names: ['Cal Cedar'], day: null },
+      },
+      today: '2026-12-28',
+    });
+    expect(out.shown(COUNCIL)).toEqual(FIVE);
+  });
+
   it('stays when the term as mayor is long over, or when both seats were won on one day', () => {
     const lists = { [COUNCIL]: { names: FIVE, day: null } };
     const old = vote(MAYOR, '2018-11-06', ['+Cal Cedar']);
@@ -477,6 +647,7 @@ describe('a winner who takes another seat of the same body', () => {
         today: FIRST_DAY,
       }).shown(COUNCIL);
     expect(at('Cal Cedar III')).toEqual(['Cal Cedar III']);
+    expect(at('Cal Cedar Jr.')).toEqual(['Cal Cedar Jr.']);
     expect(at('Cal Cedar', { jurisdiction_key: 'census:other' })).toEqual(['Cal Cedar']);
     expect(at('Cal Cedar')).toEqual([]);
   });
@@ -519,34 +690,81 @@ describe('more running winners than seats', () => {
 });
 
 describe('the day of a list', () => {
-  const entry = (nameKey: string, extra: object = {}) => ({
+  const reading = (name: string, extra: Partial<ListReading> = {}): ListReading => ({
     officeKey: COUNCIL,
-    nameKey,
+    name,
+    nameKey: name.toLowerCase(),
     list: 'a',
     listedOn: null,
     firstSeenOn: null,
-    readOn: '2027-01-05',
+    readOn: '2026-12-27',
     ...extra,
   });
+  /** Reads the names each night and returns since when the list gives them. */
+  const nights = (...read: readonly (readonly [string, readonly string[]])[]) => {
+    let rows: ListNamesRow[] = [];
+    for (const [readOn, names] of read) {
+      rows = trackListNames(
+        names.map((name) => reading(name, { readOn })),
+        rows,
+        readOn,
+      ).map((row) => ListNamesRowSchema.parse(row));
+    }
+    return rows.map((row) => [row.since, row.changed]);
+  };
 
-  it('is its own day before the day of its reading, and the newest of two lists', () => {
-    const days = listDays([
-      entry('ann ash', { listedOn: MAY }),
-      entry('ben birch', { listedOn: MAY }),
-      entry('ben birch', { list: 'b', readOn: '2026-12-30' }),
+  it('is not the day it is read again', () => {
+    expect(nights(['2026-12-27', ['Ann Ash']], ['2027-02-15', ['Ann Ash']])).toEqual([
+      ['2026-12-27', false],
     ]);
-    expect(days.get(`${COUNCIL}|ann ash`)).toEqual({ day: MAY, statedDay: MAY });
-    expect(days.get(`${COUNCIL}|ben birch`)).toEqual({ day: '2026-12-30', statedDay: MAY });
+    // Another way to write the name, and a name missing for one night, are no news either.
+    expect(
+      nights(
+        ['2026-12-27', ['Ann Ash', 'Ben Birch']],
+        ['2027-01-10', ['Ann Ash']],
+        ['2027-01-11', ['Ann Q. Ash', 'Ben Birch']],
+      ),
+    ).toEqual([['2026-12-27', false]]);
   });
 
-  it('is the day of the newest name where a list without a day keeps its first sightings', () => {
-    const seen = (a: string, b: string | null) =>
-      listDays([entry('ann ash', { firstSeenOn: a }), entry('ben birch', { firstSeenOn: b })]).get(
-        `${COUNCIL}|ann ash`,
-      )?.day;
-    expect(seen('2026-06-01', '2026-07-01')).toBe('2026-07-01');
-    expect(seen('2026-06-01', '2027-01-04')).toBe('2027-01-04');
-    expect(seen('2026-06-01', null)).toBe('2027-01-05');
+  it('is the day somebody new was named', () => {
+    expect(
+      nights(['2026-12-27', ['Ann Ash']], ['2027-01-10', ['New Nut']], ['2027-02-15', ['New Nut']]),
+    ).toEqual([['2027-01-10', true]]);
+  });
+
+  it('keeps the line of a list that was not read for a while', () => {
+    const [before] = trackListNames([reading('Ann Ash')], [], '2026-12-27');
+    expect(trackListNames([], before === undefined ? [] : [before], '2027-06-01')).toEqual([
+      before,
+    ]);
+    expect(trackListNames([], before === undefined ? [] : [before], '2028-06-01')).toEqual([]);
+  });
+
+  it('starts from the first sightings a directory keeps', () => {
+    const start = (a: string, b: string | null) =>
+      trackListNames(
+        [reading('Ann Ash', { firstSeenOn: a }), reading('Ben Birch', { firstSeenOn: b })],
+        [],
+        '2026-12-27',
+      ).map((row) => [row.since, row.changed]);
+    expect(start('2026-06-01', '2026-07-01')).toEqual([['2026-07-01', true]]);
+    expect(start('2026-06-01', '2026-06-01')).toEqual([['2026-06-01', false]]);
+    expect(start('2026-06-01', null)).toEqual([['2026-12-27', false]]);
+  });
+
+  it('is its own day where it states one, beside those of other lists with the name', () => {
+    const readings = [
+      reading('Ann Ash', { listedOn: MAY }),
+      reading('Ben Birch', { listedOn: MAY }),
+      reading('Ben Birch', { list: 'b' }),
+    ];
+    const days = listDays(readings, trackListNames(readings, [], '2026-12-27'));
+    expect(days.get(`${COUNCIL}|ann ash`)).toEqual([{ day: MAY, kind: 'stated' }]);
+    expect(days.get(`${COUNCIL}|ben birch`)).toEqual([
+      { day: MAY, kind: 'stated' },
+      { day: '2026-12-27', kind: 'read' },
+    ]);
   });
 });
 

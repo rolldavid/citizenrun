@@ -10057,7 +10057,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
 });
 
 describe('a directory older than the last certified vote', () => {
-  it('gives the office to the winner once the new term has begun, through stage 10', async () => {
+  const seed = async () => {
     const bucket = createMemoryBucket();
     const county = rowJurisdiction('census:42001', {
       state: 'PA',
@@ -10094,7 +10094,8 @@ describe('a directory older than the last certified vote', () => {
       ],
     });
     // The list is read again every day and says each time that it is of May.
-    const night = async (today: string, asOf: string) => {
+    const night = async (today: string, asOf: string | null, name = 'Lee Sitting') => {
+      const [first = '', last = ''] = name.split(' ');
       const { ctx } = await setup(`${today}T03:17:00.000Z`, bucket);
       const module = makeS09Local({
         loadDiscovery: () => Promise.resolve(discovery([])),
@@ -10114,16 +10115,16 @@ describe('a directory older than the last certified vote', () => {
                     unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
                     officeTitle: 'Recorder of Deeds',
                     holder: {
-                      full: 'Lee Sitting',
-                      first: 'Lee',
+                      full: name,
+                      first,
                       middle: null,
-                      last: 'Sitting',
+                      last,
                       suffix: null,
                       nickname: null,
                     },
                     selection: 'elected',
                     sourceUrl: 'https://padeeds.com/county-officials',
-                    quote: 'Adams County | Recorder of Deeds | Lee Sitting',
+                    quote: `Adams County | Recorder of Deeds | ${name}`,
                     asOf,
                     readOn: today,
                   }),
@@ -10154,10 +10155,15 @@ describe('a directory older than the last certified vote', () => {
       };
     };
 
+    return night;
+  };
+
+  it('gives the office to the winner once the new term has begun, through stage 10', async () => {
+    const night = await seed();
     // No rule states the first day here, so the winner is seated after the wait for an unknown one.
     const before = await night('2027-02-10', '2026-05-20');
     expect(before).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
-    expect(before.files).toContain('list_days');
+    expect(before.files).toContain('list_names');
     expect(before.files).not.toContain('later_votes');
 
     const after = await night('2027-02-20', '2026-05-20');
@@ -10170,5 +10176,26 @@ describe('a directory older than the last certified vote', () => {
     // A list of the new term is later than the vote and wins, whomever it names.
     const newer = await night('2027-02-21', '2027-01-15');
     expect(newer).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(newer.files).toContain('list_days');
+  });
+
+  it('knows a page without a day by its names from night to night', async () => {
+    const night = await seed();
+    await night('2026-12-28', null);
+    expect(await night('2027-02-20', null)).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+    // Somebody new on the page since the first day: an appointed successor.
+    expect(await night('2027-02-21', null, 'New Nut')).toMatchObject({
+      listed: ['New Nut'],
+      reasons: [],
+      derived: [],
+    });
+    expect(await night('2027-03-20', null, 'New Nut')).toMatchObject({
+      listed: ['New Nut'],
+      derived: [],
+    });
   });
 });

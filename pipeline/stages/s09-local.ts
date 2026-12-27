@@ -1448,8 +1448,19 @@ import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-index.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
-import { holdListsOlderThanVote, listDays } from './local/later-vote.ts';
-import type { LaterVoteRow, ListDay, ListDayRow } from './local/later-vote.ts';
+import {
+  ListNamesRowSchema,
+  holdListsOlderThanVote,
+  listDays,
+  trackListNames,
+} from './local/later-vote.ts';
+import type {
+  LaterVoteRow,
+  ListDay,
+  ListDayRow,
+  ListNamesRow,
+  ListReading,
+} from './local/later-vote.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -1583,7 +1594,9 @@ export const S09_LOCAL_FILES = {
   coopElections: 'coop_elections',
   /** Stage-internal: printed governing-body meeting rules split into week, day, hour and place. */
   meetingRules: 'meeting_rules',
-  /** Stage-internal: the holders whose list states its own day, for stage 10. */
+  /** Stage-internal: since when each list gives an office its names, read again the next night. */
+  listNames: 'list_names',
+  /** Stage-internal: the holders whose list is later than the last vote, for stage 10. */
   listDays: 'list_days',
   /** Stage-internal: the offices whose list is older than their last certified vote, for stage 10. */
   laterVotes: 'later_votes',
@@ -7178,6 +7191,8 @@ type RosterInputs = {
   readonly officeholders: readonly BOfficeholder[];
   readonly previousPeople?: readonly BPerson[];
   readonly previousHolderNames?: ReadonlyMap<string, string>;
+  /** Since when each list gave its names, as the run before wrote it. */
+  readonly listNames: readonly ListNamesRow[];
 };
 
 /**
@@ -7250,6 +7265,7 @@ type RosterOutputs = {
   readonly officeholders: readonly BOfficeholder[];
   readonly facts: readonly Fact[];
   readonly meetingRules: readonly MeetingRuleRow[];
+  readonly listNames: readonly ListNamesRow[];
   readonly listDays: readonly ListDayRow[];
   readonly laterVotes: readonly LaterVoteRow[];
   readonly listed: readonly ListedHolderRow[];
@@ -9968,14 +9984,19 @@ async function runRosters(
   }
 
   // A list older than the last certified vote for a seat never beats the winner of that vote.
-  const dayOfList = listDays(
-    mergeHoldings.flatMap((holding) => {
+  const mergedPeople = new Map(merged.people.map((person) => [person.source_key, person]));
+  const personNameKey = (person: BPerson): string | null =>
+    holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+  const peopleRead = new Map(people.map((person) => [person.source_key, person]));
+  const readings: ListReading[] = [
+    ...mergeHoldings.flatMap((holding) => {
       const nameKey = holderNameKey(holding.first, holding.last, holding.name);
       return nameKey === null
         ? []
         : [
             {
               officeKey: holding.officeKey,
+              name: holding.name,
               nameKey,
               list: holding.directory ?? holding.proof.source_url ?? holding.kind,
               listedOn: holding.listedOn ?? null,
@@ -9984,27 +10005,34 @@ async function runRosters(
             },
           ];
     }),
-  );
-  const mergedPeople = new Map(merged.people.map((person) => [person.source_key, person]));
-  const readBefore = new Map(
-    officeholders.map((row) => [row.source_key, row.field_meta['person']?.checked_at ?? null]),
-  );
-  const dayOf = (row: BOfficeholder): ListDay | null => {
+    // The records and items read before the lists: each night's reading is no day of their own.
+    ...officeholders.flatMap((row) => {
+      const person = peopleRead.get(row.person_key);
+      const nameKey = person === undefined ? null : personNameKey(person);
+      const readOn = row.field_meta['person']?.checked_at.slice(0, 10);
+      return row.until !== null || person === undefined || nameKey === null || readOn === undefined
+        ? []
+        : [
+            {
+              officeKey: row.office_key,
+              name: person.name,
+              nameKey,
+              list: row.person_key.slice(0, row.person_key.lastIndexOf(':')) || row.person_key,
+              listedOn: null,
+              firstSeenOn: null,
+              readOn,
+            },
+          ];
+    }),
+  ];
+  const listNames = trackListNames(readings, input.listNames, ctx.today);
+  const daysByName = listDays(readings, listNames);
+  const daysOf = (row: BOfficeholder): readonly ListDay[] => {
     const person = mergedPeople.get(row.person_key);
-    const nameKey =
-      person === undefined
-        ? null
-        : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
-    const listed = nameKey === null ? undefined : dayOfList.get(`${row.office_key}|${nameKey}`);
-    // A record or an item read before the lists is as old as its reading.
-    const read = readBefore.has(row.source_key)
-      ? readBefore.get(row.source_key)
-      : listed === undefined
-        ? row.field_meta['person']?.checked_at
-        : null;
-    const readDay = read?.slice(0, 10) ?? null;
-    if (listed === undefined) return readDay === null ? null : { day: readDay, statedDay: null };
-    return readDay !== null && readDay > listed.day ? { ...listed, day: readDay } : listed;
+    const nameKey = person === undefined ? null : personNameKey(person);
+    const found = nameKey === null ? undefined : daysByName.get(`${row.office_key}|${nameKey}`);
+    const readOn = row.field_meta['person']?.checked_at.slice(0, 10);
+    return found ?? (readOn === undefined ? [] : [{ day: readOn, kind: 'read' }]);
   };
   const winnerHolds = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
   const afterVote = holdListsOlderThanVote({
@@ -10025,7 +10053,7 @@ async function runRosters(
     termStarts: resolveTermStarts(input.officeRows, input.refs, stateTemplate),
     officeholders: merged.officeholders,
     people: merged.people,
-    dayOf,
+    daysOf,
   });
   add('', afterVote.counts);
   for (const row of afterVote.held) {
@@ -10042,10 +10070,6 @@ async function runRosters(
       source_url: url,
     });
   }
-  const statedDays: ListDayRow[] = afterVote.officeholders.flatMap((row) => {
-    const stated = row.until === null ? (dayOf(row)?.statedDay ?? null) : null;
-    return stated === null ? [] : [{ holder_key: row.source_key, listed_on: stated }];
-  });
   const named = new Set(afterVote.officeholders.map((row) => row.person_key));
   const gone = new Set(
     afterVote.held.flatMap((row) => (named.has(row.person_key) ? [] : [row.person_key])),
@@ -10182,7 +10206,8 @@ async function runRosters(
     people: shownPeople,
     aliases,
     officeholders: afterVote.officeholders,
-    listDays: statedDays,
+    listNames,
+    listDays: afterVote.listDays,
     laterVotes: afterVote.rows,
     attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
@@ -10939,6 +10964,13 @@ async function runState(
         officeholders: [...officeholders.values()],
         previousPeople,
         previousHolderNames,
+        listNames: await rowsOf(
+          ctx,
+          's09-local',
+          state,
+          S09_LOCAL_FILES.listNames,
+          ListNamesRowSchema,
+        ),
       },
       opts.dryRun,
     );
@@ -11086,6 +11118,9 @@ async function runState(
       await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
       ...(rosters.meetingRules.length > 0
         ? [await opts.out.writeRows(S09_LOCAL_FILES.meetingRules, [...rosters.meetingRules])]
+        : []),
+      ...(rosters.listNames.length > 0
+        ? [await opts.out.writeRows(S09_LOCAL_FILES.listNames, [...rosters.listNames])]
         : []),
       ...(rosters.listDays.length > 0
         ? [await opts.out.writeRows(S09_LOCAL_FILES.listDays, [...rosters.listDays])]

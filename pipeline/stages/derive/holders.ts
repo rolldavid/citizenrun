@@ -891,6 +891,16 @@ function termYearsOfResult(office: BOffice, officeState: string, cycleYear: numb
   );
 }
 
+/**
+ * The first day of a term no rule states, to tell a list of the old term from one of the new:
+ * 1 January after a vote of autumn, and else the end of the wait for an unknown first day.
+ */
+function estimatedFirstDay(electionDate: string): string {
+  return Number(electionDate.slice(5, 7)) >= 10
+    ? `${String(Number(electionDate.slice(0, 4)) + 1)}-01-01`
+    : addDays(electionDate, UNKNOWN_START_HOLD_DAYS);
+}
+
 /** A certified vote whose winners are in office by `today`. */
 export type StartedVote = {
   readonly result: BResult;
@@ -898,6 +908,8 @@ export type StartedVote = {
   readonly others: readonly Winner[];
   /** The first day of the new term when a cited rule states it; null when it is not known. */
   readonly startsOn: string | null;
+  /** `startsOn`, the last day of a cited window, or an estimate (`estimatedFirstDay`). */
+  readonly firstDay: string;
   /** `running`: the term lasts today. `over`: it has ended, or its length is not known. */
   readonly term: 'running' | 'over';
   /** A vote for the rest of a term: its first day is never known. */
@@ -925,7 +937,10 @@ export function startedVotes(input: {
     input.electionsByKey,
   );
   const votes: StartedVote[] = [];
-  const add = (result: BResult, rest: Pick<StartedVote, 'startsOn' | 'term' | 'special'>): void => {
+  const add = (
+    result: BResult,
+    rest: Pick<StartedVote, 'startsOn' | 'firstDay' | 'term' | 'special'>,
+  ): void => {
     const winners = resultWinners(result);
     if (winners.length === 0) return;
     const won = new Set(winners);
@@ -951,15 +966,23 @@ export function startedVotes(input: {
     if (waitsForNovember) continue;
     add(result, {
       startsOn: claim.state === 'seated' && claim.basis === 'cited_term_start' ? claim.from : null,
+      firstDay:
+        claim.state === 'seated' && claim.basis !== 'unknown_start'
+          ? claim.from
+          : estimatedFirstDay(result.election_date),
       term: claim.state === 'seated' ? 'running' : 'over',
       special: false,
     });
   }
   for (const result of results) {
     if (!result.certified || result.party !== null) continue;
-    if (result.kind !== 'special' && !UNEXPIRED_KEY.test(result.source_key)) continue;
-    if (today < addDays(result.election_date, UNKNOWN_START_HOLD_DAYS)) continue;
-    add(result, { startsOn: null, term: 'running', special: true });
+    // A primary for the rest of a term fills no seat.
+    const fillsRest =
+      result.kind === 'special' ||
+      (GENERAL_KINDS.has(result.kind) && UNEXPIRED_KEY.test(result.source_key));
+    const firstDay = addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
+    if (!fillsRest || today < firstDay) continue;
+    add(result, { startsOn: null, firstDay, term: 'running', special: true });
   }
   return votes.sort((a, b) => compareGeneralDesc(a.result, b.result));
 }
@@ -970,7 +993,7 @@ export function seatWinOf(vote: StartedVote): SeatWin {
     officeKey: vote.result.office_key,
     electionDate: vote.result.election_date,
     resultKey: vote.result.source_key,
-    startsOn: vote.startsOn,
+    firstDay: vote.firstDay,
     running: vote.term === 'running',
     winners: vote.winners.map((winner) => nameParts(winner.name)),
   };

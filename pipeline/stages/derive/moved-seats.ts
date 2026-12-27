@@ -48,6 +48,11 @@ export function samePersonName(a: NameParts, b: NameParts): boolean {
   );
 }
 
+/** Whether both names have the same suffix or neither has one. */
+export function sameSuffix(a: NameParts, b: NameParts): boolean {
+  return (a.suffix === null) === (b.suffix === null) && !suffixConflict(a.suffix, b.suffix);
+}
+
 /**
  * Whether `name` is one of `others`, both of one office: the same name, or the only person of that
  * surname on both sides with an initial or a known short form of the first name.
@@ -73,12 +78,23 @@ export type SeatWin = {
   readonly officeKey: string;
   readonly electionDate: string;
   readonly resultKey: string;
-  /** The first day of the new term when a rule states it; null when it is not known. */
-  readonly startsOn: string | null;
+  /** The first day of the term, cited or estimated. */
+  readonly firstDay: string;
   /** Whether that term lasts today. */
   readonly running: boolean;
   readonly winners: readonly NameParts[];
 };
+
+/** The rule is for terms that began since this day: an older win says little of who left what. */
+export const MOVED_SEAT_SINCE = '2025-11-01';
+
+/**
+ * Whether a name of one seat is the winner of another: a suffix on one side only can be a father
+ * and a son, so the two must have the same one or none.
+ */
+function sameOnOtherSeat(a: NameParts, b: NameParts): boolean {
+  return samePersonName(a, b) && sameSuffix(a, b);
+}
 
 /** The later win of another seat of the same body by which `name` left the seat, or null. */
 export type MovedTo = (officeKey: string, wonOn: string | null, name: NameParts) => SeatWin | null;
@@ -116,15 +132,17 @@ export function movedSeats(
     if (office === undefined || body === null) return null;
     let latest: SeatWin | null = null;
     for (const win of winsIn(body)) {
-      const same = latest !== null && win.electionDate === latest.electionDate;
+      const sameDay = latest !== null && win.electionDate === latest.electionDate;
       if (latest !== null && win.electionDate < latest.electionDate) continue;
       // Of two seats won on one day, the one asked for counts: it was not left.
-      if (same && win.officeKey !== officeKey) continue;
+      if (sameDay && win.officeKey !== officeKey) continue;
       if (wonOn !== null && win.electionDate <= wonOn) continue;
+      if (win.officeKey !== officeKey && win.firstDay < MOVED_SEAT_SINCE) continue;
       const other = byKey.get(win.officeKey);
       if (win.officeKey !== officeKey && (other === undefined || !sameBody(office, other)))
         continue;
-      if (win.winners.some((winner) => samePersonName(winner, name))) latest = win;
+      const same = win.officeKey === officeKey ? samePersonName : sameOnOtherSeat;
+      if (win.winners.some((winner) => same(winner, name))) latest = win;
     }
     // Elected to this very seat last: there is no other seat to have left it for.
     return latest === null || latest.officeKey === officeKey ? null : latest;
