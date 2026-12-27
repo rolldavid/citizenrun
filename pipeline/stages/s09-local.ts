@@ -345,8 +345,10 @@ import {
 import { WY_COUNTY_CLERKS, wyomingClerkTitle } from '../sources/state-local-rosters/wy-clerks.ts';
 import {
   WA_PDC_OFFICIALS,
+  joinWaPdcPersonKeys,
   waPdcRowOfficeTitle,
 } from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import type { WaPdcPersonKeyChange } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import {
   ohioCommitteeSources,
   ohioCommitteeSource,
@@ -1347,6 +1349,7 @@ import {
 } from './local/officer-titles.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
+import { loadSlugRegistry } from '../lib/slug.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import {
@@ -4860,6 +4863,12 @@ export type RosterMergeInput = {
   readonly placeholderMaxSeats?: ReadonlyMap<string, number>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
+  /** Old-to-new name-key transitions (e.g. from WA PDC name-order normalization) to keep person keys stable. */
+  readonly personKeyChanges?: readonly WaPdcPersonKeyChange[];
+  /** Prior-run people rows used to keep existing person keys and slugs when a reversed name is normalized. */
+  readonly previousPeople?: readonly BPerson[];
+  /** Registered person keys from the frozen people slug registry, when available. */
+  readonly registeredPersonKeys?: ReadonlySet<string>;
 };
 
 export type RosterMergeOutput = {
@@ -5042,12 +5051,54 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     counts[name] = (counts[name] ?? 0) + by;
   };
   const people = new Map(input.people.map((person) => [person.source_key, person]));
+  const previousPeopleByKey = new Map(
+    (input.previousPeople ?? []).map((person) => [person.source_key, person]),
+  );
+  type KeyJoin = ReturnType<typeof joinWaPdcPersonKeys>[number];
+  const joinsByOffice = new Map<string, ReadonlyMap<string, readonly KeyJoin[]>>();
+  const keyJoinsFor = (officeKey: string, normalizedKey: string): readonly KeyJoin[] => {
+    const changes = input.personKeyChanges;
+    if (changes === undefined || changes.length === 0) return [];
+    let byNewKey = joinsByOffice.get(officeKey);
+    if (byNewKey === undefined) {
+      const map = new Map<string, KeyJoin[]>();
+      for (const joined of joinWaPdcPersonKeys(officeKey, changes)) {
+        const list = map.get(joined.newNameKey) ?? [];
+        if (!list.some((existing) => existing.oldPersonKey === joined.oldPersonKey)) {
+          list.push(joined);
+        }
+        map.set(joined.newNameKey, list);
+      }
+      joinsByOffice.set(officeKey, map);
+      byNewKey = map;
+    }
+    return byNewKey.get(normalizedKey) ?? [];
+  };
   const rows = new Map(input.officeholders.map((row) => [row.source_key, row]));
   const keyOf = (personKey: string): string | null => {
     const person = people.get(personKey);
     return person === undefined
       ? null
       : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+  };
+  const normalizeJoinedPerson = (
+    personKey: string,
+    joined: KeyJoin,
+    holding: RosterHolding,
+  ): void => {
+    const existing = people.get(personKey);
+    if (existing === undefined || keyOf(personKey) !== joined.oldNameKey) return;
+    people.set(
+      personKey,
+      BPersonSchema.parse({
+        ...existing,
+        name: holding.name,
+        first_name: holding.first,
+        middle_name: holding.middle,
+        last_name: holding.last,
+        suffix: holding.suffix,
+      }),
+    );
   };
   // A statewide register can contain thousands of positions. Index only current
   // keys, and resolve the row on use so later confirmations see updated evidence.
@@ -5545,9 +5596,22 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       bySource.set(sourceBucket, set);
       pageSourcesByOffice.set(holding.officeKey, bySource);
     }
-    const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
+    const keyJoins = keyJoinsFor(holding.officeKey, key);
+    const same = currentOn(holding.officeKey).filter(
+      (row) =>
+        keyOf(row.person_key) === key ||
+        keyJoins.some((joined) => row.person_key === joined.oldPersonKey),
+    );
     if (same.length > 0) {
       for (const row of same) {
+        const matchedJoin =
+          keyOf(row.person_key) === key
+            ? undefined
+            : keyJoins.find((joined) => row.person_key === joined.oldPersonKey);
+        if (matchedJoin !== undefined) {
+          normalizeJoinedPerson(row.person_key, matchedJoin, holding);
+          bump('roster_person_key_joined');
+        }
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
         if (!isFallbackHolding(holding)) {
@@ -5571,20 +5635,38 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         continue;
       }
     }
+    const targetOfficeKey = holding.sharedPersonOfficeKey ?? holding.officeKey;
+    const targetKeyJoins =
+      targetOfficeKey === holding.officeKey ? keyJoins : keyJoinsFor(targetOfficeKey, key);
     const primaryMatches =
       holding.sharedPersonOfficeKey !== undefined &&
       holding.sharedPersonOfficeKey !== holding.officeKey
-        ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
+        ? currentOn(holding.sharedPersonOfficeKey).filter(
+            (row) =>
+              keyOf(row.person_key) === key ||
+              targetKeyJoins.some((joined) => row.person_key === joined.oldPersonKey),
+          )
         : [];
-    const personKey =
-      primaryMatches[0]?.person_key ??
-      rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key);
+    const defaultPersonKey = primaryMatches[0]?.person_key ?? rosterPersonKey(targetOfficeKey, key);
+    const joinedOld =
+      primaryMatches.length === 0 && !people.has(defaultPersonKey)
+        ? targetKeyJoins.find(
+            (joined) =>
+              people.has(joined.oldPersonKey) ||
+              previousPeopleByKey.has(joined.oldPersonKey) ||
+              input.registeredPersonKeys?.has(joined.oldPersonKey) === true,
+          )
+        : undefined;
+    const personKey = joinedOld !== undefined ? joinedOld.oldPersonKey : defaultPersonKey;
+    if (joinedOld !== undefined) bump('roster_person_key_joined');
     if (!people.has(personKey)) {
+      const preservedSlug =
+        joinedOld !== undefined ? previousPeopleByKey.get(personKey)?.slug : undefined;
       people.set(
         personKey,
         BPersonSchema.parse({
           source_key: personKey,
-          slug: personSlug(holding.name, personKey),
+          slug: preservedSlug ?? personSlug(holding.name, personKey),
           name: holding.name,
           first_name: holding.first,
           middle_name: holding.middle,
@@ -5598,6 +5680,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
         }),
       );
+    } else if (joinedOld !== undefined) {
+      normalizeJoinedPerson(personKey, joinedOld, holding);
     }
     const safeSince = fullDate(holding.since);
     const safeTermEnd = fullDate(holding.termEnd);
@@ -6510,6 +6594,7 @@ type RosterInputs = {
   readonly officeRows: readonly BOffice[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly previousPeople?: readonly BPerson[];
   readonly previousHolderNames?: ReadonlyMap<string, string>;
 };
 
@@ -7684,6 +7769,7 @@ async function runRosters(
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       const retainedChecks: Record<string, string> = {};
+      const personKeyChanges: NonNullable<StoredDirectories['person_key_changes']> = {};
       const txWaterCheckedOn: Record<string, string> = stored?.payload.tx_water_checked_on
         ? { ...stored.payload.tx_water_checked_on }
         : {};
@@ -7707,6 +7793,8 @@ async function runRosters(
           attemptedAt[key] = stored.payload.attempted_at?.[key] ?? stored.read_at;
           const previous = stored.payload.retained_checks?.[key];
           if (previous) retainedChecks[key] = previous;
+          const priorChanges = stored.payload.person_key_changes?.[key];
+          if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
           if (stored.payload.retried_on?.[key] === ctx.today) retriedOn[key] = ctx.today;
           appendAll(rows, prior.get(key) ?? []);
         }
@@ -7738,6 +7826,8 @@ async function runRosters(
             previous.length > 0;
           if (keep) {
             retainedChecks[key] = at;
+            const priorChanges = stored?.payload.person_key_changes?.[key];
+            if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
             appendAll(rows, previous);
           }
           if (previous.length > 0)
@@ -7880,6 +7970,8 @@ async function runRosters(
           rows.length = start;
           outcomes[key] = 'format';
           retainedChecks[key] = priorAt;
+          const priorChanges = stored?.payload.person_key_changes?.[key];
+          if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
           appendAll(rows, previous);
           ctx.log.warn('local.directory_rows_preserved', {
             state,
@@ -7888,6 +7980,15 @@ async function runRosters(
             currentRows: accepted,
           });
         } else {
+          if (read.personKeyChanges && read.personKeyChanges.length > 0) {
+            personKeyChanges[key] = read.personKeyChanges.map((change) => ({
+              person_id: change.personId,
+              old_name: change.oldName,
+              new_name: change.newName,
+              old_name_key: change.oldNameKey,
+              new_name_key: change.newNameKey,
+            }));
+          }
           if (mergedSucceeded !== null) {
             for (const districtNumber of mergedSucceeded) {
               txWaterCheckedOn[districtNumber] = ctx.today;
@@ -7960,6 +8061,9 @@ async function runRosters(
                 ...(Object.keys(txWaterCheckedOn).length
                   ? { tx_water_checked_on: txWaterCheckedOn }
                   : {}),
+                ...(Object.keys(personKeyChanges).length
+                  ? { person_key_changes: personKeyChanges }
+                  : {}),
               },
             },
             StoredDirectoriesSchema,
@@ -7998,6 +8102,7 @@ async function runRosters(
         ...(Object.keys(readerChecks).length ? { reader_checks: readerChecks } : {}),
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
         ...(Object.keys(txWaterCheckedOn).length ? { tx_water_checked_on: txWaterCheckedOn } : {}),
+        ...(Object.keys(personKeyChanges).length ? { person_key_changes: personKeyChanges } : {}),
       };
     },
     dryRun,
@@ -8828,6 +8933,22 @@ async function runRosters(
     }
   }
 
+  const directoryKeyChanges: WaPdcPersonKeyChange[] = Object.values(
+    directories.read?.payload.person_key_changes ?? {},
+  )
+    .flat()
+    .map((change) => ({
+      personId: change.person_id,
+      oldName: change.old_name,
+      newName: change.new_name,
+      oldNameKey: change.old_name_key,
+      newNameKey: change.new_name_key,
+    }));
+  const registeredPersonKeys =
+    directoryKeyChanges.length > 0
+      ? new Set((await loadSlugRegistry(ctx.bucket, 'people').catch(() => new Map())).keys())
+      : undefined;
+
   const merged = mergeRosterHolders({
     people,
     officeholders,
@@ -8839,6 +8960,11 @@ async function runRosters(
     placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
+    ...(directoryKeyChanges.length > 0 ? { personKeyChanges: directoryKeyChanges } : {}),
+    ...(input.previousPeople !== undefined ? { previousPeople: input.previousPeople } : {}),
+    ...(registeredPersonKeys !== undefined && registeredPersonKeys.size > 0
+      ? { registeredPersonKeys }
+      : {}),
   });
   add('', merged.counts);
   appendAll(listed, merged.listed);
@@ -9713,6 +9839,7 @@ async function runState(
         vacancies,
         people: [...people.values()],
         officeholders: [...officeholders.values()],
+        previousPeople,
         previousHolderNames,
       },
       opts.dryRun,
