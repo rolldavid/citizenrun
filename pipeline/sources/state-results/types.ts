@@ -35,6 +35,8 @@ export type ContestTally = {
   readonly certifiedWinners?: readonly string[] | undefined;
   /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
   readonly holdWinner?: boolean | undefined;
+  /** True when the official canvass prints no ballot candidate for the contest (write-in or empty filing only). */
+  readonly noBallotCandidate?: boolean | undefined;
 };
 
 export type StoredExport = {

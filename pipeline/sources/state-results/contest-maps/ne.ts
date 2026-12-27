@@ -237,20 +237,24 @@ function neCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+function stripPlaceDots(name: string): string {
+  return normaliseOfficeText(name).replace(/\bst\.\s+/gu, 'st ');
+}
+
 function neCity(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
+  const norm = stripPlaceDots(raw)
     .replace(/^city of /u, '')
     .replace(/ city$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} city`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+    (unit) => unit.kind === 'city' && names.has(stripPlaceDots(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -261,7 +265,7 @@ function neVillage(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
+  const norm = stripPlaceDots(raw)
     .replace(/^village of /u, '')
     .replace(/ village$/u, '')
     .trim();
@@ -270,8 +274,8 @@ function neVillage(
   const found = parse.jurisdictions.filter(
     (unit) =>
       unit.kind === 'city' &&
-      normaliseOfficeText(unit.name).endsWith(' village') &&
-      names.has(normaliseOfficeText(unit.name)),
+      stripPlaceDots(unit.name).endsWith(' village') &&
+      names.has(stripPlaceDots(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }

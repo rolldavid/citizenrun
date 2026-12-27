@@ -647,6 +647,7 @@ const PARTY_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
   GREEN: 'GRN',
   'GREEN PARTY': 'GRN',
   CON: 'CON',
+  CST: 'CON',
   CONSTITUTION: 'CON',
   'CONSTITUTION PARTY': 'CON',
   LMN: 'LMN',
@@ -666,11 +667,11 @@ export function normalizePartyCode(raw: string | null | undefined): string | nul
 }
 
 const PREFIX_PARTY_RE =
-  /^(?:(?<partyUpper>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP)\s+(?<restUpper>.+)|(?<partyTitle>Rep|Dem|Lib|Lbt|Ind|Non|Grn|Con|Lmn|Nwp|Afp)\s+(?<restTitle>[A-Z][A-Za-z.'"-]+\s+.+))$/u;
+  /^(?:(?<partyUpper>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|CST|UNA|BYP|LMN|NWP|AFP)\s+(?<restUpper>.+)|(?<partyTitle>Rep|Dem|Lib|Lbt|Ind|Non|Grn|Con|Cst|Lmn|Nwp|Afp)\s+(?<restTitle>[A-Z][A-Za-z.'"-]+\s+.+))$/u;
 const PAREN_PARTY_RE =
-  /^(?<rest>.+?)\s*\((?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Democrat|Libertarian|Independent|Non-?Partisan|Green|Constitution)\)$/iu;
+  /^(?<rest>.+?)\s*\((?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|CST|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Democrat|Libertarian|Independent|Non-?Partisan|Green|Constitution)\)$/iu;
 const TRAILING_PARTY_RE =
-  /^(?<rest>.+?)\s+(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Libertarian|Independent|Non-?Partisan)$/iu;
+  /^(?<rest>.+?)\s+(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|CST|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Libertarian|Independent|Non-?Partisan)$/iu;
 
 function extractCandidateParty(rawLabel: string): {
   readonly name: string;
@@ -782,8 +783,9 @@ const UNRESOLVED_WRITEIN_LABEL_RE =
   /^(?:Not\s+Assigned|Unresolved\s+Write-?In(?:s)?|Write-?In\s*\(Unqualified\)|Write-?In\s*\(Miscellaneous\)|Miscellaneous\s*\(Write-?In\))$/iu;
 const NAMED_WRITEIN_RE =
   /^(?:Write-?In\s*[:–—-]\s*(?<nameA>.+)|(?<nameB>.+?)\s*\(Write-?In\)|W\/I\s*[:–—-]?\s*(?<nameC>.+))$/iu;
+const NO_CANDIDATE_FILED_LABEL_RE = /^No\s+Candidate(?:s)?(?:\s+Filed)?(?:\s+On\s+Ballot)?$/iu;
 const SKIP_NON_CANDIDATE_LABEL_RE =
-  /^(?:Blank(?:s|\s+Votes|\s+Ballots)?|Blank\/Void|Spoiled|Void(?:s)?|No\s+Candidate|None\s+of\s+These\s+Candidates|Times\s+Cast|Times\s+Counted|Ballots\s+Cast|Registered\s+Voters|Residual\s+Votes|Unassigned)$/iu;
+  /^(?:Blank(?:s|\s+Votes|\s+Ballots)?|Blank\/Void|Spoiled|Void(?:s)?|No\s+Candidate(?:s)?(?:\s+Filed)?(?:\s+On\s+Ballot)?|None\s+of\s+These\s+Candidates|Times\s+Cast|Times\s+Counted|Ballots\s+Cast|Registered\s+Voters|Residual\s+Votes|Unassigned)$/iu;
 const QUESTION_CHOICES: ReadonlySet<string> = new Set([
   'YES',
   'NO',
@@ -1048,6 +1050,9 @@ function mergePrecinctContests(
     let printedSum = 0;
     let allPrinted = true;
     for (const part of group) {
+      if (part.tally.magnitude !== null && part.tally.magnitude > 0) {
+        acc.magnitudes.add(part.tally.magnitude);
+      }
       for (const candidate of part.tally.candidates) {
         acc.add({
           choice: candidate.name,
@@ -1062,7 +1067,12 @@ function mergePrecinctContests(
       if (part.printedTotalVotes === null) allPrinted = false;
       else printedSum += part.printedTotalVotes;
     }
-    const tally = acc.tally(sourceId, jurisdictionText);
+    const baseTally = acc.tally(sourceId, jurisdictionText);
+    const tally: ContestTally =
+      group.some((part) => part.tally.noBallotCandidate === true) &&
+      baseTally.candidates.every((candidate) => candidate.writeIn)
+        ? { ...baseTally, noBallotCandidate: true }
+        : baseTally;
     const computedTotalVotes =
       tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
     merged.push({
@@ -1086,6 +1096,7 @@ type OpenContest = {
     readonly votes: number;
     readonly writeIn: boolean;
   }[];
+  sawNoCandidateFiled: boolean;
   writeInTotalsLine: number;
   unresolvedWriteIn: number;
   overvotes: number;
@@ -1735,6 +1746,9 @@ function parseDominionSovDocument(
       partyText: first.partyText,
       electionLabel,
     });
+    if (magnitude !== null && magnitude > 0) {
+      acc.magnitudes.add(magnitude);
+    }
     for (const candidate of allCandidates) {
       acc.add({
         choice: candidate.name,
@@ -1994,6 +2008,7 @@ export function parseCountyCanvassLines(
       magnitude: pendingMagnitude ?? titleMagnitude,
       conflictingMagnitude,
       candidates: [],
+      sawNoCandidateFiled: false,
       writeInTotalsLine: 0,
       unresolvedWriteIn: 0,
       overvotes: 0,
@@ -2016,7 +2031,8 @@ export function parseCountyCanvassLines(
     if (
       current.candidates.length === 0 &&
       current.writeInTotalsLine === 0 &&
-      current.unresolvedWriteIn === 0
+      current.unresolvedWriteIn === 0 &&
+      !current.sawNoCandidateFiled
     ) {
       return;
     }
@@ -2090,6 +2106,9 @@ export function parseCountyCanvassLines(
       partyText: contestParty,
       electionLabel,
     });
+    if (current.magnitude !== null && current.magnitude > 0) {
+      acc.magnitudes.add(current.magnitude);
+    }
     for (const candidate of current.candidates) {
       acc.add({
         choice: candidate.name,
@@ -2102,7 +2121,13 @@ export function parseCountyCanvassLines(
     }
     acc.writeInTotal += writeInTotal;
 
-    const tally = acc.tally(sourceId, jurisdictionText);
+    const baseTally = acc.tally(sourceId, jurisdictionText);
+    const hasBallotCandidate = baseTally.candidates.some((candidate) => !candidate.writeIn);
+    const tally: ContestTally =
+      !hasBallotCandidate &&
+      (current.sawNoCandidateFiled || baseTally.writeInTotal > 0 || baseTally.candidates.length > 0)
+        ? { ...baseTally, noBallotCandidate: true }
+        : baseTally;
     const computedTotalVotes =
       tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
 
@@ -2245,7 +2270,10 @@ export function parseCountyCanvassLines(
 
     // A contest heading ending in a district/ward/seat/measure number or a calendar year in a date
     // or election header (with no trailing percentage) must never be misread as a candidate vote row.
+    // Never treat a standalone `NO <votes>` ballot-question / retention vote row as `No. <number>`.
+    const isStandaloneNoVoteRow = /^NO\s+(?:\d{1,3}(?:,\d{3})*|\d+)$/iu.test(line);
     const isLikelyNumberedHeading =
+      !isStandaloneNoVoteRow &&
       !PERCENT_TOKEN.test(line.split(/\s+/u).at(-1) ?? '') &&
       (HEADING_TRAILING_NUMBER_RE.test(line) || TRAILING_YEAR_HEADING_RE.test(line));
 
@@ -2287,6 +2315,14 @@ export function parseCountyCanvassLines(
         if (state.open !== null) {
           state.open.undervotes += numeric.totalVote;
           state.open.sawOverUnder = true;
+        }
+        continue;
+      }
+
+      if (NO_CANDIDATE_FILED_LABEL_RE.test(label)) {
+        const target = state.open ?? ensureOpen();
+        if (target !== null) {
+          target.sawNoCandidateFiled = true;
         }
         continue;
       }
@@ -2344,6 +2380,15 @@ export function parseCountyCanvassLines(
           votes: numeric.totalVote,
           writeIn: false,
         });
+      }
+      continue;
+    }
+
+    // Non-numeric standalone "No Candidate Filed" marker inside a contest block.
+    if (NO_CANDIDATE_FILED_LABEL_RE.test(line)) {
+      const target = state.open ?? ensureOpen();
+      if (target !== null) {
+        target.sawNoCandidateFiled = true;
       }
       continue;
     }
