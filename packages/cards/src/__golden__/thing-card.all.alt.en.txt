@@ -1,0 +1,31 @@
+officeOpen: Filing for Treasurer, Fixture County, ZZ, closes March 5, 2027. Confirm with your election office.
+officeThin: Treasurer, Fixture County, ZZ. See what it does and how to run for it.
+officeLong: Filing for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh, ZZ, closes March 5, 2027. Confirm with your election office.
+officeEnded: Treasurer, Fixture County, ZZ. This government ended on December 31, 2026.
+officeGone: No longer in the public record we hold.
+personHolds: Fixture Holder, State Senator, District 12, Fixture State. In office since 2023.
+personTermEnded: Fixture Holder, State Senator, District 12, Fixture State. The term ended on January 12, 2027, successor not confirmed.
+personLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III is a candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh. The election is on November 2, 2027.
+personThin: Get to know Fixture Li from public records.
+personGone: No longer in the public record we hold.
+voteYes: Fixture Holder voted yes on SB 12. Fixture bridge repair fund.
+voteChanged: Fixture Holder voted no on SB 12. Fixture bridge repair fund. Corrected since this was shared.
+voteMotionLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III voted yes on a motion about Ordinance 2027-0418-A, not on the measure itself. An act relating to the maintenance of rural fixture bridges, the reporting of their condition to the public each year, and making an appropriation therefor. A yes vote stopped this measure.
+voteAbsentThin: Fixture Li was absent for the vote on HB 7. Fixture parks.
+voteUnderReview: Fixture Holder. This is being checked.
+voteGone: No longer in the public record we hold.
+moneyRaised: Fixture Holder raised $48,200 for 2026, by the reports through September 30, 2026.
+moneyLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III raised $123,456,789 for 2027, by the reports through June 30, 2027.
+moneyZero: Fixture Li raised $0 for 2026, by the reports through June 30, 2026.
+moneyUnderReview: Fixture Holder. This is being checked.
+moneyGone: No longer in the public record we hold.
+resultWon: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
+resultChanged: Fixture Holder won Treasurer, Fixture County, by 1 vote on November 3, 2026. These results are not final yet. Corrected since this was shared.
+resultUnopposed: Treasurer, Fixture County: nobody else ran on November 3, 2026.
+resultDecidedLong: Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh: decided by 1,048,576 votes on November 3, 2026.
+resultRetention: Treasurer, Fixture County: voters kept the holder in office on November 3, 2026, with 61% yes.
+resultThin: Treasurer, Fixture County: the results of the election on November 3, 2026 are in. These results are not final yet.
+resultGone: No longer in the public record we hold.
+officeSoon: Filing for Treasurer, Fixture County, ZZ, closes January 20, 2027. Confirm with your election office.
+officePay: Treasurer, Fixture County, ZZ. See what it does and how to run for it.
+resultDistrict: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.

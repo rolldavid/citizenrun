@@ -196,7 +196,7 @@ function featuredPartyLabel(
  * line of a fusion holder in ballot order, or that the holder is independent. Null for a party
  * that is not known or that sources differ on: the page says so, a canvas never does.
  */
-function partyWords(label: PartyLabel, t: TFunction): string | null {
+export function partyWords(label: PartyLabel, t: TFunction): string | null {
   if (label.conflict) {
     return null;
   }

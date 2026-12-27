@@ -30,7 +30,7 @@ export const CANVAS = {
     panel: 56,
     thumbPanel: 96,
   },
-  ring: { stroke: 34 }, // the Deadline ring's track and arc
+  ring: { stroke: 34, face: 8 }, // the Deadline ring's track and arc; the edge of a round picture
   // The angle of each gradient a canvas declares, in degrees, as CSS counts them.
   gradient: { wash: 120, ring: 135, featured: 120 },
   // The coral glow of a poster: its radius in units, its alpha at the centre, the share of the
@@ -138,6 +138,43 @@ export const CANVAS = {
       initials: 238,
     },
     share: { caution: 42, wordmarkCap: 44, link: 40 },
+    // A shared thing's card. A title is [size, max lines]; a line under it steps down until it fits.
+    shared: {
+      poster: [
+        [150, 3],
+        [124, 3],
+        [104, 4],
+        [88, 5],
+        [72, 6],
+      ],
+      statement: [
+        [148, 3],
+        [124, 4],
+        [104, 4],
+        [88, 5],
+      ],
+      person: [
+        [132, 2],
+        [108, 3],
+        [88, 3],
+        [72, 4],
+      ],
+      figure: { min: 120, max: 264 },
+      second: [64, 56, 48],
+      lead: [60, 52, 46],
+      strong: 50,
+      quiet: 44,
+      byline: [56, 48, 42],
+      initialsShare: 0.4, // of the round picture's width
+      thumbTitle: [
+        [150, 3],
+        [124, 4],
+        [104, 5],
+        [88, 6],
+        [72, 6],
+      ],
+      thumbLine: 72,
+    },
     preview: {
       wordmarkCap: 30,
       title: [

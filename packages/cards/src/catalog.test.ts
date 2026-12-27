@@ -142,6 +142,17 @@ const BUDGETS: readonly BudgetRow[] = [
   },
   { keys: ['cards:fact.closes'], budget: 20, values: { date: SHORT_DATE } },
   { keys: ['cards:fact.closesYear'], budget: 20, values: { date: 'Sep 30, 2027' } },
+  { keys: ['cards:sharedKicker.*'], budget: 30, values: {} },
+  // With the publisher empty, a publisher of at least two characters always fits.
+  {
+    keys: [
+      'cards:sharedCard.source',
+      'cards:sharedCard.sourceNoDay',
+      'cards:sharedCard.sourceChecked',
+    ],
+    budget: 39,
+    values: { publisher: '', date: SOURCE_DATE },
+  },
   // The headline cards: their kicker labels, fact labels, the tag beside a filer and the label on the viewer's shape.
   {
     keys: [
@@ -209,6 +220,7 @@ const CAPITAL_LABELS: FaceRow = {
   keys: [
     'common:issueShort.*',
     'cards:kicker.*',
+    'cards:sharedKicker.*',
     'cards:fact.pay',
     'cards:fact.payLeast',
     'cards:fact.votesToWin',
@@ -238,6 +250,10 @@ const CAPITAL_LABELS: FaceRow = {
 
 const FACES: readonly FaceRow[] = [
   CAPITAL_LABELS,
+  // A shared thing's sentence, which a link preview may draw as well as say.
+  { keys: ['cards:share.*'], faces: ['regular'], upper: false },
+  // A shared thing's card: its large words, and the lines in both text faces.
+  { keys: ['cards:sharedCard.*'], faces: ['title', 'medium', 'regular'], upper: false },
   {
     keys: [
       'cards:source.*',
