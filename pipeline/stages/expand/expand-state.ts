@@ -360,6 +360,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     today: input.today,
     now: input.now,
     newestRetrievedOn: input.newestRetrievedOn,
+    heldCycles: new Map(), // no result is read here; stage 4 builds the elections again with them
   });
 
   const offices: BOffice[] = [];

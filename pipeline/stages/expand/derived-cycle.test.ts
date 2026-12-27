@@ -532,8 +532,29 @@ describe('the cycle of a board elected in parts', () => {
     // Three-year terms: a third may vote in the year before.
     expect(board([elected('2024-11-05', 2)], '2026-06-01', { term_years: 3 })).toBeUndefined();
     expect(board([elected('2024-11-05', 2)], '2026-11-04', { term_years: 3 })?.first).toBe(2024);
-    // Every seat of a one-year term is elected each year.
-    expect(board(alone, TODAY, { term_years: 1 })?.first).toBe(2026);
+  });
+
+  it('a partial result alone keeps its date with a term of two years or less', () => {
+    for (const term_years of [1, 2]) {
+      expect(board([elected('2026-11-03', 2)], TODAY, { term_years })).toMatchObject({
+        first: 2026,
+        every: term_years,
+      });
+    }
+    expect(board([elected('2024-11-05', 2)], '2025-06-01', { term_years: 2 })?.first).toBe(2024);
+    // With a result of the other half, the half that votes next decides.
+    const halves = [elected('2025-11-04', 3), elected('2026-11-03', 2)];
+    expect(board(halves, TODAY, { term_years: 2 })?.first).toBe(2025);
+  });
+
+  it('a newest result that marks no winner is not a partial one', () => {
+    // As for one seat: a contest that names no winner cites no cycle.
+    expect(board([elected('2026-11-03', 0)])).toBeUndefined();
+    // With another class on file, that class votes next and decides.
+    expect(board([elected('2024-11-05', 3), elected('2026-11-03', 0)])).toMatchObject({
+      first: 2024,
+      result_key: `${SLUG}|2024-11-05|general|`,
+    });
   });
 
   it('an earlier whole vote of the same class makes a partial newest result whole', () => {
@@ -548,6 +569,11 @@ describe('the cycle of a board elected in parts', () => {
     expect(
       board([elected('2022-11-08', 5), elected('2024-11-05', 2), elected('2026-11-03', 3)])?.first,
     ).toBe(2024);
+  });
+
+  it('a vote for one vacancy cannot be told from a part of one seat', () => {
+    // Known limit: read as two parts, so the soonest vote is given.
+    expect(board([elected('2024-11-05', 1), elected('2026-11-03', 4)])?.first).toBe(2024);
   });
 
   it('a retention question names one judge of a bench and does not move the rest', () => {
@@ -567,7 +593,8 @@ describe('the cycle of a board elected in parts', () => {
       first: 2022,
       result_key: `${SLUG}|2022-11-08|retention|`,
     });
-    expect(board([question('2026-11-03')], TODAY, bench)).toBeUndefined();
+    // Alone it marks no winner, so it is not a partial result, and decides.
+    expect(board([question('2026-11-03')], TODAY, bench)?.first).toBe(2026);
   });
 
   it('an outright primary keeps the general of its year until that has passed', () => {

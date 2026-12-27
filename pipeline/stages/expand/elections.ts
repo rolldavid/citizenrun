@@ -248,7 +248,7 @@ export function buildElections(input: {
   readonly today: string;
   readonly now: Date;
   readonly newestRetrievedOn: string | null;
-  readonly heldCycles?: ReadonlyMap<string, readonly HeldCycle[]>;
+  readonly heldCycles: ReadonlyMap<string, readonly HeldCycle[]>;
 }): {
   readonly elections: readonly BElection[];
   readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
@@ -302,7 +302,7 @@ export function buildElections(input: {
       }
       const held = heldContests(
         ref,
-        input.heldCycles?.get(ref.slug) ?? [],
+        input.heldCycles.get(ref.slug) ?? [],
         scheduled.contests,
         input.state,
         rules,

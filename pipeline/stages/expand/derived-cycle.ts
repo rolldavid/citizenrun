@@ -486,10 +486,12 @@ function nextVoteYear(anchor: BResult, term: number, voteDay: VoteDay, today: st
   return year;
 }
 
-/** Whether the result names a winner for every seat of the board. */
-function electsWholeBoard(result: BResult, seats: number): boolean {
-  return (result.candidates ?? []).filter((candidate) => candidate.winner).length >= seats;
+function winnerCount(result: BResult): number {
+  return (result.candidates ?? []).filter((candidate) => candidate.winner).length;
 }
+
+/** The longest term in which a second part of a board is not looked for without a result of it. */
+const SHORT_TERM = 2;
 
 /** A result that names no winner and no source gives no cycle; its class then holds none. */
 function heldCycle(anchor: BResult, term: number, onlyFirst: boolean): readonly HeldCycle[] {
@@ -502,16 +504,22 @@ function heldCycle(anchor: BResult, term: number, onlyFirst: boolean): readonly 
  *
  * A newest result with a winner for every seat elected the whole board, and decides; so does one
  * with no other class beside it whose class elected the whole board before. Otherwise the board
- * votes in parts, and the class that votes next decides. A partial result with no other class
- * beside it decides only once the vote half a term before its next one has passed: until then the
- * seats it did not fill may vote sooner, and no class decides.
+ * votes in parts, and the class that votes next decides.
+ *
+ * A partial result (some seats have a marked winner, not all) with no other class beside it decides
+ * only once the vote half a term before its next one has passed: until then the seats it did not
+ * fill may vote sooner, and no class decides. With a term of two years or less it decides at once,
+ * since nothing on file says that a second part votes in the years between. So does a result that
+ * marks no winner: it is not partial, and a contest that names no winner then cites no cycle.
  *
  * Every class is held, also when it does not decide: the vote of a class that has just voted is
  * certified weeks after its day. Under a newest result that elected the whole board no other class
  * votes again, so of an older class only the vote of its own result is held.
  *
- * Known limit: the rule knows halves. A board in three or more classes takes the soonest vote of
- * the classes whose results are on file; a class with no result on file may vote sooner.
+ * Known limits. The rule knows halves: a board in three or more classes takes the soonest vote of
+ * the classes whose results are on file, and a class with no result on file may vote sooner. And a
+ * vote that filled one vacancy reads as a class: one winner in 2024 and four of five in 2026 look
+ * the same as a board that elects one and four in turn, so the soonest vote is given.
  */
 function boardCycle(
   seats: number,
@@ -522,20 +530,21 @@ function boardCycle(
   today: string,
 ): OfficeCycles {
   const classes = yearClasses(newest, anchors, term);
-  const whole = electsWholeBoard(newest, seats);
+  const winners = winnerCount(newest);
+  const whole = winners >= seats;
   const held = classes.flatMap((anchor) => heldCycle(anchor, term, whole && anchor !== newest));
   const next = (anchor: BResult) => nextVoteYear(anchor, term, voteDay, today);
   let decides: BResult | null = newest;
   if (!whole && classes.length > 1) {
     decides = classes.reduce((first, other) => (next(other) < next(first) ? other : first));
-  } else if (!whole) {
+  } else if (!whole && winners > 0 && term > SHORT_TERM) {
     const newestYear = yearOf(newest.election_date);
     const wholeBefore = anchors.some(
       (anchor) =>
-        (newestYear - yearOf(anchor.election_date)) % term === 0 && electsWholeBoard(anchor, seats),
+        (newestYear - yearOf(anchor.election_date)) % term === 0 && winnerCount(anchor) >= seats,
     );
     const half = Math.floor(term / 2);
-    if (!wholeBefore && half > 0 && voteDay(newest, next(newest) - half) >= today) {
+    if (!wholeBefore && voteDay(newest, next(newest) - half) >= today) {
       decides = null;
     }
   }

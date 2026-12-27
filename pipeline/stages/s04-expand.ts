@@ -728,6 +728,7 @@ async function applyDerivedCycles(
     refs: allRefs,
     results: resultCycles,
     pages: pages.cycles,
+    held,
     now: ctx.now,
   });
   const cycles = merged.cycles;
