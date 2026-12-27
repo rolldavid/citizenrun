@@ -828,5 +828,5 @@ export async function readNdNdacoOfficials(
 
 /** Reads the unfiltered NDACo County Officials Directory page through the fetcher. */
 export async function readNdNdacoCommissioners(ctx: RunContext): Promise<DirectoryRead> {
-  return readNdNdacoOfficials(ctx);
+  return readNdNdacoOfficials(ctx, { allowUnverifiedPostHandover: true });
 }

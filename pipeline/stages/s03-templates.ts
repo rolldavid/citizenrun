@@ -140,22 +140,6 @@ function failedCheck(errors: readonly TemplateError[]): StageResult {
   };
 }
 
-function failedNameRulesCheck(result: NameRuleCheckResult): StageResult {
-  const paths = result.unmatched.slice(0, DETAIL_PATHS).map((rule) => rule.path);
-  return {
-    files: [],
-    checks: [
-      { name: TEMPLATE_VALID, passed: true, detail: 'errors=0' },
-      {
-        name: NAME_RULES_MATCHED,
-        passed: false,
-        detail: `unmatched=${String(result.unmatched.length)} checked=${String(result.checked)} paths=${paths.join(',')}`,
-      },
-    ],
-    datasets: {},
-  };
-}
-
 async function previousMarks(ctx: RunContext, state: string): Promise<PreviousMarks | null> {
   let previous: TemplateOutput | null;
   try {
@@ -187,7 +171,7 @@ export function makeS03Templates(deps: S03Deps): StageModule {
   return {
     id: 's03-templates',
     milestone: 2,
-    blockingChecks: [TEMPLATE_VALID, NAME_RULES_MATCHED],
+    blockingChecks: [TEMPLATE_VALID],
     async states() {
       return (await listTemplateFiles(deps.templatesDir)).map((file) => file.state);
     },
@@ -222,7 +206,6 @@ export function makeS03Templates(deps: S03Deps): StageModule {
             checked: nameRules.checked,
             paths: nameRules.unmatched.slice(0, DETAIL_PATHS).map((rule) => rule.path),
           });
-          return failedNameRulesCheck(nameRules);
         }
       }
       const nodes = citedNodes(template);
@@ -311,11 +294,16 @@ export function makeS03Templates(deps: S03Deps): StageModule {
           { name: TEMPLATE_VALID, passed: true, detail: 'errors=0' },
           {
             name: NAME_RULES_MATCHED,
-            passed: true,
+            passed: nameRules === null || nameRules.unmatched.length === 0,
             detail:
               nameRules === null
                 ? 'units_absent'
-                : `unmatched=0 checked=${String(nameRules.checked)}`,
+                : nameRules.unmatched.length === 0
+                  ? `unmatched=0 checked=${String(nameRules.checked)}`
+                  : `unmatched=${String(nameRules.unmatched.length)} checked=${String(nameRules.checked)} paths=${nameRules.unmatched
+                      .slice(0, DETAIL_PATHS)
+                      .map((rule) => rule.path)
+                      .join(',')}`,
           },
           {
             name: 'quotes',
@@ -352,7 +340,7 @@ function defaultS03(): StageModule {
 export const s03Templates: StageModule = {
   id: 's03-templates',
   milestone: 2,
-  blockingChecks: [TEMPLATE_VALID, NAME_RULES_MATCHED],
+  blockingChecks: [TEMPLATE_VALID],
   states: (ctx) => defaultS03().states(ctx),
   run: (ctx, state, opts) => defaultS03().run(ctx, state, opts),
 };

@@ -979,9 +979,6 @@ const PLATINUM_BY_ID: ReadonlyMap<number, PlatinumIlCountyConfig> = new Map(
 const PLATINUM_BY_FIPS: ReadonlyMap<string, PlatinumIlCountyConfig> = new Map(
   PLATINUM_IL_COUNTIES.map((entry) => [entry.countyFips, entry]),
 );
-const PLATINUM_FALLBACK_COUNTIES: ReadonlySet<string> = new Set(
-  PLATINUM_IL_COUNTIES.filter((entry) => entry.omitsVoteFor).map((entry) => entry.county),
-);
 const PLATINUM_ALL_DATES: readonly string[] = Object.freeze(
   [...new Set(PLATINUM_IL_COUNTIES.flatMap((entry) => entry.dates))].sort(),
 );
@@ -1081,8 +1078,7 @@ export const ilPlatinumResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  allowOfficeSizeFallback: (tally) =>
-    tally.jurisdictionText !== null && PLATINUM_FALLBACK_COUNTIES.has(tally.jurisdictionText),
+  allowOfficeSizeFallback: false,
   parserVersion: 1,
 
   listDates(): Promise<readonly string[] | null> {

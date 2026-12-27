@@ -28,21 +28,12 @@ describe('il-county-pdfs', () => {
     expect(await ilCountyPdfResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
 
     const counties2025 = ilCountyPdfEntriesForDate('2025-04-01').map((e) => e.slug);
-    expect(counties2025).toEqual([
-      'st-clair',
-      'clinton',
-      'wayne',
-      'bond',
-      'montgomery',
-      'menard',
-      'fulton',
-      'jasper',
-    ]);
+    expect(counties2025).toEqual(['st-clair', 'clinton', 'wayne', 'menard', 'fulton', 'jasper']);
 
     const counties2023 = ilCountyPdfEntriesForDate('2023-04-04').map((e) => e.slug);
-    expect(counties2023).toEqual(['st-clair', 'montgomery', 'fulton']);
+    expect(counties2023).toEqual(['st-clair', 'fulton']);
 
-    expect(IL_OFFICIAL_COUNTY_PDFS).toHaveLength(11);
+    expect(IL_OFFICIAL_COUNTY_PDFS).toHaveLength(8);
     for (const entry of IL_OFFICIAL_COUNTY_PDFS) {
       expect(assertAllowedIlCountyPdfUrl(entry.url)).toEqual(entry);
       expect(entry.countyFips).toMatch(/^17\d{3}$/u);
@@ -131,13 +122,13 @@ describe('il-county-pdfs', () => {
   });
 
   it('rejects any county PDF stamped UNOFFICIAL even on a registered URL', async () => {
-    const bond2025 = IL_OFFICIAL_COUNTY_PDFS.find((e) => e.slug === 'bond');
-    if (bond2025 === undefined) throw new Error('missing Bond 2025 entry');
+    const clinton2025 = IL_OFFICIAL_COUNTY_PDFS.find((e) => e.slug === 'clinton');
+    if (clinton2025 === undefined) throw new Error('missing Clinton 2025 entry');
 
     const unofficialPdf = await buildSyntheticPdf([
-      'UNOFFICIAL SUMMARY REPORT - Bond County, Illinois',
+      'UNOFFICIAL SUMMARY REPORT - Clinton County, Illinois',
       '2025 Consolidated Election',
-      'City of Greenville Mayor',
+      'City of Carlyle Mayor',
       'Vote For 1',
       'George Barber 610',
       'Total Votes Cast 610',
@@ -145,8 +136,8 @@ describe('il-county-pdfs', () => {
 
     const stored = {
       date: '2025-04-01',
-      objectKey: 'datasets/il-county-results-20250401/2025-04-02/17005-bond-2025-04-01.pdf',
-      url: bond2025.url,
+      objectKey: 'datasets/il-county-results-20250401/2025-04-02/17027-clinton-2025-04-01.pdf',
+      url: clinton2025.url,
       sha256: 'b'.repeat(64),
       etag: null,
       lastModified: null,

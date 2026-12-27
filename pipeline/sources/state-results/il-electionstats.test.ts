@@ -334,13 +334,8 @@ describe('il-electionstats', () => {
     const [row] = outcome.rows;
     expect(row?.office_key).toBe('il-carthage-township-board-of-trustees');
     expect(row?.certified).toBe(true);
-    expect((row?.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
-      'Jane Miller',
-      'Paul Carter',
-      'Nora Vance',
-      'Sam Ortiz',
-    ]);
-    expect((row?.candidates ?? []).find((c) => c.name === 'Mark Bell')?.winner).toBe(false);
+    // Without a printed Vote-For count, no winners are guessed from full board size.
+    expect((row?.candidates ?? []).filter((c) => c.winner)).toEqual([]);
   });
 
   it('aggregates Madison ElectionStats CSV + St. Clair official abstract PDF for Collinsville CUSD 10 end-to-end', async () => {
@@ -501,25 +496,13 @@ describe('il-electionstats', () => {
     });
     expect(madisonOnly.rows).toEqual([]);
 
-    // Madison ElectionStats CSV + St. Clair official abstract PDF combine cleanly and flip 4th seat!
+    // Madison district contests are held back until multi-county unitIndex receives Census county lists.
     const combined = await runStateResults(ctx, 'IL', {
       parseContext,
       certificationByElectionKey: new Map(),
       inventory,
       sources: [offlineElectionStats, offlineCountyPdfs],
     });
-    expect(combined.rows).toHaveLength(1);
-    const [row] = combined.rows;
-    expect(row?.office_key).toBe('il-collinsville-cusd-10-board-of-education');
-    expect(row?.certified).toBe(true);
-    expect((row?.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
-      'Alice Mercer',
-      'Bob Reyes',
-      'Carol Chen',
-      'Diana P. Morales',
-    ]);
-    const evan = (row?.candidates ?? []).find((c) => c.name === 'Evan Brooks');
-    expect(evan).toEqual({ name: 'Evan Brooks', party: null, votes: 1450, winner: false });
-    expect(row?.total_votes).toBe(10020);
+    expect(combined.rows).toEqual([]);
   });
 });

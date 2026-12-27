@@ -54,7 +54,7 @@ export const IL_ELECTIONSTATS_COUNTIES: readonly IlElectionStatsCountyConfig[] =
     countyFips: '17067',
     host: 'electionstats.hancockcounty-il.gov',
     dates: ['2023-04-04', '2025-04-01'],
-    allowOfficeSizeFallback: true,
+    allowOfficeSizeFallback: false,
   },
 ]);
 
@@ -509,6 +509,17 @@ export async function parseIlElectionStatsCsvStream(
       .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
     if (candidates.length === 0 && bucket.writeInTotal === 0) continue;
+
+    // Hold Madison County district contests until multi-county Census tables supply all counties
+    // to unitIndex (e.g. Collinsville CUSD 10 shared with St. Clair County).
+    if (
+      options.county === 'Madison County' &&
+      /\b(?:cusd|esd|hsd|school|community\s+unit|fire\s+protection|park\s+district|library\s+district|sanitary|water\s+district|conservation|levee|drainage|college\s+district)\b/iu.test(
+        bucket.contestName,
+      )
+    ) {
+      continue;
+    }
 
     const derivedMag = deriveVoteForFromBallotCounts({
       totalVotesCast: bucket.totalVotesCast,

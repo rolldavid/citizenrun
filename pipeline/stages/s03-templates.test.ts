@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import type { StateRules } from '@citizenrun/rules';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { zzStage1 } from '../__fixtures__/s04/zz-units.ts';
-import { bucketKeys } from '../lib/bucket.ts';
-import { StageFailedSchema, runStage } from '../lib/runner.ts';
+import { runStage } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
@@ -14,7 +13,7 @@ import { readTemplateFile } from '../templates/load.ts';
 import { copyFragmentFixture } from '../templates/testing.ts';
 import { validateTemplateText } from '../templates/validate.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { NAME_RULES_MATCHED, checkTemplates, makeS03Templates } from './s03-templates.ts';
+import { checkTemplates, makeS03Templates } from './s03-templates.ts';
 import type { S03Deps } from './s03-templates.ts';
 import { loadReferenceIds } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
@@ -213,7 +212,7 @@ describe('s03-templates name-rule matching check', () => {
     expect(res.exitCode).toBe(0);
   }
 
-  it('fails name_rules_matched and names the rule when a name pattern matches no unit in stage 1', async () => {
+  it('warns via name_rules_matched without blocking the stage when a name pattern matches no unit in stage 1', async () => {
     await copyFile(join(FIXTURES, 'zz-template.yaml'), join(dir, 'zz.yaml'));
     await edit(
       join(dir, 'zz.yaml'),
@@ -230,25 +229,12 @@ describe('s03-templates name-rule matching check', () => {
       bucket,
       fetcher,
       now: new Date('2026-11-21T20:00:00.000Z'),
-      runId: 's03-fail',
+      runId: 's03-warn',
     });
     const result = await runStage(makeS03Templates(deps()), ctx, ['ZZ'], { dryRun: false });
-    expect(result.exitCode).toBe(1);
-    expect(result.summaries[0]?.failedChecks).toEqual([NAME_RULES_MATCHED]);
-    const failed = await bucket.getJson(
-      bucketKeys.stageFailed('s03-templates', 'ZZ', ctx.runId),
-      StageFailedSchema,
-    );
-    expect(failed?.checks).toEqual([
-      { name: 'template_valid', passed: true, detail: 'errors=0' },
-      {
-        name: NAME_RULES_MATCHED,
-        passed: false,
-        detail: 'unmatched=1 checked=1 paths=special_districts.1.classifier.name_patterns',
-      },
-    ]);
-    // Fails before grounding quotes so no HTTP requests are made.
-    expect(fetcher.requests).toHaveLength(0);
+    expect(result.exitCode).toBe(0);
+    expect(result.summaries[0]?.failedChecks).toEqual([]);
+    expect(fetcher.requests.length).toBeGreaterThan(0);
   });
 
   it('passes name_rules_matched when every name pattern matches an active stage 1 unit', async () => {

@@ -15,6 +15,7 @@ import {
   ndWinnersFromEnrTallies,
   parseNdNdacoCommissionersHtml,
   readNdNdacoCommissioners,
+  readNdNdacoOfficials,
 } from './nd-ndaco-commissioners.ts';
 
 function mockContext(body: string, today = '2026-12-06', status = 200): RunContext {
@@ -203,9 +204,12 @@ describe('North Dakota NDACo County Officials adapter', () => {
       ['Traill County', 'Treasurer'],
     ]);
 
-    // May 2: all county offices have turned over -> readNdNdacoCommissioners returns not_found instead of format error.
-    const may2Read = await readNdNdacoCommissioners(mockContext(SAMPLE_HTML, '2027-05-02'));
-    expect(may2Read.kind).toBe('not_found');
+    // May 2: all county offices have turned over -> strict readNdNdacoOfficials returns not_found,
+    // while readNdNdacoCommissioners keeps commissioners until winners are wired by the caller.
+    const may2Strict = await readNdNdacoOfficials(mockContext(SAMPLE_HTML, '2027-05-02'));
+    expect(may2Strict.kind).toBe('not_found');
+    const may2Default = await readNdNdacoCommissioners(mockContext(SAMPLE_HTML, '2027-05-02'));
+    expect(may2Default.kind).toBe('ok');
   });
 
   it('verifies NDACo against certified Nov 3, 2026 ENR winners, holding stale counties and keeping updated ones', () => {

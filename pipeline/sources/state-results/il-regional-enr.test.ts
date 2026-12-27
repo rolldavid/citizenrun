@@ -653,10 +653,7 @@ describe('Platinum Technology Resource (platinumelectionresults.com/history/repo
     const [row] = outcome.rows;
     expect(row?.office_key).toBe('il-crainville-village-board-of-trustees');
     expect(row?.certified).toBe(false);
-    expect((row?.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
-      'Alice One',
-      'Bob Two',
-      'Carol Three',
-    ]);
+    // Without a printed Vote-For count, no winners are guessed from full board size.
+    expect((row?.candidates ?? []).filter((c) => c.winner)).toEqual([]);
   });
 });
