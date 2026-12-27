@@ -512,6 +512,37 @@ describe('the special shapes and the filter counts', () => {
     expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toEqual([]);
   });
 
+  it("adds the nation's offices to the keys and takes none away", async () => {
+    const { issues } = await world();
+    const before = await selectTileFilterKeys(db(), { issues, now: NOW });
+    const nation = await insertJurisdiction(db(), { kind: 'nation', state: 'US', timezone: null });
+    const district = await insertDistrict(db(), {
+      level: 'federal',
+      sourceKey: 'nation:US',
+      jurisdictionId: nation.id,
+    });
+    const { id: officeId } = await insertOffice(db(), {
+      jurisdictionId: nation.id,
+      districtId: district.id,
+      officeTypeId: 'us-president',
+      state: 'US',
+      payAnnualCents: 40_000_000,
+      nextFilingDeadline: '2027-03-20',
+    });
+    await insertOfficeholder(db(), { officeId, termLimited: true, termEnd: '2028-12-31' });
+    await insertNextVote(db(), { officeId, voteOn: '2027-04-06' });
+    await refreshDistrictOfficeCounts(db(), { state: 'US', issues, today: TODAY });
+    const profile = 'f3000.0';
+    const day = `${String(DAY + 15)}.${profile}`;
+    expect(await selectTileFilterKeys(db(), { issues, now: NOW })).toEqual({
+      issues,
+      profiles: [...before.profiles, profile].sort(),
+      days: [...before.days, day].sort(),
+      open: [...(before.open ?? []), day].sort(),
+      votes: [`${String(DAY + 32)}.1.${day}`],
+    });
+  });
+
   it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
     const { issues } = await world();
     const openOf = (props: Record<string, unknown> | undefined): Record<string, unknown> =>
