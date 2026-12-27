@@ -1,0 +1,2165 @@
+# Verified Oklahoma town board of trustees and city council sizes derived from the
+# Oklahoma State Election Board biennial candidate filing extract (2023/2025 BOT1B
+# at-large trustee classes under 11 O.S. § 12-102 and equal-ward numbered council
+# seats) and corroborated or corrected against official municipal council pages
+# and city charters. Separately elected mayors are excluded from council seat counts.
+schema_version: 1
+sources:
+  - url: https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all
+    quote: Oklahoma State Election Board Candidate Filing Extract (2023 and 2025 biennial municipal filing office codes; BOT1B at-large trustee places 1P/2P/3P and equal-ward numbered council seats, excluding separate mayor offices).
+  - url: https://www.adaok.com/161/City-Council
+    quote: 'The Ada City Council is composed of five members, each serving a two-year term: a council member "at-large" and one council member from each of the City''s four wards.'
+  - url: https://cityofantlers.com/city-hall/
+    quote: "The Council consists of five members: a Council Member from each of the City's four wards and one Council Member at large. ... The Mayor and Vice Mayor are elected from within the Council."
+  - url: https://www.ardmorecity.org/27/Government
+    quote: The City of Ardmore City Charter provides for a Board of Commissioners of 5 members, which consist of 1 commissioner at large, and 1 commissioner from each of the 4 city wards.
+  - url: https://haileyville.municipalimpact.com/council
+    quote: 'Haileyville City Council lists eight ward council seats: Ward 1-A, Ward 1-B, Ward 2-A, Ward 2-B, Ward 3-A, Ward 3-B, Ward 4-A, and Ward 4-B.'
+  - url: https://cityofhartshorne.com/city-council/
+    quote: City of Hartshorne City Council lists two Council Members from each of Wards 1, 2, 3, and 4 (eight council members, separate from the mayor).
+  - url: https://www.holdenvillecityhall.com/citycouncil
+    quote: 'City of Holdenville City Council lists five seats: Ward 1, Ward 2, Ward 3, Ward 4, and Mayor At Large.'
+  - url: https://www.hookeroklahoma.net/city-council
+    quote: City of Hooker City Council lists four ward Council Members (Ward 1, Ward 2, Ward 3, and Ward 4) alongside a separately elected Mayor.
+  - url: https://www.cityofmannford.com/townboard
+    quote: 'Town of Mannford Board of Trustees lists five trustees (Trustee #1 through Trustee #5), with one trustee serving as Mayor.'
+  - url: https://www.minco-ok.gov/government
+    quote: City of Minco Elected Officials lists four Council Members (Ward 1, Ward 2, Ward 3, and Ward 4) alongside a separately elected Mayor.
+  - url: https://www.townofmorrisonok.com/about-us
+    quote: Town of Morrison lists five Board Members (Mayor, Vice-Mayor, and three Trustees).
+  - url: https://www.cityofnewkirkok.gov/1225/City-Commission
+    quote: City of Newkirk City Commission lists two Commissioners alongside a separately elected Mayor.
+  - url: https://www.cityofoilton.com/city-council
+    quote: Oilton is divided into 4 geographical areas called Wards. The voters elect two Council members per Ward, and the Mayor.
+  - url: https://www.cityofperryok.com/documents/government/561417
+    quote: There shall be a Council of nine (9) members, which shall consist of a Mayor elected at large, and two (2) Councilmembers from each of the four (4) wards of the City
+  - url: https://www.sapulpaok.gov/vnews/display.v/ART/5e94d810d91d4
+    quote: City of Sapulpa City Council lists ten members, two from each of Wards 1 through 5 (including Mayor and Vice Mayor selected from the council).
+  - url: https://www.cityofskiatook.com/27/Government
+    quote: Skiatook is governed by the City Council composed of seven City Councilors, including the Mayor and Vice Mayor.
+  - url: https://stillwaterok.gov/27/Government
+    quote: City of Stillwater Local Government lists four Councilors (Vice Mayor and three Councilors) alongside a separately elected Mayor.
+  - url: https://www.waltersok.org/copy-of-administration
+    quote: 'City of Walters City Council lists five members: Wards 1, 2, 3, and 4 plus one At Large member (with Mayor and Vice Mayor from the council).'
+sizes:
+  - state: OK
+    unit_key: census:111289
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111303
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111308
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111319
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111323
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111328
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111337
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111340
+    office_type_id: city-council
+    seats: 2
+    basis: official_source
+    source: 11
+    derived_from: 'Newkirk City Commission official page: 2 commissioners (excluding separate mayor on 3-member commission)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111346
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111347
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111349
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111353
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 filed through 2026'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111361
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111364
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 filed through 2026'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111368
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 ATLGL filed through 2026'
+    arrangement: mixed
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111377
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111390
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111395
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Antlers City Council official page: 4 ward seats and 1 at-large seat (mayor chosen from council)'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111401
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:111402
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111405
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 15
+    derived_from: 'Skiatook official Government page: 7 city councilors (6 ward seats and 1 at-large; mayor chosen from council)'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:111414
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 ATLGL filed through 2026'
+    arrangement: mixed
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132932
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132934
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132935
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132937
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132938
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132939
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132942
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132943
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132944
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132952
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132958
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132959
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132962
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132964
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132967
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132969
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132973
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132977
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132978
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132979
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'Holdenville City Council official page and filing codes 01 02 03 04 ATLGL: 4 ward seats and 1 at-large seat'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132980
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132982
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132985
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132987
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132989
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132990
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132992
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:132994
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132996
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:132998
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133000
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133003
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133005
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133009
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-E 01-O 02-E 02-O 03-E 03-O 04-E 04-O filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:133012
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133014
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133015
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Town of Morrison official page: 5 Board of Trustees members (11 O.S. 12-102; mayor chosen from trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133016
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133018
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 ATLL filed through 2025'
+    arrangement: mixed
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:133025
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133030
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133032
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 4
+    derived_from: 'Haileyville City Council official page: Wards 1-A, 1-B, 2-A, 2-B, 3-A, 3-B, 4-A, and 4-B (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133033
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133038
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133039
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133046
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133051
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:133055
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:133059
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2025 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:139620
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173357
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173359
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173360
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173361
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173362
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173363
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173364
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173369
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173370
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173371
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173372
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173377
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173379
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173380
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173383
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 3
+    derived_from: 'Ardmore City Charter / official Government page: 4 ward commissioners and 1 at-large commissioner'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173385
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 filed through 2026'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173386
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173387
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173388
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173395
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173397
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173398
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173400
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from: 'Walters City Council official page: Wards 1-4 and 1 at-large seat (mayor chosen from council)'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173402
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 01A 02 02A 03 03A 04 04A filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173403
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05L filed through 2026'
+    arrangement: mixed
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173404
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173405
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173406
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 12
+    derived_from: 'Oilton City Council official page: 4 wards with 2 council members per ward (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173407
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 14
+    derived_from: 'Sapulpa City Council official page: 2 council members in each of Wards 1-5 (mayor chosen from council)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173411
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173413
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173417
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173418
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173419
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173425
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173427
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173428
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173431
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 9
+    derived_from: 'Minco Elected Officials official page: Wards 1-4 council members (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173437
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173441
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173442
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173443
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173452
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173453
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173454
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173456
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173460
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173461
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173466
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173470
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173471
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173482
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173490
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173492
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173493
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173501
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173503
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173504
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173511
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2025 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173512
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173513
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173514
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173515
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173516
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 13
+    derived_from: 'Perry City Charter Art. II Sec. 1(1): 2 councilmembers from each of 4 wards (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173522
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173523
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173527
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173536
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173538
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173540
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2025 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173543
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173546
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173552
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173553
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 16
+    derived_from: 'Stillwater official Government page: 4 councilors (excluding separate mayor on 5-member council)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173557
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 5
+    derived_from: 'Hartshorne City Council official page: 2 council members in each of Wards 1-4 (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173561
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Ada City Council official page: 4 ward seats and 1 at-large seat (mayor chosen from council)'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173565
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173568
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173577
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-E 01-O 02-E 02-O 03-E 03-O 04-E 04-O filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173580
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173581
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173586
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173587
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 7
+    derived_from: 'Hooker City Council official page: Wards 1-4 council members (excluding separate mayor)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173588
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173589
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173591
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:173599
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173604
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173605
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:173608
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:184223
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2025 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:184224
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:184227
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:184228
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:184229
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 filed through 2026'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:187061
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:187064
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:187069
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:187074
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:187079
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 filed through 2026'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:187083
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:187092
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 05 06 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:187102
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191245
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191246
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:191247
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191249
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191251
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191253
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191255
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191256
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:191265
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193933
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (1P) and 2025 (2P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193936
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193938
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193940
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193942
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:193952
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:193953
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:205182
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:205183
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'Mannford Board of Trustees official page: Trustees #1-#5 (11 O.S. 12-102; mayor chosen from trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:205184
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:205186
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:205193
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (3P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209148
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209151
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209153
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209156
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209167
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209180
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:209182
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01-1 01-2 02-1 02-2 03-1 03-2 04-1 04-2 filed through 2025 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:209183
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:211823
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (2P) and 2025 (1P) = 3 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:211824
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract: numbered council places 01 02 03 04 filed through 2026 (excluding separate mayor office)'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:212091
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:225086
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:225089
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: OK
+    unit_key: census:225275
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:225276
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: OK
+    unit_key: census:225277
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'OK SEB filing extract (BOT1B): 2023 (3P) and 2025 (2P) = 5 trustees at large (11 O.S. 12-102)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+removals: []
