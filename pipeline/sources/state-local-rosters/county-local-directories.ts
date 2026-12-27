@@ -50,6 +50,37 @@ export const SOURCE_IDS = [
   'ca-san-mateo-special-district-directory',
   'ca-stanislaus-local-directory',
   'ca-yolo-local-directory',
+  'wi-ashland-local-directory',
+  'wi-bayfield-local-directory',
+  'wi-brown-local-directory',
+  'wi-burnett-local-directory',
+  'wi-calumet-local-directory',
+  'wi-chippewa-local-directory',
+  'wi-clark-local-directory',
+  'wi-columbia-local-directory',
+  'wi-crawford-local-directory',
+  'wi-door-local-directory',
+  'wi-grant-local-directory',
+  'wi-jefferson-local-directory',
+  'wi-juneau-local-directory',
+  'wi-kewaunee-local-directory',
+  'wi-marinette-local-directory',
+  'wi-oneida-local-directory',
+  'wi-ozaukee-local-directory',
+  'wi-pepin-local-directory',
+  'wi-pierce-local-directory',
+  'wi-polk-local-directory',
+  'wi-portage-local-directory',
+  'wi-richland-local-directory',
+  'wi-rusk-local-directory',
+  'wi-sauk-local-directory',
+  'wi-shawano-local-directory',
+  'wi-vernon-local-directory',
+  'wi-walworth-local-directory',
+  'wi-washburn-local-directory',
+  'wi-washington-local-directory',
+  'wi-waukesha-local-directory',
+  'wi-wood-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -520,7 +551,10 @@ export function classifyUnitHeading(
   skipWords: readonly string[] = [],
 ): ClassifiedUnit | null {
   const text = words(raw)
-    .replace(/\s*\(landowner[^)]*\)\s*/giu, ' ')
+    .replace(
+      /\s*\((?:landowner|pop\.?|population|est\.?|town\s+hall|village\s+hall|city\s+hall)[^)]*\)\s*/giu,
+      ' ',
+    )
     .replace(/[:\-–—•*]+$/u, '')
     .trim();
   if (text === '' || text.length > 140) return null;
@@ -647,9 +681,13 @@ export function classifyOfficeHeading(
 
   const seat = extractSeatLabel(text);
 
-  // Town Board Chair / Chairperson / Chairman (`CDM-14`).
+  // Town Board Chair / Chairperson / Chairman (`CDM-14`), plus bare Chair/Chairman/Chairperson in towns.
   if (
-    /^(?:town\s+board\s+chair(?:person|man|woman)?|town\s+chair(?:person|man|woman)?)$/iu.test(text)
+    /^(?:town\s+board\s+chair(?:person|man|woman)?|town\s+chair(?:person|man|woman)?)$/iu.test(
+      text,
+    ) ||
+    ((unitKind === 'town' || unitKind === 'township') &&
+      /^(?:(?:board\s+)?chair(?:person|man|woman)?)$/iu.test(text))
   ) {
     return {
       kind: 'elected',
@@ -990,15 +1028,25 @@ export type OverSeatAlarm = {
   readonly maxSeats: number;
 };
 
+export type CountyBoardParseDiagnostics = {
+  readonly expectedDistricts: number;
+  readonly capturedDistricts: number;
+  readonly coverage: number;
+  readonly accepted: boolean;
+};
+
 export type CountyDirectoryParseDiagnostics = {
   readonly editionDate: string | null;
   readonly refusedPreElectionEdition: boolean;
   readonly heldFutureEdition: boolean;
+  readonly turnoverHoldActive: boolean;
+  readonly heldTurnoverRows: number;
   readonly expiredTermRows: number;
   readonly refusedPlaceNames: readonly string[];
   readonly rejectedFirms: readonly string[];
   readonly missingPlacesInText: readonly MissingPlaceAlarm[];
   readonly overSeatBodies: readonly OverSeatAlarm[];
+  readonly countyBoard: CountyBoardParseDiagnostics | null;
   readonly guardFailed: boolean;
 };
 
@@ -1123,9 +1171,15 @@ export function evaluateCountyDirectoryGuards(input: {
       readonly names: Set<string>;
     }
   >();
+  // Wis. Stat. 60.21(1): Wisconsin town boards combine Chair + Supervisors and never exceed 5 total members.
+  const wiTownBoardMembers = new Map<
+    string,
+    { readonly unitName: string; readonly names: Set<string> }
+  >();
   for (const row of rows) {
     if (row.holder === null || row.officeTitle === null) continue;
-    const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
+    const normUnit = normalizePlaceKey(row.unit.name);
+    const key = `${normUnit}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
     const group = holdersByBody.get(key) ?? {
       unitName: row.unit.name,
       unitKind: row.unit.kind,
@@ -1134,9 +1188,25 @@ export function evaluateCountyDirectoryGuards(input: {
     };
     group.names.add(row.holder.full.toLowerCase());
     holdersByBody.set(key, group);
+
+    if (
+      state === 'WI' &&
+      row.unit.kind === 'town' &&
+      (row.bodyName === 'Town Board' ||
+        row.officeTitle === 'Town Board Chair' ||
+        row.officeTitle === 'Supervisor')
+    ) {
+      const board = wiTownBoardMembers.get(normUnit) ?? {
+        unitName: row.unit.name,
+        names: new Set<string>(),
+      };
+      board.names.add(row.holder.full.toLowerCase());
+      wiTownBoardMembers.set(normUnit, board);
+    }
   }
 
   const overSeatBodies: OverSeatAlarm[] = [];
+  const overSeatSeen = new Set<string>();
   for (const group of holdersByBody.values()) {
     const normUnit = normalizePlaceKey(group.unitName);
     const explicitLimit =
@@ -1158,10 +1228,300 @@ export function evaluateCountyDirectoryGuards(input: {
         count: group.names.size,
         maxSeats,
       });
+      overSeatSeen.add(`${normUnit}|town-board`);
+    }
+  }
+
+  for (const [normUnit, board] of wiTownBoardMembers) {
+    const maxSeats = seatLimits?.get(`${normUnit}|town board`) ?? 5;
+    if (board.names.size > maxSeats && !overSeatSeen.has(`${normUnit}|town-board`)) {
+      overSeatBodies.push({
+        unitName: board.unitName,
+        unitKind: 'town',
+        officeTitle: 'Town Board',
+        count: board.names.size,
+        maxSeats,
+      });
     }
   }
 
   return { missingPlacesInText, overSeatBodies };
+}
+
+// --- County board supervisory district parser (`CDM-03`) ---
+
+/** Minimum fraction of expected supervisory districts required to accept a county board parse. */
+export const COUNTY_BOARD_MIN_COVERAGE = 0.8;
+
+const COUNTY_BOARD_START_RE =
+  /^(?:(?:[A-Za-z .'-]{1,40}\s+)?county\s+board(?:\s+of)?\s+supervisors?|county\s+supervisors?|county\s+board\s+members?|board\s+of\s+supervisors?(?:\s+by\s+district)?|supervisory\s+districts?)(?:\s*\([^)]*\))?$/iu;
+
+const COUNTY_BOARD_STOP_RE =
+  /^(?:county\s+(?:officers?|officials?|departments?|elected\s+officials?|constitutional\s+officers?|clerks?|staff|committees?)|elected\s+county\s+officers?|constitutional\s+officers?|standing\s+committees?|committees?|department\s+heads?|circuit\s+court|judicial|courts?|state\s+(?:officers?|officials?|senate|assembly|representatives?)|federal|u\.?s\.?\s+(?:senat|house|rep|congress)|congressional|legislative|town\s+officials?|village\s+officials?|city\s+officials?|municipal\s+officials?|municipalities|school\s+districts?)$/iu;
+
+const COUNTY_BOARD_MUNICIPAL_TAIL_RE =
+  /\s*(?:[-–—|•]|\b(?:town|village|city)\s+of\b|\bwards?\s+\d)/iu;
+
+function extractBoardRole(raw: string): { readonly cleaned: string; readonly role: string | null } {
+  let role: string | null = null;
+  if (/\b(?:2nd|second)\s+vice\s+chair(?:person|man|woman)?\b/iu.test(raw)) {
+    role = '2nd Vice Chair';
+  } else if (/\b(?:1st|first)\s+vice\s+chair(?:person|man|woman)?\b/iu.test(raw)) {
+    role = '1st Vice Chair';
+  } else if (/\bvice[\s-]+chair(?:person|man|woman)?\b/iu.test(raw)) {
+    role = 'Vice Chair';
+  } else if (/\b(?:board\s+)?chair(?:person|man|woman)?\b/iu.test(raw)) {
+    role = 'Chair';
+  }
+  const cleaned = words(
+    raw
+      .replace(
+        /\(\s*(?:(?:1st|2nd|first|second)\s+)?(?:vice[\s-]+)?(?:board\s+)?chair(?:person|man|woman)?\s*\)/giu,
+        ' ',
+      )
+      .replace(
+        /(?:,\s*|\s+[-–—]\s+|\s+)(?:(?:1st|2nd|first|second)\s+)?(?:vice[\s-]+)?(?:board\s+)?chair(?:person|man|woman)?\b/giu,
+        ' ',
+      ),
+  );
+  return { cleaned, role };
+}
+
+function cleanCountySupervisorCandidate(raw: string): {
+  readonly text: string;
+  readonly role: string | null;
+} {
+  let trimmed = words(raw);
+  const municipalCut = COUNTY_BOARD_MUNICIPAL_TAIL_RE.exec(trimmed);
+  if (municipalCut !== null && municipalCut.index > 0) {
+    trimmed = words(trimmed.slice(0, municipalCut.index));
+  }
+  const { cleaned, role } = extractBoardRole(trimmed);
+  return { text: cleaned, role };
+}
+
+export type ParseCountyBoardOptions = {
+  readonly entry: Pick<
+    CountyLocalDirectoryEntry,
+    'directory' | 'state' | 'county' | 'name_order' | 'skip_words' | 'last_election_date'
+  >;
+  readonly lines: readonly string[];
+  readonly expectedDistricts: number;
+  readonly termEnd: string | null;
+  readonly editionDate: string | null;
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly placeNames: ReadonlySet<string>;
+  readonly diagnosticsMut?: { refusedPlaceNames: string[]; rejectedFirms: string[] };
+};
+
+export type CountyBoardParseResult = {
+  readonly rows: readonly DirectoryRow[];
+  readonly diagnostics: CountyBoardParseDiagnostics;
+};
+
+/**
+ * Parses numbered county board supervisor district listings (e.g. `District 1: Jane Doe`,
+ * `1. Jane Doe`, `Jane Doe - District 1`, or `District 1` followed by `Jane Doe`), enforcing
+ * place-name refusal (`CDM-14`), strict `1..expectedDistricts` bounds, zero-PII contact
+ * stripping, and the >= 80% district coverage guard (`CDM-03`).
+ */
+export function parseCountyBoardDistricts(
+  options: ParseCountyBoardOptions,
+): CountyBoardParseResult {
+  const {
+    entry,
+    lines,
+    expectedDistricts,
+    termEnd: configuredTermEnd,
+    editionDate,
+    sourceUrl,
+    readOn,
+    placeNames,
+  } = options;
+  const diagMut = options.diagnosticsMut ?? {
+    refusedPlaceNames: [] as string[],
+    rejectedFirms: [] as string[],
+  };
+
+  if (!Number.isInteger(expectedDistricts) || expectedDistricts <= 0) {
+    return {
+      rows: [],
+      diagnostics: { expectedDistricts, capturedDistricts: 0, coverage: 0, accepted: false },
+    };
+  }
+
+  const byDistrict = new Map<number, DirectoryRow>();
+  let inSection = false;
+  let pendingDistrict: number | null = null;
+
+  const tryRecord = (districtNum: number, rawCandidate: string): boolean => {
+    if (!Number.isInteger(districtNum) || districtNum < 1 || districtNum > expectedDistricts) {
+      return false;
+    }
+    if (byDistrict.has(districtNum)) return true;
+
+    const { text: withoutRole, role } = cleanCountySupervisorCandidate(rawCandidate);
+    const fields = extractHolderLineFields(withoutRole, {
+      state: entry.state,
+      unitKind: 'county',
+      nameOrder: entry.name_order,
+    });
+    if (fields.selection === 'appointed') return false;
+
+    const effectiveTermEnd = fields.termEnd ?? configuredTermEnd;
+    if (
+      effectiveTermEnd !== null &&
+      !isTermCurrentForElection(effectiveTermEnd, entry.last_election_date, readOn)
+    ) {
+      return false;
+    }
+
+    const holder = parseGuardedHolder(fields.nameText, placeNames, diagMut);
+    if (holder === null) return false;
+
+    const seat = `District ${String(districtNum)}`;
+    const quoteParts = [
+      `${entry.county} County Board of Supervisors`,
+      seat,
+      role,
+      holder.full,
+      fields.party,
+      effectiveTermEnd ? `term ends ${effectiveTermEnd}` : null,
+    ].filter((part): part is string => part !== null && part !== '');
+
+    byDistrict.set(
+      districtNum,
+      directoryRow({
+        directory: entry.directory,
+        unit: {
+          state: entry.state,
+          name: `${entry.county} County`,
+          kind: 'county',
+          county: entry.county,
+        },
+        officeTitle: 'County Board Supervisor',
+        bodyName: 'Board of Supervisors',
+        seat,
+        holder,
+        role,
+        party: fields.party,
+        termEnd: effectiveTermEnd,
+        selection: 'elected',
+        sourceUrl,
+        quote: words(quoteParts.join(' | ')),
+        readOn,
+        asOf: editionDate,
+      }),
+    );
+    return true;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = words(lines[i] ?? '');
+    if (line === '') continue;
+
+    if (COUNTY_BOARD_START_RE.test(line.replace(/[:\-–—•*]+$/u, '').trim())) {
+      inSection = true;
+      pendingDistrict = null;
+      continue;
+    }
+
+    if (!inSection) continue;
+
+    // Exit section when a new major non-board section or municipal unit heading starts.
+    if (COUNTY_BOARD_STOP_RE.test(line.replace(/[:\-–—•*]+$/u, '').trim())) {
+      inSection = false;
+      pendingDistrict = null;
+      continue;
+    }
+    const unitCheck = classifyUnitHeading(line, entry.skip_words);
+    if (unitCheck !== null) {
+      inSection = false;
+      pendingDistrict = null;
+      continue;
+    }
+
+    // Skip pure contact/mailing lines.
+    if (
+      /^(?:\d{3,5}\s+[A-Za-z]|p\.?o\.?\s*box|\(\d{3}\)|\d{3}[-.]\d{3}|\S+@\S+|https?:\/\/|www\.|phone|fax|email|tel|address|meets|meeting|term\s+expires)/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+
+    // 1. Standalone district heading (`District 1`, `Supervisory District #4`, `Dist. 12`)
+    const standaloneDist =
+      /^(?:supervisory\s+)?(?:district|dist\.?)\s*(?:no\.?\s*|#)?(\d{1,3})\s*[:\-–—]?$/iu.exec(
+        line,
+      );
+    if (standaloneDist?.[1] !== undefined) {
+      const n = Number(standaloneDist[1]);
+      pendingDistrict = n >= 1 && n <= expectedDistricts ? n : null;
+      continue;
+    }
+
+    // 2. Explicit `District N <sep> Name` (colon, dash, pipe, or whitespace)
+    const distFirst =
+      /^(?:supervisory\s+)?(?:district|dist\.?)\s*(?:no\.?\s*|#)?(\d{1,3})(?:\s*[:\-–—|.]\s*|\s+)(.+)$/iu.exec(
+        line,
+      );
+    if (distFirst?.[1] !== undefined && distFirst[2] !== undefined) {
+      pendingDistrict = null;
+      tryRecord(Number(distFirst[1]), distFirst[2]);
+      continue;
+    }
+
+    // 3. Name first followed by `District N` (`Jane Doe - District 1`, `Jane Doe (District 1)`, `Jane Doe | Dist. 1`, `Jane Doe, District 1`)
+    const nameFirst =
+      /^(.+?)(?:\s*[-–—|,]\s*|\s*\(\s*)(?:supervisory\s+)?(?:district|dist\.?)\s*(?:no\.?\s*|#)?(\d{1,3})\s*\)?(?:\s+.*)?$/iu.exec(
+        line,
+      );
+    if (nameFirst?.[1] !== undefined && nameFirst[2] !== undefined) {
+      pendingDistrict = null;
+      tryRecord(Number(nameFirst[2]), nameFirst[1]);
+      continue;
+    }
+
+    // 4. Bare numbered district line inside County Board section (`1. Jane Doe`, `1 | Jane Doe`, `1 - Jane Doe`, `1 Jane Doe`)
+    const numbered = /^(\d{1,2})(?:\s*[.)\-–—|:]\s*|\s+)([A-Z][A-Za-z.'’"-]+(?:\s+.+))$/u.exec(
+      line,
+    );
+    if (numbered?.[1] !== undefined && numbered[2] !== undefined) {
+      const n = Number(numbered[1]);
+      if (n >= 1 && n <= expectedDistricts) {
+        pendingDistrict = null;
+        tryRecord(n, numbered[2]);
+        continue;
+      }
+    }
+
+    // 5. Name line immediately following a standalone `District N` heading.
+    if (pendingDistrict !== null) {
+      const d = pendingDistrict;
+      pendingDistrict = null;
+      tryRecord(d, line);
+    }
+  }
+
+  const capturedDistricts = byDistrict.size;
+  const coverage = capturedDistricts / expectedDistricts;
+  // Exact >= 80% district coverage guard (integer math: captured * 5 >= expected * 4).
+  const accepted = capturedDistricts * 5 >= expectedDistricts * 4;
+  const rows = accepted
+    ? [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, row]) => row)
+    : [];
+
+  return {
+    rows,
+    diagnostics: {
+      expectedDistricts,
+      capturedDistricts,
+      coverage,
+      accepted,
+    },
+  };
 }
 
 // --- Core table-driven parser (all shapes) ---
@@ -1177,11 +1537,28 @@ export type ParseCountyDirectoryOptions = {
   readonly seatLimits?: ReadonlyMap<string, number>;
 };
 
+const MUNICIPAL_TURNOVER_KINDS: ReadonlySet<DirectoryUnitKind> = new Set([
+  'town',
+  'village',
+  'city',
+  'township',
+  'borough',
+  'municipality',
+]);
+
+function resolveEditionDate(configured: string | null, extracted: string | null): string | null {
+  if (configured === null) return extracted;
+  if (extracted === null) return configured;
+  const confIso = normalizeTermEndIso(configured) ?? configured;
+  const extIso = normalizeTermEndIso(extracted) ?? extracted;
+  return extIso > confIso ? extracted : configured;
+}
+
 /**
  * Parses lines extracted from a county local directory according to its table profile (`entry`),
- * applying all shared guards (pre-election edition refusal, `MM/YYYY` & CA statutory term-end
- * expiration, place-name refusal, immediate board closing, hired-firm rejection, missing-place
- * alarm, and over-seat board alarm).
+ * applying all shared guards (pre-election edition refusal, April 20 turnover hold, `MM/YYYY` & CA
+ * statutory term-end expiration, place-name refusal, immediate board closing, hired-firm rejection,
+ * missing-place alarm, over-seat board alarm, and county board >=80% district coverage guard).
  */
 export function parseCountyLocalDirectory(
   options: ParseCountyDirectoryOptions,
@@ -1189,7 +1566,7 @@ export function parseCountyLocalDirectory(
   const { entry, lines, sourceUrl, readOn, units, extraPlaceNames, expectedPlaces, seatLimits } =
     options;
   const rawText = lines.join('\n');
-  const editionDate = entry.edition_date ?? extractEditionDateFromText(rawText);
+  const editionDate = resolveEditionDate(entry.edition_date, extractEditionDateFromText(rawText));
 
   const diagnosticsMut = {
     refusedPlaceNames: [] as string[],
@@ -1205,11 +1582,14 @@ export function parseCountyLocalDirectory(
         editionDate,
         refusedPreElectionEdition: false,
         heldFutureEdition: true,
+        turnoverHoldActive: false,
+        heldTurnoverRows: 0,
         expiredTermRows: 0,
         refusedPlaceNames: [],
         rejectedFirms: [],
         missingPlacesInText: [],
         overSeatBodies: [],
+        countyBoard: null,
         guardFailed: true,
       },
     };
@@ -1228,15 +1608,28 @@ export function parseCountyLocalDirectory(
         editionDate,
         refusedPreElectionEdition: true,
         heldFutureEdition: false,
+        turnoverHoldActive: false,
+        heldTurnoverRows: 0,
         expiredTermRows: 0,
         refusedPlaceNames: [],
         rejectedFirms: [],
         missingPlacesInText: [],
         overSeatBodies: [],
+        countyBoard: null,
         guardFailed: true,
       },
     };
   }
+
+  // Spring-election turnover hold (e.g. WI municipal names stop being sure on 2027-04-20
+  // until a post-turnover edition is published). County board rows (terms to 2028) stay valid.
+  const turnoverHoldOn = entry.turnover_hold_on ?? null;
+  const editionIso =
+    editionDate !== null ? (normalizeTermEndIso(editionDate) ?? editionDate) : null;
+  const turnoverHoldActive =
+    turnoverHoldOn !== null &&
+    readOn >= turnoverHoldOn &&
+    (editionIso === null || editionIso < turnoverHoldOn);
 
   const { placeNames, expectedPlaces: censusPlaces } = buildCountyPlaceIndex(
     entry,
@@ -1259,6 +1652,7 @@ export function parseCountyLocalDirectory(
   const rows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
   let expiredTermRows = 0;
+  let heldTurnoverRows = 0;
 
   let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
   let currentOffice: {
@@ -1303,6 +1697,11 @@ export function parseCountyLocalDirectory(
       ) {
         unreadLines.push(`${unit.name} | ${office.officeTitle} | ${fields.nameText}`);
       }
+      return;
+    }
+
+    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(unit.kind)) {
+      heldTurnoverRows += 1;
       return;
     }
 
@@ -1524,6 +1923,39 @@ export function parseCountyLocalDirectory(
         pendingTermEnd = null;
         continue;
       }
+      // Shape B (`Name - Office` or `Name – Office`, e.g. Calumet WI).
+      const rightOffice = classifyOfficeHeading(right, currentUnit.kind, entry.skip_words);
+      if (rightOffice !== null) {
+        if (rightOffice.kind === 'closed') {
+          currentOffice = null;
+          pendingTermEnd = null;
+          continue;
+        }
+        emitHolder(currentUnit, rightOffice, left);
+        pendingTermEnd = null;
+        continue;
+      }
+    }
+
+    // Shape B (`Name, Office` when right is a recognized office heading, not a suffix like Jr.).
+    const inlineComma = /^([^,]{3,60}),\s+(.+)$/u.exec(line);
+    if (inlineComma?.[1] !== undefined && inlineComma[2] !== undefined) {
+      const left = words(inlineComma[1]);
+      const right = words(inlineComma[2]);
+      const leftOffice = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      if (leftOffice === null) {
+        const rightOffice = classifyOfficeHeading(right, currentUnit.kind, entry.skip_words);
+        if (rightOffice !== null) {
+          if (rightOffice.kind === 'closed') {
+            currentOffice = null;
+            pendingTermEnd = null;
+            continue;
+          }
+          emitHolder(currentUnit, rightOffice, left);
+          pendingTermEnd = null;
+          continue;
+        }
+      }
     }
 
     // Standalone office heading (closes previous board immediately!).
@@ -1554,13 +1986,39 @@ export function parseCountyLocalDirectory(
     }
   }
 
+  const effectiveExpectedPlaces = turnoverHoldActive
+    ? censusPlaces.filter((p) => !MUNICIPAL_TURNOVER_KINDS.has(p.kind))
+    : censusPlaces;
+
   const { missingPlacesInText, overSeatBodies } = evaluateCountyDirectoryGuards({
     state: entry.state,
     lines,
     rows,
-    expectedPlaces: censusPlaces,
+    expectedPlaces: effectiveExpectedPlaces,
     seatLimits,
   });
+
+  // Parse county board supervisory districts (`CDM-03`) when configured, applying the >=80%
+  // coverage guard independently so an early-stopped county board page never poisons municipal rows.
+  let countyBoardDiag: CountyBoardParseDiagnostics | null = null;
+  const countyBoardConfig = entry.county_board ?? null;
+  if (countyBoardConfig !== null) {
+    const boardParsed = parseCountyBoardDistricts({
+      entry,
+      lines,
+      expectedDistricts: countyBoardConfig.expected_districts,
+      termEnd: countyBoardConfig.term_end,
+      editionDate,
+      sourceUrl,
+      readOn,
+      placeNames,
+      diagnosticsMut,
+    });
+    countyBoardDiag = boardParsed.diagnostics;
+    if (boardParsed.diagnostics.accepted) {
+      rows.push(...boardParsed.rows);
+    }
+  }
 
   const guardFailed = missingPlacesInText.length > 0 || overSeatBodies.length > 0;
 
@@ -1571,11 +2029,14 @@ export function parseCountyLocalDirectory(
       editionDate,
       refusedPreElectionEdition: false,
       heldFutureEdition: false,
+      turnoverHoldActive,
+      heldTurnoverRows,
       expiredTermRows,
       refusedPlaceNames: diagnosticsMut.refusedPlaceNames,
       rejectedFirms: diagnosticsMut.rejectedFirms,
       missingPlacesInText,
       overSeatBodies,
+      countyBoard: countyBoardDiag,
       guardFailed,
     },
   };

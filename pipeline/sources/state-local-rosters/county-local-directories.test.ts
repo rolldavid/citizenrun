@@ -8,6 +8,7 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { jurisdiction as rowJurisdiction } from '../../bundle/testing/rows.ts';
 import {
+  COUNTY_BOARD_MIN_COVERAGE,
   COUNTY_LOCAL_DIRECTORY_KEYS,
   SOURCE_IDS,
   classifyOfficeHeading,
@@ -18,10 +19,12 @@ import {
   discoverEditionUrl,
   extractHtmlLines,
   nthWeekdayOfMonth,
+  parseCountyBoardDistricts,
   parseCountyLocalDirectory,
   parseCountyTermEnd,
   readCountyLocalDirectory,
 } from './county-local-directories.ts';
+import { CountyLocalDirectoriesFileSchema } from '../../lib/data-files.ts';
 import { directoryRow, holderName } from './types.ts';
 
 function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLocalDirectoryEntry {
@@ -43,10 +46,12 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     term_date_order: 'after_name',
     skip_words: ['planning commission', 'zoning', 'appointed', 'superintendent', 'general manager'],
     expected_refresh_by: '2027-01-31',
+    turnover_hold_on: null,
     edition_date: '2026-12-11',
     last_election_date: null,
     effective_from: null,
     expected_kinds: ['city', 'school_district', 'special_district'],
+    county_board: null,
     column_split: false,
     name_order: 'first_last',
     notes: null,
@@ -88,19 +93,37 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 9 California county lists with unique keys and 1-line reader export', () => {
+  it('loads all 9 California and 31 Wisconsin county lists with unique keys and 1-line reader export', () => {
+    const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
+    const wiEntries = countyLocalDirectories('WI');
+    expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
+    expect(allEntries).toHaveLength(40);
     expect(caEntries).toHaveLength(9);
-    expect(caEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
-    expect(new Set(caEntries.map((e) => e.directory)).size).toBe(9);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBeGreaterThanOrEqual(9);
+    expect(wiEntries).toHaveLength(31);
+    expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
+    expect(caEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('ca-')),
+    );
+    expect(wiEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('wi-')),
+    );
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(40);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(40);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
 
-    const readers = countyLocalDirectoryReaders('CA');
-    expect(readers).toHaveLength(9);
-    expect(readers.map(([key]) => key)).toEqual([...SOURCE_IDS]);
+    const caReaders = countyLocalDirectoryReaders('CA');
+    expect(caReaders).toHaveLength(9);
+    expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
+
+    const wiReaders = countyLocalDirectoryReaders('WI');
+    expect(wiReaders).toHaveLength(31);
+    expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
+    expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
+    expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
+    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(22);
     expect(countyLocalDirectoryReaders('ZZ')).toEqual([]);
   });
 });
@@ -749,5 +772,397 @@ describe('CDR-10 edition link discovery, body-by-body comparison, and networked 
       'Line One',
       'Line Two',
     ]);
+  });
+});
+
+describe('Wisconsin 31 county directories, town board guards, turnover hold, and county board districts', () => {
+  it('Columbia County parses all 21 town chairs cleanly with zero place names and zero PII', () => {
+    const columbia = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-columbia-local-directory',
+    );
+    if (!columbia) throw new Error('missing Columbia WI entry');
+
+    const towns = [
+      'Arlington',
+      'Caledonia',
+      'Columbus',
+      'Courtland',
+      'Dekorra',
+      'Fort Winnebago',
+      'Fountain Prairie',
+      'Hampden',
+      'Leeds',
+      'Lewiston',
+      'Lodi',
+      'Lowville',
+      'Marcellon',
+      'Newport',
+      'Otsego',
+      'Pacific',
+      'Randolph',
+      'Scott',
+      'Springvale',
+      'West Point',
+      'Wyocena',
+    ];
+
+    const lines: string[] = ['Columbia County Official Directory', 'Updated: December 3, 2026'];
+    towns.forEach((town, idx) => {
+      const tag = String.fromCharCode(65 + (idx % 20));
+      lines.push(
+        `Town of ${town}`,
+        `Town Board Chair: Alice ${tag}anderson 123 Oak Rd, Poynette WI 53955 (608) 555-01${String(idx).padStart(2, '0')} alice@example.com`,
+        `Supervisor: Brian ${tag}baker`,
+        `Supervisor: Carla ${tag}clark`,
+        'CLERK: (Appointed)',
+        `Paula ${tag}appointed`,
+      );
+    });
+
+    const parsed = parseCountyLocalDirectory({
+      entry: { ...columbia, county_board: null },
+      lines,
+      sourceUrl: columbia.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    const chairs = parsed.rows.filter((r) => r.officeTitle === 'Town Board Chair');
+    expect(chairs).toHaveLength(21);
+    expect(chairs.every((r) => r.role === 'Chair' && r.bodyName === 'Town Board')).toBe(true);
+    expect(parsed.rows).toHaveLength(63);
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('123 Oak Rd');
+    expect(serialized).not.toContain('555-01');
+    expect(serialized).not.toContain('alice@example.com');
+    expect(serialized).not.toContain('appointed');
+  });
+
+  it('enforces the WI <= 5 combined town board guard (Chair + Supervisors)', () => {
+    const waukesha = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-waukesha-local-directory',
+    );
+    if (!waukesha) throw new Error('missing Waukesha WI entry');
+
+    const fiveMemberLines = [
+      'Town of Brookfield',
+      'Town Board Chair: Alice One',
+      'Supervisors',
+      'Brian Two',
+      'Carla Three',
+      'David Four',
+      'Elena Five',
+    ];
+    const okFive = parseCountyLocalDirectory({
+      entry: { ...waukesha, county_board: null },
+      lines: fiveMemberLines,
+      sourceUrl: waukesha.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(okFive.diagnostics.guardFailed).toBe(false);
+    expect(okFive.diagnostics.overSeatBodies).toEqual([]);
+    expect(okFive.rows).toHaveLength(5);
+
+    // 1 Chair + 5 Supervisors = 6 members -> violates Wis. Stat. 60.21(1) cap of 5 and fails closed!
+    const sixMemberLines = [...fiveMemberLines, 'Frank Six'];
+    const failSix = parseCountyLocalDirectory({
+      entry: { ...waukesha, county_board: null },
+      lines: sixMemberLines,
+      sourceUrl: waukesha.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(failSix.diagnostics.guardFailed).toBe(true);
+    expect(failSix.rows).toHaveLength(0);
+    expect(failSix.diagnostics.overSeatBodies).toEqual([
+      {
+        unitName: 'Brookfield',
+        unitKind: 'town',
+        officeTitle: 'Town Board',
+        count: 6,
+        maxSeats: 5,
+      },
+    ]);
+  });
+
+  it('supports Shape B (Name - Office / Name, Office) as in Calumet County WI', () => {
+    const calumet = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-calumet-local-directory',
+    );
+    if (!calumet) throw new Error('missing Calumet WI entry');
+
+    const lines = [
+      'City of Chilton',
+      'Thomas Meyer - Mayor',
+      'Rachel Weber, Alderperson',
+      'Samuel Grant - Clerk (Appointed)',
+      'Town of Harrison',
+      'Kevin Schulz - Town Board Chair',
+      'Laura Becker - Supervisor',
+      'Martin Vogel - Supervisor',
+    ];
+    const parsed = parseCountyLocalDirectory({
+      entry: { ...calumet, county_board: null },
+      lines,
+      sourceUrl: calumet.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Chilton', 'Mayor', 'Thomas Meyer'],
+      ['Chilton', 'Alderperson', 'Rachel Weber'],
+      ['Harrison', 'Town Board Chair', 'Kevin Schulz'],
+      ['Harrison', 'Supervisor', 'Laura Becker'],
+      ['Harrison', 'Supervisor', 'Martin Vogel'],
+    ]);
+  });
+
+  it('enforces the April 20, 2027 turnover hold on WI municipal rows while keeping April 2028 county supervisors and clearing on new editions', () => {
+    const grant = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-grant-local-directory',
+    );
+    if (!grant) throw new Error('missing Grant WI entry');
+
+    const makeBoardLines = (count: number) => [
+      'Grant County Board of Supervisors',
+      ...Array.from(
+        { length: count },
+        (_, i) => `District ${String(i + 1)}: Supervisor${String.fromCharCode(65 + i)} Person`,
+      ),
+    ];
+
+    const lines2026 = [
+      'Grant County Directory',
+      'Updated: December 10, 2026',
+      ...makeBoardLines(17),
+      'Town of Boscobel',
+      'Town Board Chair: Alice Boscobel',
+      'Supervisor: Brian Boscobel',
+      'Supervisor: Carla Boscobel',
+    ];
+
+    // On 2027-04-19 (day before turnover): municipal + county board rows all active!
+    const beforeHold = parseCountyLocalDirectory({
+      entry: grant,
+      lines: lines2026,
+      sourceUrl: grant.edition_link.direct_url,
+      readOn: '2027-04-19',
+    });
+    expect(beforeHold.diagnostics.turnoverHoldActive).toBe(false);
+    expect(beforeHold.diagnostics.heldTurnoverRows).toBe(0);
+    expect(beforeHold.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(3);
+    expect(beforeHold.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(17);
+
+    // On 2027-04-20 (turnover day): 2026 municipal rows HELD (0 emitted), April 2028 county supervisors kept!
+    const onHold = parseCountyLocalDirectory({
+      entry: grant,
+      lines: lines2026,
+      sourceUrl: grant.edition_link.direct_url,
+      readOn: '2027-04-20',
+    });
+    expect(onHold.diagnostics.turnoverHoldActive).toBe(true);
+    expect(onHold.diagnostics.heldTurnoverRows).toBe(3);
+    expect(onHold.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(0);
+    expect(onHold.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(17);
+
+    // When the post-election May 2027 edition publishes: hold clears automatically!
+    const lines2027 = [
+      'Grant County Directory',
+      'Updated: May 18, 2027',
+      ...makeBoardLines(17),
+      'Town of Boscobel',
+      'Town Board Chair: Alice Boscobel',
+      'Supervisor: Brian Boscobel',
+      'Supervisor: Carla Boscobel',
+    ];
+    const afterRefresh = parseCountyLocalDirectory({
+      entry: grant,
+      lines: lines2027,
+      sourceUrl: grant.edition_link.direct_url,
+      readOn: '2027-05-20',
+    });
+    expect(afterRefresh.diagnostics.editionDate).toBe('2027-05-18');
+    expect(afterRefresh.diagnostics.turnoverHoldActive).toBe(false);
+    expect(afterRefresh.diagnostics.heldTurnoverRows).toBe(0);
+    expect(afterRefresh.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(3);
+    expect(afterRefresh.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(17);
+  });
+
+  it('parses county board district pages and enforces the exact >=80% district coverage guard and place-name refusal', () => {
+    expect(COUNTY_BOARD_MIN_COVERAGE).toBe(0.8);
+    const waukesha = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-waukesha-local-directory',
+    );
+    const ashland = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-ashland-local-directory',
+    );
+    if (!waukesha || !ashland) throw new Error('missing Waukesha or Ashland WI entry');
+
+    const firstNames = [
+      'Alice',
+      'Brian',
+      'Carla',
+      'David',
+      'Elena',
+      'Frank',
+      'Grace',
+      'Henry',
+      'Irene',
+      'Jacob',
+      'Karen',
+      'Lucas',
+      'Maria',
+      'Nathan',
+      'Olivia',
+      'Peter',
+      'Quinn',
+      'Rachel',
+      'Samuel',
+      'Tessa',
+      'Ulysses',
+      'Valerie',
+      'Walter',
+      'Xander',
+      'Yvonne',
+    ];
+    const lastNames = [
+      'Adams',
+      'Baker',
+      'Clark',
+      'Dixon',
+      'Evans',
+      'Foster',
+      'Grant',
+      'Hayes',
+      'Irwin',
+      'Jones',
+      'Klein',
+      'Lopez',
+      'Meyer',
+      'Nolan',
+      'Olson',
+      'Perry',
+      'Quirk',
+      'Reed',
+      'Stone',
+      'Terry',
+      'Upton',
+      'Vance',
+      'Walsh',
+      'Young',
+      'Zeller',
+    ];
+
+    const personName = (i: number): string =>
+      `${firstNames[i] ?? 'Alex'} ${lastNames[i] ?? 'Smith'}`;
+
+    // Exact 80% boundary: 20 of 25 districts -> ACCEPTED!
+    const lines20of25 = [
+      'Waukesha County Board of Supervisors',
+      ...Array.from(
+        { length: 20 },
+        (_, i) =>
+          `District ${String(i + 1)}: ${personName(i)}${i === 0 ? ' (Chair)' : ''} | 456 Main St, Waukesha WI 53188 (262) 555-0100`,
+      ),
+    ];
+    const ok80 = parseCountyBoardDistricts({
+      entry: waukesha,
+      lines: lines20of25,
+      expectedDistricts: 25,
+      termEnd: '2028-04',
+      editionDate: '2026',
+      sourceUrl: waukesha.edition_link.direct_url,
+      readOn: '2026-12-26',
+      placeNames: new Set(['waukesha', 'brookfield']),
+    });
+    expect(ok80.diagnostics).toEqual({
+      expectedDistricts: 25,
+      capturedDistricts: 20,
+      coverage: 0.8,
+      accepted: true,
+    });
+    expect(ok80.rows).toHaveLength(20);
+    expect(ok80.rows[0]?.seat).toBe('District 1');
+    expect(ok80.rows[0]?.role).toBe('Chair');
+    expect(ok80.rows[0]?.holder?.full).toBe('Alice Adams');
+    expect(ok80.rows[0]?.termEnd).toBe('2028-04');
+    expect(JSON.stringify(ok80.rows)).not.toContain('456 Main St');
+    expect(JSON.stringify(ok80.rows)).not.toContain('262');
+
+    // Just below 80%: 19 of 25 districts (76%) -> REJECTED!
+    const lines19of25 = [
+      'Waukesha County Board of Supervisors',
+      ...Array.from({ length: 19 }, (_, i) => `District ${String(i + 1)}: ${personName(i)}`),
+    ];
+    const reject76 = parseCountyBoardDistricts({
+      entry: waukesha,
+      lines: lines19of25,
+      expectedDistricts: 25,
+      termEnd: '2028-04',
+      editionDate: '2026',
+      sourceUrl: waukesha.edition_link.direct_url,
+      readOn: '2026-12-26',
+      placeNames: new Set(['waukesha']),
+    });
+    expect(reject76.diagnostics).toEqual({
+      expectedDistricts: 25,
+      capturedDistricts: 19,
+      coverage: 0.76,
+      accepted: false,
+    });
+    expect(reject76.rows).toHaveLength(0);
+
+    // Place-name refusal inside county board district list (Ashland: La Pointe refused, 18/21 = 85.7% accepted!)
+    const ashlandDiag = { refusedPlaceNames: [] as string[], rejectedFirms: [] as string[] };
+    const ashlandLines = [
+      'Ashland County Board of Supervisors',
+      ...Array.from(
+        { length: 18 },
+        (_, i) => `${String(i + 1)}. ${personName(i)} - Town of Ashland`,
+      ),
+      '19. La Pointe',
+      '20. Vacant',
+      '21. Town of Chippewa',
+      'Town of Marengo',
+      'Town Board Chair: Aaron Marengo',
+      'Supervisor: Beth Marengo',
+      'Supervisor: Carl Marengo',
+    ];
+    const ashlandBoard = parseCountyBoardDistricts({
+      entry: ashland,
+      lines: ashlandLines,
+      expectedDistricts: 21,
+      termEnd: '2028-04',
+      editionDate: '2026',
+      sourceUrl: ashland.edition_link.direct_url,
+      readOn: '2026-12-26',
+      placeNames: new Set(['ashland', 'la pointe', 'chippewa', 'marengo']),
+      diagnosticsMut: ashlandDiag,
+    });
+    expect(ashlandBoard.diagnostics.accepted).toBe(true);
+    expect(ashlandBoard.diagnostics.capturedDistricts).toBe(18);
+    expect(ashlandBoard.rows).toHaveLength(18);
+    expect(ashlandDiag.refusedPlaceNames).toContain('La Pointe');
+    expect(ashlandBoard.rows.map((r) => r.holder?.full)).not.toContain('La Pointe');
+
+    // Early-stopped county board (<80%) drops county board rows WITHOUT poisoning valid municipal rows!
+    const partialBoardWithMuni = parseCountyLocalDirectory({
+      entry: { ...waukesha, county_board: { expected_districts: 25, term_end: '2028-04' } },
+      lines: [
+        'Waukesha County Board of Supervisors',
+        ...Array.from({ length: 8 }, (_, i) => `District ${String(i + 1)}: ${personName(i)}`),
+        'Town of Eagle',
+        'Town Board Chair: Alice Eagle',
+        'Supervisor: Brian Eagle',
+        'Supervisor: Carla Eagle',
+      ],
+      sourceUrl: waukesha.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(partialBoardWithMuni.diagnostics.guardFailed).toBe(false);
+    expect(partialBoardWithMuni.diagnostics.countyBoard?.accepted).toBe(false);
+    expect(partialBoardWithMuni.diagnostics.countyBoard?.capturedDistricts).toBe(8);
+    expect(partialBoardWithMuni.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(0);
+    expect(partialBoardWithMuni.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(3);
   });
 });

@@ -2518,6 +2518,12 @@ const PartialEditionDateSchema = z
     'not YYYY, YYYY-MM, or YYYY-MM-DD',
   );
 
+export const CountyBoardDistrictConfigSchema = z.strictObject({
+  expected_districts: z.int().min(1).max(100),
+  term_end: PartialEditionDateSchema.nullable().default(null),
+});
+export type CountyBoardDistrictConfig = z.infer<typeof CountyBoardDistrictConfigSchema>;
+
 export const CountyLocalDirectoryEntrySchema = z
   .strictObject({
     directory: RegisterIdSchema,
@@ -2532,10 +2538,12 @@ export const CountyLocalDirectoryEntrySchema = z
     term_date_order: z.enum(COUNTY_TERM_DATE_ORDERS),
     skip_words: z.array(text(120)).max(200).default([]),
     expected_refresh_by: IsoDateSchema,
+    turnover_hold_on: IsoDateSchema.nullable().default(null),
     edition_date: PartialEditionDateSchema.nullable().default(null),
     last_election_date: IsoDateSchema.nullable().default(null),
     effective_from: IsoDateSchema.nullable().default(null),
     expected_kinds: z.array(z.enum(COUNTY_DIRECTORY_UNIT_KINDS)).min(1).max(8),
+    county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
     column_split: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
     notes: text(1000).nullable().default(null),

@@ -1122,7 +1122,48 @@ government_types:
     offices:
       - key: wi-muni-town-board
         office_type: township-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:115248
+            - census:115297
+            - census:115310
+            - census:115311
+            - census:136634
+            - census:136689
+            - census:136741
+            - census:136746
+            - census:136799
+            - census:136800
+            - census:136803
+            - census:136804
+            - census:140817
+            - census:177317
+            - census:177329
+            - census:177354
+            - census:177360
+            - census:177575
+            - census:177600
+            - census:177608
+            - census:177610
+            - census:177636
+            - census:177650
+            - census:177766
+            - census:177772
+            - census:177773
+            - census:177779
+            - census:177794
+            - census:177795
+            - census:184091
+            - census:188056
+            - census:191850
+            - census:191851
+            - census:194248
+            - census:194256
+            - census:209850
+            - census:209926
         title: '{jurisdiction} Board Supervisor'
         seats:
           arrangement: at_large
@@ -1157,6 +1198,137 @@ government_types:
           quote: The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.
           citation: Wis. Stat. 60.30(4)(b)
         schedule: wi_muni_town
+        track_set: wi_muni_caucus
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
+            quote: the funds of the town in the name of the town in the public depository designated by the town board.
+            citation: Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.
+        pay:
+          local: true
+          set_by: town_meeting
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/32
+          quote: the town meeting shall establish the compensation of elective town offices
+          citation: Wis. Stat. § 60.32(1)(a)
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: residency
+            value: resident of the town, with 28 days in a row of residence by the day the term starts
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: other
+            value: a U.S. citizen and an elector of the town, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: Only an elector of the town may hold a town office, other than an assessor appointed under s. 60.307 or a town clerk, town treasurer or combined town clerk and town treasurer appointed under sub. (1e).
+            citation: Wis. Stat. 60.30(2)(a)
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-town-board-5
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:115248
+            - census:115297
+            - census:115310
+            - census:115311
+            - census:136634
+            - census:136689
+            - census:136741
+            - census:136746
+            - census:136799
+            - census:136800
+            - census:136803
+            - census:136804
+            - census:140817
+            - census:177317
+            - census:177329
+            - census:177354
+            - census:177360
+            - census:177575
+            - census:177600
+            - census:177608
+            - census:177610
+            - census:177636
+            - census:177650
+            - census:177766
+            - census:177772
+            - census:177773
+            - census:177779
+            - census:177794
+            - census:177795
+            - census:184091
+            - census:188056
+            - census:191850
+            - census:191851
+            - census:194248
+            - census:194256
+            - census:209850
+            - census:209926
+        title: '{jurisdiction} Board Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/21
+            quote: Any town board authorized to exercise village powers may, by ordinance, increase the number of supervisors to no more than 5. If the number of supervisors is increased to 4, the town shall elect 2 supervisors each year. If the number is increased to 5, the town shall elect 3 supervisors in odd-numbered years and 2 supervisors in even-numbered years.
+            citation: Wis. Stat. 60.21(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/21
+          quote: Any town board authorized to exercise village powers may, by ordinance, increase the number of supervisors to no more than 5. If the number of supervisors is increased to 4, the town shall elect 2 supervisors each year. If the number is increased to 5, the town shall elect 3 supervisors in odd-numbered years and 2 supervisors in even-numbered years.
+          citation: Wis. Stat. 60.21(1)
+        stagger:
+          - group: A
+            seats: 3
+            every: 2
+            first: 2025
+          - group: B
+            seats: 2
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: Every elected town officer shall hold the office for 2 years.
+          citation: Wis. Stat. 60.30(4)(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 60.30(4)(b)
+        schedule: wi_muni_town_staggered
         track_set: wi_muni_caucus
         partisan:
           value: false
