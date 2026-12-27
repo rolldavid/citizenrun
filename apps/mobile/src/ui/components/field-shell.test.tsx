@@ -375,11 +375,12 @@ describe('FieldFrame', () => {
     ]);
   });
 
-  it('the ring is drawn round the frame when it is focused', () => {
+  it("the frame's own edge is drawn stronger when it is focused, with nothing outside it", () => {
     const frame = drawFrame({ focused: true });
     expect(frame.style.outlineStyle).toBe('solid');
-    expect(frame.style.outlineWidth).toBe(`${String(rule.focus)}px`);
-    expect(frame.style.outlineColor).toBe(written(color.light.focusRing));
+    expect(frame.style.outlineWidth).toBe(`${String(rule.fieldState)}px`);
+    expect(frame.style.outlineOffset).toBe(`-${String(rule.fieldState)}px`);
+    expect(frame.style.outlineColor).toBe(written(color.light.brandText));
     expect(drawFrame().style.outlineStyle).toBe('');
   });
 
