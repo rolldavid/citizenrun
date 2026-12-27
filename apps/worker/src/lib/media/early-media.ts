@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/db';
 import type { MediaRowUpdate } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, ne, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { errorClassOf } from '../../jobs/types.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
@@ -244,9 +244,10 @@ export async function runEarly(
   }
   if (run.outcome !== 'clean') {
     await leaveEarlyMedia(ctx.db, { uploadId, status: 'running', claim: claim.token });
-    if (run.wrote) {
-      await dropAbandoned(ctx, claim);
-    }
+  }
+  // A finished one too: its post may have been made and deleted while the last object was written.
+  if (run.wrote) {
+    await dropAbandoned(ctx, claim);
   }
   ctx.log.info('media.early', {
     target: 'upload',
@@ -326,10 +327,13 @@ export async function awaitEarly(
   }
 }
 
-/** Calls a run off that is still alive, so that this job does the work itself. */
-export async function callOffEarly(ctx: JobContext, uploadId: string): Promise<void> {
+/**
+ * Calls a run off, so that this job does the work itself. A run that finished in the same moment
+ * too: this job writes over its files, and no later attempt may then take its result for them.
+ */
+export async function callOffEarly(ctx: Pick<JobContext, 'db'>, uploadId: string): Promise<void> {
   await ctx.db
     .update(earlyMedia)
     .set({ status: 'left' })
-    .where(and(eq(earlyMedia.uploadId, uploadId), eq(earlyMedia.status, 'running')));
+    .where(and(eq(earlyMedia.uploadId, uploadId), ne(earlyMedia.status, 'left')));
 }

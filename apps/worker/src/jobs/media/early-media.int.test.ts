@@ -31,6 +31,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RED, solidGif, solidJpeg } from '../../lib/media/images.fixtures.ts';
+import { callOffEarly } from '../../lib/media/early-media.ts';
 import { matchKnownMaterial } from '../../lib/media/known-material.ts';
 import { processPhoto, sha256Of } from '../../lib/media/photo.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
@@ -215,6 +216,30 @@ class HeldClassifier extends FakeClassifier {
     await this.held;
     return scores;
   }
+}
+
+/** The media bucket, which runs `before` as the last file of an early run is about to be written. */
+async function bucketThatWaits(file: Arrived, before: () => Promise<void>) {
+  const real = await getTestBucket('media');
+  const last = postMediaKeys(file.postId, file.mediaId, 'image').thumb;
+  const client = new Proxy(real.client, {
+    get(target, prop, receiver) {
+      if (prop !== 'send') {
+        return Reflect.get(target, prop, receiver);
+      }
+      return async (command: unknown, options: unknown): Promise<unknown> => {
+        if (command instanceof PutObjectCommand && command.input.Key === last) {
+          await before();
+        }
+        const send: unknown = Reflect.get(target, 'send');
+        if (typeof send !== 'function') {
+          throw new TypeError('The client has no send.');
+        }
+        return Reflect.apply(send, target, [command, options]) as Promise<unknown>;
+      };
+    },
+  });
+  return { client, bucket: real.bucket };
 }
 
 describe('a clean photo', () => {
@@ -431,6 +456,40 @@ describe('"Post" while the early job runs', () => {
     expect(await queued('notify.event')).toHaveLength(1);
   });
 
+  it('of a run that ends as it is called off, no later attempt takes the result', async () => {
+    const clock = new FakeClock();
+    const file = await arrived(clock);
+    const classifier = new HeldClassifier();
+    const early = runEarly(file, { clock, classifier });
+    await classifier.reached;
+    const [mediaId] = await makePost(clock, [file]);
+    classifier.release();
+    await early;
+    expect((await earlyRow(file))?.status).toBe('clean');
+    await callOffEarly({ db: getTestDb() }, file.upload.id);
+    expect((await earlyRow(file))?.status).toBe('left');
+    // The file as it is now is not clean, and it is this one that is judged.
+    const strict = new FakeClassifier();
+    strict.setDefault({ nsfw: 0.99, nsfl: 0.01 });
+    await runUsual(mediaId, { clock, classifier: strict });
+    expect(strict.calls).toHaveLength(1);
+    expect(await statusOf(file.postId)).not.toBe('live');
+  });
+
+  it('of a post deleted as the last file is written, nothing stays', async () => {
+    const clock = new FakeClock();
+    const file = await arrived(clock);
+    let deleted = false;
+    const media = await bucketThatWaits(file, async () => {
+      await makePost(clock, [file]);
+      await getTestDb().delete(posts).where(eq(posts.id, file.postId));
+      deleted = true;
+    });
+    await runEarly(file, { clock, storage: { media } });
+    expect(deleted).toBe(true);
+    expect(await earlyFiles(file)).toEqual([]);
+  });
+
   it.each(['waiting', 'dead'])('does it all when the early job is %s', async (state) => {
     const clock = new FakeClock();
     const file = await arrived(clock);
@@ -542,29 +601,13 @@ describe('a file nobody posts', () => {
   it('thrown away between two of its writes, it takes back what it wrote', async () => {
     const clock = new FakeClock();
     const file = await arrived(clock);
-    const real = await getTestBucket('media');
-    const last = postMediaKeys(file.postId, file.mediaId, 'image').thumb;
     let thrown = false;
     // The whole cleanup of the discard is over before the last object is written.
-    const client = new Proxy(real.client, {
-      get(target, prop, receiver) {
-        if (prop !== 'send') {
-          return Reflect.get(target, prop, receiver);
-        }
-        return async (command: unknown, options: unknown): Promise<unknown> => {
-          if (command instanceof PutObjectCommand && command.input.Key === last) {
-            thrown = true;
-            await discard(file, clock);
-          }
-          const send: unknown = Reflect.get(target, 'send');
-          if (typeof send !== 'function') {
-            throw new TypeError('The client has no send.');
-          }
-          return Reflect.apply(send, target, [command, options]) as Promise<unknown>;
-        };
-      },
+    const media = await bucketThatWaits(file, async () => {
+      thrown = true;
+      await discard(file, clock);
     });
-    await runEarly(file, { clock, storage: { media: { client, bucket: real.bucket } } });
+    await runEarly(file, { clock, storage: { media } });
     expect(thrown).toBe(true);
     await nothingLeft(file);
   });
