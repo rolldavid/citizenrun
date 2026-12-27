@@ -43,9 +43,13 @@ const BAR: ViewStyle = {
 /** The count of the words shows for the last ones that fit. */
 const COUNT_WITHIN = 40;
 /** The most of the window's height the card takes, so the words and the main button stand under it. */
-const CARD_SHARE = 0.44;
+const CARD_SHARE = 0.46;
 /** The most of it with larger text, whose words need the room. */
-const CARD_SHARE_LARGE = 0.38;
+const CARD_SHARE_LARGE = 0.4;
+/** A window lower than this, as a phone's on its side, scrolls as one: what stands still leaves no room. */
+const LOW_WINDOW = 420;
+/** The least the card is drawn wide, for a low window. */
+const CARD_MIN = size.personPhoto;
 /** The card is four wide by five high. */
 const BOX_RATIO = 4 / 5;
 
@@ -53,7 +57,8 @@ const BOX_RATIO = 4 / 5;
 function useCardWidth(): number {
   const { width, height, gutter, fontScale } = useBreakpoint();
   const share = fontScale > 1 ? CARD_SHARE_LARGE : CARD_SHARE;
-  return Math.round(Math.min(width - gutter * 2, height * share * BOX_RATIO, size.actionCard));
+  const room = Math.max(CARD_MIN, height * share * BOX_RATIO);
+  return Math.round(Math.min(width - gutter * 2, room, size.actionCard));
 }
 
 /** The one sentence between the words and the button, or none: why not now, shared before, or what failed. */
@@ -152,7 +157,7 @@ function Account({ vm, t }: Omit<Words, 'locale'>): JSX.Element {
           {t('share:account.title')}
         </Text>
         <Text role="body" tone="secondary" align="center">
-          {t('share:account.body')}
+          {vm.note === '' ? t('share:account.body') : t('share:account.bodyWords')}
         </Text>
       </View>
       <View style={ACCOUNT_BUTTONS}>
@@ -189,28 +194,30 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
   const canWrite =
     vm.step === 'share' && vm.card.status !== 'failed' && (vm.refusal === null || vm.note !== '');
 
+  const low = useBreakpoint().height < LOW_WINDOW;
+  const footer =
+    vm.step === 'account' ? (
+      <Account vm={vm} t={t} />
+    ) : (
+      <View style={FOOTER}>
+        <Main vm={vm} t={t} />
+        {ways.length === 0 ? null : (
+          <View style={ACTIONS}>
+            {ways.map((way) => (
+              <ShareAction key={way.testID} {...way} />
+            ))}
+          </View>
+        )}
+      </View>
+    );
+
   return (
     <Sheet
       open={vm.open}
       onClose={vm.onClose}
       label={t('share:sheet.label')}
       dismissible={!vm.sending}
-      footer={
-        vm.step === 'account' ? (
-          <Account vm={vm} t={t} />
-        ) : (
-          <View style={FOOTER}>
-            <Main vm={vm} t={t} />
-            {ways.length === 0 ? null : (
-              <View style={ACTIONS}>
-                {ways.map((way) => (
-                  <ShareAction key={way.testID} {...way} />
-                ))}
-              </View>
-            )}
-          </View>
-        )
-      }
+      footer={low ? null : footer}
       testID={SHARE_TEST_IDS.sheet}
     >
       {isSheet ? null : (
@@ -234,12 +241,14 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
               <Text role="body" tone="secondary" align="center">
                 {t('share:sheet.cardFailed')}
               </Text>
-              <Button
-                variant="secondary"
-                label={t('common:ui.retry')}
-                onPress={vm.card.onRetry}
-                testID={SHARE_TEST_IDS.retry}
-              />
+              <View style={CARD}>
+                <Button
+                  variant="secondary"
+                  label={t('common:ui.retry')}
+                  onPress={vm.card.onRetry}
+                  testID={SHARE_TEST_IDS.retry}
+                />
+              </View>
             </View>
           ) : (
             <View style={CARD}>
@@ -263,6 +272,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
             />
           ) : null}
           {vm.step === 'share' ? <Said vm={vm} t={t} locale={locale} /> : null}
+          {low ? footer : null}
         </View>
       </SheetScroll>
     </Sheet>

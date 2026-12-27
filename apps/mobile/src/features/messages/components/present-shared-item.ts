@@ -1,4 +1,3 @@
-import { assertNever } from '@citizenrun/shared';
 import type { PostView, SharedItem, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
@@ -41,6 +40,14 @@ function unavailable(kind: SharedItemCardProps['kind'], t: TFunction): SharedIte
 }
 
 /**
+ * An item of a type this version does not know, which a newer server may send: one calm sentence, as
+ * for an item that is gone, and never an error that takes the thread with it.
+ */
+function unknownItem(_item: never, t: TFunction): SharedItemCardProps {
+  return { ...unavailable('post', t), unavailableText: t('share:unknownItem') };
+}
+
+/**
  * What a shared post leads with: the square crop of its first photo, or of its video's poster,
  * named by who posted it; its author's avatar for a post with no finished media.
  */
@@ -62,7 +69,7 @@ function postLeading(post: PostView, t: TFunction): ReactElement {
  * C-SharedItemCard's props for an item shared in a message: an office as its row card, a post by
  * its picture, its author's handle and the first line of its caption, a person or an account by
  * its avatar and name. `href` is where the card leads, null when it leads nowhere. An item that is
- * no longer available is one sentence.
+ * no longer available, or of a type this version does not know, is one sentence.
  */
 export function presentSharedItem(
   shared: SharedItem,
@@ -116,6 +123,6 @@ export function presentSharedItem(
       };
     }
     default:
-      return assertNever(shared);
+      return unknownItem(shared, t);
   }
 }
