@@ -184,17 +184,41 @@ describe('the election office of an office', () => {
     }
   });
 
-  it("is the state's where the state takes the filing of a local office", async () => {
+  it("is never the state's for a local office", async () => {
     const county = await ohioCounty();
+    const state = await unit('state', 'Ohio', 'OH');
+    await desk(state, '(336) 555-7030');
     const school = await unit('school_district', 'Fixture Alder School District', 'OH');
     await liesIn(school, county);
-    const office = 'the Secretary of State';
-    expect(await named(school, 'school-board', { office })).toBeNull();
-    await desk(await unit('state', 'Ohio', 'OH'), '(336) 555-7030');
-    expect(await named(school, 'school-superintendent', { office })).toMatchObject({
-      place: { name: 'Ohio', kind: 'state' },
-      phone: '(336) 555-7030',
+    expect(await named(school, 'school-board', { office: 'the Secretary of State' })).toBeNull();
+    // The area of a county that has no government of its own belongs to the state on file.
+    const merged = await insertDistrict(testApp.deps.db, {
+      jurisdictionId: state.id,
+      sourceKey: 'tiger:county:fixture-merged',
     });
+    const area: Unit = { id: state.id, districtId: merged.id };
+    const village = await unit('township', 'Fixture Merged township', 'OH');
+    await liesIn(village, area);
+    expect(await named(village, 'township-board')).toBeNull();
+  });
+
+  it("is a city's own where its county has no government of its own", async () => {
+    const state = await unit('state', 'Virginia', 'VA');
+    await desk(state, '(336) 555-7070');
+    const merged = await insertDistrict(testApp.deps.db, {
+      jurisdictionId: state.id,
+      sourceKey: 'tiger:county:fixture-independent',
+    });
+    const city = await unit('city', 'Fixture Independent city', 'VA');
+    await liesIn(city, { id: state.id, districtId: merged.id });
+    // Its clerk's desk does not answer for the county.
+    await desk(city, '(336) 555-7071', { desk: 'clerk' });
+    expect(await named(city, 'mayor')).toBeNull();
+    await desk(city, '(336) 555-7072');
+    const own = { place: { name: 'Fixture Independent city' }, phone: '(336) 555-7072' };
+    expect(await named(city, 'city-officer')).toMatchObject(own);
+    const office = 'General registrar of the county or city where the candidate resides';
+    expect(await named(city, 'city-council', { office })).toMatchObject(own);
   });
 
   it('is nobody in Louisiana, whose parish desk does not take the filing', async () => {

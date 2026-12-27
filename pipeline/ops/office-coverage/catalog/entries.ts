@@ -387,7 +387,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       ],
       dimensions: ['run'],
       freshness: 'reference',
-      note: 'The desk of the government whose officer the filing text of the office, or the rule of its state, names: the unit, its one certain county or its state; never said to be who takes the filing.',
+      note: 'The desk of the government whose officer the filing text of the office, or the rule of its state, names: the unit or its one certain county; never said to be who takes the filing.',
     },
   ),
   proof('office.proof', ['OfficeSummary#fieldMeta.**', 'OfficeDetail#fieldMeta.**'], {

@@ -1,12 +1,12 @@
 // L-election-office: whose election office a filing text or a state's own rules point to.
 
-/** The government whose desk is named: the office's own unit, its county or its state. */
-export type FilingLevel = 'own' | 'county' | 'state';
+/** The government whose desk is named: the office's own unit or its county. */
+export type FilingLevel = 'own' | 'county';
 
 /** The kinds of a local government whose offices may be filed for with its county. */
 type LocalKind = 'city' | 'township' | 'school_district';
 
-type Said = FilingLevel | 'nobody' | null;
+type Said = FilingLevel | 'state' | 'nobody' | null;
 
 const STATE_OFFICER =
   /secretary of (?:the )?(?:state|commonwealth)|state (?:board of elections?(?: commissioners)?|elections? board|elections? commission|board)\b|department of elections office.*|department of (?:elections|state)|(?:indiana|state) election division|director of elections|lieutenant governor|^(?:the )?office of elections$|^the office of the elections commission$/g;
@@ -31,12 +31,9 @@ const LOCAL_OFFICER = new RegExp(
   ].join('|'),
 );
 
-/** An officer of the county or of its court who is not its election office. */
+/** An officer of the county or of its court who is not its election office, or an officer of a party. */
 const OTHER_OFFICER =
-  /clerk of court|judge of probate|\bcounty judge\b|school superintendent|clerk of the board of supervisors|officer for the community college/;
-
-/** A party's officer takes the papers of its primary; that says nothing of a public office. */
-const PARTY_OFFICER = /\bchair(?:man)?\b|executive committee/;
+  /clerk of court|judge of probate|\bcounty judge\b|school superintendent|clerk of the board of supervisors|officer for the community college|\bchair(?:man)?\b|executive committee/;
 
 /**
  * Whose officer takes the filing, by the words of the filing rule. Null where they name nobody, as
@@ -44,7 +41,7 @@ const PARTY_OFFICER = /\bchair(?:man)?\b|executive committee/;
  * leaves open whether it is the local officer or the county's.
  */
 export function filingLevelSaid(text: string | null): Said {
-  if (text === null || PARTY_OFFICER.test(text.toLowerCase())) {
+  if (text === null) {
     return null;
   }
   const words = text.toLowerCase().replaceAll('’', "'");
@@ -77,7 +74,7 @@ const COUNTY_TAKES: Readonly<Record<string, readonly LocalKind[]>> = {
   MD: ['school_district'], // Elec. Law 5-302(c)(1)
   MS: ['school_district'], // Miss. Code 37-5-9, 37-7-225
   MT: ['city'], // MCA 13-10-201(2)(b)
-  NC: ['city', 'school_district'], // G.S. 163-294.2, 115C-37(a)
+  NC: ['city', 'school_district'], // G.S. 163-294.2; 115C-37(b), (h)
   NE: ['city', 'township', 'school_district'], // Neb. Rev. Stat. 32-607(2)(b) to (d)
   NM: ['school_district'], // NMSA 1-1-5.9(C)
   NV: ['school_district'], // NRS 386.250(2)
@@ -87,18 +84,20 @@ const COUNTY_TAKES: Readonly<Record<string, readonly LocalKind[]>> = {
   PA: ['city', 'township', 'school_district'], // 25 P.S. 2873(a)
   TN: ['city', 'school_district'], // Tenn. Code 2-5-104(a), (c)
   UT: ['school_district'], // Utah Code 20A-9-101(6)(c)
-  VA: ['city', 'school_district'], // Code of Virginia 24.2-505(C)
+  // Code of Virginia 24.2-505(C): the registrar of the county, and of an independent city its own.
+  VA: ['city', 'school_district'],
   WA: ['city', 'school_district'], // RCW 29A.24.070
   WV: ['school_district'], // W. Va. Code 3-5-7(b)(2)
   WY: ['school_district'], // W.S. 22-22-202(a)
 };
 
-/** The states whose county desk on file is another office than the one that takes candidates' papers. */
-const COUNTY_DESK_IS_ANOTHER = ['AL', 'LA'];
+/** Where every local candidate files with an officer who is no election office: R.S. 18:462(B). */
+const NO_ELECTION_OFFICE = ['LA'];
 
 /**
- * Whose election office is named for an office (L-election-office, rules 3 to 6); null for nobody.
+ * Whose election office is named for an office (L-election-office, rules 2 to 5); null for nobody.
  * The text the office's page shows decides, then its filing rules where they agree, then the table.
+ * The state's desk is named for the state's offices alone.
  */
 export function filingLevelOf(input: {
   unitKind: string;
@@ -108,23 +107,22 @@ export function filingLevelOf(input: {
 }): FilingLevel | null {
   const { unitKind, state } = input;
   if (unitKind === 'state') {
-    return 'state';
+    return 'own';
   }
   const ofTracks = new Set(input.trackTexts.map(filingLevelSaid).filter((said) => said !== null));
   const said =
     filingLevelSaid(input.officeText) ??
     (ofTracks.size > 1 ? 'nobody' : ([...ofTracks][0] ?? null));
-  if (said === 'state') {
-    return 'state';
-  }
-  if (unitKind === 'county') {
-    return COUNTY_DESK_IS_ANOTHER.includes(state) ? null : 'own';
-  }
-  const level =
-    said ??
-    ((COUNTY_TAKES[state] as readonly string[] | undefined)?.includes(unitKind) ? 'county' : 'own');
-  if (level === 'nobody' || state === 'LA') {
+  if (
+    said === 'nobody' ||
+    said === 'state' ||
+    (said === null && NO_ELECTION_OFFICE.includes(state))
+  ) {
     return null;
   }
-  return level === 'county' && COUNTY_DESK_IS_ANOTHER.includes(state) ? null : level;
+  if (unitKind === 'county') {
+    return 'own';
+  }
+  const taken = COUNTY_TAKES[state] as readonly string[] | undefined;
+  return said ?? (taken?.includes(unitKind) ? 'county' : 'own');
 }

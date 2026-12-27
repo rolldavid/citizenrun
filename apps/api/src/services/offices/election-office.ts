@@ -26,7 +26,7 @@ const WHOLE_UNIT_KEY = '^tiger:(county|place|concity|cousub|unsd|elsd|scsd):';
 const ROWS_READ = 40;
 
 /**
- * A live phone or page of an elections or clerk's desk of the office's unit, its county or its state,
+ * A live phone or page of an elections or clerk's desk of the office's unit or of its county,
  * with what the office's own filing texts say.
  */
 export type ElectionOfficeRow = {
@@ -95,14 +95,14 @@ function deskOrder(of: SQL): SQL {
 
 /**
  * The desks electionOfficeView chooses from (L-election-office): the elections desk of the office's own
- * unit, or the clerk of a city or a town; the elections desk of the one county its unit lies in; and
- * that of its state. No rows of a county where it is not certain, and none at all where members choose
- * the office or from the last day of the government on. Of two phones of a desk the confirmed one
- * comes first, then the one checked last.
+ * unit, or the clerk of a city or a town; and the elections desk of the one county its unit lies in.
+ * No rows of a county where it is not certain, and none at all where members choose the office or from
+ * the last day of the government on. Of two phones of a desk the confirmed one comes first, then the
+ * one checked last.
  */
 export function electionOfficeRowsSql(input: { officeId: string; now: Date }): SQL {
   // index: offices_pkey, elections_contest_key, filing_tracks_track_key, jurisdictions_pkey,
-  // jurisdictions_state, districts_jurisdiction, district_overlaps_district, districts_pkey,
+  // districts_jurisdiction, district_overlaps_district, districts_pkey,
   // contact_points_jurisdiction
   return sql`with unit as materialized (
           select j.id, j.kind, j.state, j.parent_id, o.where_to_file,
@@ -115,9 +115,11 @@ export function electionOfficeRowsSql(input: { officeId: string; now: Date }): S
             and o.office_type_id <> all (${sql.param([...CHOSEN_BY_MEMBERS])}::text[])
             and ${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, input.now))} is null
         ), county as materialized (
-          -- The area of the unit, and that of the government a school system is part of. A city that
-          -- is a county of its own is its own county.
-          select (array_agg(c.jurisdiction_id))[1] as id
+          -- The area of the unit, and that of the government a school system is part of. A city in a
+          -- county without a government of its own answers for the county: an independent city, or one
+          -- merged with it. No other government that holds the area is ever taken for a county.
+          select case when min(o.kind) = 'county' then (array_agg(o.id))[1]
+                      when min(u.kind) = 'city' then (array_agg(u.id))[1] end as id
           from unit u
           join districts a on a.jurisdiction_id in (u.id, u.parent_id) and a.retired_at is null
                           and a.source_key ~ ${WHOLE_UNIT_KEY}::text
@@ -127,6 +129,7 @@ export function electionOfficeRowsSql(input: { officeId: string; now: Date }): S
             select v.place_id from district_overlaps v where v.district_id = a.id) w
           join districts c on c.id = w.id and c.retired_at is null
                           and starts_with(c.source_key, 'tiger:county:')
+          left join jurisdictions o on o.id = c.jurisdiction_id
           where u.kind in ('city', 'township', 'school_district', 'special_district')
           having count(distinct c.id) = 1
         )
@@ -137,9 +140,7 @@ export function electionOfficeRowsSql(input: { officeId: string; now: Date }): S
         from unit u
         cross join lateral (
           select u.id, 'own' as level
-          union all select id, 'county' from county
-          union all select s.id, 'state' from jurisdictions s
-                    where s.state = u.state and s.kind = 'state') n
+          union all select id, 'county' from county) n
         join jurisdictions j on j.id = n.id
                             and (j.id = u.id or (j.retired_at is null and j.ended_on is null))
         cross join lateral (
@@ -148,7 +149,7 @@ export function electionOfficeRowsSql(input: { officeId: string; now: Date }): S
             and c.owner_kind = 'unit' and c.refused_at is null
             and c.kind in ('phone', 'contact_page')
             and (c.desk = 'elections'
-                 or (c.desk = 'clerk' and j.id = u.id and j.kind in ('city', 'township')))
+                 or (c.desk = 'clerk' and n.level = 'own' and j.kind in ('city', 'township')))
           order by ${deskOrder(sql`c`)}
           limit ${ROWS_READ}) p
         order by n.level, ${deskOrder(sql`p`)}`;

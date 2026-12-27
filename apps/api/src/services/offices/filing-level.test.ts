@@ -120,6 +120,8 @@ const NOBODY = [
   'the county school superintendent',
   'the county officer for the community college district',
   'the clerk of the board of supervisors',
+  'the county chair or the secretary, if any, of the county executive committee',
+  'The county party chairman',
   // The local officer or the county's: the text leaves it open.
   'the secretary of the board where the district lies in more than one election authority; otherwise the county clerk of the county in which the candidate resides',
   'the school district election coordinator: the city or township clerk for a district in one city or township, otherwise the county clerk of the county where most of its registered electors reside',
@@ -134,8 +136,6 @@ const SAYS_NOTHING = [
   'the elections official responsible for the conduct of the election',
   'the authority responsible by law for conducting the election',
   'the election authority or political subdivision conducting the election',
-  'the county chair or the secretary, if any, of the county executive committee',
-  'The county party chairman',
 ];
 
 describe('the officer a filing text names', () => {
@@ -159,7 +159,7 @@ describe('whose election office is named', () => {
     expect(of('city', 'OH', 'the city clerk')).toBe('own');
     expect(of('township', 'MN', 'the municipal clerk')).toBe('own');
     expect(of('city', 'TX', 'the county clerk')).toBe('county');
-    expect(of('school_district', 'NE', 'the Secretary of State')).toBe('state');
+    expect(of('school_district', 'NE', 'the Secretary of State')).toBeNull();
     expect(of('special_district', 'ID', 'the county clerk', ['the city clerk'])).toBe('county');
     expect(of('city', 'OH', null, ['the city clerk', 'the proper election authority'])).toBe('own');
     expect(of('special_district', 'ID', null, ['the county clerk', 'the city clerk'])).toBeNull();
@@ -180,18 +180,24 @@ describe('whose election office is named', () => {
     expect(of('special_district', 'WA', null)).toBe('own');
   });
 
-  it("is the county's own for a county office, and the state's for a state office", () => {
-    expect(of('county', 'TX', 'the county chair', ['the county judge'])).toBe('own');
-    expect(of('county', 'ME', 'the Secretary of State')).toBe('state');
-    expect(of('state', 'NC', 'the county board of elections')).toBe('state');
+  it("is a county's own for a county office, unless its text names somebody else", () => {
+    expect(of('county', 'OH', null)).toBe('own');
+    expect(of('county', 'OH', 'the board of elections')).toBe('own');
+    expect(of('county', 'ME', 'the Secretary of State')).toBeNull();
+    const chair = 'the county chair or the secretary, if any, of the county executive committee';
+    expect(of('county', 'TX', chair)).toBeNull();
+    expect(of('county', 'TX', null, ['the county judge'])).toBeNull();
+    expect(of('county', 'MS', 'the clerk of the board of supervisors')).toBeNull();
   });
 
-  it("is nobody where the county's desk on file is another office", () => {
+  it("is the state's own for a state office, whoever takes the filing", () => {
+    expect(of('state', 'NC', 'the county board of elections')).toBe('own');
+  });
+
+  it('is nobody where the rule sends every local office to the clerk of court', () => {
     for (const kind of ['county', 'city', 'school_district']) {
       expect(of(kind, 'LA', null), kind).toBeNull();
     }
-    expect(of('state', 'LA', 'the secretary of state')).toBe('state');
-    expect(of('county', 'AL', null)).toBeNull();
-    expect(of('school_district', 'AL', 'the county clerk')).toBeNull();
+    expect(of('state', 'LA', 'the secretary of state')).toBe('own');
   });
 });
