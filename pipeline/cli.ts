@@ -13,7 +13,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAiClient } from '@citizenrun/ai';
+import { createPipelineAi } from './extract/pool-state.ts';
 import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
 import {
@@ -6717,22 +6717,22 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     recordsMinutesCommand(deps),
     ...recordsCommands(deps),
     ...aiCommands({
-      aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
+      aiFor: createPipelineAi,
       // The spike's open runs hold their own entries (PIPE-spike-labels); the records label
       // source resolves every other entry.
       labels: recordsAndSpikeLabelSource,
       // The minutes passes read the minutes bodies files and the text cache (D-942 O-Q).
       minutes: minutesResolver,
     }),
-    spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
-    summaryMeasureCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeLabelsCommand({ aiFor: createPipelineAi }),
+    summaryMeasureCommand({ aiFor: createPipelineAi }),
     summariesDueCommand(),
-    spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeDonorsCommand({ aiFor: createPipelineAi }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
     promoteCommand(),
-    phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
       usage: SEED_LINE,

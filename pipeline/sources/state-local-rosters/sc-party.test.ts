@@ -98,12 +98,15 @@ describe('South Carolina Democratic county chairs', () => {
     if (read.kind !== 'ok') throw Error('unread fixture');
     expect(read.counts).toMatchObject({ rows: 1, holders: 1, unread: 6 });
   });
-  it('reads several grid sections and stops at the end of the reviewed year', () => {
+  it('reads several grid sections and continues reading into January 2027', () => {
     const html = page(good + '</div><div class="grid-columns">' + card('Other', 'Lee Example'));
     const read = parseSouthCarolinaDemocraticChairs(html, '2026-12-31');
     if (read.kind !== 'ok') throw Error('unread fixture');
     expect(read.rows).toHaveLength(2);
-    expect(parseSouthCarolinaDemocraticChairs(html, '2027-01-01').kind).toBe('format');
+    const jan1 = parseSouthCarolinaDemocraticChairs(html, '2027-01-01');
+    if (jan1.kind !== 'ok') throw Error('unread jan1 fixture');
+    expect(jan1.rows).toHaveLength(2);
+    expect(parseSouthCarolinaDemocraticChairs(html, '2026-12-16').kind).toBe('format');
   });
   it('rejects duplicate counties, altered copies, foreign pages and missing roles', () => {
     const html = page(good);
@@ -144,14 +147,20 @@ describe('South Carolina Democratic county chairs', () => {
       expect(southCarolinaChairUnit({ ...row, ...overrides }, [unit], day)).toBeNull();
     }
     expect(southCarolinaChairUnit(row, [unit], '2026-12-25')).toBeNull();
+    expect(southCarolinaChairUnit({ ...row, read_on: '2026-12-31' }, [unit], '2027-01-01')).toBe(
+      unit.source_key,
+    );
+    expect(southCarolinaChairUnit({ ...row, read_on: '2027-01-05' }, [unit], '2027-01-10')).toBe(
+      unit.source_key,
+    );
     expect(
-      southCarolinaChairUnit({ ...row, read_on: '2026-12-31' }, [unit], '2027-01-01'),
+      southCarolinaChairUnit({ ...row, read_on: '2026-12-31' }, [unit], '2027-01-08'),
     ).toBeNull();
     expect(southCarolinaChairOfficeTitle(unit.name, 'Chair')).toBe(unit.name + ' Chairman');
     expect(southCarolinaChairOfficeTitle(unit.name, 'State Committee Member')).toBeNull();
     expect(southCarolinaChairOfficeTitle('Fixture County Republican Party', 'Chair')).toBeNull();
   });
-  it('reads one page and stops on refusal or a new cycle', async () => {
+  it('reads one page, keeps fetching in January 2027, and stops on refusal', async () => {
     const bucket = createMemoryBucket();
     const fetcher = fakeFetcher(bucket, { [url]: { kind: 'challenge', status: 403 } });
     const run = (date: string) =>
@@ -159,8 +168,9 @@ describe('South Carolina Democratic county chairs', () => {
         fixtureContext({ bucket, fetcher, now: new Date(date + 'T12:00:00Z') }),
       );
     expect((await run(day)).kind).toBe('refused');
-    expect((await run('2027-01-01')).kind).toBe('not_found');
-    expect(fetcher.requests.map((r) => r.url)).toEqual([url]);
+    expect((await run('2027-01-01')).kind).toBe('refused');
+    expect((await run('2026-12-16')).kind).toBe('not_found');
+    expect(fetcher.requests.map((r) => r.url)).toEqual([url, url]);
   });
 });
 

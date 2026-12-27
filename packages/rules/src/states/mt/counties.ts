@@ -29,6 +29,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  DerivedCycle,
   FeeRule,
   IsoDate,
   OfficeRef,
@@ -112,6 +113,71 @@ const GENERAL_DAY = cite(
   null,
   'MCA 13-1-104(2)(b)',
 );
+// 7-4-2205(1): county row officers named in 7-4-2203 (including sheriff and county attorney)
+// serve four-year terms.
+export const MT_COUNTY_OFFICER_TERM = cite(
+  '7-4-2205',
+  'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.',
+  SERVED_FROM,
+  null,
+  'MCA 7-4-2205(1)',
+);
+
+const UNEXPIRED_TERM_RE = /\b(?:unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy|remainder\s+of)\b/iu;
+
+function isOfficialMontanaResultsUrl(sourceUrl: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(sourceUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return host === 'electionresults.mt.gov' || host.endsWith('.mt.gov') || host.endsWith('.gov');
+}
+
+/**
+ * Derives the next regular four-year election cycle for an ordinary Montana county officer
+ * (such as sheriff or county attorney) from an official November general election results page
+ * and MCA 7-4-2205(1). Rejects private publications. A regular November contest advances by four
+ * years (e.g. November 2026 -> November 2030); a title naming an unexpired term advances by two
+ * years to the next regular four-year general election (e.g. November 2026 -> November 2028).
+ */
+export function mtCountyOfficerNextCycle(input: {
+  readonly electionDate: IsoDate;
+  readonly contestTitle: string;
+  readonly sourceUrl: string;
+  readonly termYears?: number;
+}): DerivedCycle | null {
+  const termYears = input.termYears ?? 4;
+  if (termYears !== 4 || !isOfficialMontanaResultsUrl(input.sourceUrl)) return null;
+  const year = Number(input.electionDate.slice(0, 4));
+  if (
+    !Number.isInteger(year) ||
+    year % 2 !== 0 ||
+    year < FIRST_SERVED_YEAR ||
+    year > LAST_SERVED_YEAR
+  ) {
+    return null;
+  }
+  if (input.electionDate !== novemberElectionDay(year)) return null;
+  const title = input.contestTitle.trim();
+  if (title === '') return null;
+  const isUnexpired = UNEXPIRED_TERM_RE.test(title);
+  const first = isUnexpired ? year + 2 : year;
+  return {
+    first,
+    every: 4,
+    citation: {
+      citation: `Official ${String(year)} general results; ${MT_COUNTY_OFFICER_TERM.citation}`,
+      sourceUrl: input.sourceUrl,
+      quote: title,
+      validFrom: input.electionDate,
+      validTo: null,
+    },
+  };
+}
 // 7-4-2104(1): members of the board are elected at each general election.
 const COMMISSION_EACH_GENERAL = cite(
   '7-4-2104',
@@ -352,9 +418,17 @@ function electedIn(office: OfficeRef, year: number): boolean {
     return true;
   }
   if (office.schedule === MT_COUNTY_CYCLE) {
-    // No cited source gives these years county by county: the result-derived cycle, else none.
+    // Derived from an official county election result and MCA 7-4-2205(1); an unexpired-term
+    // contest on a four-year cycle falls two years ahead of the next regular four-year election.
     const cycle = cycleOf(office, undefined);
-    return cycle !== undefined && inCycle(cycle, year);
+    if (cycle === undefined) return false;
+    const adjusted =
+      cycle.every === 4 &&
+      UNEXPIRED_TERM_RE.test(cycle.citation.quote) &&
+      cycle.first === Number(cycle.citation.validFrom.slice(0, 4))
+        ? { ...cycle, first: cycle.first + 2 }
+        : cycle;
+    return inCycle(adjusted, year);
   }
   return false;
 }

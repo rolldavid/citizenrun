@@ -1,13 +1,16 @@
-import { posts, users } from '@citizenrun/db';
-import type { Enqueue, FlagReader, Tx } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
+import type { Tx } from '../client.ts';
+import type { FlagReader } from '../flags.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import { users } from '../schema/accounts.ts';
+import { posts } from '../schema/social.ts';
 import { movePost, postStatusOf } from './post-status.ts';
 import { wordsOfPost } from './post-words.ts';
 
 // The post decision of J-media.process (step 12): after a medium or the caption's screen settles,
 // the post goes live, is held, or waits. Every job that settles a part of a post calls it inside
-// its own transaction.
+// its own transaction, and the API where the post is made of files that are finished already.
 
 export type DecideContext = {
   now: Date;

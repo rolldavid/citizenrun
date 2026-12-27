@@ -661,16 +661,19 @@ describe('Hawaii statute pass, statewide', () => {
       expect(termStartDate(rule.value, 2022), key).toBe('2022-12-05');
       expect(termStartDate(rule.value, 2026), key).toBe('2026-12-07');
     }
-    // A legislator's term (art. III, § 4) and a trustee's (HRS § 13D-5) begin on the day of the
-    // general election, which no month-and-weekday rule states: no term start is written. The
-    // trustees' four-year term is.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Haw. Const. art. III, sec. 4 and HRS 13D-5(a): legislators and OHA trustees begin on the
+    // day of the general election.
+    const electionDay = { kind: 'days_after_election', days: 0, nth_weekday: null };
+    expect(merged.template.template.legislature.map((c) => c.term_start?.value)).toEqual([
+      electionDay,
+      electionDay,
+    ]);
     const trustees = merged.template.template.statewide.filter((e) =>
       e.key.startsWith('oha-trustee-'),
     );
     expect(trustees).toHaveLength(7);
     for (const entry of trustees) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_start?.value, entry.key).toEqual(electionDay);
       expect([entry.term_years?.value, entry.term_years?.source_url], entry.key).toEqual([
         4,
         HRS_13D_5,

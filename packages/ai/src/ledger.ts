@@ -50,6 +50,11 @@ export type ReserveResult<R extends ReserveRefusal = ReserveRefusal> =
 /** An entry written before the line existed reads as `pages`. */
 const LineSchema = z.enum(LEDGER_LINES).default('pages');
 
+/** The API key slot in the two-key pool (1 or 2). Missing on legacy entries means 1. */
+export const AI_KEY_SLOTS = [1, 2] as const;
+export type AiKeySlot = (typeof AI_KEY_SLOTS)[number];
+const KeySlotSchema = z.union([z.literal(1), z.literal(2)]);
+
 export const ReserveEntrySchema = z.strictObject({
   kind: z.literal('reserve'),
   reservation_id: z.uuid(),
@@ -58,6 +63,7 @@ export const ReserveEntrySchema = z.strictObject({
   micro_usd: z.int().min(0),
   line: LineSchema,
   model: z.string().min(1).max(100).optional(),
+  key: KeySlotSchema.optional(),
 });
 export const SettleEntrySchema = z.strictObject({
   kind: z.literal('settle'),
@@ -69,6 +75,7 @@ export const SettleEntrySchema = z.strictObject({
   cache_write_tokens: z.int().min(0),
   line: LineSchema,
   model: z.string().min(1).max(100).optional(),
+  key: KeySlotSchema.optional(),
 });
 export const LedgerObjectSchema = z.strictObject({
   run_id: z.string().min(1).max(60),
@@ -120,6 +127,44 @@ export function monthState(objects: readonly LedgerObject[], line?: LedgerLine):
   let reservedMicroUsd = 0;
   for (const entry of openReservations(objects).values()) {
     if (line === undefined || entry.line === line) {
+      reservedMicroUsd += entry.micro_usd;
+    }
+  }
+  return { settledMicroUsd, reservedMicroUsd };
+}
+
+/** The API key slot of a ledger entry; legacy entries without `key` count toward key 1. */
+export function entryKey(entry: { readonly key?: AiKeySlot | undefined }): AiKeySlot {
+  return entry.key ?? 1;
+}
+
+/**
+ * Settled micro_usd plus open-reservation micro_usd for a single API key (1 or 2) over one
+ * month's ledger objects. Entries without `key` count toward key 1; settles without `key` inherit
+ * their reservation's key when present in `objects`.
+ */
+export function keyMonthState(objects: readonly LedgerObject[], key: AiKeySlot): MonthState {
+  const reserveKeys = new Map<string, AiKeySlot>();
+  for (const object of objects) {
+    for (const entry of object.entries) {
+      if (entry.kind === 'reserve' && !reserveKeys.has(entry.reservation_id)) {
+        reserveKeys.set(entry.reservation_id, entryKey(entry));
+      }
+    }
+  }
+  let settledMicroUsd = 0;
+  for (const object of objects) {
+    for (const entry of object.entries) {
+      if (entry.kind !== 'settle') continue;
+      const attributedKey = entry.key ?? reserveKeys.get(entry.reservation_id) ?? 1;
+      if (attributedKey === key) {
+        settledMicroUsd += entry.micro_usd;
+      }
+    }
+  }
+  let reservedMicroUsd = 0;
+  for (const entry of openReservations(objects).values()) {
+    if (entryKey(entry) === key) {
       reservedMicroUsd += entry.micro_usd;
     }
   }
@@ -296,43 +341,56 @@ export class LedgerSession {
     microUsd: number,
     line?: 'pages',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'labels',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted' | 'labels_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'donors',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted' | 'donors_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'minutes',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted' | 'minutes_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'summaries',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted' | 'summaries_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'escalation',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult<'share_exhausted' | 'escalation_exhausted' | 'escalation_daily_exhausted'>;
-  reserve(customId: string, microUsd: number, line: LedgerLine, model?: string): ReserveResult;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: LedgerLine,
+    model?: string,
+    key?: AiKeySlot,
+  ): ReserveResult;
   reserve(
     customId: string,
     microUsd: number,
     line: LedgerLine = 'pages',
     model?: string,
+    key?: AiKeySlot,
   ): ReserveResult {
     assertMicroUsd(microUsd);
     if (this.#settledMicroUsd + this.#reservedMicroUsd + microUsd > this.#cap) {
@@ -352,12 +410,22 @@ export class LedgerSession {
         return { ok: false, reason: 'escalation_daily_exhausted' };
       }
     }
-    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd, line, model) };
+    return {
+      ok: true,
+      reservationId: this.#addReserve(customId, null, microUsd, line, model, key),
+    };
   }
 
   assignBatch(reservationIds: readonly string[], batchId: string): void {
     for (const id of reservationIds) {
       this.#ownReserve(id).batch_id = batchId;
+    }
+  }
+
+  /** Tags open reservations of this session with the API key slot that owns them. */
+  assignKey(reservationIds: readonly string[], key: AiKeySlot): void {
+    for (const id of reservationIds) {
+      this.#ownReserve(id).key = key;
     }
   }
 
@@ -390,6 +458,7 @@ export class LedgerSession {
     cost: { readonly microUsd: number; readonly usage: AiUsage },
     line: LedgerLine = 'pages',
     model?: string,
+    key?: AiKeySlot,
   ): void {
     assertMicroUsd(cost.microUsd);
     if (this.#settled.has(reservationId)) {
@@ -399,6 +468,7 @@ export class LedgerSession {
     const own = this.#reserves.get(reservationId);
     const settledLine = own ? own.line : line;
     const settledModel = model ?? own?.model;
+    const settledKey = key ?? own?.key;
     if (own) {
       this.#reservedMicroUsd -= own.micro_usd;
       if (own.line !== 'pages') {
@@ -426,6 +496,7 @@ export class LedgerSession {
       cache_write_tokens: usage.cacheWrite5mTokens + usage.cacheWrite1hTokens,
       line: settledLine,
       ...(settledModel === undefined ? {} : { model: settledModel }),
+      ...(settledKey === undefined ? {} : { key: settledKey }),
     });
   }
 
@@ -436,9 +507,10 @@ export class LedgerSession {
     microUsd: number,
     line: LedgerLine = 'pages',
     model?: string,
+    key?: AiKeySlot,
   ): string {
     assertMicroUsd(microUsd);
-    return this.#addReserve(customId, batchId, microUsd, line, model);
+    return this.#addReserve(customId, batchId, microUsd, line, model, key);
   }
 
   /** The run's ledger object, or null when there is no entry. */
@@ -460,6 +532,7 @@ export class LedgerSession {
     microUsd: number,
     line: LedgerLine,
     model?: string,
+    key?: AiKeySlot,
   ): string {
     const reservationId = this.#newId();
     const entry: MutableReserve = {
@@ -470,6 +543,7 @@ export class LedgerSession {
       micro_usd: microUsd,
       line,
       ...(model === undefined ? {} : { model }),
+      ...(key === undefined ? {} : { key }),
     };
     this.#entries.push(entry);
     this.#reserves.set(reservationId, entry);

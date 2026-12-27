@@ -1,4 +1,4 @@
-import { uploads, users } from '@citizenrun/db';
+import { UPLOAD_SETTLED_MS, earlyMediaKeys, uploads, users } from '@citizenrun/db';
 import { assertNever } from '@citizenrun/shared';
 import { avatarUploadPrefix, postPrefix } from '@citizenrun/shared/storage';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
@@ -229,21 +229,34 @@ async function cleanPost(
   ctx.log.info('uploads.cleanup.done', { scope: 'post', deleted });
 }
 
-// Scope `upload`: one kept original, once its post is neither processing nor held, and never
-// while an active legal hold covers its medium, its post or its owner.
+type UploadState = {
+  key: string;
+  kind: 'photo' | 'video';
+  pending: boolean;
+  discarded: boolean;
+  settled: boolean;
+  listed: boolean;
+  post_status: string | null;
+  held: boolean;
+  early_post: string | null;
+  early_media: string | null;
+};
+
+// Scope `upload`: one kept original, once its post is neither processing nor held, or a file its
+// owner threw away; with it the early files no medium uses. Never while an active legal hold covers
+// its medium, its post or its owner.
 async function cleanUpload(
   payload: { scope: 'upload'; uploadId: string },
   ctx: JobContext,
 ): Promise<void> {
   const { uploadId } = payload;
-  // index: post_media_upload, legal_holds_target
-  const [upload] = await ctx.db.execute<{
-    key: string;
-    pending: boolean;
-    post_status: string | null;
-    held: boolean;
-  }>(
-    sql`select u.key, u.object_deleted_at is null as pending,
+  const settledFrom = new Date(ctx.now().getTime() - UPLOAD_SETTLED_MS).toISOString();
+  // index: post_media_upload, post_media_pkey, legal_holds_target, media_hash_blocklist_one_sha256
+  const [upload] = await ctx.db.execute<UploadState>(
+    sql`select u.key, u.kind, u.object_deleted_at is null as pending,
+          u.discarded_at is not null as discarded,
+          u.created_at <= ${settledFrom}::timestamptz as settled,
+          exists (select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as listed,
           (select p.status from post_media m join posts p on p.id = m.post_id
            where m.upload_id = u.id limit 1) as post_status,
           exists (select 1 from legal_holds h
@@ -252,14 +265,33 @@ async function cleanUpload(
                           and h.target_id in (select m.id from post_media m where m.upload_id = u.id))
                       or (h.target_type = 'post'
                           and h.target_id in (select m.post_id from post_media m where m.upload_id = u.id))
-                      or (h.target_type = 'user' and h.target_id = u.user_id))) as held
-        from uploads u where u.id = ${uploadId}::uuid`,
+                      or (h.target_type = 'user' and h.target_id = u.user_id))) as held,
+          e.post_id as early_post, e.media_id as early_media
+        from uploads u
+        left join early_media e on e.upload_id = u.id
+          and (u.consumed_at is not null or u.discarded_at is not null)
+          and not exists (select 1 from post_media m where m.id = e.media_id)
+        where u.id = ${uploadId}::uuid`,
     'objects',
   );
   if (upload === undefined) {
     ctx.log.info('uploads.cleanup.done', { scope: 'upload', deleted: 0 });
     return;
   }
+  const { early_post: earlyPost, early_media: earlyMedium } = upload;
+  const earlyKeys =
+    earlyPost === null || earlyMedium === null
+      ? []
+      : earlyMediaKeys({ postId: earlyPost, mediaId: earlyMedium, kind: upload.kind });
+  if (upload.discarded) {
+    await cleanDiscarded(ctx, uploadId, upload, earlyKeys);
+    return;
+  }
+  // The early files of an upload that went into another post: no post shows them, whatever its status.
+  const early =
+    upload.held || earlyKeys.length === 0
+      ? 0
+      : await deleteObjects(ctx, null, earlyKeys, 'cleanup');
   if (upload.post_status === 'processing' || upload.post_status === 'held') {
     ctx.log.info('uploads.cleanup.in_use', { scope: 'upload' });
     return;
@@ -284,14 +316,42 @@ async function cleanUpload(
     ctx.log.info('uploads.cleanup.in_use', { scope: 'upload' });
     return;
   }
-  let deleted = 0;
+  let deleted = early;
   if (upload.pending) {
-    deleted = await deleteObjects(
+    deleted += await deleteObjects(
       ctx,
       null,
       [upload.key],
       uploadsCleanupReason('upload', { postBlocklisted: false, avatarIntimateRemoved: false }),
     );
+    await ctx.db
+      .update(uploads)
+      .set({ objectDeletedAt: ctx.now() })
+      .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
+  }
+  ctx.log.info('uploads.cleanup.done', { scope: 'upload', deleted });
+}
+
+// A file thrown away before its post: the original and every early file, on each run. The original
+// counts as deleted only once no send of it can still arrive; until then a later run, or the sweep
+// of unused uploads, deletes again. A block-listed one leaves no trash copy (D-491).
+async function cleanDiscarded(
+  ctx: JobContext,
+  uploadId: string,
+  upload: UploadState,
+  earlyKeys: readonly string[],
+): Promise<void> {
+  if (upload.held) {
+    ctx.log.info('uploads.cleanup.held', { scope: 'upload' });
+    return;
+  }
+  const deleted = await deleteObjects(
+    ctx,
+    null,
+    [upload.key, ...earlyKeys],
+    upload.listed ? 'restricted' : 'cleanup',
+  );
+  if (upload.settled) {
     await ctx.db
       .update(uploads)
       .set({ objectDeletedAt: ctx.now() })

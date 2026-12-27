@@ -80,8 +80,10 @@ import {
   ListedHolderRowSchema,
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
   LOCAL_TERM_END_HOLD_DAYS,
+  PARTY_PRECINCT_MAX_PER_DISTRICT,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
+  collectPartyPrecinctOffices,
   directoryHolderOf,
   directoryRole,
   directoryUnit,
@@ -7987,6 +7989,682 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       'Morgan Reid',
     ]);
     expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
+  });
+
+  it('places New York town council, board member, and trustee rows onto the council office and only supervisor onto the 1-seat supervisor', () => {
+    const montgomery = rowJurisdiction('census:360570', {
+      state: 'NY',
+      kind: 'county',
+      name: 'Montgomery County',
+    });
+    const minden = rowJurisdiction('census:360571', {
+      state: 'NY',
+      kind: 'township',
+      name: 'Minden town',
+      parent_key: montgomery.source_key,
+    });
+    const palatine = rowJurisdiction('census:360572', {
+      state: 'NY',
+      kind: 'township',
+      name: 'Palatine town',
+      parent_key: montgomery.source_key,
+    });
+
+    const mindenSupervisor = rowOffice('ny-minden-town-supervisor', {
+      jurisdiction_key: minden.source_key,
+      district_key: 'tiger:cousub:3605747592',
+      office_type_id: 'township-board',
+      title: 'Minden town Supervisor',
+      seats: 1,
+      placeholder: false,
+    });
+    const mindenCouncil = rowOffice('ny-minden-town-council', {
+      jurisdiction_key: minden.source_key,
+      district_key: 'tiger:cousub:3605747592',
+      office_type_id: 'city-council',
+      title: 'Minden town Council',
+      seats: 1,
+      placeholder: false,
+      seat_count_known: false,
+    });
+    const mindenClerk = rowOffice('ny-minden-town-clerk', {
+      jurisdiction_key: minden.source_key,
+      district_key: 'tiger:cousub:3605747592',
+      office_type_id: 'township-officer',
+      title: 'Minden town Clerk',
+      seats: 1,
+      placeholder: false,
+    });
+    const palatineSupervisor = rowOffice('ny-palatine-town-supervisor', {
+      jurisdiction_key: palatine.source_key,
+      district_key: 'tiger:cousub:3605756143',
+      office_type_id: 'township-board',
+      title: 'Palatine town Supervisor',
+      seats: 1,
+      placeholder: false,
+    });
+    const palatineCouncil = rowOffice('ny-palatine-town-council', {
+      jurisdiction_key: palatine.source_key,
+      district_key: 'tiger:cousub:3605756143',
+      office_type_id: 'city-council',
+      title: 'Palatine town Council',
+      seats: 4,
+      body_size: 4,
+      placeholder: false,
+    });
+    const palatineHighway = rowOffice('ny-palatine-town-highway', {
+      jurisdiction_key: palatine.source_key,
+      district_key: 'tiger:cousub:3605756143',
+      office_type_id: 'township-officer',
+      title: 'Palatine town Superintendent of Highways',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const nyOffices = [
+      mindenSupervisor,
+      mindenCouncil,
+      mindenClerk,
+      palatineSupervisor,
+      palatineCouncil,
+      palatineHighway,
+    ];
+    const nyRefs = nyOffices.map((o) =>
+      officeRef(o.source_key, {
+        jurisdiction_kind: 'township',
+        jurisdiction_key: o.jurisdiction_key,
+        district_key: o.district_key,
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+      }),
+    );
+
+    const nyRow = (
+      townName: string,
+      officeTitle: string,
+      bodyName: string | null,
+      first: string,
+      last: string,
+    ) =>
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ny-montgomery-officials',
+          unit: { state: 'NY', county: 'Montgomery', kind: 'town', name: townName },
+          officeTitle,
+          bodyName,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.montgomerycountyny.gov/documents/government/Directory.pdf',
+          quote: `${townName} | ${officeTitle} | ${first} ${last}`,
+          readOn: '2026-12-26',
+        }),
+      );
+
+    const placed = placeDirectoryRows({
+      rows: [
+        nyRow('Minden', 'Town Supervisor', 'Town Board', 'Alice', 'Alder'),
+        nyRow('Minden', 'Deputy Supervisor', 'Town Board', 'Bryn', 'Birch'),
+        nyRow('Minden', 'Council Member', 'Town Board', 'Carl', 'Cedar'),
+        nyRow('Minden', 'Councilman', null, 'Dana', 'Dogwood'),
+        nyRow('Minden', 'Councilperson', 'Town Board', 'Evan', 'Elm'),
+        nyRow('Minden', 'Town Board Member', null, 'Faye', 'Fir'),
+        nyRow('Minden', 'Town Clerk', null, 'Gale', 'Grove'),
+        nyRow('Palatine', 'Supervisor', null, 'Hope', 'Hazel'),
+        nyRow('Palatine', 'Trustee', 'Town Board', 'Ivan', 'Ivy'),
+        nyRow('Palatine', 'Town Councilmember', 'Town Board', 'Jules', 'Juniper'),
+        nyRow('Palatine', 'Councilman', 'Town Board', 'Kira', 'Kestrel'),
+        nyRow('Palatine', 'Town Board Member', 'Town Board', 'Liam', 'Linden'),
+        nyRow('Palatine', 'Highway Superintendent', null, 'Mona', 'Maple'),
+      ].filter((r): r is NonNullable<typeof r> => r !== null),
+      units: [montgomery, minden, palatine],
+      offices: nyOffices.map(bodyOfficeOf),
+      refs: nyRefs,
+      records: new Map(nyOffices.map((o) => [o.source_key, o])),
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ny-minden-town-supervisor', 'Alice Alder'],
+      ['ny-minden-town-council', 'Carl Cedar'],
+      ['ny-minden-town-council', 'Dana Dogwood'],
+      ['ny-minden-town-council', 'Evan Elm'],
+      ['ny-minden-town-council', 'Faye Fir'],
+      ['ny-minden-town-clerk', 'Gale Grove'],
+      ['ny-palatine-town-supervisor', 'Hope Hazel'],
+      ['ny-palatine-town-council', 'Ivan Ivy'],
+      ['ny-palatine-town-council', 'Jules Juniper'],
+      ['ny-palatine-town-council', 'Kira Kestrel'],
+      ['ny-palatine-town-council', 'Liam Linden'],
+      ['ny-palatine-town-highway', 'Mona Maple'],
+    ]);
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placed.holdings,
+      seats: new Map(nyOffices.map((o) => [o.source_key, o.seats])),
+      placeholderBodies: new Set([mindenCouncil.source_key]),
+      derived: [],
+    });
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    const byOffice = new Map<string, string[]>();
+    const nameByPerson = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    for (const oh of merged.officeholders) {
+      const list = byOffice.get(oh.office_key) ?? [];
+      list.push(nameByPerson.get(oh.person_key) ?? '');
+      byOffice.set(oh.office_key, list);
+    }
+    expect(byOffice.get('ny-minden-town-supervisor')).toEqual(['Alice Alder']);
+    expect(byOffice.get('ny-minden-town-council')?.sort()).toEqual([
+      'Carl Cedar',
+      'Dana Dogwood',
+      'Evan Elm',
+      'Faye Fir',
+    ]);
+    expect(byOffice.get('ny-minden-town-clerk')).toEqual(['Gale Grove']);
+    expect(byOffice.get('ny-palatine-town-supervisor')).toEqual(['Hope Hazel']);
+    expect(byOffice.get('ny-palatine-town-council')?.sort()).toEqual([
+      'Ivan Ivy',
+      'Jules Juniper',
+      'Kira Kestrel',
+      'Liam Linden',
+    ]);
+    expect(byOffice.get('ny-palatine-town-highway')).toEqual(['Mona Maple']);
+  });
+
+  it('places Indiana and Missouri township Trustees onto the 1-seat trustee office and Board Members onto the township board without cross-contamination', () => {
+    const hamilton = rowJurisdiction('census:180570', {
+      state: 'IN',
+      kind: 'county',
+      name: 'Hamilton County',
+    });
+    const washington = rowJurisdiction('census:180571', {
+      state: 'IN',
+      kind: 'township',
+      name: 'Washington township',
+      parent_key: hamilton.source_key,
+    });
+    const inTrustee = rowOffice('in-hamilton-washington-trustee', {
+      jurisdiction_key: washington.source_key,
+      district_key: 'tiger:cousub:1805780612',
+      office_type_id: 'township-officer',
+      title: 'Washington township Trustee',
+      seats: 1,
+      placeholder: false,
+    });
+    const inBoard = rowOffice('in-hamilton-washington-board', {
+      jurisdiction_key: washington.source_key,
+      district_key: 'tiger:cousub:1805780612',
+      office_type_id: 'township-board',
+      title: 'Washington township Board',
+      seats: 3,
+      body_size: 3,
+      placeholder: false,
+    });
+
+    const bates = rowJurisdiction('census:290130', {
+      state: 'MO',
+      kind: 'county',
+      name: 'Bates County',
+    });
+    const boone = rowJurisdiction('census:290131', {
+      state: 'MO',
+      kind: 'township',
+      name: 'Boone township',
+      parent_key: bates.source_key,
+    });
+    const moTrustee = rowOffice('mo-bates-boone-trustee', {
+      jurisdiction_key: boone.source_key,
+      district_key: 'tiger:cousub:2901307210',
+      office_type_id: 'township-officer',
+      title: 'Boone township Trustee and Treasurer',
+      seats: 1,
+      placeholder: false,
+    });
+    const moClerk = rowOffice('mo-bates-boone-clerk', {
+      jurisdiction_key: boone.source_key,
+      district_key: 'tiger:cousub:2901307210',
+      office_type_id: 'township-officer',
+      title: 'Boone township Clerk',
+      seats: 1,
+      placeholder: false,
+    });
+    const moBoard = rowOffice('mo-bates-boone-board', {
+      jurisdiction_key: boone.source_key,
+      district_key: 'tiger:cousub:2901307210',
+      office_type_id: 'township-board',
+      title: 'Boone township Board Members',
+      seats: 2,
+      body_size: 2,
+      placeholder: false,
+    });
+
+    const twpOffices = [inTrustee, inBoard, moTrustee, moClerk, moBoard];
+    const twpRefs = twpOffices.map((o) =>
+      officeRef(o.source_key, {
+        jurisdiction_kind: 'township',
+        jurisdiction_key: o.jurisdiction_key,
+        district_key: o.district_key,
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+      }),
+    );
+
+    const makeTwpRow = (
+      directory: string,
+      state: string,
+      county: string,
+      townshipName: string,
+      officeTitle: string,
+      bodyName: string | null,
+      first: string,
+      last: string,
+    ) =>
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory,
+          unit: { state, county, kind: 'township', name: townshipName },
+          officeTitle,
+          bodyName,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: `https://www.example.gov/${directory}`,
+          quote: `${townshipName} | ${officeTitle} | ${first} ${last}`,
+          readOn: '2026-12-26',
+        }),
+      );
+
+    const placed = placeDirectoryRows({
+      rows: [
+        makeTwpRow(
+          'in-hamilton-townships',
+          'IN',
+          'Hamilton',
+          'Washington',
+          'Trustee',
+          'Township Board',
+          'Nora',
+          'North',
+        ),
+        makeTwpRow(
+          'in-hamilton-townships',
+          'IN',
+          'Hamilton',
+          'Washington',
+          'Deputy Trustee',
+          null,
+          'Otis',
+          'Oak',
+        ),
+        makeTwpRow(
+          'in-hamilton-townships',
+          'IN',
+          'Hamilton',
+          'Washington',
+          'Board Member',
+          null,
+          'Paul',
+          'Pine',
+        ),
+        makeTwpRow(
+          'in-hamilton-townships',
+          'IN',
+          'Hamilton',
+          'Washington',
+          'Township Board Member',
+          'Township Board',
+          'Quinn',
+          'Quince',
+        ),
+        makeTwpRow(
+          'in-hamilton-townships',
+          'IN',
+          'Hamilton',
+          'Washington',
+          'Advisory Board Member',
+          null,
+          'Rosa',
+          'Rowan',
+        ),
+        makeTwpRow('mo-bates-townships', 'MO', 'Bates', 'Boone', 'Trustee', null, 'Sam', 'Spruce'),
+        makeTwpRow(
+          'mo-bates-townships',
+          'MO',
+          'Bates',
+          'Boone',
+          'Township Clerk',
+          'Township Board',
+          'Tess',
+          'Teak',
+        ),
+        makeTwpRow(
+          'mo-bates-townships',
+          'MO',
+          'Bates',
+          'Boone',
+          'Board Member',
+          null,
+          'Uma',
+          'Upland',
+        ),
+        makeTwpRow(
+          'mo-bates-townships',
+          'MO',
+          'Bates',
+          'Boone',
+          'Township Board Member',
+          'Township Board',
+          'Vera',
+          'Vine',
+        ),
+      ].filter((r): r is NonNullable<typeof r> => r !== null),
+      units: [hamilton, washington, bates, boone],
+      offices: twpOffices.map(bodyOfficeOf),
+      refs: twpRefs,
+      records: new Map(twpOffices.map((o) => [o.source_key, o])),
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['in-hamilton-washington-trustee', 'Nora North'],
+      ['in-hamilton-washington-board', 'Paul Pine'],
+      ['in-hamilton-washington-board', 'Quinn Quince'],
+      ['in-hamilton-washington-board', 'Rosa Rowan'],
+      ['mo-bates-boone-trustee', 'Sam Spruce'],
+      ['mo-bates-boone-clerk', 'Tess Teak'],
+      ['mo-bates-boone-board', 'Uma Upland'],
+      ['mo-bates-boone-board', 'Vera Vine'],
+    ]);
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placed.holdings,
+      seats: new Map(twpOffices.map((o) => [o.source_key, o.seats])),
+      derived: [],
+    });
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    const byOffice = new Map<string, string[]>();
+    const nameByPerson = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    for (const oh of merged.officeholders) {
+      const list = byOffice.get(oh.office_key) ?? [];
+      list.push(nameByPerson.get(oh.person_key) ?? '');
+      byOffice.set(oh.office_key, list);
+    }
+    expect(byOffice.get('in-hamilton-washington-trustee')).toEqual(['Nora North']);
+    expect(byOffice.get('in-hamilton-washington-board')?.sort()).toEqual([
+      'Paul Pine',
+      'Quinn Quince',
+      'Rosa Rowan',
+    ]);
+    expect(byOffice.get('mo-bates-boone-trustee')).toEqual(['Sam Spruce']);
+    expect(byOffice.get('mo-bates-boone-clerk')).toEqual(['Tess Teak']);
+    expect(byOffice.get('mo-bates-boone-board')?.sort()).toEqual(['Uma Upland', 'Vera Vine']);
+  });
+
+  it('seats long single-list party precinct books over 45 rows when every row has a precinct label and at most 2 names per precinct', () => {
+    expect(PARTY_PRECINCT_MAX_PER_DISTRICT).toBe(2);
+
+    const oceanSlug = 'nj-ocean-county-republican-party-county-committee-member';
+    const ilAdamsPrecinctSlug = 'il-adams-county-democratic-party-precinct-committeeperson';
+    const ilCookWardSlug = 'il-cook-county-democratic-party-ward-or-township-committeeperson';
+    const ilAdamsChairSlug = 'il-adams-county-democratic-party-county-chair';
+    const vtdPrecinctSlug = 'pa-bucks-county-democratic-party-precinct-1';
+    const councilSlug = 'nj-fixtureville-city-council';
+
+    const officeRows = [
+      rowOffice(oceanSlug, {
+        jurisdiction_key: 'party:NJ:34029:republican',
+        district_key: 'county_approx:party:NJ:34029:republican',
+        office_type_id: 'party-precinct-committee',
+        title: 'Ocean County Republican Party County Committee Member',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(ilAdamsPrecinctSlug, {
+        jurisdiction_key: 'party:IL:17001:democratic',
+        district_key: 'county_approx:party:IL:17001:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Adams County Democratic Party Precinct Committeeperson',
+        seats: 1,
+        body_size: null,
+        placeholder: false,
+        partisan: true,
+      }),
+      rowOffice(ilCookWardSlug, {
+        jurisdiction_key: 'party:IL:17031:democratic',
+        district_key: 'county_approx:party:IL:17031:democratic',
+        office_type_id: 'party-committee',
+        title: 'Cook County Democratic Party Ward or Township Committeeperson',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(ilAdamsChairSlug, {
+        jurisdiction_key: 'party:IL:17001:democratic',
+        district_key: 'county_approx:party:IL:17001:democratic',
+        office_type_id: 'party-committee',
+        title: 'Adams County Democratic Party County Chair',
+        seats: 1,
+        body_size: null,
+        placeholder: false,
+        partisan: true,
+      }),
+      rowOffice(vtdPrecinctSlug, {
+        jurisdiction_key: 'party:PA:42017:democratic',
+        district_key: 'tiger:vtd:420170001',
+        office_type_id: 'party-precinct-committee',
+        title: 'Bucks County Democratic Party Precinct Committee, Precinct 1',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(councilSlug, {
+        jurisdiction_key: 'census:340001',
+        district_key: 'tiger:place:3400001',
+        office_type_id: 'city-council',
+        title: 'Fixtureville City Council',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+      }),
+    ];
+    const records = new Map(officeRows.map((o) => [o.slug, o]));
+    const collected = collectPartyPrecinctOffices({
+      offices: officeRows.map(bodyOfficeOf),
+      records,
+    });
+    expect([...collected].sort()).toEqual([ilAdamsPrecinctSlug, ilCookWardSlug, oceanSlug].sort());
+
+    const mkHolding = (input: {
+      officeKey: string;
+      index: number;
+      seatLabel: string | null;
+      directory?: string;
+      kind?: RosterHolding['kind'];
+      sourceUrl?: string;
+    }): RosterHolding => {
+      const first = `Member${String(input.index)}`;
+      const last = `Holder${String(input.index)}`;
+      const name = `${first} ${last}`;
+      const kind = input.kind ?? 'directory';
+      return {
+        officeKey: input.officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: input.seatLabel,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        kind,
+        ...(kind === 'directory'
+          ? { directory: input.directory ?? 'nj-ocean-republican-committee' }
+          : {}),
+        proof: {
+          source_url:
+            input.sourceUrl ??
+            'https://co.ocean.nj.us/WebContentFiles/28e41854-5e5c-4962-92b3-04f62c19fa8e.pdf',
+          quote: `${name} — ${input.seatLabel ?? 'unlabeled'}`,
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+      };
+    };
+
+    // 1. Ocean County NJ: 64 members across 32 distinct districts (2 per district: male & female).
+    const oceanHoldings = Array.from({ length: 64 }, (_, i) =>
+      mkHolding({
+        officeKey: oceanSlug,
+        index: i + 1,
+        seatLabel: `Barnegat Township District ${String(Math.floor(i / 2) + 1)}`,
+        directory: 'nj-ocean-republican-committee',
+      }),
+    );
+    const oceanMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: oceanHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(oceanMerged.officeholders).toHaveLength(64);
+    expect(oceanMerged.counts['roster_over_seats']).toBe(0);
+
+    // 2. Illinois county precinct office (seats: 1, placeholder: false): 60 distinct precincts seat cleanly.
+    const ilHoldings = Array.from({ length: 60 }, (_, i) =>
+      mkHolding({
+        officeKey: ilAdamsPrecinctSlug,
+        index: i + 100,
+        seatLabel: `Precinct Quincy ${String(i + 1)}`,
+        directory: 'il-sbe-officials',
+        sourceUrl:
+          'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+      }),
+    );
+    const ilMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: ilHoldings,
+      seats: new Map([[ilAdamsPrecinctSlug, 1]]),
+      placeholderBodies: new Set(),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(ilMerged.officeholders).toHaveLength(60);
+    expect(ilMerged.counts['roster_over_seats']).toBe(0);
+
+    // 3. Reject when any single precinct has > 2 names (including zero-padded label equivalents).
+    const crowdedHoldings = [
+      ...oceanHoldings.slice(0, 50),
+      mkHolding({
+        officeKey: oceanSlug,
+        index: 999,
+        seatLabel: 'Barnegat Township District 01',
+        directory: 'nj-ocean-republican-committee',
+      }),
+    ];
+    const crowdedMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: crowdedHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(crowdedMerged.officeholders).toHaveLength(0);
+    expect(crowdedMerged.counts['roster_over_seats']).toBe(51);
+
+    // 4. Reject > 45 rows when any row lacks a printed precinct/district label.
+    const unlabeledHoldings = Array.from({ length: 50 }, (_, i) =>
+      mkHolding({
+        officeKey: oceanSlug,
+        index: i + 200,
+        seatLabel: i === 49 ? null : `Toms River District ${String(i + 1)}`,
+        directory: 'nj-ocean-republican-committee',
+      }),
+    );
+    const unlabeledMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: unlabeledHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(unlabeledMerged.officeholders).toHaveLength(0);
+    expect(unlabeledMerged.counts['roster_over_seats']).toBe(50);
+
+    // 5. Reject when two different directory lists report on the same party precinct office.
+    const twoListHoldings = [
+      ...oceanHoldings.slice(0, 30),
+      ...Array.from({ length: 30 }, (_, i) =>
+        mkHolding({
+          officeKey: oceanSlug,
+          index: i + 300,
+          seatLabel: `Jackson Township District ${String(i + 1)}`,
+          directory: 'nj-ocean-republican-committee-prior-year',
+        }),
+      ),
+    ];
+    const twoListMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: twoListHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(twoListMerged.officeholders).toHaveLength(0);
+    expect(twoListMerged.counts['roster_over_seats']).toBe(60);
+
+    // 6. Non-party placeholder board with > 45 labeled rows stays rejected.
+    const councilHoldings = Array.from({ length: 50 }, (_, i) =>
+      mkHolding({
+        officeKey: councilSlug,
+        index: i + 400,
+        seatLabel: `Ward ${String(i + 1)}`,
+        directory: 'nj-municipal-roster',
+      }),
+    );
+    const councilMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: councilHoldings,
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(councilMerged.officeholders).toHaveLength(0);
+    expect(councilMerged.counts['roster_over_seats']).toBe(50);
   });
 
   it('seats up to 15 unsized TX constables and 16 unsized TX justices of the peace from one directory while keeping unsized non-constable offices single-seat, and seats NY town/county/city judges without acting justices', () => {

@@ -739,8 +739,14 @@ export function placeMember(
     if (bodyOffices.length === 1 && (firstLabel === null || seatKey(firstLabel) === 'at-large')) {
       return { slug: first.slug, seat: null };
     }
+    // A person without a printed ward/district must never fall onto the at-large office of a
+    // ward- or district-subdivided body.
+    const hasSubdivisionOffices = bodyOffices.some((office) => {
+      const lbl = effectiveOfficeLabel(office);
+      return lbl !== null && seatKey(lbl) !== 'at-large';
+    });
     const wantedRole = bodyRoleTitleKey(member.title);
-    if (wantedRole !== null) {
+    if (wantedRole !== null && !hasSubdivisionOffices) {
       const unlabeledMatches = bodyOffices.filter((office) => {
         const lbl = effectiveOfficeLabel(office);
         if (lbl !== null && seatKey(lbl) !== 'at-large') return false;

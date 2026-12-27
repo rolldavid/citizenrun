@@ -508,6 +508,14 @@ legislature:
         first: 2022
     term_years: null
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-03.html'
+      quote: 'The terms of Senators and Representatives begin on the day next after their election.'
+      citation: 'Del. Const. art. II, sec. 3(e)'
     partisan:
       value: true
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
@@ -585,6 +593,14 @@ legislature:
       quote: 'The House of Representatives shall be composed of 41 members who shall be chosen to hold office for 2 years. The State shall be divided into 41 representative districts, from each of which shall be chosen, by the qualified electors thereof, 1 Representative.'
       citation: '29 Del. C. § 801'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-03.html'
+      quote: 'The terms of Senators and Representatives begin on the day next after their election.'
+      citation: 'Del. Const. art. II, sec. 3(e)'
     partisan:
       value: true
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'

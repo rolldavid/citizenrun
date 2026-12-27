@@ -1,6 +1,6 @@
-import { posts } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
 import { and, eq } from 'drizzle-orm';
+import type { Tx } from '../client.ts';
+import { posts } from '../schema/social.ts';
 
 // The worker's moves of the post state machine (CTL-61): one function, each move checking its
 // from-state in the UPDATE itself.

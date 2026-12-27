@@ -42,6 +42,8 @@ export const uploads = pgTable(
     sha256: text('sha256'),
     consumedAt: timestamp('consumed_at', { withTimezone: true, mode: 'date' }),
     objectDeletedAt: timestamp('object_deleted_at', { withTimezone: true, mode: 'date' }),
+    // Its owner threw it away before it was used: its files go at once and nothing can use it.
+    discardedAt: timestamp('discarded_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -71,6 +73,52 @@ export const uploads = pgTable(
 
 export type UploadRow = typeof uploads.$inferSelect;
 export type NewUploadRow = typeof uploads.$inferInsert;
+
+/**
+ * The check and conversion of a post's file before the post exists. `post_id` is the id the app will
+ * use, so no foreign key; `media_id` becomes the medium's id, so the files already stand at its keys.
+ * `waiting` for the job, `running` under one `claim` that renews `beat_at`, `clean` with everything a
+ * passed medium records, or `left` to the job that runs after the post was made.
+ */
+export const earlyMedia = pgTable(
+  'early_media',
+  {
+    uploadId: uuid('upload_id').primaryKey(),
+    postId: uuid('post_id').notNull(),
+    mediaId: uuid('media_id').notNull(),
+    status: text('status').notNull().default('waiting'),
+    claim: uuid('claim'),
+    beatAt: timestamp('beat_at', { withTimezone: true, mode: 'date' }),
+    width: integer('width'),
+    height: integer('height'),
+    durationMs: integer('duration_ms'),
+    blurhash: text('blurhash'),
+    nsfwScore: real('nsfw_score'),
+    nsflScore: real('nsfl_score'),
+    originalSha256: text('original_sha256'),
+    sha256: text('sha256'),
+    dhash: bigint('dhash', { mode: 'bigint' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'early_media_upload_id_fkey',
+      columns: [table.uploadId],
+      foreignColumns: [uploads.id],
+    }).onDelete('cascade'),
+    unique('early_media_media_id_key').on(table.mediaId),
+    check(
+      'early_media_status_check',
+      sql`${table.status} in ('waiting', 'running', 'clean', 'left')`,
+    ),
+    check(
+      'early_media_clean_check',
+      sql`${table.status} <> 'clean' or (${table.width} is not null and ${table.height} is not null and ${table.blurhash} is not null and ${table.nsfwScore} is not null and ${table.nsflScore} is not null and ${table.originalSha256} is not null and ${table.sha256} is not null and ${table.dhash} is not null)`,
+    ),
+  ],
+);
+
+export type EarlyMediaRow = typeof earlyMedia.$inferSelect;
 
 /**
  * A user following a user, a person or an office (T-follows). `target_id` has no foreign key:

@@ -1,6 +1,7 @@
 import type { DirectoryReader } from './types.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { WA_COURTS, readWaCourts } from '../../../sources/state-local-rosters/wa-courts.ts';
+import { WA_RACE_LIST, readWaRaceList } from '../../../sources/state-local-rosters/wa-race-list.ts';
 import {
   WA_PDC_OFFICIALS,
   readWaPdcOfficials,
@@ -94,6 +95,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WA_SCC_CONSERVATION_DISTRICTS.key, readWaSccConservationDistricts],
   [WA_OSPI_SCHOOL_WEBSITES.key, readWaOspiSchoolWebsites],
   [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
+  [WA_RACE_LIST.key, (ctx) => readWaRaceList(ctx)],
   [WA_CONSERVATION_DISTRICTS.key, readWaConservationDistricts],
   [WA_SEATTLE_COUNCIL.key, readWaSeattleCouncil],
   [WA_TACOMA_COUNCIL.key, readWaTacomaCouncil],

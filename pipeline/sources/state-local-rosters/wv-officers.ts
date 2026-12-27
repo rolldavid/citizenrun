@@ -103,6 +103,117 @@ function unique(list: Map<string, string>) {
     return id && count.get(id) === 1 ? h : null;
   };
 }
+/** Counties that held a November 2026 unexpired county-commission election alongside the regular cycle. */
+export const WV_2026_UNEXPIRED_COMMISSION_COUNTIES: ReadonlySet<string> = new Set([
+  'Fayette',
+  'Lewis',
+  'Ritchie',
+  'Roane',
+]);
+
+export type WvCommissionerTermStatus =
+  'active_2030' | 'active_2028' | 'ended_2026' | 'held_unexpired';
+
+export type WvCommissionerReconciled = {
+  readonly county: string;
+  readonly name: string;
+  readonly status: WvCommissionerTermStatus;
+  readonly termEnd: string | null;
+};
+
+/**
+ * Parses the multi-seat West Virginia County Commissioner register table (`Office=County Commissioner`,
+ * 169 seats across 55 counties: 3 per county, 5 in Berkeley and Jefferson).
+ */
+export function wvCommissionerRegister(html: string): Map<string, readonly string[]> | null {
+  const $ = load(html, { sourceCodeLocationInfo: true });
+  const t = $('table');
+  const title = 'County Commissioner';
+  if (
+    t.length !== 1 ||
+    !t.get(0)?.sourceCodeLocation?.endTag ||
+    t.closest(hidden).length ||
+    t.find(hidden).length ||
+    $('h3').length !== 1 ||
+    words($('h3').text()) !== 'Index > 2025 > ' + title ||
+    t
+      .find('th')
+      .toArray()
+      .map((e) => words($(e).text()))
+      .join('|') !== 'Name|County|Title'
+  )
+    return null;
+  const rows = new Map<string, string[]>();
+  for (const tr of t.find('tr').toArray()) {
+    const c = $(tr).children('td');
+    if (!c.length && $(tr).children('th').length === 3) continue;
+    const county = words(c.eq(1).text()),
+      cell = c.eq(1).find('a[href]');
+    const link = URL.parse(cell.attr('href') ?? '', base);
+    if (
+      c.length !== 3 ||
+      !wvPages.some((p) => p.county === county) ||
+      words(c.eq(2).text()) !== title ||
+      cell.length !== 1 ||
+      link?.href !== base + '?Year=2025&County=' + county ||
+      c.eq(0).find('a').length !== 1
+    )
+      return null;
+    const list = rows.get(county) ?? [];
+    list.push(words(c.eq(0).text()));
+    rows.set(county, list);
+  }
+  return rows.size === wvPages.length ? rows : null;
+}
+
+/**
+ * Classifies 2025 West Virginia county commissioners by joining register names against the 2024
+ * (six-year term ending 2030-12-31) and 2022 (six-year term ending 2028-12-31) general election
+ * candidate lists. Remaining commissioners served the 2020–2026 class and end on 2026-12-31
+ * (W. Va. Code § 6-5-1). Counties with a 2026 unexpired commission seat hold matched names until
+ * county returns settle which incumbent departed early.
+ */
+export function reconcileWvCommissioners(input: {
+  readonly register: ReadonlyMap<string, readonly string[]>;
+  readonly candidates2024: ReadonlyMap<string, readonly string[]>;
+  readonly candidates2022: ReadonlyMap<string, readonly string[]>;
+  readonly unexpiredCounties?: ReadonlySet<string>;
+}): readonly WvCommissionerReconciled[] {
+  const unexpired = input.unexpiredCounties ?? WV_2026_UNEXPIRED_COMMISSION_COUNTIES;
+  const nameKeys = (names: readonly string[] | undefined): ReadonlySet<string> => {
+    const set = new Set<string>();
+    for (const raw of names ?? []) {
+      const h = named(raw);
+      const id = h ? nameKey(h.first, h.last) : null;
+      if (id !== null) set.add(id);
+    }
+    return set;
+  };
+  const out: WvCommissionerReconciled[] = [];
+  for (const [county, members] of input.register) {
+    const c24 = nameKeys(input.candidates2024.get(county));
+    const c22 = nameKeys(input.candidates2022.get(county));
+    const hasUnexpired = unexpired.has(county);
+    for (const raw of members) {
+      const h = named(raw);
+      const key = h ? nameKey(h.first, h.last) : null;
+      if (!h || key === null) continue;
+      const in24 = c24.has(key);
+      const in22 = c22.has(key);
+      if (hasUnexpired && (in24 || in22)) {
+        out.push({ county, name: h.full, status: 'held_unexpired', termEnd: null });
+      } else if (in24) {
+        out.push({ county, name: h.full, status: 'active_2030', termEnd: '2030-12-31' });
+      } else if (in22) {
+        out.push({ county, name: h.full, status: 'active_2028', termEnd: '2028-12-31' });
+      } else {
+        out.push({ county, name: h.full, status: 'ended_2026', termEnd: '2026-12-31' });
+      }
+    }
+  }
+  return out;
+}
+
 export function wvRegister(html: string, title: string) {
   const $ = load(html, { sourceCodeLocationInfo: true });
   const t = $('table');

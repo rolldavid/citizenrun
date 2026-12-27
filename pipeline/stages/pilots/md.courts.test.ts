@@ -674,12 +674,16 @@ describe('Maryland statute pass, court', () => {
     expect(mergedCourts(STATE_KEY).filter((o) => o.office_type_id === 'trial-judge')).toEqual([]);
   });
 
-  it('a term start the schema cannot state is not written', () => {
-    // Art. XVII, § 4: a judge's term "shall ... commence from the time of their Election", the
-    // Tuesday next after the first Monday of November (§ 2), which is no fixed day and no nth
-    // weekday of a month; art. IV, § 14: a justice's term begins on the day the justice qualifies.
+  it('court terms use the constitutional qualification window', () => {
+    // Md. Const. art. XVII, sec. 4: terms commence upon qualification after the election,
+    // expressed as a post-election window through December 31.
+    const mdWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 8 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    };
     for (const entry of mergedCourtEntries()) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_start?.value, entry.key).toEqual(mdWindow);
     }
   });
 

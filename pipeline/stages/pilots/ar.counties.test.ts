@@ -767,7 +767,9 @@ describe('Arkansas statute pass, county', () => {
       year_offset: 1,
     });
     expect(assessorStart?.citation).toBe('Ark. Code 14-15-201; 21-1-102');
-    // No other county officer's, justice's or prosecuting attorney's term start is loaded here.
+    // Ark. Code 21-1-102(a)(1): county officers, justices of the peace, and prosecuting attorneys
+    // begin on January 1 following their election.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
     for (const key of [
       'county-judge',
       'sheriff',
@@ -779,7 +781,7 @@ describe('Arkansas statute pass, county', () => {
       ...JUSTICES,
       'prosecuting-attorney-district-6',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(jan1After);
     }
   });
 });

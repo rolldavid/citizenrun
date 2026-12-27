@@ -9,11 +9,9 @@ import { useQueries } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { postUpload, usePostUpload } from '@/features/post';
+import { loadFirstPicture, postUpload, usePostUpload } from '@/features/post';
 import { attempt, querySource, readApiFailure } from '@/lib/view-models/query';
 import type { Outcome, QuerySource } from '@/lib/view-models/query';
-
-import { loadFirstPicture } from './load-pictures';
 
 export type OwnRecentPosts = {
   posts: readonly PostView[];

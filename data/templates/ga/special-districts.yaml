@@ -10558,6 +10558,15 @@ special_districts:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
+          quote: 'shall take office the first day of January immediately following that election.'
+          citation: 'O.C.G.A. 2-6-31(b)(1)'
         schedule: ga_district_swcd
         track_set: ga_district_swcd_petition
         partisan: null
@@ -11014,6 +11023,15 @@ special_districts:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
+          quote: 'shall take office the first day of January immediately following that election.'
+          citation: 'O.C.G.A. 2-6-31(b)(1)'
         schedule: ga_district_swcd
         track_set: ga_district_swcd_petition
         partisan: null

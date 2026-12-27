@@ -1,13 +1,13 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
-import { evaluateLocalTermHold, resolveDirectoryCheckOnDay } from './roster-retention.ts';
+import { evaluateRosterTurnover, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   ctBooks,
   ctDate,
-  ctHoldPeriod,
   ctOfficer,
   ctPeriod,
   ctTermEnd,
   hasElection,
+  parseCtStampDate,
 } from '../../sources/state-local-rosters/ct-towns.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -37,7 +37,7 @@ export function ctHoldings(input: {
   if (
     read.state !== 'CT' ||
     read.source !== 'directories' ||
-    !ctHoldPeriod(today) ||
+    !ctPeriod(today) ||
     read.read_at.slice(0, 10) > today
   )
     return [];
@@ -50,7 +50,7 @@ export function ctHoldings(input: {
   const out: RosterHolding[] = [];
   for (const book of ctBooks) {
     const check = resolveDirectoryCheckOnDay(read, book.key, today);
-    if (check === null || !ctPeriod(check.day, book) || !ctHoldPeriod(today, book)) continue;
+    if (check === null || !ctPeriod(check.day, book)) continue;
     const { at, day } = check;
     const groups = new Map<string, DirectoryHolder[]>();
     for (const row of read.payload.rows) {
@@ -63,8 +63,14 @@ export function ctHoldings(input: {
     const registrar = size === 2;
     const title = registrar ? 'Registrar of voters' : 'Town clerk';
     for (const [town, rows] of groups) {
-      const hold = evaluateLocalTermHold(ctTermEnd(book, town), today);
-      if (hold.status === 'expired') continue;
+      const asOfDates = new Set(rows.map((r) => r.as_of ?? null));
+      const groupAsOf = asOfDates.size === 1 ? (rows[0]?.as_of ?? null) : null;
+      const turnover = evaluateRosterTurnover({
+        termEnd: ctTermEnd(book, town),
+        today,
+        asOf: groupAsOf,
+      });
+      if (turnover.status === 'expired') continue;
       const u = towns.get(unitKey(town + ' town'));
       if (
         !u?.census_active ||
@@ -131,14 +137,17 @@ export function ctHoldings(input: {
               : r.roster_party === 'independent'
                 ? 'U'
                 : null;
-        const proof = ctOfficer(
-          book,
-          town,
-          r.name ?? '',
-          r.quote.split(' ').at(-1) ?? '',
-          day,
-          partyCode,
-        );
+        const stamp = r.quote.split(' … ')[1] ?? '';
+        const proof =
+          r.as_of !== undefined &&
+          r.as_of >= ctDate &&
+          r.as_of <= day &&
+          parseCtStampDate(stamp) === r.as_of
+            ? ctOfficer(book, town, r.name ?? '', r.quote.split(' ').at(-1) ?? '', day, partyCode, {
+                stamp,
+                asOf: r.as_of,
+              })
+            : null;
         const p = proof?.holder;
         if (
           !proof ||
@@ -155,7 +164,7 @@ export function ctHoldings(input: {
           p.middle !== r.middle ||
           p.suffix !== r.suffix ||
           r.read_on !== day ||
-          r.as_of !== ctDate ||
+          r.as_of !== proof.asOf ||
           r.saved_at ||
           r.term_start ||
           r.term_end ||
@@ -186,8 +195,8 @@ export function ctHoldings(input: {
           seatLabel: null,
           since: null,
           termEnd: null,
-          ...(hold.status === 'held'
-            ? { termEndedOn: hold.termEndedOn, termEndedProof: holdingProof }
+          ...(turnover.status === 'held'
+            ? { termEndedOn: turnover.termEndedOn, termEndedProof: holdingProof }
             : {}),
           website: null,
           sinceProof: null,

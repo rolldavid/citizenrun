@@ -29,6 +29,8 @@ import {
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isPartyChairTitle,
+  isTownSupervisorTitle,
   matchCanonicalRowOfficer,
   matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
@@ -40,6 +42,7 @@ import {
   normalizePartyTitle,
   schoolDistrictFallbackKey,
   schoolDistrictKey,
+  townshipBodyOfficeTypes,
   unsizedMultiSeatOfficerLimit,
 } from './directory-match.ts';
 import type { DirectoryUnitRef } from './directory-match.ts';
@@ -262,12 +265,16 @@ describe('unit-name and jurisdiction normalization', () => {
         units,
       ),
     ).toBe('census:260102');
-    // Direct county metadata on a unit also obeys county boundaries.
+    // Direct county metadata resolves in the same county or an adjacent neighbor county,
+    // and fails closed for a non-adjacent county.
     expect(
       matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Allegan' }, units),
     ).toBe('census:260301');
     expect(
       matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Barry' }, units),
+    ).toBe('census:260301');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Marquette' }, units),
     ).toBeNull();
     // Unit without county/parent_key fails closed when the row specifies a county.
     expect(
@@ -4031,6 +4038,92 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ).toEqual([]);
   });
 
+  it('matches Louisiana justice of the peace and constable compound seats without coroner collision', () => {
+    const unitKey = 'census:166054';
+    const jp1 = bodyOfficeOf({
+      slug: 'la-ebr-jp-w2-d1',
+      jurisdiction_key: unitKey,
+      office_type_id: 'justice-of-the-peace',
+      seats: 1,
+      title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      district_key: 'parent_fallback:census:166054:ward-2-district-1',
+    });
+    const jp2 = bodyOfficeOf({
+      slug: 'la-ebr-jp-w2-d2',
+      jurisdiction_key: unitKey,
+      office_type_id: 'justice-of-the-peace',
+      seats: 1,
+      title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 2',
+      district_key: 'parent_fallback:census:166054:ward-2-district-2',
+    });
+    const constable1 = bodyOfficeOf({
+      slug: 'la-ebr-constable-w2-d1',
+      jurisdiction_key: unitKey,
+      office_type_id: 'county-row-other',
+      seats: 1,
+      title: 'East Baton Rouge Parish Constable, Ward 2, District 1',
+      district_key: 'parent_fallback:census:166054:ward-2-district-1',
+    });
+    const coroner = bodyOfficeOf({
+      slug: 'la-ebr-coroner',
+      jurisdiction_key: unitKey,
+      office_type_id: 'county-row-other',
+      seats: 1,
+      title: 'East Baton Rouge Parish Coroner',
+      district_key: 'county_union:LA:east-baton-rouge-parish',
+    });
+    const records = new Map([
+      [
+        jp1.slug,
+        {
+          title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+          placeholder: false,
+        },
+      ],
+      [
+        jp2.slug,
+        {
+          title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 2',
+          placeholder: false,
+        },
+      ],
+      [
+        constable1.slug,
+        { title: 'East Baton Rouge Parish Constable, Ward 2, District 1', placeholder: false },
+      ],
+      [coroner.slug, { title: 'East Baton Rouge Parish Coroner', placeholder: false }],
+    ]);
+    const unitOffices = [jp1, jp2, constable1, coroner];
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: 'Ward 2, District 1',
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-jp-w2-d1', seat: 'Ward 2, District 1' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: 'Ward 2, District 1',
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-constable-w2-d1', seat: 'Ward 2, District 1' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Coroner',
+        seat: null,
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-coroner', seat: null });
+  });
+
   it('expands Texas CISD abbreviations to Consolidated Independent School District', () => {
     const txUnits = [
       {
@@ -4047,6 +4140,538 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         txUnits,
       ),
     ).toBe('census:480001');
+  });
+
+  it('routes New York town council/board/trustee titles to city-council and only Supervisor titles to township-board', () => {
+    for (const title of [
+      'Supervisor',
+      'Town Supervisor',
+      'Minden Town Supervisor',
+      'Supervisor, Town of Avoca',
+    ]) {
+      expect(isTownSupervisorTitle(title)).toBe(true);
+    }
+
+    for (const title of [
+      'Council Member',
+      'Town Councilmember',
+      'Councilman',
+      'Councilwoman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+      'Town Trustee',
+      'Deputy Supervisor',
+      'Highway Supervisor',
+      'Supervisor of Elections',
+      null,
+    ]) {
+      expect(isTownSupervisorTitle(title)).toBe(false);
+    }
+
+    const nyTownOffices = [
+      { officeTypeId: 'township-board' },
+      { officeTypeId: 'city-council' },
+      { officeTypeId: 'township-officer' },
+    ];
+    expect(townshipBodyOfficeTypes(nyTownOffices, 'Supervisor')).toEqual(['township-board']);
+    expect(townshipBodyOfficeTypes(nyTownOffices, 'Town Supervisor')).toEqual(['township-board']);
+    for (const councilTitle of [
+      'Council Member',
+      'Town Councilmember',
+      'Councilman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+      null,
+    ]) {
+      expect(townshipBodyOfficeTypes(nyTownOffices, councilTitle)).toEqual(['city-council']);
+    }
+
+    // Non-NY townships without a city-council office stay on township-board.
+    expect(townshipBodyOfficeTypes([{ officeTypeId: 'township-board' }], 'Board Member')).toEqual([
+      'township-board',
+    ]);
+
+    // Role classification on NY towns keeps council/board/trustee and supervisor as members while
+    // rejecting Deputy Supervisor and row officers.
+    for (const title of [
+      'Supervisor',
+      'Town Supervisor',
+      'Council Member',
+      'Councilman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+    ]) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: title, body_name: 'Town Board', role: null },
+          'township',
+          'NY',
+        ),
+      ).toBe('member');
+    }
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Deputy Supervisor', body_name: 'Town Board', role: null },
+        'township',
+        'NY',
+      ),
+    ).toBeNull();
+  });
+
+  it('routes Indiana and Missouri township Trustees to township-officer and Township Board Members to township-board without affecting Ohio townships', () => {
+    for (const state of ['IN', 'MO'] as const) {
+      for (const trusteeTitle of [
+        'Trustee',
+        'Township Trustee',
+        'Washington Township Trustee',
+        'Trustee and Treasurer',
+        'Township Trustee and Treasurer',
+        'Trustee/Treasurer',
+        'Trustee - Treasurer',
+      ]) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: trusteeTitle, body_name: null, role: null },
+            'township',
+            state,
+          ),
+        ).toBeNull();
+        expect(
+          classifyDirectoryRole(
+            { office_title: trusteeTitle, body_name: 'Township Board', role: null },
+            'township',
+            state,
+          ),
+        ).toBeNull();
+      }
+
+      for (const boardTitle of [
+        'Board Member',
+        'Township Board Member',
+        'Advisory Board Member',
+        'Township Advisory Board Member',
+        'Township Board',
+        'Washington Township Board Member',
+      ]) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: boardTitle, body_name: null, role: null },
+            'township',
+            state,
+          ),
+        ).toBe('member');
+        expect(
+          classifyDirectoryRole(
+            { office_title: boardTitle, body_name: 'Township Board', role: null },
+            'township',
+            state,
+          ),
+        ).toBe('member');
+      }
+
+      // Generic member/officer titles under body_name Township Board count as board members,
+      // while Township Clerk, Deputy Trustee, and Road/Hwy Commissioner never route to the board.
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Member', body_name: 'Township Board', role: null },
+          'township',
+          state,
+        ),
+      ).toBe('member');
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Township Clerk', body_name: 'Township Board', role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Deputy Trustee', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Road Commissioner', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'HWY COMMISSIONER', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+    }
+
+    // Ohio township Trustees remain governing-body members.
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Trustee', body_name: null, role: null },
+        'township',
+        'OH',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Township Trustee', body_name: null, role: null },
+        'township',
+        'OH',
+      ),
+    ).toBe('member');
+
+    // Canonical row-officer matching binds IN/MO Trustee to the 1-seat township-officer without
+    // changing Tennessee County Trustee (`county-treasurer`).
+    expect(canonicalRowOfficerFamily('Trustee', 'county-treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('County Trustee', 'county-treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Trustee', 'township-officer')).toBe('township_trustee');
+    expect(canonicalRowOfficerFamily('Trustee and Treasurer', 'township-officer')).toBe(
+      'township_trustee',
+    );
+
+    const inOffices: readonly BodyOffice[] = [
+      {
+        slug: 'in-hamilton-washington-trustee',
+        jurisdictionKey: 'census:180001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'in-hamilton-washington-board',
+        jurisdictionKey: 'census:180001',
+        officeTypeId: 'township-board',
+        seats: 3,
+        label: null,
+      },
+    ];
+    const inRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'in-hamilton-washington-trustee',
+        { title: 'Washington township Trustee', placeholder: false },
+      ],
+      ['in-hamilton-washington-board', { title: 'Washington township Board', placeholder: false }],
+    ]);
+    for (const title of ['Trustee', 'Township Trustee', 'Washington Township Trustee']) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Washington township',
+          unitOffices: inOffices,
+          records: inRecords,
+        }),
+      ).toEqual({ slug: 'in-hamilton-washington-trustee', seat: null });
+    }
+
+    const moOffices: readonly BodyOffice[] = [
+      {
+        slug: 'mo-bates-boone-trustee',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'mo-bates-boone-clerk',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'mo-bates-boone-board',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-board',
+        seats: 2,
+        label: null,
+      },
+    ];
+    const moRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'mo-bates-boone-trustee',
+        { title: 'Boone township Trustee and Treasurer', placeholder: false },
+      ],
+      ['mo-bates-boone-clerk', { title: 'Boone township Clerk', placeholder: false }],
+      ['mo-bates-boone-board', { title: 'Boone township Board Members', placeholder: false }],
+    ]);
+    for (const title of [
+      'Trustee',
+      'Township Trustee',
+      'Trustee and Treasurer',
+      'Trustee/Treasurer',
+    ]) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Boone township',
+          unitOffices: moOffices,
+          records: moRecords,
+        }),
+      ).toEqual({ slug: 'mo-bates-boone-trustee', seat: null });
+    }
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Township Clerk',
+        seat: null,
+        unitName: 'Boone township',
+        unitOffices: moOffices,
+        records: moRecords,
+      }),
+    ).toEqual({ slug: 'mo-bates-boone-clerk', seat: null });
+  });
+
+  it('allows only true chair titles onto county party chair offices and rejects other officers', () => {
+    const positiveTitles = [
+      'Chair',
+      'Chairman',
+      'Chairwoman',
+      'Chairperson',
+      'County Chair',
+      'County Chairman',
+      'County Chairperson',
+      'County Party Chair',
+      'Party Chair',
+      'County Central Committee Chair',
+      'County Executive Committee Chair',
+      'Democratic County Chair',
+      'Chair, County Central Committee',
+      'Chair of the County Democratic Party',
+    ];
+    for (const title of positiveTitles) {
+      expect(isPartyChairTitle(title), `expected true for ${title}`).toBe(true);
+    }
+
+    const negativeTitles = [
+      'Vice Chair',
+      'Vice-Chair',
+      '1st Vice Chair',
+      'County Party Vice Chair',
+      'Co-Chair',
+      'Co Chair',
+      'Cochair',
+      'County Co-Chair',
+      'Secretary',
+      'Recording Secretary',
+      'Treasurer',
+      'Assistant Treasurer',
+      'Finance Chair',
+      'Immediate Past Chair',
+      'Past Chair',
+      'Honorary Chair',
+      'Chair Emeritus',
+      'Deputy Chair',
+      'Associate Chair',
+      'Assistant Chair',
+      'Acting Chair',
+      'Interim Chair',
+      'Committee Chair',
+      'Chair of the Finance Committee',
+      'Chair, Hospitality Committee',
+    ];
+    for (const title of negativeTitles) {
+      expect(isPartyChairTitle(title), `expected false for ${title}`).toBe(false);
+    }
+
+    const ilAdamsUnit = {
+      source_key: 'party:IL:17001:democratic',
+      kind: 'party' as const,
+      name: 'Adams County Democratic Party',
+      state: 'IL',
+      census_id: null,
+      parent_key: 'tiger:county:17001',
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const ilAdamsChairOffice = rowOffice('il-adams-county-democratic-party-county-chair', {
+      jurisdiction_key: ilAdamsUnit.source_key,
+      office_type_id: 'party-committee',
+      title: 'Adams County Democratic Party County Chair',
+      seats: 1,
+      partisan: true,
+      placeholder: false,
+      district_key: 'county_approx:party:IL:17001:democratic',
+    });
+    const ilAdamsPrecinctOffice = rowOffice(
+      'il-adams-county-democratic-party-precinct-committeeperson',
+      {
+        jurisdiction_key: ilAdamsUnit.source_key,
+        office_type_id: 'party-precinct-committee',
+        title: 'Adams County Democratic Party Precinct Committeeperson',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+        district_key: 'county_approx:party:IL:17001:democratic',
+      },
+    );
+    const idGenericOfficerUnit = {
+      source_key: 'party:ID:16001:democratic',
+      kind: 'party' as const,
+      name: 'Ada County Democratic Party',
+      state: 'ID',
+      county: 'Ada County',
+    };
+    const idGenericOfficerOffice = rowOffice('id-ada-democratic-party-officer', {
+      jurisdiction_key: idGenericOfficerUnit.source_key,
+      office_type_id: 'party-committee',
+      title: 'Ada County Democratic Party Officer',
+      seats: 1,
+      partisan: true,
+      placeholder: true,
+      district_key: 'county_approx:party:ID:16001:democratic',
+    });
+
+    const records = new Map([
+      [ilAdamsChairOffice.slug, ilAdamsChairOffice],
+      [ilAdamsPrecinctOffice.slug, ilAdamsPrecinctOffice],
+      [idGenericOfficerOffice.slug, idGenericOfficerOffice],
+    ]);
+    const ilUnitOffices = [ilAdamsChairOffice, ilAdamsPrecinctOffice].map(bodyOfficeOf);
+    const idUnitOffices = [idGenericOfficerOffice].map(bodyOfficeOf);
+
+    for (const title of ['Chair', 'County Chair', 'County Party Chair']) {
+      expect(
+        matchPartyOffice({
+          officeTitle: title,
+          seat: null,
+          unitName: ilAdamsUnit.name,
+          unitOffices: ilUnitOffices,
+          records,
+        }),
+        `expected chair placement for ${title}`,
+      ).toEqual({ slug: ilAdamsChairOffice.slug, seat: null });
+    }
+
+    for (const title of [
+      'Vice Chair',
+      'Co-Chair',
+      'Secretary',
+      'Treasurer',
+      'Finance Chair',
+      'Immediate Past Chair',
+      'County Central Committee Vice Chair',
+      'County Central Committee Finance Chair',
+      'County Central Committee Immediate Past Chair',
+    ]) {
+      const placed = matchPartyOffice({
+        officeTitle: title,
+        seat: null,
+        unitName: ilAdamsUnit.name,
+        unitOffices: ilUnitOffices,
+        records,
+      });
+      expect(placed === null || 'listed' in placed, `expected rejection for ${title}`).toBe(true);
+    }
+
+    // A non-chair county party committee office still accepts non-chair officers.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Vice Chair',
+        seat: null,
+        unitName: idGenericOfficerUnit.name,
+        unitOffices: idUnitOffices,
+        records,
+      }),
+    ).toEqual({ slug: idGenericOfficerOffice.slug, seat: null });
+
+    // End-to-end IL party book rows: only the chair lands on the single chair office (no 4-way clash).
+    const placedRows = placeDirectoryRows({
+      units: [ilAdamsUnit],
+      offices: ilUnitOffices,
+      records,
+      outcomes: { 'il-sbe-officials': 'ok' },
+      rows: [
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'County Party Chair',
+          holder: syntheticHolder('Laura Bennett', 'Laura', 'Bennett'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | County Party Chair | Laura Bennett',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Vice Chair',
+          holder: syntheticHolder('Marcus Vance', 'Marcus', 'Vance'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Vice Chair | Marcus Vance',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Secretary',
+          holder: syntheticHolder('Claire Dawson', 'Claire', 'Dawson'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Secretary | Claire Dawson',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-sbe-officials',
+          unit: {
+            state: 'IL',
+            name: 'Adams County Democratic Party',
+            kind: null,
+            county: 'Adams County',
+          },
+          officeTitle: 'Treasurer',
+          holder: syntheticHolder('Samuel Ortega', 'Samuel', 'Ortega'),
+          party: 'Democratic',
+          sourceUrl:
+            'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+          quote: 'Adams County Democratic Party | Treasurer | Samuel Ortega',
+          readOn: TODAY,
+        }),
+      ],
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placedRows.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [ilAdamsChairOffice.slug, 'Laura Bennett'],
+    ]);
+    expect(placedRows.counts['no_office']).toBe(3);
   });
 
   it('cleans NJ doubled municipal words and matches numbered NJ fire districts across municipal-kind variants within county scope', () => {

@@ -8,6 +8,11 @@ import {
   readCivicPlusDirectory,
 } from '../../sources/civicplus-directory.ts';
 import {
+  MUNIBIT_DIRECTORY_KEY,
+  loadMuniBitSites,
+  readMuniBitSite,
+} from '../../sources/munibit-directory.ts';
+import {
   ONBOARDGOV_KEY,
   loadOnBoardGovTenants,
   readOnBoardGovTenant,
@@ -157,6 +162,36 @@ export async function readSharedSystemDirectories(
       }
     }
     const aggregated = aggregateReads(CIVICPLUS_DIRECTORY_KEY, reads);
+    if (aggregated !== null) out.push(aggregated);
+  }
+
+  if (!skip.has(MUNIBIT_DIRECTORY_KEY)) {
+    const sites = await loadMuniBitSites().catch(() => []);
+    const matched = sites.filter(
+      (entry) => entry.state === state && bySourceKey.has(`census:${entry.censusPid6}`),
+    );
+    const reads: DirectoryRead[] = [];
+    for (const entry of matched) {
+      const unit = bySourceKey.get(`census:${entry.censusPid6}`);
+      if (unit === undefined) continue;
+      try {
+        const read = await readMuniBitSite(ctx, {
+          boardPageUrl: entry.boardPageUrl,
+          unit: {
+            state: unit.state,
+            kind: entry.kind,
+            name: unit.name,
+            county: entry.county,
+          },
+          allowedCategories: entry.allowedCategories,
+        });
+        if (read.kind === 'deferred') break;
+        reads.push(read);
+      } catch {
+        reads.push({ kind: 'failed', directory: MUNIBIT_DIRECTORY_KEY });
+      }
+    }
+    const aggregated = aggregateReads(MUNIBIT_DIRECTORY_KEY, reads);
     if (aggregated !== null) out.push(aggregated);
   }
 

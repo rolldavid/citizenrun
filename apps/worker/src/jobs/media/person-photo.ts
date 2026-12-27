@@ -1,4 +1,11 @@
-import { moderationFlags, people, uploads, users } from '@citizenrun/db';
+import {
+  isExactBlocked,
+  isNearBlocked,
+  moderationFlags,
+  people,
+  uploads,
+  users,
+} from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -10,7 +17,6 @@ import {
 } from '../../lib/bucket-ops.ts';
 import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import type { MediaDeleteReason } from '../../lib/media-delete.ts';
-import { isExactBlocked, isNearBlocked } from '../../lib/media/blocklist.ts';
 import { holdLabel, imageBand } from '../../lib/media/classifier-bands.ts';
 import { ClassifierError } from '../../lib/media/classifier.ts';
 import { noteOutsideMedia } from '../../lib/media/outside-media.ts';

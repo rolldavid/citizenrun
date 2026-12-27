@@ -159,6 +159,14 @@ import {
   CA_SANDIEGO_COUNCIL,
   readCaSanDiegoCouncil,
 } from '../../../sources/state-local-rosters/ca-sandiego-council.ts';
+import {
+  CA_CEDA_2024_WINNERS,
+  readCaCeda2024Winners,
+} from '../../../sources/state-local-rosters/ca-ceda-winners.ts';
+import {
+  CA_CFMR009_UNOPPOSED,
+  readCaCfmr009Unopposed,
+} from '../../../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -216,6 +224,8 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
   ],
   [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
+  [CA_CEDA_2024_WINNERS.key, (ctx) => readCaCeda2024Winners(ctx)],
+  [CA_CFMR009_UNOPPOSED.key, (ctx) => readCaCfmr009Unopposed(ctx)],
   [CA_LA_COUNTY_ELECTIONS.key, (ctx) => readCaLaCountyElections(ctx)],
   ...countyLocalDirectoryReaders('CA'),
 ];

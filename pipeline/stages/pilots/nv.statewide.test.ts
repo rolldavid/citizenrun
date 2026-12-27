@@ -339,7 +339,11 @@ describe('NV statewide family', () => {
     };
     for (const chamber of [senate, house]) {
       expect(chamber?.pay).toEqual(legislativePay);
-      expect(chamber?.term_start).toBeNull();
+      expect(chamber?.term_start?.value).toEqual({
+        kind: 'days_after_election',
+        days: 1,
+        nth_weekday: null,
+      });
       // The wave's three rows; the row the statute pass added after them is checked below.
       expect(chamber?.eligibility.slice(0, 3).map((e) => [e.kind, e.value])).toEqual([
         ['min_age', '21'],
@@ -641,15 +645,16 @@ describe('Nevada statute pass, statewide', () => {
       expect(rule?.citation, key).toBe(citation);
       expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-04');
     }
-    // The four other officers hold office "from the time of his or her installment" (NRS
-    // 225.020(2), 226.020(2), 227.020(2), 228.020(2)), a day no section read fixes; a legislator's
-    // term runs "from the day next after their election" (Const. art. 4, secs. 3 and 4), which the
-    // term-start rule (a day or an nth weekday of a month) cannot state. None has a rule.
+    // Nev. Const. art. 4, secs. 3 and 4: legislators' terms run from the day next after election.
+    const nextDay = { kind: 'days_after_election', days: 1, nth_weekday: null };
     expect(
       ['secretary-of-state', 'state-treasurer', 'state-controller', 'attorney-general'].map(
         (key) => mergedEntry(key).term_start,
       ),
     ).toEqual([null, null, null, null]);
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    expect(merged.template.template.legislature.map((c) => c.term_start?.value)).toEqual([
+      nextDay,
+      nextDay,
+    ]);
   });
 });

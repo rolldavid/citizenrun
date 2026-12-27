@@ -196,6 +196,7 @@ describe('Michigan counties fragment', () => {
       'sheriff',
       'county-clerk',
       'county-treasurer',
+      'wayne-oakland-county-treasurer',
       'prosecuting-attorney',
       'register-of-deeds',
       'drain-commissioner',
@@ -681,18 +682,22 @@ describe('Michigan statute pass, county', () => {
     const board = mergedEntry('oakland-county-commissioners').term_start;
     expect([board?.citation, board?.source_url]).toEqual(['MCL 46.410(2)', `${MCL}46-410`]);
     expect(board === null ? null : termStartDate(board.value, 2028)).toBe('2029-01-01');
-    // None written where no section fixes one day for the office: the treasurer begins on July 1
-    // in a county of 1,000,000 or more (MCL 168.203), Wayne and Oakland among them, and on January
-    // 1 elsewhere, which one entry cannot state; the Wayne charter gives its executive a term but
-    // no start (§ 9.111(a)); Oakland's is "concurrent with" the county officers' (MCL 45.559(1)),
-    // whose starts differ; Macomb's is "concurrent with the term of the governor" (Charter § 3.2).
+    // MCL 168.203: county treasurers begin on January 1 outside counties of 1,000,000+, and on
+    // July 1 in Wayne and Oakland; Mich. Const. art. XI, sec. 2: county executives begin January 1.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
     for (const key of [
       'county-treasurer',
       'wayne-county-executive',
       'oakland-county-executive',
       'macomb-county-executive',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(jan1After);
     }
+    expect(mergedEntry('wayne-oakland-county-treasurer').term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
   });
 });

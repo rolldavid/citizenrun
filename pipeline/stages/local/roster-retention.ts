@@ -1,9 +1,15 @@
 // Shared roster retention helpers: failed or unreadable directory fetches preserve last-good
 // rows with their original check timestamp instead of erasing sitting officeholders, and age
 // alone never removes a verified person row before term-end or replacement evidence arrives.
+// Also provides California statutory handover-date guards (Elections Code §§ 10507, 10554 first
+// Friday in December for special districts; Education Code § 5017 second Friday in December for
+// school and community college boards) and seat-by-seat county-list date guards.
+import { z } from 'zod';
 import type { StoredDirectories } from './state.ts';
+import { parseTermDate } from './term-dates.ts';
 
 const DAY_MS = 86_400_000;
+const IsoDateSchema = z.iso.date();
 
 /** Days without a fresh read before a carried row is considered unconfirmed (never removed). */
 export const ROSTER_UNCONFIRMED_DAYS = 21;
@@ -13,6 +19,11 @@ export const LOCAL_TERM_END_HOLD_DAYS = 60;
 
 export type LocalTermHoldResult =
   | { readonly status: 'current' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
+export type RosterTurnoverDecision =
+  | { readonly status: 'current'; readonly reason: 'in_term' | 'dated_after_term_end' }
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
 
@@ -385,6 +396,32 @@ export function evaluateLocalTermHold(
 }
 
 /**
+ * Evaluates a local directory row across a statutory term boundary:
+ * - In term (`today <= termEnd`): current.
+ * - Explicitly dated after `termEnd` (`asOf > termEnd` and `asOf <= today`): current.
+ * - Otherwise within the 60-day post-term hold: held with `termEndedOn`.
+ * - Past the hold window without post-term dating: expired.
+ */
+export function evaluateRosterTurnover(input: {
+  readonly termEnd: string | null;
+  readonly today: string;
+  readonly asOf?: string | null;
+  readonly holdDays?: number;
+}): RosterTurnoverDecision {
+  const { termEnd, today, asOf = null, holdDays = LOCAL_TERM_END_HOLD_DAYS } = input;
+  if (termEnd === null) return { status: 'current', reason: 'in_term' };
+  const hold = evaluateLocalTermHold(termEnd, today, holdDays);
+  if (hold.status === 'current') return { status: 'current', reason: 'in_term' };
+  if (asOf !== null && /^\d{4}-\d{2}-\d{2}$/u.test(asOf) && asOf <= today) {
+    const endedOn = normalizeTermEndIso(termEnd);
+    if (endedOn !== null && asOf > endedOn) {
+      return { status: 'current', reason: 'dated_after_term_end' };
+    }
+  }
+  return hold;
+}
+
+/**
  * Non-ok directory outcomes that must carry forward previously stored good rows with their
  * original check timestamp rather than erasing them.
  */
@@ -581,4 +618,790 @@ export function resolveDirectoryCheckOnDay(
   const resolved = resolveDirectoryCheck(read, key, endOfTodayMs);
   if (resolved === null || resolved.day > today) return null;
   return resolved;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Future-edition source deferrals (e.g., 2027 county directories published before January 1)
+
+/**
+ * Earliest ISO date (`YYYY-MM-DD`) on which a future-edition county or local directory source may
+ * be read. Clinton and Warren County, New York publish 2027 editions ahead of term handover and
+ * must not be read before January 1, 2027.
+ */
+export const DEFERRED_EDITION_EFFECTIVE_DATES: Readonly<Record<string, string>> = {
+  'ny-clinton-officials': '2027-01-01',
+  'ny-clinton-county-directory': '2027-01-01',
+  'ny-warren-officials': '2027-01-01',
+  'ny-warren-county-directory': '2027-01-01',
+};
+
+const DEFERRED_NY_COUNTY_EDITIONS: Readonly<Record<string, string>> = {
+  clinton: '2027-01-01',
+  warren: '2027-01-01',
+};
+
+/**
+ * True when `sourceKey` (or an explicit `effectiveOn` date) belongs to a future edition whose
+ * terms have not yet taken effect on `today` (`YYYY-MM-DD`).
+ */
+export function isSourceDeferredByEditionDate(
+  sourceKey: string,
+  today: string,
+  explicitEffectiveOn?: string | null,
+): boolean {
+  const effectiveOn = explicitEffectiveOn ?? DEFERRED_EDITION_EFFECTIVE_DATES[sourceKey] ?? null;
+  if (effectiveOn === null) return false;
+  return today < effectiveOn;
+}
+
+/**
+ * True when a New York county directory edition (currently Clinton or Warren County 2027
+ * editions) must be held until its effective date rather than read early on `today`.
+ */
+export function isDeferredNyCountyEdition(county: string, today: string): boolean {
+  const normalized = county
+    .toLowerCase()
+    .replace(/\bcounty\b/gu, '')
+    .replace(/[^a-z]+/gu, '')
+    .trim();
+  const effectiveOn = DEFERRED_NY_COUNTY_EDITIONS[normalized];
+  return effectiveOn !== undefined && today < effectiveOn;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Special-district change-day retention guards (NY, NJ, VT, ME, NH)
+
+/** Default turnover hold window (days) when a printed term end passes without a published winner. */
+export const DISTRICT_TERM_END_HOLD_DAYS = 60;
+
+export type SpecialDistrictGuardState = 'NY' | 'NJ' | 'VT' | 'ME' | 'NH';
+
+export type SpecialDistrictElectionSchedule =
+  | 'ny_district_fire'
+  | 'ny_district_fire_july'
+  | 'ny_district_fire_november'
+  | 'ny_district_fire_belfast'
+  | 'nj_district_fire_february'
+  | 'nj_district_fire_november'
+  | 'nj_district_fire_unknown'
+  | 'vt_district_fire_meeting'
+  | 'vt_district_efud_meeting'
+  | 'vt_district_other'
+  | 'me_district_local'
+  | 'nh_district_village_meeting';
+
+export type SpecialDistrictChangeDaySpec = {
+  readonly state: SpecialDistrictGuardState;
+  readonly schedule?: SpecialDistrictElectionSchedule | null;
+  /**
+   * District-specific change/meeting date or month printed on the district or host page
+   * (`YYYY-MM-DD` or `YYYY-MM`, e.g., `'2027-05'` for Dorset VT, `'2027-07'` for East Dorset VT,
+   * `'2026-12-01'` for Hopewell Twp FD 1 NJ, `'2027-01-01'` for Lambertville FD 1 NJ).
+   */
+  readonly printedChangeDate?: string | null;
+};
+
+export type ResolvedDistrictChangeDay = {
+  /** Change date (`YYYY-MM-DD`) or month (`YYYY-MM`), or `null` when no fixed statutory/printed day exists. */
+  readonly date: string | null;
+  readonly precision: 'day' | 'month' | null;
+  /** Short statutory or source basis explaining why this day applies (or why none is fabricated). */
+  readonly basis: string;
+};
+
+function nthWeekdayIso(year: number, month: number, weekday: number, nth: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  const day = 1 + offset + (nth - 1) * 7;
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function normalizePrintedChangeDate(
+  raw: string | null | undefined,
+): { readonly date: string; readonly precision: 'day' | 'month' } | null {
+  if (raw === null || raw === undefined) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u.test(trimmed)) {
+    const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+    if (!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === trimmed) {
+      return { date: trimmed, precision: 'day' };
+    }
+    return null;
+  }
+  if (/^\d{4}-(?:0[1-9]|1[0-2])$/u.test(trimmed)) {
+    return { date: trimmed, precision: 'month' };
+  }
+  return null;
+}
+
+/**
+ * Resolves the handover/change day for a special district board in `year` without applying a
+ * single blanket date across states or districts whose election calendars differ (such as New
+ * Jersey November vs. February fire districts or Vermont fire districts with alternate meeting
+ * months like May or July).
+ */
+export function resolveSpecialDistrictChangeDay(
+  spec: SpecialDistrictChangeDaySpec,
+  year: number,
+): ResolvedDistrictChangeDay {
+  const printed = normalizePrintedChangeDate(spec.printedChangeDate);
+  if (printed !== null) {
+    return {
+      date: printed.date,
+      precision: printed.precision,
+      basis: 'printed district meeting or handover date',
+    };
+  }
+
+  switch (spec.state) {
+    case 'NY':
+      // Public Officers Law § 4(1): fire district commissioners take office January 1 next after
+      // election (whether voted in December, July on Fire Island, November in Salisbury, or
+      // first Tuesday in December in Belfast).
+      return {
+        date: `${String(year)}-01-01`,
+        precision: 'day',
+        basis: 'N.Y. Public Officers Law § 4(1) (January 1)',
+      };
+
+    case 'NJ':
+      if (spec.schedule === 'nj_district_fire_february') {
+        // N.J.S.A. 40A:14-70(c)(2): terms expire at 12:00 noon on the first Tuesday in March.
+        return {
+          date: nthWeekdayIso(year, 3, 2, 1),
+          precision: 'day',
+          basis: 'N.J.S.A. 40A:14-70(c)(2) (first Tuesday in March at noon)',
+        };
+      }
+      // November-election NJ fire districts (N.J.S.A. 40A:14-72.1) change in December or January,
+      // and districts with an unconfirmed election schedule must never inherit the March date.
+      return {
+        date: null,
+        precision: null,
+        basis: 'N.J.S.A. 40A:14-72.1 (district-specific handover; March rule does not apply)',
+      };
+
+    case 'VT':
+      if (spec.schedule === 'vt_district_efud_meeting') {
+        // 24 V.S.A. App. ch. 705, § 8(a): second Wednesday in May.
+        return {
+          date: nthWeekdayIso(year, 5, 3, 2),
+          precision: 'day',
+          basis: '24 V.S.A. App. ch. 705, § 8(a) (second Wednesday in May)',
+        };
+      }
+      if (spec.schedule === 'vt_district_fire_meeting') {
+        // 20 V.S.A. § 2483: second Monday in January ONLY when no alternate meeting date is printed.
+        return {
+          date: nthWeekdayIso(year, 1, 1, 2),
+          precision: 'day',
+          basis:
+            '20 V.S.A. § 2483 default (second Monday in January; overridden by any printed date)',
+        };
+      }
+      return {
+        date: null,
+        precision: null,
+        basis: 'Vermont charter district with no single statewide handover day',
+      };
+
+    case 'ME':
+      return {
+        date: null,
+        precision: null,
+        basis: 'Maine special districts set their own annual election or meeting day',
+      };
+
+    case 'NH':
+      return {
+        date: null,
+        precision: null,
+        basis: 'RSA 670:1-2 (village district annual meeting between January 1 and May 1)',
+      };
+  }
+}
+
+/**
+ * Extracts the latest explicit calendar year from a board/roster heading such as
+ * `"Commissioners 2025"`, `"2025/2026 Board"`, or `"2024 Officers"`. Returns `null` when the
+ * heading carries no year.
+ */
+export function parseRosterHeadingEndYear(heading: string | null | undefined): number | null {
+  if (heading === null || heading === undefined) return null;
+  const trimmed = heading.trim();
+  if (trimmed === '') return null;
+  const span = /\b(20\d{2})\s*[/–-]\s*(20\d{2}|\d{2})\b/u.exec(trimmed);
+  if (span?.[1] !== undefined && span[2] !== undefined) {
+    const startYear = Number(span[1]);
+    const endYear =
+      span[2].length === 2 ? Number(`${span[1].slice(0, 2)}${span[2]}`) : Number(span[2]);
+    if (endYear >= startYear && endYear <= startYear + 2) {
+      return endYear;
+    }
+  }
+  const years = [...trimmed.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+  if (years.length === 0) return null;
+  return Math.max(...years);
+}
+
+/**
+ * True when a board/roster page heading explicitly marks an older edition year that has already
+ * elapsed relative to `today` (and, for split-year headings like `2025/2026`, past the edition's
+ * change day in the ending year).
+ */
+export function isStaleRosterHeading(
+  heading: string | null | undefined,
+  today: string,
+  changeDayInHeadingEndYear?: string | null,
+): boolean {
+  const endYear = parseRosterHeadingEndYear(heading);
+  if (endYear === null) return false;
+  const currentYear = Number(today.slice(0, 4));
+  if (!Number.isInteger(currentYear)) return false;
+  if (endYear < currentYear) return true;
+  // A split-year heading like "2025/2026" is stale once the 2026 election handover has passed.
+  const isSplitYear =
+    heading !== null &&
+    heading !== undefined &&
+    /\b20\d{2}\s*[/–-]\s*(?:20\d{2}|\d{2})\b/u.test(heading);
+  if (isSplitYear && endYear === currentYear) {
+    if (changeDayInHeadingEndYear !== null && changeDayInHeadingEndYear !== undefined) {
+      const prefix = today.slice(0, changeDayInHeadingEndYear.length);
+      return prefix >= changeDayInHeadingEndYear;
+    }
+    return true;
+  }
+  return false;
+}
+
+function normalizeWrittenTermEndIso(termEnd: string): string | null {
+  const trimmed = termEnd.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed;
+  const ym = /^(\d{4})-(\d{2})$/u.exec(trimmed);
+  if (ym?.[1] !== undefined && ym[2] !== undefined) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    if (month >= 1 && month <= 12) {
+      return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    }
+    return null;
+  }
+  if (/^\d{4}$/u.test(trimmed)) return `${trimmed}-12-31`;
+  return null;
+}
+
+export type SpecialDistrictRetentionInput = SpecialDistrictChangeDaySpec & {
+  /** ISO date (`YYYY-MM-DD`) when the roster/page was last read. */
+  readonly readOn: string;
+  /** Evaluation date (`YYYY-MM-DD`). */
+  readonly today: string;
+  /** Optional printed term start (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`). */
+  readonly termStart?: string | null;
+  /** Optional printed term end (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`). */
+  readonly termEnd?: string | null;
+  /** Optional board/section heading text for stale-edition refusal (e.g., `"Commissioners 2025"`). */
+  readonly pageHeading?: string | null;
+  /** True when an official winner for the seat is already printed and verified. */
+  readonly hasPrintedWinner?: boolean;
+  /** Override for the post-term-end hold window in days (default: 60). */
+  readonly holdDays?: number;
+};
+
+export type SpecialDistrictRetentionDecision =
+  | { readonly action: 'refuse'; readonly reason: 'stale_heading_year' | 'future_read_date' }
+  | { readonly action: 'defer_until_start'; readonly termStart: string }
+  | { readonly action: 'hold_term_ended'; readonly termEndedOn: string }
+  | { readonly action: 'expire'; readonly termEndedOn: string }
+  | {
+      readonly action: 'keep_pending_reread';
+      readonly readOn: string;
+      readonly changeDay: string;
+      readonly basis: string;
+    }
+  | { readonly action: 'keep_current'; readonly readOn: string };
+
+/**
+ * Evaluates a special-district board member on `today` across change days:
+ * - Refuses pages headed with an expired year (`2025`, expired `2025/2026`).
+ * - Defers incoming election winners whose `termStart` lies in the future (never seats early).
+ * - Holds seats whose printed `termEnd` has passed without a published winner (`hold_term_ended`)
+ *   for up to `holdDays` instead of blindly emptying or presenting the prior holder as current.
+ * - Keeps undated boards read before the district's statutory/printed change day with their
+ *   original `readOn` timestamp (`keep_pending_reread`) until a post-change-day read arrives,
+ *   never emptying seats blindly on the wrong day.
+ */
+export function evaluateSpecialDistrictSeatRetention(
+  input: SpecialDistrictRetentionInput,
+): SpecialDistrictRetentionDecision {
+  if (!isRosterReadKept(input.readOn, input.today)) {
+    return { action: 'refuse', reason: 'future_read_date' };
+  }
+
+  const headingEndYear = parseRosterHeadingEndYear(input.pageHeading);
+  const headingChangeDay =
+    headingEndYear === null ? null : resolveSpecialDistrictChangeDay(input, headingEndYear).date;
+  if (isStaleRosterHeading(input.pageHeading, input.today, headingChangeDay)) {
+    return { action: 'refuse', reason: 'stale_heading_year' };
+  }
+
+  const termStart = input.termStart?.trim() ?? null;
+  if (
+    termStart !== null &&
+    termStart !== '' &&
+    termStart > input.today.slice(0, termStart.length)
+  ) {
+    return { action: 'defer_until_start', termStart };
+  }
+
+  const holdDays = input.holdDays ?? DISTRICT_TERM_END_HOLD_DAYS;
+  const termEnd = input.termEnd?.trim() ?? null;
+  if (termEnd !== null && termEnd !== '') {
+    const endedOn = normalizeWrittenTermEndIso(termEnd);
+    if (endedOn !== null && endedOn < input.today) {
+      if (input.hasPrintedWinner === true) {
+        return { action: 'expire', termEndedOn: endedOn };
+      }
+      const elapsed =
+        (Date.parse(`${input.today}T00:00:00.000Z`) - Date.parse(`${endedOn}T00:00:00.000Z`)) /
+        DAY_MS;
+      if (elapsed <= holdDays) {
+        return { action: 'hold_term_ended', termEndedOn: endedOn };
+      }
+      return { action: 'expire', termEndedOn: endedOn };
+    }
+    return { action: 'keep_current', readOn: input.readOn };
+  }
+
+  // No printed term end: check whether a resolved statutory or printed change day fell between
+  // `readOn` and `today`. Keep the board with its read date pending reread rather than emptying it.
+  const todayYear = Number(input.today.slice(0, 4));
+  const resolved = resolveSpecialDistrictChangeDay(input, todayYear);
+  if (resolved.date !== null) {
+    const readSlice = input.readOn.slice(0, resolved.date.length);
+    const todaySlice = input.today.slice(0, resolved.date.length);
+    if (readSlice < resolved.date && todaySlice >= resolved.date) {
+      return {
+        action: 'keep_pending_reread',
+        readOn: input.readOn,
+        changeDay: resolved.date,
+        basis: resolved.basis,
+      };
+    }
+  }
+
+  return { action: 'keep_current', readOn: input.readOn };
+}
+
+// --- California December handover & seat-by-seat county-list date guards ---
+
+/**
+ * California local governing-body term category:
+ * - `special_district`: Uniform District Election Law terms end/begin at noon on the first
+ *   Friday in December (Cal. Elections Code §§ 10507, 10554; Water Code §§ 21101, 71253;
+ *   Gov. Code § 61042(a)) — e.g. 2026-12-04.
+ * - `school_board`: School district, community college district, and county board of education
+ *   terms end/begin on the second Friday in December (Cal. Education Code §§ 5017, 1007) —
+ *   e.g. 2026-12-11.
+ */
+export type CaliforniaTermCategory = 'special_district' | 'school_board';
+
+export type ElectionCycleParity = 'even' | 'odd' | 'any';
+
+/**
+ * Computes the ISO date (`YYYY-MM-DD`) of the `n`th occurrence of `weekday` (0 = Sun .. 5 = Fri .. 6 = Sat)
+ * in the given 1-indexed calendar `month` of `year`. Returns null when inputs are out of range.
+ */
+export function nthWeekdayOfMonth(
+  year: number,
+  month: number,
+  weekday: number,
+  n: number,
+): string | null {
+  if (
+    !Number.isInteger(year) ||
+    year < 1700 ||
+    year > 2200 ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(weekday) ||
+    weekday < 0 ||
+    weekday > 6 ||
+    !Number.isInteger(n) ||
+    n < 1 ||
+    n > 5
+  ) {
+    return null;
+  }
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  const day = 1 + offset + (n - 1) * 7;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day > lastDay) return null;
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * California special-district statutory handover date: first Friday in December of `year`
+ * (Cal. Elections Code §§ 10507, 10554 — e.g. `2026-12-04`, `2028-12-01`).
+ */
+export function californiaSpecialDistrictHandoverDate(year: number): string {
+  const iso = nthWeekdayOfMonth(year, 12, 5, 1);
+  if (iso === null) {
+    throw new RangeError(`invalid California special-district handover year: ${String(year)}`);
+  }
+  return iso;
+}
+
+/**
+ * California school and community-college board statutory handover date: second Friday in
+ * December of `year` (Cal. Education Code § 5017 — e.g. `2026-12-11`, `2028-12-08`).
+ */
+export function californiaSchoolBoardHandoverDate(year: number): string {
+  const iso = nthWeekdayOfMonth(year, 12, 5, 2);
+  if (iso === null) {
+    throw new RangeError(`invalid California school-board handover year: ${String(year)}`);
+  }
+  return iso;
+}
+
+/** Statutory California December handover date for `year` and `category`. */
+export function californiaHandoverDate(year: number, category: CaliforniaTermCategory): string {
+  return category === 'special_district'
+    ? californiaSpecialDistrictHandoverDate(year)
+    : californiaSchoolBoardHandoverDate(year);
+}
+
+/**
+ * Resolves a written term-end date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) to its California
+ * statutory end-of-term boundary without stretching year-only (`2026`) or December (`2026-12`)
+ * dates to December 31:
+ * - exact `YYYY-MM-DD` dates stay verbatim;
+ * - `YYYY` and `YYYY-12` resolve to the first Friday in December (`2026-12-04`) for special
+ *   districts and the second Friday in December (`2026-12-11`) for school/college boards;
+ * - non-December `YYYY-MM` resolves to that month's last calendar day.
+ */
+export function californiaTermEndBoundary(
+  termEnd: string | null | undefined,
+  category: CaliforniaTermCategory,
+): string | null {
+  const parsed = parseTermDate(termEnd);
+  if (parsed === null) return null;
+  if (parsed.precision === 'day') return parsed.value;
+  if (parsed.precision === 'year') {
+    return californiaHandoverDate(parsed.year, category);
+  }
+  const month = Number(parsed.value.slice(5, 7));
+  if (month === 12) {
+    return californiaHandoverDate(parsed.year, category);
+  }
+  return new Date(Date.UTC(parsed.year, month, 0)).toISOString().slice(0, 10);
+}
+
+function matchesCycleParity(year: number, parity: ElectionCycleParity): boolean {
+  if (parity === 'any') return true;
+  return parity === 'even' ? year % 2 === 0 : year % 2 !== 0;
+}
+
+/**
+ * Returns the most recent California statutory December handover date on or before `today`
+ * (`YYYY-MM-DD`) matching `cycleParity` (`'even'` by default, matching California's general
+ * district and school board election consolidation).
+ */
+export function mostRecentCaliforniaHandoverOnOrBefore(
+  today: string,
+  category: CaliforniaTermCategory,
+  cycleParity: ElectionCycleParity = 'even',
+): string | null {
+  if (!IsoDateSchema.safeParse(today).success) return null;
+  const startYear = Number(today.slice(0, 4));
+  for (let year = startYear; year >= startYear - 4; year -= 1) {
+    if (!matchesCycleParity(year, cycleParity)) continue;
+    const handover = californiaHandoverDate(year, category);
+    if (handover <= today) return handover;
+  }
+  return null;
+}
+
+function validIsoDate(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const trimmed = value.trim();
+  return IsoDateSchema.safeParse(trimmed).success ? trimmed : null;
+}
+
+function resolveAuthoritativeProofDate(
+  listMadeOn: string | null | undefined,
+  readOn: string | null | undefined,
+): string | null {
+  const made = validIsoDate(listMadeOn);
+  const read = validIsoDate(readOn);
+  if (made !== null && read !== null) {
+    return made < read ? made : read;
+  }
+  return made ?? read;
+}
+
+export type CaliforniaTermGuardInput = {
+  readonly category: CaliforniaTermCategory;
+  readonly today: string;
+  readonly termStart?: string | null | undefined;
+  readonly termEnd?: string | null | undefined;
+  /** Date the source list/edition was made or last updated (`as_of`), when known. */
+  readonly listMadeOn?: string | null | undefined;
+  /** Date the roster row was read (`read_on`). */
+  readonly readOn?: string | null | undefined;
+  /** Explicit election date for this specific seat (e.g. `2026-11-03`), when known. */
+  readonly seatElectionDate?: string | null | undefined;
+  /** Optional not-before activation date for a list awaiting post-handover publication. */
+  readonly notBefore?: string | null | undefined;
+  /** Election cycle parity for implicit handover checks (defaults to `'even'`). */
+  readonly cycleParity?: ElectionCycleParity | undefined;
+};
+
+export type CaliforniaTermGuardReason =
+  | 'invalid_today'
+  | 'before_not_before'
+  | 'future_term_start'
+  | 'term_ended'
+  | 'pre_handover_without_proof';
+
+export type CaliforniaTermGuardResult =
+  | { readonly allow: true; readonly effectiveTermEnd: string | null }
+  | {
+      readonly allow: false;
+      readonly reason: CaliforniaTermGuardReason;
+      readonly effectiveTermEnd: string | null;
+      readonly handoverDate: string | null;
+    };
+
+/**
+ * Guards a California special-district or school/community-college board roster row against
+ * seating ended-term or pre-handover names past the first Friday in December (Dec 4, 2026) or
+ * second Friday in December (Dec 11, 2026) without post-handover proof.
+ *
+ * Rows on the same list whose printed term ends in a later cycle (e.g. 2028 or 2030) continue to
+ * load, while rows whose printed term ended before `today` or undated rows from a pre-handover
+ * edition are refused.
+ */
+export function evaluateCaliforniaTermGuard(
+  input: CaliforniaTermGuardInput,
+): CaliforniaTermGuardResult {
+  const today = validIsoDate(input.today);
+  if (today === null) {
+    return { allow: false, reason: 'invalid_today', effectiveTermEnd: null, handoverDate: null };
+  }
+  const notBefore = validIsoDate(input.notBefore);
+  if (notBefore !== null && today < notBefore) {
+    return {
+      allow: false,
+      reason: 'before_not_before',
+      effectiveTermEnd: californiaTermEndBoundary(input.termEnd, input.category),
+      handoverDate: null,
+    };
+  }
+  const parsedStart = parseTermDate(input.termStart);
+  if (parsedStart !== null && parsedStart.value > today.slice(0, parsedStart.value.length)) {
+    return {
+      allow: false,
+      reason: 'future_term_start',
+      effectiveTermEnd: californiaTermEndBoundary(input.termEnd, input.category),
+      handoverDate: null,
+    };
+  }
+
+  const effectiveTermEnd = californiaTermEndBoundary(input.termEnd, input.category);
+  if (effectiveTermEnd !== null && effectiveTermEnd < today) {
+    return {
+      allow: false,
+      reason: 'term_ended',
+      effectiveTermEnd,
+      handoverDate: effectiveTermEnd,
+    };
+  }
+
+  const proofDate = resolveAuthoritativeProofDate(input.listMadeOn, input.readOn);
+  const seatElection = validIsoDate(input.seatElectionDate);
+  if (seatElection !== null && seatElection <= today) {
+    const seatYear = Number(seatElection.slice(0, 4));
+    const seatHandover = californiaHandoverDate(seatYear, input.category);
+    const termSurvivesHandover = effectiveTermEnd !== null && effectiveTermEnd > seatHandover;
+    if (!termSurvivesHandover) {
+      if (proofDate === null || proofDate < seatElection) {
+        return {
+          allow: false,
+          reason: 'pre_handover_without_proof',
+          effectiveTermEnd,
+          handoverDate: seatHandover,
+        };
+      }
+      if (seatHandover <= today && proofDate < seatHandover) {
+        return {
+          allow: false,
+          reason: 'pre_handover_without_proof',
+          effectiveTermEnd,
+          handoverDate: seatHandover,
+        };
+      }
+    }
+  }
+
+  if (effectiveTermEnd === null) {
+    const handoverDate = mostRecentCaliforniaHandoverOnOrBefore(
+      today,
+      input.category,
+      input.cycleParity ?? 'even',
+    );
+    if (handoverDate !== null && (proofDate === null || proofDate < handoverDate)) {
+      return {
+        allow: false,
+        reason: 'pre_handover_without_proof',
+        effectiveTermEnd: null,
+        handoverDate,
+      };
+    }
+  }
+
+  return { allow: true, effectiveTermEnd };
+}
+
+/**
+ * Date-guard metadata carried by a county or local directory list entry: when the list was made,
+ * how that date is proved, when it may first load, and when the next term handover occurs.
+ */
+export const CountyListDateMetadataSchema = z.strictObject({
+  made_on: IsoDateSchema.nullable(),
+  made_on_proof: z.string().min(1).max(400).nullable(),
+  not_before: IsoDateSchema.nullable().optional(),
+  next_change: IsoDateSchema.nullable().optional(),
+});
+export type CountyListDateMetadata = z.infer<typeof CountyListDateMetadataSchema>;
+
+export type CountyListSeatGuardInput = {
+  readonly today: string;
+  readonly listMadeOn?: string | null | undefined;
+  readonly readOn?: string | null | undefined;
+  readonly notBefore?: string | null | undefined;
+  readonly seatLastElectionDate?: string | null | undefined;
+  readonly termStart?: string | null | undefined;
+  readonly termEnd?: string | null | undefined;
+  readonly californiaCategory?: CaliforniaTermCategory | null | undefined;
+  readonly cycleParity?: ElectionCycleParity | undefined;
+};
+
+export type CountyListSeatGuardReason = CaliforniaTermGuardReason | 'voted_after_list_made';
+
+export type CountyListSeatGuardResult =
+  | { readonly allow: true; readonly effectiveTermEnd: string | null }
+  | {
+      readonly allow: false;
+      readonly reason: CountyListSeatGuardReason;
+      readonly effectiveTermEnd: string | null;
+    };
+
+function genericTermEndBoundary(termEnd: string | null | undefined): string | null {
+  const parsed = parseTermDate(termEnd);
+  if (parsed === null) return null;
+  if (parsed.precision === 'day') return parsed.value;
+  if (parsed.precision === 'year') return `${String(parsed.year)}-12-31`;
+  const month = Number(parsed.value.slice(5, 7));
+  return new Date(Date.UTC(parsed.year, month, 0)).toISOString().slice(0, 10);
+}
+
+/**
+ * Seat-by-seat date guard for county and local directories across states:
+ * - refuses rows before `notBefore`;
+ * - refuses rows whose printed term start is after `today` or printed term end is before `today`;
+ * - applies California's Dec 4 (special district) / Dec 11 (school board) rules when
+ *   `californiaCategory` is specified;
+ * - refuses seats voted on after `listMadeOn` while allowing other seats on the same list whose
+ *   terms were not up in that election and still run past `today`.
+ */
+export function evaluateCountyListSeatGuard(
+  input: CountyListSeatGuardInput,
+): CountyListSeatGuardResult {
+  if (input.californiaCategory !== undefined && input.californiaCategory !== null) {
+    const ca = evaluateCaliforniaTermGuard({
+      category: input.californiaCategory,
+      today: input.today,
+      termStart: input.termStart,
+      termEnd: input.termEnd,
+      listMadeOn: input.listMadeOn,
+      readOn: input.readOn,
+      seatElectionDate: input.seatLastElectionDate,
+      notBefore: input.notBefore,
+      cycleParity: input.cycleParity,
+    });
+    if (!ca.allow) {
+      return { allow: false, reason: ca.reason, effectiveTermEnd: ca.effectiveTermEnd };
+    }
+    return { allow: true, effectiveTermEnd: ca.effectiveTermEnd };
+  }
+
+  const today = validIsoDate(input.today);
+  if (today === null) {
+    return { allow: false, reason: 'invalid_today', effectiveTermEnd: null };
+  }
+  const notBefore = validIsoDate(input.notBefore);
+  if (notBefore !== null && today < notBefore) {
+    return {
+      allow: false,
+      reason: 'before_not_before',
+      effectiveTermEnd: genericTermEndBoundary(input.termEnd),
+    };
+  }
+  const parsedStart = parseTermDate(input.termStart);
+  if (parsedStart !== null && parsedStart.value > today.slice(0, parsedStart.value.length)) {
+    return {
+      allow: false,
+      reason: 'future_term_start',
+      effectiveTermEnd: genericTermEndBoundary(input.termEnd),
+    };
+  }
+
+  const effectiveTermEnd = genericTermEndBoundary(input.termEnd);
+  if (effectiveTermEnd !== null && effectiveTermEnd < today) {
+    return { allow: false, reason: 'term_ended', effectiveTermEnd };
+  }
+
+  const seatElection = validIsoDate(input.seatLastElectionDate);
+  const proofDate = resolveAuthoritativeProofDate(input.listMadeOn, input.readOn);
+  if (seatElection !== null && seatElection <= today) {
+    if (proofDate === null || proofDate < seatElection) {
+      return { allow: false, reason: 'voted_after_list_made', effectiveTermEnd };
+    }
+  }
+
+  return { allow: true, effectiveTermEnd };
+}
+
+function normalizeEditionName(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * True when a post-election edition carries the exact same set of names as the pre-handover
+ * edition for a body that voted prior to handover, so the edition should be refused until
+ * updated or corroborated by certified election results.
+ */
+export function isUnchangedEditionAfterElection(input: {
+  readonly bodyVoted: boolean;
+  readonly previousEditionNames: readonly string[];
+  readonly currentEditionNames: readonly string[];
+  readonly allIncumbentsConfirmedReelected?: boolean | undefined;
+}): boolean {
+  if (!input.bodyVoted || input.allIncumbentsConfirmedReelected === true) return false;
+  const prev = new Set(
+    input.previousEditionNames.map(normalizeEditionName).filter((n) => n !== ''),
+  );
+  const curr = new Set(input.currentEditionNames.map(normalizeEditionName).filter((n) => n !== ''));
+  if (prev.size === 0 || prev.size !== curr.size) return false;
+  for (const name of prev) {
+    if (!curr.has(name)) return false;
+  }
+  return true;
 }
