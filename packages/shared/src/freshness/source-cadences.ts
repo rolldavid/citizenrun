@@ -1788,6 +1788,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.houstontx.gov/council',
     'https://www.huntsvilleal.gov/government/city-council/',
     'https://www.iascd.org/district-info.html',
+    'https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html',
     'https://www.illinoiscourts.gov/circuit-court-clerks/',
     'https://www.illinoiscourts.gov/courts/additional-resources/chief-judges-and-administrative-staff/?t=appellate&d=1',
     'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/',
