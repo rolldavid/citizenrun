@@ -272,9 +272,10 @@ describe('Vermont justice register', () => {
       'local.vt_justices_release_changed',
       expect.objectContaining({ directory: VT_JP }),
     );
-    expect((await readVtJustices({ ...ctx, today: '2027-02-01' })).kind).toBe('not_found');
+    expect((await readVtJustices({ ...ctx, today: '2027-02-01' })).kind).toBe('format');
+    expect((await readVtJustices({ ...ctx, today: '2026-12-19' })).kind).toBe('not_found');
     expect(bucket.keys()).toEqual([]);
-    expect(attempts).toBe(1);
+    expect(attempts).toBe(2);
     const { read } = fixture();
     expect(directorySchedule(read, new Date('2026-12-20'), ROSTER_REFRESH_DAYS).due).toBe(false);
     expect(directorySchedule(read, new Date('2026-12-21'), ROSTER_REFRESH_DAYS).due).toBe(true);

@@ -3483,7 +3483,7 @@ export function placeDirectoryRows(input: {
         !inSouthDakotaManualHoldPeriod(row.read_on, sdRole) ||
         row.read_on > input.today ||
         !row.source_url.startsWith(SD_MANUAL.url + '#page=') ||
-        !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6))
+        !/^[1-9]\d{0,3}$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6))
       ) {
         noteDrop(row, 'directory_out_of_scope');
         continue;
