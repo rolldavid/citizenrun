@@ -229,6 +229,16 @@ function buildUs(
     now: ctx.now.toISOString(),
     sourceUrls: CONGRESS_SOURCE_URLS,
   });
+  if (built.houseSeatsHeld !== null) {
+    ctx.log.warn('committees.house_seats_held', {
+      scope: 'US',
+      reason: built.houseSeatsHeld.reason,
+      expectedCongress: built.houseSeatsHeld.expectedCongress,
+      fileCongress: built.houseSeatsHeld.fileCongress,
+      houseSeats: 0,
+      heldSeats: built.houseSeatsHeld.heldSeats,
+    });
+  }
   const datasets: Record<string, DatasetUse> = {};
   for (const [id, edition] of Object.entries(load.editions)) {
     const use = deps.datasetUse(ctx, id, edition);

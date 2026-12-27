@@ -87,8 +87,13 @@ describe('Louisiana pilot expansion', () => {
     expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
   });
 
-  it('both parishes get their constitutional officers', () => {
-    expect(brief(officesOf(run, WEST_BATON_ROUGE_PARISH))).toEqual([
+  it('both parishes get their constitutional officers and justice/constable wards', () => {
+    const wbrOffices = brief(officesOf(run, WEST_BATON_ROUGE_PARISH));
+    expect(
+      wbrOffices.filter(
+        (o) => !o.title.includes('Justice of the Peace') && !o.title.includes('Constable'),
+      ),
+    ).toEqual([
       {
         title: 'West Baton Rouge Parish Assessor',
         type: 'county-assessor',
@@ -119,6 +124,23 @@ describe('Louisiana pilot expansion', () => {
         district: 'tiger:county:22121',
         placeholder: false,
       },
+    ]);
+    expect(wbrOffices.filter((o) => o.type === 'justice-of-the-peace').map((o) => o.title)).toEqual(
+      [
+        'West Baton Rouge Parish Justice of the Peace, Ward 1',
+        'West Baton Rouge Parish Justice of the Peace, Ward 2',
+        'West Baton Rouge Parish Justice of the Peace, Ward 4',
+        'West Baton Rouge Parish Justice of the Peace, Ward 5',
+        'West Baton Rouge Parish Justice of the Peace, Ward 6',
+        'West Baton Rouge Parish Justice of the Peace, Ward 7',
+      ],
+    );
+    expect(wbrOffices.filter((o) => o.title.includes('Constable')).map((o) => o.title)).toEqual([
+      'West Baton Rouge Parish Constable, Ward 1',
+      'West Baton Rouge Parish Constable, Ward 2',
+      'West Baton Rouge Parish Constable, Ward 4',
+      'West Baton Rouge Parish Constable, Ward 5',
+      'West Baton Rouge Parish Constable, Ward 7',
     ]);
     const ebr = brief(officesOf(run, BATON_ROUGE_CITY_PARISH)).filter(
       (office) => office.district === EBR_UNION,
@@ -154,6 +176,17 @@ describe('Louisiana pilot expansion', () => {
         district: EBR_UNION,
         placeholder: false,
       },
+    ]);
+    const ebrJps = officesOf(run, BATON_ROUGE_CITY_PARISH).filter(
+      (o) => o.office_type_id === 'justice-of-the-peace',
+    );
+    expect(ebrJps.map((o) => o.title)).toEqual([
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 2',
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 3',
+      'East Baton Rouge Parish Justice of the Peace, Ward 3, District 1',
+      'East Baton Rouge Parish Justice of the Peace, Ward 3, District 2',
+      'East Baton Rouge Parish Justice of the Peace, Ward 3, District 3',
     ]);
     const union = run.expand.districts.find((district) => district.source_key === EBR_UNION);
     expect(union?.jurisdiction_key).toBe('state:LA');
@@ -260,14 +293,21 @@ describe('Louisiana pilot expansion', () => {
         jurisdiction.kind === 'city' &&
         jurisdiction.source_key !== BATON_ROUGE_CITY_PARISH
       ) {
-        expect(
-          offices.map((office) => [office.office_type_id, office.placeholder]).sort(),
-          jurisdiction.name,
-        ).toEqual([
+        const expected: [string, boolean][] = [
           ['city-council', true],
           ['city-officer', false],
           ['mayor', true],
-        ]);
+        ];
+        if (['Baker city', 'Port Allen city', 'Zachary city'].includes(jurisdiction.name)) {
+          expected.push(['trial-judge', false]);
+        }
+        if (jurisdiction.name === 'Port Allen city') {
+          expected.push(['city-officer', false]);
+        }
+        expect(
+          offices.map((office) => [office.office_type_id, office.placeholder]).sort(),
+          jurisdiction.name,
+        ).toEqual(expected.sort());
       }
     }
     // Special districts (5): the remaining unclassified districts (11 crime prevention / security
@@ -346,6 +386,18 @@ describe('Louisiana pilot expansion', () => {
       'district-attorney-18': 1,
       'district-attorney-19': 1,
       'school-board-placeholder': 5,
+      'west-baton-rouge-justice-of-the-peace': 6,
+      'west-baton-rouge-constable': 5,
+      'east-baton-rouge-justice-of-the-peace': 6,
+      'east-baton-rouge-constable': 6,
+      'east-baton-rouge-family-court-judge': 4,
+      'east-baton-rouge-juvenile-court-judge': 2,
+      'baton-rouge-city-judge': 5,
+      'baton-rouge-city-constable': 1,
+      'baker-city-judge': 1,
+      'port-allen-city-judge': 1,
+      'port-allen-city-marshal': 1,
+      'zachary-city-judge': 1,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
@@ -357,7 +409,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(46);
+    expect(run.expand.counts['election_years_unknown']).toBe(85);
     // West Baton Rouge Parish governing body now votes on 9 October 2027 (general 20 November).
     const wbrBoard = byTitle(
       WEST_BATON_ROUGE_PARISH,
@@ -813,9 +865,11 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
     }
 
     // The capture holds East and West Baton Rouge: the harness keeps the sets that touch them.
-    const judges = run.expand.offices.filter((o) => o.office_type_id === 'trial-judge');
+    const stateJudges = run.expand.offices.filter(
+      (o) => o.office_type_id === 'trial-judge' && o.jurisdiction_key === 'state:LA',
+    );
     expect(
-      judges.map((o) => [o.title, o.district_key, o.seats, o.jurisdiction_key]).sort(),
+      stateJudges.map((o) => [o.title, o.district_key, o.seats, o.jurisdiction_key]).sort(),
     ).toEqual([
       [
         'Judge, Eighteenth Judicial District Court',
@@ -830,11 +884,20 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
         'state:LA',
       ],
     ]);
+    // Local city, juvenile, and family court trial judges also expand on East and West Baton Rouge units.
+    const localJudges = run.expand.offices.filter(
+      (o) => o.office_type_id === 'trial-judge' && o.jurisdiction_key !== 'state:LA',
+    );
+    expect(localJudges).toHaveLength(14);
+    expect(localJudges.map((o) => o.title)).toContain(
+      'East Baton Rouge Parish Family Court Judge, Election Section 3, Division D',
+    );
+    expect(localJudges.map((o) => o.title)).toContain('Port Allen City Judge');
     // No statute names the years of these courts' seats (D-923): no election.
-    for (const judge of judges) {
+    for (const judge of [...stateJudges, ...localJudges]) {
       expect(electionsOf(run, judge.slug), judge.slug).toEqual([]);
     }
-    const powers = run.expand.officePowers.filter((p) => p.office_key === judges[0]?.slug);
+    const powers = run.expand.officePowers.filter((p) => p.office_key === stateJudges[0]?.slug);
     expect(powers.map((p) => [p.power_id, p.relevance])).toEqual([
       ['bail-and-sentencing', 3],
       ['housing-court', 2],

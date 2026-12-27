@@ -204,7 +204,9 @@ describe('OR special-district rules', () => {
     const tracks = rules.filingTracks({ office: LIBRARY, contest: election('2027-05-18') });
     const byKind = new Map(tracks.map((t) => [t.track, t]));
     expect(byKind.get('nonpartisan')?.closesOn.value).toBe('2027-03-18');
+    expect(byKind.get('nonpartisan')?.petitionDue?.value).toBe('2027-03-18');
     expect(byKind.get('incumbent')?.closesOn.value).toBe('2027-03-11');
+    expect(byKind.get('incumbent')?.petitionDue?.value).toBe('2027-03-11');
     expect(byKind.get('incumbent')?.closesOn.citation.citation).toBe('ORS 260.034');
     expect(byKind.get('incumbent')?.opensOn?.value).toBe('2027-02-06');
     expect(byKind.get('incumbent')?.withdrawalDeadline?.value).toBe('2027-03-18');

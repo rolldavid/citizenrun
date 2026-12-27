@@ -211,7 +211,35 @@ type Read = {
   readonly row: AllowedFilingRow;
   readonly electionKind: ElectionKind;
   readonly officeHint: string | null;
+  readonly candidateId: number;
 };
+
+const ENDED: ReadonlySet<string> = new Set(['withdrawn', 'disqualified']);
+
+/**
+ * The one of two records of a name for one office and date that says how they stand: one that still
+ * stands, whatever the other says (D-1147), then the one filed later.
+ */
+function standing(a: Read, b: Read): Read {
+  const [aEnded, bEnded] = [ENDED.has(a.row.status), ENDED.has(b.row.status)];
+  if (aEnded !== bEnded) {
+    return aEnded ? b : a;
+  }
+  const order =
+    byteOrder(a.row.filed_on ?? '', b.row.filed_on ?? '') || a.candidateId - b.candidateId;
+  return order > 0 ? a : b;
+}
+
+/** The name on the ballot: as one text, else its first and last parts when both are given. */
+function ballotName(candidate: Record<string, unknown>): string | null {
+  const whole = text(candidate['txFullNameBallot']);
+  if (whole !== null) {
+    return whole;
+  }
+  const first = text(candidate['txFirstNameBallot']);
+  const last = text(candidate['txLastNameBallot']);
+  return first === null || last === null ? null : `${first} ${last}`;
+}
 
 /** One line's allow-listed fields, or null when a required field is missing, a code is unmapped or the election's kind cannot be read. */
 function readLine(
@@ -221,18 +249,16 @@ function readLine(
 ): Read | null {
   const label = parseTxElectionLabel(text(election['name']) ?? '');
   const date = text(election['date']);
-  const name = text(candidate['txFullNameBallot']);
+  const name = ballotName(candidate);
   const office = text(candidate['txOfficeName']);
   if (label === null || date === null || !ISO_DATE.test(date) || name === null || office === null) {
     return null;
   }
+  const filing = text(candidate['cdFilingStatus']);
+  const declaration = text(candidate['cdDeclarationStatus']);
   let status;
   try {
-    status = txSosStatus(
-      text(candidate['cdFilingStatus']),
-      text(candidate['cdDeclarationStatus']),
-      label.kind,
-    );
+    status = txSosStatus(filing, declaration, label.kind);
   } catch (error) {
     if (error instanceof UnmappedStatusError) {
       return null;
@@ -252,8 +278,10 @@ function readLine(
     election_date: date,
     source_url: TX_SOS_LIST_URL,
   };
+  const id = candidate['idCandidate'];
   return {
     row: draft,
+    candidateId: typeof id === 'number' ? id : -1,
     electionKind: label.kind,
     officeHint:
       /\bprecinct chair\b/iu.test(office) &&
@@ -274,8 +302,7 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
   let errors = 0;
   const partyLabels = new Set<string>();
   const statusLabels = new Set<string>();
-  const seen = new Map<string, string>();
-  const rows: ParsedFiling[] = [];
+  const filings = new Map<string, Read>();
   for (const line of body.split('\n')) {
     if (line.trim() === '') {
       continue;
@@ -313,17 +340,13 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
       officeText: read.row.office_text,
       rawName: read.row.name,
     });
-    // One candidate twice for one office and date is one filing; a copy that disagrees is counted.
-    const plain = JSON.stringify(read);
-    const before = seen.get(key);
-    if (before !== undefined) {
-      if (before !== plain) {
-        errors += 1;
-      }
-      continue;
-    }
-    seen.set(key, plain);
-    rows.push({ ...read, facts: [] });
+    // One candidate twice for one office and date is one filing.
+    const before = filings.get(key);
+    filings.set(key, before === undefined ? read : standing(before, read));
+  }
+  const rows: ParsedFiling[] = [];
+  for (const { row, electionKind, officeHint } of filings.values()) {
+    rows.push({ row, electionKind, officeHint, facts: [] });
   }
   return {
     rows,

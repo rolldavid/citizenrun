@@ -134,6 +134,7 @@ export const desks = {
     veteransServices: "Veterans' services",
     visitorCenter: 'Visitor center',
     vitalRecords: 'Vital records office',
+    voterRegistration: 'Voter registration',
     wastewater: 'Wastewater office',
     water: 'Water department',
     weedControl: 'Weed control',

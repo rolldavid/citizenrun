@@ -619,4 +619,18 @@ describe('Illinois statute pass, municipal', () => {
       ['2029-04-03', 'general'],
     ]);
   });
+
+  it('excludes Aurora and Naperville from the 20-ward statutory bracket and non-elected clerk/treasurer', () => {
+    for (const key of [
+      'city-clerk',
+      'city-treasurer',
+      'city-alderpersons-to-500000-a',
+      'city-alderpersons-to-500000-b',
+    ]) {
+      expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual([
+        'census:189929',
+        'census:162299',
+      ]);
+    }
+  });
 });

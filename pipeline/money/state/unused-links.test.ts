@@ -61,6 +61,7 @@ describe('unused reviewed state links audit', () => {
         used: 3,
         unused: 1,
         unusedRatio: 0.25,
+        recoveredWithoutOffice: 0,
         filerAbsent: 1,
         personAbsent: 0,
         cycleInvalid: 0,

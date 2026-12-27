@@ -5,8 +5,10 @@
 // fragmented states (8.8) read stage 6's candidates file, not a list of their own.
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
+import { akApocRegistrations } from './ak-apoc-registrations/adapter.ts';
 import { akElections } from './ak-elections/adapter.ts';
 import { caSos } from './ca-sos/adapter.ts';
+import { coDenverCandidates } from './co-denver/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
 import { coTracerCandidates } from './co-tracer-candidates/adapter.ts';
 import { CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
@@ -65,10 +67,12 @@ function notices(state: ClassCState): FilingAdapter {
 
 /** The adapters with code of their own. */
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
+  akApocRegistrations,
   akElections,
   notices('AZ'),
   notices('CA'),
   caSos,
+  coDenverCandidates,
   coSos,
   coTracerCandidates,
   dcBoeAnc,
@@ -122,6 +126,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
 
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
 export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
+  'ak-apoc-registrations',
   'co-tracer-candidates',
   'tx-finance',
   'wa-finance',

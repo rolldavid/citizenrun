@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/com/swmansion/reanimated/NodesManager.kt b/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
-index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..9b9f9c6ffdb0d664d8942b99d31b323878e99e54 100644
+index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..366cc6aa39789505a7f48ffd8151c140cb4c6c27 100644
 --- a/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
 +++ b/android/src/main/java/com/swmansion/reanimated/NodesManager.kt
 @@ -1,6 +1,8 @@
@@ -11,7 +11,15 @@ index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..9b9f9c6ffdb0d664d8942b99d31b3238
  import androidx.tracing.Trace
  import com.facebook.react.bridge.ReactApplicationContext
  import com.facebook.react.bridge.UiThreadUtil
-@@ -139,6 +141,25 @@ class NodesManager(
+@@ -9,6 +11,7 @@ import com.facebook.react.fabric.FabricUIManager
+ import com.facebook.react.modules.core.DeviceEventManagerModule
+ import com.facebook.react.modules.core.ReactChoreographer
+ import com.facebook.react.uimanager.GuardedFrameCallback
++import com.facebook.react.uimanager.IllegalViewOperationException
+ import com.facebook.react.uimanager.UIManagerHelper
+ import com.facebook.react.uimanager.UIManagerModule
+ import com.facebook.react.uimanager.common.UIManagerType
+@@ -139,6 +142,31 @@ class NodesManager(
  
      internal fun isInDrawPass(): Boolean = mDrawPassDetector.isInDrawPass()
  
@@ -23,7 +31,13 @@ index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..9b9f9c6ffdb0d664d8942b99d31b3238
 +     * redrawn, and accessibility does not find it.
 +     */
 +    private fun isInAttachPass(viewTag: Int): Boolean {
-+        var view: View = mFabricUIManager.resolveView(viewTag) ?: return false
++        var view: View =
++            try {
++                mFabricUIManager.resolveView(viewTag)
++            } catch (_: IllegalViewOperationException) {
++                // Text nested in text sends touches under its own tag, and no view was ever made for it.
++                null
++            } ?: return false
 +        while (true) {
 +            val parent = view.parent as? ViewGroup ?: return false
 +            val last = parent.getChildAt(parent.childCount - 1)
@@ -37,7 +51,7 @@ index 4d40d4a6a0f57abf8b7f082b5f2df618d571d8d3..9b9f9c6ffdb0d664d8942b99d31b3238
      private fun onAnimationFrame(frameTimeNanos: Long) {
          UiThreadUtil.assertOnUiThread()
  
-@@ -207,7 +228,11 @@ class NodesManager(
+@@ -207,7 +235,11 @@ class NodesManager(
                  // isInDrawPass during receiveEvent.
                  mDrawPassDetector.initialize()
                  handleEvent(event)

@@ -5,11 +5,20 @@
 // contributors are added up in memory. The per-committee partials and the cursor's edition are
 // written at the end. With `--if-changed` one HEAD request decides whether the FEC rebuilt the file
 // since the edition the partials hold. Logs and reports carry counts only.
+import { createHash } from 'node:crypto';
+import { BucketJsonError } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { indivSource, indivUrl, streamIndiv } from '../../sources/fec/indiv-stream.ts';
+import {
+  checkClosedCycleIndivUnchanged,
+  indivSource,
+  indivUrl,
+  streamIndiv,
+} from '../../sources/fec/indiv-stream.ts';
 import type { IndivLine } from '../../sources/fec/indiv-stream.ts';
+import { cycleOfDate, isClosedCycle } from '../period.ts';
 import { openClassifier } from './classify.ts';
 import type { ClassifierPassReport, OpenClassifierOptions } from './classify.ts';
 import { FederalGiftFiguresAccumulator } from './gift-figures.ts';
@@ -25,11 +34,20 @@ import {
   writePartials,
 } from './partials.ts';
 import type { CategoryCursor } from './partials.ts';
+import { readBulkGiftFigures } from './reports.ts';
 
 const COMMITTEE_ID = /^C\d{8}$/;
 
+/**
+ * Version of the individual donor-count rule (five-donor floor) written into partials.
+ * 1: legacy normalised name + 5-digit ZIP; 2: normalised name alone.
+ */
+export const DONOR_COUNT_RULE_VERSION = 2;
+
 /** Unknown transaction types above this share of the pass's cents, in thousandths, fail it. */
 export const UNKNOWN_TYPES_MAX_PER_MILLE = 1;
+/** Bumped whenever the bulk categories or indiv-stream reader logic changes so closed cycles re-read. */
+export const CATEGORY_READER_VERSION = 1;
 
 /** The pass read rows of types the rules file does not list, above 0.1% of its cents. */
 export class UnknownTransactionTypesError extends Error {
@@ -63,10 +81,12 @@ export type BulkPassOptions = {
   readonly dryRun: boolean;
   readonly files?: CategoryFiles;
   readonly classifier?: OpenClassifierOptions;
-  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures. */
-  readonly campaignKeyOf?: (cmteId: string) => string;
+  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures; null skips the row. */
+  readonly campaignKeyOf?: (cmteId: string) => string | null;
   /** Optional superseded filing numbers per grouping key to omit from gift figures. */
   readonly supersededFiles?: ReadonlyMap<string, ReadonlySet<number>>;
+  /** Override for CATEGORY_READER_VERSION (for testing reader-version bumps). */
+  readonly readerVersion?: number;
 };
 
 export type BulkPassCounts = {
@@ -101,15 +121,57 @@ export function editionOf(lastModified: string | null): string | null {
   return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
 }
 
+/** Deterministic key-sorted JSON serialization for rule-version hashing. */
+function stableJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableJson(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(',')}}`;
+}
+
 /**
- * Checks the `Last-Modified` header of the cycle's `indiv` file. A 404 on a future cycle not yet
- * published by the FEC (`cycle > currentYear`) returns `not_published` instead of throwing.
+ * Deterministic fingerprint of the bulk reader code version and the category scheme, rules and
+ * employers that drive the bulk individual classifier. Any change invalidates closed-cycle skip
+ * and forces a full re-read.
+ */
+export function categoryRuleVersion(
+  files: CategoryFiles,
+  readerVersion: number = CATEGORY_READER_VERSION,
+): string {
+  return createHash('sha256')
+    .update(
+      stableJson({
+        readerVersion,
+        scheme: files.scheme,
+        rules: files.rules,
+        employers: files.employers,
+      }),
+    )
+    .digest('hex')
+    .slice(0, 16);
+}
+
+/**
+ * Checks the `Last-Modified` and `Content-Length` headers of the cycle's `indiv` file. A 404 on a
+ * future cycle not yet published by the FEC (`cycle > currentYear`) returns `not_published` instead
+ * of throwing.
  */
 async function indivHead(
   ctx: RunContext,
   cycle: number,
 ): Promise<
-  { readonly kind: 'ok'; readonly lastModified: string | null } | { readonly kind: 'not_published' }
+  | {
+      readonly kind: 'ok';
+      readonly lastModified: string | null;
+      readonly contentLength: number | null;
+    }
+  | { readonly kind: 'not_published' }
 > {
   const source = await indivSource();
   const head = await ctx.fetcher.fetch({
@@ -126,7 +188,11 @@ async function indivHead(
       head.kind === 'disallowed' || head.kind === 'error' ? head.reason : head.kind,
     );
   }
-  return { kind: 'ok', lastModified: head.lastModified };
+  return {
+    kind: 'ok',
+    lastModified: head.lastModified,
+    contentLength: head.contentLength ?? null,
+  };
 }
 
 /** The `Last-Modified` of the cycle's `indiv` file, by one HEAD request through the fetcher. */
@@ -162,14 +228,14 @@ class BulkFold {
   readonly #cells: PassCells;
   readonly #classifier: Awaited<ReturnType<typeof openClassifier>>;
   readonly #gifts: FederalGiftFiguresAccumulator;
-  readonly #campaignKeyOf: (cmteId: string) => string;
+  readonly #campaignKeyOf: (cmteId: string) => string | null;
 
   constructor(
     files: CategoryFiles,
     cells: PassCells,
     classifier: Awaited<ReturnType<typeof openClassifier>>,
     gifts: FederalGiftFiguresAccumulator,
-    campaignKeyOf: (cmteId: string) => string = (cmteId) => cmteId,
+    campaignKeyOf: (cmteId: string) => string | null = (cmteId) => cmteId,
   ) {
     const types = files.rules.indiv_transaction_types;
     this.#include = new Set(types.include.map((type) => type.code));
@@ -218,16 +284,19 @@ class BulkFold {
       line.amountCents,
       contributorNumber(contributor),
     );
-    this.#gifts.add({
-      key: this.#campaignKeyOf(line.cmteId),
-      name: line.name,
-      zip: line.zip,
-      amountCents: line.amountCents,
-      date: line.date,
-      memo: line.memo,
-      transactionType: type,
-      fileNum: line.fileNum,
-    });
+    const giftKey = this.#campaignKeyOf(line.cmteId);
+    if (giftKey !== null) {
+      this.#gifts.add({
+        key: giftKey,
+        name: line.name,
+        zip: line.zip,
+        amountCents: line.amountCents,
+        date: line.date,
+        memo: line.memo,
+        transactionType: type,
+        fileNum: line.fileNum,
+      });
+    }
   }
 
   /** True when the unknown types' cents pass 0.1% of every cent the type table was asked about. */
@@ -260,11 +329,23 @@ async function writeBulkPartials(
   }
 }
 
+async function hasBulkGiftFigures(bucket: DataBucket, cycle: number): Promise<boolean> {
+  try {
+    return (await readBulkGiftFigures(bucket, cycle)) !== null;
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /**
  * The bulk pass for one cycle (PIPE-money-categories step 2). With `ifChanged`, returns
- * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's. A pass
- * whose unknown transaction types pass 0.1% of cents throws UnknownTransactionTypesError and writes
- * nothing.
+ * `changed: false` without streaming when the file's `Last-Modified` equals the cursor's, the
+ * partials carry the current donor-count rule version, and (for closed cycles) the stored
+ * gift-figures file exists. A pass whose unknown transaction types pass 0.1% of cents throws
+ * UnknownTransactionTypesError and writes nothing.
  */
 export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promise<BulkPassReport> {
   const { cycle } = opts;
@@ -285,21 +366,67 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     };
   }
   const lastModified = head.lastModified;
-  if (opts.ifChanged && held !== undefined && lastModified === held.last_modified) {
-    ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
-    return {
-      cycle,
-      changed: false,
-      edition: held.edition,
-      dryRun: opts.dryRun,
-      counts: null,
-      committees: 0,
-      files: 0,
-      classifier: null,
-    };
+  const files = opts.files ?? (await loadCategoryFiles());
+  const ruleVersion = categoryRuleVersion(files, opts.readerVersion ?? CATEGORY_READER_VERSION);
+  const currentCycle = cycleOfDate(ctx.today);
+  const closed = isClosedCycle(cycle, currentCycle);
+  if (opts.ifChanged && held !== undefined) {
+    const ruleMatches = held.rule_version === ruleVersion;
+    const hasCurrentDonorCount = held.donor_count_version === DONOR_COUNT_RULE_VERSION;
+    const hasGiftFigures = !closed || (await hasBulkGiftFigures(ctx.bucket, cycle));
+    if (lastModified === held.last_modified) {
+      if (ruleMatches && hasCurrentDonorCount && hasGiftFigures) {
+        ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
+        return {
+          cycle,
+          changed: false,
+          edition: held.edition,
+          dryRun: opts.dryRun,
+          counts: null,
+          committees: 0,
+          files: 0,
+          classifier: null,
+        };
+      }
+      ctx.log.info('categories.bulk_reread_required', {
+        cycle,
+        edition: held.edition,
+        closed,
+        ruleMatches,
+        hasCurrentDonorCount,
+        hasGiftFigures,
+      });
+    } else if (closed && hasCurrentDonorCount && hasGiftFigures) {
+      const hasPartials = (await listPartialCommittees(ctx.bucket, cycle)).length > 0;
+      const check = await checkClosedCycleIndivUnchanged(ctx, {
+        cycle,
+        currentCycle,
+        hasPriorOutput: hasPartials,
+        storedContentLength: held.content_length ?? null,
+        storedRuleVersion: held.rule_version ?? null,
+        currentRuleVersion: ruleVersion,
+        indivHead: { lastModified, contentLength: head.contentLength },
+      });
+      if (check.unchanged) {
+        ctx.log.info('categories.bulk_unchanged', {
+          cycle,
+          edition: held.edition,
+          reason: check.reason,
+        });
+        return {
+          cycle,
+          changed: false,
+          edition: held.edition,
+          dryRun: opts.dryRun,
+          counts: null,
+          committees: 0,
+          files: 0,
+          classifier: null,
+        };
+      }
+    }
   }
   const edition = editionOf(lastModified) ?? ctx.today;
-  const files = opts.files ?? (await loadCategoryFiles());
   const classifier = await openClassifier(
     ctx,
     { id: `bulk-${String(cycle)}-${edition}` },
@@ -310,7 +437,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     opts.supersededFiles === undefined ? {} : { supersededFiles: opts.supersededFiles },
   );
   const fold = new BulkFold(files, cells, classifier, gifts, opts.campaignKeyOf);
-  await streamIndiv(ctx, cycle, {
+  const streamed = await streamIndiv(ctx, cycle, {
     superPacIds: new Set(),
     listedOrRuleMIds: new Set(),
     onIndividual: (line) => {
@@ -348,6 +475,9 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
           edition,
           streamed_at: ctx.now.toISOString(),
           file_numbers: [...covered].sort((a, b) => a - b),
+          content_length: head.contentLength ?? streamed.contentLength ?? null,
+          rule_version: ruleVersion,
+          donor_count_version: DONOR_COUNT_RULE_VERSION,
         },
       },
     });

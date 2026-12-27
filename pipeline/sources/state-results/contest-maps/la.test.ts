@@ -266,6 +266,48 @@ const laContext: ParseContext = {
       'census:300001',
     ),
     office(
+      'la-acadia-jp-ward-2',
+      'Acadia Parish Justice of the Peace, Ward 2',
+      'justice-of-the-peace',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-acadia-constable-ward-2',
+      'Acadia Parish Constable, Ward 2',
+      'county-row-other',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-ebr-jp-ward-2-district-1',
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      'justice-of-the-peace',
+      'census:166054',
+      'parent_fallback:census:166054:ward-2-district-1',
+    ),
+    office(
+      'la-tallulah-city-judge',
+      'Tallulah City Judge',
+      'trial-judge',
+      'census:208195',
+      'tiger:place:2274690',
+    ),
+    office(
+      'la-st-tammany-jp-ward-3',
+      'St. Tammany Parish Justice of the Peace, Ward 3',
+      'trial-judge',
+      'census:204591',
+      'parent_fallback:census:204591:ward-3',
+    ),
+    office(
+      'la-st-tammany-constable-ward-3',
+      'St. Tammany Parish Constable, Ward 3',
+      'county-row-other',
+      'census:204591',
+      'parent_fallback:census:204591:ward-3',
+    ),
+    office(
       'la-tallulah-mayor',
       'Tallulah city Mayor',
       'mayor',
@@ -439,6 +481,27 @@ describe('Louisiana results contest map', () => {
         slug: 'la-acadia-swcd',
       },
       {
+        rule: 'justice-of-the-peace',
+        office: 'Justice(s) of the Peace',
+        district: 'Justice of the Peace Ward 2 (2 to be elected)',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-jp-ward-2',
+      },
+      {
+        rule: 'constable',
+        office: 'Constable(s)',
+        district: 'Justice of the Peace Ward 2',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-constable-ward-2',
+      },
+      {
+        rule: 'city-court',
+        office: 'City Judge',
+        district: 'City Court, City of Tallulah',
+        jurisdiction: 'City of Tallulah',
+        slug: 'la-tallulah-city-judge',
+      },
+      {
         rule: 'municipal',
         office: 'Mayor',
         district: 'City of Tallulah',
@@ -455,10 +518,16 @@ describe('Louisiana results contest map', () => {
   });
 
   it('places consolidated city-parish offices, spelling variants, and judicial divisions', () => {
-    // Consolidated parishes host parish row offices on the consolidated city jurisdiction.
+    // Consolidated parishes host parish row offices and justice-of-the-peace wards on the city unit.
     expect(resolveOffice(row('Sheriff', null, 'East Baton Rouge'), laContext)).toBe(
       'la-ebr-sheriff',
     );
+    expect(
+      resolveOffice(
+        row('Justice of the Peace', 'JOP Ward 2, District 1', 'East Baton Rouge'),
+        laContext,
+      ),
+    ).toBe('la-ebr-jp-ward-2-district-1');
     expect(resolveOffice(row('Assessor', null, 'Lafayette'), laContext)).toBe(
       'la-lafayette-assessor',
     );
@@ -554,5 +623,62 @@ describe('Louisiana results contest map', () => {
     expect(
       resolveOffice(row('Sheriff', null, 'Jackson'), { ...laContext, state: 'TX' }),
     ).toBeNull();
+  });
+
+  it('resolves Justice of the Peace, Constable, City Court, Parish School Board, and Town Marshal offices', () => {
+    const extended: ParseContext = {
+      ...laContext,
+      jurisdictions: [
+        ...laContext.jurisdictions,
+        {
+          key: 'census:105899',
+          kind: 'school_district',
+          name: 'De Soto Parish School Board',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...laContext.offices,
+        office(
+          'la-tallulah-marshal',
+          'Tallulah Marshal',
+          'city-officer',
+          'census:208195',
+          'tiger:place:2274690',
+        ),
+        office(
+          'la-desoto-school-4',
+          'De Soto Parish School Board, District 4',
+          'school-board',
+          'census:105899',
+          'parent_fallback:census:105899:district-4',
+        ),
+      ],
+    };
+
+    expect(
+      resolveOffice(row('Justice of the Peace', 'Justice of the Peace Ward 2', 'Acadia'), extended),
+    ).toBe('la-acadia-jp-ward-2');
+    expect(resolveOffice(row('Constable', 'Justice of the Peace Ward 2', 'Acadia'), extended)).toBe(
+      'la-acadia-constable-ward-2',
+    );
+    expect(resolveOffice(row('City Judge', 'City of Tallulah', 'City of Tallulah'), extended)).toBe(
+      'la-tallulah-city-judge',
+    );
+    expect(
+      resolveOffice(
+        row('Justice of the Peace', 'Justice of the Peace Ward 3', 'St. Tammany'),
+        extended,
+      ),
+    ).toBe('la-st-tammany-jp-ward-3');
+    expect(
+      resolveOffice(row('Constable', 'Justice of the Peace Ward 3', 'St. Tammany'), extended),
+    ).toBe('la-st-tammany-constable-ward-3');
+    expect(resolveOffice(row('Marshal', 'City of Tallulah', 'City of Tallulah'), extended)).toBe(
+      'la-tallulah-marshal',
+    );
+    expect(resolveOffice(row('Member of School Board', 'District 4', 'De Soto'), extended)).toBe(
+      'la-desoto-school-4',
+    );
   });
 });

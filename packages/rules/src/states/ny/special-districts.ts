@@ -27,9 +27,11 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { nyFireDistrictFilingRule } from './fire-district-rules.ts';
 
 const STATE = 'NY';
 const LAWS = 'https://legislation.nysenate.gov/pdf/laws/';
@@ -91,6 +93,16 @@ const FILE_NAMES = cite(
   'N.Y. Town Law § 176(7)',
   'Shall require that candidates for district offices file their names with the secretary of the fire district at least twenty days prior to the date of such fire district elections',
 );
+const PETITION_RESOLUTION = cite(
+  'TWN176',
+  'N.Y. Town Law § 176(7)',
+  'and in addition may provide by resolution that such nominations be submitted in petition form subscribed by twenty-five qualified voters of the district.',
+);
+const NOTICE_REQUIREMENTS = cite(
+  'TWN176',
+  'N.Y. Town Law § 176(7)',
+  'If any such resolution shall be adopted, the requirements thereof shall be specified in the notice of each fire district election held thereafter.',
+);
 const EXTENSION = cite(
   'GCN25-A',
   'N.Y. General Construction Law § 25-a(1)',
@@ -129,27 +141,57 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   return [{ date, kind: 'general', party: null, dateCitation: citation, electsOutright: false }];
 }
 
-/** The candidate's filing with the district secretary: twenty days before, extended by § 25-a. */
-function fireTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+/** Statutory petition size when a fire district board adopts a Town Law § 176(7) resolution. */
+const PETITION_SIGNATURE_COUNT = 25;
+
+/**
+ * The candidate's filing with the district secretary: twenty days before, extended by § 25-a.
+ * When a district's published annual election notice establishes its Town Law § 176(7) ballot-access
+ * rule (25-voter petition resolution vs. written name filing) or closing hour, those verified
+ * per-district requirements are surfaced dynamically for every election year.
+ */
+function fireTracks(
+  office: OfficeRef,
+  contestRef: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   if (contestRef.kind !== 'general') {
     return [];
   }
   const unrolled = daysBefore(contestRef.date, FILING_DAYS);
   const closes = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
+  const closeCitation = closes === unrolled ? FILE_NAMES : EXTENSION;
+  const districtRule = nyFireDistrictFilingRule(office.jurisdictionKey);
+  const signatures: Computed<SignatureRule> | null =
+    districtRule?.ballotAccess === 'petition_25'
+      ? computed<SignatureRule>(
+          { kind: 'fixed', count: PETITION_SIGNATURE_COUNT },
+          PETITION_RESOLUTION,
+        )
+      : districtRule?.ballotAccess === 'written_name'
+        ? computed<SignatureRule>({ kind: 'none' }, FILE_NAMES)
+        : null;
+  const petitionDue =
+    districtRule?.ballotAccess === 'petition_25' ? computed(closes, closeCitation) : null;
+  const closesTime =
+    districtRule?.closesTime != null
+      ? computed(districtRule.closesTime, NOTICE_REQUIREMENTS)
+      : null;
+
   return [
     {
       track: 'nonpartisan',
       opensOn: openingNotSet(FILE_NAMES, '2026-12-24', [FILE_NAMES.citation]),
       // The day is § 176(7)'s; a day § 25-a moved cites § 25-a.
-      closesOn: computed(closes, closes === unrolled ? FILE_NAMES : EXTENSION),
-      // The section states no hour; a district's notice may (D-330).
-      closesTime: null,
+      closesOn: computed(closes, closeCitation),
+      // The section states no hour; a district's verified annual election notice may (D-330).
+      closesTime,
       petitionOpens: null,
       // A petition of twenty-five voters is the district's own choice by resolution (§ 176(7)).
-      petitionDue: null,
+      petitionDue,
       // New York Town Law § 176(7) requires only a written name filing with no statutory fee.
       fee: computed({ kind: 'none' }, FILE_NAMES),
-      signatures: null,
+      signatures,
       alternatives: [],
       whereToFile: computed(SECRETARY, FILE_NAMES),
       withdrawalDeadline: null,
@@ -232,7 +274,7 @@ export const nySpecialDistrictsPart: StateRulesPart = {
     switch (office.trackSet) {
       case NY_DISTRICT_FIRE:
       case NY_DISTRICT_FIRE_OTHER_DAY:
-        return fireTracks(contestRef, holidays);
+        return fireTracks(office, contestRef, holidays);
       default:
         throw new RangeError(`ny special districts: unknown track set ${office.trackSet}`);
     }

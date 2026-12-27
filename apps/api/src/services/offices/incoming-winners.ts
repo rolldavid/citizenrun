@@ -1,7 +1,9 @@
+import { shortTermSeatSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   daysUntil,
   displayPersonName,
+  nameKey,
   parseSafeUrl,
   sendableAddress,
   SOURCE_URL_MAX,
@@ -25,6 +27,9 @@ import type { PersonNames } from './winner-names.ts';
 export const INCOMING_WINNER_DAYS = 100;
 
 export type IncomingWinners = NonNullable<OfficeDetail['incomingWinners']>;
+
+/** The winners of one day, with the page that names them. */
+type DayWinners = Omit<IncomingWinners, 'earlier'>;
 
 /** The office's newest certified general as stored, with what else is on file since. */
 export type IncomingResult = {
@@ -95,7 +100,7 @@ export function incomingWinnersOf(input: {
   nicknames: NicknamePairs;
   timezone: string | null;
   now: Date;
-}): IncomingWinners | null {
+}): DayWinners | null {
   const { result } = input;
   if (
     result === null ||
@@ -135,9 +140,99 @@ export function incomingWinnersOf(input: {
   };
 }
 
-/** SQL: whether a result is of an unexpired term, as its key says. */
-function unexpiredSql(key: SQL): SQL {
-  return sql`${key} ~* '\\munexpired\\M'`;
+/**
+ * The certified results of one day as one: a board that filled two seats in contests of their own has
+ * the winners of both, each once. Votes are of one contest and are never added up. Null where the
+ * contests differ in the first day or in the source, which one line cannot say of all of them.
+ */
+export function oneDayOf(rows: readonly IncomingResult[]): IncomingResult | null {
+  const [first, ...rest] = rows;
+  if (first === undefined || rest.length === 0) {
+    return first ?? null;
+  }
+  const same = rest.every(
+    (row) =>
+      row.takesOfficeOn === first.takesOfficeOn &&
+      row.takesOfficeBasis === first.takesOfficeBasis &&
+      row.sourceUrl === first.sourceUrl,
+  );
+  if (!same) {
+    return null;
+  }
+  const winners = new Map<string, NonNullable<IncomingResult['candidates']>[number]>();
+  for (const candidate of rows.flatMap((row) => row.candidates ?? [])) {
+    const key = nameKey(candidate.name, null) ?? candidate.name;
+    if (candidate.winner && !winners.has(key)) {
+      winners.set(key, candidate);
+    }
+  }
+  // The line is as old as the oldest reading it rests on.
+  const checked = rows.map((row) => row.checkedAt);
+  return {
+    ...first,
+    totalVotes: null,
+    winnerVotes: null,
+    candidates: [...winners.values()],
+    checkedAt: checked.includes(null)
+      ? null
+      : checked.reduce((a, b) => (a !== null && b !== null && b < a ? b : a)),
+    runoffCounted: rows.some((row) => row.runoffCounted),
+    runoffDue: rows.some((row) => row.runoffDue),
+  };
+}
+
+/** A certified result of the office's newest regular vote: of the general, or of a runoff of it. */
+type VoteRow = IncomingResult & { sourceKey: string; seat: string | null };
+
+/**
+ * The newest regular vote day by day, the newest first, without the contests whose runoff is still
+ * open: a seat of a board can be won in the general and another in a runoff weeks later, on another
+ * page. Null when the vote has more winners than the office has seats.
+ */
+function daysOf(
+  rows: readonly VoteRow[],
+  office: Pick<OfficeSummary, 'seats' | 'seatsKnown'>,
+): IncomingResult[] | null {
+  // An election on file names no seat, so a runoff can be of any: a contest of one seat is settled
+  // by a majority of its own votes.
+  const settled = rows.filter(
+    (row) =>
+      !row.runoffCounted &&
+      (!row.runoffDue ||
+        (row.seat === null
+          ? wonByMajority(row, office.seats, office.seatsKnown)
+          : wonByMajority(row, 1, true))),
+  );
+  const winners = settled.flatMap((row) =>
+    (row.candidates ?? [])
+      .filter(({ winner }) => winner)
+      .map(({ name }) => nameKey(name, null) ?? name),
+  );
+  if (new Set(winners).size > office.seats) {
+    return null;
+  }
+  const days = new Map<string, IncomingResult[]>();
+  for (const row of settled) {
+    days.set(row.electionDate, [
+      ...(days.get(row.electionDate) ?? []),
+      { ...row, runoffDue: false },
+    ]);
+  }
+  return [...days.values()].flatMap((day) => oneDayOf(day) ?? []);
+}
+
+/** SQL: whether a winner of the result `r` stands in the result `s` too, whatever its seat is called. */
+function winnerStandsInSql(r: SQL, s: SQL): SQL {
+  const people = (of: SQL): SQL =>
+    sql`jsonb_array_elements(case when jsonb_typeof(${of}.candidates) = 'array' then ${of}.candidates else '[]' end)`;
+  return sql`exists (select 1 from ${people(r)} won, ${people(s)} stood
+                     where won -> 'winner' = 'true'::jsonb
+                       and os_name_key(won ->> 'name', null) = os_name_key(stood ->> 'name', null))`;
+}
+
+/** SQL: whether the result `r` is of an unexpired term, as its key says. */
+function unexpiredSql(r: SQL): SQL {
+  return sql`(${r}.source_key ~* '\\munexpired\\M' or ${shortTermSeatSql(r)})`;
 }
 
 /** SQL: whether a general of the office was held, or is due, after the result `r` and before a day. */
@@ -222,10 +317,20 @@ export async function loadIncomingWinners(
     return null;
   }
   // A runoff belongs to this general unless another general lies between them. A retired election
-  // counts: a load that no longer names a runoff does not say who won it.
+  // counts: a load that no longer names a runoff does not say who won it. A runoff of one seat leaves
+  // the other seats' winners as they are; one without a seat can be of any.
   // index: offices_pkey; results_contest_key (office prefix, backward), elections_contest_key
-  const [row] = await db.execute<IncomingResult & { sourceKey: string }>(
-    sql`select o.source_key as "sourceKey",
+  const rows = await db.execute<VoteRow>(
+    sql`with newest as (
+          select r.election_date, r.kind
+          from results r
+          where r.office_id = ${office.id}::uuid and r.certified and r.party is null
+            and r.kind in ('general', 'general_runoff')
+            and not ${unexpiredSql(sql`r`)}
+          order by r.election_date desc, r.kind desc
+          limit 1)
+        select o.source_key as "sourceKey",
+               r.seat,
                r.election_date::text as "electionDate",
                r.takes_office_on::text as "takesOfficeOn",
                r.takes_office_basis as "takesOfficeBasis",
@@ -237,6 +342,8 @@ export async function loadIncomingWinners(
                exists (select 1 from results s
                        where s.office_id = r.office_id and s.kind = 'general_runoff'
                          and s.election_date > r.election_date
+                         and (s.seat is null or r.seat is null or s.seat = r.seat
+                              or ${winnerStandsInSql(sql`r`, sql`s`)})
                          and not ${generalBetweenSql(sql`s.election_date`)}) as "runoffCounted",
                exists (select 1 from elections e
                        where e.office_id = r.office_id and e.kind = 'general_runoff'
@@ -245,26 +352,37 @@ export async function loadIncomingWinners(
                (select max(s.election_date)::text from results s
                 where s.office_id = r.office_id and s.certified
                   and s.election_date > r.election_date
-                  and (s.kind = 'special' or ${unexpiredSql(sql`s.source_key`)})) as "specialOn"
-        from results r
+                  and (s.kind = 'special' or ${unexpiredSql(sql`s`)})) as "specialOn"
+        from newest
+        join results r on (r.election_date = newest.election_date and r.kind = newest.kind)
+                       or (newest.kind = 'general_runoff' and r.kind in ('general', 'general_runoff')
+                           and r.seat is not null and r.election_date < newest.election_date
+                           and not ${generalBetweenSql(sql`newest.election_date`)})
         join offices o on o.id = r.office_id and o.retired_at is null
         where r.office_id = ${office.id}::uuid and r.certified and r.party is null
-          and r.kind in ('general', 'general_runoff')
-          and not ${unexpiredSql(sql`r.source_key`)}
-        order by r.election_date desc, r.kind desc
-        limit 1`,
+          and not ${unexpiredSql(sql`r`)}
+        order by r.election_date desc, length(r.seat) nulls first, r.seat`,
     'objects',
   );
-  const read = {
-    result: row ?? null,
-    seats: office.seats,
-    seatsKnown: office.seatsKnown,
-    timezone,
-    now,
-  };
-  const unmatched = incomingWinnersOf({ ...read, others: [], nicknames: new Set() });
+  const [row] = rows;
+  const days = daysOf(rows, office) ?? [];
+  const announced = (others: readonly PersonNames[], nicknames: NicknamePairs): DayWinners[] =>
+    days.flatMap(
+      (result) =>
+        incomingWinnersOf({
+          result,
+          seats: office.seats,
+          seatsKnown: office.seatsKnown,
+          others,
+          nicknames,
+          timezone,
+          now,
+        }) ?? [],
+    );
+  const unmatched = announced([], new Set());
+  const oldest = unmatched.at(-1);
   // Nearly every office stops here, before its holders and the takedowns are read.
-  if (row === undefined || unmatched === null) {
+  if (row === undefined || oldest === undefined) {
     return null;
   }
   const [holders, takenDown] = await Promise.all([
@@ -276,7 +394,7 @@ export async function loadIncomingWinners(
           from officeholders oh
           join people p on p.id = oh.person_id
           where oh.office_id = ${office.id}::uuid
-            and (oh.until is null or oh.until >= ${unmatched.electionDate}::date)`,
+            and (oh.until is null or oh.until >= ${oldest.electionDate}::date)`,
       'objects',
     ),
     takenDownNames(db, row.sourceKey),
@@ -288,6 +406,13 @@ export async function loadIncomingWinners(
   const nicknames =
     others.length === 0
       ? new Set<string>()
-      : await nicknamePairsOf(db, wordsOfNames(unmatched.names, others));
-  return incomingWinnersOf({ ...read, others, nicknames });
+      : await nicknamePairsOf(
+          db,
+          wordsOfNames(
+            unmatched.flatMap(({ names }) => names),
+            others,
+          ),
+        );
+  const [newest, ...earlier] = announced(others, nicknames);
+  return newest === undefined ? null : { ...newest, earlier };
 }

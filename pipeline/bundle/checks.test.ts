@@ -141,6 +141,28 @@ describe('personalDataCheck', () => {
     expect(personalDataCheck(rows).passed).toBe(false);
   });
 
+  it('reads every file the loader scans whole', () => {
+    const pay = { ...payYear('zz-board'), quote: 'Fixture 919-555-0100' };
+    expect(personalDataCheck(rowsWith({ office_pay_years: [pay] })).failures).toEqual({
+      office_pay_years: 1,
+    });
+    const committee = {
+      source_key: 'fixture-committee',
+      state: 'ZZ',
+      chamber: 'upper' as const,
+      name: 'Fixture Committee, PO Box 12',
+      parent_key: null,
+      website: null,
+      source_url: 'https://example.test/pages/9195550100',
+    };
+    expect(personalDataCheck(rowsWith({ legislative_committees: [committee] })).passed).toBe(false);
+    expect(
+      personalDataCheck(
+        rowsWith({ legislative_committees: [{ ...committee, name: 'Fixture Committee' }] }),
+      ).passed,
+    ).toBe(true);
+  });
+
   it('passes where_to_file text with an address', () => {
     const check = personalDataCheck(sound());
     expect(check).toEqual({ name: 'personal_data', passed: true, detail: 'matches=0' });
@@ -743,6 +765,38 @@ describe('updateSlugRegistries', () => {
     expect(check.clashes).toBeUndefined();
     expect(JSON.stringify(failureCounts(['slug_unique'], [check]))).not.toContain('fixture');
     expect(clashesToLeaveOut(check)).toEqual([]);
+  });
+
+  it('skips loading the published full bundle when no unregistered office claims a held slug', async () => {
+    const bucket = createMemoryBucket();
+    await saveSlugRegistry(bucket, 'offices', new Map([['office:1', 'wa-seattle-mayor']]));
+    let pointerReads = 0;
+    const origReadIndexFile = bucket.readIndexFile.bind(bucket);
+    bucket.readIndexFile = (key, schema) => {
+      if (key.includes('full')) pointerReads += 1;
+      return origReadIndexFile(key, schema);
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-27T00:00:00.000Z'),
+      runId: 'test-slug-no-claims',
+    });
+    const refs = new Map([
+      [
+        'wa-seattle-mayor',
+        officeRef('wa-seattle-mayor', {
+          identity: 'office:1',
+          jurisdiction_key: 'census:1',
+          jurisdiction_kind: 'city',
+          district_key: 'tiger:place:5363000',
+          office_type_id: 'mayor',
+        }),
+      ],
+    ]);
+    const check = await updateSlugRegistries(ctx, refs, [], true);
+    expect(check).toMatchObject({ passed: true, detail: 'collisions=0' });
+    expect(pointerReads).toBe(0);
   });
 });
 

@@ -1,14 +1,43 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../env.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { loadFundingFiles } from '../lib/data-files.ts';
+import type { FundingFiles } from '../lib/data-files.ts';
+import { TestClock, makeFetcher, robotsAnswer } from '../lib/fetch/test-fakes.ts';
+import type { Handler } from '../lib/fetch/test-fakes.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { createRunContext, readStageRows, runStage } from '../lib/runner.ts';
+import type { StageId, StageModule } from '../lib/runner.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import type { IndivStreamResult } from '../sources/fec/indiv-stream.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  CONDUITS_READER_VERSION,
+  ConduitRunReportSchema,
+  ConduitsStateSchema,
+  MONEY_CONDUITS_STAGE,
+  OrgPairRowSchema,
+  Pair15eRowSchema,
   conduitsFromStream,
   excludedFromConduits,
   line23GapPasses,
+  moneyConduitsStage,
   platformCandidates,
   readList,
+  runMoneyConduits,
   weeklyConduitTests,
 } from './conduits.ts';
-import type { CmRow, CommitteeSummaryRow, CommitteeTxnRow } from './types.ts';
+import { PlatformCampaignsSchema, PlatformTotalSchema, platformFiles } from './platforms.ts';
+import type {
+  BDonorEntity,
+  BFinanceFilerLink,
+  CmRow,
+  CommitteeSummaryRow,
+  CommitteeTxnRow,
+} from './types.ts';
 
 // Made-up committee ids of the C99999xxx range; no real committee.
 const CYCLE = 2026;
@@ -322,5 +351,567 @@ describe('which conduits are read', () => {
         basis: ['recipient_15e', 'bulk_earmark_text', 'line23_gap'],
       },
     ]);
+  });
+});
+
+const CONDUIT_TEST_ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'fixture',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture',
+  DATA_SECRET_ACCESS_KEY: 'fixture',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'error',
+  PIPELINE_RUN_ID: null,
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
+
+const URL_24 = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24.zip';
+const URL_24_INSERT = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_insert.zip';
+const URL_24_DELETE = 'https://www.fec.gov/files/bulk-downloads/2024/indiv24_delete.zip';
+const URL_26 = 'https://www.fec.gov/files/bulk-downloads/2026/indiv26.zip';
+const SYNTHETIC_INDIV = readFileSync(
+  join(import.meta.dirname, '__fixtures__', 'conduits', 'zz-indiv-synthetic.txt'),
+);
+
+function fixtureStage(
+  id: StageId,
+  files: Readonly<Record<string, readonly object[]>>,
+): StageModule {
+  return {
+    id,
+    milestone: 14,
+    blockingChecks: [],
+    states: () => Promise.resolve(['US']),
+    async run(_ctx, _state, opts) {
+      const written = [];
+      for (const [name, rows] of Object.entries(files)) {
+        written.push(await opts.out.writeRows(name, rows as Record<string, unknown>[]));
+      }
+      return { files: written, checks: [], datasets: {} };
+    },
+  };
+}
+
+function testFundingFiles(cycles: readonly number[] = [2024, 2026]): FundingFiles {
+  const base = loadFundingFiles(repoRoot());
+  return {
+    ...base,
+    scopes: base.scopes.map((scope) =>
+      scope.scope === 'federal' ? { ...scope, cycles: [...cycles] } : scope,
+    ),
+    platforms: [],
+  };
+}
+
+function testLink(cycle: number, committeeId: string, candidateId: string): BFinanceFilerLink {
+  return {
+    source_key: `bioguide:Z000001|${committeeId}|${String(cycle)}`,
+    person_key: 'bioguide:Z000001',
+    scope: 'federal',
+    cycle,
+    filer_kind: 'fec_committee',
+    fec_candidate_id: candidateId,
+    fec_committee_id: committeeId,
+    state_filer_id: null,
+    committee_name: 'FIXTURE CAMPAIGN',
+    fec_committee_type: candidateId.startsWith('H') ? 'H' : 'S',
+    fec_designation: 'P',
+    link_kind: 'campaign',
+    campaign_group: candidateId.startsWith('H') ? 'house' : 'senate_2026',
+    method: 'congress_legislators',
+    reviewed_on: null,
+    checked_at: '2026-12-04T12:00:00.000Z',
+  };
+}
+
+describe('money-conduits closed-cycle reuse', () => {
+  const zip24 = storedZip([{ name: 'itcont.txt', data: SYNTHETIC_INDIV }]);
+  const zip26 = storedZip([{ name: 'itcont.txt', data: SYNTHETIC_INDIV }]);
+
+  async function makeCtx(
+    bucket: ReturnType<typeof createMemoryBucket>,
+    nowIso: string,
+    runId: string,
+    handler: Handler,
+  ) {
+    const { log } = captureLogger();
+    const made = await makeFetcher({
+      bucket,
+      log,
+      clock: new TestClock(nowIso),
+      handler: (req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        return handler(req, url);
+      },
+    });
+    const ctx = createRunContext({
+      env: { ...CONDUIT_TEST_ENV, PIPELINE_RUN_ID: runId },
+      now: new Date(nowIso),
+      bucket,
+      fetcher: made.fetcher,
+      log,
+    });
+    return { ctx, requests: () => made.transport.pages().map((req) => `${req.method} ${req.url}`) };
+  }
+
+  async function seedBulkAndLinks(
+    bucket: ReturnType<typeof createMemoryBucket>,
+    cycles: readonly number[],
+  ) {
+    const { ctx } = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'seed-1', () => ({
+      status: 404,
+    }));
+    const cmFiles: Record<string, CmRow[]> = {};
+    for (const cycle of cycles) {
+      cmFiles[`fec_cm_${String(cycle)}`] = [
+        { ...cmRow('C00303305', 'H'), cycle, designation: 'P' },
+        { ...cmRow('C00369033', 'S'), cycle, designation: 'P' },
+        { ...cmRow('C00363770', 'Q'), cycle },
+        { ...cmRow('C00843003', 'V'), cycle },
+      ];
+    }
+    await runStage(fixtureStage('s07-money-bulk', cmFiles), ctx, ['US'], { dryRun: false });
+    await runStage(
+      fixtureStage('s07-money-links', {
+        links: cycles.flatMap((cycle) => [
+          testLink(cycle, 'C00303305', 'H2TX03126'),
+          testLink(cycle, 'C00369033', 'S2TX00106'),
+        ]),
+      }),
+      ctx,
+      ['US'],
+      { dryRun: false },
+    );
+  }
+
+  function stageFor(
+    files: FundingFiles,
+    extra: { force?: boolean; readerVersion?: number } = {},
+  ): StageModule {
+    return {
+      ...moneyConduitsStage,
+      run: (ctx, _state, opts) => runMoneyConduits(ctx, opts, { files, ...extra }),
+    };
+  }
+
+  it('reuses prior per-cycle conduit and platform files for an unchanged closed cycle without re-streaming indiv<yy>.zip', async () => {
+    const bucket = createMemoryBucket();
+    await seedBulkAndLinks(bucket, [2024, 2026]);
+    const files = testFundingFiles([2024, 2026]);
+
+    // First run streams both 2024 (closed) and 2026 (open).
+    const first = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'run-1', (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: {
+            'content-type': 'application/zip',
+            'content-length': String(zip24.byteLength),
+          },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      if (url.href === URL_26) {
+        return {
+          status: 200,
+          headers: {
+            'content-type': 'application/zip',
+            'content-length': String(zip26.byteLength),
+          },
+          ...(req.method === 'HEAD' ? {} : { body: zip26 }),
+        };
+      }
+      return { status: 404 };
+    });
+    expect((await runStage(stageFor(files), first.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(first.requests()).toEqual([`GET ${URL_24}`, `GET ${URL_26}`]);
+
+    // Second run on a later date: 2024 change zips are empty (<= 192 bytes) and size matches -> reuse!
+    // 2026 is the open current cycle -> streams as usual.
+    const second = await makeCtx(bucket, '2026-12-11T12:00:00.000Z', 'run-2', (req, url) => {
+      if (url.href === URL_24 && req.method === 'HEAD') {
+        return {
+          status: 200,
+          headers: {
+            'content-length': String(zip24.byteLength),
+            'last-modified': 'Fri, 11 Dec 2026 06:00:00 GMT',
+          },
+        };
+      }
+      if (url.href === URL_24_INSERT || url.href === URL_24_DELETE) {
+        return { status: 200, headers: { 'content-length': '128' } };
+      }
+      if (url.href === URL_26) {
+        return {
+          status: 200,
+          headers: {
+            'content-type': 'application/zip',
+            'content-length': String(zip26.byteLength),
+          },
+          ...(req.method === 'HEAD' ? {} : { body: zip26 }),
+        };
+      }
+      return { status: 404 };
+    });
+    expect((await runStage(stageFor(files), second.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(second.requests()).toEqual([
+      `HEAD ${URL_24}`,
+      `HEAD ${URL_24_INSERT}`,
+      `HEAD ${URL_24_DELETE}`,
+      `GET ${URL_26}`,
+    ]);
+
+    // Verify carried-forward 2024 stage files, state, and run report remain intact.
+    const pairs24: unknown[] = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'pairs_15e_2024',
+      Pair15eRowSchema,
+    )) {
+      pairs24.push(row);
+    }
+    expect(pairs24).toEqual([
+      { recipient: 'C00303305', conduit: 'C00363770', cents: 100_000, rows: 1 },
+      { recipient: 'C00369033', conduit: 'C00363770', cents: 75_000, rows: 2 },
+    ]);
+    const totals24: unknown[] = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      platformFiles(2024).totals,
+      PlatformTotalSchema,
+    )) {
+      totals24.push(row);
+    }
+    expect(totals24).toEqual([]);
+    expect(
+      await bucket.getJson(
+        bucketKeys.stageOut(MONEY_CONDUITS_STAGE, 'US', platformFiles(2024).campaigns),
+        PlatformCampaignsSchema,
+      ),
+    ).toEqual({ version: 1, cycle: 2024, covered_campaigns: [] });
+
+    const state = await bucket.getJson(
+      bucketKeys.fundingStateKey('conduits.json'),
+      ConduitsStateSchema,
+    );
+    expect(state?.streamed_at).toEqual({
+      '2024': '2026-12-04T12:00:00.000Z',
+      '2026': '2026-12-11T12:00:00.000Z',
+    });
+    expect(state?.conduits).toEqual([
+      {
+        committeeId: 'C00363770',
+        cycle: 2024,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 175_000,
+        read: true,
+      },
+      {
+        committeeId: 'C00363770',
+        cycle: 2026,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 175_000,
+        read: true,
+      },
+    ]);
+
+    const reports = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'run_report',
+      ConduitRunReportSchema,
+    )) {
+      reports.push(row);
+    }
+    expect(reports[0]?.cycles.map((c) => [c.cycle, c.lines, c.conduits])).toEqual([
+      [2024, 17, 1],
+      [2026, 17, 1],
+    ]);
+  });
+
+  it('re-streams a closed cycle when change zip exceeds 192 bytes or rule inputs change', async () => {
+    const bucket = createMemoryBucket();
+    await seedBulkAndLinks(bucket, [2024]);
+    const files = testFundingFiles([2024]);
+
+    const first = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'run-1', (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: { 'content-length': String(zip24.byteLength) },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      return { status: 404 };
+    });
+    expect((await runStage(stageFor(files), first.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+
+    // Non-empty insert zip (> 192 bytes) forces full re-stream.
+    const changed = await makeCtx(bucket, '2026-12-11T12:00:00.000Z', 'run-2', (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: { 'content-length': String(zip24.byteLength) },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      if (url.href === URL_24_INSERT) return { status: 200, headers: { 'content-length': '256' } };
+      if (url.href === URL_24_DELETE) return { status: 200, headers: { 'content-length': '128' } };
+      return { status: 404 };
+    });
+    expect((await runStage(stageFor(files), changed.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(changed.requests()).toEqual([
+      `HEAD ${URL_24}`,
+      `HEAD ${URL_24_INSERT}`,
+      `HEAD ${URL_24_DELETE}`,
+      `GET ${URL_24}`,
+    ]);
+
+    // Adding a listed platform changes the rule version and forces re-stream without even HEADing change zips.
+    const withPlatform: FundingFiles = {
+      ...files,
+      platforms: [
+        {
+          entity: 'fec:C99999801',
+          basis: 'own_words',
+          cycle: null,
+          recipient_count: null,
+          quote: 'Fixture payment platform committee registration.',
+          quote_url: 'https://www.fec.gov/data/committee/C99999801/',
+          read_on: '2026-12-04',
+          saved_copy_sha256: null,
+          decided_on: '2026-12-04',
+        },
+      ],
+    };
+    const ruleChanged = await makeCtx(bucket, '2026-12-12T12:00:00.000Z', 'run-3', (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: { 'content-length': String(zip24.byteLength) },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      if (url.href === URL_24_INSERT || url.href === URL_24_DELETE) {
+        return { status: 200, headers: { 'content-length': '128' } };
+      }
+      return { status: 404 };
+    });
+    expect(
+      (await runStage(stageFor(withPlatform), ruleChanged.ctx, ['US'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect(ruleChanged.requests()).toEqual([`GET ${URL_24}`]);
+  });
+
+  it('keeps closed cycles cached when a new major committee or link appears, recomputing conduits from stored pairs, and re-streams on readerVersion bump or --force', async () => {
+    const bucket = createMemoryBucket();
+    // Seed 2024 with ONLY C00369033 linked initially (recipientSideCents = 75_000 -> read: false).
+    // Also mark C00843003 as a regular PAC (type Q) rather than a super PAC to verify org_pairs
+    // are stored for every committee regardless of ruleM.
+    const seed = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'seed-1', () => ({
+      status: 404,
+    }));
+    await runStage(
+      fixtureStage('s07-money-bulk', {
+        fec_cm_2024: [
+          { ...cmRow('C00303305', 'H'), cycle: 2024, designation: 'P' },
+          { ...cmRow('C00369033', 'S'), cycle: 2024, designation: 'P' },
+          { ...cmRow('C00363770', 'Q'), cycle: 2024 },
+          { ...cmRow('C00843003', 'Q'), cycle: 2024 },
+        ],
+      }),
+      seed.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    await runStage(
+      fixtureStage('s07-money-links', {
+        links: [testLink(2024, 'C00369033', 'S2TX00106')],
+      }),
+      seed.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    const files = testFundingFiles([2024]);
+
+    const serve2024: Handler = (req, url) => {
+      if (url.href === URL_24) {
+        return {
+          status: 200,
+          headers: { 'content-length': String(zip24.byteLength) },
+          ...(req.method === 'HEAD' ? {} : { body: zip24 }),
+        };
+      }
+      if (url.href === URL_24_INSERT || url.href === URL_24_DELETE) {
+        return { status: 200, headers: { 'content-length': '128' } };
+      }
+      return { status: 404 };
+    };
+
+    // Run 1: streams 2024, stores org_pairs for non-super-PAC C00843003, conduit read=false (75_000).
+    const first = await makeCtx(bucket, '2026-12-04T12:00:00.000Z', 'run-1', serve2024);
+    expect((await runStage(stageFor(files), first.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(first.requests()).toEqual([`GET ${URL_24}`]);
+
+    const orgPairs = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'org_pairs_2024',
+      OrgPairRowSchema,
+    )) {
+      orgPairs.push(row);
+    }
+    expect(orgPairs).toEqual([
+      { recipient: 'C00843003', orgName: 'FIXTURE CIVIC ORG', cents: 1_500_000 },
+    ]);
+    const state1 = await bucket.getJson(
+      bucketKeys.fundingStateKey('conduits.json'),
+      ConduitsStateSchema,
+    );
+    expect(state1?.conduits).toEqual([
+      {
+        committeeId: 'C00363770',
+        cycle: 2024,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 75_000,
+        read: false,
+      },
+    ]);
+
+    // Add a new major committee in s07-funding and a new link (C00303305 -> +100_000) in s07-money-links.
+    const majorEntity: BDonorEntity = {
+      source_key: 'fec:C00843003',
+      entity_type: 'fec_committee',
+      scope: 'federal',
+      fec_committee_id: 'C00843003',
+      name_as_filed: 'FIXTURE COMMITTEE',
+      display_name: null,
+      display_name_on: null,
+      fec_committee_type: 'Q',
+      fec_designation: 'U',
+      fec_org_type: null,
+      connected_org_name: null,
+      connected_org_source: null,
+      connected_org_relationship: null,
+      is_lobbyist_registrant: null,
+      is_conduit: false,
+      conduit_basis: null,
+      is_platform: false,
+      platform_basis: null,
+      is_major: true,
+      major_channel: 'direct',
+      major_cycle: 2026,
+      major_amount_cents: 50_000_000,
+      group_key: null,
+      lda_registrant_ids: null,
+      lda_registrant_name: null,
+      lda_issue_codes: null,
+      reviewed_on: null,
+      field_meta: {},
+    };
+    const updateCtx = await makeCtx(bucket, '2026-12-10T12:00:00.000Z', 'seed-2', () => ({
+      status: 404,
+    }));
+    await runStage(
+      fixtureStage('s07-funding', { donor_entities: [majorEntity] }),
+      updateCtx.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    await runStage(
+      fixtureStage('s07-money-links', {
+        links: [testLink(2024, 'C00369033', 'S2TX00106'), testLink(2024, 'C00303305', 'H2TX03126')],
+      }),
+      updateCtx.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+
+    // Run 2: 2024 must NOT re-stream indiv24.zip, yet conduits.json updates to 175_000 & read: true.
+    const second = await makeCtx(bucket, '2026-12-11T12:00:00.000Z', 'run-2', serve2024);
+    expect((await runStage(stageFor(files), second.ctx, ['US'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect(second.requests()).toEqual([
+      `HEAD ${URL_24}`,
+      `HEAD ${URL_24_INSERT}`,
+      `HEAD ${URL_24_DELETE}`,
+    ]);
+    const state2 = await bucket.getJson(
+      bucketKeys.fundingStateKey('conduits.json'),
+      ConduitsStateSchema,
+    );
+    expect(state2?.conduits).toEqual([
+      {
+        committeeId: 'C00363770',
+        cycle: 2024,
+        basis: ['recipient_15e', 'conduit_24t_24i'],
+        recipientSideCents: 175_000,
+        read: true,
+      },
+    ]);
+    const reports2 = [];
+    for await (const row of readStageRows(
+      bucket,
+      MONEY_CONDUITS_STAGE,
+      'US',
+      'run_report',
+      ConduitRunReportSchema,
+    )) {
+      reports2.push(row);
+    }
+    expect(reports2[0]?.cycles[0]?.read).toBe(1);
+
+    // Run 3: raising CONDUITS_READER_VERSION invalidates the fingerprint and forces a re-stream.
+    const bumped = await makeCtx(bucket, '2026-12-12T12:00:00.000Z', 'run-3', serve2024);
+    expect(
+      (
+        await runStage(
+          stageFor(files, { readerVersion: CONDUITS_READER_VERSION + 1 }),
+          bumped.ctx,
+          ['US'],
+          { dryRun: false },
+        )
+      ).exitCode,
+    ).toBe(0);
+    expect(bumped.requests()).toEqual([`GET ${URL_24}`]);
+
+    // Run 4: --force bypasses closed-cycle reuse even when everything matches.
+    const forced = await makeCtx(bucket, '2026-12-13T12:00:00.000Z', 'run-4', serve2024);
+    expect(
+      (
+        await runStage(
+          stageFor(files, { force: true, readerVersion: CONDUITS_READER_VERSION + 1 }),
+          forced.ctx,
+          ['US'],
+          { dryRun: false },
+        )
+      ).exitCode,
+    ).toBe(0);
+    expect(forced.requests()).toEqual([`GET ${URL_24}`]);
   });
 });

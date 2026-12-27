@@ -33,6 +33,9 @@ export const OFFICE_SECTION_ORDER: readonly OfficeSectionId[] = [
   'effort',
 ];
 
+/** What the block of an office won by electoral votes says itself: how each state voted, and what wins it. */
+const SAID_BY_ELECTORAL: readonly OfficeSectionId[] = ['results', 'win'];
+
 /** The lead tiles, strongest first: the page leads with the first two it holds. */
 const LEAD_ORDER: readonly OfficeLeadFact[] = ['pay', 'votes', 'term', 'hours'];
 const LEAD_COUNT = 2;
@@ -153,12 +156,13 @@ function leanSection(office: OfficeDetail): OfficeSection {
 
 /**
  * What it takes to win. A part the API does not show is no gap. The last result and the ballot
- * steps are named by the sections that hold them, so they are not named a second time here.
+ * steps are named by the sections that hold them, so they are not named a second time here. Where
+ * electoral votes win the office, the page says how many, and no count of votes is looked for.
  */
-function winSection(win: WinFacts): OfficeSection {
+function winSection(win: WinFacts, depth: OfficeDepth): OfficeSection {
   const named: Readonly<Record<WinPartKey, OfficeMissingItem | null>> = {
     last_result: null,
-    votes_to_win: 'votesToWin',
+    votes_to_win: depth.electoral === null ? 'votesToWin' : null,
     money: 'campaignMoney',
     record: 'holderRecord',
     ballot: null,
@@ -291,7 +295,7 @@ export function officeSectionsOf(input: {
     filing: filingSection(office, run, now),
     lean: leanSection(office),
     results: resultsSection(office),
-    win: winSection(win),
+    win: winSection(win, depth),
     controls: controlsSection(office),
     budget: budgetSection(office),
     board: boardSection(office),
@@ -302,7 +306,10 @@ export function officeSectionsOf(input: {
     deal: dealPartsOf(office, depth),
     byId,
     empty: OFFICE_SECTION_ORDER.filter(
-      (id) => byId[id].known.length === 0 && byId[id].missing.length > 0,
+      (id) =>
+        byId[id].known.length === 0 &&
+        byId[id].missing.length > 0 &&
+        !(depth.electoral !== null && SAID_BY_ELECTORAL.includes(id)),
     ),
   };
 }

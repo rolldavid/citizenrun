@@ -20,6 +20,7 @@ import type {
   CandidacyView,
   Confidence,
   ContactPointView,
+  ElectionOfficeView,
   ElectionView,
   EndedGovernment,
   FieldMeta,
@@ -158,6 +159,8 @@ export type OfficeDetailInput = {
   incomingWinners: OfficeDetail['incomingWinners'];
   /** loadLastBallot's answer for the office. */
   lastBallot: OfficeDetail['lastBallot'];
+  /** loadPayYears' answer for the office. */
+  payYears: OfficeDetail['payYears'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -177,6 +180,7 @@ export type OfficeDetailInput = {
   financeReports: FinanceReportView[];
   /** loadContactPoints' list of the office; null for a judge or a prosecutor (D-1125). */
   contactPoints: ContactPointView[] | null;
+  electionOffice: ElectionOfficeView | null;
   /**
    * What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d),
    * and today. The row is the office's summary row, whose stored rank columns rankInputs reads.
@@ -441,9 +445,19 @@ export function holderNameProof(
   };
 }
 
+/**
+ * The kinds of office whose number of seats is not to be trusted, everywhere (`coop-board`) or in one
+ * state (`coop-board:TX`): their pages do not count the seats nobody is on file for, so a wrong size
+ * never becomes a sentence about missing names. holders-not-known.sql counts the line by kind.
+ */
+export const HELD_BOARD_SIZES: ReadonlySet<string> = new Set<string>();
+
 /** What decides how many of an office's seats have a holder nobody can name. */
 export type SeatsNotKnownInput = {
-  office: Pick<OfficeSummary, 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'>;
+  office: Pick<
+    OfficeSummary,
+    'officeTypeId' | 'state' | 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'
+  >;
   /** Another office may fill seats of the same body: a holder of this one may be on file there. */
   sharesBody: boolean;
   /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
@@ -456,21 +470,27 @@ export type SeatsNotKnownInput = {
 
 /**
  * How many seats have a holder nobody can name (D-1140): the seats less the holders listed and the
- * vacancies a source states, never below 0. It is counted only where the office is the whole body
- * and its size is known; elsewhere a seat with nobody on file proves nothing, and only the seats
- * whose last holder's term ended too long ago count (D-1111). Whoever is elected and does not sit
- * yet is no holder. 0 once the government has ended.
+ * vacancies a source states, never below 0. It is counted where the number of seats is known and not
+ * held (HELD_BOARD_SIZES), for an office of one seat, also one of a board split over several offices
+ * (D-1153), and for an office that is the whole body. Elsewhere only the seats whose last holder's
+ * term ended too long ago count (D-1111). Whoever is elected and does not sit yet is no holder. 0
+ * once the government has ended.
  */
-export function seatsWithHolderNotKnown(input: SeatsNotKnownInput): number {
+export function seatsWithHolderNotKnown(
+  input: SeatsNotKnownInput,
+  held: ReadonlySet<string> = HELD_BOARD_SIZES,
+): number {
   const { office } = input;
   if (office.endedOn !== null) {
     return 0;
   }
-  // An office of one person is a body of its own, whatever stands beside it.
-  const wholeBody =
-    (office.bodySize ?? office.seats) === office.seats &&
-    (office.bodySize === 1 || !input.sharesBody);
-  if (office.placeholder || !office.seatsKnown || !wholeBody) {
+  // One seat is counted by itself, whatever stands beside it. Of several seats of a split body a
+  // holder may be on file at another of its offices.
+  const countsItsSeats =
+    office.seats === 1 || ((office.bodySize ?? office.seats) === office.seats && !input.sharesBody);
+  const sizeHeld =
+    held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
+  if (office.placeholder || !office.seatsKnown || !countsItsSeats || sizeHeld) {
     return input.termLongOver;
   }
   return Math.max(0, office.seats - input.holders - (input.vacancies ?? 0));
@@ -564,6 +584,7 @@ export function buildOfficeDetail(
     bodyPageUrl,
     contactUrl: contactLink,
     contactPoints: input.contactPoints,
+    electionOffice: input.electionOffice,
     voterInfoUrl: votingPageOf(summary),
     partySelection: row.partySelection,
     eligibility:
@@ -614,6 +635,7 @@ export function buildOfficeDetail(
     incomingWinners: input.incomingWinners,
     // Of an ended government its results stay, not a ballot still waiting for one (D-1111).
     lastBallot: summary.endedOn === null ? input.lastBallot : null,
+    payYears: input.payYears,
     // The last holders of an ended government control nothing (D-1111).
     boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({

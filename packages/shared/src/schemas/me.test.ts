@@ -1051,6 +1051,8 @@ describe('notification settings', () => {
       'new_registration',
       'new_vote',
       'new_money',
+      'result_certified',
+      'holder_changed',
       'deadline_reminder',
       'deadline_changed',
       'claim_decision',
@@ -1058,7 +1060,7 @@ describe('notification settings', () => {
       'account_notice',
       'message',
     ]);
-    expect(SettableNotificationTypeSchema.options).toHaveLength(19);
+    expect(SettableNotificationTypeSchema.options).toHaveLength(21);
     expect([...EMAIL_CHANNEL_TYPES]).toEqual([
       'deadline_reminder',
       'deadline_changed',
@@ -1081,8 +1083,14 @@ describe('notification settings', () => {
     expect(NotificationSettingsSchema.safeParse({ items }).success).toBe(false);
   });
 
-  it('the record and money types take push only', () => {
-    for (const type of ['new_registration', 'new_vote', 'new_money'] as const) {
+  it('the news of offices takes push only', () => {
+    for (const type of [
+      'new_registration',
+      'new_vote',
+      'new_money',
+      'result_certified',
+      'holder_changed',
+    ] as const) {
       expect(
         UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type, push: false }] }).success,
         type,

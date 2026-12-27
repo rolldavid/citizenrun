@@ -22,9 +22,9 @@ import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
 import {
   cleanHolderName,
+  disqualifiedHolderQuoteReason,
   holderDetailColumns,
   holderDetails,
-  isDisqualifiedHolderQuote,
 } from '../extract/holder-details.ts';
 import { fileGroups } from '../extract/parallel-files.ts';
 import { readLocalFindings } from '../extract/local-findings-file.ts';
@@ -445,8 +445,19 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
           }
           const office = input.offices.get(ref.key);
           const seats = office?.seats ?? null;
-          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats, office?.office_type_id)) {
+          const disqualifiedWord = disqualifiedHolderQuoteReason(
+            item.quote,
+            cleaned,
+            seats,
+            office?.office_type_id,
+            office?.title,
+          );
+          if (disqualifiedWord !== null) {
             bump(counts, 'holder_quote_disqualified');
+            bump(
+              counts,
+              `holder_quote_disqualified:${office?.office_type_id ?? 'unknown'}:${disqualifiedWord}`,
+            );
             continue;
           }
           const rawDetails = holderDetailColumns(details, refId, item.value);

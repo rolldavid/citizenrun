@@ -5,6 +5,11 @@ export function newId(): string {
   return v7();
 }
 
+/** The time a version 7 uuid was made at, in milliseconds: its first 48 bits. */
+export function idTime(id: string): number {
+  return parseInt(id.replaceAll('-', '').slice(0, 12), 16);
+}
+
 /**
  * The smallest version 7 uuid of the millisecond of `at` (the uuid floor), which turns "rows since
  * this time" into a primary-key range. Throws RangeError for an invalid date or a time before 1970.

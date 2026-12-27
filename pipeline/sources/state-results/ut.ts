@@ -1,16 +1,15 @@
 // Utah's statewide and county-level official election results (`ut-ltgov-results`): the Office of
 // the Lieutenant Governor's Enhanced Voting portal (`electionresults.utah.gov`). The jurisdiction
 // endpoint lists each election with its date and public slug; each election's `/data` endpoint
-// returns the official statewide payload, `isOfficialResults`, and `mediaExportPath`, which points
-// to the full `/cdn/results/<mediaExportPath>` export containing all 29 counties' `localResults[]`
-// (county, municipal, school board, and special district contests with candidate party labels).
+// returns the statewide payload and `mediaExportPath`, which points to the full
+// `/cdn/results/<mediaExportPath>` export containing all 29 counties' `localResults[]` (county,
+// municipal, school board, and special district contests). Because the Enhanced Voting export lacks
+// a reliable official-certification flag, official status is taken from the Lieutenant Governor's
+// canvass certification pages on `vote.utah.gov`.
+import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import {
-  DATA_MAX_BYTES,
-  parseEnhancedVotingData,
-  parseEnhancedVotingElection,
-} from '../enhanced-voting.ts';
+import { DATA_MAX_BYTES, parseEnhancedVotingData } from '../enhanced-voting.ts';
 import { EXPORT_MAX_BYTES, ExportSidecarSchema, downloadExport } from './store.ts';
 import {
   ContestAccumulator,
@@ -32,6 +31,80 @@ const CLIENT = 'Utah';
 const HISTORY_FROM = '2018-01-01';
 
 export const UT_JURISDICTION_URL = `${HOST_URL}/results/public/api/jurisdictions/${CLIENT}`;
+
+/** Default certified heading text on Utah statewide canvass pages (`vote.utah.gov`). */
+export const UT_CERTIFIED_LABEL = 'Official Canvass';
+
+/** Certified heading text on Utah municipal county-canvass certification pages (`vote.utah.gov`). */
+export const UT_MUNICIPAL_CANVASS_LABEL = 'Canvass Certifications';
+
+/** Verified state canvass certification pages on `vote.utah.gov`, keyed by election date. */
+export const UT_CANVASS_PAGES: Readonly<Record<string, string>> = Object.freeze({
+  '2025-11-04':
+    'https://vote.utah.gov/county-canvass-certifications-and-results-2025-municipal-general-election/',
+});
+
+/** All 29 Utah counties, used to recognize signed county canvass links on state canvass pages. */
+export const UT_COUNTIES: readonly string[] = Object.freeze([
+  'Beaver',
+  'Box Elder',
+  'Cache',
+  'Carbon',
+  'Daggett',
+  'Davis',
+  'Duchesne',
+  'Emery',
+  'Garfield',
+  'Grand',
+  'Iron',
+  'Juab',
+  'Kane',
+  'Millard',
+  'Morgan',
+  'Piute',
+  'Rich',
+  'Salt Lake',
+  'San Juan',
+  'Sanpete',
+  'Sevier',
+  'Summit',
+  'Tooele',
+  'Uintah',
+  'Utah',
+  'Wasatch',
+  'Washington',
+  'Wayne',
+  'Weber',
+]);
+
+/** Returns the state canvass page URL for a Utah election date when one is recorded, else null. */
+export function utCanvassPageUrl(date: string): string | null {
+  return UT_CANVASS_PAGES[date] ?? null;
+}
+
+/**
+ * Extracts the set of certified county names (`"<Name> County"`) that have a signed canvass PDF
+ * link on a `vote.utah.gov` county canvass certification page.
+ */
+export function parseUtCanvassCounties(html: string): ReadonlySet<string> {
+  const $ = load(html);
+  const certified = new Set<string>();
+  $('a[href]').each((_, anchor) => {
+    const href = ($(anchor).attr('href') ?? '').trim();
+    if (!/\.pdf(?:[?#].*)?$/iu.test(href)) return;
+    const text = $(anchor).text().replace(/\s+/gu, ' ').trim();
+    const combined = `${text} ${decodeURIComponent(href).replace(/[_-]+/gu, ' ')}`;
+    for (const county of UT_COUNTIES) {
+      const escaped = county.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+      if (
+        new RegExp(`(?:^|[^A-Za-z])${escaped}(?:\\s+county)?(?:$|[^A-Za-z])`, 'iu').test(combined)
+      ) {
+        certified.add(`${county} County`);
+      }
+    }
+  });
+  return certified;
+}
 
 /** Cities spanning multiple Utah counties whose localResults tallies must be summed together. */
 export const UT_MULTI_COUNTY_CITIES: ReadonlySet<string> = new Set([
@@ -88,12 +161,19 @@ const ExportBallotItemSchema = z.object({
     .optional(),
 });
 
+const ExportResultsContainerSchema = z.union([
+  z.array(ExportBallotItemSchema),
+  z.object({
+    ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
+  }),
+]);
+
 const ExportLocalResultSchema = z.object({
   name: FlexibleTextSchema,
   countyName: z.string().nullable().optional(),
   localityName: z.string().nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
 });
 
 const FullExportSchema = z.object({
@@ -107,10 +187,22 @@ const FullExportSchema = z.object({
     })
     .nullable()
     .optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
   localResults: z.array(ExportLocalResultSchema).nullable().optional(),
 });
+
+type ExportBallotItem = z.infer<typeof ExportBallotItemSchema>;
+
+function extractExportItems(
+  ballotItems: readonly ExportBallotItem[] | null | undefined,
+  results: z.infer<typeof ExportResultsContainerSchema> | null | undefined,
+): readonly ExportBallotItem[] {
+  if (ballotItems !== null && ballotItems !== undefined) return ballotItems;
+  if (results === null || results === undefined) return [];
+  if (Array.isArray(results)) return results;
+  return results.ballotItems ?? [];
+}
 
 export type UtElection = {
   readonly id: string;
@@ -204,10 +296,21 @@ export function selectUtElection(
 /** Leading party prefix Utah writes on partisan primary contests (`Republican For US Senate`). */
 const UT_PRIMARY_PARTY_PREFIX =
   /^(Republican|Democratic|Libertarian|Constitution|Green|United Utah|Independent American)\s+For\s+/iu;
+/** Leading `NONPARTISAN` prefix/word Utah writes on some contest titles (meaning no party, never changing office partianship). */
+const UT_NONPARTISAN_TITLE_PREFIX = /^non[- ]?partisan(?:\s+for|\s*[-–—:]|\s)+/iu;
+/** Party cell values that mean no party in Utah's state export (not an office-level nonpartisan classification). */
+const UT_NONPARTISAN_PARTY_LABEL = /^non[- ]?partisan$/iu;
 const PRIMARY_LABEL = /\bprimary\b/iu;
 const YES_NO_CHOICE = /^(?:yes|no|for|against|approve|reject|retain|do not retain)$/iu;
-const QUESTION_CONTEST_TYPE =
-  /\b(?:question|measure|referendum|proposition|amendment|retention)\b/iu;
+const QUESTION_CONTEST_TYPE = /\b(?:question|measure|referendum|proposition|amendment)\b/iu;
+const BALLOT_MEASURE_TITLE =
+  /\b(?:amendment|proposition|prop\.?\s*\d|measure|referendum|question|bond|tax|levy|charter|incorporat\w*|annex\w*|recall|initiative|ordinance|resolution|local\s+option|opinion\s+question)\b/iu;
+const NON_JUDICIAL_OFFICE_TITLE =
+  /\b(?:attorney|commission(?:er)?|council|mayor|sheriff|clerk|auditor|recorder|treasurer|assessor|surveyor|governor|senat(?:or|e)|representative|congress|house|school\s+board|board\s+of\s+education|trustee|director|supervisor|constable|executive|controller)\b/iu;
+const EXPLICIT_RETENTION_TITLE =
+  /^(?:(?:shall\s+)?(?:justice\s+court\s+)?(?:judge|justice|honorable|hon\.?)\s+(.+?)(?:\s+be\s+retained\b.*)?|retention\s+of\s+(?:(?:justice\s+court\s+)?(?:judge|justice)\s+)?(.+?)|retain\s+(?:(?:justice\s+court\s+)?(?:judge|justice)\s+)?(.+?)|(?:justice\s+court\s+)?(?:judge|justice)\s*[-–—:]\s*(.+?))$/iu;
+const PERSON_NAME_TOKEN = /^[A-Z][A-Za-z'.-]+$/u;
+const PERSON_SUFFIX_TOKEN = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/u;
 const REPEATED_STATE_LOCAL_TITLE = /^State\s+School\s+Board\b/iu;
 
 function byteOrder(a: string, b: string): number {
@@ -237,11 +340,57 @@ function isYesNoOnly(options: readonly z.infer<typeof ExportOptionSchema>[]): bo
   return named.length > 0 && named.every((n) => YES_NO_CHOICE.test(n));
 }
 
-function optionParty(option: z.infer<typeof ExportOptionSchema>): string | null {
-  const raw = option.politicalParty ?? option.party?.abbreviation ?? null;
-  if (raw === null) return null;
+function cleanUtPartyText(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
   const cleaned = cleanCell(raw);
-  return cleaned === '' ? null : cleaned;
+  if (cleaned === '' || UT_NONPARTISAN_PARTY_LABEL.test(cleaned)) return null;
+  return cleaned;
+}
+
+function stripNonpartisanContestPrefix(title: string): string {
+  const stripped = title.replace(UT_NONPARTISAN_TITLE_PREFIX, '').trim();
+  return stripped === '' ? title : stripped;
+}
+
+function isLikelyPersonName(text: string): boolean {
+  const cleaned = cleanCell(text)
+    .replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/iu, ' $1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (cleaned === '' || /\d/u.test(cleaned)) return false;
+  if (BALLOT_MEASURE_TITLE.test(cleaned) || NON_JUDICIAL_OFFICE_TITLE.test(cleaned)) return false;
+  const tokens = cleaned.split(' ').filter(Boolean);
+  if (tokens.length < 2 || tokens.length > 5) return false;
+  return tokens.every((token, index) =>
+    index === tokens.length - 1
+      ? PERSON_NAME_TOKEN.test(token) || PERSON_SUFFIX_TOKEN.test(token)
+      : PERSON_NAME_TOKEN.test(token),
+  );
+}
+
+/**
+ * Recognizes Utah retention votes whose Yes/No ballot item uses a judge or person's name as its
+ * contest title (for example, Salt Lake justice court retention contests typed as `Candidate`).
+ * Returns the candidate name when it is a retention vote, or `null` for ballot measures and
+ * non-judicial elected offices (such as an elected county attorney Yes/No contest).
+ */
+export function extractUtRetentionCandidate(contestName: string): string | null {
+  const cleaned = cleanCell(contestName).replace(/\s+/gu, ' ').trim();
+  if (cleaned === '' || BALLOT_MEASURE_TITLE.test(cleaned)) return null;
+  if (NON_JUDICIAL_OFFICE_TITLE.test(cleaned)) return null;
+  const explicit = EXPLICIT_RETENTION_TITLE.exec(cleaned);
+  if (explicit !== null) {
+    const candidate = (explicit[1] ?? explicit[2] ?? explicit[3] ?? explicit[4] ?? '')
+      .replace(/\s*\([^)]*\)\s*$/u, '')
+      .replace(/\s*[-–—]\s*.*$/u, '')
+      .trim();
+    if (isLikelyPersonName(candidate)) return candidate;
+  }
+  return isLikelyPersonName(cleaned) ? cleaned : null;
+}
+
+function optionParty(option: z.infer<typeof ExportOptionSchema>): string | null {
+  return cleanUtPartyText(option.politicalParty ?? option.party?.abbreviation ?? null);
 }
 
 function isStateScopedLocalItem(item: z.infer<typeof ExportBallotItemSchema>): boolean {
@@ -266,8 +415,8 @@ function splitCityFromContest(contestName: string): string | null {
 }
 
 function normalizeTally(tally: ContestTally, isPrimary: boolean): ContestTally {
-  let contestName = tally.contestName;
-  let partyText = tally.partyText;
+  let contestName = stripNonpartisanContestPrefix(tally.contestName);
+  let partyText = cleanUtPartyText(tally.partyText);
   if (partyText === null && isPrimary) {
     const match = UT_PRIMARY_PARTY_PREFIX.exec(contestName);
     if (match?.[1] !== undefined) {
@@ -275,10 +424,15 @@ function normalizeTally(tally: ContestTally, isPrimary: boolean): ContestTally {
       contestName = contestName.slice(match[0].length).trim();
     }
   }
+  const candidates = tally.candidates.map((candidate) => ({
+    ...candidate,
+    partyText: cleanUtPartyText(candidate.partyText),
+  }));
   return {
     ...tally,
     contestName,
     partyText,
+    candidates,
   };
 }
 
@@ -288,18 +442,26 @@ function parseExportItem(
   electionLabel: string | null,
   isPrimary: boolean,
 ): ContestTally | null {
-  const contestName = flexibleText(item.name);
-  if (contestName === '') return null;
+  const rawContestName = flexibleText(item.name);
+  if (rawContestName === '') return null;
+  const contestName = stripNonpartisanContestPrefix(rawContestName);
   if (item.contestType && QUESTION_CONTEST_TYPE.test(item.contestType)) return null;
   const options = item.ballotOptions ?? item.summaryResults?.ballotOptions ?? [];
-  if (options.length === 0 || isYesNoOnly(options)) return null;
+  if (options.length === 0) return null;
+
+  const yesNo = isYesNoOnly(options);
+  let retentionCandidate: string | null = null;
+  if (yesNo) {
+    retentionCandidate = extractUtRetentionCandidate(contestName);
+    if (retentionCandidate === null) return null;
+  }
 
   const accumulator = new ContestAccumulator(contestName, {
     districtText: null,
-    partyText: cleanCell(item.partyName ?? undefined) || null,
+    partyText: cleanUtPartyText(item.partyName),
     electionLabel,
   });
-  const magnitude = parseExportMagnitude(item.voteFor, contestName);
+  const magnitude = yesNo ? null : parseExportMagnitude(item.voteFor, contestName);
   let added = 0;
 
   for (const option of options) {
@@ -310,7 +472,7 @@ function parseExportItem(
     accumulator.add({
       choice: isUnnamedWriteIn ? 'Write-in' : rawName,
       namedWriteIn: qualified ? rawName : null,
-      partyText: optionParty(option),
+      partyText: yesNo ? null : optionParty(option),
       votes: option.voteCount,
       place: null,
       magnitude,
@@ -318,7 +480,8 @@ function parseExportItem(
     added += 1;
   }
   if (added === 0) return null;
-  return normalizeTally(accumulator.tally(SOURCE_ID, jurisdictionText), isPrimary);
+  const normalized = normalizeTally(accumulator.tally(SOURCE_ID, jurisdictionText), isPrimary);
+  return retentionCandidate !== null ? { ...normalized, retentionCandidate } : normalized;
 }
 
 /**
@@ -440,7 +603,20 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
   if (!hasLocalResults) {
     const parsed = parseEnhancedVotingData(raw, 'statewide', SOURCE_ID);
     const isPrimary = parsed.name !== null && PRIMARY_LABEL.test(parsed.name);
-    const tallies = parsed.tallies.map((tally) => normalizeTally(tally, isPrimary));
+    const tallies: ContestTally[] = [];
+    for (const rawTally of parsed.tallies) {
+      const normalized = normalizeTally(rawTally, isPrimary);
+      const yesNo =
+        normalized.candidates.length > 0 &&
+        normalized.candidates.every((candidate) => YES_NO_CHOICE.test(candidate.name));
+      if (yesNo) {
+        const retentionCandidate = extractUtRetentionCandidate(normalized.contestName);
+        if (retentionCandidate === null) continue;
+        tallies.push({ ...normalized, magnitude: null, retentionCandidate });
+      } else {
+        tallies.push(normalized);
+      }
+    }
     return sortTallies(tallies);
   }
 
@@ -458,7 +634,7 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
 
   const statewideTallies: ContestTally[] = [];
   const statewideNames = new Set<string>();
-  const statewideItems = data.ballotItems ?? data.results ?? [];
+  const statewideItems = extractExportItems(data.ballotItems, data.results);
 
   for (const item of statewideItems) {
     const tally = parseExportItem(item, null, electionLabel, isPrimary);
@@ -475,7 +651,7 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
       flexibleText(local.name) || local.countyName || local.localityName || '',
     );
     if (countyName === null) continue;
-    const items = local.ballotItems ?? local.results ?? [];
+    const items = extractExportItems(local.ballotItems, local.results);
     for (const item of items) {
       if (isStateScopedLocalItem(item)) continue;
       const tally = parseExportItem(item, countyName, electionLabel, isPrimary);
@@ -512,8 +688,20 @@ export const SOURCE: StateResultsSource = {
   state: 'UT',
   status: 'export',
   resolver: 'inventory',
-  certifiedLabel: null,
-  parserVersion: 2,
+  certifiedLabel: UT_CERTIFIED_LABEL,
+  parserVersion: 3,
+
+  certifiedLabelFor(stored: StoredExport): string {
+    const url = utCanvassPageUrl(stored.date);
+    if (url !== null && url.includes('/county-canvass-certifications-')) {
+      return UT_MUNICIPAL_CANVASS_LABEL;
+    }
+    return UT_CERTIFIED_LABEL;
+  },
+
+  certifiedLabelUrl(stored: StoredExport): string | null {
+    return utCanvassPageUrl(stored.date);
+  },
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);
@@ -608,20 +796,5 @@ export const SOURCE: StateResultsSource = {
 
   parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
     return Promise.resolve().then(() => parseUtData(raw));
-  },
-
-  certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
-    return Promise.resolve().then(() => {
-      try {
-        const json = JSON.parse(decodeText(raw)) as { election?: unknown };
-        if (json.election === undefined) return false;
-        return parseEnhancedVotingElection(
-          Buffer.from(JSON.stringify(json.election), 'utf8'),
-          SOURCE_ID,
-        ).certified;
-      } catch {
-        return false;
-      }
-    });
   },
 };

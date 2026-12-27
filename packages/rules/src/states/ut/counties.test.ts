@@ -357,6 +357,27 @@ describe('Utah counties family rules', () => {
         [],
       );
     }
+    // Optional-plan county board seats vote on their individual 4- or 6-year cycles.
+    const seatYears = (key: string) =>
+      [2022, 2024, 2026, 2028, 2030, 2032, 2034].filter(
+        (year) => rules.contests({ office: office(PIUTE_COUNTY_CLERK, key, key), year }).length > 0,
+      );
+    // Cache County Logan Seat 2 held a 2-year vacancy race in 2026 and returns to 2028.
+    expect(seatYears('cache-council-logan-2')).toEqual([2024, 2028, 2032]);
+    expect(seatYears('cache-council-logan-3')).toEqual([2022, 2026, 2030, 2034]);
+    // Salt Lake County at-large seats serve 6-year terms: B in 2028, C in 2030, A in 2032.
+    expect(seatYears('salt-lake-council-at-large-b')).toEqual([2022, 2028, 2034]);
+    expect(seatYears('salt-lake-council-at-large-c')).toEqual([2024, 2030]);
+    expect(seatYears('salt-lake-council-at-large-a')).toEqual([2026, 2032]);
+    expect(seatYears('salt-lake-council-district-1')).toEqual([2022, 2026, 2030, 2034]);
+    expect(seatYears('salt-lake-council-district-2')).toEqual([2024, 2028, 2032]);
+    expect(seatYears('tooele-council-district-1')).toEqual([2024, 2028, 2032]);
+    expect(seatYears('tooele-council-district-5')).toEqual([2022, 2026, 2030, 2034]);
+    expect(seatYears('summit-council-district-4')).toEqual([2022, 2026, 2030, 2034]);
+    expect(seatYears('wasatch-council-seat-a')).toEqual([2022, 2026, 2030, 2034]);
+    expect(seatYears('wasatch-council-seat-g')).toEqual([2024, 2028, 2032]);
+    expect(seatYears('grand-commission-district-3')).toEqual([2024, 2028, 2032]);
+    expect(seatYears('morgan-commission-at-large-b')).toEqual([2022, 2026, 2030, 2034]);
     expect(() => rules.contests({ office: clerk, year: 2021 })).toThrow(RangeError);
     const other = { ...clerk, schedule: 'ut_county_other' };
     expect(rules.contests({ office: other, year: 2026 })).toEqual([]);

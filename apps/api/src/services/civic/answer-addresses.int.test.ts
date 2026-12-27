@@ -1,6 +1,7 @@
 import {
   campaignLinks,
   contactPoints,
+  officePayYears,
   districtRegistrations,
   electorContests,
   financeReportDeadlines,
@@ -168,19 +169,43 @@ async function world(): Promise<World> {
       },
     })
     .where(eq(offices.id, officeId));
-  await db.insert(contactPoints).values({
-    id: newId(),
-    sourceKey: 'fixture-contact',
-    ownerKind: 'office',
-    officeId,
+  const contact = {
     kind: 'contact_page',
-    value: `${SITE}/write`,
     valueKeys: [],
-    desk: 'main_office',
     sourceUrl: `${SITE}/desk`,
     sourcePage: `${SITE}/desk`,
     checkedAt: '2026-12-20',
     confirmation: 'confirmed',
+  };
+  await db.insert(contactPoints).values([
+    {
+      ...contact,
+      id: newId(),
+      sourceKey: 'fixture-contact',
+      ownerKind: 'office',
+      officeId,
+      value: `${SITE}/write`,
+      desk: 'main_office',
+    },
+    {
+      ...contact,
+      id: newId(),
+      sourceKey: 'fixture-contact-elections',
+      ownerKind: 'unit',
+      jurisdictionId: office.jurisdictionId,
+      value: `${SITE}/elections`,
+      desk: 'elections',
+    },
+  ]);
+  await db.insert(officePayYears).values({
+    officeId,
+    year: 2025,
+    period: 'year',
+    amountCents: 4_800_000,
+    basis: 'statute',
+    sourceUrl: `${SITE}/pay-2025`,
+    quote: 'The salary is $48,000.',
+    checkedAt: CHECKED_AT,
   });
   await db.insert(financeReportDeadlines).values({
     id: newId(),
@@ -408,8 +433,26 @@ async function world(): Promise<World> {
     sourceUrl: `${SITE}/registered-bench`,
     checkedAt: CHECKED_AT,
   });
+  // A board with one seat won in the general and another in the runoff after it.
+  const board = await insertOffice(db, { seats: 5 });
+  for (const [seat, kind, days] of [
+    ['seat-1', 'general', -30],
+    ['seat-2', 'general_runoff', -5],
+  ] as const) {
+    await insertResult(db, {
+      officeId: board.id,
+      seat,
+      kind,
+      electionDate: day(days),
+      certified: true,
+      candidates: [{ name: `Fern Okafor ${kind}`, party: null, votes: 900, winner: true }],
+      sourceUrl: `${SITE}/${seat}`,
+      checkedAt: CHECKED_AT,
+      takesOfficeBasis: 'unknown_start',
+    });
+  }
   return {
-    officeIds: [officeId, money.officeId, president.id, judge.id, council.id],
+    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id],
     personIds: [record.member.id, candidate.id],
   };
 }

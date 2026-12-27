@@ -91,6 +91,7 @@ describe('Ohio charter council expansion', () => {
     const { elections, contestsBySlug } = buildElections({
       ...context,
       refs: refs.map((ref) => ({ ref, statewide: false })),
+      heldCycles: new Map(),
     });
     const result = deadlinesState({ ...context, refs, elections, placeholders: new Set() });
     const councils = refs.filter((r) => r.template_key?.includes('council'));

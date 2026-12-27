@@ -4,7 +4,14 @@ import { loadSources } from '../../lib/data-files.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import type { PdfItem } from './va.ts';
-import { VA_SHERIFFS, vaSheriffFact, parseVaSheriffs } from './va-sheriffs.ts';
+import {
+  VA_CITY_SHERIFF_TERM_END,
+  VA_COUNTY_SHERIFF_TERM_END,
+  VA_SHERIFFS,
+  vaSheriffFact,
+  vaSheriffPeriod,
+  parseVaSheriffs,
+} from './va-sheriffs.ts';
 const today = '2026-12-20',
   checkedAt = today + 'T21:00:00.000Z';
 const name = 'Taylor Example',
@@ -45,7 +52,7 @@ function pdf(label = area, line = name + ' (D)') {
     [],
   ];
 }
-function fixture(city: boolean, marker = 'D') {
+function fixture(city: boolean, marker = 'D', runDay = today, pdfFile = file) {
   const u = jurisdiction('census:123456', {
     kind: city ? 'city' : 'county',
     state: 'VA',
@@ -71,14 +78,16 @@ function fixture(city: boolean, marker = 'D') {
   });
   const label = city ? 'Chesapeake' : 'Amelia County';
   const line = name + ' (' + marker + ')';
-  const data = parseVaSheriffs(html(label, line), pdf(label, line), today);
+  const pageHtml = html(label, line).replace(file, pdfFile);
+  const data = parseVaSheriffs(pageHtml, pdf(label, line), runDay);
   if (data.kind !== 'ok' || data.rows.length !== 1 || !data.rows[0])
     throw Error('Fixture not parsed');
   const r = directoryHolderOf(data.rows[0]);
   if (!r) throw Error('Fixture not stored');
+  const runCheckedAt = runDay + 'T21:00:00.000Z';
   const input = {
-    today,
-    checkedAt,
+    today: runDay,
+    checkedAt: runCheckedAt,
     rows: [r],
     records: new Map([[o.slug, o]]),
     offices: [bodyOfficeOf(o)],
@@ -190,5 +199,47 @@ describe('Virginia sheriff office directory', () => {
       ].map((p) => ({ refs: [{ ...ref, ...p }] })),
     ])
       expect(placeDirectoryRows({ ...input, ...override }).holdings).toEqual([]);
+  });
+  it('runs past 2027-04-01 without a fixed stop day and enforces per-unit statutory term ends', () => {
+    expect(vaSheriffPeriod('2026-12-19')).toBe(false);
+    expect(vaSheriffPeriod('2027-04-02')).toBe(true);
+    expect(vaSheriffPeriod('2028-04-02')).toBe(true);
+
+    const aprilFile = file.replace('2026-12-18', '2027-03-20');
+    for (const city of [false, true]) {
+      const april = fixture(city, 'D', '2027-04-02', aprilFile);
+      const placed = placeDirectoryRows(april.input).holdings;
+      expect(placed).toHaveLength(1);
+      expect(placed[0]?.termEndedOn).toBeUndefined();
+    }
+
+    // County sheriffs end 2027-12-31 (Va. Code § 24.2-217): a Dec 2027 PDF is held in Jan 2028,
+    // while a post-turnover Jan 2028 PDF is immediately current without a hold.
+    const dec2027File = file.replace('2026-12-18', '2027-12-18');
+    const countyStale = fixture(false, 'D', '2028-01-15', dec2027File);
+    const heldCounty = placeDirectoryRows(countyStale.input).holdings;
+    expect(heldCounty).toHaveLength(1);
+    expect(heldCounty[0]?.termEndedOn).toBe(VA_COUNTY_SHERIFF_TERM_END);
+
+    const jan2028File = file.replace('2026-12-18', '2028-01-10');
+    const countyFresh = fixture(false, 'D', '2028-01-15', jan2028File);
+    const freshCounty = placeDirectoryRows(countyFresh.input).holdings;
+    expect(freshCounty).toHaveLength(1);
+    expect(freshCounty[0]?.termEndedOn).toBeUndefined();
+
+    // Independent city sheriffs serve through 2029-12-31, so they stay current in Jan 2028
+    // and enter the 60-day hold only after 2029-12-31 unless a 2030 edition arrives.
+    const cityIn2028 = fixture(true, 'D', '2028-01-15', dec2027File);
+    expect(placeDirectoryRows(cityIn2028.input).holdings[0]?.termEndedOn).toBeUndefined();
+
+    const dec2029File = file.replace('2026-12-18', '2029-12-18');
+    const cityStale = fixture(true, 'D', '2030-01-15', dec2029File);
+    expect(placeDirectoryRows(cityStale.input).holdings[0]?.termEndedOn).toBe(
+      VA_CITY_SHERIFF_TERM_END,
+    );
+
+    const jan2030File = file.replace('2026-12-18', '2030-01-10');
+    const cityFresh = fixture(true, 'D', '2030-01-15', jan2030File);
+    expect(placeDirectoryRows(cityFresh.input).holdings[0]?.termEndedOn).toBeUndefined();
   });
 });

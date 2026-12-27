@@ -4,6 +4,7 @@
 import type { Benefit } from './benefit.ts';
 import type { ContactPointView } from './contactPointView.ts';
 import type { DistrictRef } from './districtRef.ts';
+import type { ElectionOfficeView } from './electionOfficeView.ts';
 import type { ElectionView } from './electionView.ts';
 import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
@@ -40,6 +41,7 @@ import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
+import type { OfficeDetailPayYearsItem } from './officeDetailPayYearsItem.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailRankInputs } from './officeDetailRankInputs.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
@@ -194,6 +196,7 @@ export interface OfficeDetail {
   contactUrl: string | null;
   /** @nullable */
   contactPoints: ContactPointView[] | null;
+  electionOffice: ElectionOfficeView | null;
   /** @nullable */
   voterInfoUrl: string | null;
   partySelection: PartySelection | null;
@@ -228,6 +231,7 @@ export interface OfficeDetail {
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */
   lastBallot: OfficeDetailLastBallot;
+  payYears: OfficeDetailPayYearsItem[];
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

@@ -297,6 +297,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     fallbackRow: input.geometryFns.fallbackRow,
     vtd: input.vtd,
     rollout: input.rollout,
+    units: input.units,
   });
   // Both forms of a rollout county's precinct seats: the bundle writer's ramp keeps one (PIPE-precincts).
   drafts.push(...party.drafts, ...party.standIns);
@@ -360,6 +361,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     today: input.today,
     now: input.now,
     newestRetrievedOn: input.newestRetrievedOn,
+    heldCycles: new Map(), // no result is read here; stage 4 builds the elections again with them
   });
 
   const offices: BOffice[] = [];

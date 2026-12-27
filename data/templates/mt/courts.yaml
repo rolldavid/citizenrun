@@ -5384,7 +5384,238 @@ government_types:
     offices:
       - key: 'justice-of-the-peace'
         office_type: 'trial-judge'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Cascade|Flathead|Gallatin|Missoula|Ravalli|Roosevelt|Yellowstone).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=01&map=CTY'
+            quote: 'Shall Judge RANDI BRADDOCK of the JUSTICE OF THE PEACE of the state of Montana be retained in office for another term?'
+            citation: 'Montana Secretary of State, 2026 General Election County Results (Nov. 3, 2026); MCA 3-10-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0070/0000-0070-0010-0070.html'
+          quote: 'Terms of office shall be eight years for supreme court justices, six years for district court judges, four years for justices of the peace, and as provided by law for other judges.'
+          citation: 'Mont. Const. art. VII, sec. 7'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205'
+        schedule: 'mt_court_jp'
+        track_set: 'mt_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
+          quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
+          citation: 'MCA 3-10-201'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election or appointment'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resides in the county in which the justice court is held'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: "(1) A justice of the peace must reside in the county in which the justice's court is held."
+            citation: 'MCA 3-10-204'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'forfeits the judicial position on filing for an elective public office other than a judicial position'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0100/0000-0070-0010-0100.html'
+            quote: 'Any holder of a judicial position forfeits that position by either filing for an elective public office other than a judicial position or absenting himself from the state for more than 60 consecutive days.'
+            citation: 'Mont. Const. art. VII, sec. 10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-dept-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Cascade|Flathead|Gallatin|Missoula|Ravalli|Yellowstone) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace, Department 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=56&map=CTY'
+            quote: 'Shall Judge DAVID CARTER of the JUSTICE OF THE PEACE DEPT. #1 of the state of Montana be retained in office for another term?'
+            citation: 'Montana Secretary of State, 2026 General Election County Results (Nov. 3, 2026); MCA 3-10-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0070/0000-0070-0010-0070.html'
+          quote: 'Terms of office shall be eight years for supreme court justices, six years for district court judges, four years for justices of the peace, and as provided by law for other judges.'
+          citation: 'Mont. Const. art. VII, sec. 7'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205'
+        schedule: 'mt_court_jp'
+        track_set: 'mt_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
+          quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
+          citation: 'MCA 3-10-201'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election or appointment'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resides in the county in which the justice court is held'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: "(1) A justice of the peace must reside in the county in which the justice's court is held."
+            citation: 'MCA 3-10-204'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'forfeits the judicial position on filing for an elective public office other than a judicial position'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0100/0000-0070-0010-0100.html'
+            quote: 'Any holder of a judicial position forfeits that position by either filing for an elective public office other than a judicial position or absenting himself from the state for more than 60 consecutive days.'
+            citation: 'Mont. Const. art. VII, sec. 10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-dept-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Cascade|Flathead|Gallatin|Missoula|Ravalli|Yellowstone) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace, Department 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=56&map=CTY'
+            quote: 'Shall Judge JEANNE M. WALKER of the JUSTICE OF THE PEACE DEPT. #2 of the state of Montana be retained in office for another term?'
+            citation: 'Montana Secretary of State, 2026 General Election County Results (Nov. 3, 2026); MCA 3-10-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0070/0000-0070-0010-0070.html'
+          quote: 'Terms of office shall be eight years for supreme court justices, six years for district court judges, four years for justices of the peace, and as provided by law for other judges.'
+          citation: 'Mont. Const. art. VII, sec. 7'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205'
+        schedule: 'mt_court_jp'
+        track_set: 'mt_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
+          quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
+          citation: 'MCA 3-10-201'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election or appointment'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resides in the county in which the justice court is held'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: "(1) A justice of the peace must reside in the county in which the justice's court is held."
+            citation: 'MCA 3-10-204'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'forfeits the judicial position on filing for an elective public office other than a judicial position'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0100/0000-0070-0010-0100.html'
+            quote: 'Any holder of a judicial position forfeits that position by either filing for an elective public office other than a judicial position or absenting himself from the state for more than 60 consecutive days.'
+            citation: 'Mont. Const. art. VII, sec. 10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-roosevelt'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Roosevelt County$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Justice of the Peace'
         seats:
           arrangement: 'at_large'
@@ -5452,3 +5683,157 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+  - key: 'municipality'
+    offices:
+      - key: 'anaconda-deer-lodge-justice-of-the-peace'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Anaconda-Deer Lodge County$'
+          population_min: null
+          population_max: null
+        title: 'Anaconda-Deer Lodge Justice of the Peace'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=12&map=CTY'
+            quote: 'Shall Judge KENNETH WALUND of the JUSTICE OF THE PEACE of the state of Montana be retained in office for another term?'
+            citation: 'Montana Secretary of State, 2026 General Election County Results (Nov. 3, 2026); MCA 3-10-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0070/0000-0070-0010-0070.html'
+          quote: 'Terms of office shall be eight years for supreme court justices, six years for district court judges, four years for justices of the peace, and as provided by law for other judges.'
+          citation: 'Mont. Const. art. VII, sec. 7'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205'
+        schedule: 'mt_court_jp'
+        track_set: 'mt_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
+          quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
+          citation: 'MCA 3-10-201'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election or appointment'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resides in the county in which the justice court is held'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: "(1) A justice of the peace must reside in the county in which the justice's court is held."
+            citation: 'MCA 3-10-204'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'forfeits the judicial position on filing for an elective public office other than a judicial position'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0100/0000-0070-0010-0100.html'
+            quote: 'Any holder of a judicial position forfeits that position by either filing for an elective public office other than a judicial position or absenting himself from the state for more than 60 consecutive days.'
+            citation: 'Mont. Const. art. VII, sec. 10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'butte-silver-bow-justice-of-the-peace-court-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Butte-Silver Bow$'
+          population_min: null
+          population_max: null
+        title: 'Butte-Silver Bow Justice of the Peace, Court 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=47&map=CTY'
+            quote: 'Shall Judge BEN F. PEZDARK of the JUSTICE OF THE PEACE COURT #1 of the state of Montana be retained in office for another term?'
+            citation: 'Montana Secretary of State, 2026 General Election County Results (Nov. 3, 2026); MCA 3-10-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0070/0000-0070-0010-0070.html'
+          quote: 'Terms of office shall be eight years for supreme court justices, six years for district court judges, four years for justices of the peace, and as provided by law for other judges.'
+          citation: 'Mont. Const. art. VII, sec. 7'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205'
+        schedule: 'mt_court_jp'
+        track_set: 'mt_court_judicial'
+        partisan:
+          value: false
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
+          quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
+          citation: 'MCA 3-10-201'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election or appointment'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: '(2) A person is not eligible for the office of justice of the peace unless the person is a citizen of the United States and has been a resident of the county in which the person is to serve for 1 year preceding election or appointment.'
+            citation: 'MCA 3-10-204'
+          - kind: 'residency'
+            value: 'resides in the county in which the justice court is held'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0040/0030-0100-0020-0040.html'
+            quote: "(1) A justice of the peace must reside in the county in which the justice's court is held."
+            citation: 'MCA 3-10-204'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'forfeits the judicial position on filing for an elective public office other than a judicial position'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0100/0000-0070-0010-0100.html'
+            quote: 'Any holder of a judicial position forfeits that position by either filing for an elective public office other than a judicial position or absenting himself from the state for more than 60 consecutive days.'
+            citation: 'Mont. Const. art. VII, sec. 10'
+        district: null
+        wikidata_position: null
+        roster_url: null

@@ -17,10 +17,11 @@ import {
 import type {
   BallotLine,
   Confidence,
+  ElectionOfficeView,
   ElectionView,
   FieldMeta,
   FilingTrack,
-  FinanceReportView,
+  RunFinanceReportView,
   RunPlan,
   RunPlanStep,
   RunPlanTemplate,
@@ -31,6 +32,8 @@ import type {
 import { sql } from 'drizzle-orm';
 import { loadElectionViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { electionOfficeRowsSql, electionOfficeView } from '../offices/election-office.ts';
+import type { ElectionOfficeRow } from '../offices/election-office.ts';
 import { filingStatusFor } from '../offices/filing-status.ts';
 import { ballotOptions, loadBallotContext, selectBallot } from './ballot-select.ts';
 import { loadRunPlanFinanceReports } from './finance-reports.ts';
@@ -71,6 +74,7 @@ export type RunPlanOffice = {
   eligibility: RunPlan['eligibility']['checks'];
   effort: RunPlan['costToRun']['effort'];
   winNumber: RunPlan['winNumber'];
+  electionOffice: ElectionOfficeView | null;
 };
 
 /** Everything assembleRunPlan reads. */
@@ -82,7 +86,7 @@ export type RunPlanContext = {
   election: ElectionView | null;
   rowsPerSheet: number | null;
   /** The selected election's report deadlines (loadRunPlanFinanceReports). */
-  financeReports: FinanceReportView[];
+  financeReports: RunFinanceReportView[];
 };
 
 type StoredEligibility = {
@@ -112,6 +116,7 @@ type OfficeDbRow = {
   timezone: string | null;
   government_ends_on: string | null;
   government_ends_meta: unknown;
+  election_office: ElectionOfficeRow[];
 };
 
 /** `offices.effort` with `costCents` the stored `dollars` unchanged, which holds integer cents (PB-05). */
@@ -145,13 +150,14 @@ async function loadRunPlanOffice(
   now: Date,
   ctx: CivicReadContext,
 ): Promise<RunPlanOffice> {
-  // index: offices_pkey, jurisdictions_pkey
+  // index: offices_pkey, jurisdictions_pkey, and electionOfficeRowsSql's
   const rows = await db.execute<OfficeDbRow>(
     sql`select o.id, o.state::text as state, o.office_type_id, o.partisan, o.signatures_required,
                o.filing_fee_cents, o.where_to_file, o.field_meta, o.eligibility, o.effort,
                o.votes_to_win, o.votes_low, o.votes_high, o.votes_estimated, o.decided_in,
                j.timezone, j.ended_on::text as government_ends_on,
-               j.field_meta -> 'ended_on' as government_ends_meta
+               j.field_meta -> 'ended_on' as government_ends_meta,
+               array(select to_jsonb(e) from (${electionOfficeRowsSql({ officeId, now })}) e) as election_office
         from offices o
         join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = ${officeId}`,
@@ -229,6 +235,7 @@ async function loadRunPlanOffice(
       votesEstimated: row.votes_estimated,
       decidedIn: row.decided_in,
     },
+    electionOffice: electionOfficeView(row.election_office),
   };
 }
 
@@ -241,7 +248,7 @@ function rowsPerSheetOf(fieldMap: Record<string, unknown> | null): number | null
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : null;
 }
 
-/** The reads of L-run-plan: the office, the ballot context (unless given), the selected election, its report deadlines and the petition form. */
+/** The reads of L-run-plan: the office with its election office, the ballot context (unless given), the selected election, its report deadlines and the petition form. */
 export async function loadRunPlanContext(
   db: Db | Tx,
   declaration: RunPlanDeclaration,
@@ -275,7 +282,7 @@ export async function loadRunPlanContext(
     selection,
     election,
     rowsPerSheet: petitionForm === undefined ? null : rowsPerSheetOf(petitionForm.fieldMap),
-    financeReports,
+    financeReports: financeReports.map((report) => report.view),
   };
 }
 
@@ -509,6 +516,7 @@ export function assembleRunPlan(
     steps,
     governmentEndsOn: office.governmentEndsOn,
     whereToFile,
+    electionOffice: office.electionOffice,
     fee,
     signatures: {
       required: signatures,

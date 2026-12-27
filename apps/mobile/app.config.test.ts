@@ -1057,6 +1057,12 @@ describe('the store build', () => {
     expect(source).toContain(
       'parent.isAttachedToWindow && last != null && !last.isAttachedToWindow',
     );
+    // Text nested in text, a link in a sentence, sends its touches under a tag that has no view.
+    // Asking for that view throws, and nothing above this would catch it: the app would close.
+    expect([...source.matchAll(/resolveView\(/g)]).toHaveLength(1);
+    expect(source.replace(/\s+/g, ' ')).toMatch(
+      /try \{ mFabricUIManager\.resolveView\(viewTag\) \} catch \(_: IllegalViewOperationException\) \{ (?:\/\/[^{}]*? )?null \} \?: return false/,
+    );
   });
 
   it('the version is 1.0.0 in every variant', () => {

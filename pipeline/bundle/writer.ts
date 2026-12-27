@@ -37,14 +37,17 @@ import {
   BFieldReportResolutionSchema,
   BundleManifestSchema,
   BundlePointerSchema,
+  COUNTY_SITE_REVISION,
   FILE_FIRST_REVISION,
-  looksPersonal,
+  personalHits,
 } from '@citizenrun/shared';
 import type {
   BElectorContest,
   BFieldReportResolution,
   BGeometry,
+  BPerson,
   BResult,
+  BZipCentroid,
   BundleManifest,
   BundlePointer,
 } from '@citizenrun/shared';
@@ -55,18 +58,20 @@ import { bucketKeys } from '../lib/bucket.ts';
 import {
   activeBundleWithholds,
   loadBundleWithholds,
+  loadPrecinctMaps,
   loadPrecinctRollout,
   loadSources,
 } from '../lib/data-files.ts';
-import type { BundleWithhold } from '../lib/data-files.ts';
+import type { BundleWithhold, PartiesFile } from '../lib/data-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { filterContactPoints } from '../contacts/filter.ts';
-import { readPublished, writePublished } from '../filings/state-files.ts';
+import { readPublished, rowsSha256, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
+import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { s01Base } from '../stages/s01-base.ts';
 import { s02Coops } from '../stages/s02-coops.ts';
 import { s02Known } from '../stages/s02-known.ts';
@@ -77,6 +82,7 @@ import { s07Money } from '../stages/s07-money.ts';
 import { s07Registration } from '../stages/s07-registration.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
+import { extractBaselineHoldersByState, writeHolderBaseline } from '../stages/derive/baseline.ts';
 import { s10Derive } from '../stages/s10-derive.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
@@ -90,7 +96,7 @@ import {
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
-import type { AssembledRows, FullFileName } from './assemble.ts';
+import type { AssembledRows, AssembledState, DatedPartyLabel, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
   clashFields,
@@ -104,6 +110,7 @@ import {
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
+import { withCountySites } from './county-sites.ts';
 import {
   CoverageStatsSchema,
   coverageStats,
@@ -118,6 +125,7 @@ import {
   evaluateFallbackPolicy,
   readAcceptedEdition,
   readFallbackHistory,
+  soundAcceptedRows,
   writeFallbackHistory,
 } from './fallback.ts';
 import type { StateFallbackHistory } from './fallback.ts';
@@ -125,11 +133,15 @@ import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
-import { planGeometry } from './geometry.ts';
+import { planGeometryAsync } from './geometry.ts';
+import { incompleteSources } from './incomplete-sources.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
+import type { NoticeRow } from '../extract/stage6-files.ts';
+import type { DirectoryFunnelRow } from './directory-funnel.ts';
+import type { BoundarySource } from '../lib/data-files.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { BundleInputs } from './inputs.ts';
+import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -142,11 +154,23 @@ import {
   previousPrecincts,
   previousStateHolderCounts,
   readFieldReportMerge,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
-import { holdInvalidStateRows, withoutOffices } from './row-hold.ts';
+import {
+  goneWith,
+  holdInvalidStateRows,
+  rowCounts,
+  settleDropped,
+  settleScopes,
+  withoutOffices,
+} from './row-hold.ts';
+import type { DroppedKeys, HeldRow, HeldScope } from './row-hold.ts';
+import { addCuts, rowCutsCheck } from './row-repair.ts';
+import type { RowCuts } from './row-repair.ts';
+import { soundRows } from './row-values.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -276,7 +300,7 @@ export function keepElectorContests(
 /** The check `elector_contests_personal_data`: no candidate name of a contest looks personal (D-084). */
 function electorContestsPersonalCheck(contests: readonly BElectorContest[]): CheckResult {
   const matches = contests
-    .filter((contest) => (contest.candidates ?? []).some((c) => looksPersonal(c.name)))
+    .filter((contest) => personalHits('elector_contests', contest).length > 0)
     .map((contest) => contest.source_key);
   return {
     name: 'elector_contests_personal_data',
@@ -546,6 +570,253 @@ function text(value: string): Uint8Array {
   return new TextEncoder().encode(value);
 }
 
+/**
+ * Strips heavy row and geometry arrays from a state's raw inputs once assembly and checks have
+ * finished, keeping only the stage metadata, counters and filing snapshots needed for coverage
+ * statistics and the manifest.
+ */
+function stripStateInputsForCoverage(state: StateInputs): StateInputs {
+  return {
+    state: state.state,
+    fips: state.fips,
+    base: {
+      meta: state.base.meta,
+      failure: state.base.failure,
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      coverage: state.base.coverage,
+    },
+    known: {
+      meta: state.known.meta,
+      offices: [],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      elections: [],
+    },
+    coops: {
+      meta: state.coops.meta,
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      offices: [],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      facts: [],
+    },
+    templates: {
+      meta: state.templates.meta,
+      failure: state.templates.failure,
+      output:
+        state.templates.output === null
+          ? null
+          : ({} as NonNullable<StateInputs['templates']['output']>),
+      quotes: state.templates.quotes,
+    },
+    expand: {
+      meta: state.expand.meta,
+      offices: [],
+      office_powers: [],
+      elections: [],
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      office_refs: [],
+    },
+    deadlines: {
+      meta: state.deadlines.meta,
+      filing_tracks: [],
+      facts: [],
+    },
+    people: {
+      meta: state.people.meta,
+      people: [],
+      person_aliases: [],
+      officeholders: [],
+      assets: [],
+    },
+    blockedHosts: state.blockedHosts,
+    ...(state.extraction !== undefined ? { extraction: state.extraction } : {}),
+    ...(state.results !== undefined ? { results: { meta: state.results.meta, results: [] } } : {}),
+    ...(state.money !== undefined ? { money: { meta: state.money.meta, facts: [] } } : {}),
+    ...(state.lean !== undefined ? { lean: { meta: state.lean.meta, facts: [] } } : {}),
+    ...(state.registration !== undefined
+      ? {
+          registration: {
+            meta: state.registration.meta,
+            district_registrations: [],
+            coverage: state.registration.coverage,
+          },
+        }
+      : {}),
+    ...(state.contactPoints !== undefined
+      ? { contactPoints: { meta: state.contactPoints.meta, contact_points: [] } }
+      : {}),
+    ...(state.filings !== undefined
+      ? {
+          filings: {
+            sources: state.filings.sources.map((source) => ({ ...source, rows: [] })),
+            facts: [],
+            failures: state.filings.failures,
+          },
+        }
+      : {}),
+  };
+}
+
+function stripInputsForCoverage(inputs: BundleInputs): BundleInputs {
+  const nation = inputs.nation ?? null;
+  return {
+    states: inputs.states.map(stripStateInputsForCoverage),
+    missing: inputs.missing,
+    zipCentroids: [],
+    zipMeta: inputs.zipMeta,
+    givenNameAliases: [],
+    givenNameMeta: inputs.givenNameMeta,
+    listingWebsites: inputs.listingWebsites,
+    boundarySources: [],
+    ...(inputs.aiStopped !== undefined ? { aiStopped: inputs.aiStopped } : {}),
+    ...(nation !== null
+      ? {
+          nation: {
+            ...stripStateInputsForCoverage(nation),
+            electorContests: [],
+            electorResults: { meta: nation.electorResults.meta, rows: [] },
+          },
+        }
+      : { nation }),
+  };
+}
+
+/** `rows` without what refers to a row of `dropped`, the rows that went with one counted in `cuts`. */
+function withoutDropped(
+  rows: AssembledRows,
+  dropped: readonly DroppedKeys[],
+  cuts: RowCuts,
+): AssembledRows {
+  const [whole = rows] = settleDropped([rows], dropped);
+  addCuts(cuts, goneWith(rows, whole));
+  return whole;
+}
+
+/** The keys of the people more than one state has a row of. */
+function sharedPeople(states: readonly (AssembledState | undefined)[]): Set<string> {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const state of states) {
+    for (const { source_key: key } of state?.rows.people ?? []) {
+      (seen.has(key) ? shared : seen).add(key);
+    }
+  }
+  return shared;
+}
+
+type AssemblyMetadata = {
+  readonly missingHistoryStates: readonly string[];
+  readonly expandFinishedByState: Map<string, string>;
+  readonly noticesByState: Map<string, readonly NoticeRow[]>;
+  readonly hasResultsMeta: Set<string>;
+  readonly nationStateCode: string | undefined;
+  readonly directoryFunnelByState: Map<string, readonly DirectoryFunnelRow[]>;
+  readonly jurisdictionKeysByState: Map<string, readonly string[]>;
+  readonly partyRegister: Pick<PartiesFile, 'names'>;
+  datedPartyLabels: DatedPartyLabel[];
+  readonly boundarySources: readonly BoundarySource[];
+};
+
+/**
+ * Extracts the lightweight per-state metadata and party labels needed after `assemble()` so the
+ * heavy raw stage inputs (geometry, rows, facts, filings) can be released before per-state merge.
+ */
+export function extractAssemblyMetadata(
+  inputs: BundleInputs,
+  opts: { readonly full: boolean; readonly withParties: boolean },
+): AssemblyMetadata {
+  const missingHistoryStates: string[] = [];
+  const expandFinishedByState = new Map<string, string>();
+  const noticesByState = new Map<string, readonly NoticeRow[]>();
+  const hasResultsMeta = new Set<string>();
+  const directoryFunnelByState = new Map<string, readonly DirectoryFunnelRow[]>();
+  const jurisdictionKeysByState = new Map<string, readonly string[]>();
+  const partyRegister = inputs.parties ?? NO_PARTIES;
+  const datedPartyLabels: DatedPartyLabel[] = [];
+
+  for (const state of inputs.states) {
+    if (state.expand.office_pay_years === undefined) {
+      missingHistoryStates.push(state.state);
+    }
+    const finished = state.expand.meta?.finished_at;
+    if (finished !== undefined) {
+      expandFinishedByState.set(state.state, finished);
+    }
+    if ((state.notices?.length ?? 0) > 0 && state.notices !== undefined) {
+      noticesByState.set(state.state, state.notices);
+    }
+    if (state.results?.meta !== null && state.results?.meta !== undefined) {
+      hasResultsMeta.add(state.state);
+    }
+    if (opts.full) {
+      const funnel = state.local?.directory_funnel;
+      if (funnel !== undefined && funnel.length > 0) {
+        directoryFunnelByState.set(state.state, funnel);
+      }
+      jurisdictionKeysByState.set(state.state, [
+        ...state.base.jurisdictions.map((j) => j.source_key),
+        ...state.coops.jurisdictions.map((j) => j.source_key),
+        ...state.expand.jurisdictions.map((j) => j.source_key),
+      ]);
+    }
+    if (opts.withParties) {
+      for (const label of statePartyLabels(state, partyRegister)) {
+        datedPartyLabels.push(label);
+      }
+    }
+  }
+
+  return {
+    missingHistoryStates,
+    expandFinishedByState,
+    noticesByState,
+    hasResultsMeta,
+    nationStateCode: inputs.nation?.state,
+    directoryFunnelByState,
+    jurisdictionKeysByState,
+    partyRegister,
+    datedPartyLabels,
+    boundarySources: inputs.boundarySources,
+  };
+}
+
+/**
+ * Clears per-state row tables that are never read by coverage statistics, filing-window checks,
+ * or slug-clash office removal once combined bundle tables have been built.
+ */
+function trimStateRowsForCoverage(rows: AssembledRows): AssembledRows {
+  return {
+    ...rows,
+    district_fallbacks: [],
+    office_powers: [],
+    office_pay_years: [],
+    person_aliases: [],
+    given_name_aliases: [],
+    power_phrases: [],
+    search_synonyms: [],
+    forms: [],
+    finance_report_deadlines: [],
+    campaign_links: [],
+    legislative_committees: [],
+    committee_memberships: [],
+    contact_points: [],
+  };
+}
+
 /** Runs stage 10; see PIPE-bundle-writer for the order of its steps. */
 export async function runBundle(
   ctx: RunContext,
@@ -735,7 +1006,7 @@ export async function runBundle(
       return stop('checks_failed', flattenStateFailures());
     }
   }
-  let read = await readInputs(ctx, baseScopes);
+  let read: BundleInputs | null = await readInputs(ctx, baseScopes);
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
     const newlyStale: { state: string; reasons: string[] }[] = [];
@@ -803,7 +1074,7 @@ export async function runBundle(
   }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
-  const inputs = withFilings
+  let inputs: BundleInputs = withFilings
     ? {
         ...read,
         states: await Promise.all(
@@ -814,65 +1085,130 @@ export async function runBundle(
         ),
       }
     : read;
-  const carried: CarriedSource[] = inputs.states.flatMap((state) =>
-    withFilings ? [...(state.filings?.sources ?? [])] : [],
+  read = null;
+  // What is taken out of a row, or left out, before the upload: counts only (D-084).
+  const cuts: RowCuts = new Map();
+  // A row left out of a source's list is not a withdrawal: such a source is written as not read in
+  // full, so nothing is inferred from what it lacks (D-328).
+  const carriedSources: (CarriedSource & { readonly listed: number })[] = inputs.states.flatMap(
+    (state) =>
+      withFilings
+        ? (state.filings?.sources ?? []).map((source) => ({
+            ...source,
+            listed: source.rows.length,
+            rows: soundRows('filings', source.rows, cuts),
+          }))
+        : [],
   );
-  carried.sort(
+  carriedSources.sort(
     (a, b) =>
       byteOrder(a.snapshot.source, b.snapshot.source) ||
       byteOrder(a.snapshot.state, b.snapshot.state),
   );
-  let filingRows = carried.flatMap((source) => source.rows);
+  let filingRows = carriedSources.flatMap((source) => source.rows);
+  const carried = carriedSources.map((source) => ({
+    snapshot: source.snapshot,
+    readAt: source.readAt,
+    proven: source.proven,
+    listed: source.listed,
+    rowsCount: source.rows.length,
+  }));
+  carriedSources.length = 0;
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   enter('assembly');
+  // From revision 8, one parties row per key the people, results and filings name (B-parties).
+  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
+  // Load precinct rollout inputs before assembling so prior-bundle streaming never overlaps with
+  // both raw stage inputs and assembled state tables in heap.
+  const precinctRollout = (await loadPrecinctRollout()).map((row) => row.state);
+  const prevPrecincts = await previousPrecincts(ctx);
+  const precinctMaps = await loadPrecinctMaps();
+  const assemblyMeta = extractAssemblyMetadata(inputs, {
+    full: opts.kind === 'full',
+    withParties,
+  });
+  let preRamp: ReturnType<typeof assemble> | null = assemble(inputs, ctx.today);
+  // Release all 51 states' raw stage inputs immediately after assemble() so V8 GC can reclaim
+  // raw geometry, rows, facts, and duplicated filing snapshots before the ramp and merge loop.
+  inputs = stripInputsForCoverage(inputs);
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
-  const ramped = applyPrecinctRamp(
-    assemble(inputs, ctx.today),
-    (await loadPrecinctRollout()).map((row) => row.state),
-    await previousPrecincts(ctx),
+  let ramped: ReturnType<typeof applyPrecinctRamp> | null = applyPrecinctRamp(
+    preRamp,
+    precinctRollout,
+    prevPrecincts,
+    undefined,
+    precinctMaps,
   );
-  const assembled = ramped.assembled;
+  preRamp = null;
+  let assembledStates: (AssembledState | undefined)[] = [...ramped.assembled.states];
+  // The nation's rows of the people a state also has: a few, kept until the last state is held.
+  let nationPeople: ReadonlyMap<string, BPerson> = ramped.assembled.nationPeople;
+  const assembledGivenNameAliases = ramped.assembled.givenNameAliases;
+  const assembledPowerPhrases = ramped.assembled.powerPhrases;
+  const assembledSearchSynonyms = ramped.assembled.searchSynonyms;
+  let assembledElectorContests = ramped.assembled.electorContests;
+  const geometryByState = new Map<string, readonly BGeometry[]>(ramped.assembled.geometry);
+  let zipCentroids: readonly BZipCentroid[] = ramped.assembled.zipCentroids;
+  let bundleAssets = [...ramped.assembled.assets];
+  let bundleOfficeRefs = new Map(ramped.assembled.officeRefs);
   const rampCheck = precinctRampCheck(ramped.ramp);
+  let rampDroppedOffices: ReadonlySet<string> | null = ramped.droppedOffices;
   ctx.log.info('bundle.precinct_ramp', {
     check: rampCheck.name,
     detail: rampCheck.detail,
     admitted: [...ramped.ramp.admitted],
   });
+  ramped = null;
   // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
   // A present file replaces each included office's entire history. Withhold the file
   // during a mixed rollout or when a state expanded without its register input.
-  const missingHistory = inputs.states.filter(
-    (input) => input.expand.office_pay_years === undefined,
-  );
   const wantsHistory =
     opts.kind === 'full' && FILE_FIRST_REVISION.office_pay_years <= deps.writerRevision;
-  const withHistory = wantsHistory && missingHistory.length === 0;
+  const withHistory = wantsHistory && assemblyMeta.missingHistoryStates.length === 0;
   if (wantsHistory && !withHistory) {
     ctx.log.warn('bundle.pay_history_incomplete', {
-      states: missingHistory.map((input) => input.state),
+      states: [...assemblyMeta.missingHistoryStates],
     });
   }
   const wantsContactPoints =
     opts.kind === 'full' && FILE_FIRST_REVISION.contact_points <= deps.writerRevision;
-  const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
   const withResolutions =
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
-  const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
+  let reports = withResolutions
+    ? await readFieldReportMerge(ctx.bucket, assembledStates as AssembledState[])
+    : null;
   const withoutOffice = new Map<string, number>();
-  const states = assembled.states.map((state) => {
-    const input = stateInputs.get(state.state);
-    const finished = input?.expand.meta?.finished_at;
+  const nationState = assemblyMeta.nationStateCode;
+  const logHeld = (rows: readonly HeldRow[]) => {
+    for (const { file, state, source_key, rule } of rows) {
+      ctx.log.warn('bundle.row_held', { file, state, source_key, rule });
+    }
+  };
+  const logCleared = (rows: readonly HeldRow[]) => {
+    for (const { file, state, source_key, rule } of rows) {
+      ctx.log.warn('bundle.value_cleared', { file, state, source_key, rule });
+    }
+  };
+  const shared = sharedPeople(assembledStates);
+  // One entry per state: its rows after the merge, the keys of what is gone, and of the rows before
+  // it only how many there were.
+  const held: (HeldScope & { readonly counts: Record<string, number> })[] = [];
+  for (let i = 0; i < assembledStates.length; i += 1) {
+    const state = assembledStates[i];
+    assembledStates[i] = undefined;
+    if (state === undefined) continue;
+    const finished = assemblyMeta.expandFinishedByState.get(state.state);
+    const stateNotices = assemblyMeta.noticesByState.get(state.state) ?? [];
+    assemblyMeta.noticesByState.delete(state.state);
     const reportNotices = reports?.notices.get(state.state) ?? [];
     const noticed = applyDeadlineNotices(
       state.rows,
-      reportNotices.length === 0
-        ? (input?.notices ?? [])
-        : [...(input?.notices ?? []), ...reportNotices],
+      reportNotices.length === 0 ? stateNotices : [...stateNotices, ...reportNotices],
       ctx.today,
       ctx.now,
       new Map(finished === undefined ? [] : [[state.state, finished]]),
@@ -882,14 +1218,14 @@ export async function runBundle(
     const merged = mergeFacts(noticed.rows, facts, state.origins, ctx.now);
     const fresh = freshenRows(merged.rows, facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
-    const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
+    const plausible = applyPlausibility(derived, bundleOfficeRefs, ctx.today);
     const kept = keepResults(plausible.rows.results, plausible.rows);
     const counts: Record<string, number> = {
       ...state.counts,
       ...merged.dropped,
       ...plausible.dropped,
     };
-    if (input?.results?.meta !== null && input?.results?.meta !== undefined) {
+    if (assemblyMeta.hasResultsMeta.has(state.state)) {
       withoutOffice.set(state.state, kept.dropped);
       counts[RESULTS_WITHOUT_OFFICE] = kept.dropped;
     }
@@ -909,40 +1245,50 @@ export async function runBundle(
       candidateRows,
       state.rows,
       noticed.heldRows,
+      state.state === nationState ? {} : { otherPeople: nationPeople, shared },
     );
-    for (const held of validated.heldRows) {
-      ctx.log.warn('bundle.row_held', {
-        file: held.file,
-        state: held.state,
-        source_key: held.source_key,
-        rule: held.rule,
-      });
-    }
+    logHeld(validated.heldRows);
+    logCleared(validated.clearedRows);
     if (validated.heldRows.length > 0) {
       counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
     }
+    addCuts(cuts, validated.cuts);
     for (const file of validated.exceededFiles) {
       addStateFailure(state.state, `rows_held_exceeded:${file}:${state.state}`);
     }
-    return { state: state.state, rows: validated.rows, counts };
-  });
-  // The nation's elector contests, kept against its offices and elections after step 4.
-  const nationState = states.find((state) => state.state === inputs.nation?.state);
-  const electorContests = keepElectorContests(
-    assembled.electorContests,
-    nationState?.rows ?? { offices: [], elections: [] },
-  );
-  if (nationState !== undefined) {
-    nationState.counts['elector_contests_without_office'] = electorContests.dropped;
-    nationState.counts['elector_contests'] = electorContests.contests.length;
+    held.push({
+      state: state.state,
+      before: rowCounts(candidateRows),
+      rows: validated.rows,
+      dropped: validated.dropped,
+      left: validated.left,
+      cleared: validated.cleared,
+      ownUnitLeft: validated.ownUnitLeft,
+      counts,
+    });
   }
-  let rows = combineRows(states, assembled.givenNameAliases, {
-    powerPhrases: assembled.powerPhrases,
-    searchSynonyms: assembled.searchSynonyms,
+  assembledStates = [];
+  let reportState = reports?.state ?? null;
+  reports = null;
+  nationPeople = new Map();
+  assemblyMeta.expandFinishedByState.clear();
+  assemblyMeta.noticesByState.clear();
+  assemblyMeta.hasResultsMeta.clear();
+  // What one of them left out, another may still name; one that loses too much by it falls back.
+  const settled = settleScopes(held, new Set(stateFailures.keys()));
+  for (const { state, reason } of settled.failures) addStateFailure(state, reason);
+  addCuts(cuts, settled.cuts);
+  const dropped: DroppedKeys[] = held.map((state) => state.dropped);
+  let states: { state: string; rows: AssembledRows; counts: Record<string, number> }[] = held.map(
+    ({ state, rows: own, counts }, at) => ({ state, rows: settled.rows[at] ?? own, counts }),
+  );
+  // Only `states` holds the rows of each state from here on.
+  held.length = 0;
+  settled.rows.length = 0;
+  let rows = combineRows(states, assembledGivenNameAliases, {
+    powerPhrases: assembledPowerPhrases,
+    searchSynonyms: assembledSearchSynonyms,
   });
-  const geometryByState = new Map<string, readonly BGeometry[]>(assembled.geometry);
-  let bundleAssets = [...assembled.assets];
-  let bundleOfficeRefs = new Map(assembled.officeRefs);
   const fallenBackStates = new Set<string>();
   let nextFallbackHistory: StateFallbackHistory = { states: {} };
   if (opts.kind === 'full' && stateFailures.size > 0) {
@@ -979,7 +1325,21 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
-    rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
+    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows);
+    logHeld(accepted.heldRows);
+    logCleared(accepted.clearedRows);
+    addCuts(cuts, accepted.cuts);
+    if (accepted.failures.length > 0) {
+      const reasons = accepted.failures.map(({ reason }) => reason);
+      ctx.log.error('bundle.state_fallback_unavailable', {
+        failedStates: [...failedSet].sort(byteOrder),
+        acceptedVersion: acceptedVer,
+        reason: reasons.join(','),
+      });
+      return stop('checks_failed', [...flattenStateFailures(), ...reasons]);
+    }
+    dropped.push(...accepted.dropped);
+    rows = applyStateFallbacks(rows, accepted.rows, failedSet);
     for (const state of failedSet) {
       const geom = loaded.edition.geometry.get(state);
       if (geom !== undefined) geometryByState.set(state, geom);
@@ -987,7 +1347,11 @@ export async function runBundle(
     if (withFilings) {
       filingRows = [
         ...filingRows.filter((row) => !failedSet.has(row.state)),
-        ...loaded.edition.filings.filter((row) => failedSet.has(row.state)),
+        ...soundRows(
+          'filings',
+          loaded.edition.filings.filter((row) => failedSet.has(row.state)),
+          cuts,
+        ),
       ];
     }
     // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
@@ -1003,15 +1367,12 @@ export async function runBundle(
     }
     bundleAssets = [...assetMap.values()].sort((a, b) => byteOrder(a.path, b.path));
     // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
-    const failedJurisdictions = new Set(
-      inputs.states
-        .filter((s) => failedSet.has(s.state))
-        .flatMap((s) => [
-          ...s.base.jurisdictions.map((j) => j.source_key),
-          ...s.coops.jurisdictions.map((j) => j.source_key),
-          ...s.expand.jurisdictions.map((j) => j.source_key),
-        ]),
-    );
+    const failedJurisdictions = new Set<string>();
+    for (const state of failedSet) {
+      for (const key of assemblyMeta.jurisdictionKeysByState.get(state) ?? []) {
+        failedJurisdictions.add(key);
+      }
+    }
     bundleOfficeRefs = new Map(
       [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
     );
@@ -1047,20 +1408,69 @@ export async function runBundle(
       }
     }
   }
+  assemblyMeta.jurisdictionKeysByState.clear();
+  // What a state that fell back left out may still be named by the others.
+  rows = withoutDropped(rows, dropped, cuts);
+  // The nation's elector contests, kept against its offices and elections after step 4
+  // and a fallback.
+  const nation = states.find((state) => state.state === nationState);
+  let electorContests = keepElectorContests(
+    soundRows('elector_contests', assembledElectorContests, cuts),
+    rows,
+  );
+  assembledElectorContests = [];
+  if (nation !== undefined) {
+    nation.counts['elector_contests_without_office'] = electorContests.dropped;
+    nation.counts['elector_contests'] = electorContests.contests.length;
+  }
   if (opts.kind === 'full') {
     const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
     const bundleFunnel = summarizeBundleDirectoryFunnel({
-      states: states.map((state) => ({
-        state: state.state,
-        offices: state.rows.offices,
-        officeholders: state.rows.officeholders,
-        directoryFunnel: stateInputs.get(state.state)?.local?.directory_funnel ?? [],
-      })),
-      rampDroppedOffices: ramped.droppedOffices,
+      states: states
+        .filter((state) => !fallenBackStates.has(state.state))
+        .map((state) => ({
+          state: state.state,
+          offices: state.rows.offices,
+          officeholders: state.rows.officeholders,
+          directoryFunnel: assemblyMeta.directoryFunnelByState.get(state.state) ?? [],
+        })),
+      rampDroppedOffices,
       previousHolders,
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
+    checks.push(...stateHolderDropAlarmChecks(bundleFunnel));
   }
+  assemblyMeta.directoryFunnelByState.clear();
+  rampDroppedOffices = null;
+  // The photos of the people in the edition, and no other: a photo may have been taken from its person.
+  const photos = new Set(rows.people.map((person) => person.photo?.asset));
+  bundleAssets = bundleAssets.filter(({ path }) => photos.has(`../../${path}`) || photos.has(path));
+  // The rows of a state that fell back are older than its list: they prove nothing gone (D-1140).
+  // Of such a state the edition carries the older list: by its digest, taken while the rows are still
+  // held, the next filings run sees that the newer one is still to publish.
+  const olderDigests = new Map<string, string>();
+  const filingSources = carried.map(({ snapshot, rowsCount, listed, readAt }) => {
+    const older = fallenBackStates.has(snapshot.state)
+      ? filingRows.filter((row) => row.source === snapshot.source && row.state === snapshot.state)
+      : null;
+    if (older !== null) olderDigests.set(snapshot.source, rowsSha256(older));
+    return {
+      source: snapshot.source,
+      state: snapshot.state,
+      snapshot: older !== null || rowsCount < listed ? ('none' as const) : ('full' as const),
+      fetched_at: readAt,
+      rows: older?.length ?? rowsCount,
+    };
+  });
+  const incomplete = await incompleteSources(
+    ctx,
+    filingSources,
+    carried.map(({ snapshot, rowsCount, listed, proven }) => ({
+      proven,
+      cut: fallenBackStates.has(snapshot.state) ? 0 : listed - rowsCount,
+    })),
+  );
+  checks.push(...incomplete.checks);
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,
@@ -1076,21 +1486,25 @@ export async function runBundle(
 
   // From revision 8, one parties row per key the people, results and filings name (B-parties);
   // each state counts the keys of its rows left out for want of a sourced name.
-  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
-  const parties = withParties
+  const named = withParties
     ? partyRows(
         partyKeys(rows, filingRows),
-        inputs.parties ?? NO_PARTIES,
-        inputs.states.flatMap((state) => statePartyLabels(state, inputs.parties ?? NO_PARTIES)),
+        assemblyMeta.partyRegister,
+        assemblyMeta.datedPartyLabels,
       )
     : { parties: [], missing: [] };
+  assemblyMeta.datedPartyLabels = [];
+  let parties = { ...named, parties: soundRows('parties', named.parties, cuts) };
   if (withParties) {
     const missing = new Set(parties.missing);
+    const filingsByState = new Map<string, typeof filingRows>();
+    for (const row of filingRows) {
+      const list = filingsByState.get(row.state);
+      if (list === undefined) filingsByState.set(row.state, [row]);
+      else list.push(row);
+    }
     for (const state of states) {
-      const keys = partyKeys(
-        state.rows,
-        filingRows.filter((row) => row.state === state.state),
-      );
+      const keys = partyKeys(state.rows, filingsByState.get(state.state) ?? []);
       state.counts[PARTY_NAME_MISSING] = [...keys].filter((key) => missing.has(key)).length;
     }
     ctx.log.info('bundle.party_names', {
@@ -1098,9 +1512,28 @@ export async function runBundle(
       missing: parties.missing.length,
     });
   }
+  if (opts.kind === 'geometry') {
+    states = [];
+  } else {
+    for (const state of states) {
+      state.rows = trimStateRowsForCoverage(state.rows);
+    }
+  }
 
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');
+  // Before the contact points are judged: the loader judges them by the same site (D-1140).
+  if (opts.kind === 'full' && COUNTY_SITE_REVISION <= deps.writerRevision) {
+    const listings = inputs.states.flatMap(
+      (state) => state.base.meta.datasets[LISTING_DATASET]?.edition ?? [],
+    );
+    rows.jurisdictions = await withCountySites(ctx, rows.jurisdictions, new Set(listings));
+  }
+  rows.contact_points = soundRows('contact_points', rows.contact_points ?? [], cuts);
+  if (cuts.size > 0) {
+    ctx.log.warn('bundle.rows_cut', { cuts: Object.fromEntries([...cuts].sort()) });
+    checks.push(rowCutsCheck(cuts));
+  }
   const geometryIndex = new Map<string, BGeometry>();
   for (const list of geometryByState.values()) {
     for (const row of list) geometryIndex.set(row.source_key, row);
@@ -1108,9 +1541,9 @@ export async function runBundle(
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds =
     withForms || wantsContactPoints ? (await loadReferenceIds(root)).officeTypeIds : null;
-  if (wantsContactPoints && (rows.contact_points?.length ?? 0) > 0) {
-    const candidateCount = rows.contact_points?.length ?? 0;
-    const filtered = filterContactPoints(rows.contact_points ?? [], {
+  if (wantsContactPoints && rows.contact_points.length > 0) {
+    const candidateCount = rows.contact_points.length;
+    const filtered = filterContactPoints(rows.contact_points, {
       today: ctx.today,
       jurisdictions: rows.jurisdictions,
       offices: rows.offices,
@@ -1160,6 +1593,8 @@ export async function runBundle(
     }
     return stop('form_asset_missing', forms.missing.map(hashPrefix));
   }
+
+  const boundarySources = assemblyMeta.boundarySources;
 
   // 6. Slugs. A person the registry holds keeps its registered slug whatever its name now gives
   // (PIPE-slugs); then the check. A geometry bundle publishes no office, so it registers no slug.
@@ -1213,283 +1648,111 @@ export async function runBundle(
 
   const sha = await deps.gitSha(root);
   const sources = await loadSources();
-  const hosts = usedHosts(rows, inputs.boundarySources);
+  const hosts = usedHosts(rows, boundarySources);
   const write = async (key: string, body: Uint8Array, type: string) => {
     if (!opts.dryRun) await ctx.bucket.putBytes(key, body, type);
   };
 
+  geometryIndex.clear();
+  bundleOfficeRefs.clear();
+
   // 7. Geometry.
   enter('geometry');
-  const current = await currentManifest(ctx, 'geometry');
-  const plan = planGeometry(geometryByState, assembled.zipCentroids, current);
-  let geometryVersion: string | null = current?.version ?? null;
+  let geometryVersion: string | null = null;
   let geometryWritten = false;
-  if (plan.changed) {
+  {
+    const current = await currentManifest(ctx, 'geometry');
     const geometryStates = [...geometryByState.keys()].sort(byteOrder);
-    const datasets = unionDatasets(
-      inputs.states.map((s) => s.base.meta),
-      new Set(['tiger', 'cb-state']),
-    );
-    const vintage = datasets['tiger']?.edition ?? '';
-    const manifest = BundleManifestSchema.parse({
-      format: 'citizenrun-bundle',
-      kind: 'geometry',
-      version: newGeometryVersion,
-      schema_version: BUNDLE_SCHEMA_VERSION,
-      schema_revision: deps.writerRevision,
-      created_at: ctx.now.toISOString(),
-      git_sha: sha,
-      geometry_version: null,
-      tiger_vintage: /^\d{4}$/.test(vintage) ? vintage : null,
-      states: geometryStates,
-      files: plan.files.map(({ name, state, path, sha256, bytes, rows: count }) => ({
-        name,
-        state,
-        path,
-        sha256,
-        bytes,
-        rows: count,
-      })),
-      assets: [],
-      datasets,
-      checks: checks.filter((check) => check.name.startsWith('geometry_valid:')),
-      filing_sources: [],
-      two_source_fields: 0,
-      coverage_path: null,
-      attribution_path: ATTRIBUTION_FILE,
+    const plan = await planGeometryAsync(geometryByState, zipCentroids, current, {
+      consume: true,
     });
-    for (const file of plan.files) {
-      if (file.data !== null) {
-        await write(bucketKeys.bundleFile(newGeometryVersion, file.path), file.data, GZIP_TYPE);
-      }
-    }
-    await write(
-      bucketKeys.bundleFile(newGeometryVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts)),
-      MARKDOWN_TYPE,
-    );
-    if (!opts.dryRun) {
-      await ctx.bucket.putJson(
-        bucketKeys.bundleFile(newGeometryVersion, MANIFEST_FILE),
-        manifest,
-        BundleManifestSchema,
+    zipCentroids = [];
+    geometryVersion = current?.version ?? null;
+    if (plan.changed) {
+      const datasets = unionDatasets(
+        inputs.states.map((s) => s.base.meta),
+        new Set(['tiger', 'cb-state']),
       );
+      const vintage = datasets['tiger']?.edition ?? '';
+      const manifest = BundleManifestSchema.parse({
+        format: 'citizenrun-bundle',
+        kind: 'geometry',
+        version: newGeometryVersion,
+        schema_version: BUNDLE_SCHEMA_VERSION,
+        schema_revision: deps.writerRevision,
+        created_at: ctx.now.toISOString(),
+        git_sha: sha,
+        geometry_version: null,
+        tiger_vintage: /^\d{4}$/.test(vintage) ? vintage : null,
+        states: geometryStates,
+        files: plan.files.map(({ name, state, path, sha256, bytes, rows: count }) => ({
+          name,
+          state,
+          path,
+          sha256,
+          bytes,
+          rows: count,
+        })),
+        assets: [],
+        datasets,
+        checks: checks.filter((check) => check.name.startsWith('geometry_valid:')),
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: null,
+        attribution_path: ATTRIBUTION_FILE,
+      });
+      for (const file of plan.files) {
+        if (file.data !== null) {
+          await write(bucketKeys.bundleFile(newGeometryVersion, file.path), file.data, GZIP_TYPE);
+        }
+      }
+      await write(
+        bucketKeys.bundleFile(newGeometryVersion, ATTRIBUTION_FILE),
+        text(renderBundleAttribution(manifest, sources, hosts)),
+        MARKDOWN_TYPE,
+      );
+      if (!opts.dryRun) {
+        await ctx.bucket.putJson(
+          bucketKeys.bundleFile(newGeometryVersion, MANIFEST_FILE),
+          manifest,
+          BundleManifestSchema,
+        );
+      }
+      geometryVersion = newGeometryVersion;
+      geometryWritten = true;
+    } else if (opts.kind === 'geometry') {
+      ctx.log.info('bundle.unchanged', { kind: 'geometry', geometryVersion });
+      return { status: 'unchanged' };
     }
-    geometryVersion = newGeometryVersion;
-    geometryWritten = true;
-  } else if (opts.kind === 'geometry') {
-    ctx.log.info('bundle.unchanged', { kind: 'geometry', geometryVersion });
-    return { status: 'unchanged' };
   }
+  geometryByState.clear();
+  zipCentroids = [];
 
   // 8 and 9. The full bundle's files, ATTRIBUTION.md, coverage, then its manifest.
   enter('files');
   const fileRows: Record<string, number> = {};
   let fullManifest: BundleManifest | null = null;
+  const yearEndBaselines =
+    opts.kind === 'full' && !opts.dryRun && ctx.today.endsWith('-12-31')
+      ? extractBaselineHoldersByState({
+          officeholders: rows.officeholders,
+          people: new Map(rows.people.map((person) => [person.source_key, person])),
+        })
+      : null;
   if (opts.kind === 'full') {
-    const files: BundleManifest['files'] = [];
-    for (const name of fullFiles) {
-      const encoded = await encodeFileAsync(
-        rows[name] as readonly unknown[],
-        FILE_SCHEMAS[name],
-        name,
-      );
-      const path = `${name}.ndjson.gz`;
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      if (isWithholdable(name) && activeWithholds.has(name)) {
-        const expires = activeWithholds.get(name) ?? 'none';
-        checks.push({
-          name: `withheld:${name}`,
-          passed: true,
-          detail: `rows=${String(encoded.rows)},expires=${expires}`,
-        });
-        ctx.log.warn('bundle.file_withheld', { name, rows: encoded.rows, expires });
-        continue;
-      }
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
-    // Every carried source's rows in one file, after the files of revision 2 (B-filings).
-    if (withFilings) {
-      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
-      const path = 'filings.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'filings',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['filings'] = encoded.rows;
-    }
-    // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
-    // filings: every report whose values the merged rows hold; with no state file it has no row.
-    if (withResolutions) {
-      const resolutions: readonly BFieldReportResolution[] =
-        reports?.state == null
-          ? []
-          : resolutionRows(
-              reports.state,
-              mergedValueOf(rows),
-              new Set(rows.offices.map((office) => office.slug)),
-            );
-      const encoded = await encodeFileAsync(
-        resolutions,
-        BFieldReportResolutionSchema,
-        'field_report_resolutions',
-      );
-      const path = 'field_report_resolutions.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'field_report_resolutions',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['field_report_resolutions'] = encoded.rows;
-    }
-    // From revision 8, the party names (B-parties), after the resolutions.
-    if (withParties) {
-      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
-      const path = 'parties.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'parties',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['parties'] = encoded.rows;
-    }
-    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
-    if (withElectorContests) {
-      const encoded = await encodeFileAsync(
-        electorContests.contests,
-        BElectorContestSchema,
-        'elector_contests',
-      );
-      const path = 'elector_contests.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'elector_contests',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['elector_contests'] = encoded.rows;
-    }
-    // From revision 11, the registered voters of the districts (B-district_registrations).
-    if (withRegistrations) {
-      const encoded = await encodeFileAsync(
-        rows.district_registrations ?? [],
-        BDistrictRegistrationSchema,
-        'district_registrations',
-      );
-      const path = 'district_registrations.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name: 'district_registrations',
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows['district_registrations'] = encoded.rows;
-    }
-    // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
-    // B-campaign_links), after the registered voters.
-    if (FILE_FIRST_REVISION.finance_report_deadlines <= deps.writerRevision) {
-      for (const [name, list, schema] of [
-        [
-          'finance_report_deadlines',
-          rows.finance_report_deadlines ?? [],
-          BFinanceReportDeadlineSchema,
-        ],
-        ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
-      ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
-        const path = `${name}.ndjson.gz`;
-        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        files.push({
-          name,
-          state: null,
-          path,
-          sha256: encoded.sha256,
-          bytes: encoded.bytes.byteLength,
-          rows: encoded.rows,
-        });
-        fileRows[name] = encoded.rows;
-      }
-    }
-    // From revision 17, legislative committees and memberships from Open States people data.
-    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
-      for (const [name, list, schema] of [
-        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
-        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
-      ] as const) {
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
-        const path = `${name}.ndjson.gz`;
-        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        files.push({
-          name,
-          state: null,
-          path,
-          sha256: encoded.sha256,
-          bytes: encoded.bytes.byteLength,
-          rows: encoded.rows,
-        });
-        fileRows[name] = encoded.rows;
-      }
-    }
-    if (withHistory) {
-      const name = 'office_pay_years';
-      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
-      const path = 'office_pay_years.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
-    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
-    // is never written (an empty contact_points file triggers a loader hold).
-    const contactPoints = rows.contact_points ?? [];
-    if (wantsContactPoints && contactPoints.length > 0) {
-      const name = 'contact_points';
-      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
-      const path = 'contact_points.ndjson.gz';
-      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      files.push({
-        name,
-        state: null,
-        path,
-        sha256: encoded.sha256,
-        bytes: encoded.bytes.byteLength,
-        rows: encoded.rows,
-      });
-      fileRows[name] = encoded.rows;
-    }
+    // Compute coverage, attribution summaries and field-report resolutions before streaming tables
+    // so per-state row copies (`states`) and each encoded table can be released immediately.
+    let resolutions: readonly BFieldReportResolution[] =
+      !withResolutions || reportState == null
+        ? []
+        : resolutionRows(
+            reportState,
+            mergedValueOf(rows),
+            new Set(rows.offices.map((office) => office.slug)),
+          );
+    reportState = null;
+    const twoSourceCount = twoSourceFields(rows);
+    const registerDatasets = usedRegisterDatasets(rows, sources);
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -1509,9 +1772,9 @@ export async function runBundle(
     // These diagnostics are independent. An unavailable report must neither block
     // publication nor turn a missing measurement into a confirmed zero.
     const scopes = states.map((s) => s.state);
-    const diagnostic = async <T>(name: string, read: () => Promise<T>) => {
+    const diagnostic = async <T>(name: string, readDiag: () => Promise<T>) => {
       try {
-        return await read();
+        return await readDiag();
       } catch {
         ctx.log.warn('coverage.input_unavailable', { name });
         return undefined;
@@ -1569,6 +1832,216 @@ export async function runBundle(
           }
         : {}),
     });
+    states = [];
+
+    const clearRowTable = (key: keyof AssembledRows): void => {
+      (rows as unknown as Record<string, unknown>)[key] = [];
+    };
+    const files: BundleManifest['files'] = [];
+    for (const name of fullFiles) {
+      const encoded = await encodeFileAsync(
+        rows[name] as readonly unknown[],
+        FILE_SCHEMAS[name],
+        name,
+      );
+      const path = `${name}.ndjson.gz`;
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable(name);
+      if (isWithholdable(name) && activeWithholds.has(name)) {
+        const expires = activeWithholds.get(name) ?? 'none';
+        checks.push({
+          name: `withheld:${name}`,
+          passed: true,
+          detail: `rows=${String(encoded.rows)},expires=${expires}`,
+        });
+        ctx.log.warn('bundle.file_withheld', { name, rows: encoded.rows, expires });
+        continue;
+      }
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
+    // Every carried source's rows in one file, after the files of revision 2 (B-filings).
+    if (withFilings) {
+      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
+      const path = 'filings.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      filingRows = [];
+      files.push({
+        name: 'filings',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['filings'] = encoded.rows;
+    }
+    // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
+    // filings: every report whose values the merged rows hold; with no state file it has no row.
+    if (withResolutions) {
+      const encoded = await encodeFileAsync(
+        resolutions,
+        BFieldReportResolutionSchema,
+        'field_report_resolutions',
+      );
+      const path = 'field_report_resolutions.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      resolutions = [];
+      files.push({
+        name: 'field_report_resolutions',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['field_report_resolutions'] = encoded.rows;
+    }
+    // From revision 8, the party names (B-parties), after the resolutions.
+    if (withParties) {
+      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
+      const path = 'parties.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      parties = { parties: [], missing: [] };
+      files.push({
+        name: 'parties',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['parties'] = encoded.rows;
+    }
+    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
+    if (withElectorContests) {
+      const encoded = await encodeFileAsync(
+        electorContests.contests,
+        BElectorContestSchema,
+        'elector_contests',
+      );
+      const path = 'elector_contests.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      electorContests = { contests: [], dropped: 0 };
+      files.push({
+        name: 'elector_contests',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['elector_contests'] = encoded.rows;
+    }
+    // From revision 11, the registered voters of the districts (B-district_registrations).
+    if (withRegistrations) {
+      const encoded = await encodeFileAsync(
+        rows.district_registrations ?? [],
+        BDistrictRegistrationSchema,
+        'district_registrations',
+      );
+      const path = 'district_registrations.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('district_registrations');
+      files.push({
+        name: 'district_registrations',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['district_registrations'] = encoded.rows;
+    }
+    // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
+    // B-campaign_links), after the registered voters.
+    if (FILE_FIRST_REVISION.finance_report_deadlines <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        [
+          'finance_report_deadlines',
+          rows.finance_report_deadlines ?? [],
+          BFinanceReportDeadlineSchema,
+        ],
+        ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
+      ] as const) {
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        clearRowTable(name);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    // From revision 17, legislative committees and memberships from Open States people data.
+    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
+        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
+      ] as const) {
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        clearRowTable(name);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    if (withHistory) {
+      const name = 'office_pay_years';
+      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('office_pay_years');
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
+    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
+    // is never written (an empty contact_points file triggers a loader hold).
+    const contactPoints = rows.contact_points ?? [];
+    if (wantsContactPoints && contactPoints.length > 0) {
+      const name = 'contact_points';
+      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
+      const path = 'contact_points.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('contact_points');
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
     const manifest = BundleManifestSchema.parse({
       format: 'citizenrun-bundle',
       kind: 'full',
@@ -1599,14 +2072,8 @@ export async function runBundle(
       ].sort((a, b) => byteOrder(a.path, b.path)),
       datasets: unionDatasets(stageMetas(inputs)),
       checks,
-      filing_sources: carried.map((source) => ({
-        source: source.snapshot.source,
-        state: source.snapshot.state,
-        snapshot: source.snapshot.snapshot,
-        fetched_at: source.snapshot.fetched_at,
-        rows: source.rows.length,
-      })),
-      two_source_fields: twoSourceFields(rows),
+      filing_sources: filingSources,
+      two_source_fields: twoSourceCount,
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
@@ -1616,7 +2083,7 @@ export async function runBundle(
     }
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),
+      text(renderBundleAttribution(manifest, sources, hosts, registerDatasets)),
       MARKDOWN_TYPE,
     );
     if (!opts.dryRun) {
@@ -1653,18 +2120,40 @@ export async function runBundle(
       if (carried.length > 0) {
         const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
         for (const source of carried) {
+          // The rows of the newer list, also where a state that fell back carries the older one.
           published[source.snapshot.source] = {
             state: source.snapshot.state,
-            rows: source.rows.length,
-            rows_sha256: source.snapshot.rows_sha256,
+            rows: source.listed,
+            rows_sha256: olderDigests.get(source.snapshot.source) ?? source.snapshot.rows_sha256,
             version: fullVersion,
             published_at: fullPointer.published_at,
           };
         }
         await writePublished(ctx.bucket, published);
       }
+      await incomplete.save();
       if (fallenBackStates.size > 0 || Object.keys(fallbackHistory.states).length > 0) {
         await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
+      }
+      if (yearEndBaselines !== null && yearEndBaselines.size > 0) {
+        let savedOffices = 0;
+        for (const [state, holders] of yearEndBaselines) {
+          await writeHolderBaseline(ctx, {
+            period: ctx.today,
+            state,
+            holders,
+            source: 'bundle',
+            bundleVersion: fullVersion,
+            overwrite: true,
+          });
+          savedOffices += Object.keys(holders).length;
+        }
+        ctx.log.info('bundle.holder_baselines_saved', {
+          period: ctx.today,
+          states: yearEndBaselines.size,
+          offices: savedOffices,
+          version: fullVersion,
+        });
       }
     }
   }

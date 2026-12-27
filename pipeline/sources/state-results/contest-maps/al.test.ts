@@ -479,5 +479,71 @@ describe('Alabama results contest map', () => {
     expect(mkRow('AUTAUGA COUNTY CIRCUIT CLERK', 'Autauga')).toBe('al-autauga-circuit-clerk');
     // Wrong reporting county must stay null.
     expect(mkRow('AUTAUGA COUNTY CIRCUIT CLERK', 'Baldwin')).toBeNull();
+
+    // Per-place circuit and county district judge offices place each individual place cleanly
+    // while multi-seat blocks still stay unplaced.
+    const withJudgePlaces: ParseContext = {
+      ...withCountyRows,
+      offices: [
+        ...withCountyRows.offices,
+        {
+          slug: 'al-circuit-13-place-5',
+          title: 'Circuit Judge, 13th Judicial Circuit, Place 5',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'county_union:AL:court-circuit-13:place-5',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-jefferson-dj-bessemer-p2',
+          title: 'Jefferson County District Judge, Bessemer Division, Place 2',
+          jurisdictionKey: 'census:160527',
+          districtKey: 'parent_fallback:census:160527:place-2',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-madison-dj-p3',
+          title: 'Madison County District Judge, Place 3',
+          jurisdictionKey: 'census:160531',
+          districtKey: 'parent_fallback:census:160531:place-3',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const mkPlace = (office_text: string, jurisdiction_text: string | null = null) =>
+      resolveOffice(
+        {
+          name: 'Synthetic Judge',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text: null,
+          jurisdiction_text,
+          party: 'republican',
+          filed_on: null,
+          status: 'filed',
+          election_date: '2026-11-03',
+          source_url: URL_OF,
+        },
+        withJudgePlaces,
+      );
+    expect(mkPlace('CIRCUIT COURT JUDGE, 13TH JUDICIAL CIRCUIT, PLACE NO. 5')).toBe(
+      'al-circuit-13-place-5',
+    );
+    expect(
+      mkPlace('DISTRICT COURT JUDGE, JEFFERSON COUNTY, BESSEMER DIVISION, PLACE 2', 'Jefferson'),
+    ).toBe('al-jefferson-dj-bessemer-p2');
+    expect(mkPlace('DISTRICT COURT JUDGE, MADISON COUNTY, PLACE 3', 'Madison')).toBe(
+      'al-madison-dj-p3',
+    );
+    // Multi-seat 19th Judicial Circuit block still never collapses Place 1.
+    expect(mkPlace('CIRCUIT COURT JUDGE, 19TH JUDICIAL CIRCUIT, PLACE 1')).toBeNull();
   });
 });

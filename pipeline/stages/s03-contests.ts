@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { ParseContext } from '../filings/types.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
+import { loadSlugRegistry } from '../lib/slug.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
@@ -21,7 +22,11 @@ import {
 } from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { reviewedCedaReport } from '../sources/state-results/ca-ceda.ts';
-import { kindFromSource, siteCountyFips } from '../sources/state-results/contest.ts';
+import {
+  isCountyScopedSource,
+  kindFromSource,
+  siteCountyFips,
+} from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
 import { ResultsFormatError } from '../sources/state-results/types.ts';
@@ -126,6 +131,8 @@ export type S03ContestsDeps = {
   readonly loadUnits: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
   /** True when the state has a complete stage 3 template output. */
   readonly hasTemplate: (ctx: RunContext, state: string) => Promise<boolean>;
+  /** Inventory keys that already have a registered office page. */
+  readonly loadExistingKeys?: (ctx: RunContext, state: string) => Promise<ReadonlySet<string>>;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -166,6 +173,18 @@ async function stageOneUnits(ctx: RunContext, state: string): Promise<readonly U
   return unitIndex(jurisdictions, listing);
 }
 
+async function existingInventoryKeys(ctx: RunContext, state: string): Promise<ReadonlySet<string>> {
+  const registry = await loadSlugRegistry(ctx.bucket, 'offices');
+  const prefix = `contest:${state}|`;
+  const keys = new Set<string>();
+  for (const identity of registry.keys()) {
+    if (identity.startsWith(prefix)) {
+      keys.add(identity.slice('contest:'.length));
+    }
+  }
+  return keys;
+}
+
 export const DEFAULT_S03_CONTESTS_DEPS: S03ContestsDeps = Object.freeze({
   loadRules: () => loadLocalContestRules(),
   loadMedslYear,
@@ -173,6 +192,7 @@ export const DEFAULT_S03_CONTESTS_DEPS: S03ContestsDeps = Object.freeze({
   loadUnits: stageOneUnits,
   hasTemplate: async (ctx: RunContext, state: string) =>
     (await readTemplateOutput(ctx, state)) !== null,
+  loadExistingKeys: existingInventoryKeys,
 });
 
 type GroupDraft = {
@@ -310,6 +330,7 @@ function exportGroups(
         unknownKinds.add(key);
         continue;
       }
+      const countyScoped = isCountyScopedSource(source);
       draft = {
         group: {
           source: source.id,
@@ -319,9 +340,13 @@ function exportGroups(
           officeText: tally.contestName,
           districtText: collapse(tally.districtText),
           jurisdictionText: collapse(tally.jurisdictionText),
-          // A county site's contests are its county's: its county code tells same-named units apart.
+          // A county site's contests are its county's: its county code tells same-named units apart
+          // and prevents matching a namesake district wholly in another county.
           countyFips:
-            source.severalPerDate === true ? siteCountyFips(tally.jurisdictionText, units) : null,
+            source.severalPerDate === true || countyScoped
+              ? siteCountyFips(tally.jurisdictionText, units)
+              : null,
+          ...(countyScoped ? { countyScoped: true } : {}),
           sourceUrl: stored.url,
         },
         magnitudes: new Set(),
@@ -491,11 +516,13 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       return (await listStageStates(ctx, 's01-base')).filter((state) => state !== 'US');
     },
     async run(ctx, state, opts): Promise<StageResult> {
-      const [rules, units, template, previousMeta] = await Promise.all([
+      const loadExistingKeys = deps.loadExistingKeys ?? existingInventoryKeys;
+      const [rules, units, template, previousMeta, existingKeys] = await Promise.all([
         deps.loadRules(),
         deps.loadUnits(ctx, state),
         deps.hasTemplate(ctx, state),
         readStageMeta(ctx.bucket, 's03-contests', state),
+        loadExistingKeys(ctx, state),
       ]);
       const counts = zeroCounts();
       const groups: ContestGroup[] = [];
@@ -569,7 +596,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
         }
       }
 
-      const { rows, unplaced } = buildInventory(groups, rules, units, state);
+      const { rows, unplaced } = buildInventory(groups, rules, units, state, { existingKeys });
       counts.groups = groups.length;
       counts.placed = groups.length - unplaced.length;
       for (const item of unplaced) {

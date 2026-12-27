@@ -53,6 +53,15 @@ government_types:
           quote: 'Greenville County Council has twelve members, each elected in single member district contests for four year staggered terms.'
           citation: 'Greenville County, County Council Members'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.'
+          citation: 'S.C. Code 4-9-90'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -361,6 +370,15 @@ government_types:
           quote: 'There are twelve council members who are elected for four-year terms'
           citation: 'Horry County, Annual Comprehensive Financial Report for the year ended June 30, 2025, letter of transmittal'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.'
+          citation: 'S.C. Code 4-9-90'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -456,6 +474,15 @@ government_types:
           quote: 'The County is divided into nine districts from which members of Council are elected for four-year terms.'
           citation: 'Lexington County, Council District Map'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.'
+          citation: 'S.C. Code 4-9-90'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -752,6 +779,15 @@ government_types:
           quote: 'There are twelve council members who are elected for four-year terms'
           citation: 'Horry County, Annual Comprehensive Financial Report for the year ended June 30, 2025, letter of transmittal'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.'
+          citation: 'S.C. Code 4-9-90'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:

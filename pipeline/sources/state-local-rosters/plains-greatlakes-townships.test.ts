@@ -83,6 +83,47 @@ describe('plains-greatlakes-townships', () => {
     ]);
   });
 
+  it('expands truncated Barnes County ND city titles (Alderperso and Commissio) to full office titles', () => {
+    const page: PdfItem[] = [
+      item(19, 720, 'Text37: City Of Valley City'),
+      item(19, 700, 'President'),
+      item(76, 700, 'Morgan Hale'),
+      item(208, 700, '254 2nd Ave NE'),
+      item(19, 680, 'Commissio'),
+      item(76, 680, 'Elena Brooks'),
+      item(19, 660, 'Commissio'),
+      item(76, 660, 'Marcus Chen'),
+      item(19, 620, 'Text37: City Of Litchville'),
+      item(19, 600, 'Mayor'),
+      item(76, 600, 'Nora Patel'),
+      item(19, 580, 'Alderperso'),
+      item(76, 580, 'David Morales'),
+      item(19, 560, 'Alderperso'),
+      item(76, 560, 'Hannah Diaz'),
+      item(19, 540, 'Council'),
+      item(76, 540, 'Victor Alvarez'),
+    ];
+    const read = parseNdBarnesTownshipsPdf([page], {
+      sourceUrl: ND_BARNES_URL,
+      readOn: '2026-12-26',
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.holder?.full])).toEqual(
+      [
+        ['Litchville', 'city', 'Alderperson', 'David Morales'],
+        ['Litchville', 'city', 'Alderperson', 'Hannah Diaz'],
+        ['Litchville', 'city', 'Councilmember', 'Victor Alvarez'],
+        ['Litchville', 'city', 'Mayor', 'Nora Patel'],
+        ['Valley City', 'city', 'Commissioner', 'Elena Brooks'],
+        ['Valley City', 'city', 'Commissioner', 'Marcus Chen'],
+        ['Valley City', 'city', 'President', 'Morgan Hale'],
+      ],
+    );
+    expect(JSON.stringify(read.rows)).not.toMatch(/Alderperso\b|Commissio\b|2nd Ave/u);
+  });
+
   it('parses Monroe County NY towns and Vilas County WI towns cleanly', () => {
     const monroe = parseNyMonroeTownsPdf(
       [

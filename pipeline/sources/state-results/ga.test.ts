@@ -5,13 +5,19 @@ import { createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  GA_ACCG_JUNE_2026_RUNOFF_URL,
+  GA_ACCG_MAY_2026_URL,
   GA_JURISDICTION_URL,
+  GA_UNOPPOSED_PRIMARY_PROVENANCE,
   SOURCE,
   extractGaMediaExportPath,
+  extractGaUnopposedPrimaryWinners,
   gaElectionDataUrl,
   gaElectionExportUrl,
+  parseGaAccgCsv,
   parseGaData,
   parseGaJurisdiction,
+  requiresGaNonpartisanMayRunoff,
   selectGaElection,
 } from './ga.ts';
 import { ResultsFormatError } from './types.ts';
@@ -487,6 +493,145 @@ describe('Georgia official results reader', () => {
       ['DeKalb County', 'Coroner'],
       ['Fulton County', 'County Commissioner - District 2'],
       [null, 'US House of Representatives - District 5'],
+    ]);
+  });
+
+  it('parses full CDN exports when results is an object wrapping ballotItems', () => {
+    const wrappedExport = JSON.stringify({
+      electionName: '2026 General Election',
+      results: {
+        ballotItems: [
+          {
+            name: 'Governor',
+            voteFor: 1,
+            contestType: 'Candidate',
+            ballotOptions: [{ name: 'Jordan Blake', voteCount: 510000, politicalParty: 'Rep' }],
+          },
+        ],
+      },
+      localResults: [
+        {
+          name: 'Cobb',
+          results: {
+            ballotItems: [
+              {
+                name: 'County Sheriff',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [{ name: 'Taylor Moss', voteCount: 190000, politicalParty: 'Dem' }],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const tallies = parseGaData(Buffer.from(wrappedExport, 'utf8'));
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
+      ['Cobb County', 'County Sheriff'],
+      [null, 'Governor'],
+    ]);
+  });
+
+  it('parses ACCG May 2026 CSV exports, skips non-final rows, and enforces nonpartisan >50% majority', () => {
+    expect(GA_ACCG_MAY_2026_URL).toBe('https://ers.accg.org/export.php?type=results&election_id=3');
+    expect(GA_ACCG_JUNE_2026_RUNOFF_URL).toBe(
+      'https://ers.accg.org/export.php?type=results&election_id=4',
+    );
+    const csv = [
+      'County,Race,Candidate,Party,Votes,Winner,Final',
+      'Houston,County Commission District 2 - Rep,Jordan Blake (I),Rep,4200,Yes,Yes',
+      'Houston,County Commission District 2 - Rep,Alex Reid,Rep,1800,No,Yes',
+      'Dade,Board of Education District 1,Taylor Moss,NP,1500,Yes,Yes',
+      'Dade,Board of Education District 1,Samira Patel,NP,1000,No,Yes',
+      'Upson,Probate Judge,Morgan Lee,,420,Yes,Yes',
+      'Upson,Probate Judge,Casey Quinn,,380,No,Yes',
+      'Upson,Probate Judge,Robin Hale,,200,No,Yes',
+      'Peach,County Commission District 3 - Dem,Dana Fox,Dem,900,Yes,No',
+      'Fulton,County SPLOST Referendum,Yes,,50000,Yes,Yes',
+      'Fulton,County SPLOST Referendum,No,,20000,No,Yes',
+    ].join('\n');
+
+    const tallies = parseGaAccgCsv(Buffer.from(csv, 'utf8'));
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName, t.partyText])).toEqual([
+      ['Dade County', 'Board of Education District 1', null],
+      ['Houston County', 'County Commission District 2', 'republican'],
+      ['Upson County', 'Probate Judge', null],
+    ]);
+
+    const dadeBoe = tallies.find((t) => t.jurisdictionText === 'Dade County');
+    const upsonProbate = tallies.find((t) => t.jurisdictionText === 'Upson County');
+    if (dadeBoe === undefined || upsonProbate === undefined) {
+      throw new Error('expected Dade and Upson nonpartisan tallies');
+    }
+    // 1500 / 2500 = 60% (>50%): wins outright in May.
+    expect(requiresGaNonpartisanMayRunoff(dadeBoe)).toBe(false);
+    // 420 / 1000 = 42% (<=50%): requires a June runoff.
+    expect(requiresGaNonpartisanMayRunoff(upsonProbate)).toBe(true);
+  });
+
+  it('extracts unopposed-party primary winners with explicit provenance and June runoff fallback', () => {
+    const mayCsv = [
+      'County,Race,Candidate,Party,Votes,Final',
+      // One major party only, strict majority (>50%) in May: decided in primary.
+      'Houston,County Commission District 2,Jordan Blake,Rep,4200,Yes',
+      'Houston,County Commission District 2,Alex Reid,Rep,1800,Yes',
+      // One major party only, plurality (<50%) in May: needs June runoff.
+      'Upson,County Commission District 4 (S),Casey Quinn,Rep,440,Yes',
+      'Upson,County Commission District 4 (S),Robin Hale,Rep,360,Yes',
+      'Upson,County Commission District 4 (S),Pat Cole,Rep,200,Yes',
+      // Both major parties fielded candidates: contested in November, must NOT be extracted.
+      'Fulton,County Commission District 1,Dana Fox,Dem,9000,Yes',
+      'Fulton,County Commission District 1,Lee Morgan,Rep,8500,Yes',
+      // Superseded by a November general tally: must NOT be extracted.
+      'Dade,Solicitor General,Morgan Lee,Rep,2100,Yes',
+    ].join('\n');
+    const juneRunoffCsv = [
+      'County,Race,Candidate,Party,Votes,Final',
+      'Upson,County Commission District 4 (S),Robin Hale,Rep,560,Yes',
+      'Upson,County Commission District 4 (S),Casey Quinn,Rep,440,Yes',
+    ].join('\n');
+    const novGeneralCsv = [
+      'County,Race,Candidate,Party,Votes,Final',
+      'Dade,Solicitor General,Morgan Lee,Rep,3500,Yes',
+    ].join('\n');
+
+    const primaryTallies = parseGaAccgCsv(Buffer.from(mayCsv, 'utf8'));
+    const runoffTallies = parseGaAccgCsv(Buffer.from(juneRunoffCsv, 'utf8'));
+    const generalTallies = parseGaAccgCsv(Buffer.from(novGeneralCsv, 'utf8'));
+
+    // Without June runoff, Upson's 44% plurality is held; Houston's 70% majority is extracted.
+    const withoutRunoff = extractGaUnopposedPrimaryWinners({
+      primaryTallies,
+      generalTallies,
+    });
+    expect(withoutRunoff).toEqual([
+      {
+        jurisdictionText: 'Houston County',
+        contestName: 'County Commission District 2',
+        party: 'republican',
+        winnerName: 'Jordan Blake',
+        winnerVotes: 4200,
+        totalVotes: 6000,
+        decidedIn: 'primary',
+        isUnexpired: false,
+        provenance: GA_UNOPPOSED_PRIMARY_PROVENANCE,
+        caveat:
+          'An independent or write-in candidate can still qualify for the November general election.',
+      },
+    ]);
+
+    // With June runoff, Upson's runoff winner is also extracted and flagged as unexpired (S).
+    const withRunoff = extractGaUnopposedPrimaryWinners({
+      primaryTallies,
+      runoffTallies,
+      generalTallies,
+    });
+    expect(
+      withRunoff.map((w) => [w.jurisdictionText, w.winnerName, w.decidedIn, w.isUnexpired]),
+    ).toEqual([
+      ['Houston County', 'Jordan Blake', 'primary', false],
+      ['Upson County', 'Robin Hale', 'primary_runoff', true],
     ]);
   });
 });

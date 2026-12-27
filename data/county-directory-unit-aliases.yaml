@@ -1,0 +1,436 @@
+# County-scoped alias table mapping printed local body headings in county directories
+# to verified Census Government Units keys (`census:<pid6>`).
+# Every alias is scoped by `(state, county_geoid, unit_kind)` so a school or special district
+# never matches a city, town, village, or township of the same name.
+
+- state: CA
+  county_geoid: '06007'
+  printed_name: FEATHER RIVER RECREATION AND PARK DISTRICT
+  unit_kind: special_district
+  census_unit_key: census:141905
+  census_name: Feather River Recreation and Park District
+  notes: Butte County directory printed heading.
+
+- state: CA
+  county_geoid: '06007'
+  printed_name: DURHAM RECREATION AND PARK DISTRICT
+  unit_kind: special_district
+  census_unit_key: census:201374
+  census_name: Durham Recreation and Park District
+  notes: Butte County directory printed heading.
+
+- state: CA
+  county_geoid: '06007'
+  printed_name: RICHVALE RECREATION AND PARK DISTRICT
+  unit_kind: special_district
+  census_unit_key: census:194430
+  census_name: Richvale Recreation and Park District
+  notes: Butte County directory printed heading.
+
+- state: CA
+  county_geoid: '06061'
+  printed_name: ALTA-DUTCH FLAT UNION ELEMENTARY SCHOOL DISTRICT
+  unit_kind: school_district
+  census_unit_key: census:210059
+  census_name: Alta-Dutch Flat Union Elementary School District
+  notes: Placer County directory printed heading.
+
+- state: CA
+  county_geoid: '06081'
+  printed_name: La Honda-Pescadero Unified School District
+  unit_kind: school_district
+  census_unit_key: census:115937
+  census_name: La Honda-Pescadero Unified School District
+  notes: San Mateo County school directory printed heading.
+
+- state: CA
+  county_geoid: '06081'
+  printed_name: Highlands Recreation District
+  unit_kind: special_district
+  census_unit_key: census:123535
+  census_name: Highlands Recreation District
+  notes: San Mateo County special district directory printed heading.
+
+- state: CA
+  county_geoid: '06081'
+  printed_name: Menlo Park Fire Protection District
+  unit_kind: special_district
+  census_unit_key: census:142983
+  census_name: Menlo Park Fire Protection District
+  notes: San Mateo County special district directory printed heading.
+
+- state: CA
+  county_geoid: '06099'
+  printed_name: Gratton School District
+  unit_kind: school_district
+  census_unit_key: census:101333
+  census_name: Gratton Elementary School District
+  notes: Stanislaus County directory drops Elementary from Census name.
+
+- state: CA
+  county_geoid: '06099'
+  printed_name: Salida Union School District
+  unit_kind: school_district
+  census_unit_key: census:178455
+  census_name: Salida Union Elementary School District
+  notes: Stanislaus County directory drops Elementary from Census name.
+
+- state: CA
+  county_geoid: '06111'
+  printed_name: Ojai Valley Sanitary District
+  unit_kind: special_district
+  census_unit_key: census:143321
+  census_name: Ojai Valley Sanitary District
+  notes: Ventura County OIMR011 report heading.
+
+- state: CA
+  county_geoid: '06111'
+  printed_name: Simi Valley Unified School District
+  unit_kind: school_district
+  census_unit_key: census:211514
+  census_name: Simi Valley Unified School District
+  notes: Ventura County OIMR011 report heading.
+
+- state: CA
+  county_geoid: '06111'
+  printed_name: Ojai Unified School District
+  unit_kind: school_district
+  census_unit_key: census:178497
+  census_name: Ojai Unified School District
+  notes: Ventura County OIMR011 report heading.
+
+- state: CA
+  county_geoid: '06111'
+  printed_name: Ojai Water Conservation District (Landowner)
+  unit_kind: special_district
+  census_unit_key: census:206113
+  census_name: Ojai Water Conservation District
+  notes: Ventura County OIMR011 report heading with landowner qualifier.
+
+- state: CA
+  county_geoid: '06111'
+  printed_name: Oxnard Harbor District
+  unit_kind: special_district
+  census_unit_key: census:201462
+  census_name: Oxnard Harbor District
+  notes: Ventura County OIMR011 report heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Davis Joint Unified School District
+  unit_kind: school_district
+  census_unit_key: census:116016
+  census_name: Davis Joint Unified School District
+  notes: Yolo County directory printed heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Washington Unified School District
+  unit_kind: school_district
+  census_unit_key: census:210119
+  census_name: Washington Unified School District
+  notes: Yolo County directory printed heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Yolo Fire Protection District
+  unit_kind: special_district
+  census_unit_key: census:143349
+  census_name: Yolo Fire Protection District
+  notes: Yolo County directory printed heading.
+
+- state: ID
+  county_geoid: '16081'
+  printed_name: Valley of the Tetons Library
+  unit_kind: special_district
+  census_unit_key: census:124819
+  census_name: Valley of the Tetons Library District
+  notes: Teton County Idaho master list drops District from library district name.
+
+- state: MT
+  county_geoid: '30047'
+  printed_name: Ferndale Rural Fire District
+  unit_kind: special_district
+  census_unit_key: census:219175
+  census_name: Ferndale Rural Fire District
+  notes: Lake County Montana directory heading.
+
+- state: NY
+  county_geoid: '36055'
+  printed_name: Town of Penfield
+  unit_kind: town
+  census_unit_key: census:184111
+  census_name: Penfield Town
+  notes: Monroe County Political Handbook heading.
+
+- state: NY
+  county_geoid: '36055'
+  printed_name: Town of Parma
+  unit_kind: town
+  census_unit_key: census:190992
+  census_name: Parma Town
+  notes: Monroe County Political Handbook heading.
+
+- state: NY
+  county_geoid: '36055'
+  printed_name: Village of Churchville
+  unit_kind: village
+  census_unit_key: census:193768
+  census_name: Churchville Village
+  notes: Monroe County Political Handbook heading.
+
+- state: NY
+  county_geoid: '36063'
+  printed_name: TOWN OF CAMBRIA
+  unit_kind: town
+  census_unit_key: census:208902
+  census_name: Cambria Town
+  notes: Niagara County directory heading.
+
+- state: NY
+  county_geoid: '36107'
+  printed_name: Newark Valley Town Offices
+  unit_kind: town
+  census_unit_key: census:171033
+  census_name: Newark Valley Town
+  notes: Tioga County directory appends Town Offices to town name.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Umatilla River Water Control District, 2
+  unit_kind: special_district
+  census_unit_key: census:133403
+  census_name: Umatilla River Water Control District No 2
+  notes: Umatilla County DP-012(A) report prints comma-separated district number.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Milton-Freewater Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:155050
+  census_name: Milton-Freewater Cemetery Maintenance District
+  notes: Umatilla County DP-012(A) report heading; never joins City of Milton-Freewater.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Milton-Freewater Water Control District
+  unit_kind: special_district
+  census_unit_key: census:133395
+  census_name: Milton-Freewater Water Control District
+  notes: Umatilla County DP-012(A) report heading; never joins City of Milton-Freewater.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: City of Umatilla
+  unit_kind: city
+  census_unit_key: census:209211
+  census_name: Umatilla City
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: City of Echo
+  unit_kind: city
+  census_unit_key: census:209210
+  census_name: Echo City
+  notes: Umatilla County DP-012(A) report heading; scoped to city separately from Echo Fire District.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Echo Fire District
+  unit_kind: special_district
+  census_unit_key: census:111770
+  census_name: Echo Rural Fire Protection District
+  notes: Umatilla County DP-012(A) report heading; scoped to special_district separately from City of Echo.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: City of Ukiah
+  unit_kind: city
+  census_unit_key: census:111618
+  census_name: Ukiah City
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Umatilla Morrow Radio & Data District
+  unit_kind: special_district
+  census_unit_key: census:249084
+  census_name: Umatilla Morrow Radio and Data District
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Weston-Athena Park & Recreation District
+  unit_kind: special_district
+  census_unit_key: census:155045
+  census_name: Weston-Athena Memorial Park and Recreation District
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Pilot Rock Fire District
+  unit_kind: special_district
+  census_unit_key: census:155042
+  census_name: Pilot Rock Rural Fire Protection District
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Lower McKay Creek Fire District
+  unit_kind: special_district
+  census_unit_key: census:133402
+  census_name: Lower McKay Creek Rural Fire Protection District
+  notes: Umatilla County DP-012(A) report heading.
+
+- state: OR
+  county_geoid: '41059'
+  printed_name: Blue Mountain Community College, Zone 6
+  unit_kind: school_district
+  census_unit_key: census:133445
+  census_name: Blue Mountain Community College District
+  notes: Umatilla County DP-012(A) report appends zone label to college district name.
+
+- state: TX
+  county_geoid: '48039'
+  printed_name: Brazoria County MUD No. 17 Board of Commissioner s
+  unit_kind: special_district
+  census_unit_key: census:200900
+  census_name: Brazoria County Municipal Utility District 17
+  notes: Brazoria County taxing entity list splits trailing letter on Commissioners.
+
+- state: TX
+  county_geoid: '48039'
+  printed_name: Brazoria County MUD No. 18 Board of Commissioner s
+  unit_kind: special_district
+  census_unit_key: census:200901
+  census_name: Brazoria County Municipal Utility District 18
+  notes: Brazoria County taxing entity list splits trailing letter on Commissioners.
+
+- state: TX
+  county_geoid: '48039'
+  printed_name: Sweeny Hospital District
+  unit_kind: special_district
+  census_unit_key: census:113770
+  census_name: Sweeny Hospital District
+  notes: Brazoria County taxing entity list heading; never joins City of Sweeny.
+
+- state: TX
+  county_geoid: '48039'
+  printed_name: City of Clute
+  unit_kind: city
+  census_unit_key: census:194834
+  census_name: Clute City
+  notes: Brazoria County taxing entity list heading.
+
+- state: TX
+  county_geoid: '48039'
+  printed_name: Village of Jones Creek
+  unit_kind: village
+  census_unit_key: census:194126
+  census_name: Jones Creek Village
+  notes: Brazoria County taxing entity list heading.
+
+- state: TX
+  county_geoid: '48139'
+  printed_name: MIDLOTHIAN ISD
+  unit_kind: school_district
+  census_unit_key: census:182930
+  census_name: Midlothian Independent School District
+  notes: Ellis County directory heading; never joins City of Midlothian.
+
+- state: TX
+  county_geoid: '48363'
+  printed_name: Palo Pinto ISD
+  unit_kind: school_district
+  census_unit_key: census:211052
+  census_name: Palo Pinto Independent School District
+  notes: Palo Pinto County governing body list heading.
+
+- state: TX
+  county_geoid: '48363'
+  printed_name: Graford ISD
+  unit_kind: school_district
+  census_unit_key: census:211051
+  census_name: Graford Independent School District
+  notes: Palo Pinto County governing body list heading; never joins City of Graford.
+
+- state: TX
+  county_geoid: '48363'
+  printed_name: Lakeview Point MUD
+  unit_kind: special_district
+  census_unit_key: census:252220
+  census_name: Lakeview Point Municipal Utility District
+  notes: Palo Pinto County governing body list heading.
+
+- state: WA
+  county_geoid: '53009'
+  printed_name: Fire Protection District No. 6
+  unit_kind: special_district
+  census_unit_key: census:114679
+  census_name: Clallam County Fire Protection District 6
+  notes: Clallam County directory omits county prefix on numbered fire district.
+
+- state: WA
+  county_geoid: '53009'
+  printed_name: CAPE FLATTERY SCHOOL DISTRICT 401
+  unit_kind: school_district
+  census_unit_key: census:213222
+  census_name: Cape Flattery School District 401
+  notes: Clallam County directory heading.
+
+- state: WA
+  county_geoid: '53015'
+  printed_name: Longview School District #122
+  unit_kind: school_district
+  census_unit_key: census:202794
+  census_name: Longview School District 122
+  notes: Cowlitz County directory heading with hash district number; never joins City of Longview.
+
+- state: WA
+  county_geoid: '53051'
+  printed_name: Port of Pend Oreille
+  unit_kind: special_district
+  census_unit_key: census:159121
+  census_name: Port of Pend Oreille
+  notes: Pend Oreille County directory heading.
+
+- state: WA
+  county_geoid: '53051'
+  printed_name: Town of Metaline
+  unit_kind: town
+  census_unit_key: census:136124
+  census_name: Metaline Town
+  notes: Pend Oreille County directory heading.
+
+- state: WA
+  county_geoid: '53055'
+  printed_name: Port of Lopez
+  unit_kind: special_district
+  census_unit_key: census:114782
+  census_name: Port of Lopez
+  notes: San Juan County directory heading.
+
+- state: WA
+  county_geoid: '53057'
+  printed_name: Fire Protection District 09
+  unit_kind: special_district
+  census_unit_key: census:159181
+  census_name: Skagit County Fire Protection District 9
+  notes: Skagit County directory zero-pads district number and omits county prefix.
+
+- state: WA
+  county_geoid: '53057'
+  printed_name: Fire Protection District 04
+  unit_kind: special_district
+  census_unit_key: census:136291
+  census_name: Skagit County Fire Protection District 4
+  notes: Skagit County directory zero-pads district number and omits county prefix.
+
+- state: WA
+  county_geoid: '53057'
+  printed_name: Cemetery District 05
+  unit_kind: special_district
+  census_unit_key: census:136294
+  census_name: Skagit County Cemetery District 5
+  notes: Skagit County directory zero-pads district number and omits county prefix.

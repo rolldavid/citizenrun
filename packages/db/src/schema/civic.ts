@@ -405,6 +405,21 @@ export const officeOpeningOrder = pgTable(
 );
 
 /**
+ * The offices a load changed something of that scoring reads, until J-score.offices has scored them
+ * (T-offices_to_score, D-1140). It is the waiting list itself, so lists of several loads are one and a
+ * job that is dropped or fails loses none. No foreign key: a row whose office is gone is only passed
+ * over, and a load that names many offices then locks none of them.
+ */
+export const officesToScore = pgTable(
+  'offices_to_score',
+  {
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ name: 'offices_to_score_pkey', columns: [table.officeId] })],
+);
+
+/**
  * The same for someone who named one level of government and nothing else: the first offices of each
  * level, by place. Made with office_opening_order; a level without a row keeps the order of the scores.
  */
@@ -734,7 +749,7 @@ export const filingTracks = pgTable(
 export type FilingTrackRow = typeof filingTracks.$inferSelect;
 export type NewFilingTrackRow = typeof filingTracks.$inferInsert;
 
-/** Past results per office, date, stage and party (T-results). Rows are never removed by a load. */
+/** Past results per office, date, stage, party and seat (T-results). A load removes a row only where its contest comes back seat by seat. */
 export const results = pgTable(
   'results',
   {
@@ -745,6 +760,8 @@ export const results = pgTable(
     electionDate: date('election_date', { mode: 'string' }).notNull(),
     kind: text('kind').notNull(),
     party: text('party'),
+    /** The seat of a board that filled more than one in contests of their own that day; else null. */
+    seat: text('seat'),
     turnoutClass: text('turnout_class').notNull(),
     totalVotes: integer('total_votes'),
     winnerVotes: integer('winner_votes'),
@@ -774,7 +791,7 @@ export const results = pgTable(
     }).onDelete('set null'),
     unique('results_source_key_key').on(table.sourceKey),
     unique('results_contest_key')
-      .on(table.officeId, table.electionDate, table.kind, table.party)
+      .on(table.officeId, table.electionDate, table.kind, table.party, table.seat)
       .nullsNotDistinct(),
     check(
       'results_kind_check',

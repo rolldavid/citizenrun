@@ -129,6 +129,15 @@ special_districts:
             the district board may consist of three or five members
           citation: A.R.S. 48-803
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.azag.gov/opinions/i25-001-r24-020'
+          quote: 'all fire district board members should be seated on the first day of the month following their election'
+          citation: 'A.R.S. 48-803(G); Attorney General Opinion I25-001 (24 January 2025)'
         schedule: az_district_fire
         track_set: az_district_nonpartisan
         partisan: null
@@ -236,6 +245,22 @@ special_districts:
           quote: 'Directors shall serve four year terms beginning on the first day of the month immediately following declaration of election to office.'
           citation: 'A.R.S. § 48-1908(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 1
+              day: 1
+              year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+          quote: 'Directors shall serve four year terms beginning on the first day of the month immediately following declaration of election to office.'
+          citation: 'A.R.S. 48-1908(B)'
         schedule: 'az_district_hospital'
         track_set: 'az_district_nonpartisan'
         partisan: null
@@ -321,6 +346,22 @@ special_districts:
           quote: 'For a special health care district established pursuant to section 48-5501.01 in a county with a population of two million or more persons, directors shall serve staggered four year terms of office beginning on the first Monday immediately following the declaration of election to office.'
           citation: 'A.R.S. § 48-5503(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 11
+              day: 9
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: 'beginning on the first Monday immediately following the declaration of election to office.'
+          citation: 'A.R.S. 48-5503'
         schedule: 'az_district_general'
         track_set: 'az_district_nonpartisan'
         partisan: null
@@ -390,6 +431,22 @@ special_districts:
           quote: 'For all other special health care districts, directors shall serve nonstaggered four year terms of office beginning on the first Monday immediately following the declaration of election to office.'
           citation: 'A.R.S. § 48-5503(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'fixed'
+              month: 11
+              day: 9
+              year_offset: 0
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: 'beginning on the first Monday immediately following the declaration of election to office.'
+          citation: 'A.R.S. 48-5503'
         schedule: 'az_district_general'
         track_set: 'az_district_nonpartisan'
         partisan: null

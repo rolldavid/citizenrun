@@ -206,4 +206,66 @@ describe('unified winner writer for Stage 10a', () => {
     expect(merged.skipped.filter((s) => s.reason === 'suspicious_winner_name')).toHaveLength(1);
     expect(merged.skipped.filter((s) => s.reason === 'repeated_scoped_winner')).toHaveLength(3);
   });
+
+  it('refuses cross-county mismatches even when officeSlug is supplied and supports certified: false', () => {
+    const pimaOffice = office('az-pima-red-rock-school-board', {
+      title: 'Red Rock Elementary District Governing Board',
+      jurisdiction_key: 'census:pima-red-rock',
+      office_type_id: 'school-board',
+      seats: 3,
+    });
+    const pinalOffice = office('az-pinal-red-rock-school-board', {
+      title: 'Red Rock Elementary District Governing Board',
+      jurisdiction_key: 'census:pinal-red-rock',
+      office_type_id: 'school-board',
+      seats: 3,
+    });
+    const merged = mergeUnifiedWinnersIntoResults({
+      state: 'AZ',
+      offices: [pimaOffice, pinalOffice],
+      results: [],
+      winners: [
+        // Wrong county -> hard refused as county_mismatch
+        {
+          officeSlug: pimaOffice.slug,
+          winner: makeWinner({
+            state: 'AZ',
+            county: 'Pinal County',
+            jurisdiction: 'Red Rock Elementary District',
+            officeTitle: 'Red Rock Elementary District Governing Board',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Luis Vargas',
+            statusFlag: 'Election Cancelled - Appointed in Lieu',
+          }),
+        },
+        // Matching county with certified: false -> written with certified: false
+        {
+          officeSlug: pinalOffice.slug,
+          certified: false,
+          winner: makeWinner({
+            state: 'AZ',
+            county: 'Pinal County',
+            jurisdiction: 'Red Rock Elementary District',
+            officeTitle: 'Red Rock Elementary District Governing Board',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Luis Vargas',
+            statusFlag: 'Election Cancelled - Appointed in Lieu',
+          }),
+        },
+      ],
+      checkedAt: CHECKED_AT,
+      jurisdictionCounties: new Map([
+        ['census:pima-red-rock', 'Pima County'],
+        ['census:pinal-red-rock', 'Pinal County'],
+      ]),
+    });
+
+    expect(merged.skipped.map((s) => s.reason)).toEqual(['county_mismatch']);
+    expect(merged.added).toHaveLength(1);
+    expect(merged.added[0]?.office_key).toBe(pinalOffice.slug);
+    expect(merged.added[0]?.certified).toBe(false);
+    expect(merged.added[0]?.total_votes).toBeNull();
+  });
 });

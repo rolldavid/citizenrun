@@ -217,6 +217,7 @@ export const record = {
       money: 'Campaign money',
       campaign: '{{place}}, {{period}}',
       through: 'Reports through {{date}}',
+      gifts: '{{count, number}} itemized gifts, {{average}} on average',
       smallDonors:
         'Of the money from individuals, {{share}} came from donors who gave {{limit}} or less',
     },

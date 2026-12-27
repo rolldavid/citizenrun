@@ -13,6 +13,8 @@ export interface ResultView {
   kind: ElectionKind;
   /** @nullable */
   party: string | null;
+  /** @nullable */
+  seat: string | null;
   turnoutClass: TurnoutClass;
   /** @nullable */
   totalVotes: number | null;

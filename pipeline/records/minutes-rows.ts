@@ -404,11 +404,17 @@ export function buildMinutesBodyRows(input: {
       votes: entry.votes,
       service: { from: entry.from, to: entry.to },
     })),
-    holders: input.holders.map((holder) => ({
-      person: holder.person,
-      office: holder.office,
-      name: holder.name,
-    })),
+    holders: input.holders.flatMap((holder) =>
+      holder.office === null
+        ? []
+        : [
+            {
+              person: holder.person,
+              office: holder.office,
+              name: holder.name,
+            },
+          ],
+    ),
   }).map((row) => PersonMatchProposalRowSchema.parse(row));
   bump(counts, 'roll_calls', rollCalls.length);
   bump(counts, 'member_votes', votesRows.size);

@@ -12,8 +12,18 @@ The offices, deadlines, filing rules, election results, records and money figure
 
 The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
 
+The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - Open States: https://open.pluralpolicy.com/
 - The unitedstates project, congress-legislators: https://unitedstates.github.io/
 - U.S. Energy Information Administration: https://www.eia.gov/
@@ -30,30 +40,55 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - MIT Election Data and Science Lab, "2016 and 2018 Primary Precinct Returns", https://github.com/MEDSL/primary-precinct-returns: https://github.com/
 - MIT Election Data and Science Lab, 2022, "Local Precinct-Level Returns 2018", https://doi.org/10.7910/DVN/CHYXUP, Harvard Dataverse, V1: https://doi.org/
 - OpenElections: https://github.com/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - North Carolina General Assembly: https://www.ncleg.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://docquery.fec.gov/
 - Federal Election Commission: https://efilingapps.fec.gov/
 - openFEC API: https://api.open.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov: https://disclosurespreview.house.gov/
 - Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk: https://stjosephmo.api.civicclerk.com/
 - City of Austin Open Data Portal: https://datahub.austintexas.gov/
 - City of Dallas: https://www.dallasopendata.com/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - Virginia Department of Elections: https://apps.elections.virginia.gov/
 - North Carolina State Board of Elections: https://cf.ncsbe.gov/
 - Louisiana Board of Ethics: https://www.ethics.la.gov/
+- Federal Election Commission: https://www.fec.gov/
 - U.S. Census Bureau: https://www.census.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Office of the Clerk, U.S. House of Representatives: https://clerk.house.gov/
 - U.S. Senate: https://www.senate.gov/
 - Office of the Federal Register, FederalRegister.gov: https://www.federalregister.gov/
 - U.S. Immigration and Customs Enforcement: https://www.ice.gov/
 - U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
 - Open States: https://data.openstates.org/
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
 - Massachusetts Office of the Comptroller, CTHRU Statewide Payroll: https://cthru.data.socrata.com/
 - Massachusetts Office of Campaign and Political Finance: https://ocpf2.blob.core.windows.net/
@@ -61,6 +96,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
 - Oregon Secretary of State: https://records.sos.state.or.us/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
 - Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
@@ -99,16 +135,31 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
 - Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
 - Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
 - New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
 - Colorado Secretary of State: https://tracer.sos.colorado.gov/
 - NYS Office of Information Technology Services: https://data.ny.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
+- New York State Board of Elections: https://publicreporting.elections.ny.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
 - Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
@@ -131,16 +182,19 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - South Carolina State Ethics Commission: https://ethicsfiling.sc.gov/
 - South Dakota Secretary of State: https://sdcfr.sdsos.gov/
 - New York City Campaign Finance Board: https://www.nyccfb.info/
+- New York City Campaign Finance Board: https://www.nyccfb.info/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
 - Los Angeles City Ethics Commission: https://data.lacity.org/
 - San Francisco Ethics Commission: https://data.sf.gov/
+- San Francisco Ethics Commission: https://data.sf.gov/
+- San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
-- Pennsylvania Department of State: https://www.pa.gov/
-- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
 - West Virginia State Tax Division: https://tax.wv.gov/
 - City of Bloomington: https://data.bloomington.in.gov/
 - City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
-- New York State Board of Elections: https://publicreporting.elections.ny.gov/
 - Georgia Department of Community Affairs: https://dca.georgia.gov/
+- Georgia Department of Community Affairs: https://dca.georgia.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
 - Institute of Museum and Library Services: https://www.imls.gov/
@@ -153,6 +207,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - State of Vermont: https://data.vermont.gov/
 - Maine Secretary of State: https://www.maine.gov/
 - Michigan Department of State, Bureau of Elections: https://mi-boe.entellitrak.com/
+- Vermont Secretary of State, Elections Division: https://static.electionresults.vermont.gov/
+- Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
+- Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
 
 ## Sources
 
@@ -205,6 +262,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Washington Secretary of State](https://results.vote.wa.gov/)
 - [Louisiana Secretary of State](https://voterportal.sos.la.gov/)
 - [Virginia Department of Elections](https://historical.elections.virginia.gov/)
+- [Pennsylvania Department of State](https://www.pa.gov/)
 - [Oregon Secretary of State](https://records.sos.state.or.us/)
 - [Arkansas Secretary of State](https://arkansas.tally-enr.com/)
 - [Idaho county election clerks, Secretary of State and Office of Information Technology Services](https://the-idaho-map-open-data-idaho.hub.arcgis.com/)
@@ -251,8 +309,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
 - [Multnomah County Elections](https://services5.arcgis.com/)
 - [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)
+- [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Minnesota Campaign Finance and Public Disclosure Board](https://cfb.mn.gov/)
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
 - [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
@@ -278,12 +338,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Los Angeles City Ethics Commission](https://data.lacity.org/)
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
-- [Pennsylvania Department of State](https://www.pa.gov/)
-- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 - [West Virginia State Tax Division](https://tax.wv.gov/)
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
-- [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 - [Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0](https://opendataworks.org/)
 - [U.S. Department of Housing and Urban Development](https://services.arcgis.com/)
@@ -297,6 +354,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [State of Vermont](https://data.vermont.gov/)
 - [Maine Secretary of State](https://www.maine.gov/)
 - [Michigan Department of State, Bureau of Elections](https://mi-boe.entellitrak.com/)
+- [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
+- [Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts](https://services3.arcgis.com/)
+- [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 
 ## Government websites
 
@@ -327,6 +387,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Washington Secretary of State](https://results.vote.wa.gov/)
 - [Louisiana Secretary of State](https://voterportal.sos.la.gov/)
 - [Virginia Department of Elections](https://historical.elections.virginia.gov/)
+- [Pennsylvania Department of State](https://www.pa.gov/)
 - [Idaho Secretary of State](https://voteidaho.gov/)
 - [North Dakota Secretary of State](https://results.sos.nd.gov/)
 - [North Dakota Secretary of State](https://resultsnd.sos.nd.gov/)
@@ -352,8 +413,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [NYS Office of Information Technology Services](https://data.ny.gov/)
 - [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
 - [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)
+- [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Minnesota Campaign Finance and Public Disclosure Board](https://cfb.mn.gov/)
 - [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 - [Arizona Secretary of State](https://seethemoney.az.gov/)
 - [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
 - [Connecticut State Elections Enforcement Commission](https://seec.ct.gov/)
@@ -373,12 +436,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [South Dakota Secretary of State](https://sdcfr.sdsos.gov/)
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
-- [Pennsylvania Department of State](https://www.pa.gov/)
-- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 - [West Virginia State Tax Division](https://tax.wv.gov/)
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
-- [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
 - [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
@@ -389,6 +449,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [New Jersey Department of Community Affairs](https://data.nj.gov/)
 - [State of Vermont](https://data.vermont.gov/)
 - [Maine Secretary of State](https://www.maine.gov/)
+- [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
+- [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 
 ## Maps
 

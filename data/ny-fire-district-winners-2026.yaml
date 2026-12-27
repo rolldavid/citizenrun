@@ -1,0 +1,474 @@
+# Verified December 8, 2026 New York fire district commissioner election winners taking office
+# January 1, 2027 under N.Y. Public Officers Law § 4(1) and N.Y. Town Law §§ 174–175.
+# Public office facts only (district, Census unit key, county, name, statutory term dates, official
+# source URL, and contact-free quote). All personal addresses, phones, and emails are excluded.
+schema_version: 1
+state: NY
+election_date: '2026-12-08'
+read_on: '2026-12-26'
+
+winners:
+  - census_key: 'census:152870'
+    district: 'Elmwood Park Fire District'
+    county: 'Albany'
+    name: 'Richard Maura'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5674/Elmwood-Park-FD-Election-results-for-2027-PDF'
+    quote: 'Elmwood Park Fire District Certificate of Annual Election (December 8, 2026): Richard Maura elected Fire District Commissioner for a five-year term commencing January 1, 2027 and ending December 31, 2031 (13 votes).'
+
+  - census_key: 'census:152862'
+    district: 'Fort Hunter Fire District'
+    county: 'Albany'
+    name: 'Leonard Warner'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5691/Fort-Hunter-FD-election-results-for-2027-PDF'
+    quote: 'Fort Hunter Fire District, Town of Guilderland Certificate of Canvass (December 8, 2026): Leonard Warner received the greatest number of votes (15) for Fire District Commissioner for a term of five years.'
+
+  - census_key: 'census:152863'
+    district: 'Guilderland Center Fire District'
+    county: 'Albany'
+    name: 'Joanna Meyers'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5693/Guilderland-Center-FD-election-results-for-2027-PDF'
+    quote: 'Guilderland Center Fire District election results for 2027 filed with Town of Guilderland: Joanna Meyers elected Fire District Commissioner for a five-year term ending December 31, 2031.'
+
+  - census_key: 'census:192787'
+    district: 'Guilderland Fire District'
+    county: 'Albany'
+    name: 'Nick Deso'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5679/Guilderland-FD-election-results-for-2027-PDF'
+    quote: 'Guilderland Fire District Certificate of Annual Election (December 8, 2026): Nick Deso elected Fire District Commissioner for a five-year term commencing January 1, 2027 and ending December 31, 2031 (21 votes).'
+
+  - census_key: 'census:152864'
+    district: 'McKownville Fire District'
+    county: 'Albany'
+    name: 'Darron Leddick'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5698/McKownville-FD---Commissioner-Election-Certification-from-12-8-2026-PDF'
+    quote: 'McKownville Fire District Certificate of Election (December 8, 2026): Darron Leddick determined winner for Fire District Commissioner (5-year term, 10 votes).'
+
+  - census_key: 'census:152868'
+    district: 'Westmere Fire District'
+    county: 'Albany'
+    name: 'Robert Vogt'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townofguilderland.gov/DocumentCenter/View/5690/Westmere-FD-election-results-for-2027-PDF'
+    quote: 'Westmere Fire District Certificate of Inspectors of Election (December 8, 2026): Robert Vogt received 16 of 17 votes for one Commissioner for a five-year term.'
+
+  - census_key: 'census:109792'
+    district: 'Penfield Fire District'
+    county: 'Monroe'
+    name: 'Robert F. Ockenden'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.penfieldny.gov/online_documents/fire_district_notices.php'
+    quote: 'Penfield Fire District Certificate of Canvass of Results (December 8, 2026): Robert F. Ockenden received 61 of 61 ballots cast for one Fire Commissioner for a five-year term.'
+
+  - census_key: 'census:206870'
+    district: 'West Webster Fire District'
+    county: 'Monroe'
+    name: 'William Gross'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.penfieldny.gov/online_documents/fire_district_notices.php'
+    quote: 'West Webster Fire District Certification of Election (December 8, 2026, filed December 9, 2026): William Gross, Fire Commissioner, elected for a five-year term beginning January 1, 2027 and ending December 31, 2031.'
+
+  - census_key: 'census:153136'
+    district: 'Seneca River Fire District'
+    county: 'Onondaga'
+    name: 'Paula Eastman'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://lysanderny.gov/sites/default/files/2026-12/commissioner_election.pdf'
+    quote: 'Seneca River Fire District election results (December 8, 2026): Paula Eastman elected to a five-year term commencing January 1, 2027 and ending December 31, 2031 (7 ballots cast).'
+
+  - census_key: 'census:153133'
+    district: 'North West Fire District'
+    county: 'Onondaga'
+    name: 'Edward Coakley'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://lysanderny.gov/sites/default/files/2026-12/election_results.pdf'
+    quote: 'North West Fire District election results (December 8, 2026): Edward Coakley elected to a five-year term commencing January 1, 2027 (14 ballots cast; five-year statutory term ends December 31, 2031).'
+
+  - census_key: 'census:206881'
+    district: 'Belgium Cold Spring Fire District'
+    county: 'Onondaga'
+    name: 'Catherine Thompson'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://lysanderny.gov/sites/default/files/2026-12/election_results_26.pdf'
+    quote: 'Belgium Cold Springs Fire District election results (December 8, 2026): Catherine Thompson elected to a five-year term commencing January 1, 2027 and ending December 31, 2031 (62 of 106 ballots cast).'
+
+  - census_key: 'census:153166'
+    district: 'Cody Fire District'
+    county: 'Oswego'
+    name: 'Lesa Kittredge'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://lysanderny.gov/sites/default/files/2026-12/election_results_27.pdf'
+    quote: 'Cody Fire District certified results of the election of December 8, 2026: Lesa Kittredge received 26 of 28 ballots cast for Fire Commissioner (five-year term commencing January 1, 2027).'
+
+  - census_key: 'census:211798'
+    district: 'Plainville Fire District'
+    county: 'Onondaga'
+    name: 'Andrew Rice'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://lysanderny.gov/sites/default/files/2026-12/tol_notification_of_results_of_annual_election_2026.pdf'
+    quote: 'Plainville Fire District notification of results of annual election (December 8, 2026, filed with Town of Lysander): Andrew Rice elected Fire District Commissioner for a five-year term ending December 31, 2031.'
+
+  - census_key: 'census:191031'
+    district: 'Highland Fire District'
+    county: 'Ulster'
+    name: 'Chris Erichsen'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.townoflloyd.gov/departments/fire_district/index.php'
+    quote: 'Highland Fire District annual election (December 8, 2026) on Town of Lloyd page: Chris Erichsen elected Fire Commissioner for a five-year term.'
+
+  - census_key: 'census:191031'
+    district: 'Highland Fire District'
+    county: 'Ulster'
+    name: 'Terry B. Elia'
+    term_start: '2027-01-01'
+    term_end: '2028-12-31'
+    term_years: 2
+    source_url: 'https://www.townoflloyd.gov/departments/fire_district/index.php'
+    quote: 'Highland Fire District annual election (December 8, 2026) on Town of Lloyd page: Terry B. Elia elected Fire Commissioner for a two-year term.'
+
+  - census_key: 'census:152860'
+    district: 'Boght Community Fire District'
+    county: 'Albany'
+    name: 'Dave Stewart'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.boghtfire.org/'
+    quote: 'Boght Community Fire District notice (December 8, 2026): Dave Stewart was elected for another 5 Year Term as Commissioner of Boght Community Fire District.'
+
+  - census_key: 'census:206850'
+    district: 'Arlington Fire District'
+    county: 'Dutchess'
+    name: 'Bruce A. Griffing, II'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.afd.org/wp-content/uploads/2026/12/2026-Commissioner-Election-Results.pdf'
+    quote: 'Arlington Fire District Official Final Results (December 8, 2026): Bruce A. Griffing, II elected Fire Commissioner for a five-year term commencing January 1, 2027 and ending December 31, 2031 (27 votes).'
+
+  - census_key: 'census:202235'
+    district: 'Hughsonville Fire District'
+    county: 'Dutchess'
+    name: 'Michael Schappert'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.hfd45.org/news/110/Fire-Commissioner-Election-Results-'
+    quote: 'Hughsonville Fire District annual Fire Commissioner Election (December 8, 2026): Michael Schappert elected to the Board of Fire Commissioners for a five-year term.'
+
+  - census_key: 'census:202235'
+    district: 'Hughsonville Fire District'
+    county: 'Dutchess'
+    name: 'Thomas Gallman, Sr.'
+    term_start: '2027-01-01'
+    term_end: '2028-12-31'
+    term_years: 2
+    source_url: 'https://www.hfd45.org/news/110/Fire-Commissioner-Election-Results-'
+    quote: 'Hughsonville Fire District annual Fire Commissioner Election (December 8, 2026): Thomas Gallman, Sr. elected to the Board of Fire Commissioners for a two-year term.'
+
+  - census_key: 'census:109764'
+    district: 'Pleasant Valley Fire District'
+    county: 'Dutchess'
+    name: 'Kenneth Elliott'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.pvfdny.org/'
+    quote: 'Pleasant Valley Fire District Election Results (December 9, 2026): Captain Kenneth Elliott elected as Fire Commissioner to the Board of Fire Commissioners, starting his 5-year term on January 1, 2027.'
+
+  - census_key: 'census:183967'
+    district: 'Mayfield Fire District 2'
+    county: 'Fulton'
+    name: 'Gordon "Poover" Daley'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://mayfieldfiredistrict2.digitaltowpathny.gov:10067/content/News/View/49'
+    quote: 'Mayfield Fire District 2 (2026 Annual Commissioner Election Results): Gordon "Poover" Daley elected with 51 votes for the five-year term commencing January 1, 2027 to December 31, 2031.'
+
+  - census_key: 'census:109783'
+    district: 'Caledonia Joint Fire District'
+    county: 'Livingston'
+    name: 'Alan Murray'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://caledoniafiredistrict.org/wp-content/uploads/2026/12/2026-Fire-Commissioner-Election-Results.pdf'
+    quote: '2026 Fire Commissioner Election Results (December 8, 2026): Alan Murray was elected to a five-year term beginning January 1, 2027, expiring December 31, 2031 (68 votes).'
+
+  - census_key: 'census:206867'
+    district: 'North Greece Fire District'
+    county: 'Monroe'
+    name: 'Walt Bedford'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://northgreecefd.gov/'
+    quote: 'North Greece Fire District (December 14, 2026): At the Annual Fire District Election held on Tuesday, December 8, 2026, Walt Bedford was re-elected to the North Greece Fire District Board of Fire Commissioners.'
+
+  - census_key: 'census:221316'
+    district: 'North East Joint Fire District'
+    county: 'Monroe'
+    name: 'Scott Crosier'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.nejfd.org/apps/public/news/newsView.cfm?News_ID=561'
+    quote: 'North East Joint Fire District (December 12, 2026): Scott Crosier was elected to a five-year term as Fire Commissioner at the annual election on December 8, 2026, beginning January 1, 2027 through 2031.'
+
+  - census_key: 'census:153065'
+    district: 'Lake Shore Fire District'
+    county: 'Monroe'
+    name: 'Richard Sullivan'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.lsfd.us/'
+    quote: 'Lake Shore Fire District News and Updates: Dr. Richard Sullivan will serve as Fire Commissioner starting January 1, 2027 through December 31, 2031.'
+
+  - census_key: 'census:253326'
+    district: 'Irondequoit Fire District'
+    county: 'Monroe'
+    name: 'Richard Turner'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://irondequoitfire.org/2026-annual-fire-commissioner-election-results/'
+    quote: 'Irondequoit Fire District official results (December 8, 2026, filed December 9, 2026): Richard Turner reelected to the Board of Fire Commissioners for a five-year term beginning January 1, 2027 and ending December 31, 2031.'
+
+  - census_key: 'census:251391'
+    district: 'Victor Fire District'
+    county: 'Ontario'
+    name: 'Peter Kowal'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://victorfire.com/2026-district-election-results/'
+    quote: 'Victor Fire District certified results (December 8, 2026): Peter Kowal was elected Fire Commissioner for a five-year term commencing January 1, 2027 and ending December 31, 2031.'
+
+  - census_key: 'census:213480'
+    district: 'Speigletown Fire District'
+    county: 'Rensselaer'
+    name: 'Mike Shannahan'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.speigletownfire.org/'
+    quote: 'Speigletown Fire District Notices: Congratulations, District Commissioners — Mike Shannahan (5-year term).'
+
+  - census_key: 'census:213480'
+    district: 'Speigletown Fire District'
+    county: 'Rensselaer'
+    name: 'Vincent DeRubertis'
+    term_start: '2027-01-01'
+    term_end: '2029-12-31'
+    term_years: 3
+    source_url: 'https://www.speigletownfire.org/'
+    quote: 'Speigletown Fire District Notices: Congratulations, District Commissioners — Vincent DeRubertis (3-year term).'
+
+  - census_key: 'census:206895'
+    district: 'Greenfield Fire District'
+    county: 'Saratoga'
+    name: 'Joe Russo'
+    term_start: '2027-01-01'
+    term_end: null
+    term_years: null
+    source_url: 'https://greenfieldfd.org/results-of-the-board-of-fire-commissioners-election-and-proposition-1/'
+    quote: 'Greenfield Fire District (December 10, 2026): Congratulations to Joe Russo on his reelection as a Commissioner of the Greenfield Fire District.'
+
+  - census_key: 'census:153380'
+    district: 'Greenville Fire District'
+    county: 'Westchester'
+    name: 'Jennifer Chan'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://fdgreenville.com/'
+    quote: 'Greenville Fire District annual election (December 8, 2026): Jennifer Chan elected Fire Commissioner with 458 votes for a term of 5 years commencing on January 1, 2027.'
+
+  - census_key: 'census:206932'
+    district: 'Hartsdale Fire District'
+    county: 'Westchester'
+    name: 'Charles "Chip" Nanko'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.hartsdalefire.gov/2026-12-08-fire-district-election-results'
+    quote: 'Hartsdale Fire District official results (December 8, 2026): Charles ("Chip") Nanko re-elected with 225 votes to serve a five-year term as Fire Commissioner.'
+
+  - census_key: 'census:131653'
+    district: 'Montrose Fire District'
+    county: 'Westchester'
+    name: 'Robert Lockwood'
+    term_start: '2027-01-01'
+    term_end: null
+    term_years: null
+    source_url: 'https://www.montrosefire.com/news/54/Montrose-Fire-District-Fire-Commissioner-Election-Results'
+    quote: 'Montrose Fire District Fire Commissioner Election Results (December 8, 2026): Robert Lockwood won another term as Fire Commissioner.'
+
+  - census_key: 'census:109882'
+    district: 'Bedford Hills Fire District'
+    county: 'Westchester'
+    name: 'Dominick N. Bueti'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.bedfordhillsfiredistrict.gov/news/18/Results-of-the-2026-Fire-District-Election'
+    quote: 'Results of the 2026 Bedford Hills Fire District Election (December 8, 2026): Dominick N. Bueti received 17 votes for Fire District Commissioner for a full term of five years commencing January 1, 2027 and terminating December 31, 2031.'
+
+  - census_key: 'census:131650'
+    district: 'Bedford Village Fire District'
+    county: 'Westchester'
+    name: 'Andrew Klein'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.bedfordvillagefiredistrict.com/'
+    quote: 'Bedford Village Fire District Commissioner Election Results (December 9, 2026): Andrew Klein has been duly elected as Fire District Commissioner to serve for a term of five years until December 31, 2031.'
+
+  - census_key: 'census:153055'
+    district: 'Brighton Fire District'
+    county: 'Monroe'
+    name: 'Richard (Jamie) Garrett III'
+    term_start: '2027-01-01'
+    term_end: null
+    term_years: null
+    source_url: 'https://brightonfdny.gov/brighton-fire-commissioner-2026-election-results-copy/'
+    quote: 'Brighton Fire Commissioner 2026 Election Results (December 9, 2026): Richard (Jamie) Garrett III received 113 of 113 ballots cast for Brighton Fire Commissioner.'
+
+  - census_key: 'census:214026'
+    district: 'Patchogue Fire District'
+    county: 'Suffolk'
+    name: 'Steven Saper'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://patchoguefd.com/patchogue-fire-district-annual-election-results-december-8-2026/'
+    quote: 'Patchogue Fire District Annual Election Results (December 8, 2026): Commissioner 5-year term — Steven Saper (308 votes).'
+
+  - census_key: 'census:214026'
+    district: 'Patchogue Fire District'
+    county: 'Suffolk'
+    name: 'Ryan McGarry'
+    term_start: '2027-01-01'
+    term_end: '2028-12-31'
+    term_years: 2
+    source_url: 'https://patchoguefd.com/patchogue-fire-district-annual-election-results-december-8-2026/'
+    quote: 'Patchogue Fire District Annual Election Results (December 8, 2026): Commissioner 2-year term — Ryan McGarry (307 votes).'
+
+  - census_key: 'census:243406'
+    district: 'Brockport Fire District'
+    county: 'Monroe'
+    name: 'Laurence Vaughan'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://brockportfire.org/'
+    quote: 'Brockport Fire District 2026 Annual Election (December 8, 2026): Elected Commissioner for a 5-year term commencing January 1, 2027 — Laurence Vaughan.'
+
+  - census_key: 'census:153384'
+    district: 'New Castle Fire District 1'
+    county: 'Westchester'
+    name: 'Owen Cahn'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://www.ncfd1.org/'
+    quote: 'New Castle Fire District No. 1 Unofficial Election Results (December 8, 2026): Elected to serve as Commissioner for a five year term — Owen Cahn.'
+
+  - census_key: 'census:153384'
+    district: 'New Castle Fire District 1'
+    county: 'Westchester'
+    name: 'John Gonzalez'
+    term_start: '2027-01-01'
+    term_end: '2027-12-31'
+    term_years: 1
+    source_url: 'https://www.ncfd1.org/'
+    quote: 'New Castle Fire District No. 1 Unofficial Election Results (December 8, 2026): Elected to serve as Commissioner for a one year term — John Gonzalez.'
+
+  - census_key: 'census:205014'
+    district: 'Elsmere Fire District'
+    county: 'Albany'
+    name: 'Wayne R. Johnson'
+    term_start: '2027-01-01'
+    term_end: '2031-12-31'
+    term_years: 5
+    source_url: 'https://elsmerefire.org/fire-district/fire-commissioners'
+    quote: 'Elsmere Fire District (December 14, 2026): Commissioner Wayne R. Johnson Re-Elected to a 5 Year Term on the Board of Fire Commissioners.'
+
+continuing_members:
+  - census_key: 'census:183967'
+    district: 'Mayfield Fire District 2'
+    county: 'Fulton'
+    name: 'Jim Yager'
+    source_url: 'https://mayfieldfiredistrict2.digitaltowpathny.gov:10067/content/News/View/49'
+    quote: 'Mayfield Fire District 2 (2026 Annual Commissioner Election Results): Commissioner-elect Daley will join Jim Yager, Lisa Penge, Peter Wilcox and Jeff Martin on the Board.'
+
+  - census_key: 'census:183967'
+    district: 'Mayfield Fire District 2'
+    county: 'Fulton'
+    name: 'Lisa Penge'
+    source_url: 'https://mayfieldfiredistrict2.digitaltowpathny.gov:10067/content/News/View/49'
+    quote: 'Mayfield Fire District 2 (2026 Annual Commissioner Election Results): Commissioner-elect Daley will join Jim Yager, Lisa Penge, Peter Wilcox and Jeff Martin on the Board.'
+
+  - census_key: 'census:183967'
+    district: 'Mayfield Fire District 2'
+    county: 'Fulton'
+    name: 'Peter Wilcox'
+    source_url: 'https://mayfieldfiredistrict2.digitaltowpathny.gov:10067/content/News/View/49'
+    quote: 'Mayfield Fire District 2 (2026 Annual Commissioner Election Results): Commissioner-elect Daley will join Jim Yager, Lisa Penge, Peter Wilcox and Jeff Martin on the Board.'
+
+  - census_key: 'census:183967'
+    district: 'Mayfield Fire District 2'
+    county: 'Fulton'
+    name: 'Jeff Martin'
+    source_url: 'https://mayfieldfiredistrict2.digitaltowpathny.gov:10067/content/News/View/49'
+    quote: 'Mayfield Fire District 2 (2026 Annual Commissioner Election Results): Commissioner-elect Daley will join Jim Yager, Lisa Penge, Peter Wilcox and Jeff Martin on the Board.'
+
+held_undated:
+  - census_key: 'census:206897'
+    district: 'West Crescent Fire District'
+    county: 'Saratoga'
+    reason: 'Published result omits the election date; hold until election year is verified.'
+
+  - census_key: 'census:153007'
+    district: 'Le Roy Fire District'
+    county: 'Genesee'
+    reason: 'Published result omits the election date; hold until election year is verified.'
+
+  - census_key: 'census:131575'
+    district: 'Brewster-Southeast Joint Fire District'
+    county: 'Putnam'
+    reason: 'Published result omits the election date; hold until election year is verified.'

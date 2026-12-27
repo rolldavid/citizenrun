@@ -21,15 +21,21 @@ import {
   boardGovernmentKindOf,
   bodyFacts,
   bodyOfficeOf,
+  canKeepNonLosingIncumbents,
+  hasPreTermStartBaseline,
   linkProof,
   loadStateBodies,
+  memberMatchesCertifiedWinner,
+  pageChangedAfterTermStart,
   payKindOf,
   placeMember,
   readBodyPages,
   resolveBodyOffices,
+  shouldHoldPostElectionPageMember,
+  termRunsPastStart,
   winnerKeyForBody,
 } from './bodies.ts';
-import type { BodyOffice, StoredBodyPage } from './bodies.ts';
+import type { BodyOffice, RecentOfficeTermStart, StoredBodyPage } from './bodies.ts';
 
 const TODAY = '2026-12-14';
 const CHECKED = '2026-12-13T06:00:00.000Z';
@@ -1514,5 +1520,721 @@ describe('the loaders', () => {
     expect(
       placeMember({ role: 'member', seat: null, title: 'County Commissioner' }, distComm, distComm),
     ).toEqual({ listed: 'seat_unknown' });
+  });
+});
+
+describe('post-election undated-page guard', () => {
+  it('holds Alma, Arkansas council members in January until the page changes', () => {
+    const almaUnit = 'census:050101';
+    const almaUrl = 'https://www.cityofalma.example.gov/council';
+    const almaBody = body(
+      almaUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.cityofalma.example.gov/',
+      [{ url: almaUrl, role: 'members' }],
+    );
+    const almaOffices: readonly BodyOffice[] = [
+      office('ar-alma-mayor', almaUnit, 'mayor', 'Alma Mayor', 1),
+      office('ar-alma-council', almaUnit, 'city-council', 'Alma City Council', 6),
+    ];
+
+    // Part A: printed December 2026 terms pass on Dec 26 and drop on Jan 1 until updated.
+    const almaDatedHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th><th>Term Expires</th></tr>
+      <tr><td>Alice Adams</td><td>Mayor</td><td>December 2026</td></tr>
+      <tr><td>Bob Baker</td><td>Council Member</td><td>December 2026</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td><td>December 2026</td></tr>
+      <tr><td>David Davis</td><td>Council Member</td><td>December 2026</td></tr>
+      <tr><td>Frank Evans</td><td>Council Member</td><td>December 2026</td></tr>
+      <tr><td>Grace Green</td><td>Council Member</td><td>December 2026</td></tr>
+      <tr><td>Henry Hall</td><td>Council Member</td><td>December 2026</td></tr>
+    </table></main>`;
+    const dec26Dated = bodyFacts({
+      bodies: [almaBody],
+      offices: almaOffices,
+      pages: new Map([
+        [almaUrl, { url: almaUrl, html: almaDatedHtml, checkedAt: '2026-12-26T06:00:00.000Z' }],
+      ]),
+      today: '2026-12-26',
+    });
+    expect(dec26Dated.members).toHaveLength(7);
+
+    const jan1Dated = bodyFacts({
+      bodies: [almaBody],
+      offices: almaOffices,
+      pages: new Map([
+        [almaUrl, { url: almaUrl, html: almaDatedHtml, checkedAt: '2027-01-01T06:00:00.000Z' }],
+      ]),
+      today: '2027-01-01',
+    });
+    expect(jan1Dated.members).toEqual([]);
+
+    // Part B: undated Alma page after a Nov 2026 election / Jan 1 handover is held when unchanged
+    // relative to the Dec 31 snapshot, and accepted once the page changes after Jan 1.
+    const almaUndatedHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Adams</td><td>Mayor</td></tr>
+      <tr><td>Bob Baker</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+      <tr><td>David Davis</td><td>Council Member</td></tr>
+      <tr><td>Frank Evans</td><td>Council Member</td></tr>
+      <tr><td>Grace Green</td><td>Council Member</td></tr>
+      <tr><td>Henry Hall</td><td>Council Member</td></tr>
+    </table></main>`;
+    const oldHash = '1'.repeat(64);
+    const newHash = '2'.repeat(64);
+    const recentTermStarts = new Map<string, RecentOfficeTermStart>([
+      ['ar-alma-mayor', { electionDate: '2026-11-03', termStartsOn: '2027-01-01' }],
+      ['ar-alma-council', { electionDate: '2026-11-03', termStartsOn: '2027-01-01' }],
+    ]);
+
+    const dec26Undated = bodyFacts({
+      bodies: [almaBody],
+      offices: almaOffices,
+      pages: new Map([
+        [
+          almaUrl,
+          {
+            url: almaUrl,
+            html: almaUndatedHtml,
+            checkedAt: '2026-12-26T06:00:00.000Z',
+            contentSha256: oldHash,
+            priorContentSha256: oldHash,
+            priorCapturedAt: '2026-12-26T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2026-12-26',
+      recentTermStarts,
+    });
+    expect(dec26Undated.members).toHaveLength(7);
+
+    const jan1Unchanged = bodyFacts({
+      bodies: [almaBody],
+      offices: almaOffices,
+      pages: new Map([
+        [
+          almaUrl,
+          {
+            url: almaUrl,
+            html: almaUndatedHtml,
+            checkedAt: '2027-01-01T06:00:00.000Z',
+            contentSha256: oldHash,
+            priorContentSha256: oldHash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-01',
+      recentTermStarts,
+    });
+    expect(jan1Unchanged.members).toEqual([]);
+    expect(jan1Unchanged.listed).toHaveLength(7);
+    expect(jan1Unchanged.listed.every((r) => r.reason === 'awaiting_page_update')).toBe(true);
+    expect(jan1Unchanged.counts['members_awaiting_page_update']).toBe(7);
+
+    const jan5Changed = bodyFacts({
+      bodies: [almaBody],
+      offices: almaOffices,
+      pages: new Map([
+        [
+          almaUrl,
+          {
+            url: almaUrl,
+            html: almaUndatedHtml,
+            checkedAt: '2027-01-05T06:00:00.000Z',
+            contentSha256: newHash,
+            priorContentSha256: oldHash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-05',
+      recentTermStarts,
+    });
+    expect(jan5Changed.members).toHaveLength(7);
+  });
+
+  it('protects Elysian, Minnesota from Jan 4 stale names while allowing certified winners and post-handover page updates', () => {
+    const elysianUnit = 'census:270101';
+    const elysianUrl = 'https://www.elysianmn.example.gov/council';
+    const elysianBody = body(
+      elysianUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.elysianmn.example.gov/',
+      [{ url: elysianUrl, role: 'members' }],
+    );
+    const elysianOffices: readonly BodyOffice[] = [
+      office('mn-elysian-mayor', elysianUnit, 'mayor', 'Elysian Mayor', 1),
+      office('mn-elysian-council', elysianUnit, 'city-council', 'Elysian City Council', 4),
+    ];
+    // Old page lists outgoing Mayor (Tom Mack), defeated Councilor (Pat Doyle),
+    // Councilor who won Mayor (Sam Miller), and returning Councilor (Dana Reed) plus Carol Clark.
+    const oldHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Tom Mack</td><td>Mayor</td></tr>
+      <tr><td>Sam Miller</td><td>Council Member</td></tr>
+      <tr><td>Pat Doyle</td><td>Council Member</td></tr>
+      <tr><td>Dana Reed</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+    </table></main>`;
+    const dec31Hash = 'a'.repeat(64);
+    const jan6Hash = 'b'.repeat(64);
+
+    const withoutResults = new Map<string, RecentOfficeTermStart>([
+      ['mn-elysian-mayor', { electionDate: '2026-11-03', termStartsOn: '2027-01-04' }],
+      ['mn-elysian-council', { electionDate: '2026-11-03', termStartsOn: '2027-01-04' }],
+    ]);
+
+    // On Jan 3 (before first Monday Jan 4), all five sitting names still pass.
+    const jan3 = bodyFacts({
+      bodies: [elysianBody],
+      offices: elysianOffices,
+      pages: new Map([
+        [
+          elysianUrl,
+          {
+            url: elysianUrl,
+            html: oldHtml,
+            checkedAt: '2027-01-03T06:00:00.000Z',
+            contentSha256: dec31Hash,
+            priorContentSha256: dec31Hash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-03',
+      recentTermStarts: withoutResults,
+    });
+    expect(jan3.members).toHaveLength(5);
+
+    // On Jan 4 with unchanged page and no official results: all 5 undated names are held.
+    const jan4NoResults = bodyFacts({
+      bodies: [elysianBody],
+      offices: elysianOffices,
+      pages: new Map([
+        [
+          elysianUrl,
+          {
+            url: elysianUrl,
+            html: oldHtml,
+            checkedAt: '2027-01-04T06:00:00.000Z',
+            contentSha256: dec31Hash,
+            priorContentSha256: dec31Hash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-04',
+      recentTermStarts: withoutResults,
+    });
+    expect(jan4NoResults.members).toEqual([]);
+    expect(jan4NoResults.listed).toHaveLength(5);
+
+    // On Jan 4 with official certified results: Sam Miller won Mayor (not Council), Tom Mack and
+    // Pat Doyle lost, Dana Reed won re-election to Council -> only Dana Reed passes on Council.
+    const withResults = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-elysian-mayor',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Sam Miller'],
+        },
+      ],
+      [
+        'mn-elysian-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Dana Reed', 'Nina Ortiz'],
+        },
+      ],
+    ]);
+    const jan4WithResults = bodyFacts({
+      bodies: [elysianBody],
+      offices: elysianOffices,
+      pages: new Map([
+        [
+          elysianUrl,
+          {
+            url: elysianUrl,
+            html: oldHtml,
+            checkedAt: '2027-01-04T06:00:00.000Z',
+            contentSha256: dec31Hash,
+            priorContentSha256: dec31Hash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-04',
+      recentTermStarts: withResults,
+    });
+    expect(jan4WithResults.members.map((m) => [m.office_key, m.name])).toEqual([
+      ['mn-elysian-council', 'Dana Reed'],
+    ]);
+    expect(jan4WithResults.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Tom Mack', 'awaiting_page_update'],
+      ['Sam Miller', 'awaiting_page_update'],
+      ['Pat Doyle', 'awaiting_page_update'],
+      ['Carol Clark', 'awaiting_page_update'],
+    ]);
+
+    // On Jan 6 after the page updates (new hash or lastChangedAt >= 2027-01-04), the updated page passes.
+    const updatedHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Sam Miller</td><td>Mayor</td></tr>
+      <tr><td>Dana Reed</td><td>Council Member</td></tr>
+      <tr><td>Nina Ortiz</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+      <tr><td>Owen Park</td><td>Council Member</td></tr>
+    </table></main>`;
+    const jan6Updated = bodyFacts({
+      bodies: [elysianBody],
+      offices: elysianOffices,
+      pages: new Map([
+        [
+          elysianUrl,
+          {
+            url: elysianUrl,
+            html: updatedHtml,
+            checkedAt: '2027-01-06T06:00:00.000Z',
+            contentSha256: jan6Hash,
+            priorContentSha256: dec31Hash,
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-06',
+      recentTermStarts: withResults,
+    });
+    expect(jan6Updated.members).toHaveLength(5);
+    expect(jan6Updated.listed).toEqual([]);
+  });
+
+  it('never holds a body that had no recent election, and keeps members whose printed term runs past handover', () => {
+    const quietUnit = 'census:990901';
+    const quietUrl = 'https://www.quiettown.example.gov/council';
+    const quietBody = body(
+      quietUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.quiettown.example.gov/',
+      [{ url: quietUrl, role: 'members' }],
+    );
+    const quietOffice = office(
+      'zz-quiet-council',
+      quietUnit,
+      'city-council',
+      'Quiet City Council',
+      3,
+    );
+    const quietHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Adams</td><td>Council Member</td></tr>
+      <tr><td>Bob Baker</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+    </table></main>`;
+
+    // No entry in recentTermStarts -> guard never holds undated members on Jan 4.
+    const noVote = bodyFacts({
+      bodies: [quietBody],
+      offices: [quietOffice],
+      pages: new Map([
+        [
+          quietUrl,
+          {
+            url: quietUrl,
+            html: quietHtml,
+            checkedAt: '2027-01-04T06:00:00.000Z',
+            contentSha256: 'c'.repeat(64),
+            priorContentSha256: 'c'.repeat(64),
+            priorCapturedAt: '2026-12-31T06:00:00.000Z',
+          },
+        ],
+      ]),
+      today: '2027-01-04',
+      recentTermStarts: new Map(),
+    });
+    expect(noVote.members).toHaveLength(3);
+    expect(noVote.listed).toEqual([]);
+
+    // Mixed board on an office with a recent election: a printed term running past 2027-01-04 (2029)
+    // stays seated even on an unchanged page, while undated or bare-2027 rows are held.
+    expect(termRunsPastStart('2029', '2027-01-04')).toBe(true);
+    expect(termRunsPastStart('2027-12', '2027-01-04')).toBe(true);
+    expect(termRunsPastStart('2027', '2027-01-04')).toBe(false);
+    expect(termRunsPastStart('2027-01-04', '2027-01-04')).toBe(false);
+    expect(termRunsPastStart(null, '2027-01-04')).toBe(false);
+
+    // Suffix conflict guard on certified winners (father vs son).
+    expect(
+      memberMatchesCertifiedWinner(
+        {
+          name: {
+            full: 'Robert Cole Jr',
+            first: 'Robert',
+            middle: null,
+            last: 'Cole',
+            suffix: 'jr',
+            nickname: null,
+          },
+        },
+        ['Robert Cole Sr'],
+      ),
+    ).toBe(false);
+    expect(
+      memberMatchesCertifiedWinner(
+        {
+          name: {
+            full: 'Robert Cole Jr',
+            first: 'Robert',
+            middle: null,
+            last: 'Cole',
+            suffix: 'jr',
+            nickname: null,
+          },
+        },
+        ['Robert Cole Jr.'],
+      ),
+    ).toBe(true);
+
+    // Direct helper checks for lastChangedAt and checkedAt timing.
+    const stalePage: StoredBodyPage = {
+      url: quietUrl,
+      html: quietHtml,
+      checkedAt: '2027-01-05T06:00:00.000Z',
+      lastChangedAt: '2026-12-10T06:00:00.000Z',
+    };
+    expect(pageChangedAfterTermStart(stalePage, '2027-01-04')).toBe(false);
+    expect(
+      pageChangedAfterTermStart(
+        { ...stalePage, lastChangedAt: '2027-01-05T06:00:00.000Z' },
+        '2027-01-04',
+      ),
+    ).toBe(true);
+    expect(
+      shouldHoldPostElectionPageMember({
+        member: {
+          name: {
+            full: 'Alice Adams',
+            first: 'Alice',
+            middle: null,
+            last: 'Adams',
+            suffix: null,
+            nickname: null,
+          },
+          termEnd: '2029',
+        },
+        page: stalePage,
+        recentTermStart: { electionDate: '2026-11-03', termStartsOn: '2027-01-04' },
+        today: '2027-01-05',
+      }),
+    ).toBe(false);
+  });
+
+  it('wires priorIndex snapshots through readBodyPages so unchanged vs changed pages flow into bodyFacts', async () => {
+    const { ctx, bucket } = harness({}, new Date('2027-01-05T00:00:00.000Z'));
+    const htmlOld =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Alice Adams</td><td>Council Member</td></tr></table></main>';
+    const htmlNew =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Bob Baker</td><td>Council Member</td></tr></table></main>';
+    const shaOld = await cacheRaw(bucket, htmlOld, 'html');
+    const shaNew = await cacheRaw(bucket, htmlNew, 'html');
+
+    const priorRow: PageIndexRow = {
+      url: TOWN_HOME,
+      host: 'www.fixturetown.example.gov',
+      jurisdiction_key: TOWN,
+      kind: 'html',
+      status: 200,
+      etag: null,
+      last_modified: null,
+      raw_sha256: shaOld,
+      text_sha256: shaOld,
+      fetched_at: '2026-12-31T06:00:00.000Z',
+      checked_at: '2026-12-31T06:00:00.000Z',
+      selected: true,
+      reason: 'body',
+    };
+    const priorIndex = new Map<string, PageIndexRow>([[TOWN_HOME, priorRow]]);
+
+    // Case 1: current index on Jan 5 has the exact same hash as Dec 31 -> unchanged -> held.
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...priorRow,
+        fetched_at: '2027-01-05T06:00:00.000Z',
+        checked_at: '2027-01-05T06:00:00.000Z',
+      },
+    ]);
+    const unchangedPages = await readBodyPages(ctx, 'MN', [TOWN_BODY], { priorIndex });
+    const termStarts = new Map<string, RecentOfficeTermStart>([
+      ['zz-town-council', { electionDate: '2026-11-03', termStartsOn: '2027-01-04' }],
+    ]);
+    const heldOut = bodyFacts({
+      bodies: [TOWN_BODY],
+      offices: OFFICES,
+      pages: unchangedPages,
+      today: '2027-01-05',
+      recentTermStarts: termStarts,
+    });
+    expect(heldOut.members).toEqual([]);
+    expect(heldOut.listed.map((r) => r.reason)).toEqual(['awaiting_page_update']);
+
+    // Case 2: current index on Jan 5 has a new hash -> changed -> new member seated.
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...priorRow,
+        raw_sha256: shaNew,
+        text_sha256: shaNew,
+        fetched_at: '2027-01-05T06:00:00.000Z',
+        checked_at: '2027-01-05T06:00:00.000Z',
+      },
+    ]);
+    const changedPages = await readBodyPages(ctx, 'MN', [TOWN_BODY], { priorIndex });
+    const updatedOut = bodyFacts({
+      bodies: [TOWN_BODY],
+      offices: OFFICES,
+      pages: changedPages,
+      today: '2027-01-05',
+      recentTermStarts: termStarts,
+    });
+    expect(updatedOut.members.map((m) => m.name)).toEqual(['Bob Baker']);
+  });
+
+  it('keeps December-start boards and newly crawled pages when no pre-term-start baseline copy exists', () => {
+    const caUnit = 'census:060401';
+    const caUrl = 'https://www.pacificcity.example.gov/council';
+    const caBody = body(
+      caUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.pacificcity.example.gov/',
+      [{ url: caUrl, role: 'members' }],
+    );
+    const caOffice = office(
+      'ca-pacific-council',
+      caUnit,
+      'city-council',
+      'Pacific City Council',
+      5,
+    );
+    const caHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Alvarez</td><td>Council Member</td></tr>
+      <tr><td>Brian Brooks</td><td>Council Member</td></tr>
+      <tr><td>Carla Chen</td><td>Council Member</td></tr>
+      <tr><td>David Diaz</td><td>Council Member</td></tr>
+      <tr><td>Elena Evans</td><td>Council Member</td></tr>
+    </table></main>`;
+    const decStarts = new Map<string, RecentOfficeTermStart>([
+      ['ca-pacific-council', { electionDate: '2026-11-03', termStartsOn: '2026-12-14' }],
+    ]);
+
+    // Case 1: Page updated/checked on Dec 16 (after Dec 14 term start) with NO prior copy at all -> keep all 5.
+    const noPriorPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2026-12-16T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(noPriorPage, '2026-12-14')).toBe(false);
+    const dec27NoPrior = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, noPriorPage]]),
+      today: '2026-12-27',
+      recentTermStarts: decStarts,
+    });
+    expect(dec27NoPrior.members).toHaveLength(5);
+    expect(dec27NoPrior.listed).toEqual([]);
+
+    // Case 2: Only snapshot available was captured AFTER Dec 14 (e.g. Dec 26) -> NOT a pre-term baseline -> keep all 5.
+    const sameHash = 'd'.repeat(64);
+    const postStartPriorPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2027-01-05T06:00:00.000Z',
+      contentSha256: sameHash,
+      priorContentSha256: sameHash,
+      priorCapturedAt: '2026-12-26T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(postStartPriorPage, '2026-12-14')).toBe(false);
+    const jan5PostStartPrior = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, postStartPriorPage]]),
+      today: '2027-01-05',
+      recentTermStarts: decStarts,
+    });
+    expect(jan5PostStartPrior.members).toHaveLength(5);
+    expect(jan5PostStartPrior.listed).toEqual([]);
+
+    // Case 3: Page first crawled in January (checkedAt Jan 5, no Dec baseline) -> keep all 5.
+    const janStarts = new Map<string, RecentOfficeTermStart>([
+      ['ca-pacific-council', { electionDate: '2026-11-03', termStartsOn: '2027-01-01' }],
+    ]);
+    const janFirstCrawl = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([
+        [caUrl, { url: caUrl, html: caHtml, checkedAt: '2027-01-05T06:00:00.000Z' }],
+      ]),
+      today: '2027-01-05',
+      recentTermStarts: janStarts,
+    });
+    expect(janFirstCrawl.members).toHaveLength(5);
+    expect(janFirstCrawl.listed).toEqual([]);
+
+    // Case 4: Page itself was last crawled BEFORE Dec 14 (Dec 10) -> provably pre-term copy -> hold.
+    const stalePreTermPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2026-12-10T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(stalePreTermPage, '2026-12-14')).toBe(true);
+    const dec27StaleCrawl = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, stalePreTermPage]]),
+      today: '2026-12-27',
+      recentTermStarts: decStarts,
+    });
+    expect(dec27StaleCrawl.members).toEqual([]);
+    expect(dec27StaleCrawl.listed).toHaveLength(5);
+  });
+
+  it('keeps non-losing incumbents on a partial-turnover council of 5 when they plus certified winners fit within 5 seats', () => {
+    const unit = 'census:270505';
+    const url = 'https://www.staggerville.example.gov/council';
+    const councilBody = body(
+      unit,
+      ['city-council'],
+      'City Council',
+      'https://www.staggerville.example.gov/',
+      [{ url, role: 'members' }],
+    );
+    const councilOffice = office(
+      'mn-staggerville-council',
+      unit,
+      'city-council',
+      'Staggerville City Council',
+      5,
+    );
+    const unchangedHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Adams</td><td>Council Member</td></tr>
+      <tr><td>Bob Baker</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+      <tr><td>Dave Davis</td><td>Council Member</td></tr>
+      <tr><td>Eve Evans</td><td>Council Member</td></tr>
+    </table></main>`;
+    const hash = 'e'.repeat(64);
+    const unchangedPage: StoredBodyPage = {
+      url,
+      html: unchangedHtml,
+      checkedAt: '2027-01-05T06:00:00.000Z',
+      contentSha256: hash,
+      priorContentSha256: hash,
+      priorCapturedAt: '2026-12-31T06:00:00.000Z',
+    };
+
+    // 2 of 5 seats up in Nov: Dave Davis & Eve Evans lost; Frank Foster & Grace Green won.
+    // Non-losing sitting incumbents (3) + certified winners (2) = 5 <= 5 seats -> keep the 3 non-losers, hold the 2 losers.
+    const twoLostStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Frank Foster', 'Grace Green'],
+          certifiedLosers: ['Dave Davis', 'Eve Evans'],
+        },
+      ],
+    ]);
+    const twoLostOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: twoLostStarts,
+    });
+    expect(twoLostOut.members.map((m) => m.name)).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+    ]);
+    expect(twoLostOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Dave Davis', 'awaiting_page_update'],
+      ['Eve Evans', 'awaiting_page_update'],
+    ]);
+
+    // 1 returning winner (Dave) + 1 new winner (Frank), 1 loser (Eve) -> 4 non-losing + 1 new = 5 <= 5 -> keep 4, hold Eve.
+    const oneReelectedStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Dave Davis', 'Frank Foster'],
+          certifiedLosers: ['Eve Evans'],
+        },
+      ],
+    ]);
+    const oneReelectedOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: oneReelectedStarts,
+    });
+    expect(oneReelectedOut.members.map((m) => m.name)).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+      'Dave Davis',
+    ]);
+    expect(oneReelectedOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Eve Evans', 'awaiting_page_update'],
+    ]);
+
+    // When an incumbent retired (not in certifiedLosers), 4 non-losing + 2 new winners = 6 > 5 -> cannot distinguish
+    // who retired, so undated non-winner members stay held.
+    const retiredStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Frank Foster', 'Grace Green'],
+          certifiedLosers: ['Dave Davis'],
+        },
+      ],
+    ]);
+    expect(
+      canKeepNonLosingIncumbents({
+        members: ['Alice Adams', 'Bob Baker', 'Carol Clark', 'Dave Davis', 'Eve Evans'].map(
+          (full) => {
+            const [first = '', last = ''] = full.split(' ');
+            return {
+              name: { full, first, middle: null, last, suffix: null, nickname: null },
+              termEnd: null,
+            };
+          },
+        ),
+        recentTermStart: retiredStarts.get('mn-staggerville-council'),
+        seats: 5,
+      }),
+    ).toBe(false);
+    const retiredOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: retiredStarts,
+    });
+    expect(retiredOut.members).toEqual([]);
+    expect(retiredOut.listed).toHaveLength(5);
   });
 });

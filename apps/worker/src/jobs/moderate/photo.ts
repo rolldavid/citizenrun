@@ -1,6 +1,6 @@
 import { SCREEN_PHOTO_MAX_EDGE, ScreenAbortedError } from '@citizenrun/ai';
 import type { ScreenPhotoInput, ScreenResult } from '@citizenrun/ai';
-import { moderationFlags, postMedia, posts, uploads, users } from '@citizenrun/db';
+import { decidePost, moderationFlags, postMedia, posts, uploads, users } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { and, eq, isNull, sql } from 'drizzle-orm';
@@ -24,7 +24,6 @@ import {
 } from '../../lib/media/person-photo.ts';
 import type { PersonPhotoUploaderRole } from '../../lib/media/person-photo.ts';
 import { T_HIGH, T_LOW } from '../../lib/media/classifier-thresholds.ts';
-import { decidePost } from '../../lib/media/decide-post.ts';
 import { sha256Of } from '../../lib/media/photo.ts';
 import { decideContextOf } from '../../lib/media/post-media.ts';
 import { insertAiRow, resolveOpenHolds } from '../../lib/moderation/items.ts';

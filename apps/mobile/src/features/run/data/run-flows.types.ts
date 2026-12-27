@@ -4,11 +4,10 @@ import type { FormView } from '@citizenrun/shared';
 import type { FormFillValues, FormSource } from '@/platform/pdf';
 import type { PermissionState } from '@/platform/shared';
 
-import type { RunCalendarEvent } from './calendar-events';
-
 export type RunCalendarTexts = {
   ownCalendarName: string;
-  byKind: Readonly<Partial<Record<RunCalendarEvent['kind'], { title: string; notes: string }>>>;
+  /** The title and notes of each event, by calendarEventKey. */
+  byKey: Readonly<Partial<Record<string, { title: string; notes: string }>>>;
 };
 
 export type RunCalendarStatus =

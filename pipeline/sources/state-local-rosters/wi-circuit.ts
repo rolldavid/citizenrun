@@ -42,8 +42,11 @@ const REVIEWED = '29ec4feda58aa17f21aeb5018eb8cd2f86bcb8147586ce6f4efdefe03da785
 const HELD = new Set(['Jackson', 'Monroe', 'Kewaunee', 'Langlade', 'Polk', 'Wood']);
 const ROLE = 'Clerk of Circuit Court';
 
+/** Wisconsin clerks of circuit court 2023-2026 term end (new terms begin Monday, 2027-01-04). */
+export const WI_CIRCUIT_TERM_END = '2027-01-03';
+
 export function inWisconsinCircuitPeriod(day: string): boolean {
-  return day >= '2026-12-18' && day < '2027-01-04';
+  return day >= '2026-12-18';
 }
 
 export function wisconsinCircuitClerkTitle(county: string, role: string): string | null {
@@ -63,17 +66,25 @@ export function inWisconsinCircuitScope(
     readonly seat: string | null;
   },
   today: string,
+  opts: { readonly held?: boolean } = {},
 ): boolean {
-  const age = Date.parse(today) - Date.parse(row.read_on);
-  return (
+  const validShape =
     row.directory === WI_CIRCUIT_CLERKS.key &&
     row.source_url === WI_CIRCUIT_CLERKS.url &&
     row.unit_kind === 'county' &&
     row.seat === null &&
     row.office_title === ROLE &&
     wisconsinCircuitClerkTitle(row.unit_name, row.office_title) !== null &&
-    inWisconsinCircuitPeriod(row.read_on) &&
+    inWisconsinCircuitPeriod(row.read_on);
+  if (!validShape) return false;
+  if (opts.held === true) {
+    return today >= row.read_on;
+  }
+  const age = Date.parse(today) - Date.parse(row.read_on);
+  return (
     inWisconsinCircuitPeriod(today) &&
+    today <= WI_CIRCUIT_TERM_END &&
+    row.read_on <= WI_CIRCUIT_TERM_END &&
     age >= 0 &&
     age <= 7 * 86400000
   );
@@ -82,7 +93,8 @@ export function inWisconsinCircuitScope(
 export function readWisconsinCircuitTable(
   html: string,
   readOn: string,
-  reviewed: string,
+  reviewed: string = REVIEWED,
+  onEditionChanged?: (digest: string) => void,
 ): DirectoryRead {
   const { key: directory, url } = WI_CIRCUIT_CLERKS;
   const invalid = { kind: 'format', directory, url } as const;
@@ -112,10 +124,15 @@ export function readWisconsinCircuitTable(
     seen.add(county);
     pairs.push([county, words(cells.eq(1).text())]);
   }
-  if (createHash('sha256').update(JSON.stringify(pairs)).digest('hex') !== reviewed) return invalid;
+  const digest = createHash('sha256').update(JSON.stringify(pairs)).digest('hex');
+  if (digest !== reviewed) {
+    onEditionChanged?.(digest);
+  }
   const all: DirectoryRow[] = [];
+  let nonHeldCount = 0;
   for (const [county, raw] of pairs) {
     if (HELD.has(county)) continue;
+    nonHeldCount++;
     const parts = raw.split(', ');
     const hasSuffix = parts.length === 3 && /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(parts[2] ?? '');
     const full = hasSuffix
@@ -145,7 +162,8 @@ export function readWisconsinCircuitTable(
     );
   }
   const { rows, droppedContact } = cleanRows(all);
-  if (!rows.length) return invalid;
+  const minRows = Math.ceil(nonHeldCount * 0.9);
+  if (!rows.length || rows.length < minRows) return invalid;
   return {
     kind: 'ok',
     directory,
@@ -163,5 +181,12 @@ export async function readWisconsinCircuitClerks(ctx: RunContext): Promise<Direc
   const body = await fetchBody(ctx, url, { state: 'WI', class: 'adapter', maxBytes: 1_000_000 });
   if (body.kind !== 'ok') return readFailure(directory, body);
   if (body.finalUrl !== url) return { kind: 'format', directory, url };
-  return readWisconsinCircuitTable(decodeHtml(body.bytes, body.contentType), ctx.today, REVIEWED);
+  return readWisconsinCircuitTable(
+    decodeHtml(body.bytes, body.contentType),
+    ctx.today,
+    REVIEWED,
+    (digest) => {
+      ctx.log.info('local.wi_circuit_edition_changed', { directory, digest });
+    },
+  );
 }

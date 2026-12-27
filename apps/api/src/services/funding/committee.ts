@@ -1,5 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  campaignPeopleOfEntity,
   categoryBreakdownsForEntity,
   donorCategoryScheme,
   entityByFecId,
@@ -33,9 +34,10 @@ import { topicListsPublished } from '../records/context.ts';
 import { committeeCorrectionItems } from '../records/correction-items.ts';
 import { loadMoneyChanges } from './changes.ts';
 import { committeeStateLobbying } from './lobbying.ts';
+import { resolveMoneyPerson } from './person-money.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
-import { committeeSources, schemeOf } from './sources.ts';
+import { committeeSourceLines, committeeSources, schemeOf } from './sources.ts';
 import { committeeTopics, listedOnATopic } from './topics.ts';
 
 // E-FND-03: the page of a committee that has one (rule M, or listed on a topic while the topic
@@ -202,7 +204,9 @@ function asChannel(value: string): MoneyChannel | null {
 /** True when a row of this channel and amount is listed with a line (L-money-lines `hasRowLine`). */
 function shownByFloor(channel: MoneyChannel, recipientKind: string | null, cents: number): boolean {
   if (channel === 'earmarked_through') {
-    return recipientKind === 'jfc' ? cents >= ROW_FLOOR_CENTS : cents > 0;
+    // The person's page may withhold an amount passed on to their campaign, and a committee that
+    // passed on to one campaign alone would give it here (INV-75).
+    return false;
   }
   if (channel === 'direct') {
     return recipientKind === 'leadership_pac' ? cents >= ROW_FLOOR_CENTS : cents > 0;
@@ -272,6 +276,16 @@ function shownTotalsOf(
     }));
 }
 
+/** The one person whose own campaign committee this is, as their page names them; null for none or several. */
+async function campaignOf(tx: Db | Tx, entityId: string): Promise<CommitteeDetail['campaignOf']> {
+  const [personId, ...others] = await campaignPeopleOfEntity(tx, entityId);
+  if (personId === undefined || others.length > 0) {
+    return null;
+  }
+  const person = await resolveMoneyPerson(tx, personId);
+  return person === null ? null : { name: person.name, slug: person.slug };
+}
+
 /** E-FND-03: a committee's page, or `not_found` (switch off, no such committee, no page). */
 export async function buildCommitteeDetail(
   tx: Db | Tx,
@@ -287,18 +301,43 @@ export async function buildCommitteeDetail(
   }
   const name = entity.displayName ?? entity.nameAsFiled;
   const cycles = ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [];
-  const [links, filers, reach, totals, changeLog, topics, stateLobbying, sourceRows, schemeRows] =
-    await Promise.all([
-      entityLinksFrom(tx, entity.id),
-      filersFor(tx, [entity.id], cycles),
-      entityReachRows(tx, entity.id),
-      entityReceiptTotals(tx, entity.id),
-      committeeCorrectionItems(tx, ctx, entity.id),
-      committeeTopics(tx, ctx, { id: entity.id, fecId }),
-      committeeStateLobbying(tx, ctx, entity.id),
-      categoryBreakdownsForEntity(tx, entity.id),
-      donorCategoryScheme(tx),
-    ]);
+  const [
+    links,
+    filers,
+    reach,
+    totals,
+    changeLog,
+    topics,
+    stateLobbying,
+    sourceRows,
+    schemeRows,
+    campaign,
+  ] = await Promise.all([
+    entityLinksFrom(tx, entity.id),
+    filersFor(tx, [entity.id], cycles),
+    entityReachRows(tx, entity.id),
+    entityReceiptTotals(tx, entity.id),
+    committeeCorrectionItems(tx, ctx, entity.id),
+    committeeTopics(tx, ctx, { id: entity.id, fecId }),
+    committeeStateLobbying(tx, ctx, entity.id),
+    categoryBreakdownsForEntity(tx, entity.id),
+    donorCategoryScheme(tx),
+    campaignOf(tx, entity.id),
+  ]);
+  const mixed =
+    entity.fecCommitteeType !== null && MIX_COMMITTEE_TYPES.has(entity.fecCommitteeType);
+  const sources = committeeSources(
+    sourceRows,
+    schemeOf(schemeRows),
+    ctx.log,
+    ({ cycle, baseCents }) => {
+      // The receipts mix gives the individuals' part of these receipts, from another report. No limit
+      // holds what one person gives them, so any difference may be a few people's.
+      const filer = filers.find((f) => f.cycle === cycle);
+      const reported = mixed ? (filer?.receiptsIndividualsCents ?? null) : null;
+      return reported === null || reported === baseCents;
+    },
+  );
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
     financeLinkKeys: totals.map((r) => r.linkKey),
@@ -326,7 +365,7 @@ export async function buildCommitteeDetail(
           },
         ];
   });
-  if (entity.fecCommitteeType !== null && MIX_COMMITTEE_TYPES.has(entity.fecCommitteeType)) {
+  if (mixed) {
     for (const filer of byPeriod) {
       const mix = receiptsMix(filer, name);
       if (mix !== null) {
@@ -419,7 +458,9 @@ export async function buildCommitteeDetail(
       entity.ldaRegistrantName === null
         ? null
         : { name: entity.ldaRegistrantName, issueCodes: entity.ldaIssueCodes },
-    sources: committeeSources(sourceRows, schemeOf(schemeRows), ctx.log),
+    sources,
+    sourceLines: committeeSourceLines(sources),
+    campaignOf: campaign,
     stateLobbying,
     links: FEC_ID.test(fecId)
       ? byPeriod.filter((f) => f.cycle % 2 === 0).map((f) => committeeLink(fecId, f.cycle, name))

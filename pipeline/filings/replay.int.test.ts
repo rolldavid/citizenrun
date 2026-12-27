@@ -3,7 +3,12 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { BFilingSchema, BundleManifestSchema, LoaderInfoSchema } from '@citizenrun/shared';
+import {
+  BFilingSchema,
+  BundleManifestSchema,
+  LoaderInfoSchema,
+  filingsReadOf,
+} from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { defaultCliDeps, main } from '../cli.ts';
 import type { CliDeps } from '../cli.ts';
@@ -172,6 +177,13 @@ describe('replayFilings', () => {
       );
       expect(manifest.checks).toEqual([
         { name: 'personal_data', passed: true, detail: `rows ${String(manifest.files[0]?.rows)}` },
+        ...manifest.filing_sources
+          .filter((entry) => entry.snapshot === 'full')
+          .map((entry) => ({
+            name: `filings_read:${entry.source}:ZZ`,
+            passed: true,
+            detail: 'complete',
+          })),
       ]);
       expect(manifest.geometry_version).toBeNull();
       expect(manifest.coverage_path).toBeNull();
@@ -224,6 +236,24 @@ describe('replayFilings', () => {
     expect(days.map((day) => day.sources[0]?.snapshot)).toEqual(['full', 'none']);
   });
 
+  it('a short list with one bad row is a list of its day that proves nobody absent', async () => {
+    const { bucket } = await getTestBucket('data');
+    await store(bucket, 'zz-alpha', '2027-05-03T09:00:00.000Z', ['Alpha One', 'Alpha Two']);
+    const oneBad = (raw: Uint8Array): ParseResult => ({ ...parseNames(raw), errors: 1 });
+    await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-03',
+      to: '2027-05-03',
+      out,
+      adapters: [{ ...adapter('zz-alpha'), parse: oneBad }],
+    });
+    const manifest = BundleManifestSchema.parse(
+      JSON.parse(readFileSync(join(out, '2027-05-03', 'manifest.json'), 'utf8')),
+    );
+    expect(manifest.filing_sources).toMatchObject([{ snapshot: 'full', rows: 2 }]);
+    expect(filingsReadOf(manifest.checks, 'zz-alpha', 'ZZ').complete).toBe(false);
+  });
+
   it('a multi-part source combines the archiver parts with the labels of its parts.json', async () => {
     const { bucket } = await getTestBucket('data');
     const day = '2027-05-04';
@@ -264,6 +294,58 @@ describe('replayFilings', () => {
       'none Second Fixture',
     ]);
     expect(await keysOf(bucket)).toEqual(before);
+    const read = async () => {
+      await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+        state: 'ZZ',
+        from: day,
+        to: day,
+        out,
+        adapters: [multi],
+      });
+      const text = readFileSync(join(out, day, 'manifest.json'), 'utf8');
+      return BundleManifestSchema.parse(JSON.parse(text)).checks.at(-1);
+    };
+    const name = 'filings_read:zz-multi:ZZ';
+    expect(await read()).toEqual({ name, passed: true, detail: 'complete' });
+    // A part of the day before that this day's bodies lack: the day is no proof of who left.
+    await mergeParts(bucket, 'zz-multi', [
+      { url: `${URL}?e=3`, label: null, seenAt: '2027-05-03T09:00:00.000Z' },
+    ]);
+    expect((await read())?.name).toBe('personal_data');
+  });
+
+  it('names the rows of a day that no status is true of', async () => {
+    const { bucket } = await getTestBucket('data');
+    await archiverPart(bucket, '2027-05-04', '1', `${URL}?e=1`, 'First Fixture');
+    const single = adapter('zz-multi');
+    const unsaid: FilingAdapter & MultiPartSource = {
+      ...single,
+      combineParts: (parts) => parts[0]?.body ?? new Uint8Array(),
+      parse: (raw, ctx) => {
+        const { rows, ...rest } = single.parse(raw, ctx);
+        return {
+          ...rest,
+          rows: [],
+          withheld: rows.length,
+          unstated: rows.map(({ row }) => ({
+            electionDate: row.election_date,
+            officeText: row.office_text,
+            rawName: row.name,
+          })),
+        };
+      },
+    };
+
+    await replayFilings(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-04',
+      to: '2027-05-04',
+      out,
+      adapters: [unsaid],
+    });
+    const text = readFileSync(join(out, '2027-05-04', 'manifest.json'), 'utf8');
+    const { checks } = BundleManifestSchema.parse(JSON.parse(text));
+    expect(filingsReadOf(checks, 'zz-multi', 'ZZ').unstated).toHaveLength(1);
   });
 
   it('parts a multi-part source refuses make the day none', async () => {

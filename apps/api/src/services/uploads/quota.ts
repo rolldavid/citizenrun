@@ -7,7 +7,12 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SECOND_MS = 1000;
 
-/** The rolling 24-hour quota of 03a section 8.1 for one more upload of this kind and size; all purposes count. */
+/**
+ * The rolling 24-hour quota of 03a section 8.1 for one more upload of this kind and size; all
+ * purposes count. A discarded file gives its place back, but never more places than the quota has,
+ * and its bytes still count: a ticket states its own size, so places without an end would be bytes
+ * without an end.
+ */
 export async function checkUploadQuota(
   db: Db | Tx,
   viewer: { userId: string; createdAt: Date },
@@ -22,6 +27,8 @@ export async function checkUploadQuota(
     .select({
       photos: sql<number>`count(*) filter (where ${uploads.kind} = 'photo')::int`,
       videos: sql<number>`count(*) filter (where ${uploads.kind} = 'video')::int`,
+      sparedPhotos: sql<number>`count(*) filter (where ${uploads.kind} = 'photo' and ${uploads.discardedAt} is not null)::int`,
+      sparedVideos: sql<number>`count(*) filter (where ${uploads.kind} = 'video' and ${uploads.discardedAt} is not null)::int`,
       bytes: sql<number>`coalesce(sum(${uploads.declaredBytes}), 0)::bigint`.mapWith(Number),
       oldest: sql<Date | null>`min(${uploads.createdAt})`.mapWith(uploads.createdAt),
     })
@@ -32,8 +39,8 @@ export async function checkUploadQuota(
         gte(uploads.id, uuidFloor(new Date(now.getTime() - DAY_MS))),
       ),
     );
-  const photos = counted?.photos ?? 0;
-  const videos = counted?.videos ?? 0;
+  const photos = (counted?.photos ?? 0) - Math.min(counted?.sparedPhotos ?? 0, quota.photos);
+  const videos = (counted?.videos ?? 0) - Math.min(counted?.sparedVideos ?? 0, quota.videos);
   const bytes = counted?.bytes ?? 0;
   // This upload's size is added to the bytes already declared, so one large upload cannot pass.
   const refused =

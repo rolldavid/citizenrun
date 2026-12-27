@@ -12,8 +12,9 @@
   office_types:
     - governor
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Governor_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: 2aad091347ac614af5d520f7108db53a676e59fb2f29f3bb33acdd5c137029f4
   field_map: null
 - id: ky-governor-independent
   kind: petition
@@ -23,6 +24,107 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Governor_Independent.pdf
+  reviewed_sha256: 91b15c3411ef27d14a85a99d25d4d0a2a94a7967556e88142e4c86dc1961fac7
+  field_map: null
+- id: ky-attorney-general-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Attorney General
+  office_types:
+    - attorney-general
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/AttorneyGeneral_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: df01689482366de66cc860f7ecc04a8d52c2a32ea9b246f728dfdd3074d82a94
+  field_map: null
+- id: ky-attorney-general-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - Attorney General
+  office_types:
+    - attorney-general
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/AttorneyGeneral_Independent.pdf
+  reviewed_sha256: a66707b65a3bebb03a457a1f6dda3987e73bb8c6090040d1d3a4d5eb013449f6
+  field_map: null
+- id: ky-secretary-of-state-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Secretary of State
+  office_types:
+    - secretary-of-state
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SecretaryofState_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: 8275ae9d127e747ccb6ec5917e41d629f39e04a0e4975794d0b387db1dba589b
+  field_map: null
+- id: ky-secretary-of-state-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - Secretary of State
+  office_types:
+    - secretary-of-state
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SecretaryofState_Independent.pdf
+  reviewed_sha256: a9cc8ecbdd4f8a1a4913414073618657b204f7473db0e119b70220e811429a56
+  field_map: null
+- id: ky-state-treasurer-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - State Treasurer
+  office_types:
+    - state-treasurer
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Treasurer_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: bde3ee4507ec82a45f22c9da05603859ce9ad1a3b7304e15d02254de565d55fa
+  field_map: null
+- id: ky-state-treasurer-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - State Treasurer
+  office_types:
+    - state-treasurer
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Treasurer_Independent.pdf
+  reviewed_sha256: ca050cc800d497d1a86f6988477703deae1c427fdc06aed3db90948e548d8361
+  field_map: null
+- id: ky-auditor-of-public-accounts-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Auditor of Public Accounts
+  office_types:
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Auditor_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: 701e31fa18b14e91ea601234296418b0188164f7781f07b00f1a627133c6bfd7
+  field_map: null
+- id: ky-auditor-of-public-accounts-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - Auditor of Public Accounts
+  office_types:
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Auditor_Independent.pdf
+  reviewed_sha256: 3886181f6cd16cfe4d5d9c76ec830c031512528e623524ed1c9f332e9dd23388
+  field_map: null
+- id: ky-commissioner-of-agriculture-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Commissioner of Agriculture
+  office_types:
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/CommissionerofAgriculture_RepublicanDemocraticPrimary.pdf
+  reviewed_sha256: af5e27d6d3f0832d825413b26110ed8cabd2b99559102df8f1dcc28dba985466
+  field_map: null
+- id: ky-commissioner-of-agriculture-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - Commissioner of Agriculture
+  office_types:
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/CommissionerofAgriculture_Independent.pdf
+  reviewed_sha256: 5a5fc26dbf469d8e8181a7b6a3c52844c4b183e237322d63ed45a28a3a70e248
   field_map: null
 - id: ky-us-senator-primary
   kind: declaration

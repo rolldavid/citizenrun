@@ -1,6 +1,8 @@
+import { Readable } from 'node:stream';
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, it, expect } from 'vitest';
 import { officeRef } from '../../bundle/testing/rows.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import {
   SUSSEX_2026,
   completeSussex,
@@ -8,8 +10,11 @@ import {
   sussexPrecincts,
 } from '../../stages/expand/nj-sussex.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   SUSSEX_COMMITTEE,
+  readSussex,
   sussexGroups,
   sussexListing,
   sussexRows,
@@ -178,5 +183,94 @@ describe('Sussex clerk district pairs', () => {
       { units: [unit, unit] },
     ])
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
+
+    const later = '2027-02-19'; // 60 days after 2026-12-21
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...input,
+        today: later,
+        checkedAt: later + 'T02:00:00Z',
+        attemptedAt: { [SUSSEX_COMMITTEE.key]: later + 'T02:00:00Z' },
+        retainedChecks: { [SUSSEX_COMMITTEE.key]: input.checkedAt },
+        outcomes: { [SUSSEX_COMMITTEE.key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(input.checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-06-08',
+        checkedAt: '2027-06-08T02:00:00Z',
+        attemptedAt: { [SUSSEX_COMMITTEE.key]: '2027-06-08T02:00:00Z' },
+        retainedChecks: { [SUSSEX_COMMITTEE.key]: input.checkedAt },
+        outcomes: { [SUSSEX_COMMITTEE.key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
+
+  it('accepts a valid 30-page Sussex PDF served one byte longer when all 119 districts pass', async () => {
+    const listingHtml =
+      '<p>' +
+      SUSSEX_2026.quote +
+      '</p><li>Current list of <a href="' +
+      SUSSEX_2026.democratic +
+      '">Democratic County Committee members (PDF)</a></li>';
+    const fullPages: ReturnType<typeof fixture>[] = Array.from({ length: 30 }, () => []);
+    fullPages[0]?.push(
+      item(41, 750, 'Democratic County Committee'),
+      item(41, 730, 'NOV 9, 2026'),
+      item(174, 710, 'Member Name'),
+    );
+    labels.forEach((lbl, idx) => {
+      const targetPage = fullPages[idx % 30];
+      const baseY = 650 - Math.floor(idx / 30) * 80;
+      const districtNum = String(Number(lbl.slice(-2)));
+      targetPage?.push(
+        item(56, baseY, lbl),
+        item(56, baseY - 20, districtNum),
+        item(94, baseY - 20, 'DEM'),
+        item(174, baseY - 20, idx === 0 ? 'Avery Meadow' : 'VACANCY'),
+        item(56, baseY - 40, districtNum),
+        item(94, baseY - 40, 'DEM'),
+        item(174, baseY - 40, 'VACANCY'),
+      );
+    });
+    const run = async (pdfPayload: Buffer, useCustomParser = true) => {
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          const payload = req.url === SUSSEX_2026.listing ? Buffer.from(listingHtml) : pdfPayload;
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: req.url === SUSSEX_2026.listing ? 'text/html' : 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date(`${day}T02:00:00Z`) });
+      return useCustomParser ? readSussex(ctx, () => Promise.resolve(fullPages)) : readSussex(ctx);
+    };
+    const base = await run(Buffer.from('%PDF-sussex'));
+    const longer = await run(Buffer.from('%PDF-sussex\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(1);
+      expect(longer.rows).toEqual(base.rows);
+    }
+    expect((await run(Buffer.from('%PDF-corrupt'), false)).kind).toBe('format');
   });
 });

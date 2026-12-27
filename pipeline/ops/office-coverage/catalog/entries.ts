@@ -367,6 +367,29 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'reference',
     note: 'Of the office, its body or its unit, never of a person; an empty list is not known, and none is sent for a judge or a prosecutor.',
   }),
+  entry(
+    'office.election-office',
+    'collected',
+    ['OfficeDetail#electionOffice', 'RunPlan#electionOffice', 'ElectionOfficeView#**'],
+    {
+      owner: 'pipeline/s09-people',
+      grain: 'office',
+      upstream: [
+        'offices.where_to_file',
+        'filing_tracks.where_to_file',
+        'contact_points.owner_kind',
+        'contact_points.owner_key',
+        'contact_points.kind',
+        'contact_points.value',
+        'contact_points.label',
+        'contact_points.source_url',
+        'contact_points.checked_at',
+      ],
+      dimensions: ['run'],
+      freshness: 'reference',
+      note: 'The desk of the government whose officer the filing text of the office, or the rule of its state, names: the unit or its one certain county; never said to be who takes the filing.',
+    },
+  ),
   proof('office.proof', ['OfficeSummary#fieldMeta.**', 'OfficeDetail#fieldMeta.**'], {
     ...OFFICES,
     upstream: ['offices.field_meta'],
@@ -463,6 +486,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry('office.pay-note', 'collected', ['OfficeDetail#payChangeNote', 'OfficeDetail#benefits[]'], {
     ...PAY,
     upstream: ['offices.pay_change_note', 'offices.benefits'],
+  }),
+  entry('office.pay-years', 'collected', ['OfficeDetail#payYears[].**'], {
+    ...PAY,
+    upstream: ['office_pay_years.year', 'office_pay_years.period', 'office_pay_years.amount_cents'],
+    freshness: 'official_pages',
+    note: 'Each period a year is stated in stands alone; none is turned into another.',
   }),
   entry('office.pay-derived', 'derived', onOffice('termPayCents', 'effectiveHourlyCents'), {
     ...PAY,
@@ -921,6 +950,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['run'],
     note: 'A post-filing obligation, kept apart from the route.',
   }),
+  entry('finance.reports.key', 'internal', ['RunFinanceReportView#key'], {
+    owner: 'pipeline/s05-finance-reports',
+    grain: 'filing_period',
+    upstream: ['rules:finance-report-deadlines'],
+    applies: 'post_filing',
+    dimensions: ['run'],
+    note: 'Names a report within its run plan, so its calendar entry moves with its due date.',
+  }),
 
   // Results and electors
   entry('result.keys', 'internal', ['ResultView#id', 'OfficeLastResult#resultId'], {
@@ -934,6 +971,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'ResultView#electionDate',
       'ResultView#kind',
       'ResultView#party',
+      'ResultView#seat',
       'ResultView#turnoutClass',
       'ResultView#totalVotes',
       'ResultView#winnerVotes',
@@ -958,6 +996,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
         'results.election_date',
         'results.kind',
         'results.party',
+        'results.source_key',
         'results.turnout_class',
         'results.total_votes',
         'results.winner_votes',
@@ -1197,7 +1236,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     ],
     missing: 'always_present',
     dimensions: ['holder'],
-    note: 'Seats less holders less stated vacancies where the office is a whole body of known size; else the seats whose last holder is no longer named.',
+    note: 'Seats less holders less stated vacancies where the number of seats is known and the office has one seat or is the whole body; else the seats whose last holder is no longer named.',
   }),
   entry(
     'holder.cash',
@@ -2078,6 +2117,21 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['funding'],
     note: 'Itemised gifts of one period, null when fewer than five different people gave; a share names the money it is of.',
   }),
+  entry('funding.own-money', 'derived', ['OwnMoney#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the person gave and lent their own campaign in a federal period, never added together; null for a state, whose files keep it in the total only.',
+  }),
+  entry('funding.cash', 'collected', ['CampaignCash#**'], {
+    ...MONEY,
+    grain: 'person',
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the campaign of a current officeholder had left on a day, for the scope of the office held; null for anyone else.',
+  }),
   entry('funding.outside-totals', 'derived', ['MoneyOutsideTotal#**'], {
     ...MONEY,
     upstream: ['money:rows'],
@@ -2276,6 +2330,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'funding.committee-derived',
     'derived',
     [
+      'CommitteeDetail#campaignOf.**',
       'CommitteeDetail#filers[].**',
       'CommitteeDetail#reach[].**',
       'CommitteeDetail#shownTotals[].**',
@@ -2297,6 +2352,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'derived',
     [
       'CommitteeDetail#sources[].**',
+      'CommitteeDetail#sourceLines[].**',
       'MoneySources#**',
       'MoneySourceBreakdown#**',
       'MoneySourceLine#**',

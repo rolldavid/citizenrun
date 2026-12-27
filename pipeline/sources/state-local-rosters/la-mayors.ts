@@ -5,7 +5,13 @@
 // street addresses, cities, states, ZIP codes, phone numbers, race, and gender columns are ignored
 // at parse and every output row passes `cleanRows`.
 import { parse } from 'csv-parse/sync';
+import { LA_FOUR_YEAR_TERM_END_MAX } from '../../lib/la-seat-label.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  LA_MUNICIPAL_MAYORS_KEY,
+  loadLaAutumnWinners,
+  mergeLaAutumnWinners,
+} from './la-officials.ts';
 import {
   cleanRows,
   countsOf,
@@ -22,7 +28,7 @@ export const LA_MAYORS_URL =
   'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0';
 
 export const LA_MUNICIPAL_MAYORS: DirectorySource = {
-  key: 'la-sos-municipal-mayors',
+  key: LA_MUNICIPAL_MAYORS_KEY,
   state: 'LA',
   name: 'Louisiana Secretary of State Elected Officials Export (Municipal Mayors)',
   publisher: 'Louisiana Secretary of State',
@@ -116,6 +122,12 @@ function parseUnitDescription(raw: string): {
   return { kind, name };
 }
 
+function stripLeadingFirstNameQuotes(first: string): string {
+  if (/^['‘]([\p{L}'’.-]+)['’]$/u.test(first)) return first.slice(1, -1);
+  if (/^["“]([\p{L}'’.-]+)["”]$/u.test(first)) return first.slice(1, -1);
+  return first.replace(/^(?:['‘]([^'’]+)['’]|["“]([^"”]+)["”])(?=$|\s)/u, '$1$2');
+}
+
 function parseLaName(firstRaw: string, lastRaw: string, suffixRaw: string) {
   const first = words(firstRaw);
   const last = words(lastRaw);
@@ -123,14 +135,15 @@ function parseLaName(firstRaw: string, lastRaw: string, suffixRaw: string) {
   if (first === '' || last === '') return null;
   if (suffix !== '' && !/^(?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/iu.test(suffix)) return null;
 
-  const full = [first, last, suffix].filter(Boolean).join(' ');
+  // Strip outer quotes wrapping the first name (`'Chuck'` -> `Chuck`) in the displayed full name,
+  // while leaving any middle nickname (`Ryan 'Spanky' Meche`) intact.
+  const displayFirst = stripLeadingFirstNameQuotes(first);
+  const full = [displayFirst, last, suffix].filter(Boolean).join(' ');
   if (NON_INCUMBENT_WORDS.test(full)) return null;
 
-  // Normalize single-quoted nicknames such as `'Chuck' Robichaux` or `Ryan 'Spanky' Meche`
-  // for the shared name parser while preserving the published full name.
-  const normalized = full
-    .replace(/^['‘]([\p{L}.-]+)['’]\s+/u, '$1 ')
-    .replace(/\s+['‘]([\p{L}.-]+)['’]\s+/gu, ' "$1" ');
+  // Normalize middle nicknames such as `Ryan 'Spanky' Meche` for the shared name parser
+  // while preserving the middle nickname in the published full name.
+  const normalized = full.replace(/\s+['‘]([\p{L}.-]+)['’]\s+/gu, ' "$1" ');
   const parsed = holderName(normalized);
   if (parsed === null || hasUnsafeComma(parsed.full, parsed)) return null;
   return { ...parsed, full };
@@ -199,8 +212,11 @@ export function parseLouisianaMunicipalMayors(csv: string, readOn: string): Dire
       continue;
     }
 
-    const termEnd = parseExpiryDate(expRaw);
-    if (termEnd !== null && termEnd < holdFloor) continue;
+    const parsedTermEnd = parseExpiryDate(expRaw);
+    if (parsedTermEnd !== null && parsedTermEnd < holdFloor) continue;
+    // Hold suspect four-year term ends later than 2031-01-15: keep the mayor without the date.
+    const termEnd =
+      parsedTermEnd !== null && parsedTermEnd > LA_FOUR_YEAR_TERM_END_MAX ? null : parsedTermEnd;
 
     const holder = parseLaName(first, last, suffix);
     if (holder === null) {
@@ -285,5 +301,18 @@ export async function readLouisianaMunicipalMayors(ctx: RunContext): Promise<Dir
   });
   if (res.kind !== 'ok') return readFailure(LA_MUNICIPAL_MAYORS.key, res);
   const csv = Buffer.from(res.bytes).toString('utf8');
-  return parseLouisianaMunicipalMayors(csv, ctx.today);
+  const parsed = parseLouisianaMunicipalMayors(csv, ctx.today);
+  if (parsed.kind !== 'ok') return parsed;
+  const autumnWinners = await loadLaAutumnWinners(ctx, LA_MUNICIPAL_MAYORS.key);
+  const mergedRows = mergeLaAutumnWinners(parsed.rows, autumnWinners, ctx.today);
+  return {
+    ...parsed,
+    rows: mergedRows,
+    counts: countsOf(
+      mergedRows,
+      parsed.counts.documents,
+      parsed.counts.droppedContact,
+      parsed.counts.unread,
+    ),
+  };
 }

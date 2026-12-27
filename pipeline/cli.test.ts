@@ -1,15 +1,19 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { AI_SHARE_USD } from '@citizenrun/ai';
-import { RunRecordSchema } from '@citizenrun/shared';
+import type { BResult } from '@citizenrun/shared';
+import { BOfficeholderSchema, BPersonSchema, RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
 import {
+  certifiedResultsDigest,
   collectLocalRepoOptions,
   commandNames,
   defaultCliDeps,
@@ -53,6 +57,9 @@ import { createMemoryBucket as newMemoryBucket } from './testing/memory-bucket.t
 import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
+import { holder, person } from './bundle/testing/rows.ts';
+import { StageMetaSchema } from './lib/runner.ts';
+import { holderBaselineKey } from './stages/derive/baseline.ts';
 import { rosterSnapshotKey, rosterStateKey } from './stages/local/state.ts';
 import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
@@ -295,6 +302,7 @@ describe('the command line', () => {
         'results-rekey',
         'home-copy',
         'law-watch',
+        'mo-filing-notices',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
@@ -456,10 +464,17 @@ describe('the command line', () => {
           { state: 'WA', mode: 'weekly' },
         ],
       });
-      // Another hour of the week: the states, and no mode.
-      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      // Before 06:00 local in WA on Tuesday (13:37 UTC = 05:37 PST): no mode is due.
+      vi.setSystemTime(new Date('2026-12-08T13:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'], modes: [] });
+      // At 07:37 local in WA (15:37 UTC), WA's uncertified 2026-11-03 election still needs today's canvass run.
+      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+        states: ['NC', 'WA'],
+        modes: [{ state: 'WA', mode: 'canvass' }],
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -512,6 +527,163 @@ describe('the command line', () => {
     const { deps: helpDeps } = fixtureDeps();
     expect(await main(['--help'], helpDeps)).toBe(0);
     expect(printed.join('\n')).toContain('[--date <YYYY-MM-DD> with --part state]');
+  });
+
+  it('results --certified-out reports only states whose certified results changed', async () => {
+    let rowsToWrite: BResult[] = [];
+    const makeRow = (overrides: Partial<BResult> = {}): BResult => ({
+      source_key: 'nc:2026-11-03:general:nc-governor',
+      office_key: 'nc-governor',
+      election_key: 'nc:2026-11-03:general',
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 1000,
+      winner_votes: 550,
+      margin_votes: 100,
+      contested: true,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      candidates: [
+        { name: 'Alice', party: 'democratic', votes: 550, winner: true },
+        { name: 'Bob', party: 'republican', votes: 450, winner: false },
+      ],
+      certified: false,
+      source_url: 'https://er.ncsbe.gov/contest',
+      checked_at: '2026-11-04T06:00:00.000Z',
+      takes_office_on: null,
+      takes_office_basis: null,
+      ...overrides,
+    });
+    const resultsModule: StageModule = {
+      id: 's07-results',
+      milestone: 3,
+      blockingChecks: [],
+      states: () => Promise.resolve(['NC', 'US']),
+      async run(_ctx, _state, opts) {
+        return {
+          files: [await opts.out.writeRows('results', rowsToWrite)],
+          checks: [],
+          datasets: {},
+        };
+      },
+    };
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, results: resultsModule },
+      validateDataFiles: () => Promise.resolve(),
+    });
+    bucketCalls.memory = true;
+    bucketCalls.preset = newMemoryBucket();
+    const out = join(dir, 'certified.json');
+    try {
+      // --certified-out cannot combine with --plan-out.
+      expect(
+        await main(
+          [
+            'results',
+            '--state',
+            'NC',
+            '--plan-out',
+            join(dir, 'plan.json'),
+            '--certified-out',
+            out,
+          ],
+          deps,
+        ),
+      ).toBe(2);
+
+      // Uncertified results alone never trigger lean.
+      rowsToWrite = [makeRow({ certified: false })];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Dry run writes no certified state even when certified rows are produced.
+      rowsToWrite = [makeRow({ certified: true })];
+      expect(
+        await main(
+          ['results', '--state', 'NC', '--part', 'state', '--dry-run', '--certified-out', out],
+          deps,
+        ),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // A new certified edition reports the state.
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC'] });
+
+      // Re-reading the exact same certified rows with a newer checked_at does not retrigger.
+      rowsToWrite = [makeRow({ certified: true, checked_at: '2026-11-10T06:00:00.000Z' })];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Adding an uncertified row beside unchanged certified rows does not retrigger.
+      rowsToWrite = [
+        makeRow({ certified: true, checked_at: '2026-11-11T06:00:00.000Z' }),
+        makeRow({
+          source_key: 'nc:2026-11-03:general:nc-lt-governor',
+          office_key: 'nc-lt-governor',
+          certified: false,
+        }),
+      ];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Certifying that second contest reports NC again.
+      rowsToWrite = [
+        makeRow({ certified: true, checked_at: '2026-11-12T06:00:00.000Z' }),
+        makeRow({
+          source_key: 'nc:2026-11-03:general:nc-lt-governor',
+          office_key: 'nc-lt-governor',
+          certified: true,
+        }),
+      ];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC'] });
+
+      // National US runs never emit a state for lean.
+      expect(
+        await main(['results', '--state', 'US', '--part', 'all', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+    } finally {
+      bucketCalls.preset = null;
+    }
+
+    // Pure digest ignores checked_at and uncertified rows.
+    const a = certifiedResultsDigest([
+      makeRow({ certified: true, checked_at: '2026-11-04T06:00:00.000Z' }),
+      makeRow({ source_key: 'nc:2026-11-03:general:other', certified: false }),
+    ]);
+    const b = certifiedResultsDigest([
+      makeRow({ certified: true, checked_at: '2026-12-01T06:00:00.000Z' }),
+    ]);
+    expect(a).toEqual(b);
+    expect(a.count).toBe(1);
+    expect(a.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('crawl-daily caps --budget-minutes at SHARD_BUDGET_MINUTES (140)', async () => {
+    const { deps } = fixtureDeps();
+    bucketCalls.memory = true;
+    expect(
+      await main(['crawl-daily', '--shard', 'NC-0', '--budget-minutes', '141', '--dry-run'], deps),
+    ).toBe(2);
+    // 140 passes argument validation (exit 1 only because the memory bucket has no stored plan).
+    expect(
+      await main(['crawl-daily', '--shard', 'NC-0', '--budget-minutes', '140', '--dry-run'], deps),
+    ).toBe(1);
   });
 
   it('wards discover parses its states and dry run, and refuses anything else', async () => {
@@ -687,6 +859,21 @@ describe('the command line', () => {
     expect(await main(['money-raw', '--notices', '--own-spending'], deps)).toBe(2);
     expect(await main(['money-raw', '--notices', '--backfill'], deps)).toBe(2);
     expect(await main(['money-raw', '--notices', '--committee', 'C00000001'], deps)).toBe(2);
+  });
+
+  it('money-conduits --force takes no value and combines with --dry-run', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('environment reached');
+      },
+    });
+    await expect(main(['money-conduits', '--force'], deps)).rejects.toThrow('environment reached');
+    await expect(main(['money-conduits', '--force', '--dry-run'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    expect(await main(['money-conduits', '--force=yes'], deps)).toBe(2);
+    expect(await main(['money-conduits', '--force', '--force'], deps)).toBe(2);
+    expect(await main(['money-links', '--force'], deps)).toBe(2);
   });
 
   it('lean is registered', async () => {
@@ -3309,6 +3496,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
       'IL',
       'MN',
       'CT',
+      'NJ',
     ]);
     expect(printed.at(-1)).toBe('changed=false');
   });
@@ -4399,5 +4587,160 @@ describe('daily-plan and adapter-health commands', () => {
       'snapshot-rosters period=2026-12-23 states=2 copied=1 skipped=0',
     );
     expect(printed.join('\n')).toContain('refused=1');
+
+    // snapshot-rosters also persists holder baseline names for states with stage outputs.
+    const vaGov = person('openstates:ocd-person/va-gov-1', {
+      name: 'Abigail Outgoing',
+      first_name: 'Abigail',
+      last_name: 'Outgoing',
+    });
+    const vaPeopleBytes = gzipSync(Buffer.from(`${JSON.stringify(BPersonSchema.parse(vaGov))}\n`));
+    const vaHolderBytes = gzipSync(
+      Buffer.from(
+        `${JSON.stringify(BOfficeholderSchema.parse(holder('va-governor', vaGov.source_key, { until: null })))}\n`,
+      ),
+    );
+    await preset.putBytes(
+      bucketKeys.stageOut('s02-known', 'VA', 'people.ndjson.gz'),
+      vaPeopleBytes,
+      'application/gzip',
+    );
+    await preset.putBytes(
+      bucketKeys.stageOut('s02-known', 'VA', 'officeholders.ndjson.gz'),
+      vaHolderBytes,
+      'application/gzip',
+    );
+    await preset.putJson(
+      bucketKeys.stageMeta('s02-known', 'VA'),
+      {
+        stage: 's02-known',
+        state: 'VA',
+        run_id: 'fixture-run',
+        started_at: '2026-12-20T04:55:00.000Z',
+        finished_at: '2026-12-20T05:00:00.000Z',
+        git_sha: null,
+        files: [
+          {
+            name: 'people',
+            rows: 1,
+            sha256: createHash('sha256').update(vaPeopleBytes).digest('hex'),
+          },
+          {
+            name: 'officeholders',
+            rows: 1,
+            sha256: createHash('sha256').update(vaHolderBytes).digest('hex'),
+          },
+        ],
+        checks: [],
+        datasets: {},
+      },
+      StageMetaSchema,
+    );
+    expect(await main(['snapshot-rosters', '--period', '2026-12-22', '--state', 'VA'], deps)).toBe(
+      0,
+    );
+    const baselineBytes = await preset.getBytes(holderBaselineKey('2026-12-22', 'VA'));
+    if (baselineBytes === null) throw new Error('expected VA holder baseline');
+    expect(JSON.parse(new TextDecoder().decode(baselineBytes))).toMatchObject({
+      period: '2026-12-22',
+      state: 'VA',
+      holders: { 'va-governor': ['abigail outgoing'] },
+    });
+  });
+
+  it('mo-filing-notices validates arguments, parses Missouri Column notices, and writes fee_cents to bucket state', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+
+    // Rejects --state, bad --year, bad --since, and unknown flags with exit code 2.
+    expect(await main(['mo-filing-notices', '--state', 'MO'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--year', '1999'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--since', 'not-a-day'], deps)).toBe(2);
+    expect(await main(['mo-filing-notices', '--unknown', '1'], deps)).toBe(2);
+
+    const payload = {
+      success: true,
+      page: { current: 1, total_pages: 1, total_results: 1, size: 1000 },
+      results: [
+        {
+          id: 'col-gv-1',
+          newspapername: 'Examiner',
+          noticetype: 'Notice of Election',
+          county: 'Jackson',
+          state: 'Missouri',
+          publishedtimestamp: Date.parse('2026-12-03T00:00:00Z'),
+          text:
+            'NOTICE OF ELECTION FILING City of Grain Valley, Jackson County, Missouri. ' +
+            'An election will be held on Tuesday, April 6, 2027 to elect One Alderman Ward 1 for a two-year term. ' +
+            'Filing starting at 8:00 a.m., Tuesday, December 15, 2026, and ending at 5:00 p.m., Tuesday, January 5, 2027. ' +
+            'Filing Fee of $5.00.',
+        },
+      ],
+    };
+
+    let fetchCount = 0;
+    const moDeps: CliDeps = {
+      ...deps,
+      moCensusUnits: () =>
+        Promise.resolve([
+          { censusId: '290101', kind: 'muni', name: 'GRAIN VALLEY', county: 'JACKSON' },
+        ]),
+      makeFetcher: (_env, bucket) =>
+        Promise.resolve({
+          async fetch(req: FetchRequest) {
+            fetchCount += 1;
+            const cacheKey = `cache/raw/mo-cli-${String(fetchCount)}.json`;
+            await bucket.putBytes(
+              cacheKey,
+              new Uint8Array(Buffer.from(JSON.stringify(payload), 'utf8')),
+              'application/json',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              sha256: '0'.repeat(64),
+              bytes: 256,
+              cacheKey,
+            };
+          },
+          download: () => Promise.reject(new Error('unused')),
+          stream: () => Promise.reject(new Error('unused')),
+          close: () => Promise.resolve(),
+        } as unknown as PipelineFetcher),
+    };
+
+    printed.length = 0;
+    expect(
+      await main(
+        ['mo-filing-notices', '--year', '2027', '--since', '2026-11-15', '--json'],
+        moDeps,
+      ),
+    ).toBe(0);
+    const out = JSON.parse(printed.join('\n')) as {
+      ok: boolean;
+      accepted: number;
+      feeExtractedCount: number;
+      rows: { census_id: string; fee_cents: number | null; filing_close_date: string | null }[];
+    };
+    expect(out.ok).toBe(true);
+    expect(out.accepted).toBe(1);
+    expect(out.feeExtractedCount).toBe(1);
+    expect(out.rows[0]).toMatchObject({
+      census_id: '290101',
+      fee_cents: 500,
+      filing_close_date: '2027-01-05',
+    });
+    expect(fetchCount).toBe(2);
+    expect(await preset.head('pipeline-state/notices/mo-filing-notices.json')).not.toBeNull();
   });
 });

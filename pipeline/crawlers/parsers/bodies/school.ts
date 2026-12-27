@@ -8,11 +8,11 @@ import type { BodyMember } from './members.ts';
 import { termFromText, WRITTEN_DATE, writtenDate } from './terms.ts';
 
 const heading =
-  /^(?:(?:current|20\d\d|meet (?:the|your|our)) )?(?:(?:members of the )?(?:school board(?: of (?:education|directors|trustees))?|board of (?:education|school directors|school trustees|school commissioners|school committee|trustees|directors)|governing board|school committee|boe)|board members|school board (?:trustees|directors|roster)|board (?:trustees|directors|roster)|(?:school board|board of (?:education|school directors|school trustees|school commissioners|trustees|directors)|governing board|school committee|boe) (?:members|trustees|directors|roster)|meet (?:the|your|our) board):?$/i;
+  /^(?:(?:current|20\d\d(?:\s*[-–—/]\s*(?:20)?\d\d)?|meet (?:the|your|our)) )?(?:(?:members of the )?(?:school board(?: of (?:education|directors|trustees))?|board of (?:education|school directors|school trustees|school commissioners|school committee|trustees|directors)|governing board|school committee|boe)|board members|school board (?:trustees|directors|roster)|board (?:trustees|directors|roster)|(?:school board|board of (?:education|school directors|school trustees|school commissioners|trustees|directors)|governing board|school committee|boe) (?:members|trustees|directors|roster)|meet (?:the|your|our) board):?$/i;
 const status =
-  /\b(?:foundation|parent teacher|pta|pto|athletic\w*|booster\w*|alumni|student|(?<!school )committee\w*|subcommittee\w*|campaign|appointed|advisory|histor\w*|minutes|archiv\w*|emeritus|election results?|officers?[- ]elect|elect|former|previous|past|proposed|retiring|nominees?|candidate\w*|resign\w*|retired|vacan\w*|open seat|interim|deceased|unfilled|honorary|student (?:board |school board )?(?:members?|representative)|ex[- ]?officio|non[- ]?voting|division [0-9]|trustee area|electoral area|region \w+|ward \w+|precinct \w+|zone \w+|seat \w+|district [0-9]\s*[:–-])\b/i;
+  /\b(?:foundation|parent teacher|pta|pto|athletic\w*|booster\w*|alumni|student|(?<!school )committee\w*|subcommittee\w*|campaign|appointed|advisory|histor\w*|minutes|archiv\w*|emeritus|election results?|officers?[- ]elect|elect|former|previous|past|proposed|retiring|nominees?|candidate\w*|resign\w*|retired|vacan\w*|open seat|interim|deceased|unfilled|tbd|tba|honorary|student (?:board |school board )?(?:members?|representative)|ex[- ]?officio|non[- ]?voting|division [0-9]|trustee area|electoral area|region \w+|ward \w+|precinct \w+|zone \w+|seat \w+|district [0-9]\s*[:–-])\b/i;
 const rejected =
-  /\b(?:board|council|commission|directory|government|office|class|meeting\w*|staff|athletic\w*|transportation|services|director|president|secretary|chair\w*|superintendent|leadership|legal|administrat\w*|about|us|student|member\w*|districts?|school\w*|program\w*|education|trustee|contact|academy|parent|high|committee|agenda\w*|public|current|term|years?|position|applications?|communications?|polic\w*|report|profile|finance|facilities|treasurer|counsel|principal|vice|bio|minutes|support|candidates?|employees?|calendar|elected|appointed|representative|resources|executive|library|information|website|welcome|community|links?|department|page|county|area|regional|township|events?|action|notice|clerk|union|center|financial|email|phone|address|read|more|click|here|all|officer\w*|zone|region|seat|division|assistant|interested|learning|governance|acting|newly|open|vacancy|trustees|schoolhouse|roster|vacancies)\b/i;
+  /\b(?:board|council|commission|directory|government|office|class|meeting\w*|staff|athletic\w*|transportation|services|director|president|secretary|chair\w*|superintendent|leadership|legal|administrat\w*|about|us|student|member\w*|districts?|school\w*|program\w*|education|trustee|contact|academy|parent|high|committee|agenda\w*|public|current|term|years?|position|applications?|communications?|polic\w*|report|profile|finance|facilities|treasurer|counsel|principal|vice|bio|minutes|support|candidates?|employees?|calendar|elected|appointed|representative|resources|executive|library|information|website|welcome|community|links?|department|page|county|area|regional|township|events?|action|notice|clerk|union|center|financial|email|phone|address|read|more|click|here|all|officer\w*|zone|region|seat|division|assistant|interested|learning|governance|acting|newly|open|vacancy|trustees|schoolhouse|roster|vacancies|tbd|tba|bookkeeper)\b/i;
 const role =
   '(?:(?:school board|governing board|school committee|board(?: of (?:education|trustees|directors|school directors|school trustees))?|boe) )?(?:(?:vice[ -])?(?:president|chair(?:man|woman|person)?)(?: pro[- ]?tem(?:pore)?)?|president pro[- ]?tem(?:pore)?|assistant secretary|secretary[- /]treasurer|vice[- ]president[- /]clerk|clerk of the board|member|director|trustee|secretary|treasurer|clerk)|school (?:trustee|director)';
 const position = new RegExp('^(?:' + role + ')$', 'i');
@@ -40,34 +40,237 @@ const GENERIC_NAME_COL =
 const ROLE_COL = /^(?:office|position|role|title|officer)$/i;
 const TERM_COL =
   /^(?:(?:current )?terms?(?: (?:expires?|ends?|expiration(?: date)?|exp\.?))?|expires?)$/i;
+const CONTACT_COL =
+  /^(?:e-?mail(?: address)?|phone(?: number)?|telephone|cell(?: phone)?|home phone|address|home address|mailing address|street address|contact(?: info(?:rmation)?)?)$/i;
 const HONORIFIC = /^(?:Mr|Mrs|Ms|Mx|Dr|Rev|Hon|Prof)\.? /u;
 const STAFF_OR_OFFICER = /\b(?:secretary|treasurer|clerk)\b/i;
 const EMAIL_ADDR = /^[^@\s<>,;]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+const CONTACT_LABEL_LINE =
+  /^(?:(?:home |cell |work |office |mailing |street )?(?:phone|tel(?:ephone)?|cell|fax|address|e-?mail|contact))(?:\s*:|\s+\(?\d{3}\)?)/i;
+const CITY_STATE_ZIP_LINE = /^[A-Z][A-Za-z .'-]{1,40},\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
+const SCHOOL_YEAR_RANGE = /\b(20\d{2})\s*[-–—/]\s*(?:(20\d{2})|(\d{2}))\b/g;
+const NON_MEMBER_STAFF_ROLE =
+  /^(?:appointed )?(?:board secretary(?:[- /]treasurer)?|secretary to the board|secretary[- /]treasurer|board treasurer(?:[- /]secretary)?|recording secretary|assistant secretary|board clerk|district clerk|bookkeeper|superintendent(?: of schools)?|assistant superintendent|administrative assistant|executive assistant|business manager|business administrator|chief financial officer|solicitor|board attorney|general counsel|legal counsel):?$/i;
 const end =
   /^(?:(?:school )?board (?:of education )?(?:meetings?|policies|agendas?|minutes|contact|documents?|resources|committees?|calendar|goals|schedule|information|members? contact|packets|links|news)|contact|meetings?|minutes|agendas?|policies|quick links|related links|find us|stay connected|useful links|district office|administration|back to top|copyright|our mission|regular meetings|the (?:school )?board (?:of education )?meets)\b/i;
 
 type TableLayout =
   'name_term' | 'name_role' | 'role_name' | 'name_role_term' | 'role_name_term' | 'name_term_role';
 
-function tableLayoutOf(label: string): TableLayout | null {
+type TableHeaderSpec = {
+  readonly layout: TableLayout;
+  readonly nameIdx: number;
+  readonly roleIdx: number | null;
+  readonly termIdx: number | null;
+  readonly colCount: number;
+  readonly hasContactCols: boolean;
+};
+
+function currentSchoolStartYear(today: string): number {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  return month >= 7 ? year : year - 1;
+}
+
+/**
+ * True when text cites a stale school year (e.g., `2024-25` or `2025-26` during the `2026-27`
+ * school year) or any other non-current four-digit year outside the active school year.
+ */
+export function hasStaleOrNonCurrentSchoolYear(text: string, today: string): boolean {
+  const activeStart = currentSchoolStartYear(today);
+  for (const match of text.matchAll(SCHOOL_YEAR_RANGE)) {
+    const start = Number(match[1]);
+    const endYear = match[2] ? Number(match[2]) : Math.floor(start / 100) * 100 + Number(match[3]);
+    if (endYear === start + 1 && start !== activeStart) return true;
+  }
+  const stripped = text.replace(
+    SCHOOL_YEAR_RANGE,
+    (full, y1: string, y2Full?: string, y2Short?: string) => {
+      const start = Number(y1);
+      const endYear = y2Full ? Number(y2Full) : Math.floor(start / 100) * 100 + Number(y2Short);
+      return endYear === start + 1 && start === activeStart ? ' ' : full;
+    },
+  );
+  return /\b(?:19|20)\d{2}\b/.test(stripped.replaceAll(today.slice(0, 4), ''));
+}
+
+function isContactDetailLine(line: string): boolean {
+  return (
+    line !== '' &&
+    (EMAIL_ADDR.test(line) ||
+      looksPersonal(line) ||
+      CONTACT_LABEL_LINE.test(line) ||
+      CITY_STATE_ZIP_LINE.test(line))
+  );
+}
+
+function isTrailingNonMemberStaff(
+  lines: string[],
+  startAt: number,
+  tableSpec: TableHeaderSpec | null,
+  memberKeys: ReadonlySet<string>,
+): number {
+  let at = startAt;
+  const seenStaffRoles = new Set<string>();
+  let skipped = 0;
+  while (at < lines.length && skipped < 5) {
+    const line = lines[at] ?? '';
+    if (line === '' || end.test(line)) break;
+    if (isContactDetailLine(line)) {
+      at++;
+      continue;
+    }
+    if (tableSpec !== null) {
+      const cols = line.split(' | ');
+      if (cols.length !== tableSpec.colCount) break;
+      const roleCell = tableSpec.roleIdx !== null ? (cols[tableSpec.roleIdx] ?? '') : '';
+      const nameCell = cols[tableSpec.nameIdx] ?? '';
+      if (!NON_MEMBER_STAFF_ROLE.test(roleCell)) break;
+      const parsed = named(nameCell.replace(HONORIFIC, ''));
+      const nk = parsed ? nameKey(parsed.first, parsed.last) : null;
+      if (nk && memberKeys.has(nk)) return -1;
+      const roleKey = roleCell.toLowerCase();
+      if (seenStaffRoles.has(roleKey)) return -1;
+      seenStaffRoles.add(roleKey);
+      at++;
+      skipped++;
+      continue;
+    }
+    // Heading-style staff label followed by a single name on the next line
+    // (e.g., "Appointed Board Treasurer/Secretary:" / "Marta Fraker").
+    if (NON_MEMBER_STAFF_ROLE.test(line)) {
+      const whoLine = lines[at + 1] ?? '';
+      const parsed = named(whoLine.replace(HONORIFIC, ''));
+      if (!parsed) break;
+      const nk = nameKey(parsed.first, parsed.last);
+      if (nk && memberKeys.has(nk)) return -1;
+      const roleKey = line.replace(/:$/, '').toLowerCase();
+      if (seenStaffRoles.has(roleKey)) return -1;
+      seenStaffRoles.add(roleKey);
+      at += 2;
+      while (at < lines.length && isContactDetailLine(lines[at] ?? '')) at++;
+      skipped++;
+      continue;
+    }
+    // Inline staff line ("Jane Doe, Board Secretary" or "Board Secretary: Jane Doe")
+    // or stacked "Jane Doe" / "Board Secretary".
+    const inlineAfter = /^(.+?)(?:, |: | [–—|-] )(.+)$/u.exec(line);
+    const inlineBefore = /^([^,–—|-]+?)(?:: | [–—|-] )(.+)$/u.exec(line);
+    let staffName: string | null = null;
+    let staffRole: string | null = null;
+    let advance = 0;
+    if (inlineAfter?.[1] && inlineAfter[2] && NON_MEMBER_STAFF_ROLE.test(inlineAfter[2])) {
+      staffName = inlineAfter[1];
+      staffRole = inlineAfter[2];
+      advance = 1;
+    } else if (
+      inlineBefore?.[1] &&
+      inlineBefore[2] &&
+      NON_MEMBER_STAFF_ROLE.test(inlineBefore[1])
+    ) {
+      staffRole = inlineBefore[1];
+      staffName = inlineBefore[2];
+      advance = 1;
+    } else if (NON_MEMBER_STAFF_ROLE.test(lines[at + 1] ?? '')) {
+      staffName = line;
+      staffRole = lines[at + 1] ?? null;
+      advance = 2;
+    }
+    if (!staffName || !staffRole) break;
+    const parsed = named(staffName.replace(HONORIFIC, ''));
+    if (!parsed) break;
+    const nk = nameKey(parsed.first, parsed.last);
+    if (nk && memberKeys.has(nk)) return -1;
+    const roleKey = staffRole.replace(/:$/, '').toLowerCase();
+    if (seenStaffRoles.has(roleKey)) return -1;
+    seenStaffRoles.add(roleKey);
+    at += advance;
+    while (at < lines.length && isContactDetailLine(lines[at] ?? '')) at++;
+    skipped++;
+  }
+  return at;
+}
+
+function tableLayoutOf(label: string): TableHeaderSpec | null {
   const cols = label.split(' | ');
-  if (cols.length === 2) {
-    const [c0 = '', c1 = ''] = cols;
-    if (BOARD_NAME_COL.test(c0) && TERM_COL.test(c1)) return 'name_term';
-    if (BOARD_NAME_COL.test(c0) && ROLE_COL.test(c1)) return 'name_role';
-    if (ROLE_COL.test(c0) && BOARD_NAME_COL.test(c1)) return 'role_name';
+  if (cols.length < 2 || cols.length > 6) return null;
+  const kept: { readonly col: string; readonly idx: number }[] = [];
+  let hasContactCols = false;
+  for (let idx = 0; idx < cols.length; idx++) {
+    const col = cols[idx] ?? '';
+    if (CONTACT_COL.test(col)) {
+      hasContactCols = true;
+      continue;
+    }
+    kept.push({ col, idx });
+  }
+  if (kept.length === 2) {
+    const [k0, k1] = kept;
+    if (!k0 || !k1) return null;
+    if (BOARD_NAME_COL.test(k0.col) && TERM_COL.test(k1.col)) {
+      return {
+        layout: 'name_term',
+        nameIdx: k0.idx,
+        roleIdx: null,
+        termIdx: k1.idx,
+        colCount: cols.length,
+        hasContactCols,
+      };
+    }
+    if (BOARD_NAME_COL.test(k0.col) && ROLE_COL.test(k1.col)) {
+      return {
+        layout: 'name_role',
+        nameIdx: k0.idx,
+        roleIdx: k1.idx,
+        termIdx: null,
+        colCount: cols.length,
+        hasContactCols,
+      };
+    }
+    if (ROLE_COL.test(k0.col) && BOARD_NAME_COL.test(k1.col)) {
+      return {
+        layout: 'role_name',
+        nameIdx: k1.idx,
+        roleIdx: k0.idx,
+        termIdx: null,
+        colCount: cols.length,
+        hasContactCols,
+      };
+    }
     return null;
   }
-  if (cols.length === 3) {
-    const [c0 = '', c1 = '', c2 = ''] = cols;
-    if (GENERIC_NAME_COL.test(c0) && ROLE_COL.test(c1) && TERM_COL.test(c2)) {
-      return 'name_role_term';
+  if (kept.length === 3) {
+    const [k0, k1, k2] = kept;
+    if (!k0 || !k1 || !k2) return null;
+    if (GENERIC_NAME_COL.test(k0.col) && ROLE_COL.test(k1.col) && TERM_COL.test(k2.col)) {
+      return {
+        layout: 'name_role_term',
+        nameIdx: k0.idx,
+        roleIdx: k1.idx,
+        termIdx: k2.idx,
+        colCount: cols.length,
+        hasContactCols,
+      };
     }
-    if (ROLE_COL.test(c0) && GENERIC_NAME_COL.test(c1) && TERM_COL.test(c2)) {
-      return 'role_name_term';
+    if (ROLE_COL.test(k0.col) && GENERIC_NAME_COL.test(k1.col) && TERM_COL.test(k2.col)) {
+      return {
+        layout: 'role_name_term',
+        nameIdx: k1.idx,
+        roleIdx: k0.idx,
+        termIdx: k2.idx,
+        colCount: cols.length,
+        hasContactCols,
+      };
     }
-    if (BOARD_NAME_COL.test(c0) && TERM_COL.test(c1) && ROLE_COL.test(c2)) {
-      return 'name_term_role';
+    if (BOARD_NAME_COL.test(k0.col) && TERM_COL.test(k1.col) && ROLE_COL.test(k2.col)) {
+      return {
+        layout: 'name_term_role',
+        nameIdx: k0.idx,
+        roleIdx: k2.idx,
+        termIdx: k1.idx,
+        colCount: cols.length,
+        hasContactCols,
+      };
     }
   }
   return null;
@@ -128,8 +331,9 @@ function parse(
 ): BodyMember[] {
   const label = lines[anchor] ?? '';
   const explicit = /\b(?:members|roster)\b/i.test(label);
-  const tableLayout = tableLayoutOf(label);
-  const table = tableLayout !== null;
+  const tableSpec = tableLayoutOf(label);
+  const tableLayout = tableSpec?.layout ?? null;
+  const table = tableSpec !== null;
   const out: BodyMember[] = [];
   const keysSeen = new Set<string>();
   const layouts = new Set<string>();
@@ -137,58 +341,47 @@ function parse(
   let at = anchor + 1,
     chair = 0,
     vice = 0,
-    terms = 0;
+    terms = 0,
+    strippedContact = tableSpec?.hasContactCols ?? false;
   for (let i = 0; i < seats; i++) {
     const start = at;
     let line = lines[at++] ?? '',
       termStart: string | null = null,
       expires: string | null = null,
       who = line,
-      title: string | null = null;
-    if (line.length > 200) return [];
-    if (tableLayout !== null) {
+      title: string | null = null,
+      cleanNameCell = '',
+      cleanRoleCell = '',
+      cleanTermCell = '';
+    if (line.length > 260) return [];
+    if (tableSpec !== null && tableLayout !== null) {
       const cols = line.split(' | ');
+      if (cols.length !== tableSpec.colCount) return [];
+      const nameCell = cols[tableSpec.nameIdx] ?? '';
+      const roleCell = tableSpec.roleIdx !== null ? (cols[tableSpec.roleIdx] ?? '') : '';
+      const termCell = tableSpec.termIdx !== null ? (cols[tableSpec.termIdx] ?? '') : '';
+      if (!nameCell) return [];
+      cleanNameCell = nameCell;
+      cleanRoleCell = roleCell;
+      cleanTermCell = termCell;
       if (tableLayout === 'name_term') {
-        if (cols.length !== 2 || !cols[0] || !cols[1]) return [];
-        const parsedTerm = parseTermCell(cols[1], today);
+        if (!termCell) return [];
+        const parsedTerm = parseTermCell(termCell, today);
         if (!parsedTerm) return [];
         termStart = parsedTerm.start;
         expires = parsedTerm.end;
-        line = cols[0];
+        line = nameCell;
         who = line;
-      } else if (tableLayout === 'name_role') {
-        if (cols.length !== 2 || !cols[0] || !cols[1] || !position.test(cols[1])) return [];
-        who = cols[0];
-        title = cols[1];
-      } else if (tableLayout === 'role_name') {
-        if (cols.length !== 2 || !cols[0] || !cols[1] || !position.test(cols[0])) return [];
-        title = cols[0];
-        who = cols[1];
-      } else if (tableLayout === 'name_role_term') {
-        if (cols.length !== 3 || !cols[0] || !cols[1] || !cols[2] || !position.test(cols[1]))
-          return [];
-        const parsedTerm = parseTermCell(cols[2], today);
-        if (!parsedTerm) return [];
-        who = cols[0];
-        title = cols[1];
-        termStart = parsedTerm.start;
-        expires = parsedTerm.end;
-      } else if (tableLayout === 'role_name_term') {
-        if (cols.length !== 3 || !cols[0] || !cols[1] || !cols[2] || !position.test(cols[0]))
-          return [];
-        const parsedTerm = parseTermCell(cols[2], today);
-        if (!parsedTerm) return [];
-        title = cols[0];
-        who = cols[1];
-        termStart = parsedTerm.start;
-        expires = parsedTerm.end;
+      } else if (tableLayout === 'name_role' || tableLayout === 'role_name') {
+        if (!roleCell || !position.test(roleCell)) return [];
+        who = nameCell;
+        title = roleCell;
       } else {
-        if (cols.length !== 3 || !cols[0] || !cols[1] || !cols[2] || !position.test(cols[2]))
-          return [];
-        const parsedTerm = parseTermCell(cols[1], today);
+        if (!roleCell || !termCell || !position.test(roleCell)) return [];
+        const parsedTerm = parseTermCell(termCell, today);
         if (!parsedTerm) return [];
-        who = cols[0];
-        title = cols[2];
+        who = nameCell;
+        title = roleCell;
         termStart = parsedTerm.start;
         expires = parsedTerm.end;
       }
@@ -243,7 +436,34 @@ function parse(
       at++;
     }
     if (expires) terms++;
-    const quote = lines.slice(start, at).join(' ');
+    const memberEnd = at;
+    // Skip any private contact lines (home addresses, private phones, emails) directly after a
+    // member entry so contact details are never retained in quotes or break the roster walk.
+    if (!table) {
+      let skippedHere = 0;
+      while (at < lines.length && skippedHere < 4 && isContactDetailLine(lines[at] ?? '')) {
+        at++;
+        skippedHere++;
+        strippedContact = true;
+      }
+    }
+    let quote: string;
+    let termQuote: string | null;
+    if (tableSpec?.hasContactCols) {
+      const pair = [cleanNameCell, cleanRoleCell].filter(Boolean).join(' ');
+      quote =
+        pair !== '' && !looksPersonal(pair) && isQuoteGrounded(pair, keys) ? pair : cleanNameCell;
+      termQuote =
+        expires &&
+        cleanTermCell !== '' &&
+        !looksPersonal(cleanTermCell) &&
+        isQuoteGrounded(cleanTermCell, keys)
+          ? cleanTermCell
+          : null;
+    } else {
+      quote = lines.slice(start, memberEnd).join(' ');
+      termQuote = expires ? quote : null;
+    }
     if (looksPersonal(quote) || !isQuoteGrounded(quote, keys)) return [];
     out.push({
       family: 'school_board',
@@ -254,16 +474,22 @@ function parse(
       termStart,
       termEnd: expires,
       quote,
-      termQuote: expires ? quote : null,
+      termQuote,
       memberPage: null,
     });
   }
   if (chair !== 1 || vice !== 1 || (terms && terms !== seats)) return [];
-  const tail = lines[at];
+  const membersStop = at;
+  const afterStaff = isTrailingNonMemberStaff(lines, at, tableSpec, keysSeen);
+  if (afterStaff < 0) return [];
+  const tail = lines[afterStaff];
   if (tail && !end.test(tail)) return [];
+  if (strippedContact) {
+    return out;
+  }
   // Include the membership heading and the entire contact-free list as
   // evidence. In isolation a president or secretary can belong to staff.
-  const proof = lines.slice(anchor, at).join(' ');
+  const proof = lines.slice(anchor, membersStop).join(' ');
   if (proof.length > 900 || looksPersonal(proof) || !isQuoteGrounded(proof, keys)) return [];
   return out.map((r) => ({
     ...r,
@@ -296,10 +522,7 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
   const scope = lines.slice(Math.max(0, first - 4), first - 1);
   if (
     scope.some(
-      (v) =>
-        status.test(v) ||
-        /\b(?:19|20)\d{2}\b/.test(v.replaceAll(today.slice(0, 4), '')) ||
-        position.test(v),
+      (v) => status.test(v) || hasStaleOrNonCurrentSchoolYear(v, today) || position.test(v),
     )
   )
     return [];
@@ -339,10 +562,17 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
       at++;
     }
     const caption = lines[at] ?? '';
-    const hasContact = isCardDelimiter(caption, raw, name.full);
+    const hasContact = isCardDelimiter(caption, raw, name.full) || isContactDetailLine(caption);
     if (contact !== undefined && contact !== hasContact) return [];
     contact = hasContact;
-    if (hasContact) at++;
+    if (hasContact) {
+      at++;
+      let extraContact = 0;
+      while (at < lines.length && extraContact < 3 && isContactDetailLine(lines[at] ?? '')) {
+        at++;
+        extraContact++;
+      }
+    }
     if (termEnd === null) {
       const afterContact = lines[at] ?? '';
       if (expiry.test(afterContact) || termRangeLine.test(afterContact)) {
@@ -369,7 +599,9 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
       memberPage: null,
     });
   }
-  const next = lines[at];
+  const afterStaff = isTrailingNonMemberStaff(lines, at, null, seen);
+  if (afterStaff < 0) return [];
+  const next = lines[afterStaff];
   if (
     president !== 1 ||
     vice !== 1 ||
@@ -438,8 +670,7 @@ function membershipPanel(
         .some((a) => $(a).text().trim() === text)
     )
       continue;
-    if (status.test(text) || /\b(?:19|20)\d{2}\b/.test(text.replaceAll(today.slice(0, 4), '')))
-      return [];
+    if (status.test(text) || hasStaleOrNonCurrentSchoolYear(text, today)) return [];
   }
   const compact = (s: string) => s.normalize('NFC').replace(/\s+/g, '');
   const header = headings.siblings().length ? headings : headings.parent();
@@ -539,12 +770,7 @@ export function schoolList(
     const label = lines[i] ?? '';
     if (!heading.test(label) && tableLayoutOf(label) === null) continue;
     const scope = lines.slice(Math.max(0, i - 3), i + 1);
-    if (
-      scope.some(
-        (v) => status.test(v) || /\b(?:19|20)\d{2}\b/.test(v.replaceAll(today.slice(0, 4), '')),
-      )
-    )
-      continue;
+    if (scope.some((v) => status.test(v) || hasStaleOrNonCurrentSchoolYear(v, today))) continue;
     const list = parse(lines, i, seats, today, keys);
     if (list.length) accepted.push(list);
   }
@@ -574,8 +800,7 @@ export function schoolList(
       ))
   )
     return [];
-  if (status.test(title) || /\b(?:19|20)\d{2}\b/.test(title.replaceAll(today.slice(0, 4), '')))
-    return [];
+  if (status.test(title) || hasStaleOrNonCurrentSchoolYear(title, today)) return [];
   const excluded = $('del,s,strike,[hidden],.hidden,.d-none')
     .add(
       $('[style]').filter((_, e) =>

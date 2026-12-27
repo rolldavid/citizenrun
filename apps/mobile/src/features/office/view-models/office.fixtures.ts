@@ -217,6 +217,7 @@ function pastResults(contested: boolean): ResultView[] {
       electionDate: '2024-11-05',
       kind: 'general',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 34505,
       turnoutPct: null,
@@ -239,6 +240,7 @@ function pastResults(contested: boolean): ResultView[] {
       electionDate: '2020-11-03',
       kind: 'general',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 30112,
       turnoutPct: null,
@@ -386,6 +388,7 @@ const OFFICE: OfficeDetail = {
   id: OFFICE_ID,
   slug: 'county-treasurer-wren',
   title: 'County Treasurer',
+  payYears: [],
   officeTypeId: 'county-treasurer',
   level: 'county',
   electorate: 'public',
@@ -480,6 +483,7 @@ const OFFICE: OfficeDetail = {
   contactUrl: null,
   voterInfoUrl: 'https://example.test/fixture-where-to-vote',
   contactPoints: null,
+  electionOffice: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: [
@@ -1774,6 +1778,7 @@ export const officeCouncilMixed: OfficeViewModel = heldBy(
       electionDate: '2026-11-03',
       sourceUrl: 'https://results.example.test/fixture-wren-2026',
       checkedAt: CHECKED_AT,
+      earlier: [],
     },
   },
 );
@@ -1785,6 +1790,7 @@ const ELECTED = {
   electionDate: '2026-11-03',
   sourceUrl: RESULT_PAGE,
   checkedAt: CHECKED_AT,
+  earlier: [],
 };
 
 /** Someone else than the holder was elected, and the first day is still ahead. */
@@ -1813,6 +1819,66 @@ export const officeIncomingBoard: OfficeViewModel = ready({
     entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
   })),
 });
+
+/** One seat of the board was won in the general and another in the runoff after it, on another page. */
+export const officeIncomingRunoff: OfficeViewModel = ready({
+  ...withOffice({
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    officeholders: BOARD_HOLDERS,
+    incomingWinners: {
+      names: ['Teodoro Reyes Jr.'],
+      takesOfficeOn: null,
+      electionDate: '2026-12-01',
+      sourceUrl: 'https://runoff.example.test/fixture-wren-2026',
+      checkedAt: CHECKED_AT,
+      earlier: [
+        {
+          names: ['Fern Okafor'],
+          takesOfficeOn: '2027-01-05',
+          electionDate: '2026-11-03',
+          sourceUrl: RESULT_PAGE,
+          checkedAt: CHECKED_AT,
+        },
+      ],
+    },
+  }),
+  officeholders: BOARD_HOLDERS.map((each) => ({
+    holder: each,
+    entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+  })),
+});
+
+/** A board that filled several seats on one day, each in a contest of its own. */
+export const officeResultSeats: OfficeViewModel = ready(
+  withOffice({
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    partisan: false,
+    results: [
+      { seat: 'ward-1', name: 'Fern Okafor' },
+      { seat: 'ward-2', name: 'Maximiliana Featherstonehaugh-Villanueva', certified: false },
+      { seat: 'position-3-short-term', name: 'Teodoro Reyes Jr.' },
+      // A name of a seat that the page has no words for.
+      { seat: 'chancellor', name: 'Ada Lund' },
+      { seat: null, name: 'Gus Marrow', electionDate: '2022-11-08' },
+    ].flatMap(({ name, ...own }, index) =>
+      pastResults(true)
+        .slice(0, 1)
+        .map((result) => ({
+          ...result,
+          ...own,
+          id: `01890000-0000-7000-8000-00000000019${String(index)}`,
+          candidates: [
+            { name, party: null, votes: 18204, winner: true },
+            { name: 'Fixture Challenger', party: null, votes: 16301, winner: false },
+          ],
+        })),
+    ),
+  }),
+);
 
 /** Nobody is on file as the holder, and the winner is known. */
 export const officeIncomingAlone: OfficeViewModel = ready({
@@ -2630,6 +2696,31 @@ function withDepthHolder(over: Partial<Officeholder>): OfficeDetail {
 
 export const officeDepthReady: OfficeViewModel = ready(depthData(DEPTH_OFFICE));
 
+// The pay of earlier years, one of them also stated for a meeting.
+const PAY_YEAR = {
+  period: 'year',
+  basis: 'statute',
+  sourceUrl: 'https://code.example.test/pay',
+  checkedAt: '2026-10-28T12:00:00.000Z',
+} as const;
+export const officePayYears: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    payYears: [
+      { ...PAY_YEAR, year: 2026, amountCents: 6_000_000 },
+      { ...PAY_YEAR, year: 2026, period: 'meeting', amountCents: 15_000 },
+      { ...PAY_YEAR, year: 2025, amountCents: 5_800_000 },
+      {
+        ...PAY_YEAR,
+        year: 2024,
+        amountCents: 5_612_345,
+        basis: 'register',
+        sourceUrl: 'https://pay.example.test/2024',
+      },
+    ],
+  }),
+);
+
 // The pay not known; the most the law allows is $12,000 a year (D-317: never the pay itself).
 export const officePayUpTo: OfficeViewModel = ready(
   depthData({
@@ -2818,6 +2909,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       electionDate: '2020-11-03',
       kind: 'retention',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 100000,
       turnoutPct: null,
@@ -3521,4 +3613,19 @@ export const officeWinTextScale: OfficeViewModel = ready(
     }),
     { part: 'money' },
   ),
+);
+
+/** The phone of the county's elections office, under the deadline's caution. */
+export const officeElectionOffice: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    electionOffice: {
+      desk: 'elections',
+      place: { name: 'Fixture Wren County', kind: 'county', state: 'NC' },
+      phone: '(336) 555-2368',
+      pageUrl: null,
+      sourceUrl: 'https://www.wrencounty.example/elections',
+      checkedOn: '2026-11-09',
+    },
+  }),
 );

@@ -835,6 +835,58 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
   const robots = new RobotsCache({ bucket, clock, fetchRobots });
 
+  // Opt-in per-run in-memory anonymous cookie jar scoped strictly to exact hostname.
+  // Never persisted to cache, disk, manifests, or logs, and cleared on `close()`.
+  const anonymousCookies = new Map<string, Map<string, string>>();
+  const recordAnonymousCookies = (host: string, setCookies: readonly string[]): void => {
+    if (setCookies.length === 0) return;
+    let jar = anonymousCookies.get(host);
+    for (const raw of setCookies) {
+      const parts = raw.split(';');
+      const pair = parts[0]?.trim() ?? '';
+      const eq = pair.indexOf('=');
+      if (eq <= 0) continue;
+      const name = pair.slice(0, eq).trim();
+      const value = pair.slice(eq + 1).trim();
+      if (name === '') continue;
+
+      let domainOk = true;
+      let expired = value === '';
+      for (const attr of parts.slice(1)) {
+        const trimmed = attr.trim();
+        const attrEq = trimmed.indexOf('=');
+        if (attrEq <= 0) continue;
+        const attrName = trimmed.slice(0, attrEq).trim().toLowerCase();
+        const attrValue = trimmed.slice(attrEq + 1).trim();
+        if (attrName === 'domain') {
+          const normalizedDomain = attrValue.replace(/^\.+/u, '').toLowerCase();
+          if (normalizedDomain !== host) domainOk = false;
+        } else if (attrName === 'max-age') {
+          const maxAge = Number(attrValue);
+          if (Number.isFinite(maxAge) && maxAge <= 0) expired = true;
+        } else if (attrName === 'expires') {
+          const expiresMs = Date.parse(attrValue);
+          if (Number.isFinite(expiresMs) && expiresMs <= clock.now()) expired = true;
+        }
+      }
+      if (!domainOk) continue;
+      if (expired) {
+        jar?.delete(name);
+        continue;
+      }
+      if (jar === undefined) {
+        jar = new Map<string, string>();
+        anonymousCookies.set(host, jar);
+      }
+      jar.set(name, value);
+    }
+  };
+  const anonymousCookieHeader = (host: string): string | null => {
+    const jar = anonymousCookies.get(host);
+    if (jar === undefined || jar.size === 0) return null;
+    return [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
+  };
+
   /** One request to one URL, with the host's slot held from before the send until it ends. */
   const sendOnce = async (
     target: Target,
@@ -847,6 +899,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     fetchClass: FetchClass,
     headersTimeoutMs: number,
     expectedKind: ExpectedPayloadKind | undefined,
+    anonymousSession: boolean,
   ): Promise<Attempt> => {
     // The status of an earlier hop or attempt is not this request's answer.
     trace.status = null;
@@ -885,6 +938,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       const { status } = response;
       trace.status = status;
       if (status >= 300 && status < 400 && status !== 304) {
+        if (anonymousSession) {
+          recordAnonymousCookies(
+            target.url.hostname.toLowerCase(),
+            response.headers.getSetCookie(),
+          );
+        }
         const location = response.headers.get('location');
         if (location !== null) {
           return { kind: 'redirect', status, location };
@@ -993,9 +1052,21 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (guarded !== null) {
           return guarded;
         }
+        if (anonymousSession) {
+          recordAnonymousCookies(
+            target.url.hostname.toLowerCase(),
+            response.headers.getSetCookie(),
+          );
+        }
         return { kind: 'body', status, headers: response.headers, body: read.bytes };
       }
       if (mode.kind === 'stream') {
+        if (anonymousSession) {
+          recordAnonymousCookies(
+            target.url.hostname.toLowerCase(),
+            response.headers.getSetCookie(),
+          );
+        }
         return await streamToConsumer(response, mode, target, controller, abortForTime, trace, () =>
           transportFailure(),
         );
@@ -1475,6 +1546,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         headers['If-Modified-Since'] = conditional.lastModified;
       }
       Object.assign(headers, baseHeaders());
+      if (req.anonymousSession === true) {
+        const sessionCookie = anonymousCookieHeader(host);
+        if (sessionCookie !== null) {
+          headers['Cookie'] = sessionCookie;
+        }
+      }
 
       let attempt = 0;
       let consecutive429 = 0;
@@ -1503,6 +1580,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             req.class,
             effectiveHeadersTimeoutMs(req.headersTimeoutMs),
             req.expectedKind,
+            req.anonymousSession === true,
           );
         } finally {
           release();
@@ -1632,6 +1710,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         case 'body': {
           if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           const contentType = outcome.headers.get('content-type');
+          const contentLength = nonNegativeInt(outcome.headers.get('content-length'));
           const stored = await storeRawBody(bucket, outcome.body, contentType);
           trace.bytes = outcome.body.byteLength;
           trace.cached = stored.cached;
@@ -1642,6 +1721,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             contentType,
             etag: outcome.headers.get('etag'),
             lastModified: outcome.headers.get('last-modified'),
+            ...(contentLength === null ? {} : { contentLength }),
             sha256: stored.sha256,
             bytes: outcome.body.byteLength,
             cacheKey: stored.key,
@@ -1995,6 +2075,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     noteHostOk,
     browserPath,
     async close() {
+      anonymousCookies.clear();
       const opened = pathLoad;
       pathLoad = null;
       if (opened === null) {

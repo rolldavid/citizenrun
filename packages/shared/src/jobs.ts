@@ -155,6 +155,8 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_held',
   'bundle_blocked',
   'lane_late',
+  'filings_missing',
+  'filings_incomplete',
   'filings_withdrawal_gate',
   'model_rejected',
   'push_credentials',
@@ -227,6 +229,8 @@ export const GroupedPushTypeSchema = z.enum([
   'new_registration',
   'new_vote',
   'new_money',
+  'result_certified',
+  'holder_changed',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -392,6 +396,10 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
+  // The certified results and the new holders of a full load, read from its records.
+  z
+    .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
+    .strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -423,9 +431,11 @@ export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
-export const MediaProcessVideoPayloadSchema = z
-  .object({ target: z.literal('post_media'), mediaId: Id })
-  .strict();
+export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
+  z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
+  // A file that has arrived and whose post does not exist yet.
+  z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+]);
 
 export const ModerateTextPayloadSchema = z
   .object({
@@ -484,6 +494,8 @@ const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
   z.object({ target: z.literal('message'), messageId: Id }).strict(),
   z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
+  // A file that has arrived and whose post does not exist yet.
+  z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {
@@ -547,9 +559,17 @@ export const JOB_PAYLOADS = {
   ]),
   'db.size-check': Empty,
   'field-reports.export': Empty,
-  'score.offices': z
-    .object({ scope: z.literal('all'), reason: z.enum(['nightly', 'bundle', 'revert', 'manual']) })
-    .strict(),
+  // `offices` scores those listed in offices_to_score, never in the payload: the stately queue drops a
+  // second send, and with it a list it carried (D-1140).
+  'score.offices': z.discriminatedUnion('scope', [
+    z
+      .object({
+        scope: z.literal('all'),
+        reason: z.enum(['nightly', 'bundle', 'revert', 'manual']),
+      })
+      .strict(),
+    z.object({ scope: z.literal('offices'), reason: z.literal('bundle') }).strict(),
+  ]),
   'places.overlaps': Empty,
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
   'notify.event': NotifyEventSchema,

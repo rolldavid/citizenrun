@@ -496,6 +496,37 @@
           "enabled"
         ]
       },
+      "CampaignCash": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "cents",
+          "asOf",
+          "sourceUrl",
+          "line"
+        ]
+      },
       "CampaignLinkView": {
         "type": "object",
         "properties": {
@@ -1414,6 +1445,64 @@
               "additionalProperties": false
             }
           },
+          "sourceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "individuals": {
+                  "$ref": "#/components/schemas/MoneySourceLines"
+                },
+                "committees": {
+                  "$ref": "#/components/schemas/MoneySourceLines"
+                },
+                "withheld": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "cycle",
+                "individuals",
+                "committees",
+                "withheld"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "campaignOf": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
           "stateLobbying": {
             "type": "array",
             "items": {
@@ -1512,6 +1601,7 @@
           "filers",
           "registrant",
           "sources",
+          "campaignOf",
           "stateLobbying",
           "links",
           "changes",
@@ -2664,6 +2754,67 @@
           "general_runoff",
           "special",
           "retention"
+        ]
+      },
+      "ElectionOfficeView": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "desk": {
+            "type": "string",
+            "enum": [
+              "elections",
+              "clerk"
+            ]
+          },
+          "place": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/JurisdictionKind"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "state"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "desk",
+          "place",
+          "phone",
+          "pageUrl",
+          "sourceUrl",
+          "checkedOn"
         ]
       },
       "ElectionView": {
@@ -8701,6 +8852,38 @@
           "sourceLines": {
             "$ref": "#/components/schemas/MoneySourceLines"
           },
+          "committeeSourceLines": {
+            "$ref": "#/components/schemas/MoneySourceLines"
+          },
+          "sourcesWithheld": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "ownMoney": {
+            "$ref": "#/components/schemas/OwnMoney"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -9195,7 +9378,10 @@
             ]
           },
           "baseCents": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "lines": {
@@ -9212,6 +9398,14 @@
             ],
             "minimum": 0
           },
+          "smallerShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          },
           "smallerIncludesNotClassified": {
             "type": "boolean"
           },
@@ -9221,6 +9415,14 @@
               "null"
             ],
             "minimum": 0
+          },
+          "notClassifiedShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
           },
           "classifiedShareBp": {
             "type": [
@@ -9251,8 +9453,10 @@
           "baseCents",
           "lines",
           "smallerCents",
+          "smallerShareBp",
           "smallerIncludesNotClassified",
           "notClassifiedCents",
+          "notClassifiedShareBp",
           "classifiedShareBp",
           "agreement",
           "secondSourceCents"
@@ -9277,7 +9481,10 @@
             "type": "string"
           },
           "cents": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "shareBp": {
@@ -9327,6 +9534,19 @@
           },
           "method": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "basis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -10842,6 +11062,160 @@
               "timezone",
               "sourceUrl"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "result_certified"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "electionDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "electionDate",
+              "officeCount",
+              "sourceUrl"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "holder_changed"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "moreCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "officeCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "since",
+              "moreCount",
+              "officeCount",
+              "sourceUrl"
+            ]
           }
         ]
       },
@@ -11686,6 +12060,9 @@
             "items": {
               "$ref": "#/components/schemas/ContactPointView"
             }
+          },
+          "electionOffice": {
+            "$ref": "#/components/schemas/ElectionOfficeView"
           },
           "voterInfoUrl": {
             "type": [
@@ -12561,6 +12938,52 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "earlier": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "names": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    },
+                    "takesOfficeOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "electionDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "names",
+                    "takesOfficeOn",
+                    "electionDate",
+                    "sourceUrl",
+                    "checkedAt"
+                  ]
+                }
               }
             },
             "required": [
@@ -12568,7 +12991,8 @@
               "takesOfficeOn",
               "electionDate",
               "sourceUrl",
-              "checkedAt"
+              "checkedAt",
+              "earlier"
             ]
           },
           "lastBallot": {
@@ -12651,6 +13075,55 @@
               "people",
               "peopleCount"
             ]
+          },
+          "payYears": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer"
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "year",
+                    "month",
+                    "meeting",
+                    "day"
+                  ]
+                },
+                "amountCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "statute",
+                    "register"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "year",
+                "period",
+                "amountCents",
+                "basis",
+                "sourceUrl",
+                "checkedAt"
+              ]
+            }
           },
           "boardControl": {
             "type": [
@@ -12834,6 +13307,7 @@
           "bodyPageUrl",
           "contactUrl",
           "contactPoints",
+          "electionOffice",
           "voterInfoUrl",
           "partySelection",
           "eligibility",
@@ -12857,6 +13331,7 @@
           "holdersNotKnown",
           "incomingWinners",
           "lastBallot",
+          "payYears",
           "boardControl",
           "candidates",
           "candidatesCount",
@@ -14142,6 +14617,34 @@
       "OpenApiDocument": {
         "type": "object",
         "additionalProperties": {}
+      },
+      "OwnMoney": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "givenCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lentCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "givenCents",
+          "lentCents",
+          "line"
+        ]
       },
       "OwnSpending": {
         "type": [
@@ -15430,6 +15933,9 @@
                 ]
               }
             ]
+          },
+          "cash": {
+            "$ref": "#/components/schemas/CampaignCash"
           },
           "asFiled": {
             "type": "boolean"
@@ -17167,6 +17673,18 @@
           "sourceUrl"
         ]
       },
+      "ReadyUploadBody": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "postId"
+        ]
+      },
       "ReadyzResponse": {
         "type": "object",
         "properties": {
@@ -18364,6 +18882,17 @@
               "money.race_outside_state_oppose_year",
               "money.own_spending_joined",
               "money.funded_amount",
+              "money.own_money",
+              "money.own_money_none",
+              "money.cash_on_hand",
+              "money.sources_committees",
+              "money.sources_individuals_campaign",
+              "money.sources_two_sums",
+              "money.sources_committees_method",
+              "money.sources_few",
+              "money.sources_no_count",
+              "money.totals_conflict_small",
+              "money.earmarked_withheld",
               "record.direction_line",
               "record.all_for",
               "record.all_against",
@@ -18658,6 +19187,12 @@
               "null"
             ]
           },
+          "seat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "turnoutClass": {
             "$ref": "#/components/schemas/TurnoutClass"
           },
@@ -18783,6 +19318,7 @@
           "electionDate",
           "kind",
           "party",
+          "seat",
           "turnoutClass",
           "totalVotes",
           "turnoutPct",
@@ -19036,6 +19572,105 @@
           "modelUse"
         ]
       },
+      "RunFinanceReportView": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "periodStart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "periodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "filedWith": {
+            "type": "string",
+            "enum": [
+              "fec",
+              "state_agency",
+              "local_filing_officer"
+            ]
+          },
+          "agencyName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "citation": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendarSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendarAgrees": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,120}$"
+          }
+        },
+        "required": [
+          "name",
+          "dueOn",
+          "periodStart",
+          "periodEnd",
+          "filedWith",
+          "agencyName",
+          "citation",
+          "sourceUrl",
+          "quote",
+          "calendarSourceUrl",
+          "calendarAgrees",
+          "checkedAt",
+          "confidence",
+          "key"
+        ]
+      },
       "RunForOfficeBody": {
         "type": "object",
         "properties": {
@@ -19241,6 +19876,9 @@
               "value",
               "meta"
             ]
+          },
+          "electionOffice": {
+            "$ref": "#/components/schemas/ElectionOfficeView"
           },
           "fee": {
             "type": "object",
@@ -19626,7 +20264,7 @@
           "financeReports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FinanceReportView"
+              "$ref": "#/components/schemas/RunFinanceReportView"
             }
           }
         },
@@ -19644,6 +20282,7 @@
           "steps",
           "governmentEndsOn",
           "whereToFile",
+          "electionOffice",
           "fee",
           "signatures",
           "petition",
@@ -20036,6 +20675,8 @@
           "new_registration",
           "new_vote",
           "new_money",
+          "result_certified",
+          "holder_changed",
           "deadline_reminder",
           "deadline_changed",
           "claim_decision",
@@ -21662,7 +22303,7 @@
                 "type"
               ]
             },
-            "maxItems": 19
+            "maxItems": 21
           },
           "messagePreviews": {
             "type": "boolean"
@@ -37424,6 +38065,241 @@
           },
           "429": {
             "description": "The daily avatar limit or upload quota is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/uploads/{id}": {
+      "delete": {
+        "operationId": "discardUpload",
+        "tags": [
+          "uploads"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "uploads.discard"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "upload_invalid",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The file is thrown away."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no post upload with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file is in a post.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/uploads/{id}/ready": {
+      "post": {
+        "operationId": "readyUpload",
+        "tags": [
+          "uploads"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "uploads.ready"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "uploads_paused",
+          "not_found",
+          "id_conflict",
+          "id_out_of_window",
+          "upload_invalid",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadyUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The file is being processed, or already was."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or posting or uploads are paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no post upload with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The post exists, or the file was announced for another post.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The post id is outside its time window, or the upload cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
             "content": {
               "application/json": {
                 "schema": {

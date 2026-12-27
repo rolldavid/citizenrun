@@ -152,6 +152,7 @@ export function stateRecessPlan(i: RecessInput) {
   };
   const calls = i.rollCalls.filter(
     (r) =>
+      r.held_back !== true &&
       (r.vote_date >= from ||
         (i.windowFrom && r.vote_date >= i.windowFrom && r.kind === 'passage')) &&
       r.vote_date <= i.today &&

@@ -59,7 +59,7 @@ export function wvMember(
     !p.last ||
     p.full !== full ||
     !nameKey(p.first, p.last) ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
+    !/^[\p{L} .’'“”"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:senior|assigned|retir\w*|emeritus|vacan\w*|prior|acting|interim|temporary|former|deceased|resigned|pending|judge|magistrate|clerk|counsel|administrative|court|district|president|honorable|office|staff|tbd|unknown|contact|candidate|elect|bailiff|assistant|probation|pro tem|chief)\b/iu.test(
       full,
     )
@@ -100,28 +100,49 @@ export function wvCourtRows(html: string, page: WvPage, day: string) {
     .get();
   const rows: DirectoryRow[] = [];
   for (const court of courts) {
-    const card = main
+    const cards = main
       .find('.accordion-item')
-      .filter((_, e) => words($(e).children('h2').text()) === court);
-    if (card.length !== 1 || card.find('[hidden],[aria-hidden=true]').length) continue;
+      .filter((_, e) => words($(e).children('h2').text()) === court)
+      .toArray();
+    if (!cards.length || cards.some((card) => $(card).find('[hidden],[aria-hidden=true]').length))
+      continue;
     const areas = names.filter((s) => s.endsWith(' ' + suffix(court)));
     const area = court !== 'Magistrate Court' && areas.length === 1 ? (areas[0] ?? null) : null;
     const prefix = court === 'Magistrate Court' ? 'Magistrate ' : 'Judge ';
-    const batch: DirectoryRow[] = [];
-    const seen = new Set<string>();
-    for (const el of card.find('strong').toArray()) {
-      const text = words($(el).text());
-      if (!text.startsWith(prefix)) continue;
-      const row = wvMember(page, court, area, text.slice(prefix.length), day);
-      const key = row?.holder && nameKey(row.holder.first, row.holder.last);
-      if (!row || !key || seen.has(key)) {
-        batch.length = 0;
-        break;
+    const parsedCards: Map<string, DirectoryRow>[] = [];
+    for (const card of cards) {
+      const members = new Map<string, DirectoryRow>();
+      const ambiguous = new Set<string>();
+      for (const el of $(card).find('strong').toArray()) {
+        const text = words($(el).text());
+        if (!text.startsWith(prefix)) continue;
+        const normalized = text
+          .slice(prefix.length)
+          .replace(/,(?=(?:Jr\.?|Sr\.?|II|III|IV|V)$)/iu, ', ');
+        const row = wvMember(page, court, area, normalized, day);
+        const key = row?.holder && nameKey(row.holder.first, row.holder.last);
+        if (!row?.holder || !key) continue;
+        const existing = members.get(key);
+        if (existing) {
+          if (existing.holder?.full !== row.holder.full) {
+            ambiguous.add(key);
+            members.delete(key);
+          }
+          continue;
+        }
+        if (!ambiguous.has(key)) members.set(key, row);
       }
-      batch.push(row);
-      seen.add(key);
+      parsedCards.push(members);
     }
-    rows.push(...batch);
+    const firstCard = parsedCards[0];
+    if (!firstCard || !firstCard.size) continue;
+    const allAgree = parsedCards.every(
+      (card) =>
+        card.size === firstCard.size &&
+        [...firstCard.entries()].every(([k, r]) => card.get(k)?.holder?.full === r.holder?.full),
+    );
+    if (!allAgree) continue;
+    rows.push(...firstCard.values());
   }
   return rows;
 }

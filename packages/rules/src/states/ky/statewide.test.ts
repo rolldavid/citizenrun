@@ -5,12 +5,17 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { KY_STATEWIDE_FIXTURES } from '../../__fixtures__/ky/statewide/index.ts';
 import {
+  AGRICULTURE_COMMISSIONER,
   ATTORNEY_GENERAL,
+  AUDITOR,
   GOVERNOR,
   LIEUTENANT_GOVERNOR,
+  NOMINATED_OFFICERS,
   REPRESENTATIVE,
+  SECRETARY_OF_STATE,
   SENATOR_EVEN,
   SENATOR_ODD,
+  TREASURER,
   US_REPRESENTATIVE,
 } from '../../__fixtures__/ky/statewide/offices.ts';
 import { TUESDAY } from '../../dates.ts';
@@ -396,5 +401,92 @@ describe('KY statewide part', () => {
       expect(rules.runPlan(type, 'party_primary', '2022-11-08')).toBeNull();
     }
     expect(rules.runPlan('county-clerk', 'party_primary', '2026-03-01')).toBeNull();
+  });
+
+  it('2027 statewide officers resolve primary and independent filing tracks and run-plan form kinds', () => {
+    const officers = [
+      GOVERNOR,
+      ATTORNEY_GENERAL,
+      SECRETARY_OF_STATE,
+      TREASURER,
+      AUDITOR,
+      AGRICULTURE_COMMISSIONER,
+    ];
+    expect(officers).toEqual(NOMINATED_OFFICERS);
+    for (const candidate of officers) {
+      const ref = office(candidate);
+      expect(dates(ref, 2027), candidate.templateKey).toEqual([
+        '2027-05-18 primary democratic',
+        '2027-05-18 primary republican',
+        '2027-11-02 general null',
+      ]);
+      for (const party of ['democratic', 'republican'] as const) {
+        const [track, ...extra] = rules.filingTracks({
+          office: ref,
+          contest: { date: '2027-05-18', kind: 'primary', party },
+        });
+        expect(extra).toEqual([]);
+        expect(
+          [
+            track?.track,
+            track?.opensOn?.value,
+            track?.closesOn.value,
+            track?.closesTime?.value,
+            track?.fee?.value,
+            track?.signatures?.value,
+            track?.whereToFile?.value,
+          ],
+          `${candidate.templateKey} ${party}`,
+        ).toEqual([
+          'party_primary',
+          '2026-11-04',
+          '2027-01-08',
+          '16:00',
+          { kind: 'fixed', cents: 50_000 },
+          { kind: 'fixed', count: 2 },
+          'the Secretary of State',
+        ]);
+      }
+      const [independent, ...extraIndependent] = rules.filingTracks({
+        office: ref,
+        contest: { date: '2027-11-02', kind: 'general', party: null },
+      });
+      expect(extraIndependent).toEqual([]);
+      expect(
+        [
+          independent?.track,
+          independent?.opensOn?.value,
+          independent?.closesOn.value,
+          independent?.closesTime?.value,
+          independent?.petitionOpens?.value,
+          independent?.petitionDue?.value,
+          independent?.fee?.value,
+          independent?.signatures?.value,
+          independent?.whereToFile?.value,
+        ],
+        `${candidate.templateKey} independent`,
+      ).toEqual([
+        'independent',
+        '2026-11-04',
+        '2027-04-01',
+        '16:00',
+        '2026-11-04',
+        '2027-06-08',
+        { kind: 'fixed', cents: 50_000 },
+        { kind: 'fixed', count: 5_000 },
+        'the Secretary of State',
+      ]);
+
+      const primaryPlan = rules.runPlan(candidate.officeTypeId, 'party_primary', '2026-12-27');
+      expect(
+        primaryPlan?.steps.find((s) => s.id === 'prepare_declaration')?.formKinds,
+        `${candidate.templateKey} party_primary declaration`,
+      ).toEqual(['declaration']);
+      const independentPlan = rules.runPlan(candidate.officeTypeId, 'independent', '2026-12-27');
+      expect(
+        independentPlan?.steps.find((s) => s.id === 'collect_signatures')?.formKinds,
+        `${candidate.templateKey} independent petition`,
+      ).toEqual(['petition']);
+    }
   });
 });

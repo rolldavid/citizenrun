@@ -65,7 +65,9 @@ function stray(): BFiling {
 /** A loaded bundle with the rows staged as the loader stages them, matched by the core. */
 async function matchedBundle(rows: readonly BFiling[], withResult = false): Promise<string> {
   const bundle = await insertDataBundle(db, { kind: 'filings', status: 'loaded' });
-  await stageFilings(db, bundle.id, rows, [fixtureFilingSource('zz-list', rows.length)]);
+  await stageFilings(db, bundle.id, rows, [
+    { ...fixtureFilingSource('zz-list', rows.length), complete: true },
+  ]);
   if (withResult) {
     const result = await insertResult(db, {
       officeId: zz.officeId,
@@ -162,6 +164,12 @@ describe('revertBundle after a filing match', () => {
       source: 'zz-list',
       status: 'filed',
     });
+    // The read of the day before lacked it too, so this one makes it gone.
+    await db.execute(
+      sql`update candidacy_filings
+          set last_seen_at = '2027-01-10T05:00:00Z', missed_at = '2027-01-14T05:00:00Z'
+          where filing_key = ${incumbentKey}`,
+    );
     const declarer = await insertUser(db);
     const declaration = await insertDeclaration(db, {
       userId: declarer.id,
@@ -201,7 +209,8 @@ describe('revertBundle after a filing match', () => {
     expect(
       await countOf(
         sql`select count(*)::int as n from candidacy_filings
-            where filing_key = ${incumbentKey} and gone_at is null`,
+            where filing_key = ${incumbentKey} and gone_at is null
+              and missed_at = '2027-01-14T05:00:00Z'`,
       ),
     ).toBe(1);
     expect(

@@ -30,6 +30,7 @@ export const LIMITS = {
   commentChars: 1_000, // L-limits
   followListPage: 50, // L-limits
   followListMaxForOthers: 1_000, // L-limits
+  calendarFollowedOffices: 200, // E-CAL-02
   feedSnapshotBuildSeconds: FEED_CONSTANTS.snapshotMinIntervalSeconds, // L-limits
   feedEventsPerBatch: 100, // L-limits
   helpOffersPerDay: 20, // L-limits

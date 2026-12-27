@@ -39,6 +39,16 @@ describe('sendableAddress', () => {
     // A day in digits is none in a field of a phone, and a house on a street none beside a court.
     `${SITE}/call?phone=2026101906`,
     `${SITE}/homes/12%20Marker%20Lane%20District%20Court`,
+    // What the loader refuses is never sent: a number joined to a word, or with other signs in it.
+    `${SITE}/tel336-555-7000`,
+    `${SITE}/336/555-7000`,
+    `${SITE}/336/555/7000`,
+    `${SITE}/+1336-555-7000`,
+    `${SITE}/?tel=+13365557000`,
+    `${SITE}/?tel=%2B13365557000`,
+    `${SITE}/?tel=336,555,7000`,
+    `${SITE}/?tel=336%2C555%2C7000`,
+    `${SITE}/?tel=336:555:7000`,
   ])('keeps back %s', (address) => {
     expect(sendableAddress(address)).toBeNull();
   });

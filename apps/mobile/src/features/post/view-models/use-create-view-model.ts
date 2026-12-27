@@ -1,4 +1,4 @@
-import { containsLink, LIMITS, newId } from '@citizenrun/shared';
+import { containsLink, idTime, LIMITS, newId } from '@citizenrun/shared';
 import type { FlagState } from '@citizenrun/shared';
 import { postWords } from '@citizenrun/shared/slide';
 import type { SlideDesign } from '@citizenrun/shared/slide';
@@ -51,6 +51,11 @@ type PickSource = 'library' | 'camera';
 type PreparedItem = { file: PreparedFile; slide: SlideDesign | null };
 type PreparedOutcome =
   { kind: 'ready'; item: PreparedItem } | Exclude<PrepareOutcome, { kind: 'ready' }>;
+
+/** The id of a post; once a post was sent under it, it stays (D-239). */
+type PostId = { id: string; isUsed: boolean };
+/** The server takes an id for 24 hours: one that waited half of that is made again. */
+const ID_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 const NOT_DRAWN: PreparedOutcome = { kind: 'failed', code: 'upload.encode_failed' };
 
@@ -180,7 +185,7 @@ export function useCreateViewModel(input: {
   // The picked file of each item, by item id; the files "Next" prepared; the post's one id.
   const pickedById = useRef(new Map<string, PickedMedia>());
   const prepared = useRef<readonly PreparedItem[]>([]);
-  const postId = useRef<string | null>(null);
+  const postId = useRef<PostId | null>(null);
   const serial = useRef(0);
   const handedOver = useRef(false);
   const mounted = useRef(true);
@@ -208,10 +213,23 @@ export function useCreateViewModel(input: {
   );
   const paused = !flags.postingOpen.enabled || !flags.uploadsOpen.enabled;
 
+  /** The id of the post in the making: made when its first file is sent, and new when it is old. */
+  const idOfPost = useCallback((): string => {
+    const current = postId.current;
+    if (current !== null && (current.isUsed || Date.now() - idTime(current.id) < ID_MAX_AGE_MS)) {
+      return current.id;
+    }
+    const id = newId();
+    postId.current = { id, isUsed: false };
+    return id;
+  }, []);
+
   const releasePrepared = useCallback(() => {
     const files = prepared.current.map((item) => item.file);
     prepared.current = [];
-    if (files.length > 0) upload.release(files);
+    if (files.length === 0) return;
+    postUpload.stopAhead(files);
+    upload.release(files);
   }, []);
 
   const releasePicked = useCallback((ids: readonly string[]) => {
@@ -222,7 +240,9 @@ export function useCreateViewModel(input: {
       pickedById.current.delete(id);
       items.push(item);
     }
-    if (items.length > 0) upload.release(items);
+    if (items.length === 0) return;
+    postUpload.stopAhead(items.filter((item) => item.kind === 'video'));
+    upload.release(items);
   }, []);
 
   const showUi = useCallback((next: StudioUi) => {
@@ -288,6 +308,10 @@ export function useCreateViewModel(input: {
               ? { type: 'added', items }
               : { type: 'picked', items, truncated: outcome.truncated, webVideoBlocked },
           );
+          // A video has nothing to edit: it is on its way while its caption is written.
+          const first = live.current.media[0];
+          const source = first === undefined ? undefined : pickedById.current.get(first.id);
+          if (source?.kind === 'video') postUpload.sendAhead([source], idOfPost());
           return;
         }
         case 'invalid_selection':
@@ -309,7 +333,7 @@ export function useCreateViewModel(input: {
           outcome satisfies never;
       }
     },
-    [flags.webVideoOpen.enabled, itemsOf, send],
+    [flags.webVideoOpen.enabled, idOfPost, itemsOf, send],
   );
 
   const handleDrop = useCallback(
@@ -454,12 +478,18 @@ export function useCreateViewModel(input: {
       releasePrepared();
       prepared.current = items;
       send({ type: 'prepared' });
+      if (live.current.stage === 'details') {
+        postUpload.sendAhead(
+          items.map((item) => item.file),
+          idOfPost(),
+        );
+      }
     };
     void prepare().finally(() => {
       preparingNow.current = false;
       if (mounted.current) setPreparing(false);
     });
-  }, [releasePrepared, send]);
+  }, [idOfPost, releasePrepared, send]);
 
   const author = useMemo(
     () => (me === null ? null : { name: me.name, handle: me.handle, avatar: me.avatar }),
@@ -544,10 +574,11 @@ export function useCreateViewModel(input: {
       // Written before the upload begins, which takes the draft as its own.
       flushDraft();
       // One id per post, kept for every retry (D-239).
-      postId.current ??= newId();
+      const id = idOfPost();
+      postId.current = { id, isUsed: true };
       const started = postUpload.start(
         {
-          postId: postId.current,
+          postId: id,
           caption,
           tags: tags.map((tag) => ({ targetType: tag.kind, targetId: tag.id })),
           media,
@@ -579,7 +610,7 @@ export function useCreateViewModel(input: {
       }
       onEnded.current?.();
     },
-    [client, flushDraft, presentation, tags],
+    [client, flushDraft, idOfPost, presentation, tags],
   );
 
   const onPost = useCallback(
@@ -672,7 +703,7 @@ export function useCreateViewModel(input: {
     const job = postUpload.takeBack();
     if (job === null) return;
     const { making, media } = job;
-    postId.current = job.postId;
+    postId.current = { id: job.postId, isUsed: true };
     serial.current = making.serial;
     for (const [id, item] of making.picked) pickedById.current.set(id, item);
     prepared.current =

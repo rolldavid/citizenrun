@@ -1027,6 +1027,18 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # SB 26-150 (C.R.S. 32-9-109.5): all 15 current director terms expire on January 1, 2029,
+        # when the reconstituted nine-member board (5 elected, 4 appointed) takes office.
+        terms_expire_on:
+          value: '2029-01-01'
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'The terms of members of the board serving on December 31, 2028, shall expire on January 1, 2029, and a new board, constituted pursuant to subsection (1)(b) of this section, shall take office on January 1, 2029.'
+          citation: 'C.R.S. 32-9-109.5(2)(b)'
+        successor_seats:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Effective January 1, 2029, the governing body of the district is a board of directors consisting of nine individuals as follows: (I) Five eligible electors residing within a director district, elected as provided in section 32-9-111; and (II) Four eligible electors residing within the district and representing the district at large, appointed by the governor and confirmed by the senate in accordance with section 32-9-111.5.'
+          citation: 'C.R.S. 32-9-109.5(1)(b)(I)'
   - key: authority-created-by-contract-between-governments
     enabling_statute:
       value: C.R.S. 29-1-203; 29-1-204; 43-4-603 (authority created by contract between governments)

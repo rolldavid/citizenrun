@@ -13,7 +13,12 @@
 // every rule is cited to the Election Division's own publication that states it and names the
 // section.
 import { IN_NO_FEE } from './statewide.ts';
-import { IN_TOWN_CLERK_TREASURER_FIRST_YEAR, IN_TOWN_COUNCIL_SCHEDULE } from './cycle-data.ts';
+import {
+  IN_CITY_EVEN_YEAR_FIRST_YEAR,
+  IN_SMALL_TOWN_PRIMARY_UNITS,
+  IN_TOWN_CLERK_TREASURER_FIRST_YEAR,
+  IN_TOWN_COUNCIL_SCHEDULE,
+} from './cycle-data.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -126,6 +131,16 @@ const LARGE_TOWN_PRIMARY = cite(
   GUIDE_2027,
   'In towns with a population of 3,500 or more, a municipal primary is the method state law provides for nominating major party candidates.',
 );
+const SMALL_TOWN_PRIMARY_ORDINANCE = cite(
+  'IC 3-8-5-2',
+  GUIDE_2027,
+  'A town with a population of less than 3,500 may adopt an ordinance to provide for a nomination of Democratic and Republican candidates for town office in a primary election (instead of by town convention).',
+);
+const CITY_EVEN_YEAR_ELECTION = cite(
+  'IC 3-10-6.5-1; IC 3-10-6.5-3',
+  MANUAL_2026,
+  'During the year immediately before a municipal election year (2027, 2031, etc.), the legislative body of a municipality may adopt an ordinance providing that each elected office is elected in an even-numbered year. (IC 3-10-6.5-3)',
+);
 
 function inCycle(year: number, cycle: { readonly first: number; readonly every: number }): boolean {
   return Number.isInteger(year) && year >= cycle.first && (year - cycle.first) % cycle.every === 0;
@@ -137,15 +152,33 @@ export function primaryDate(year: number): IsoDate {
 }
 
 /**
+ * True when a town under 3,500 outside Marion County has a verified primary ordinance under
+ * IC 3-8-5-2 (effective for at least 12 years).
+ */
+export function hasSmallTownPrimaryOrdinance(office: OfficeRef): boolean {
+  const unitKey = office.jurisdictionKey ?? null;
+  return unitKey !== null && IN_SMALL_TOWN_PRIMARY_UNITS.has(unitKey);
+}
+
+/**
  * A town of fewer than 3,500 people outside Marion County nominates at town conventions in a
- * municipal year (IC 3-8-5-2). A town whose population is not known is given the primary.
+ * municipal year unless it has adopted a primary ordinance (IC 3-8-5-2). A town whose population
+ * is not known is given the primary.
  */
 export function isSmallTown(office: OfficeRef): boolean {
   return (
     office.population !== null &&
     office.population < SMALL_TOWN_POPULATION &&
-    office.countyGeoid !== MARION_COUNTY
+    office.countyGeoid !== MARION_COUNTY &&
+    !hasSmallTownPrimaryOrdinance(office)
   );
+}
+
+function townPrimaryCitation(office: OfficeRef, year: number): Citation {
+  if (year % 2 === 0) {
+    return PRIMARY;
+  }
+  return hasSmallTownPrimaryOrdinance(office) ? SMALL_TOWN_PRIMARY_ORDINANCE : LARGE_TOWN_PRIMARY;
 }
 
 function primaryAndGeneral(
@@ -172,7 +205,17 @@ function primaryAndGeneral(
   ];
 }
 
-function municipalContests(year: number): readonly ContestOut[] {
+function municipalContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const unitKey = office.jurisdictionKey ?? null;
+  if (unitKey !== null) {
+    const first = IN_CITY_EVEN_YEAR_FIRST_YEAR.get(unitKey);
+    if (first !== undefined && year >= 2026) {
+      if (year % 2 !== 0 || (year - first) % 4 !== 0) {
+        return [];
+      }
+      return primaryAndGeneral(year, novemberElectionDay(year), CITY_EVEN_YEAR_ELECTION, PRIMARY);
+    }
+  }
   if (!inCycle(year, MUNICIPAL_CYCLE)) {
     return [];
   }
@@ -233,7 +276,7 @@ function townContests(office: OfficeRef, year: number): readonly ContestOut[] {
             year,
             novemberElectionDay(year),
             citation,
-            year % 2 === 0 ? PRIMARY : LARGE_TOWN_PRIMARY,
+            townPrimaryCitation(office, year),
           );
     }
   }
@@ -251,10 +294,15 @@ function townContests(office: OfficeRef, year: number): readonly ContestOut[] {
       },
     ];
   }
-  return primaryAndGeneral(year, novemberElectionDay(year), MUNICIPAL_ELECTION, LARGE_TOWN_PRIMARY);
+  return primaryAndGeneral(
+    year,
+    novemberElectionDay(year),
+    MUNICIPAL_ELECTION,
+    townPrimaryCitation(office, year),
+  );
 }
 
-/** Marion County's township boards (seven members) are next elected in 2028. */
+/** Marion County's township boards (five members under IC 36-6-6-2(b)) are next elected in 2028. */
 function isMarionBoard(office: OfficeRef): boolean {
   return office.officeTypeId === 'township-board' && office.countyGeoid === MARION_COUNTY;
 }
@@ -277,7 +325,7 @@ function contests(input: {
 }): readonly ContestOut[] {
   switch (input.office.schedule) {
     case IN_MUNI_MUNICIPAL:
-      return municipalContests(input.year);
+      return municipalContests(input.office, input.year);
     case IN_MUNI_TOWN:
       return townContests(input.office, input.year);
     case IN_MUNI_TOWNSHIP:

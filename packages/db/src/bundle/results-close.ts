@@ -1,4 +1,5 @@
 import {
+  FALLBACK_TIME_ZONE,
   civicId,
   decideFilingMatch,
   middleConflict,
@@ -13,12 +14,14 @@ import type { Db, Tx } from '../client.ts';
 import { changeRecorderFor } from './match-changes.ts';
 import type { ChangeRecorder } from './match-changes.ts';
 import { asSuffix, loadNicknamePairs } from './match-person.ts';
+import { historyWith } from './match-status.ts';
 
 // PIPE-loader-results-close: certified results this bundle inserted or changed close
 // the election's candidacies and end the office's declarations. No person is created and no
 // officeholder is written (P8-56).
 
-// Result kinds whose certified result also ends a declaration with no election.
+// Result kinds whose certified result also ends a declaration with no election, when it was made by the
+// day of the vote.
 const ENDS_OPEN_DECLARATIONS: ReadonlySet<string> = new Set([
   'general',
   'general_runoff',
@@ -34,7 +37,11 @@ type CertifiedResult = {
   kind: string;
   candidates: unknown;
   source_url: string | null;
+  /** Who a certified result of another seat of the same election names as its winner. */
+  won_elsewhere: string[];
   state: string;
+  /** The zone of the office's place. */
+  zone: string;
   office_key: string | null;
 };
 
@@ -171,11 +178,14 @@ async function closeOne(
       kind: result.kind,
       source_url: result.source_url,
     };
+    // A contest whose key gained a seat asks no second time about a name it asked about before.
+    const seatless = `result|${result.source_key.split('|').slice(0, 4).join('|')}|${entry.name}`;
     // index: unmatched_filings_filing_key_key
     const inserted = await tx.execute<{ id: string }>(
       sql`insert into unmatched_filings (id, filing_key, kind, source, state, raw)
-          values (${id}::uuid, ${filingKey}, 'result', 'results', ${result.state},
-                  ${JSON.stringify(raw)}::jsonb)
+          select ${id}::uuid, ${filingKey}, 'result', 'results', ${result.state},
+                 ${JSON.stringify(raw)}::jsonb
+          where not exists (select 1 from unmatched_filings u where u.filing_key = ${seatless})
           on conflict do nothing
           returning id`,
       'objects',
@@ -185,14 +195,23 @@ async function closeOne(
     }
     return 0;
   }
+  const key = nameKey(entry.name, null);
+  if (!entry.winner && result.won_elsewhere.some((name) => nameKey(name, null) === key)) {
+    // One person can stand for two seats of a board on one day: who won either has won.
+    return 0;
+  }
   const status = entry.winner ? 'won' : 'lost';
   if (target.status === status) {
     return 0;
   }
-  const history = [{ status, on: result.election_date, source_url: result.source_url }];
+  const history = historyWith(target.status_history, {
+    status,
+    on: result.election_date,
+    source_url: result.source_url,
+  });
   await tx.execute(
     sql`update candidacies
-        set status = ${status}, status_history = status_history || ${JSON.stringify(history)}::jsonb
+        set status = ${status}, status_history = ${JSON.stringify(history)}::jsonb
         where id = ${target.candidacy_id}::uuid`,
   );
   await record({
@@ -204,6 +223,12 @@ async function closeOne(
   return 1;
 }
 
+/**
+ * Ends the open declarations of the result's election and, for a final vote on the seat, those with no
+ * election made on or before its day, in the zone of the office's place. A result is read again
+ * whenever an edition changes its row, and an old one can be added late: a declaration made after the
+ * vote is for a later one.
+ */
 async function endDeclarations(
   tx: Db | Tx,
   result: CertifiedResult,
@@ -216,7 +241,8 @@ async function endDeclarations(
     sql`update declarations set ended_at = ${now.toISOString()}::timestamptz
         where office_id = ${result.office_id}::uuid and ended_at is null
           and (election_id = ${result.election_id}::uuid
-               or (election_id is null and ${withNoElection}))
+               or (election_id is null and ${withNoElection}
+                   and (created_at at time zone ${result.zone}::text)::date <= ${result.election_date}::date))
         returning id`,
     'objects',
   );
@@ -236,14 +262,23 @@ export async function closeFromResults(
   bundleId: string,
   opts: { now: Date; today: string },
 ): Promise<number> {
-  // index: bundle_rows_key; bundle_changes_bundle; results_pkey
+  // index: bundle_rows_key; bundle_changes_bundle; results_pkey; results_contest_key; offices_pkey;
+  // jurisdictions_pkey
   const results = await db.execute<CertifiedResult>(
     sql`select r.id, r.source_key, r.office_id, r.election_id, r.election_date::text as election_date,
                r.kind, r.candidates, r.source_url, o.state::text as state,
-               s.data ->> 'office_key' as office_key
+               coalesce(j.timezone, ${FALLBACK_TIME_ZONE}) as zone, s.data ->> 'office_key' as office_key,
+               array(select e ->> 'name'
+                     from results w
+                     cross join lateral jsonb_array_elements(
+                       case when jsonb_typeof(w.candidates) = 'array' then w.candidates else '[]' end) e
+                     where w.office_id = r.office_id and w.election_id = r.election_id and w.id <> r.id
+                       and w.certified and e -> 'winner' = 'true'::jsonb
+                       and e ->> 'name' is not null) as won_elsewhere
         from staging.bundle_rows s
         join results r on r.id = s.id
         join offices o on o.id = r.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where s.bundle_id = ${bundleId}::uuid and s.file = 'results'
           and r.certified and r.election_id is not null
           and exists (select 1 from bundle_changes c

@@ -44,6 +44,7 @@ import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
+import { ElectionOfficeRow } from '@/ui/components/election-office-row';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
@@ -103,6 +104,7 @@ import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MiniMapStill } from '@/ui/components/mini-map-still';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
+import { CampaignMoney } from '@/ui/components/campaign-money';
 import { GiftFigures } from '@/ui/components/gift-figures';
 import { MoneyHistory } from '@/ui/components/money-history';
 import { OutsideTotals } from '@/ui/components/outside-totals';
@@ -301,6 +303,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -358,6 +361,7 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
@@ -2984,6 +2988,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
   section('C-ChecklistStep', 'checklist-step', 'wide', ChecklistStep, checklistStepFixtures),
+  section(
+    'C-ElectionOfficeRow',
+    'election-office-row',
+    'wide',
+    ElectionOfficeRow,
+    electionOfficeRowFixtures,
+  ),
   section('C-EligibilityRow', 'eligibility-row', 'wide', EligibilityRow, eligibilityRowFixtures),
   section(
     'C-PetitionTracker',
@@ -3065,6 +3076,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('C-ReceiptLinks', 'receipt-links', 'wide', ReceiptLinks, receiptLinksFixtures),
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
+  section('C-CampaignMoney', 'campaign-money', 'wide', CampaignMoney, campaignMoneyFixtures),
   section('C-GiftFigures', 'gift-figures', 'wide', GiftFigures, giftFiguresFixtures),
   section('C-MoneyHistory', 'money-history', 'wide', MoneyHistory, moneyHistoryFixtures),
   section('C-OutsideTotals', 'outside-totals', 'wide', OutsideTotals, outsideTotalsFixtures),

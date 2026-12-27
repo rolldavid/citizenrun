@@ -27,7 +27,7 @@ const LINK_KINDS: ReadonlySet<ContactPointView['kind']> = new Set([
 ]);
 
 /** A stored address an entry may carry; null where it is no safe link or holds personal data (D-084). */
-function linkOf(address: string): string | null {
+export function linkOf(address: string): string | null {
   return sendableAddress(parseSafeUrl(address, SOURCE_URL_MAX)?.url ?? null);
 }
 

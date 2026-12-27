@@ -33,6 +33,8 @@ import {
   WA_PDC_METADATA,
   WA_IE_OFFICE_TYPES,
   WA_PDC_SUMMARY,
+  WA_PDC_SUMMARY_CONTACT_COLUMNS,
+  WA_PDC_SUMMARY_WINNER_SELECT,
   WA_PDC_SUMMARY_PREFIX,
   WA_PURPOSE_CLASSES,
   WA_STATEWIDE_OFFICES,
@@ -45,6 +47,7 @@ import {
   parseIndividualSums,
   parseSpendingRows,
   parseSummaryRows,
+  parseWaPdcSummaryLocalCandidates,
   spendingCampaignOf,
   sumSelect,
   WA_FILER_OFFICE_GROUPS,
@@ -62,6 +65,9 @@ import {
   waPdcEntry,
   waPdcProfile,
   waPdcReportUrl,
+  waPdcSummaryLocalCandidatesUrl,
+  waPdcSummaryMinYear,
+  waPdcSummaryWinnerStatus,
   waPositionSeat,
 } from '../../sources/states/wa-pdc.ts';
 import type { RecordedFields } from '../../sources/states/wa-pdc.ts';
@@ -803,6 +809,53 @@ describe('the wa-pdc queries', () => {
       },
     ]);
     expect(adapter.report().categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
+  });
+
+  it('uses the committed sources.yaml field list to expose employer, occupation, and position columns', async () => {
+    const reply = [1, 2, 3, 4, 5].map((n) => ({
+      committee_id: '26387',
+      code: 'Individual',
+      contributor_category: 'Individual',
+      contributor_name: `Fixture Person ${String(n)}`,
+      contributor_zip: '00000',
+      contributor_employer_name: 'FIXTURE EMPLOYER REGISTER 1',
+      contributor_occupation: 'FIXTURE OCCUPATION REGISTER 1',
+      amount_sum: '100.00',
+      row_count: '1',
+      last_date: `2024-05-0${String(n)}T00:00:00.000`,
+      last_report: `11000000${String(n)}`,
+    }));
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER REGISTER 1': 'naics-54' });
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({
+        org: '[]',
+        sums: JSON.stringify(reply),
+        localFilers: fixtureText('local-filers.json'),
+      }),
+    ]);
+    // No recordedFields override: reads wa-pdc-contributions directly from data/sources.yaml.
+    const adapter = createWaPdcAdapter({ classifier });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    const council = filers.find((filer) => filer.officeText === 'CITY COUNCIL MEMBER');
+    expect(council?.district).toBe('POSITION 2');
+
+    const rows = await collect(adapter.contributions(context(fetcher), window(['26387'])));
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER REGISTER 1',
+      occupation: 'FIXTURE OCCUPATION REGISTER 1',
+    });
+    expect(rows).toEqual([
+      expect.objectContaining({
+        filerId: '26387',
+        industryKey: 'naics-54',
+        contributorsCapped: 5,
+      }),
+    ]);
+    const selects = fetcher.urls.map((url) => select(new URL(url)) ?? '');
+    expect(selects).toContain(SELECT_SUMS);
+    expect(selects).toContain(SELECT_LOCAL_FILERS);
   });
 
   it('contributorsCapped counts distinct contributors up to five', () => {
@@ -2393,5 +2446,120 @@ describe('the wa-pdc expenditures', () => {
     });
     expect(adapter.report().requests).toBe(fetcher.urls.length);
     expect(fetcher.fetchCalls + fetcher.downloadCalls).toBe(0);
+  });
+});
+
+describe('wa-pdc canonical positions and non-PII local winner summary queries', () => {
+  it('canonicalizes abbreviated, zero-padded, role-numbered and bare numeric positions', () => {
+    const cases: readonly (readonly [string | null, string | null])[] = [
+      ['Pos. 1', 'POSITION 1'],
+      ['Pos 01', 'POSITION 1'],
+      ['CITY COUNCIL MEMBER, POSITION 03', 'POSITION 3'],
+      ['1', 'POSITION 1'],
+      ['04', 'POSITION 4'],
+      ['0', null],
+      ['Fire Commissioner 2', 'POSITION 2'],
+      ['School Director 5', 'POSITION 5'],
+      ['Commissioner Dist. 02', 'DISTRICT 2'],
+      ['Sub-District 03', 'DISTRICT 3'],
+      ['Council Member Seat 4', 'SEAT 4'],
+    ];
+    for (const [raw, expected] of cases) {
+      expect(waPositionSeat(raw), String(raw)).toBe(expected);
+    }
+  });
+
+  it('queries local campaign summary rows since the 6-year floor with zero contact columns', async () => {
+    expect(waPdcSummaryMinYear('2026-12-26')).toBe(2020);
+    expect(waPdcSummaryMinYear('2027-01-05')).toBe(2021);
+
+    const url = new URL(waPdcSummaryLocalCandidatesUrl('2026-12-26', 0, 10_000));
+    expect(`${url.origin}${url.pathname}`).toBe(WA_PDC_SUMMARY);
+    const selectCols = (url.searchParams.get('$select') ?? '').split(',');
+    expect(selectCols).toEqual([...WA_PDC_SUMMARY_WINNER_SELECT]);
+    expect(url.searchParams.get('$where')).toBe(
+      "filer_type='CA' AND jurisdiction_type='Local' AND election_year >= 2020",
+    );
+    for (const contactCol of WA_PDC_SUMMARY_CONTACT_COLUMNS) {
+      expect(selectCols).not.toContain(contactCol);
+    }
+    expect(selectCols.join(',')).not.toMatch(/address|email|phone|treasurer|zip/iu);
+
+    const sources = await loadSources();
+    const recorded = new Set(sources.find((s) => s.id === 'wa-pdc-summary')?.fields ?? []);
+    expect(WA_PDC_SUMMARY_WINNER_SELECT.filter((col) => !recorded.has(col))).toEqual([]);
+  });
+
+  it('drops every contact column at parse and filters general-election winners cleanly', () => {
+    const raw = [
+      {
+        id: 'ca-2021-900001',
+        person_id: 55001,
+        filer_name: 'ALDERMAN MORGAN E (Morgan Alderman)',
+        office: 'FIRE COMMISSIONER',
+        jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+        jurisdiction_code: 4100,
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: 2021,
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+        url: { url: 'https://my.pdc.wa.gov/public/registrations/registration?registration_id=1' },
+        updated_at: '2022-01-10T00:00:00.000',
+        committee_address: '456 Private Home Ln',
+        committee_city: 'Fixtureville',
+        committee_county: 'Sample',
+        committee_state: 'WA',
+        committee_zip: '98002',
+        committee_email: 'private@example.test',
+        candidate_email: 'candidate@example.test',
+        candidate_committee_phone: '555-0199',
+        treasurer_name: 'Private Treasurer',
+        treasurer_address: '789 Secret Ct',
+        treasurer_city: 'Fixtureville',
+        treasurer_state: 'WA',
+        treasurer_zip: '98002',
+        treasurer_phone: '555-0188',
+      },
+    ];
+    const parsed = parseWaPdcSummaryLocalCandidates(raw);
+    expect(parsed).toHaveLength(1);
+    const serialized = JSON.stringify(parsed);
+    expect(looksPersonal(serialized)).toBe(false);
+    for (const forbidden of [
+      '456 Private Home Ln',
+      '789 Secret Ct',
+      'private@example.test',
+      'candidate@example.test',
+      '555-0199',
+      '555-0188',
+      'Private Treasurer',
+      '98002',
+    ]) {
+      expect(serialized).not.toContain(forbidden);
+    }
+    expect(parsed?.[0]).toEqual({
+      id: 'ca-2021-900001',
+      personId: '55001',
+      filerName: 'ALDERMAN MORGAN E (Morgan Alderman)',
+      office: 'FIRE COMMISSIONER',
+      jurisdiction: 'SAMPLE FIRE PROT DIST 01',
+      jurisdictionCode: '4100',
+      jurisdictionType: 'Local',
+      position: '1',
+      electionYear: 2021,
+      electionDate: '2021-11-02',
+      generalElectionStatus: 'Won General',
+      committeeStatus: 'Candidate declared',
+      url: 'https://my.pdc.wa.gov/public/registrations/registration?registration_id=1',
+      updatedAt: '2022-01-10',
+    });
+
+    expect(waPdcSummaryWinnerStatus('Won General', 'Candidate declared')).toBe(true);
+    expect(waPdcSummaryWinnerStatus('Won Unopposed', 'Candidate discontinued campaign')).toBe(true);
+    expect(waPdcSummaryWinnerStatus('Won General', 'Candidate withdrew')).toBe(false);
+    expect(waPdcSummaryWinnerStatus('Lost General', 'Candidate declared')).toBe(false);
+    expect(waPdcSummaryWinnerStatus(null, 'Candidate declared')).toBe(false);
   });
 });

@@ -1,5 +1,12 @@
-import { createEnqueue, createFlagReader, postMedia, posts } from '@citizenrun/db';
-import type { FlagReader, PostRow, UserRow } from '@citizenrun/db';
+import {
+  applyRepostCounter,
+  createEnqueue,
+  createFlagReader,
+  decidePost,
+  postMedia,
+  posts,
+} from '@citizenrun/db';
+import type { DecideContext, DecideOutcome, FlagReader, PostRow, UserRow } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -16,8 +23,6 @@ import { eq, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, describe, expect, it } from 'vitest';
 import { peekQueue } from '../../testing/job.ts';
-import { applyRepostCounter, decidePost } from './decide-post.ts';
-import type { DecideContext, DecideOutcome } from './decide-post.ts';
 
 // The post decision of J-media.process (step 12) against the test database.
 

@@ -6,12 +6,14 @@ import type { ParseContext } from '../../filings/types.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
 import {
   CONTEST_MAPS,
+  contestHeadingVariants,
   contestRow,
   inventoryGroup,
   kindFromDate,
   kindFromLabel,
   kindFromSource,
   resolveResultContest,
+  resolveWithHeadingVariants,
   siteCountyFips,
 } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
@@ -344,6 +346,20 @@ describe('kindFromDate and kindFromSource precedence', () => {
         'mn-sos-results',
       ),
     ).toBe('special');
+    // Minnesota August special primary labeled 'Special Primary' stays primary even when its title
+    // begins with 'Special Election for ...'.
+    expect(
+      kindFromSource(
+        'MN',
+        makeTally({
+          contestName: 'Special Election for Council Member Ward 4 (City of St. Cloud)',
+          electionLabel: 'Special Primary',
+        }),
+        '2026-08-11',
+        emptyParse,
+        'mn-sos-results',
+      ),
+    ).toBe('primary');
 
     // 2. Maryland source id beats date (even on legislature-moved 2024-05-14 primary)
     expect(kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem')).toBe(
@@ -911,5 +927,506 @@ describe('resolveResultContest through the contest inventory', () => {
         emptyInventory,
       ),
     ).toBeNull();
+  });
+
+  it('resolves statewide heading variants across WV, WA, AZ, NE, NJ, KY, and MT while refusing conflicting variants', () => {
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+    const makeCtx = (
+      state: ResultsState,
+      slug: string,
+      title: string,
+      officeTypeId: string,
+      districtKey: string,
+    ): ParseContext => ({
+      state,
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug,
+          title,
+          jurisdictionKey: `state:${state}`,
+          districtKey,
+          officeTypeId,
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    });
+    const makeTally = (
+      contestName: string,
+      electionLabel = '2026 General Election',
+    ): ContestTally => ({
+      contestName,
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel,
+      magnitude: 1,
+      candidates: [
+        { name: 'Fixture Alpha', partyText: 'D', votes: 1500, writeIn: false },
+        { name: 'Fixture Beta', partyText: 'R', votes: 1200, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    // WV: comma + ordinal (`HOUSE OF DELEGATES, 43rd District`)
+    const wvSlug = 'wv-west-virginia-member-of-the-house-of-delegates-district-43';
+    expect(
+      resolveResultContest(
+        'WV',
+        makeTally('HOUSE OF DELEGATES, 43rd District'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'WV',
+          wvSlug,
+          'Member of the House of Delegates, District 43',
+          'state-house',
+          'tiger:sldl:54043',
+        ),
+        { id: 'wv-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(wvSlug);
+
+    // WA: district-first with dash (`Legislative District 39 - State Representative Pos. 2`)
+    const waSlug = 'wa-state-representative-district-39-position-2';
+    expect(
+      resolveResultContest(
+        'WA',
+        makeTally('Legislative District 39 - State Representative Pos. 2'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'WA',
+          waSlug,
+          'State Representative, District 39, Position 2',
+          'state-house',
+          'tiger:sldl:53039',
+        ),
+        { id: 'wa-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(waSlug);
+
+    // AZ: dash + No. (`State Representative - District No. 12`)
+    const azSlug = 'az-state-representative-district-12';
+    expect(
+      resolveResultContest(
+        'AZ',
+        makeTally('State Representative - District No. 12'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'AZ',
+          azSlug,
+          'State Representative, District 12',
+          'state-house',
+          'tiger:sldl:04012',
+        ),
+        { id: 'az-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(azSlug);
+
+    // NE: leading `For ` (`For Member of the Legislature District 30`)
+    const neSlug = 'ne-member-of-the-legislature-district-30';
+    expect(
+      resolveResultContest(
+        'NE',
+        makeTally('For Member of the Legislature District 30'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'NE',
+          neSlug,
+          'Member of the Legislature, District 30',
+          'state-senate',
+          'tiger:sldu:31030',
+        ),
+        { id: 'ne-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(neSlug);
+
+    // NE District 41 (2 Year Term): classified as special rather than regular 4-year term.
+    const ne41Slug = 'ne-member-of-the-legislature-district-41';
+    expect(
+      resolveResultContest(
+        'NE',
+        makeTally('For Member of the Legislature District 41 (2 Year Term)', 'General'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx(
+          'NE',
+          ne41Slug,
+          'Member of the Legislature, District 41',
+          'state-senate',
+          'tiger:sldu:31041',
+        ),
+        { id: 'ne-sos-results', resolver: 'inventory' },
+        emptyInventory,
+      ),
+    ).toEqual({
+      officeSlug: ne41Slug,
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+
+    // NJ: ordinal word (`Eighth Congressional District`)
+    const njSlug = 'nj-us-representative-district-8';
+    expect(
+      resolveResultContest(
+        'NJ',
+        makeTally('Eighth Congressional District'),
+        '2026-11-03',
+        URL_OF,
+        makeCtx('NJ', njSlug, 'U.S. Representative, District 8', 'us-house', 'tiger:cd:3408'),
+        { id: 'nj-dos-results', resolver: 'inventory', severalPerDate: true },
+        emptyInventory,
+      )?.officeSlug,
+    ).toBe(njSlug);
+
+    // Agreement guard: refuses when two variants place different offices.
+    const variants = contestHeadingVariants('Legislative District 39 - State Senator');
+    expect(variants.length).toBeGreaterThan(1);
+    const conflict = resolveWithHeadingVariants(
+      'WA',
+      makeTally('Legislative District 39 - State Senator'),
+      '2026-11-03',
+      URL_OF,
+      makeCtx('WA', 'wa-sen-39', 'State Senator, District 39', 'state-senate', 'tiger:sldu:53039'),
+      (row) => {
+        if (row.office_text === 'Legislative District 39 - State Senator') return null;
+        return row.office_text.startsWith('State Senator') ? 'office-a' : 'office-b';
+      },
+    );
+    expect(conflict).toBeNull();
+  });
+
+  it('resolves Illinois statutory consolidated and primary election dates and enforces county-line checks on countyScoped sources', () => {
+    // 10 ILCS 5/2A-1.1(b): odd-year first Tuesday in April consolidated general election
+    expect(kindFromDate('IL', '2023-04-04')).toBe('general');
+    expect(kindFromDate('IL', '2025-04-01')).toBe('general');
+    expect(kindFromDate('IL', '2027-04-06')).toBe('general');
+    // 10 ILCS 5/2A-1.1(a): even-year third Tuesday in March primary (and 2022-06-28 override)
+    expect(kindFromDate('IL', '2024-03-19')).toBe('primary');
+    expect(kindFromDate('IL', '2026-03-17')).toBe('primary');
+    expect(kindFromDate('IL', '2022-06-28')).toBe('primary');
+    expect(kindFromDate('IL', '2024-11-05')).toBe('general');
+    expect(kindFromDate('IL', '2025-05-06')).toBeNull();
+
+    const ilParse: ParseContext = {
+      state: 'IL',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'il-collinsville-cusd-10',
+          title: 'Collinsville Community Unit School District 10 Board of Education',
+          jurisdictionKey: 'census:179010',
+          districtKey: 'tiger:unsd:1710740',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const ilInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'IL',
+          source: 'il-county-results',
+          office_pattern: '^(?<unit>.+) CUSD 10 BOARD OF EDUCATION$',
+          office_type_id: 'school-board',
+          unit_kind: 'school_district',
+          unit_from: 'unit',
+          strip_words: ['community unit school district 10'],
+          district_from: 'none',
+          title: 'Board of Education',
+        },
+      ],
+      units: [
+        {
+          key: 'census:170119',
+          kind: 'county',
+          name: 'Madison County',
+          folded: 'madison county',
+          countyGeoids: ['17119'],
+          active: true,
+        },
+        {
+          key: 'census:170163',
+          kind: 'county',
+          name: 'St. Clair County',
+          folded: 'st clair county',
+          countyGeoids: ['17163'],
+          active: true,
+        },
+        {
+          key: 'census:170167',
+          kind: 'county',
+          name: 'Sangamon County',
+          folded: 'sangamon county',
+          countyGeoids: ['17167'],
+          active: true,
+        },
+        {
+          key: 'census:179010',
+          kind: 'school_district',
+          name: 'Collinsville Community Unit School District 10',
+          folded: 'collinsville community unit school district 10',
+          countyGeoids: ['17119', '17163'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'il-collinsville-cusd-10',
+          identity: 'census:179010|school-board|tiger:unsd:1710740',
+          jurisdiction_key: 'census:179010',
+          office_type_id: 'school-board',
+          district_key: 'tiger:unsd:1710740',
+          title: 'Collinsville Community Unit School District 10 Board of Education',
+        },
+      ],
+    };
+    const makeBoardTally = (county: string): ContestTally => ({
+      contestName: 'COLLINSVILLE CUSD 10 BOARD OF EDUCATION',
+      jurisdictionText: county,
+      districtText: null,
+      partyText: null,
+      electionLabel: null,
+      magnitude: 4,
+      candidates: [{ name: 'Alice Mercer', partyText: null, votes: 500, writeIn: false }],
+      writeInTotal: 0,
+    });
+    const countySource = {
+      id: 'il-county-results' as const,
+      resolver: 'inventory' as const,
+      countyScoped: true,
+    };
+    // Both participating counties resolve cleanly using IL's April consolidated calendar.
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('Madison County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      ),
+    ).toEqual({
+      officeSlug: 'il-collinsville-cusd-10',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('St. Clair County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      )?.officeSlug,
+    ).toBe('il-collinsville-cusd-10');
+    // A non-participating third county is refused even when severalPerDate is unset.
+    expect(
+      resolveResultContest(
+        'IL',
+        makeBoardTally('Sangamon County'),
+        '2023-04-04',
+        URL_OF,
+        ilParse,
+        countySource,
+        ilInventory,
+      ),
+    ).toBeNull();
+  });
+
+  it('refuses a namesake district in another county on county-scoped sources unless the district crosses the county line', () => {
+    const orParse: ParseContext = {
+      state: 'OR',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [
+        {
+          key: 'census:410500',
+          kind: 'special_district',
+          name: 'Columbia Rural Fire Protection District',
+          parentKey: null,
+        },
+        {
+          key: 'census:410501',
+          kind: 'special_district',
+          name: 'Borderline Rural Fire Protection District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          title: 'Columbia Rural Fire Protection District Board of Directors',
+          jurisdictionKey: 'census:410500',
+          districtKey: 'county_approx:census:410500',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          title: 'Borderline Rural Fire Protection District Board of Directors',
+          jurisdictionKey: 'census:410501',
+          districtKey: 'county_approx:census:410501',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const orInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'OR',
+          source: 'or-county-results',
+          office_pattern: '^(?<unit>.+?) Director$',
+          office_type_id: 'fire-district-board',
+          unit_kind: 'special_district',
+          unit_from: 'unit',
+          strip_words: [],
+          district_from: 'none',
+          title: 'Director',
+        },
+      ],
+      units: [
+        {
+          key: 'census:410001',
+          kind: 'county',
+          name: 'Columbia County',
+          folded: 'columbia county',
+          countyGeoids: ['41009'],
+          active: true,
+        },
+        {
+          key: 'census:410002',
+          kind: 'county',
+          name: 'Wasco County',
+          folded: 'wasco county',
+          countyGeoids: ['41065'],
+          active: true,
+        },
+        {
+          key: 'census:410500',
+          kind: 'special_district',
+          name: 'Columbia Rural Fire Protection District',
+          folded: 'columbia rural fire protection district',
+          countyGeoids: ['41065'],
+          active: true,
+        },
+        {
+          key: 'census:410501',
+          kind: 'special_district',
+          name: 'Borderline Rural Fire Protection District',
+          folded: 'borderline rural fire protection district',
+          countyGeoids: ['41009', '41065'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: 'or-columbia-rfpd-board',
+          identity: 'census:410500|fire-board|county_approx:census:410500',
+          jurisdiction_key: 'census:410500',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410500',
+        },
+        {
+          slug: 'or-borderline-rfpd-board',
+          identity: 'census:410501|fire-board|county_approx:census:410501',
+          jurisdiction_key: 'census:410501',
+          office_type_id: 'fire-district-board',
+          district_key: 'county_approx:census:410501',
+        },
+      ],
+    };
+
+    const makeTally = (contestName: string, jurisdictionText: string): ContestTally => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: 'Regular Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Alice Candidate', partyText: null, votes: 420, writeIn: false },
+        { name: 'Ben Candidate', partyText: null, votes: 310, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    const countySource = {
+      id: 'or-county-results' as const,
+      resolver: 'inventory' as const,
+      countyScoped: true,
+    };
+
+    // Columbia County file cannot place onto Wasco County's Columbia Rural Fire Protection District.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Columbia Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        countySource,
+        orInventory,
+      ),
+    ).toBeNull();
+
+    // Even a filing-map county-scoped source is guarded against cross-county placement.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Columbia Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        { id: 'or-county-results', resolver: 'filing_map', countyScoped: true },
+        orInventory,
+      ),
+    ).toBeNull();
+
+    // A genuine cross-county district (41009 + 41065) IS accepted from Columbia County.
+    expect(
+      resolveResultContest(
+        'OR',
+        makeTally('Borderline Rural Fire Protection District Director', 'Columbia County'),
+        '2025-05-20',
+        URL_OF,
+        orParse,
+        countySource,
+        orInventory,
+      )?.officeSlug,
+    ).toBe('or-borderline-rfpd-board');
   });
 });

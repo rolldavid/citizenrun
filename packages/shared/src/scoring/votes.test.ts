@@ -399,6 +399,25 @@ describe('stageResults', () => {
     expect(given.map((r) => r.id)).toEqual(['a', 'b', 'c', 'a2']);
   });
 
+  it('the closest contest of the seats of one day comes first, one that nobody contested last', () => {
+    const seat = (id: string, contested: boolean | null, marginVotes: number | null) =>
+      result({
+        id,
+        turnoutClass: 'midterm_general',
+        electionDate: '2025-11-04',
+        contested,
+        marginVotes,
+      });
+    const given = [
+      seat('a', false, 500),
+      seat('b', true, null),
+      seat('c', true, 40),
+      seat('d', null, 90),
+    ];
+    const ordered = stageResults(given, election('midterm_general'));
+    expect(ordered.map(({ id }) => id)).toEqual(['c', 'd', 'b', 'a']);
+  });
+
   it('the last result is the newest certified one of a date', () => {
     const uncertified = result({
       id: 'a',

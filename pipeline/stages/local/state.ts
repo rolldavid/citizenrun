@@ -189,6 +189,7 @@ export const ROSTER_SOURCES = [
   'special_districts',
   'tx_water',
   'co_notices',
+  'co_district_sites',
   'charters',
   'elections',
   'site_candidates',
@@ -348,6 +349,28 @@ export async function snapshotAllRosterStates(
   return { copied, skipped, missing };
 }
 
+/** The immutable snapshot of `source` for `state` in `period`; null when absent or unreadable. */
+export async function readRosterSnapshot<T>(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  period: string,
+  state: string,
+  source: RosterSource,
+  payload: z.ZodType<T>,
+): Promise<RosterRead<T> | null> {
+  try {
+    return await ctx.bucket.getJson(
+      rosterSnapshotKey(period, state, source),
+      rosterReadSchema(payload),
+    );
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      ctx.log.warn('local.roster_snapshot_unreadable', { state, source, period });
+      return null;
+    }
+    throw error;
+  }
+}
+
 /** The stored read of `source` for `state`; null when there is none or it does not parse. */
 export async function readRosterState<T>(
   ctx: Pick<RunContext, 'bucket' | 'log'>,
@@ -488,6 +511,7 @@ export const DirectoryHolderSchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
+  first_seen_on: IsoDateSchema.optional(),
   saved_at: IsoInstantSchema.optional(),
   as_of: z.iso.date().optional(),
 });
@@ -512,6 +536,23 @@ export const StoredDirectoriesSchema = z.strictObject({
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   // Per-district last-checked dates for rolling-batch Texas water district reports.
   tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
+  // Old-to-new name-key transitions returned by directory readers that normalize surname-first names.
+  person_key_changes: z
+    .record(
+      z.string(),
+      z
+        .array(
+          z.strictObject({
+            person_id: Text(100),
+            old_name: Text(300),
+            new_name: Text(300),
+            old_name_key: Text(200),
+            new_name_key: Text(200),
+          }),
+        )
+        .max(50_000),
+    )
+    .optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });

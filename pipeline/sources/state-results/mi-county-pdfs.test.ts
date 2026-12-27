@@ -1,0 +1,736 @@
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ParseContext } from '../../filings/types.ts';
+import { resolveOffice } from './contest-maps/mi.ts';
+import {
+  MARQUETTE_ELECTION_ARCHIVE,
+  MI_COUNTY_PDF_CATALOG,
+  MI_ODD_YEAR_MUNICIPAL_PDFS,
+  MI_RESULTS_SITE_COUNTIES,
+  MiMultiCountySchoolAggregator,
+  findMiCountyPdfEntry,
+  normalizeMiSchoolContestKey,
+  parseMarquetteArchiveHtml,
+  parseMiCountyCanvassLines,
+  parseMiCountyCanvassPdf,
+  selectContestWinners,
+  verifiedMiCountyFiles,
+} from './mi-county-pdfs.ts';
+
+type DrawnCell = { readonly x: number; readonly text: string };
+
+async function buildTabularSovPdf(
+  pages: readonly (readonly (string | readonly DrawnCell[])[])[],
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const rows of pages) {
+    const page = doc.addPage([792, 612]);
+    let y = 570;
+    for (const row of rows) {
+      if (typeof row === 'string') {
+        page.drawText(row, { x: 36, y, size: 9, font });
+      } else {
+        for (const cell of row) {
+          page.drawText(cell.text, { x: cell.x, y, size: 8.5, font });
+        }
+      }
+      y -= 14;
+    }
+  }
+  return new Uint8Array(await doc.save());
+}
+
+const MARQUETTE_V1_HTML = `<!doctype html>
+<html>
+<body>
+  <table id="search_results_table">
+    <tbody>
+      <tr id="contest-id-9001" class="election_item">
+        <th class="year" data-sort="20261103">2026</th>
+        <td class="stage">General</td>
+        <td class="office">School Board Member</td>
+        <td class="division">Marquette Area Public Schools</td>
+        <td class="results">
+          <details>
+            <summary>4 candidates ran for 3 seats</summary>
+            <table class="candidates">
+              <tbody>
+                <tr class="candidate-id-1 winner">
+                  <td class="candidate"><div class="name">Kristen Halvorsen</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">6,410</td>
+                </tr>
+                <tr class="candidate-id-2 winner">
+                  <td class="candidate"><div class="name">James Lindstrom</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">5,980</td>
+                </tr>
+                <tr class="candidate-id-3 winner">
+                  <td class="candidate"><div class="name">Rachel Niemi</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">5,420</td>
+                </tr>
+                <tr class="candidate-id-4">
+                  <td class="candidate"><div class="name">Thomas Koski</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">3,890</td>
+                </tr>
+                <tr class="non_candidate n_all_other_votes">
+                  <td class="candidate">All Other Votes</td>
+                  <td class="number">62</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-9002" class="election_item">
+        <th class="year" data-sort="20260804">2026</th>
+        <td class="stage">Democratic Primary</td>
+        <td class="office">County Commissioner</td>
+        <td class="division">District 2</td>
+        <td class="results">
+          <details>
+            <summary>2 candidates ran for 1 seat</summary>
+            <table class="candidates">
+              <tbody>
+                <tr class="candidate-id-10 winner">
+                  <td class="candidate"><div class="name">Primary Nominee One</div><div class="party">Democratic</div></td>
+                  <td class="number">1,250</td>
+                </tr>
+                <tr class="candidate-id-11">
+                  <td class="candidate"><div class="name">Primary Nominee Two</div><div class="party">Democratic</div></td>
+                  <td class="number">840</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-9003" class="election_item">
+        <th class="year" data-sort="20241105">2024</th>
+        <td class="stage">General</td>
+        <td class="office">School Board Member</td>
+        <td class="division">Gwinn Area Community Schools</td>
+        <td class="results">
+          <details>
+            <summary>3 candidates ran for 2 seats</summary>
+            <table class="candidates">
+              <tbody>
+                <tr class="candidate-id-20 winner">
+                  <td class="candidate"><div class="name">Sandra Maki</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">2,310</td>
+                </tr>
+                <tr class="candidate-id-21 winner">
+                  <td class="candidate"><div class="name">David Kangas</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">2,140</td>
+                </tr>
+                <tr class="candidate-id-22">
+                  <td class="candidate"><div class="name">Paula Lahti</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">1,520</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-9004" class="election_item">
+        <th class="year" data-sort="20221108">2022</th>
+        <td class="stage">General</td>
+        <td class="office">School Board Member</td>
+        <td class="division">Negaunee Public Schools</td>
+        <td class="results">
+          <details>
+            <summary>1 candidate ran unopposed</summary>
+            <table class="candidates">
+              <tbody>
+                <tr class="candidate-id-30 winner">
+                  <td class="candidate"><div class="name">Mark Seppanen</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">3,115</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+      <tr id="contest-id-9005" class="election_item">
+        <th class="year" data-sort="20261103">2026</th>
+        <td class="stage">General</td>
+        <td class="office">City Commissioner</td>
+        <td class="division">City of Marquette</td>
+        <td class="results">
+          <details>
+            <summary>Official results</summary>
+            <table class="candidates">
+              <tbody>
+                <tr class="candidate-id-40">
+                  <td class="candidate"><div class="name">Owen Carlson</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">4,100</td>
+                </tr>
+                <tr class="candidate-id-41">
+                  <td class="candidate"><div class="name">Hannah Korhonen</div><div class="party">Nonpartisan</div></td>
+                  <td class="number">3,750</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>`;
+
+describe('mi-county-pdfs catalog and readers', () => {
+  describe('53-county catalog and Michigan 83-county partition', () => {
+    it('covers exactly 53 Michigan counties without a live results site and zero overlap with the other 30', () => {
+      expect(MI_COUNTY_PDF_CATALOG).toHaveLength(53);
+      expect(MI_RESULTS_SITE_COUNTIES).toHaveLength(30);
+
+      const pdfFips = new Set(MI_COUNTY_PDF_CATALOG.map((c) => c.countyFips));
+      const siteFips = new Set(MI_RESULTS_SITE_COUNTIES.map((c) => c.countyFips));
+      expect(pdfFips.size).toBe(53);
+      expect(siteFips.size).toBe(30);
+
+      // Zero overlap between results-site counties and PDF catalog counties.
+      for (const fips of pdfFips) {
+        expect(siteFips.has(fips), fips).toBe(false);
+      }
+
+      // Union equals all 83 Michigan county FIPS codes (26001..26165 odd).
+      const allFips = [...pdfFips, ...siteFips].sort();
+      const expected83 = Array.from(
+        { length: 83 },
+        (_, i) => `26${String(1 + i * 2).padStart(3, '0')}`,
+      );
+      expect(allFips).toEqual(expected83);
+    });
+
+    it('uses official county HTTPS URLs for every county and never cites volunteer mirrors', () => {
+      for (const entry of MI_COUNTY_PDF_CATALOG) {
+        expect(entry.clerkUrl.startsWith('https://'), entry.county).toBe(true);
+        expect(entry.clerkUrl.toLowerCase(), entry.county).not.toContain('openelections');
+        expect(entry.clerkUrl.toLowerCase(), entry.county).not.toContain('github.com');
+        for (const file of Object.values(entry.files)) {
+          expect(file.url.startsWith('https://'), `${entry.county} ${file.electionDate}`).toBe(
+            true,
+          );
+          expect(file.url.toLowerCase()).not.toContain('openelections');
+          expect(file.url.toLowerCase()).not.toContain('github.com');
+        }
+      }
+
+      // Alpena (2022, 2024, 2026), Wexford (2026), and Oceana (2026) verified official URLs.
+      const alpena = findMiCountyPdfEntry('alpena');
+      expect(alpena?.files['2022']?.url).toBe(
+        'https://www.alpenacounty.org/DocumentCenter/View/1257',
+      );
+      expect(alpena?.files['2024']?.url).toBe(
+        'https://www.alpenacounty.org/DocumentCenter/View/1795',
+      );
+      expect(alpena?.files['2026']?.url).toBe(
+        'https://www.alpenacounty.org/DocumentCenter/View/2229',
+      );
+
+      const wexford = findMiCountyPdfEntry('Wexford County');
+      expect(wexford?.files['2026']?.url).toBe(
+        'https://wexfordcounty.org/wp-content/uploads/2026/11/NOVEMBER-3-2026-OFFICIAL-RESULTS.pdf',
+      );
+
+      const oceana = findMiCountyPdfEntry('26127');
+      expect(oceana?.files['2026']?.url).toBe(
+        'https://oceana.mi.us/wp-content/uploads/2026/11/OFFICIAL-Statement-of-Votes-Cast-Nov-3-2026-Oceana-County.pdf',
+      );
+
+      // Verified open files exclude image-only scans like Iron County.
+      const verified2026 = verifiedMiCountyFiles('2026');
+      expect(verified2026.length).toBeGreaterThanOrEqual(10);
+      expect(verified2026.some((item) => item.entry.slug === 'iron')).toBe(false);
+
+      // Odd-year municipal catalog marks only Detroit official and holds the other three.
+      expect(MI_ODD_YEAR_MUNICIPAL_PDFS.filter((m) => m.official).map((m) => m.place)).toEqual([
+        'Detroit',
+      ]);
+      expect(
+        MI_ODD_YEAR_MUNICIPAL_PDFS.filter((m) => !m.official).every(
+          (m) => m.holdReason !== undefined,
+        ),
+      ).toBe(true);
+    });
+  });
+
+  describe('Alpena County Dominion Statement of Votes Cast PDF fixture', () => {
+    it('extracts wrapped table-header candidate columns from a synthetic PDF and verifies every total row', async () => {
+      const alpenaPdf = await buildTabularSovPdf([
+        [
+          'Statement of Votes Cast',
+          'OFFICIAL RESULTS - 2026 General Election',
+          'November 3, 2026',
+          'Alpena County, Michigan',
+          'Local School District Board Member for Alpena Public Schools (Vote for 3)',
+          '6 Year Term',
+          // Two-line wrapped candidate header above numeric column anchors.
+          [
+            { x: 185, text: 'Reg.' },
+            { x: 245, text: 'Times' },
+            { x: 310, text: 'Monica' },
+            { x: 395, text: 'Eric' },
+            { x: 480, text: 'Sarah' },
+            { x: 565, text: 'Daniel' },
+            { x: 645, text: 'Write-' },
+            { x: 705, text: 'Total' },
+          ],
+          [
+            { x: 36, text: 'Precinct' },
+            { x: 185, text: 'Voters' },
+            { x: 245, text: 'Counted' },
+            { x: 310, text: 'Dziesinski' },
+            { x: 395, text: 'Lawson' },
+            { x: 480, text: 'Fritz' },
+            { x: 565, text: 'Goddard' },
+            { x: 645, text: 'in' },
+            { x: 705, text: 'Votes' },
+          ],
+          [
+            { x: 36, text: 'Alpena City Pct 1' },
+            { x: 185, text: '2,100' },
+            { x: 245, text: '1,340' },
+            { x: 310, text: '720' },
+            { x: 395, text: '680' },
+            { x: 480, text: '615' },
+            { x: 565, text: '410' },
+            { x: 645, text: '15' },
+            { x: 705, text: '2,440' },
+          ],
+          [
+            { x: 36, text: 'Alpena Twp Pct 1' },
+            { x: 185, text: '1,850' },
+            { x: 245, text: '1,210' },
+            { x: 310, text: '640' },
+            { x: 395, text: '590' },
+            { x: 480, text: '530' },
+            { x: 565, text: '380' },
+            { x: 645, text: '10' },
+            { x: 705, text: '2,150' },
+          ],
+          [
+            { x: 36, text: 'Total' },
+            { x: 185, text: '3,950' },
+            { x: 245, text: '2,550' },
+            { x: 310, text: '1,360' },
+            { x: 395, text: '1,270' },
+            { x: 480, text: '1,145' },
+            { x: 565, text: '790' },
+            { x: 645, text: '25' },
+            { x: 705, text: '4,590' },
+          ],
+          'City of Alpena Council Member (Vote for 2)',
+          [
+            { x: 36, text: 'Precinct' },
+            { x: 185, text: 'Times Counted' },
+            { x: 310, text: 'Carol Shafto' },
+            { x: 430, text: 'Michael Nowak' },
+            { x: 560, text: 'Amber Hess' },
+            { x: 680, text: 'Total Votes' },
+          ],
+          [
+            { x: 36, text: 'Alpena City Pct 1' },
+            { x: 185, text: '1,340' },
+            { x: 310, text: '710' },
+            { x: 430, text: '645' },
+            { x: 560, text: '420' },
+            { x: 680, text: '1,775' },
+          ],
+          [
+            { x: 36, text: 'Alpena City Pct 2' },
+            { x: 185, text: '1,120' },
+            { x: 310, text: '580' },
+            { x: 430, text: '535' },
+            { x: 560, text: '390' },
+            { x: 680, text: '1,505' },
+          ],
+          [
+            { x: 36, text: 'Total' },
+            { x: 185, text: '2,460' },
+            { x: 310, text: '1,290' },
+            { x: 430, text: '1,180' },
+            { x: 560, text: '810' },
+            { x: 680, text: '3,280' },
+          ],
+        ],
+      ]);
+
+      const parsed = await parseMiCountyCanvassPdf(alpenaPdf, { county: 'Alpena County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(2);
+
+      const school = parsed.tallies.find((t) => t.contestName.includes('Alpena Public Schools'));
+      expect(school).toMatchObject({
+        jurisdictionText: 'Alpena County',
+        magnitude: 3,
+        writeInTotal: 25,
+        candidates: [
+          { name: 'Daniel Goddard', votes: 790, writeIn: false },
+          { name: 'Eric Lawson', votes: 1270, writeIn: false },
+          { name: 'Monica Dziesinski', votes: 1360, writeIn: false },
+          { name: 'Sarah Fritz', votes: 1145, writeIn: false },
+        ],
+      });
+
+      const city = parsed.tallies.find((t) => t.contestName.includes('City of Alpena'));
+      expect(city).toMatchObject({
+        jurisdictionText: 'Alpena County',
+        magnitude: 2,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Amber Hess', votes: 810, writeIn: false },
+          { name: 'Carol Shafto', votes: 1290, writeIn: false },
+          { name: 'Michael Nowak', votes: 1180, writeIn: false },
+        ],
+      });
+
+      // Verify Michigan contest-map resolution on the parsed Alpena contests.
+      const parseCtx: ParseContext = {
+        state: 'MI',
+        today: '2026-12-26',
+        checkedAt: '2026-12-26T00:00:00.000Z',
+        jurisdictions: [
+          {
+            key: 'census:2602370',
+            kind: 'school_district',
+            name: 'Alpena Public Schools',
+            parentKey: null,
+          },
+          { key: 'census:2601740', kind: 'city', name: 'Alpena city', parentKey: null },
+        ],
+        districts: [],
+        offices: [
+          {
+            slug: 'mi-alpena-schools-board',
+            title: 'Alpena Public Schools Board of Education',
+            districtKey: 'census:2602370',
+            officeTypeId: 'school-board',
+            jurisdictionKey: 'census:2602370',
+            placeholder: false,
+            seats: 7,
+          },
+          {
+            slug: 'mi-alpena-city-council',
+            title: 'Alpena City Council',
+            districtKey: 'census:2601740',
+            officeTypeId: 'city-council',
+            jurisdictionKey: 'census:2601740',
+            placeholder: false,
+            seats: 4,
+          },
+        ],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      };
+      const asFilingRow = (title: string): AllowedFilingRow => ({
+        name: 'Candidate',
+        first_name: null,
+        middle_name: null,
+        last_name: null,
+        suffix: null,
+        office_text: title,
+        district_text: null,
+        jurisdiction_text: 'Alpena County',
+        party: null,
+        filed_on: null,
+        status: 'filed',
+        election_date: '2026-11-03',
+        source_url: 'https://www.alpenacounty.org/DocumentCenter/View/2229',
+      });
+      expect(school).toBeDefined();
+      expect(city).toBeDefined();
+      if (school === undefined || city === undefined) return;
+      expect(resolveOffice(asFilingRow(school.contestName), parseCtx)).toBe(
+        'mi-alpena-schools-board',
+      );
+      expect(resolveOffice(asFilingRow(city.contestName), parseCtx)).toBe('mi-alpena-city-council');
+    });
+  });
+
+  describe('Wexford County Dominion SOVC fixture: multi-panel races and city vote-for hold rule', () => {
+    it('merges wide multi-panel SOVC tables and holds any city contest that prints no vote-for count', () => {
+      const wexfordLines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - 2026 General Election',
+        'November 3, 2026',
+        'Wexford County, Michigan',
+        // Wide school board contest split horizontally across two column panels
+        'Board Member School District of the City of Cadillac (Vote for 3)',
+        'Precinct\tReg. Voters\tTimes Counted\tTurnout %\tBrenda Nelson\tCraig Miller\tDiana Ross',
+        'Cadillac City Pct 1\t2,400\t1,500\t62.50%\t620\t580\t510',
+        'Clam Lake Twp Pct 1\t1,900\t1,220\t64.21%\t490\t460\t420',
+        'Total\t4,300\t2,720\t63.26%\t1,110\t1,040\t930',
+        'Page 2 of 8',
+        'Board Member School District of the City of Cadillac (Vote for 3)',
+        'Precinct\tEvan Brooks\tWrite-in\tTotal Votes',
+        'Cadillac City Pct 1\t340\t12\t2,062',
+        'Clam Lake Twp Pct 1\t290\t8\t1,668',
+        'Total\t630\t20\t3,730',
+        // City contest WITH Vote for 1 -> accepted
+        'City of Manton Mayor (Vote for 1)',
+        'Precinct\tTimes Counted\tPatricia White\tSteven Clark\tTotal Votes',
+        'Manton City\t540\t312\t218\t530',
+        'Total\t540\t312\t218\t530',
+        // City contest WITHOUT Vote for N -> MUST BE HELD!
+        'City of Cadillac City Council At-Large',
+        'Precinct\tTimes Counted\tRobert King\tLinda Hall\tMark Foster\tTotal Votes',
+        'Cadillac City Pct 1\t1,500\t740\t690\t510\t1,940',
+        'Cadillac City Pct 2\t1,300\t620\t580\t440\t1,640',
+        'Total\t2,800\t1,360\t1,270\t950\t3,580',
+      ];
+
+      const parsed = parseMiCountyCanvassLines(wexfordLines, { county: 'Wexford County' });
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'Board Member School District of the City of Cadillac',
+        'City of Manton Mayor',
+      ]);
+
+      const cadillacSchools = parsed.tallies.find((t) => t.contestName.includes('School District'));
+      expect(cadillacSchools).toMatchObject({
+        magnitude: 3,
+        writeInTotal: 20,
+        candidates: [
+          { name: 'Brenda Nelson', votes: 1110, writeIn: false },
+          { name: 'Craig Miller', votes: 1040, writeIn: false },
+          { name: 'Diana Ross', votes: 930, writeIn: false },
+          { name: 'Evan Brooks', votes: 630, writeIn: false },
+        ],
+      });
+
+      // City of Cadillac Council without Vote-For count MUST be withheld!
+      expect(parsed.withheld).toHaveLength(1);
+      expect(parsed.withheld[0]).toMatchObject({
+        contestName: 'City of Cadillac City Council At-Large',
+        verification: 'withheld_missing_vote_for',
+      });
+    });
+  });
+
+  describe('Oceana County Dominion SOVC fixture: villages, schools, and arithmetic/alignment refusal', () => {
+    it('parses valid Oceana contests and withholds corrupt columns or precinct-to-total mismatches', () => {
+      const oceanaLines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Oceana County, Michigan',
+        'Sch Bd Member for Shelby Public Schools (Vote for 3)',
+        'Precinct\tReg. Voters\tTimes Counted\tRuth Garcia\tJason Meyers\tKaren Vries\tWrite-in\tTotal Votes',
+        'Shelby Twp Pct 1\t1,600\t980\t410\t390\t360\t14\t1,174',
+        'Benona Twp Pct 1\t1,100\t720\t310\t280\t255\t6\t851',
+        'Total\t2,700\t1,700\t720\t670\t615\t20\t2,025',
+        'Village Trustee for Village of Shelby (Vote for 3)',
+        'Precinct\tTimes Counted\tCrystal Moore\tPaul Adams\tNancy Reed\tWrite-in\tTotal Votes',
+        'Shelby Village\t620\t385\t340\t315\t8\t1,048',
+        'Total\t620\t385\t340\t315\t8\t1,048',
+        // Corrupt mismatch: printed Total for Alice is 900, but precinct rows sum to 500!
+        'Hart Public School District Board Member (Vote for 2)',
+        'Precinct\tTimes Counted\tAlice Wrong\tBob Right\tTotal Votes',
+        'Hart City\t800\t300\t280\t580',
+        'Hart Twp\t600\t200\t220\t420',
+        'Total\t1,400\t900\t500\t1,400',
+        // Misaligned / dropped column in precinct row -> MUST BE WITHHELD!
+        'Walkerville Public Schools Board Member (Vote for 2)',
+        'Precinct\tTimes Counted\tHelen Cruz\tPeter Stone\tTotal Votes',
+        'Leavitt Twp\t400\t210\t190',
+        'Total\t400\t210\t190\t400',
+        // Ballot question -> skipped cleanly
+        'Oceana County Road Millage Renewal',
+        'Precinct\tTimes Counted\tYES\tNO\tTotal Votes',
+        'Hart City\t800\t490\t280\t770',
+        'Total\t800\t490\t280\t770',
+      ];
+
+      const parsed = parseMiCountyCanvassLines(oceanaLines, { county: 'Oceana County' });
+      expect(parsed.skippedBallotQuestions).toBe(1);
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'Sch Bd Member for Shelby Public Schools',
+        'Village Trustee for Village of Shelby',
+      ]);
+
+      expect(parsed.withheld).toHaveLength(2);
+      expect(parsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+        ['Hart Public School District Board Member', 'withheld_arithmetic_mismatch'],
+        ['Walkerville Public Schools Board Member', 'withheld_arithmetic_mismatch'],
+      ]);
+    });
+  });
+
+  describe('Marquette County 2022-2026 ElectionStats v1 archive', () => {
+    it('reads th.year data-sort dates, keeps 2022-2026 general school contests, excludes August primaries, and holds city contests without seat counts', () => {
+      expect(MARQUETTE_ELECTION_ARCHIVE.archiveUrl).toBe(
+        'https://electionarchive.mqtco.org/eng/contests/search/year_from:2022/year_to:2026',
+      );
+
+      // All general elections 2022-2026: August 2026 primary is excluded, Marquette city contest
+      // with no seat count is held.
+      const allGenerals = parseMarquetteArchiveHtml(MARQUETTE_V1_HTML);
+      expect(allGenerals.tallies).toHaveLength(3);
+      expect(
+        allGenerals.tallies.map((t) => [t.districtText, t.magnitude, t.electionLabel]),
+      ).toEqual([
+        ['Gwinn Area Community Schools', 2, '2024 General'],
+        ['Marquette Area Public Schools', 3, '2026 General'],
+        ['Negaunee Public Schools', 1, '2022 General'],
+      ]);
+      expect(allGenerals.withheld).toHaveLength(1);
+      expect(allGenerals.withheld[0]).toMatchObject({
+        contestName: 'City Commissioner',
+        districtText: 'City of Marquette',
+        verification: 'withheld_missing_vote_for',
+      });
+
+      // Filtering strictly to 2026-11-03 excludes 2026-08-04 primary AND 2022/2024 generals!
+      const nov2026Only = parseMarquetteArchiveHtml(MARQUETTE_V1_HTML, {
+        date: '2026-11-03',
+        excludePrimaries: false,
+      });
+      expect(nov2026Only.tallies).toHaveLength(1);
+      expect(nov2026Only.tallies[0]).toMatchObject({
+        contestName: 'School Board Member',
+        districtText: 'Marquette Area Public Schools',
+        magnitude: 3,
+        writeInTotal: 62,
+      });
+      const firstNov2026 = nov2026Only.tallies[0];
+      expect(firstNov2026).toBeDefined();
+      if (firstNov2026 === undefined) return;
+      expect(selectContestWinners(firstNov2026)).toEqual({
+        status: 'resolved',
+        seats: 3,
+        winners: [
+          { name: 'Kristen Halvorsen', partyText: 'Nonpartisan', votes: 6410, writeIn: false },
+          { name: 'James Lindstrom', partyText: 'Nonpartisan', votes: 5980, writeIn: false },
+          { name: 'Rachel Niemi', partyText: 'Nonpartisan', votes: 5420, writeIn: false },
+        ],
+      });
+    });
+  });
+
+  describe('multi-county Michigan school district aggregation', () => {
+    it('normalizes county-specific school board headings and separates full-term from partial-term seats', () => {
+      expect(
+        normalizeMiSchoolContestKey(
+          'Local School District Board Member for Alpena Public Schools (Vote for 3)',
+        ),
+      ).toBe('alpena public schools|full');
+      expect(normalizeMiSchoolContestKey('Alpena Public Schools Board Member 6 Year Term')).toBe(
+        'alpena public schools|full',
+      );
+      expect(
+        normalizeMiSchoolContestKey(
+          'Alpena Public Schools Board Member Partial Term Ending 12/31/2028',
+        ),
+      ).toBe('alpena public schools|partial');
+    });
+
+    it('holds incomplete multi-county school districts and sums all participating counties before naming winners', () => {
+      // Alpena Public Schools crosses Alpena County and Presque Isle County.
+      // Candidate Alice leads in Alpena County alone, but Bob overtakes Alice once Presque Isle
+      // County's votes are summed!
+      const alpenaParsed = parseMiCountyCanvassLines(
+        [
+          'Statement of Votes Cast',
+          'OFFICIAL RESULTS - November 3, 2026',
+          'Local School District Board Member for Alpena Public Schools (Vote for 2)',
+          'Precinct\tTimes Counted\tAlice Mercer\tBob Carter\tCarol Vance\tWrite-in\tTotal Votes',
+          'Alpena City Pct 1\t1,200\t520\t460\t390\t8\t1,378',
+          'Alpena Twp Pct 1\t1,000\t410\t380\t360\t4\t1,154',
+          'Total\t2,200\t930\t840\t750\t12\t2,532',
+        ],
+        { county: 'Alpena County' },
+      );
+      const presqueIsleParsed = parseMiCountyCanvassLines(
+        [
+          'Statement of Votes Cast',
+          'OFFICIAL RESULTS - November 3, 2026',
+          'Alpena Public Schools Board Member (Vote for 2)',
+          'Precinct\tTimes Counted\tAlice Mercer\tBob Carter\tCarol Vance\tWrite-in\tTotal Votes',
+          'Krakow Twp\t420\t90\t220\t260\t3\t573',
+          'Presque Isle Twp\t510\t110\t250\t280\t2\t642',
+          'Total\t930\t200\t470\t540\t5\t1,215',
+        ],
+        { county: 'Presque Isle County' },
+      );
+
+      const alpenaTally = alpenaParsed.tallies[0];
+      const presqueTally = presqueIsleParsed.tallies[0];
+      expect(alpenaTally).toBeDefined();
+      expect(presqueTally).toBeDefined();
+      if (alpenaTally === undefined || presqueTally === undefined) return;
+      const contestKey = normalizeMiSchoolContestKey(alpenaTally.contestName);
+      expect(contestKey).toBe(normalizeMiSchoolContestKey(presqueTally.contestName));
+
+      const agg = new MiMultiCountySchoolAggregator();
+      agg.registerDistrict({
+        contestKey,
+        districtName: 'Alpena Public Schools',
+        electionDate: '2026-11-03',
+        expectedCounties: ['Alpena County', 'Presque Isle County'],
+      });
+
+      // Only Alpena reported -> MUST BE HELD pending Presque Isle County!
+      agg.addCountyTally({
+        electionDate: '2026-11-03',
+        contestKey,
+        county: 'Alpena County',
+        tally: alpenaTally,
+      });
+      expect(agg.resolve('2026-11-03', contestKey)).toEqual({
+        status: 'pending_counties',
+        contestKey,
+        electionDate: '2026-11-03',
+        reportedCounties: ['Alpena County'],
+        missingCounties: ['Presque Isle County'],
+      });
+      expect(agg.completedTallies()).toEqual([]);
+
+      // Now Presque Isle reports -> combined totals: Bob 1310, Carol 1290, Alice 1130 (Alice loses!).
+      agg.addCountyTally({
+        electionDate: '2026-11-03',
+        contestKey,
+        county: 'Presque Isle County',
+        tally: presqueTally,
+      });
+      const resolved = agg.resolve('2026-11-03', contestKey);
+      expect(resolved.status).toBe('complete');
+      if (resolved.status === 'complete') {
+        expect(resolved.tally.writeInTotal).toBe(17);
+        expect(resolved.winnerSelection).toEqual({
+          status: 'resolved',
+          seats: 2,
+          winners: [
+            { name: 'Bob Carter', partyText: null, votes: 1310, writeIn: false },
+            { name: 'Carol Vance', partyText: null, votes: 1290, writeIn: false },
+          ],
+        });
+      }
+      expect(agg.completedTallies()).toHaveLength(1);
+    });
+
+    it('holds exact boundary ties instead of arbitrarily picking a winner', () => {
+      const tied = selectContestWinners({
+        contestName: 'Fixture School Board',
+        jurisdictionText: 'Alpena County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Candidate A', partyText: null, votes: 500, writeIn: false },
+          { name: 'Candidate B', partyText: null, votes: 500, writeIn: false },
+        ],
+        writeInTotal: 0,
+      });
+      expect(tied).toEqual({
+        status: 'held_boundary_tie',
+        seats: 1,
+        winners: [],
+      });
+    });
+  });
+});

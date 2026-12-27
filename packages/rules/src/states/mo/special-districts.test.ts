@@ -36,6 +36,7 @@ import {
   MO_DISTRICT_HOSPITAL,
   MO_DISTRICT_NONPARTISAN,
   MO_DISTRICT_YEARS_UNSTATED,
+  MO_KC_MAIN_STREET_RAIL_TDD,
   aprilElectionDay,
   moSpecialDistrictsPart,
 } from './special-districts.ts';
@@ -231,6 +232,30 @@ describe('MO special-district rules', () => {
     );
     expect(track2027?.whereToFile?.value).toContain('headquarters of the fire protection district');
     expect(track2027?.whereToFile?.citation.citation).toBe('RSMo 321.130, 321.210');
+  });
+
+  it('Kansas City Main Street Rail TDD opens Dec 15, closes Jan 5 at 5 p.m., carries the $5 statutory fee, and files at KCEB', () => {
+    const railBoard: OfficeRef = {
+      ...WATER,
+      jurisdictionKey: MO_KC_MAIN_STREET_RAIL_TDD,
+      templateKey: 'kansas-city-main-street-rail-tdd-directors',
+      officeTypeId: 'special-district-other',
+      termYears: 3,
+    };
+    expect(rules.contests({ office: railBoard, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-06',
+    ]);
+    const [track2027] = rules.filingTracks({ office: railBoard, contest: april('2027-04-06') });
+    expect(track2027?.opensOn?.value).toBe('2026-12-15');
+    expect(track2027?.closesOn.value).toBe('2027-01-05');
+    expect(track2027?.closesTime?.value).toBe('17:00');
+    expect(track2027?.fee?.value).toEqual({ kind: 'fixed', cents: 500 });
+    expect(track2027?.fee?.citation.citation).toBe('RSMo 238.220');
+    expect(track2027?.whereToFile?.value).toContain('Kansas City Board of Election Commissioners');
+    expect(track2027?.whereToFile?.value).toContain('December 31');
+    expect(track2027?.whereToFile?.citation.sourceUrl).toBe(
+      'https://kceb.org/tdd-candidate-filing/',
+    );
   });
 
   it('no track for a contest that is not the April election', () => {

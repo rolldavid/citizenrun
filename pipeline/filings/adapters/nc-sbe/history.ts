@@ -3,6 +3,7 @@
 // The files before 2022 have the earlier layout, without `email`. Each file holds candidates' contact
 // data (D-084): it is downloaded straight into raw/filings/, never through the fetch cache, and the
 // parts are combined into one body by copying their bytes; `parse` reads allow-listed columns only.
+import { parse as parseCsv } from 'csv-parse/sync';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { appendAll } from '../../../lib/arrays.ts';
@@ -28,6 +29,150 @@ export const NC_HISTORY_SOURCE_ID = 'nc-sbe-history';
 export const NC_HISTORY_YEARS: readonly number[] = Object.freeze([
   2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025,
 ]);
+
+/** The candidate listing years used to verify local office term lengths (2020 through 2026). */
+export const NC_TERM_HISTORY_YEARS: readonly number[] = Object.freeze([
+  2020, 2021, 2022, 2023, 2024, 2025, 2026,
+]);
+
+/** Contest-level term metadata read strictly from non-personal columns of an NC SBE candidate file. */
+export type NcContestTermRow = {
+  readonly year: number;
+  readonly electionDate: string;
+  readonly countyName: string;
+  readonly contestName: string;
+  readonly isUnexpired: boolean;
+  readonly hasPrimary: boolean | null;
+  readonly isPartisan: boolean | null;
+  readonly voteFor: number | null;
+  readonly termYears: number;
+  readonly sourceUrl: string;
+};
+
+const US_DATE_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/u;
+const WHOLE_NUMBER_RE = /^[1-9]\d*$/u;
+const UNEXPIRED_CONTEST_RE = /\b(?:UNEXPIRED|UNEX|SHORT TERM|VACANCY)\b/iu;
+
+function parseUsIsoDate(value: string): string | null {
+  const m = US_DATE_RE.exec(value.trim());
+  if (m === null) return null;
+  const [, mm = '', dd = '', yyyy = ''] = m;
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function parseBoolFlag(value: string): boolean | null {
+  const upper = value.trim().toUpperCase();
+  if (upper === 'TRUE') return true;
+  if (upper === 'FALSE') return false;
+  return null;
+}
+
+/**
+ * Pure: extracts deduplicated contest-level term rows from one NC SBE Candidate_Listing CSV.
+ * Reads only allow-listed contest metadata columns (`election_dt`, `county_name`, `contest_name`,
+ * `is_unexpired`, `has_primary`, `is_partisan`, `vote_for`, `term`); candidate names and contact
+ * columns are never read.
+ */
+export function parseNcContestTermsText(input: string, sourceUrl: string): NcContestTermRow[] {
+  let text = input;
+  if (text.startsWith('\uFEFF')) {
+    text = text.slice(1);
+  }
+  if (text.trimStart().startsWith('<')) {
+    throw new FilingFormatError('the body is not a CSV file');
+  }
+  let records: string[][];
+  try {
+    records = parseCsv(text, {
+      relax_column_count: true,
+      relax_quotes: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+  } catch {
+    throw new FilingFormatError('the body is not a CSV file');
+  }
+  const [header, ...data] = records;
+  const layout = [NC_COLUMNS, NC_COLUMNS_BEFORE_2022].find(
+    (columns) =>
+      header !== undefined &&
+      header.length === columns.length &&
+      header.every((column, index) => column.trim() === columns[index]),
+  );
+  if (layout === undefined) {
+    throw new FilingFormatError('the header is not the layout of the candidate file');
+  }
+  const idx = {
+    electionDate: layout.indexOf('election_dt'),
+    county: layout.indexOf('county_name'),
+    contest: layout.indexOf('contest_name'),
+    unexpired: layout.indexOf('is_unexpired'),
+    hasPrimary: layout.indexOf('has_primary'),
+    partisan: layout.indexOf('is_partisan'),
+    voteFor: layout.indexOf('vote_for'),
+    term: layout.indexOf('term'),
+  };
+  const seen = new Set<string>();
+  const rows: NcContestTermRow[] = [];
+  for (const record of data) {
+    if (record.length !== layout.length) continue;
+    const electionDate = parseUsIsoDate(record[idx.electionDate] ?? '');
+    const contestName = (record[idx.contest] ?? '').trim();
+    const termRaw = (record[idx.term] ?? '').trim();
+    if (electionDate === null || contestName === '' || !WHOLE_NUMBER_RE.test(termRaw)) continue;
+    const countyName = (record[idx.county] ?? '').trim();
+    const termYears = Number(termRaw);
+    const isUnexpired =
+      parseBoolFlag(record[idx.unexpired] ?? '') === true || UNEXPIRED_CONTEST_RE.test(contestName);
+    const hasPrimary = parseBoolFlag(record[idx.hasPrimary] ?? '');
+    const isPartisan = parseBoolFlag(record[idx.partisan] ?? '');
+    const vfRaw = (record[idx.voteFor] ?? '').trim();
+    const voteFor = WHOLE_NUMBER_RE.test(vfRaw) ? Number(vfRaw) : null;
+    const key = [
+      electionDate,
+      countyName,
+      contestName,
+      String(isUnexpired),
+      String(hasPrimary),
+      String(isPartisan),
+      String(voteFor),
+      String(termYears),
+    ].join('\0');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({
+      year: Number(electionDate.slice(0, 4)),
+      electionDate,
+      countyName,
+      contestName,
+      isUnexpired,
+      hasPrimary,
+      isPartisan,
+      voteFor,
+      termYears,
+      sourceUrl,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Pure: extracts deduplicated contest-level term rows from a combined multi-year NC SBE history
+ * body produced by `combineNcHistoryParts`.
+ */
+export function extractNcContestTerms(raw: Uint8Array): NcContestTermRow[] {
+  const parts = splitParts(new TextDecoder('utf-8').decode(raw));
+  if (parts.length === 0) {
+    throw new FilingFormatError('the body holds no candidate file');
+  }
+  const rows: NcContestTermRow[] = [];
+  for (const part of parts) {
+    if (!LIST_URL.test(part.url)) {
+      throw new FilingFormatError('a part is not a candidate file of the State Board');
+    }
+    appendAll(rows, parseNcContestTermsText(part.text, part.url));
+  }
+  return rows;
+}
 
 /** The marker line that opens each file in the combined body, followed by the file's URL. */
 const PART_MARKER = '#nc-sbe-history ';

@@ -59,6 +59,111 @@ const WHERE_TO_FILE = cite(
 
 const yearOf = (date: IsoDate): number => Number(date.slice(0, 4));
 
+function mod(a: number, n: number): number {
+  return ((a % n) + n) % n;
+}
+
+type SeatCycle = { readonly first: number; readonly every: number };
+export type DeSchoolKeySchedule = {
+  readonly cycles: readonly SeatCycle[];
+  /** Unexpired-term / short-term election years scheduled outside the regular 4-year cycle. */
+  readonly extraYears?: readonly number[];
+};
+
+const every4 = (...firsts: number[]): DeSchoolKeySchedule => ({
+  cycles: firsts.map((first) => ({ first, every: 4 })),
+});
+
+const every4WithExtra = (first: number, extraYears: readonly number[]): DeSchoolKeySchedule => ({
+  cycles: [{ first, every: 4 }],
+  extraYears,
+});
+
+/**
+ * Per-seat statutory election schedules for Delaware's nominating-district and representative-district
+ * school board seats, from the Delaware Department of Elections School Board Election Office
+ * Schedule (`https://elections.delaware.gov/school/schedule.html`, updated November 16, 2026) and
+ * 2027 filed-candidate seat list (`sb_fcddt_2027.html`).
+ *
+ * Covers the 41 district-based seats across Brandywine (7), Christina (7), Colonial (7), Red Clay
+ * Consolidated (7), Cape Henlopen (4), Milford (4), and Indian River (5 dual-member districts = 10
+ * seats; total 46 seats including Indian River's second seat per district). The 9 five-member
+ * general-law at-large boards (45 seats) and the 3-seat at-large sections of Cape Henlopen and
+ * Milford (6 seats) carry their exact stagger groups directly in `data/templates/de/schools.yaml`
+ * (46 + 45 + 6 = 97 seats total).
+ */
+export const DE_SCHOOL_KEY_SCHEDULES: Readonly<Record<string, DeSchoolKeySchedule>> = {
+  // Brandywine School District (7 nominating districts A-G; 14 Del. C. § 1066A)
+  'brandywine-school-board-district-a': every4(2027),
+  'brandywine-school-board-district-b': every4(2029),
+  'brandywine-school-board-district-c': every4(2027),
+  'brandywine-school-board-district-d': every4(2026),
+  'brandywine-school-board-district-e': every4(2029),
+  'brandywine-school-board-district-f': every4(2026),
+  'brandywine-school-board-district-g': every4(2028),
+
+  // Christina School District (7 nominating districts A-G; 14 Del. C. § 1066A)
+  // District A held a 3-year short-term election in May 2026 (expires June 30, 2029).
+  'christina-school-board-district-a': every4WithExtra(2029, [2026]),
+  'christina-school-board-district-b': every4(2026),
+  'christina-school-board-district-c': every4(2027),
+  'christina-school-board-district-d': every4(2028),
+  'christina-school-board-district-e': every4(2027),
+  'christina-school-board-district-f': every4(2026),
+  'christina-school-board-district-g': every4(2026),
+
+  // Colonial School District (7 nominating districts A-G; 14 Del. C. § 1066A)
+  // District G held a 2-year short-term election in May 2026 (expires June 30, 2028).
+  'colonial-school-board-district-a': every4(2027),
+  'colonial-school-board-district-b': every4(2029),
+  'colonial-school-board-district-c': every4(2027),
+  'colonial-school-board-district-d': every4(2029),
+  'colonial-school-board-district-e': every4(2026),
+  'colonial-school-board-district-f': every4(2026),
+  'colonial-school-board-district-g': every4WithExtra(2028, [2026]),
+
+  // Red Clay Consolidated School District (7 nominating districts A-G; 14 Del. C. § 1066A)
+  // District B has an unexpired-term election in May 2027 (expires June 30, 2029; YES*).
+  'red-clay-consolidated-school-board-district-a': every4(2027),
+  'red-clay-consolidated-school-board-district-b': every4WithExtra(2029, [2027]),
+  'red-clay-consolidated-school-board-district-c': every4(2026),
+  'red-clay-consolidated-school-board-district-d': every4(2027),
+  'red-clay-consolidated-school-board-district-e': every4(2028),
+  'red-clay-consolidated-school-board-district-f': every4(2026),
+  'red-clay-consolidated-school-board-district-g': every4(2029),
+
+  // Cape Henlopen School District (4 nominating areas A-D + 3 at-large; 14 Del. C. § 1069)
+  'cape-henlopen-school-board-district-a': every4(2027),
+  'cape-henlopen-school-board-district-b': every4(2029),
+  'cape-henlopen-school-board-district-c': every4(2028),
+  'cape-henlopen-school-board-district-d': every4(2026),
+
+  // Milford School District (4 nominating areas A-D + 3 at-large; 14 Del. C. § 1070)
+  'milford-school-board-district-a': every4(2027),
+  'milford-school-board-district-b': every4(2028),
+  'milford-school-board-district-c': every4(2026),
+  'milford-school-board-district-d': every4(2026),
+
+  // Indian River School District (5 representative districts × 2 members; 14 Del. C. § 1068)
+  // District 1 has an unexpired-term seat in May 2027 plus both regular seats in 2029/2033.
+  'indian-river-school-board-district-1': every4WithExtra(2029, [2027]),
+  'indian-river-school-board-district-2': every4(2027, 2029),
+  'indian-river-school-board-district-3': every4(2027, 2028),
+  'indian-river-school-board-district-4': every4(2028, 2029),
+  'indian-river-school-board-district-5': every4(2028),
+};
+
+function isScheduledForKey(templateKey: string, year: number): boolean {
+  const entry = DE_SCHOOL_KEY_SCHEDULES[templateKey];
+  if (entry === undefined) {
+    return true;
+  }
+  if (entry.extraYears?.includes(year) === true) {
+    return true;
+  }
+  return entry.cycles.some((c) => mod(year - c.first, c.every) === 0);
+}
+
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
@@ -70,8 +175,11 @@ function assertServed(year: number): void {
 }
 
 /** § 1072(c): the second Tuesday of May; § 1083(a): the highest vote elects. */
-function boardContests(year: number): readonly ContestOut[] {
+function boardContests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
+  if (!isScheduledForKey(office.templateKey, year)) {
+    return [];
+  }
   return [
     {
       date: nthWeekdayOfMonth(year, 5, TUESDAY, 2),
@@ -185,7 +293,7 @@ function contests(input: {
   readonly year: number;
 }): readonly ContestOut[] {
   if (input.office.schedule === DE_SCHOOL_BOARD) {
-    return boardContests(input.year);
+    return boardContests(input.office, input.year);
   }
   throw new RangeError(`${STATE} schools: unknown schedule ${input.office.schedule}`);
 }

@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { loadUnopposedRules } from '../../lib/data-files.ts';
 import {
   containsPii,
   deriveUnopposedBySetSubtraction,
@@ -9,6 +13,8 @@ import {
   parseFlUnopposedCsv,
   parseLaUnopposedCsv,
   parseSanDiegoUnopposedCsv,
+  parseSloSufficientCandidatesNotice,
+  resolveUnopposedRule,
   scrubPiiText,
   stripPiiRecord,
 } from './unopposed-winners.ts';
@@ -141,6 +147,142 @@ describe('Path A — Explicit Source Status Flag', () => {
       'elena.ramirez@example.test',
       '10948273',
     ]);
+  });
+
+  it('parses real CFMR009 clerk PDF layout for San Joaquin, Tehama, and San Luis Obispo while stripping all PII', () => {
+    const sjFixture = [
+      'November 3 2026 General Election - 11/3/2026',
+      'Contests: 2519 to 7753 -',
+      'Candidate List',
+      'Qualified Candidates Only',
+      'All Qualified Dates',
+      'Contest',
+      'San Joaquin Delta CCD Trustee Area 3 On Ballot: No2533 Vote For: 1',
+      'JANET RIVERAQualified 1 Candidate Stmt Filed? Yes - 7/31/2026',
+      'Delta College Trustee',
+      'Res: 1200 Maple St, Stockton CA 95202 Mail: PO Box 44 Main: (209) 555-0199',
+      'Email: jrivera@example.test',
+      'example.orgWebsite:',
+      'San Joaquin Delta CCD Trustee Area 4 On Ballot: Yes2534 Vote For: 1',
+      'CHARLES R. JENNINGSQualified 1 Candidate Stmt Filed? No',
+      'TONY SHAHQualified 2 Candidate Stmt Filed? Yes - 7/15/2026',
+      'Lockeford Community Services District On Ballot: No4100 Vote For: 3',
+      'CARLOS MENDEZQualified 1 Candidate Stmt Filed? No',
+      'Res: Do Not Release Res Addr Mail: Do Not Release Mail Addr',
+    ].join('\n');
+
+    const sj = parseCaCfmr009Report(sjFixture, {
+      jurisdiction: 'San Joaquin County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.sjgov.org/cfmr009.pdf',
+    });
+
+    expect(sj.strippedPiiCount).toBeGreaterThanOrEqual(4);
+    expect(sj.winners.map((w) => [w.officeTitle, w.seat, w.candidateName, w.magnitude])).toEqual([
+      ['San Joaquin Delta CCD Trustee Area 3', 'Trustee Area 3', 'JANET RIVERA', 1],
+      ['Lockeford Community Services District', null, 'CARLOS MENDEZ', 3],
+    ]);
+    expect(sj.vacancies).toHaveLength(1);
+    expect(sj.vacancies[0]).toMatchObject({
+      officeTitle: 'Lockeford Community Services District',
+      magnitude: 3,
+      qualifiedCount: 1,
+      unfilledSeats: 2,
+      reason: 'underfilled_unopposed',
+    });
+    assertZeroPiiOutput(sj, [
+      '1200 Maple St',
+      'PO Box 44',
+      '(209) 555-0199',
+      'jrivera@example.test',
+      'example.org',
+    ]);
+
+    const tehamaFixture = [
+      'November 3 2026 General Election - 11/3/2026',
+      'Contest',
+      'Antelope School District Governing Board Member On Ballot: No3010 Vote For: 3',
+      'MARIA TORRESQualified 1 Candidate Stmt Filed? No',
+      'KEVIN BROOKSQualified 2 Candidate Stmt Filed? No',
+      'Email: kbrooks@example.test',
+      'Corning Union Elementary Governing Board Member On Ballot: No3020 Vote For: 3',
+      'ONE FILERQualified 1 Candidate Stmt Filed? No',
+      'TWO FILERQualified 2 Candidate Stmt Filed? No',
+      'THREE FILERQualified 3 Candidate Stmt Filed? No',
+      'FOUR FILERQualified 4 Candidate Stmt Filed? No',
+    ].join('\n');
+
+    const tehama = parseCaCfmr009Report(tehamaFixture, {
+      jurisdiction: 'Tehama County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.tehama.gov/cfmr009.pdf',
+    });
+    expect(tehama.winners.map((w) => w.candidateName)).toEqual(['MARIA TORRES', 'KEVIN BROOKS']);
+    expect(tehama.rejected).toHaveLength(1);
+    expect(tehama.rejected[0]?.reason).toBe('contested_exceeds_magnitude');
+    assertZeroPiiOutput(tehama, ['kbrooks@example.test']);
+
+    const slo2024Fixture = [
+      'November 5 2024 General Election - 11/5/2024',
+      'Contest',
+      'San Luis Obispo County Board of Education GOVERNING BOARD MEMBER TA1 On Ballot: No3611 Vote For: 1',
+      'Diane A WardQualified 1 Candidate Stmt Filed? No',
+      'Res: Not Authorized to Release Mail: PO Box 3242',
+      'Paso Robles CA 93447',
+      'Email: dward@example.test',
+    ].join('\n');
+
+    const slo2024 = parseCaCfmr009Report(slo2024Fixture, {
+      jurisdiction: 'San Luis Obispo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://www.slocounty.ca.gov/cfmr009-2024.pdf',
+    });
+    expect(slo2024.winners).toHaveLength(1);
+    expect(slo2024.winners[0]).toMatchObject({
+      candidateName: 'Diane A Ward',
+      seat: 'Trustee Area 1',
+      statusFlag: 'On Ballot: No',
+    });
+    assertZeroPiiOutput(slo2024, ['PO Box 3242', 'Paso Robles CA 93447', 'dward@example.test']);
+  });
+
+  it('parses San Luis Obispo Elections Code 10515 notice (sufficient candidates vs unfilled vacancies)', () => {
+    const sloNotice = [
+      'COUNTY OF SAN LUIS OBISPO',
+      'OFFICES WITH SUFFICIENT CANDIDATES - For the following office(s), the number of qualified',
+      'candidates does not exceed the number of positions to be filled:',
+      'COMMUNITY SERVICES DISTRICTS',
+      'HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR – MICHAEL CAMOU, BILL BARKER,',
+      'JR.',
+      'SCHOOL DISTRICTS',
+      'SAN LUIS OBISPO COUNTY BOARD OF EDUCATION, GOVERNING BOARD MEMBER – TRUSTEE AREA 2',
+      '– KATHRYN MADONNA',
+      'OFFICES WITH NO CANDIDATE OR AN INSUFFICIENT NUMBER OF CANDIDATES',
+      'COMMUNITY SERVICES DISTRICTS',
+      'AVILA BEACH COMMUNITY SERVICES DISTRICT DIRECTOR – NO CANDIDATES FILED / 3 REMAINING',
+      'OFFICES OPEN',
+    ].join('\n');
+
+    const parsed = parseSloSufficientCandidatesNotice(sloNotice, {
+      jurisdiction: 'San Luis Obispo County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.slocounty.ca.gov/slo-2026.pdf',
+    });
+    expect(parsed.winners.map((w) => [w.officeTitle, w.seat, w.candidateName])).toEqual([
+      ['HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR', null, 'MICHAEL CAMOU'],
+      ['HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR', null, 'BILL BARKER, JR.'],
+      [
+        'SAN LUIS OBISPO COUNTY BOARD OF EDUCATION, GOVERNING BOARD MEMBER – TRUSTEE AREA 2',
+        'TRUSTEE AREA 2',
+        'KATHRYN MADONNA',
+      ],
+    ]);
+    expect(parsed.vacancies).toHaveLength(1);
+    expect(parsed.vacancies[0]).toMatchObject({
+      officeTitle: 'AVILA BEACH COMMUNITY SERVICES DISTRICT DIRECTOR',
+      unfilledSeats: 3,
+      reason: 'no_qualified_candidates',
+    });
   });
 
   it('parses CA CFMR009 CSV export while stripping PII columns', () => {
@@ -600,5 +742,151 @@ describe('Path C — Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Form
     });
     expect(result.winners).toEqual([]);
     expect(result.vacancies).toEqual([]);
+  });
+
+  it('parses the real Pinal County AZ Resolution 082626-ED-01 (Aug 26, 2026) with 77 winners across 37 bodies, 9 vacancies, and zero PII', () => {
+    const fixturePath = join(
+      dirname(fileURLToPath(import.meta.url)),
+      '__fixtures__',
+      'pinal-2026-08-26-ed01.txt',
+    );
+    const raw = readFileSync(fixturePath, 'utf8');
+    const result = parseCancellationNotice('az-cancellation', raw, {
+      sourceUrl:
+        'https://public.destinyhosted.com/pinaldocs/2026/BOS/20260826_233/2300_RESOLUTION%20NO%20082626-ED-01.pdf',
+    });
+
+    expect(result.winners).toHaveLength(77);
+    expect(new Set(result.winners.map((w) => w.jurisdiction)).size).toBe(37);
+    expect(result.vacancies).toHaveLength(9);
+    expect(result.rejected).toEqual([]);
+    expect(result.strippedPiiCount).toBeGreaterThanOrEqual(1);
+    expect(result.winners.every((w) => w.county === 'Pinal County')).toBe(true);
+    expect(result.winners.every((w) => w.electionDate === '2026-11-03')).toBe(true);
+    expect(result.winners.every((w) => w.holder !== null)).toBe(true);
+
+    // Page headers must never become district names, and chairman/clerk signatures must never seat.
+    expect(result.winners.some((w) => /RESOLUTION NO/i.test(w.jurisdiction ?? ''))).toBe(false);
+    expect(
+      result.winners.some((w) => /Jeffrey McClure|Natasha Kennedy/i.test(w.candidateName)),
+    ).toBe(false);
+
+    // Multi-page district continuation preserves the district across page breaks.
+    const jayson = result.winners.find((w) => w.candidateName === 'Jayson Hunt');
+    expect(jayson).toMatchObject({
+      jurisdiction: 'EAST VALLEY INSTITUTE OF TECHNOLOGY',
+      seat: 'District 9',
+      termYears: 4,
+      districtCategory: 'school',
+    });
+    const bernardo = result.winners.find((w) => w.candidateName === 'Bernardo Vargas');
+    expect(bernardo).toMatchObject({
+      jurisdiction: 'VIILLA GRANDE DOMESTIC WATER IMPROVEMENT DISTRICT',
+      districtCategory: 'water',
+    });
+    const monica = result.winners.find((w) => w.candidateName === 'Monica Denogean');
+    expect(monica).toMatchObject({
+      jurisdiction: 'SUPERIOR UNIFIED SCHOOL DISTRICT #22',
+      districtCategory: 'school',
+    });
+    // Seat labels are separated from candidate names.
+    const linda = result.winners.find((w) => w.candidateName === 'Linda Good');
+    expect(linda).toMatchObject({
+      jurisdiction: 'CENTRAL ARIZONA VALLEY INSTITUTE OF TECHNOLOGY',
+      seat: 'Casa Grande Union High School District Seat',
+    });
+
+    assertZeroPiiOutput(result, ['PO Box 827']);
+  });
+});
+
+describe('State rule table resolution and municipal Class C write-in hold', () => {
+  it('holds sole municipal/town candidates until canvass in Class C states without copying party or county rules', async () => {
+    const rules = await loadUnopposedRules();
+
+    // Split states: party/county rule must NEVER leak onto municipal/town offices.
+    expect(
+      resolveUnopposedRule(rules, { state: 'NC', officeTypeId: 'city-council' }),
+    ).toMatchObject({ ruleClass: 'C', policy: 'writein_can_beat' });
+    expect(
+      resolveUnopposedRule(rules, { state: 'NC', officeTypeId: 'county-commission' }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+
+    expect(
+      resolveUnopposedRule(rules, { state: 'NY', officeTypeId: 'city-council' }),
+    ).toMatchObject({ ruleClass: 'C', policy: 'writein_can_beat' });
+    expect(
+      resolveUnopposedRule(rules, { state: 'NY', officeTypeId: 'party-committee' }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_declared' });
+
+    for (const state of [
+      'MN',
+      'ME',
+      'KS',
+      'MD',
+      'VA',
+      'ND',
+      'SC',
+      'IA',
+      'MA',
+      'RI',
+      'NH',
+      'DC',
+      'OR',
+      'WY',
+      'VT',
+    ]) {
+      const townRule = resolveUnopposedRule(rules, { state, officeTypeId: 'city-council' });
+      expect(townRule.ruleClass).toBe('C');
+      expect(townRule.policy).toBe('writein_can_beat');
+    }
+
+    // Arkansas: county clerk / city council off-ballot Class A; mayor / circuit clerk stays on ballot Class B.
+    expect(
+      resolveUnopposedRule(rules, { state: 'AR', officeTypeId: 'county-clerk' }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_declared' });
+    expect(
+      resolveUnopposedRule(rules, { state: 'AR', officeTypeId: 'city-council' }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_declared' });
+    expect(resolveUnopposedRule(rules, { state: 'AR', officeTypeId: 'mayor' })).toMatchObject({
+      ruleClass: 'B',
+      policy: 'on_ballot',
+    });
+
+    // California: school boards seated off-ballot without supervisors order; special districts require order.
+    expect(
+      resolveUnopposedRule(rules, { state: 'CA', officeTypeId: 'school-board' }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_declared' });
+    expect(
+      resolveUnopposedRule(rules, { state: 'CA', officeTypeId: 'water-district-board' }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_if_local_vote' });
+
+    // Set subtraction hard-blocks a Class C municipal contest using the resolved policy.
+    const ncTownPolicy = resolveUnopposedRule(rules, {
+      state: 'NC',
+      officeTypeId: 'city-council',
+    }).policy;
+    const blocked = deriveUnopposedBySetSubtraction({
+      state: 'NC',
+      policy: ncTownPolicy,
+      snapshotDate: '2026-09-01',
+      finalDeadlineDate: '2026-08-15',
+      electionDate: '2026-11-03',
+      sourceUrl:
+        'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv',
+      filers: [
+        {
+          contestKey: 'nc-town-council-seat-1',
+          officeTitle: 'Town Council, Seat 1',
+          jurisdiction: 'Bakersville',
+          magnitude: 1,
+          candidateName: 'Morgan Ellis',
+          status: 'Qualified',
+        },
+      ],
+      contestedBallotKeys: [],
+    });
+    expect(blocked.winners).toEqual([]);
+    expect(blocked.rejected[0]?.reason).toBe('policy_blocked_writein_can_beat');
   });
 });

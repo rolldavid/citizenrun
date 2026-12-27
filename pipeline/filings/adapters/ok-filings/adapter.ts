@@ -10,6 +10,10 @@
 //   without a ballot when active filers do not exceed the contest's seat count (`office_code`
 //   such as `3P` = 3 seats for `BOT1B`), separating currently seated officials from future-seated
 //   winners.
+//
+// Before this source is scheduled: it lists only the filings of its last days, so no read of it proves
+// who has left (ROLLING_SOURCES in state-files.ts). A filing it gave once never expires here, and its
+// candidate is shown as running until the election is over, a result comes in or another list says more.
 import { inflateRawSync } from 'node:zlib';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { addDays, toDayNumber } from '@citizenrun/rules';
@@ -168,7 +172,12 @@ const LOCAL_SIGNATURE = 0x04034b50;
 const SLASH_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s|$)/u;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T|\s|$)/u;
 const MULTI_SEAT_CODE = /^0?([1-9])P$/iu;
-const UNEXPIRED_SUFFIX = /\s*\(Unexpired\)/giu;
+const UNEXPIRED_SUFFIX =
+  /\s*(?:\(\s*unexpired(?:\s+term)?\s*\)|[-–—]\s*unexpired(?:\s+term)?|\bunexpired(?:\s+term)?\b)\s*/giu;
+const SCHOOL_SEAT_NUMBER =
+  /(?:office|seat|position|pos\.?|district|dist\.?|post)\s*(?:no\.?\s*|#\s*)?0?([1-9]\d?)\b/iu;
+const NUMERIC_OFFICE_CODE = /^0?([1-9]\d?)$/u;
+const SCHOOL_OFFICE_TYPES: ReadonlySet<string> = new Set(['SBI', 'SBD', 'TBD']);
 const DISQUALIFIED_REASON = /\b(?:disqualif|stricken|ineligib|invalid|objection\s+sustained)\b/iu;
 
 function byteOrder(a: string, b: string): number {
@@ -462,6 +471,7 @@ export type OkNormalizedRecord = {
   readonly removalDate: string | null;
   readonly removalReason: string;
   readonly candidateName: string;
+  readonly lastName: string;
   readonly sourceUrl: string;
 };
 
@@ -518,10 +528,11 @@ function parseAllowListedRows(raw: Uint8Array): {
     const filingDate = parseOkFilingDate(clean(row[COL.filingDate]));
     const removalRaw = clean(row[COL.removalDate]);
     const removalDate = removalRaw === '' ? null : parseOkFilingDate(removalRaw);
+    const lastName = clean(row[COL.lastName]);
     const candidateName = joinedCandidateName(
       clean(row[COL.firstName]),
       clean(row[COL.middleName]),
-      clean(row[COL.lastName]),
+      lastName,
       clean(row[COL.suffix]),
     );
     const entityName = clean(row[COL.entityName]);
@@ -550,6 +561,7 @@ function parseAllowListedRows(raw: Uint8Array): {
       removalDate,
       removalReason: clean(row[COL.removalReason]),
       candidateName,
+      lastName,
       sourceUrl: clean(row[COL.url]) || OK_FILINGS_EXTRACT_URL,
     });
   }
@@ -639,6 +651,7 @@ export function parseOkFilings(raw: Uint8Array, parse: ParseContext): ParseResul
 
 /** One unopposed Oklahoma local official elected without a ballot. */
 export type OkUnopposedOfficial = {
+  readonly filingCounty: string;
   readonly entityName: string;
   readonly officeType: string;
   readonly officeLabel: string;
@@ -653,46 +666,172 @@ export type OkUnopposedOfficial = {
   readonly expectedSeatingDate: string;
 };
 
+/** Prior sole filer held because another person filed for the unexpired remainder of the same term. */
+export type OkHeldReplacedOfficial = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly officeType: string;
+  readonly officeLabel: string;
+  readonly officeDescription: string;
+  readonly officeCode: string;
+  readonly priorCandidateName: string;
+  readonly priorFilingDate: string;
+  readonly unexpiredFilingDate: string;
+  readonly unexpiredFilers: readonly string[];
+  readonly reason: 'unexpired_term_replacement_filed';
+};
+
+/** Chair with an active upcoming filing for the unexpired remainder of a running term by a different person. */
+export type OkReplacedChair = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly officeType: string;
+  readonly officeDescription: string;
+  readonly officeCode: string;
+  readonly priorFilingDate: string | null;
+  readonly priorFilersCount: number;
+  readonly unexpiredFilingDate: string;
+  readonly unexpiredFilers: readonly string[];
+};
+
 /** Summary of unopposed vs contested Oklahoma local contests extracted from the filing zip. */
 export type OkUnopposedExtraction = {
   readonly officials: readonly OkUnopposedOfficial[];
   readonly pendingOfficials: readonly OkUnopposedOfficial[];
+  readonly heldReplacedOfficials: readonly OkHeldReplacedOfficial[];
+  readonly replacedChairs: readonly OkReplacedChair[];
   readonly contestedSeats: number;
   readonly contestedByType: Readonly<Record<string, number>>;
   readonly soleByType: Readonly<Record<string, number>>;
 };
 
-/**
- * Extracts Oklahoma local officials elected automatically without a ballot when active
- * non-removed filers do not exceed the contest's seat count (`BOT1B` multi-seat `3P` codes
- * supported). Separates currently seated officials from recent filings whose statutory seating
- * date is still in the future (never seating a future winner on their filing date).
- */
-export function extractOkUnopposedOfficials(
-  raw: Uint8Array,
-  options: {
-    /** Reference date (`YYYY-MM-DD`) for term-window and future-seating checks. */
-    readonly asOf: string;
-    /** Filings on or after this date are treated as pending future-seated winners (e.g. Dec 1). */
-    readonly upcomingCutoffDate?: string;
-  },
-): OkUnopposedExtraction {
-  const { records } = parseAllowListedRows(raw);
-  const asOfDay = toDayNumber(options.asOf);
-  const upcomingCutoff = options.upcomingCutoffDate ?? addDays(options.asOf, -30);
+export type OkSchoolContestWindow = {
+  readonly filingDate: string;
+  readonly electionDate: string;
+  readonly electionYear: number;
+  readonly termEndDate: string | null;
+  readonly unexpired: boolean;
+  readonly officeCode: string;
+  readonly filers: readonly string[];
+  readonly contested: boolean;
+};
 
-  type Entry = {
-    readonly date: string;
-    readonly day: number;
-    readonly name: string;
-    readonly unexpired: boolean;
-    readonly officeCode: string;
-    readonly rawDescription: string;
-  };
-  const groups = new Map<
-    string,
-    { entityName: string; officeType: string; descKey: string; entries: Entry[] }
-  >();
+/** Per-chair filing summary for an Oklahoma school board seat (`SBI`, `SBD`, or `TBD`). */
+export type OkSchoolContest = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly officeType: 'SBI' | 'SBD' | 'TBD';
+  readonly officeLabel: string;
+  readonly seatLabel: string;
+  readonly seatNumber: number | null;
+  readonly officeCode: string;
+  readonly termYears: number;
+  readonly latestCompleted: OkSchoolContestWindow | null;
+  readonly pendingRegular: OkSchoolContestWindow | null;
+  readonly pendingUnexpired: OkSchoolContestWindow | null;
+  /** True when a pending unexpired-term filing names a different person (different surname) for this chair. */
+  readonly hasReplacedMember: boolean;
+};
+
+function normalizeOkSurname(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .replace(/,?\s+\b(?:Jr|Sr|II|III|IV|V)\.?$/iu, '')
+    .toLowerCase()
+    .replace(/[^a-z]/gu, '');
+}
+
+function cleanOkOfficeDescription(raw: string): string {
+  return raw
+    .replace(UNEXPIRED_SUFFIX, ' ')
+    .replace(/\s+/gu, ' ')
+    .replace(/[-–—\s]+$/u, '')
+    .trim();
+}
+
+function parseOkSchoolSeatNumber(cleanedDesc: string, officeCode: string): number | null {
+  const fromDesc = SCHOOL_SEAT_NUMBER.exec(cleanedDesc);
+  if (fromDesc?.[1] !== undefined) return Number(fromDesc[1]);
+  const fromCode = NUMERIC_OFFICE_CODE.exec(clean(officeCode));
+  if (fromCode?.[1] !== undefined) return Number(fromCode[1]);
+  return null;
+}
+
+function canonicalDescKey(officeType: string, cleanedDesc: string, officeCode: string): string {
+  if (officeType === 'BOT1B') return 'ATL';
+  if (SCHOOL_OFFICE_TYPES.has(officeType)) {
+    const seatNumber = parseOkSchoolSeatNumber(cleanedDesc, officeCode);
+    if (seatNumber !== null) return `SEAT_${String(seatNumber)}`;
+  }
+  return cleanedDesc.toUpperCase();
+}
+
+function canonicalWindowOfficeCode(officeType: string, officeCode: string): string {
+  const code = clean(officeCode).toUpperCase();
+  if (officeType === 'BOT1B') return code;
+  const numeric = NUMERIC_OFFICE_CODE.exec(code);
+  return numeric?.[1] !== undefined ? numeric[1] : code;
+}
+
+function expectedSeatingDateForFiling(filingDate: string): string {
+  const year = Number(filingDate.slice(0, 4));
+  const month = Number(filingDate.slice(5, 7));
+  if (month >= 11) {
+    return firstTuesdayOfApril(year + 1);
+  }
+  if (month <= 2) {
+    return firstTuesdayOfApril(year);
+  }
+  return addDays(filingDate, 60);
+}
+
+function isPendingWindow(
+  anchorDate: string,
+  expectedSeatingDate: string,
+  asOf: string,
+  upcomingCutoffDate?: string,
+): boolean {
+  if (expectedSeatingDate > asOf) return true;
+  if (upcomingCutoffDate !== undefined && anchorDate >= upcomingCutoffDate) return true;
+  return false;
+}
+
+type OkFilingEntry = {
+  readonly date: string;
+  readonly day: number;
+  readonly name: string;
+  readonly surnameKey: string;
+  readonly unexpired: boolean;
+  readonly officeCode: string;
+  readonly rawDescription: string;
+};
+
+type OkFilingWindow = {
+  readonly anchorDay: number;
+  readonly anchorDate: string;
+  readonly expectedSeatingDate: string;
+  readonly pending: boolean;
+  readonly unexpired: boolean;
+  readonly officeCode: string;
+  readonly canonicalCode: string;
+  readonly entries: OkFilingEntry[];
+};
+
+type OkGroupedSeat = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly officeType: string;
+  readonly descKey: string;
+  readonly entries: OkFilingEntry[];
+};
+
+function groupOkLocalFilings(
+  records: readonly OkNormalizedRecord[],
+  asOf: string,
+): { readonly groups: readonly OkGroupedSeat[]; readonly asOfDay: number } {
+  const asOfDay = toDayNumber(asOf);
+  const groups = new Map<string, OkGroupedSeat>();
 
   for (const rec of records) {
     const ty = rec.officeType.toUpperCase();
@@ -704,102 +843,291 @@ export function extractOkUnopposedOfficials(
       continue;
     }
     const unexpired = /\bunexpired\b/iu.test(rec.officeDescription);
-    const cleanedDesc = rec.officeDescription.replace(UNEXPIRED_SUFFIX, '').trim();
-    const descKey = ty === 'BOT1B' ? 'ATL' : cleanedDesc;
-    const groupKey = `${rec.entityName}\u0000${ty}\u0000${descKey}`;
+    const cleanedDesc = cleanOkOfficeDescription(rec.officeDescription);
+    const descKey = canonicalDescKey(ty, cleanedDesc, rec.officeCode);
+    const countyKey = rec.filingCounty.toUpperCase();
+    const groupKey = `${countyKey}\u0000${rec.entityName.toUpperCase()}\u0000${ty}\u0000${descKey}`;
     let group = groups.get(groupKey);
     if (group === undefined) {
-      group = { entityName: rec.entityName, officeType: ty, descKey, entries: [] };
+      group = {
+        filingCounty: rec.filingCounty,
+        entityName: rec.entityName,
+        officeType: ty,
+        descKey,
+        entries: [],
+      };
       groups.set(groupKey, group);
     }
     group.entries.push({
       date: rec.filingDate,
       day: toDayNumber(rec.filingDate),
       name: rec.candidateName,
+      surnameKey: normalizeOkSurname(rec.lastName),
       unexpired,
       officeCode: rec.officeCode,
       rawDescription: cleanedDesc,
     });
   }
 
+  return { groups: [...groups.values()], asOfDay };
+}
+
+function clusterSeatWindows(
+  group: OkGroupedSeat,
+  asOf: string,
+  asOfDay: number,
+  upcomingCutoffDate?: string,
+): readonly OkFilingWindow[] {
+  const termYears = OK_LOCAL_OFFICE_TERMS[group.officeType];
+  if (termYears === undefined) return [];
+  const maxAgeDays = termYears * 365 + 90;
+
+  const sorted = [...group.entries].sort((a, b) => a.day - b.day || byteOrder(a.name, b.name));
+  const windows: {
+    anchorDay: number;
+    anchorDate: string;
+    unexpired: boolean;
+    officeCode: string;
+    canonicalCode: string;
+    entries: OkFilingEntry[];
+  }[] = [];
+
+  for (const entry of sorted) {
+    const canonicalCode = canonicalWindowOfficeCode(group.officeType, entry.officeCode);
+    const match = windows.find(
+      (w) =>
+        w.unexpired === entry.unexpired &&
+        w.canonicalCode === canonicalCode &&
+        Math.abs(w.anchorDay - entry.day) <= 25,
+    );
+    if (match !== undefined) {
+      match.entries.push(entry);
+    } else {
+      windows.push({
+        anchorDay: entry.day,
+        anchorDate: entry.date,
+        unexpired: entry.unexpired,
+        officeCode: entry.officeCode,
+        canonicalCode,
+        entries: [entry],
+      });
+    }
+  }
+
+  return windows
+    .filter((w) => asOfDay - w.anchorDay <= maxAgeDays)
+    .map((w) => {
+      const expectedSeatingDate = expectedSeatingDateForFiling(w.anchorDate);
+      return {
+        ...w,
+        expectedSeatingDate,
+        pending: isPendingWindow(w.anchorDate, expectedSeatingDate, asOf, upcomingCutoffDate),
+      };
+    });
+}
+
+function distinctWindowEntries(win: OkFilingWindow): readonly OkFilingEntry[] {
+  const distinct = new Map<string, OkFilingEntry>();
+  for (const entry of win.entries) {
+    const key = entry.name.toLowerCase();
+    if (!distinct.has(key)) distinct.set(key, entry);
+  }
+  return [...distinct.values()];
+}
+
+function hasMatchingSurname(
+  priorEntries: readonly OkFilingEntry[],
+  unexpiredEntries: readonly OkFilingEntry[],
+): boolean {
+  const priorSurnames = new Set(
+    priorEntries.map((e) => e.surnameKey).filter((surname) => surname !== ''),
+  );
+  if (priorSurnames.size === 0) return false;
+  return unexpiredEntries.some(
+    (entry) => entry.surnameKey !== '' && priorSurnames.has(entry.surnameKey),
+  );
+}
+
+/**
+ * Extracts Oklahoma local officials elected automatically without a ballot when active
+ * non-removed filers do not exceed the contest's seat count (`BOT1B` multi-seat `3P` codes
+ * supported). Separates currently seated officials from recent filings whose statutory seating
+ * date is still in the future (26 O.S. § 13A-103 / 11 O.S. § 16-103), keeps the sitting full-term
+ * incumbent when a regular renewal window opens, and holds a prior sole filer when another person
+ * files for the unexpired remainder of the same running term (26 O.S. § 13A-110).
+ */
+export function extractOkUnopposedOfficials(
+  raw: Uint8Array,
+  options: {
+    /** Reference date (`YYYY-MM-DD`) for term-window and future-seating checks. */
+    readonly asOf: string;
+    /** Optional cutoff (`YYYY-MM-DD`) treating filings on or after it as pending future winners. */
+    readonly upcomingCutoffDate?: string;
+  },
+): OkUnopposedExtraction {
+  const { records } = parseAllowListedRows(raw);
+  const { groups, asOfDay } = groupOkLocalFilings(records, options.asOf);
+
   const officials: OkUnopposedOfficial[] = [];
   const pendingOfficials: OkUnopposedOfficial[] = [];
+  const heldReplacedOfficials: OkHeldReplacedOfficial[] = [];
+  const replacedChairs: OkReplacedChair[] = [];
   const soleByType: Record<string, number> = {};
   const contestedByType: Record<string, number> = {};
   let contestedSeats = 0;
 
-  for (const group of groups.values()) {
-    const termYears = OK_LOCAL_OFFICE_TERMS[group.officeType];
-    if (termYears === undefined) continue;
-    const maxAgeDays = termYears * 365 + 90;
+  for (const group of groups) {
+    const activeWindows = clusterSeatWindows(
+      group,
+      options.asOf,
+      asOfDay,
+      options.upcomingCutoffDate,
+    );
+    if (activeWindows.length === 0) continue;
 
-    // Cluster filings within 25 days that share (unexpired, officeCode) into filing windows.
-    const sorted = [...group.entries].sort((a, b) => a.day - b.day || byteOrder(a.name, b.name));
-    const windows: {
-      anchorDay: number;
-      anchorDate: string;
-      unexpired: boolean;
-      officeCode: string;
-      entries: Entry[];
-    }[] = [];
-    for (const entry of sorted) {
-      const match = windows.find(
-        (w) =>
-          w.unexpired === entry.unexpired &&
-          w.officeCode === entry.officeCode &&
-          Math.abs(w.anchorDay - entry.day) <= 25,
-      );
-      if (match !== undefined) {
-        match.entries.push(entry);
-      } else {
-        windows.push({
-          anchorDay: entry.day,
-          anchorDate: entry.date,
-          unexpired: entry.unexpired,
-          officeCode: entry.officeCode,
-          entries: [entry],
-        });
+    const officeLabel = OK_OFFICE_TYPE_LABELS[group.officeType] ?? group.officeType;
+
+    if (group.officeType === 'BOT1B') {
+      for (const win of activeWindows) {
+        const seats = okSeatsFromOfficeCode(group.officeType, win.officeCode);
+        const distinct = distinctWindowEntries(win);
+        if (distinct.length <= seats) {
+          for (const entry of distinct) {
+            const item: OkUnopposedOfficial = {
+              filingCounty: group.filingCounty,
+              entityName: group.entityName,
+              officeType: group.officeType,
+              officeLabel,
+              officeDescription: entry.rawDescription,
+              officeCode: win.officeCode,
+              seats,
+              candidateName: entry.name,
+              filingDate: entry.date,
+              unexpired: win.unexpired,
+              seatingStatus: win.pending ? 'pending_future' : 'seated',
+              expectedSeatingDate: win.expectedSeatingDate,
+            };
+            if (win.pending) {
+              pendingOfficials.push(item);
+            } else {
+              officials.push(item);
+              soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
+            }
+          }
+        } else {
+          contestedSeats += seats;
+          contestedByType[group.officeType] = (contestedByType[group.officeType] ?? 0) + seats;
+        }
+      }
+      continue;
+    }
+
+    const completedWindows = activeWindows.filter((w) => !w.pending);
+    const pendingWindows = activeWindows.filter((w) => w.pending);
+    const latestCompleted = completedWindows.at(-1) ?? null;
+    const latestPendingUnexpired = [...pendingWindows].reverse().find((w) => w.unexpired) ?? null;
+    const latestPendingRegular = [...pendingWindows].reverse().find((w) => !w.unexpired) ?? null;
+
+    let priorHeldForReplacement = false;
+    if (
+      latestPendingUnexpired !== null &&
+      (latestCompleted === null || latestPendingUnexpired.anchorDay > latestCompleted.anchorDay)
+    ) {
+      const unexpiredDistinct = distinctWindowEntries(latestPendingUnexpired);
+      const priorDistinct = latestCompleted === null ? [] : distinctWindowEntries(latestCompleted);
+      const sameSurname =
+        latestCompleted !== null && hasMatchingSurname(priorDistinct, unexpiredDistinct);
+
+      if (!sameSurname && unexpiredDistinct.length > 0) {
+        const refEntry = unexpiredDistinct[0];
+        if (refEntry !== undefined) {
+          replacedChairs.push({
+            filingCounty: group.filingCounty,
+            entityName: group.entityName,
+            officeType: group.officeType,
+            officeDescription: refEntry.rawDescription,
+            officeCode: latestPendingUnexpired.officeCode,
+            priorFilingDate: latestCompleted?.anchorDate ?? null,
+            priorFilersCount: priorDistinct.length,
+            unexpiredFilingDate: latestPendingUnexpired.anchorDate,
+            unexpiredFilers: unexpiredDistinct.map((e) => e.name),
+          });
+        }
+        if (
+          latestCompleted !== null &&
+          priorDistinct.length === 1 &&
+          priorDistinct[0] !== undefined
+        ) {
+          priorHeldForReplacement = true;
+          const prior = priorDistinct[0];
+          heldReplacedOfficials.push({
+            filingCounty: group.filingCounty,
+            entityName: group.entityName,
+            officeType: group.officeType,
+            officeLabel,
+            officeDescription: prior.rawDescription,
+            officeCode: latestCompleted.officeCode,
+            priorCandidateName: prior.name,
+            priorFilingDate: prior.date,
+            unexpiredFilingDate: latestPendingUnexpired.anchorDate,
+            unexpiredFilers: unexpiredDistinct.map((e) => e.name),
+            reason: 'unexpired_term_replacement_filed',
+          });
+        }
       }
     }
 
-    const activeWindows = windows.filter((w) => asOfDay - w.anchorDay <= maxAgeDays);
-    const currentWindows = group.officeType === 'BOT1B' ? activeWindows : activeWindows.slice(-1);
-
-    for (const win of currentWindows) {
-      const seats = okSeatsFromOfficeCode(group.officeType, win.officeCode);
-      const distinct = new Map<string, Entry>();
-      for (const entry of win.entries) {
-        const key = entry.name.toLowerCase();
-        if (!distinct.has(key)) distinct.set(key, entry);
-      }
-      if (distinct.size <= seats) {
-        const isPending = win.anchorDate >= upcomingCutoff;
-        const year = Number(win.anchorDate.slice(0, 4));
-        const month = Number(win.anchorDate.slice(5, 7));
-        const seatingYear = month >= 11 ? year + 1 : year;
-        const expectedSeatingDate = firstTuesdayOfApril(seatingYear);
-        const officeLabel = OK_OFFICE_TYPE_LABELS[group.officeType] ?? group.officeType;
-
-        for (const entry of distinct.values()) {
-          const item: OkUnopposedOfficial = {
+    // Emit the currently seated sole filer from the latest completed window unless held by a
+    // mid-term unexpired-term replacement filing.
+    if (latestCompleted !== null && !priorHeldForReplacement) {
+      const seats = okSeatsFromOfficeCode(group.officeType, latestCompleted.officeCode);
+      const distinct = distinctWindowEntries(latestCompleted);
+      if (distinct.length <= seats) {
+        for (const entry of distinct) {
+          officials.push({
+            filingCounty: group.filingCounty,
             entityName: group.entityName,
             officeType: group.officeType,
             officeLabel,
             officeDescription: entry.rawDescription,
-            officeCode: win.officeCode,
+            officeCode: latestCompleted.officeCode,
             seats,
             candidateName: entry.name,
             filingDate: entry.date,
-            unexpired: win.unexpired,
-            seatingStatus: isPending ? 'pending_future' : 'seated',
-            expectedSeatingDate,
-          };
-          if (isPending) {
-            pendingOfficials.push(item);
-          } else {
-            officials.push(item);
-            soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
-          }
+            unexpired: latestCompleted.unexpired,
+            seatingStatus: 'seated',
+            expectedSeatingDate: latestCompleted.expectedSeatingDate,
+          });
+          soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
+        }
+      } else {
+        contestedSeats += seats;
+        contestedByType[group.officeType] = (contestedByType[group.officeType] ?? 0) + seats;
+      }
+    }
+
+    // Emit pending future-seated filers (regular renewal and/or unexpired remainder) without ever
+    // seating them ahead of their statutory seating date.
+    for (const pendingWin of [latestPendingRegular, latestPendingUnexpired]) {
+      if (pendingWin === null) continue;
+      const seats = okSeatsFromOfficeCode(group.officeType, pendingWin.officeCode);
+      const distinct = distinctWindowEntries(pendingWin);
+      if (distinct.length <= seats) {
+        for (const entry of distinct) {
+          pendingOfficials.push({
+            filingCounty: group.filingCounty,
+            entityName: group.entityName,
+            officeType: group.officeType,
+            officeLabel,
+            officeDescription: entry.rawDescription,
+            officeCode: pendingWin.officeCode,
+            seats,
+            candidateName: entry.name,
+            filingDate: entry.date,
+            unexpired: pendingWin.unexpired,
+            seatingStatus: 'pending_future',
+            expectedSeatingDate: pendingWin.expectedSeatingDate,
+          });
         }
       } else {
         contestedSeats += seats;
@@ -811,10 +1139,125 @@ export function extractOkUnopposedOfficials(
   return {
     officials,
     pendingOfficials,
+    heldReplacedOfficials,
+    replacedChairs,
     contestedSeats,
     contestedByType,
     soleByType,
   };
+}
+
+/**
+ * Extracts per-chair Oklahoma school board contest histories (`SBI`, `SBD`, `TBD`) grouped by
+ * `(county, district, officeType, seat)` for joining with public district board pages.
+ */
+export function extractOkSchoolContests(
+  raw: Uint8Array,
+  options: {
+    readonly asOf: string;
+    readonly upcomingCutoffDate?: string;
+  },
+): readonly OkSchoolContest[] {
+  const { records } = parseAllowListedRows(raw);
+  const { groups, asOfDay } = groupOkLocalFilings(records, options.asOf);
+  const contests: OkSchoolContest[] = [];
+
+  for (const group of groups) {
+    if (group.officeType !== 'SBI' && group.officeType !== 'SBD' && group.officeType !== 'TBD') {
+      continue;
+    }
+    const activeWindows = clusterSeatWindows(
+      group,
+      options.asOf,
+      asOfDay,
+      options.upcomingCutoffDate,
+    );
+    if (activeWindows.length === 0) continue;
+
+    const termYears = group.officeType === 'SBD' ? 3 : group.officeType === 'TBD' ? 7 : 5;
+    const completedWindows = activeWindows.filter((w) => !w.pending);
+    const pendingWindows = activeWindows.filter((w) => w.pending);
+    const latestCompleted = completedWindows.at(-1) ?? null;
+    const latestCompletedRegular =
+      [...completedWindows].reverse().find((w) => !w.unexpired) ?? null;
+    const latestPendingRegular = [...pendingWindows].reverse().find((w) => !w.unexpired) ?? null;
+    const latestPendingUnexpired = [...pendingWindows].reverse().find((w) => w.unexpired) ?? null;
+
+    const toContestWindow = (
+      win: OkFilingWindow | null,
+      regularAnchorYear: number | null,
+    ): OkSchoolContestWindow | null => {
+      if (win === null) return null;
+      const distinct = distinctWindowEntries(win);
+      if (distinct.length === 0) return null;
+      const electionYear = Number(win.expectedSeatingDate.slice(0, 4));
+      let termEndDate: string | null = null;
+      if (!win.unexpired) {
+        termEndDate = firstTuesdayOfApril(electionYear + termYears);
+      } else if (regularAnchorYear !== null) {
+        termEndDate = firstTuesdayOfApril(regularAnchorYear + termYears);
+      }
+      return {
+        filingDate: win.anchorDate,
+        electionDate: win.expectedSeatingDate,
+        electionYear,
+        termEndDate,
+        unexpired: win.unexpired,
+        officeCode: win.officeCode,
+        filers: distinct.map((e) => e.name),
+        contested: distinct.length > 1,
+      };
+    };
+
+    const regularAnchorYear =
+      latestCompletedRegular !== null
+        ? Number(latestCompletedRegular.expectedSeatingDate.slice(0, 4))
+        : null;
+
+    const completedSummary = toContestWindow(latestCompleted, regularAnchorYear);
+    const pendingRegularSummary = toContestWindow(latestPendingRegular, null);
+    const pendingUnexpiredSummary = toContestWindow(latestPendingUnexpired, regularAnchorYear);
+
+    const hasReplacedMember =
+      latestPendingUnexpired !== null &&
+      (latestCompleted === null || latestPendingUnexpired.anchorDay > latestCompleted.anchorDay) &&
+      (latestCompleted === null ||
+        !hasMatchingSurname(
+          distinctWindowEntries(latestCompleted),
+          distinctWindowEntries(latestPendingUnexpired),
+        ));
+
+    const sampleEntry =
+      latestCompleted?.entries[0] ??
+      latestPendingUnexpired?.entries[0] ??
+      latestPendingRegular?.entries[0];
+    const seatLabel =
+      sampleEntry?.rawDescription || `Office No. ${group.descKey.replace(/^SEAT_/u, '')}`;
+    const seatNumber = parseOkSchoolSeatNumber(seatLabel, sampleEntry?.officeCode ?? '');
+
+    contests.push({
+      filingCounty: group.filingCounty,
+      entityName: group.entityName,
+      officeType: group.officeType,
+      officeLabel: OK_OFFICE_TYPE_LABELS[group.officeType] ?? group.officeType,
+      seatLabel,
+      seatNumber,
+      officeCode: sampleEntry?.officeCode ?? '',
+      termYears,
+      latestCompleted: completedSummary,
+      pendingRegular: pendingRegularSummary,
+      pendingUnexpired: pendingUnexpiredSummary,
+      hasReplacedMember,
+    });
+  }
+
+  return contests.sort(
+    (a, b) =>
+      byteOrder(a.filingCounty.toLowerCase(), b.filingCounty.toLowerCase()) ||
+      byteOrder(a.entityName.toLowerCase(), b.entityName.toLowerCase()) ||
+      (a.seatNumber ?? 99) - (b.seatNumber ?? 99) ||
+      byteOrder(a.seatLabel, b.seatLabel),
+  );
 }
 
 /** Injectable cookie-preserving plain HTTP session for Oklahoma's two-step extract download. */

@@ -108,8 +108,8 @@ jobs:
             if [ "$matrix" = "[]" ]; then run_results=false; run_history=false; fi
           fi
           # The planned states whose results readers press their exports in a browser session
-          # (North Dakota's WebForms export): the browser-exports job reads their state part.
-          browser_matrix=$(jq -c '[.[] | select(.state == "ND")]' <<<"$matrix")
+          # (Arkansas's ENR export and North Dakota's exports): the browser-exports job reads their state part.
+          browser_matrix=$(jq -c '[.[] | select(.state == "ND" or .state == "AR")]' <<<"$matrix")
           {
             echo "run_results=$run_results"
             echo "run_money=$run_money"
@@ -171,11 +171,23 @@ jobs:
         if: matrix.mode != 'election_night' && matrix.state != 'US'
         run: pnpm run pipeline contests --state "$STATE"
       - name: Results
+        id: results
         run: |
           # The weekly run reads MEDSL and the state exports; the canvass and election-night runs
           # read the state exports only.
           if [ "$MODE" = "weekly" ]; then part=all; else part=state; fi
-          pnpm run pipeline results --state "$STATE" --part "$part"
+          if [ "$MODE" != "election_night" ] && [ "$STATE" != "US" ]; then
+            pnpm run pipeline results --state "$STATE" --part "$part" --certified-out "$RUNNER_TEMP/certified.json"
+            echo "certified_states=$(jq -r '.states | join(",")' "$RUNNER_TEMP/certified.json")" >> "$GITHUB_OUTPUT"
+          else
+            pnpm run pipeline results --state "$STATE" --part "$part"
+            echo "certified_states=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Lean
+        if: matrix.mode != 'election_night' && matrix.state != 'US' && steps.results.outputs.certified_states != ''
+        env:
+          CERTIFIED_STATES: ${{ steps.results.outputs.certified_states }}
+        run: pnpm run pipeline lean --state "$CERTIFIED_STATES"
       - name: Results 30 minutes later
         if: matrix.mode == 'election_night'
         run: |

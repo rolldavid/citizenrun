@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BundleFileNameSchema, BundleManifestSchema } from './manifest.ts';
+import {
+  BundleFileNameSchema,
+  BundleManifestSchema,
+  filingsReadChecks,
+  filingsReadOf,
+} from './manifest.ts';
 import { MANIFEST_FIXTURES } from './rows.fixtures.ts';
 
 const { full } = MANIFEST_FIXTURES;
@@ -91,5 +96,39 @@ describe('BundleManifestSchema', () => {
       'zip_centroids',
       'geometry',
     ]);
+  });
+});
+
+describe('what the checks say of the read of a list', () => {
+  const since = '2027-01-04T05:00:00.000Z';
+  const nothing = { complete: false, incomplete: null, unstated: [] };
+  const hashes = Array.from({ length: 250 }, (_, i) => i.toString(16).padStart(16, '0'));
+
+  it('is read as it was written, and passes in a manifest', () => {
+    for (const read of [
+      nothing,
+      { ...nothing, complete: true },
+      { ...nothing, incomplete: { since, bad_rows: 20 } },
+      { ...nothing, complete: true, unstated: hashes },
+    ]) {
+      const checks = filingsReadChecks('zz-list', 'ZZ', read);
+      expect(filingsReadOf(checks, 'zz-list', 'ZZ')).toEqual(read);
+      expect(filingsReadOf(checks, 'zz-list', 'ZY')).toEqual(nothing);
+      expect(checks.every((check) => check.passed)).toBe(true);
+      expect(passes({ ...full, checks })).toBe(true);
+    }
+  });
+
+  it('is nothing for a check that failed or that it cannot read', () => {
+    const [check] = filingsReadChecks('zz-list', 'ZZ', { ...nothing, complete: true });
+    if (check === undefined) {
+      throw new Error('no check');
+    }
+    const broken = [
+      { ...check, passed: false },
+      { name: 'filings_incomplete:zz-list:ZZ', passed: true, detail: 'soon' },
+      { name: 'filings_unstated:zz-list:ZZ:0', passed: true, detail: 'a name,' },
+    ];
+    expect(filingsReadOf(broken, 'zz-list', 'ZZ')).toEqual(nothing);
   });
 });

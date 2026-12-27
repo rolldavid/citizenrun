@@ -85,6 +85,15 @@ async function jurisdictionsNamed(
   return near.filter((j) => j.sim === best).map((j) => j.id);
 }
 
+/** Mixed office types whose aliases span distinct roles; only fire an alias when the title carries it. */
+const MIXED_OFFICE_TYPES: readonly string[] = [
+  'county-row-other',
+  'city-officer',
+  'township-officer',
+  'statewide-executive-other',
+  'special-district-other',
+];
+
 async function officeIn(
   db: Db | Tx,
   jurisdictionId: string,
@@ -93,8 +102,34 @@ async function officeIn(
 ): Promise<OfficeResolution> {
   const officeText = row.raw.office_text;
   const districtText = row.raw.district_text;
-  const aliasHit = sql`exists (select 1 from unnest(t.aliases) a
-                               where ${folded(sql`a`)} = ${folded(sql`${officeText}::text`)})`;
+  const foldedOffice = folded(sql`${officeText}::text`);
+  const foldedTitle = folded(sql`o.title`);
+  const foldedJurisdiction = folded(sql`j.name`);
+  // Remove the jurisdiction name (leading or trailing) from the office title so e.g.
+  // "Acadia Parish Clerk of Court" equals "Clerk of Court" at score 1.0 even when trigram
+  // similarity on the full string falls below 0.60.
+  const strippedTitle = sql`btrim(
+    case
+      when ${foldedTitle} = ${foldedJurisdiction} then ${foldedTitle}
+      when left(${foldedTitle}, length(${foldedJurisdiction}) + 1) = ${foldedJurisdiction} || ' '
+        then substr(${foldedTitle}, length(${foldedJurisdiction}) + 2)
+      when right(${foldedTitle}, length(${foldedJurisdiction}) + 1) = ' ' || ${foldedJurisdiction}
+        then left(${foldedTitle}, length(${foldedTitle}) - length(${foldedJurisdiction}) - 1)
+      else ${foldedTitle}
+    end
+  )`;
+  const exactTitleHit = sql`${foldedTitle} = ${foldedOffice} or ${strippedTitle} = ${foldedOffice}`;
+  const isMixedType = sql`o.office_type_id in (${sql.join(
+    MIXED_OFFICE_TYPES.map((id) => sql`${id}`),
+    sql`, `,
+  )})`;
+  // For mixed office types (e.g. county-row-other holding Coroner and Constable), only match an
+  // alias when the office's own title actually contains that alias word.
+  const aliasHit = sql`exists (
+    select 1 from unnest(t.aliases) a
+    where ${folded(sql`a`)} = ${foldedOffice}
+      and (not (${isMixedType}) or position(${folded(sql`a`)} in ${foldedTitle}) > 0)
+  )`;
   const districtHit =
     districtText === null
       ? sql`false`
@@ -105,14 +140,15 @@ async function officeIn(
   // index: offices_jurisdiction; officeholders_office
   const found = await db.execute<{ id: string; score: number; district_hit: boolean }>(
     sql`select o.id,
-               case when ${aliasHit} then 1.0::float8
+               case when ${exactTitleHit} or ${aliasHit} then 1.0::float8
                     else similarity(o.title, ${officeText})::float8 end as score,
                (${districtHit}) as district_hit
         from offices o
+        join jurisdictions j on j.id = o.jurisdiction_id
         join office_types t on t.id = o.office_type_id
         left join districts d on d.id = o.district_id
         where o.jurisdiction_id = ${jurisdictionId}::uuid and ${reachable(reach, row)}
-          and (similarity(o.title, ${officeText}) >= ${OFFICE_TITLE_SIM_MIN} or ${aliasHit})
+          and (${exactTitleHit} or ${aliasHit} or similarity(o.title, ${officeText}) >= ${OFFICE_TITLE_SIM_MIN})
         order by o.id`,
     'objects',
   );

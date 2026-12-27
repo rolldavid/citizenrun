@@ -1484,12 +1484,39 @@ describe('loadResultViews', () => {
     const views = await loadResultViews(db, { ids: [known.id, unknown.id] });
     expect(ResultViewSchema.parse(views.get(known.id))).toEqual(views.get(known.id));
     expect(views.get(known.id)).toMatchObject({
+      seat: null,
       totalVotes: 1234,
       turnoutPct: 25,
       candidates: [{ name: 'Fixture Winner', party: null, votes: 700, winner: true }],
       checkedAt: '2026-11-10T12:00:00.000Z',
     });
     expect(views.get(unknown.id)?.turnoutPct).toBeNull();
+  });
+
+  it('turnout is not known for a seat of a part of the voters', async () => {
+    const db = testApp.deps.db;
+    const { id: districtId } = await insertDistrict(db, { population18: 5000 });
+    const office = await insertOffice(db, { districtId });
+    const turnout: Record<string, number | null> = {};
+    for (const seat of [
+      'seat-3',
+      'place-1-short-term',
+      'at-large',
+      'ward-1',
+      'district-2-place-1',
+    ]) {
+      const { id } = await insertResult(db, { officeId: office.id, seat, totalVotes: 1000 });
+      const view = (await loadResultViews(db, { ids: [id] })).get(id);
+      expect(view?.seat).toBe(seat);
+      turnout[seat] = view?.turnoutPct ?? null;
+    }
+    expect(turnout).toEqual({
+      'seat-3': 20,
+      'place-1-short-term': 20,
+      'at-large': 20,
+      'ward-1': null,
+      'district-2-place-1': null,
+    });
   });
 });
 

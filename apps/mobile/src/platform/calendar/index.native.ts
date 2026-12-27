@@ -24,7 +24,7 @@ import type {
 // the feed link, which carries the calendar token, is never stored or kept.
 
 const DECLARATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const KINDS: readonly string[] = ['opens', 'deadline', 'petition', 'election'];
+const KIND = /^(opens|deadline|petition|election|report-[a-z0-9_-]{1,120})$/;
 
 type ValidInput = { input: CalendarEventInput; day: LocalDay };
 
@@ -77,7 +77,7 @@ function validate(events: readonly CalendarEventInput[]): ValidInput[] | null {
     if (
       day === null ||
       !DECLARATION_ID.test(input.declarationId) ||
-      !KINDS.includes(input.kind) ||
+      !KIND.test(input.kind) ||
       input.title.length === 0
     ) {
       return null;

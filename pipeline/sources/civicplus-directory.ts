@@ -210,6 +210,10 @@ function canonicalMayorOnly(baseTitle: string): boolean {
   return /^mayor$/iu.test(baseTitle);
 }
 
+function canonicalMunicipalPresident(baseTitle: string): boolean {
+  return /^(?:village|town)\s+president$/iu.test(baseTitle);
+}
+
 function canonicalRole(baseTitle: string): string | null {
   return LEADERSHIP_ROLE_RE.test(baseTitle) ? words(baseTitle) : null;
 }
@@ -338,11 +342,14 @@ function buildCivicPlusResult(
       continue;
     }
 
-    const dedupKey = `${holder.full.toLowerCase()}|${(seat ?? '').toLowerCase()}|${canonicalMayorOnly(baseTitle) ? 'mayor' : 'body'}`;
+    const isMayor = canonicalMayorOnly(baseTitle);
+    const isMunicipalPresident = canonicalMunicipalPresident(baseTitle);
+    const isChiefExecutive = isMayor || isMunicipalPresident;
+
+    const dedupKey = `${holder.full.toLowerCase()}|${(seat ?? '').toLowerCase()}|${isChiefExecutive ? 'mayor' : 'body'}`;
     if (seenKeys.has(dedupKey)) continue;
     seenKeys.add(dedupKey);
 
-    const isMayor = canonicalMayorOnly(baseTitle);
     const resolvedBodyName = opts.bodyName ?? governingDept ?? defaultBodyName(opts.unit);
     const quoteParts = [holder.full, safeTitle || null, governingDept].filter(
       (part): part is string => part !== null && part !== '',
@@ -351,11 +358,11 @@ function buildCivicPlusResult(
     const row = directoryRow({
       directory: CIVICPLUS_DIRECTORY_KEY,
       unit: opts.unit,
-      officeTitle: isMayor ? 'Mayor' : null,
-      bodyName: isMayor ? null : resolvedBodyName,
+      officeTitle: isMayor ? 'Mayor' : baseTitle !== '' ? baseTitle : null,
+      bodyName: isChiefExecutive ? null : resolvedBodyName,
       seat,
       holder,
-      role: isMayor ? null : canonicalRole(baseTitle),
+      role: isChiefExecutive ? null : canonicalRole(baseTitle),
       termStart,
       termEnd,
       selection: 'elected',
@@ -366,7 +373,7 @@ function buildCivicPlusResult(
 
     if (isUntitledGoverningMember) {
       untitledCandidates.push(row);
-    } else if (isMayor) {
+    } else if (isChiefExecutive) {
       mayorRows.push(row);
     } else {
       bodyRows.push(row);

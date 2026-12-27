@@ -1,10 +1,12 @@
 import { Readable } from 'node:stream';
+import { BResultSchema, nameKey, type BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
   KY_COURTS,
   kyCourtRows,
+  kyDistrictHoldStatus,
   kyPages,
   kyPosition,
   readKyCourts,
@@ -18,6 +20,27 @@ const day = '2026-12-21',
   at = day + 'T14:00:00.000Z',
   now = new Date(at);
 const { key } = KY_COURTS;
+
+function resultRow(officeKey: string, extra: Partial<BResult> = {}): BResult {
+  return BResultSchema.parse({
+    source_key: `${officeKey}:${extra.election_date ?? '2026-11-03'}:${extra.kind ?? 'general'}`,
+    office_key: officeKey,
+    election_key: null,
+    election_date: '2026-11-03',
+    kind: 'general',
+    party: null,
+    turnout_class: 'midterm_general',
+    total_votes: null,
+    winner_votes: null,
+    margin_votes: null,
+    contested: true,
+    candidates: [],
+    certified: true,
+    source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026.aspx',
+    checked_at: '2026-12-01T00:00:00.000Z',
+    ...extra,
+  });
+}
 function page(code: string) {
   const p = kyPages.find((p) => p.fips === code);
   if (!p) throw new Error('Missing fixture county');
@@ -162,10 +185,12 @@ describe('Kentucky Court of Justice county reports', () => {
     expect(JSON.stringify(kyCourtRows(text, one, day))).not.toContain('@');
     expect(kyCourtRows(text, two, day)).toBeNull();
     expect(kyCourtRows(text.replace('</div><p>unrelated', '<p>unrelated'), one, day)).toBeNull();
-    // On 2027-01-04, 4-year district judges stop while 8-year circuit judges and 6-year clerks stay live.
+    // District judges stay readable across the January 4, 2027 handover for the new 4-year term
+    // (2027-2031) alongside 8-year circuit judges and 6-year circuit clerks, stopping on 2031-01-06.
     expect(kyCourtRows(text, one, '2027-01-01')).toHaveLength(4);
     expect(kyCourtRows(text, one, '2027-01-04')?.map((r) => r.officeTitle)).toEqual([
       'Chief Circuit Judge',
+      'Judge',
       'Judge',
       'Circuit Court Clerk',
     ]);
@@ -237,13 +262,34 @@ describe('Kentucky Court of Justice county reports', () => {
     expect(kyCourtSeats({ ...input, blocked: new Set(records.keys()) })).toEqual([]);
     const read = input.read;
     expect(kyCourtSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
-    // Past day 7 stays preserved within December; Jan 4 ends district judges while keeping circuit judges/clerks.
+    // Past day 7 stays preserved within December; on Jan 4 a pre-handover read keeps district
+    // judges in 60-day handover hold (termEndedOn: '2027-01-03') rather than hard-dropping them,
+    // and expires unrefreshed district judges after 60 days (2027-03-05) while keeping circuit/clerks.
     expect(kyCourtSeats({ ...input, now: new Date('2026-12-29') }).length).toBeGreaterThan(0);
+    const heldOnJan4 = kyCourtSeats({ ...input, now: new Date('2027-01-04T18:00:00.000Z') });
+    expect(heldOnJan4.map((h) => h.officeKey).sort()).toEqual([
+      'ky-test-circuit',
+      'ky-test-circuit',
+      'ky-test-clerk',
+      'ky-test-district',
+    ]);
+    const heldDistrict = heldOnJan4.find((h) => h.officeKey === 'ky-test-district');
+    expect(heldDistrict?.termEndedOn).toBe('2027-01-03');
+    expect(heldDistrict?.termEndedProof).toEqual(heldDistrict?.proof);
     expect(
-      kyCourtSeats({ ...input, now: new Date('2027-01-04') })
+      heldOnJan4
+        .filter((h) => h.officeKey !== 'ky-test-district')
+        .every((h) => h.termEndedOn === undefined),
+    ).toBe(true);
+    // Still held on day 60 (2027-03-04), expired on day 61 (2027-03-05).
+    expect(
+      kyCourtSeats({ ...input, now: new Date('2027-03-04T18:00:00.000Z') }).map((h) => h.officeKey),
+    ).toContain('ky-test-district');
+    expect(
+      kyCourtSeats({ ...input, now: new Date('2027-03-05T18:00:00.000Z') })
         .map((h) => h.officeKey)
         .sort(),
-    ).not.toContain('ky-test-district');
+    ).toEqual(['ky-test-circuit', 'ky-test-circuit', 'ky-test-clerk']);
     for (const payload of [
       { ...read.payload, retained_checks: { [key]: at } },
       {
@@ -255,12 +301,28 @@ describe('Kentucky Court of Justice county reports', () => {
       expect(kyCourtSeats({ ...input, read: { ...read, payload } })).toEqual([]);
   });
 
-  it('keeps circuit judges and circuit clerks live past 2027-01-01 and 2027-01-04 while ending district judges on 2027-01-04', () => {
-    for (const checkDay of ['2027-01-01', '2027-01-04'] as const) {
+  it('keeps the January 3 district hold on Jan 4 and Jan 15 reads until the printed name changes or matches the certified Nov winner', () => {
+    // Reading a county page on Jan 4 or Jan 15 alone MUST NOT clear the term-ended hold.
+    expect(kyDistrictHoldStatus('2027-01-04', '2027-01-04')).toEqual({
+      status: 'held',
+      termEndedOn: '2027-01-03',
+    });
+    expect(kyDistrictHoldStatus('2027-01-15', '2027-01-15')).toEqual({
+      status: 'held',
+      termEndedOn: '2027-01-03',
+    });
+    expect(
+      kyDistrictHoldStatus('2027-01-04', '2027-01-04', { matchesCertifiedWinner: true }),
+    ).toEqual({ status: 'current' });
+    expect(kyDistrictHoldStatus('2027-01-15', '2027-01-15', { nameChanged: true })).toEqual({
+      status: 'current',
+    });
+
+    const buildRead = (checkDay: string, districtCard = district) => {
       const checkAt = checkDay + 'T14:00:00.000Z';
       const source = [
-        ...(kyCourtRows(html(one), one, checkDay) ?? []),
-        ...(kyCourtRows(html(two, judge + family + district), two, checkDay) ?? []),
+        ...(kyCourtRows(html(one, judge + family + districtCard + clerk), one, checkDay) ?? []),
+        ...(kyCourtRows(html(two, judge + family + districtCard), two, checkDay) ?? []),
       ];
       const rows = source.map(directoryHolderOf).filter((r) => r !== null);
       const payload = StoredDirectoriesSchema.parse({
@@ -268,29 +330,97 @@ describe('Kentucky Court of Justice county reports', () => {
         outcomes: { [key]: 'ok' },
         attempted_at: { [key]: checkAt },
       });
-      const holdings = kyCourtSeats({
-        read: { state: 'KY', source: 'directories', read_at: checkAt, read_on: checkDay, payload },
+      return {
+        read: {
+          state: 'KY',
+          source: 'directories' as const,
+          read_at: checkAt,
+          read_on: checkDay,
+          payload,
+        },
         now: new Date(checkAt),
         areas,
         units: [unit],
         refs,
         records,
         blocked: new Set<string>(),
+      };
+    };
+
+    // Pre-handover read (2027-01-01): current with no term-ended mark.
+    const jan1Holdings = kyCourtSeats(buildRead('2027-01-01'));
+    expect(jan1Holdings).toHaveLength(4);
+    expect(jan1Holdings.every((h) => h.termEndedOn === undefined)).toBe(true);
+
+    // On Jan 4 and Jan 15, an unedited page printing the unchanged judge WITHOUT a matching
+    // certified Nov winner MUST remain held (`termEndedOn: '2027-01-03'`).
+    const priorBaseline = new Map<string, string>([
+      ['29th Judicial District', nameKey('Sky', 'Fiction') ?? ''],
+    ]);
+    for (const checkDay of ['2027-01-04', '2027-01-15'] as const) {
+      const unconfirmed = kyCourtSeats({
+        ...buildRead(checkDay),
+        priorDistrictNames: priorBaseline,
       });
-      if (checkDay === '2027-01-01') {
-        expect(holdings.map((h) => h.officeKey).sort()).toEqual([
-          'ky-test-circuit',
-          'ky-test-circuit',
-          'ky-test-clerk',
-          'ky-test-district',
-        ]);
-      } else {
-        expect(holdings.map((h) => h.officeKey).sort()).toEqual([
-          'ky-test-circuit',
-          'ky-test-circuit',
-          'ky-test-clerk',
-        ]);
-      }
+      expect(unconfirmed).toHaveLength(4);
+      const dist = unconfirmed.find((h) => h.officeKey === 'ky-test-district');
+      expect(dist?.termEndedOn).toBe('2027-01-03');
+      expect(
+        unconfirmed
+          .filter((h) => h.officeKey !== 'ky-test-district')
+          .every((h) => h.termEndedOn === undefined),
+      ).toBe(true);
+
+      // Even if a certified Nov winner exists for a DIFFERENT person (outgoing judge was beaten),
+      // the unchanged printed judge MUST stay held (`termEndedOn: '2027-01-03'`).
+      const beatenHoldings = kyCourtSeats({
+        ...buildRead(checkDay),
+        priorDistrictNames: priorBaseline,
+        results: [
+          resultRow('ky-test-district', {
+            election_date: '2026-11-03',
+            kind: 'general',
+            certified: true,
+            candidates: [
+              { name: 'Morgan Challenger', party: null, votes: 8200, winner: true },
+              { name: 'Sky Fiction', party: null, votes: 7100, winner: false },
+            ],
+          }),
+        ],
+      });
+      expect(beatenHoldings.find((h) => h.officeKey === 'ky-test-district')?.termEndedOn).toBe(
+        '2027-01-03',
+      );
+
+      // When the printed judge matches the certified Nov 2026 winner, the hold clears cleanly.
+      const reelectedHoldings = kyCourtSeats({
+        ...buildRead(checkDay),
+        priorDistrictNames: priorBaseline,
+        results: [
+          resultRow('ky-test-district', {
+            election_date: '2026-11-03',
+            kind: 'general',
+            certified: true,
+            candidates: [
+              { name: 'Sky Fiction', party: null, votes: 9500, winner: true },
+              { name: 'Morgan Challenger', party: null, votes: 6100, winner: false },
+            ],
+          }),
+        ],
+      });
+      expect(
+        reelectedHoldings.find((h) => h.officeKey === 'ky-test-district')?.termEndedOn,
+      ).toBeUndefined();
+
+      // When the printed name changes on a post-handover read, the hold clears cleanly.
+      const updatedCard = card('Morgan Challenger', '29th Judicial District', 'District Court');
+      const changedHoldings = kyCourtSeats({
+        ...buildRead(checkDay, updatedCard),
+        priorDistrictNames: priorBaseline,
+      });
+      const changedDist = changedHoldings.find((h) => h.officeKey === 'ky-test-district');
+      expect(changedDist?.name).toBe('Morgan Challenger');
+      expect(changedDist?.termEndedOn).toBeUndefined();
     }
   });
 });

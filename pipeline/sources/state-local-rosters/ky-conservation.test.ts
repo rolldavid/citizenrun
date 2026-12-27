@@ -128,7 +128,44 @@ describe('Kentucky conservation district supervisors', () => {
     expect(conservationRows([sheet(), sheet()], book, day)).toBeNull();
     expect(conservationRows([[...sheet(), cell(198, 69, '(2028)')]], book, day)).toBeNull();
     expect(conservationRows([sheet().slice(0, -1)], book, day)).toBeNull();
-    expect(conservationRows([sheet()], book, '2027-05-01')).toBeNull();
+    // Continues reading after May 1 and drops ended 2026 rows while keeping continuing 2028 rows.
+    expect(conservationDay('2027-05-01')).toBeDefined();
+    expect(conservationRows([sheet()], book, '2027-01-05')?.map((r) => r.holder?.full)).toEqual(
+      names.slice(3),
+    );
+    expect(conservationRows([sheet()], book, '2027-05-01')?.map((r) => r.holder?.full)).toEqual(
+      names.slice(3),
+    );
+    // Sheet with four 2028 rows and three 2030 rows keeps all seven after January 4, 2027,
+    // keeps only the four sitting 2028 rows before January 4, and keeps only the three 2030
+    // rows once 2028 terms end in 2029.
+    const nextCycleSheet = sheet().map((c) => (c.str === '(2026)' ? { ...c, str: '(2030)' } : c));
+    expect(
+      conservationRows([nextCycleSheet], book, day)?.map((r) => [r.holder?.full, r.termEnd]),
+    ).toEqual(names.slice(3).map((n) => [n, '2028']));
+    expect(
+      conservationRows([nextCycleSheet], book, '2027-01-05')?.map((r) => [
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      [names[0], '2030'],
+      [names[1], '2030'],
+      [names[2], '2030'],
+      [names[3], '2028'],
+      [names[4], '2028'],
+      [names[5], '2028'],
+      [names[6], '2028'],
+    ]);
+    expect(
+      conservationRows([nextCycleSheet], book, '2027-05-01')?.map((r) => r.holder?.full),
+    ).toEqual(names);
+    expect(
+      conservationRows([nextCycleSheet], book, '2029-01-05')?.map((r) => [
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual(names.slice(0, 3).map((n) => [n, '2030']));
     expect(
       conservationRows(
         [sheet().map((c) => (c.str === 'Taylor Model' ? { ...c, str: 'Taylor Model, Jr.' } : c))],
@@ -146,7 +183,7 @@ describe('Kentucky conservation district supervisors', () => {
     for (const [from, to] of [
       ['Adair County Conservation District', 'Other District'],
       ['Supervisors & Term Ending', 'Board Candidates'],
-      ['(2026)', '(2030)'],
+      ['(2028)', '(2027)'],
       ['(2028)', '(2026)'],
       ['Taylor Model', 'Parker Demo'],
       ['Taylor Model', 'Interim Member'],
@@ -232,6 +269,46 @@ describe('Kentucky conservation district supervisors', () => {
         read: { ...read, payload: { ...read.payload, outcomes: { [book.directory]: 'refused' } } },
       }),
     ).toEqual([]);
+
+    // Places all seven supervisors when both 2028 and 2030 cohorts are active (including after May 1),
+    // and keeps the four 2028 supervisors when 2026 rows have ended after January 4.
+    const mayDay = '2027-05-01';
+    const mayChecked = mayDay + 'T08:00:00.000Z';
+    const fullSheet = sheet().map((c) => (c.str === '(2026)' ? { ...c, str: '(2030)' } : c));
+    const sevenRows = (conservationRows([fullSheet], book, mayDay) ?? [])
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    expect(
+      conservationSeats({
+        ...f,
+        today: mayDay,
+        read: {
+          state: 'KY',
+          source: 'directories',
+          read_at: mayChecked,
+          read_on: mayDay,
+          payload: { rows: sevenRows, outcomes: { [book.directory]: 'ok' } },
+        },
+      }),
+    ).toHaveLength(7);
+    const jan5Day = '2027-01-05';
+    const jan5Checked = jan5Day + 'T08:00:00.000Z';
+    const fourRows = (conservationRows([sheet()], book, jan5Day) ?? [])
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    expect(
+      conservationSeats({
+        ...f,
+        today: jan5Day,
+        read: {
+          state: 'KY',
+          source: 'directories',
+          read_at: jan5Checked,
+          read_on: jan5Day,
+          payload: { rows: fourRows, outcomes: { [book.directory]: 'ok' } },
+        },
+      }),
+    ).toHaveLength(4);
   });
   it('registers 119 single-county reports once and stops every group on a refusal', async () => {
     expect(new Set(conservationBooks.map((b) => b.url)).size).toBe(119);

@@ -764,24 +764,10 @@ describe('Alabama statute pass, court', () => {
       weekday: 'mon',
       year_offset: 1,
     };
-    const datedKeys = new Set([
-      'probate-judge',
-      'district-judge',
-      'district-judge-two-judges',
-      'district-judge-three-judges',
-      'district-judge-jefferson-bessemer',
-      'district-judge-jefferson-birmingham',
-      'district-judge-madison',
-      'district-judge-mobile',
-    ]);
     expect(familyEntries()).toHaveLength(53);
     for (const entry of familyEntries()) {
-      if (datedKeys.has(entry.key)) {
-        expect(entry.term_start?.value, entry.key).toEqual(firstMonAfterSecondTue);
-        expect(entry.term_start?.citation, entry.key).toBe('Ala. Code 36-3-2');
-      } else {
-        expect(entry.term_start, entry.key).toBeNull();
-      }
+      expect(entry.term_start?.value, entry.key).toEqual(firstMonAfterSecondTue);
+      expect(entry.term_start?.citation, entry.key).toBe('Ala. Code 36-3-2');
     }
   });
 

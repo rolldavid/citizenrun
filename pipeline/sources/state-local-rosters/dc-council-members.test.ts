@@ -82,4 +82,40 @@ describe('DC Council members adapter', () => {
       url: DC_COUNCIL_MEMBERS_URL,
     });
   });
+
+  it('marks the interim At-Large appointee as appointed and omits outgoing Ward 4 holder from January 2, 2027 until certification', () => {
+    const html = `
+      <div class="menu-section">
+        <ul>
+          <li><h3>Chairman</h3><div class="menu-list__item"><a href="https://dccouncil.gov/council/phil-mendelson/" class="button-text-link">Chairman Phil Mendelson</a></div></li>
+          <li><div class="menu-list__item"><a href="https://dccouncil.gov/council/at-large-councilmember-jamal-holt/" class="button-text-link">At-Large Councilmember Jamal Holtz</a></div></li>
+          <li><div class="menu-list__item"><a href="https://dccouncil.gov/council/ward-4-councilmember-janeese-lewis-george/" class="button-text-link">Ward 4 Councilmember Janeese Lewis George</a></div></li>
+          <li><div class="menu-list__item"><a href="https://dccouncil.gov/council/ward-5-councilmember-zachary-parker/" class="button-text-link">Ward 5 Councilmember Zachary Parker</a></div></li>
+        </ul>
+      </div>
+    `;
+    const dec27 = parseDcCouncilMembersHtml(
+      html,
+      { sourceUrl: DC_COUNCIL_MEMBERS_URL, readOn: '2026-12-27' },
+      3,
+    );
+    expect(dec27?.rows.map((r) => [r.seat, r.holder?.full, r.selection])).toEqual([
+      ['At-Large', 'Phil Mendelson', 'elected'],
+      ['At-Large', 'Jamal Holtz', 'appointed'],
+      ['Ward 4', 'Janeese Lewis George', 'elected'],
+      ['Ward 5', 'Zachary Parker', 'elected'],
+    ]);
+
+    const jan2 = parseDcCouncilMembersHtml(
+      html,
+      { sourceUrl: DC_COUNCIL_MEMBERS_URL, readOn: '2027-01-02' },
+      3,
+    );
+    expect(jan2?.rows.map((r) => [r.seat, r.holder?.full, r.selection])).toEqual([
+      ['At-Large', 'Phil Mendelson', 'elected'],
+      ['At-Large', 'Jamal Holtz', 'appointed'],
+      ['Ward 5', 'Zachary Parker', 'elected'],
+    ]);
+    expect(jan2?.unread).toEqual(['vacant:Ward 4 | Ward 4 Councilmember Janeese Lewis George']);
+  });
 });

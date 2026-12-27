@@ -382,6 +382,38 @@ describe('Minnesota composed rules', () => {
       expect(text, fixture.source.url).not.toMatch(/20(2[89]|[3-9]\d)-\d\d-\d\d/);
     }
   });
+
+  it('computes 2027 Minnesota township and odd-year municipal election dates and filing windows', () => {
+    // March town general election (Minn. Stat. 205.075, subd. 1): 2nd Tuesday in March 2027 ->
+    // 2027-03-09; affidavits (205.13, subd. 1a: 70 to 56 days prior) run 2026-12-29 to 2027-01-12.
+    const marchTown = fixtureOffice('MN', MUNICIPAL_OFFICES.town, '2027 March town');
+    expect(mnRules.contests({ office: marchTown, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-03-09',
+    ]);
+    const marchTrack = track(marchTown, general('2027-03-09'), 'nonpartisan');
+    expect(marchTrack.opensOn?.value).toBe('2026-12-29');
+    expect(marchTrack.closesOn.value).toBe('2027-01-12');
+    expect(marchTrack.withdrawalDeadline?.value).toBe('2027-01-14');
+    expect(
+      mnRules.certificationDate({ office: marchTown, contest: general('2027-03-09') })?.value,
+    ).toBe('2027-03-11');
+
+    // Odd-year municipal primary (2nd Tuesday in August 2027 -> 2027-08-10) and general
+    // (1st Tuesday after 1st Monday in November 2027 -> 2027-11-02): primary affidavits run
+    // 2027-05-18 to 2027-06-01; no-primary affidavits run 2027-07-13 to 2027-07-27.
+    const cityWithPrimary = fixtureOffice(
+      'MN',
+      MUNICIPAL_OFFICES.cityWithPrimary,
+      '2027 city primary',
+    );
+    const primaryTrack = track(cityWithPrimary, primary('2027-08-10', null), 'nonpartisan');
+    expect(primaryTrack.opensOn?.value).toBe('2027-05-18');
+    expect(primaryTrack.closesOn.value).toBe('2027-06-01');
+
+    const noPrimaryTrack = track(CITY, general('2027-11-02'), 'nonpartisan');
+    expect(noPrimaryTrack.opensOn?.value).toBe('2027-07-13');
+    expect(noPrimaryTrack.closesOn.value).toBe('2027-07-27');
+  });
 });
 
 describe('result-derived cycles (D-942)', () => {

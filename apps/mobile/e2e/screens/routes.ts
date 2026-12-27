@@ -215,6 +215,12 @@ function openOfficeInputs(meter: string, panel: string): (page: Page) => Promise
   };
 }
 
+/** Opens an office's pay by year and waits for its table, which is loaded then. */
+async function openPayYears(page: Page): Promise<void> {
+  await page.getByTestId('office.pay-years').click();
+  await page.getByTestId('office.pay-years-table').waitFor();
+}
+
 /**
  * Opens the field-report sheet and scrolls its own list to the end, where the state a fixture is
  * named for shows: Send busy, the error notice or the link's error under its field.
@@ -1215,6 +1221,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-election-office-row',
+    path: '/dev/gallery?only=election-office-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-eligibility-row',
     path: '/dev/gallery?only=eligibility-row',
     auth: 'none',
@@ -1373,6 +1385,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-funding-footer',
     path: '/dev/gallery?only=funding-footer',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-campaign-money',
+    path: '/dev/gallery?only=campaign-money',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2315,6 +2333,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-election-office-row-x130',
+    path: '/dev/gallery?only=election-office-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-eligibility-row-x130',
     path: '/dev/gallery?only=eligibility-row&textScale=1.3',
     auth: 'none',
@@ -2473,6 +2497,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-funding-footer-x130',
     path: '/dev/gallery?only=funding-footer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-campaign-money-x130',
+    path: '/dev/gallery?only=campaign-money&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -4118,6 +4148,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-incoming-runoff',
+    path: '/dev/screens/office-slug/officeIncomingRunoff',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-result-seats',
+    path: '/dev/screens/office-slug/officeResultSeats',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-incoming-alone',
     path: '/dev/screens/office-slug/officeIncomingAlone',
     auth: 'none',
@@ -4378,6 +4418,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-run-run-plan-election-office',
+    path: '/dev/screens/office-slug-run/runPlanElectionOffice',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-run-run-plan-partisan',
     path: '/dev/screens/office-slug-run/runPlanPartisan',
     auth: 'none',
@@ -4450,6 +4495,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-web',
     path: '/dev/screens/office-slug-run/runPlanWeb',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-reports',
+    path: '/dev/screens/office-slug-run/runPlanReports',
     auth: 'none',
   },
   {
@@ -5848,6 +5898,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-topic-focus',
     path: '/dev/screens/committees-id/committeeTopicFocus',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-sources',
+    path: '/dev/screens/committees-id/committeeSources',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-few-donors',
+    path: '/dev/screens/committees-id/committeeFewDonors',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-own-campaign',
+    path: '/dev/screens/committees-id/committeeOwnCampaign',
     auth: 'none',
   },
   {
@@ -7253,6 +7318,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-campaign-money',
+    path: '/dev/screens/funding-section/fundingCampaignMoney',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-earlier-agrees',
+    path: '/dev/screens/funding-section/fundingEarlierAgrees',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-few-givers',
+    path: '/dev/screens/funding-section/fundingFewGivers',
+    auth: 'none',
+  },
+  {
     id: 'funding-section-funding-history',
     path: '/dev/screens/funding-section/fundingHistory',
     auth: 'none',
@@ -7565,6 +7645,7 @@ export const SCREENS: ScreenEntry[] = [
   // Home's upload row and the viewer's new posts.
   { id: 'home-upload-preparing', path: '/dev/screens/home/uploadPreparing', auth: 'none' },
   { id: 'home-upload-progress', path: '/dev/screens/home/uploadProgress', auth: 'none' },
+  { id: 'home-upload-finishing', path: '/dev/screens/home/uploadFinishing', auth: 'none' },
   { id: 'home-upload-failed', path: '/dev/screens/home/uploadFailed', auth: 'none' },
   { id: 'home-upload-refused', path: '/dev/screens/home/uploadRefused', auth: 'none' },
   { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },
@@ -8229,6 +8310,11 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'activity-activity-alerts', path: '/dev/screens/activity/activityAlerts', auth: 'none' },
   {
+    id: 'activity-activity-office-news',
+    path: '/dev/screens/activity/activityOfficeNews',
+    auth: 'none',
+  },
+  {
     id: 'activity-activity-reposts',
     path: '/dev/screens/activity/activityReposts',
     auth: 'none',
@@ -8259,6 +8345,17 @@ export const SCREENS: ScreenEntry[] = [
     id: 'office-slug-office-depth-ready',
     path: '/dev/screens/office-slug/officeDepthReady',
     auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-years',
+    path: '/dev/screens/office-slug/officePayYears',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-years-open',
+    path: '/dev/screens/office-slug/officePayYears',
+    auth: 'none',
+    prepare: openPayYears,
   },
   {
     id: 'office-slug-office-pay-up-to',
@@ -8318,6 +8415,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-filing-in-words',
     path: '/dev/screens/office-slug/officeFilingInWords',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-election-office',
+    path: '/dev/screens/office-slug/officeElectionOffice',
     auth: 'none',
   },
   {

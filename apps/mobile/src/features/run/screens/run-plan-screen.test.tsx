@@ -595,6 +595,30 @@ describe('RunPlanScreenView', () => {
     }
   });
 
+  it('names the election office once, under the deadline whose caution means it', () => {
+    const onOpenContact = vi.fn<PlanData['onOpenContact']>(() => Promise.resolve('opened'));
+    for (const [width, height] of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      setViewport(width, height);
+      draw(planWith(fixtures.runPlanElectionOffice, { onOpenContact }));
+      const row = screen.getByTestId('run.election-office');
+      expect(row.textContent).toContain('Town clerk Fixture Wren town (336) 555-2368');
+      expect(precedes(screen.getAllByText(CAUTION)[0] as HTMLElement, row)).toBe(true);
+    }
+    fireEvent.click(screen.getByTestId('run.election-office-call'));
+    expect(onOpenContact).toHaveBeenCalledOnce();
+    expect(nameOf(screen.getByTestId('run.election-office-open'))).toBe(
+      'Open Town clerk, contact page, wrentown.example, opens in your browser',
+    );
+  });
+
+  it('a plan stored before the election office was sent is drawn as it was', () => {
+    const { electionOffice, ...stored } = planOf(fixtures.runPlanElectionOffice).plan;
+    expect(electionOffice).not.toBeNull();
+    draw(planWith(fixtures.runPlanElectionOffice, { plan: stored as PlanData['plan'] }));
+    expect(screen.queryByTestId('run.election-office')).toBeNull();
+    expect(screen.getAllByText(CAUTION).length).toBeGreaterThan(0);
+  });
+
   it('shows competing dates in the affected step without presenting a single due date', () => {
     draw(fixtures.runPlanConflict);
     expect(nameOf(screen.getByTestId('run.step-file-paperwork'))).toContain(
@@ -1522,10 +1546,10 @@ describe('RunPlanScreenView', () => {
     fireEvent.click(screen.getByTestId('run.calendar-add'));
     expect(onAdd).toHaveBeenCalledTimes(1);
     const texts = onAdd.mock.calls[0]?.[0];
-    expect(Object.keys(texts?.byKind ?? {}).sort()).toEqual(
+    expect(Object.keys(texts?.byKey ?? {}).sort()).toEqual(
       ['deadline', 'election', 'opens', 'petition'].sort(),
     );
-    expect(texts?.byKind.deadline?.title).toBe(
+    expect(texts?.byKey.deadline?.title).toBe(
       'Filing deadline: Fixture County Treasurer, Wren County',
     );
     expect(toasts.shown).toEqual([]);

@@ -776,6 +776,55 @@ describe('a refused contact point', () => {
     expect(await live()).toEqual([]);
   });
 
+  it("is proven by the .gov name registered to the unit's county, by the load, the next load and a revert, and by no other county's", async () => {
+    const db = getTestDb();
+    const at = (host: string, value: string): BContactPoint =>
+      zzContactPoint({
+        owner_key: OTHER_UNIT,
+        value,
+        source_url: `https://www.${host}/districts`,
+      });
+    const own = at('wrencounty.gov', '(336) 555-2371');
+    const other = at('ferncounty.gov', '(336) 555-2372');
+    // The unit names no county: only the registered name says which one is its own.
+    const named = (files: FixtureRows): void => {
+      const unit = files.jurisdictions?.find((row) => row.source_key === OTHER_UNIT);
+      if (unit === undefined) throw new Error('No fixture unit.');
+      unit.parent_key = null;
+      unit.county_gov_site = 'https://wrencounty.gov/';
+    };
+    const { result } = await loadFixture(db, input(0, [own, other], named), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.refused_rows).toEqual(REASONS({ source_not_official: 1 }));
+    expect(await live()).toEqual(['main_office: (336) 555-2371']);
+
+    const again = await loadFixture(db, input(1, [own], named), { now: LATER });
+    expect(again.result.stats.refused_rows).toEqual(REASONS({}));
+    expect(await live()).toHaveLength(1);
+    // Judged by the live unit when the bundle has only the contact points.
+    const only = { ...input(2, null), files: { contact_points: [own] } };
+    const without = await loadFixture(db, only, { now: LATEST });
+    expect(without.result.stats.refused_rows).toEqual(REASONS({}));
+
+    // A load without the row retires it; the revert reads the live unit and brings it back.
+    const gone = await loadFixture(db, input(3, [unitPhone], named), { now: LATEST });
+    expect(await live()).toEqual([`main_office: ${unitPhone.value}`]);
+    await revertBundle(db, gone.bundleId, REVERTED_AT);
+    expect(await live()).toEqual(['main_office: (336) 555-2371']);
+
+    // Another county's name on the unit, and the row is proven no more.
+    const moved = await loadFixture(
+      db,
+      input(4, [own], (files) => {
+        named(files);
+        const unit = files.jurisdictions?.find((row) => row.source_key === OTHER_UNIT);
+        if (unit !== undefined) unit.county_gov_site = 'https://ferncounty.gov/';
+      }),
+      { now: REVERTED_AT },
+    );
+    expect(moved.result.stats.refused_rows).toEqual(REASONS({ source_not_official: 1 }));
+  });
+
   it('is one whose quote names a holder or a candidate of the unit in the bundle', async () => {
     const named = (value: string, name: string): BContactPoint =>
       zzContactPoint({ owner_key: UNIT, value, label: 'clerk', quote: `Clerk, ${name}, ${value}` });

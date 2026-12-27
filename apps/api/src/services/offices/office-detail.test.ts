@@ -316,6 +316,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holdersNotKnown: 0,
     incomingWinners: null,
     lastBallot: null,
+    payYears: [],
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -327,6 +328,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     declaredRunnersCount: 0,
     financeReports: [],
     contactPoints: [],
+    electionOffice: null,
     win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };
@@ -1465,7 +1467,15 @@ describe('buildOfficeDetail rank inputs', () => {
 
 describe('seatsWithHolderNotKnown', () => {
   const BOARD: SeatsNotKnownInput = {
-    office: { placeholder: false, seats: 7, seatsKnown: true, bodySize: 7, endedOn: null },
+    office: {
+      officeTypeId: 'school-board',
+      state: 'ZZ',
+      placeholder: false,
+      seats: 7,
+      seatsKnown: true,
+      bodySize: 7,
+      endedOn: null,
+    },
     sharesBody: false,
     vacancies: null,
     holders: 4,
@@ -1503,17 +1513,39 @@ describe('seatsWithHolderNotKnown', () => {
     expect(count({ placeholder: true }, { holders: 0 })).toBe(0);
   });
 
-  it('a body whose seats are split over several offices is not counted by any of them', () => {
-    expect(count({ seats: 1, bodySize: 7 }, { holders: 0 })).toBe(0);
+  it('several seats of a body split over several offices are not counted', () => {
     expect(count({ seats: 2, bodySize: 7 }, { holders: 0, termLongOver: 1 })).toBe(1);
     expect(count({ seats: 2, bodySize: 2 }, { holders: 0, sharesBody: true })).toBe(0);
-    expect(count({ seats: 1, bodySize: null }, { holders: 0, sharesBody: true })).toBe(0);
   });
 
-  it('an office of one person is a body of its own beside others of its type', () => {
+  it('one seat of a divided board is counted by itself, less its holder or a stated vacancy', () => {
+    for (const bodySize of [7, null]) {
+      const seat = { seats: 1, bodySize };
+      const none = { holders: 0, sharesBody: true };
+      expect(count(seat, none)).toBe(1);
+      expect(count(seat, { ...none, vacancies: 0 })).toBe(1);
+      expect(count(seat, { ...none, vacancies: 1 })).toBe(0);
+      expect(count(seat, { ...none, holders: 1 })).toBe(0);
+      // It is one seat, however many of its last holders are no longer named.
+      expect(count(seat, { ...none, termLongOver: 2 })).toBe(1);
+      expect(count(seat, { ...none, holders: 1, termLongOver: 1 })).toBe(0);
+      expect(count({ ...seat, placeholder: true }, none)).toBe(0);
+      expect(count({ ...seat, seatsKnown: false }, none)).toBe(0);
+      expect(count({ ...seat, endedOn: '2026-12-31' }, none)).toBe(0);
+    }
+  });
+
+  it('an office of one person is counted by itself beside others of its type', () => {
     expect(count({ seats: 1, bodySize: 1 }, { holders: 0, sharesBody: true })).toBe(1);
     expect(count({ seats: 1, bodySize: null }, { holders: 0 })).toBe(1);
     expect(count({ seats: 1, bodySize: 1 }, { holders: 0, vacancies: 1 })).toBe(0);
+  });
+
+  it('a kind whose size is held, everywhere or in one state, counts only the holders no longer named', () => {
+    const board = { ...BOARD, termLongOver: 1 };
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board']))).toBe(1);
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board:ZZ']))).toBe(1);
+    expect(seatsWithHolderNotKnown(board, new Set(['school-board:TX', 'mayor']))).toBe(3);
   });
 
   it('nothing is looked for once the government has ended', () => {

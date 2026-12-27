@@ -1,0 +1,479 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { fixturePdf } from '../../__fixtures__/s06/zz-pdf.ts';
+import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  PA_2021_COUNTY_RESULT_SOURCES,
+  PA_ERIE_COURT_CONSTABLES,
+  PA_ERIE_COURT_CONSTABLES_URL,
+  derivePaConstableBoardSizes,
+  extractCountyWinnersForPccdJoin,
+  parsePa2021LiveVoterTurnoutXml,
+  parsePa2021ResultsHtml,
+  parsePa2021ResultsText,
+  parsePa2021WprdcCsv,
+  parsePaCountyConstableListText,
+  readPaErieCourtConstables,
+  selectSupplementalPaTownshipAuditors,
+  stripPrivateContactDetails,
+} from './pa-constables-2021.ts';
+import {
+  PA_PCCD_CONSTABLES_URL,
+  extractPaPccdCertifiedRecords,
+  joinPccdWithCountyWinners,
+} from './pa-pccd-constables.ts';
+
+function makeSimplePdf(lines: readonly string[]): Uint8Array {
+  return fixturePdf([lines.join('\n')]);
+}
+
+describe('Pennsylvania 2021/2023 county constable & township auditor unified reader', () => {
+  it('registers verified 2021 and 2023 PA county election sources with unofficial status tagged accurately', () => {
+    expect(PA_2021_COUNTY_RESULT_SOURCES.length).toBeGreaterThanOrEqual(45);
+    const byId = new Map(PA_2021_COUNTY_RESULT_SOURCES.map((s) => [s.id, s]));
+    expect(byId.get('pa-lehigh-2021')).toMatchObject({
+      format: 'xml',
+      officialStatus: 'unofficial',
+      url: 'https://www.livevoterturnout.com/ENR/lehighpaenr/1/summary_1.xml',
+    });
+    expect(byId.get('pa-luzerne-2021')?.officialStatus).toBe('unofficial');
+    expect(byId.get('pa-schuylkill-2021')?.officialStatus).toBe('unofficial');
+    expect(byId.get('pa-allegheny-2021')?.format).toBe('csv');
+    expect(byId.get('pa-lebanon-2023')?.electionYear).toBe(2023);
+    expect(PA_2021_COUNTY_RESULT_SOURCES.every((s) => s.url.startsWith('https://'))).toBe(true);
+  });
+
+  it('parses PDF summary reports for constable town/ward/size, rejects bare collision names, and extracts 6-year township auditors only', () => {
+    const samplePdfText = [
+      'Official Results - November 2, 2021 Municipal Election',
+      '',
+      'CONSTABLE BETHLEHEM CITY WARD 1',
+      'Vote For 1',
+      'DEM John A. Rivera                      412    64.2%',
+      'REP Mark T. Keller                      220    34.3%',
+      'Write-In                                 10     1.5%',
+      '',
+      'CONSTABLE BETHLEHEM CITY WARD 2',
+      'Vote For 1',
+      'Write-In                                 18   100.0%',
+      '',
+      'CONSTABLE BETHLEHEM TOWNSHIP',
+      'Vote For 2',
+      'REP Sarah E. Kline                      815    52.0%',
+      'DEM Daniel P. Morris                    740    47.2%',
+      'Write-In                                 12     0.8%',
+      '',
+      'CONSTABLE BETHLEHEM',
+      'Vote For 1',
+      'DEM Ambiguous Candidate                 150   100.0%',
+      '',
+      'CONSTABLE HANOVER TOWNSHIP',
+      'Vote For 1',
+      'No Valid Petition Filed',
+      '',
+      'AUDITOR BETHLEHEM TOWNSHIP (6 Year Term)',
+      'Vote For 1',
+      'DEM Patricia L. Gomez                   902    55.0%',
+      'REP Bruce H. Meyer                      738    45.0%',
+      '',
+      'AUDITOR BETHLEHEM TOWNSHIP (2 Year Term)',
+      'Vote For 1',
+      'REP Expired Shortterm                   510   100.0%',
+      '',
+      'AUDITOR LOWER NAZARETH TOWNSHIP (6 Year Term)',
+      'Vote For 1',
+      'DAR Angela R. Novak                     610   100.0%',
+      '',
+      'COUNTY AUDITOR',
+      'Vote For 2',
+      'DEM County Officer                      4000   100.0%',
+    ].join('\n');
+
+    const parsed = parsePa2021ResultsText(samplePdfText, {
+      county: 'Northampton',
+      electionYear: 2021,
+      officialStatus: 'official',
+      sourceUrl:
+        'https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/ge2021_242.pdf',
+    });
+
+    // Bare "Bethlehem" without City/Township type word is rejected cleanly into unread.
+    expect(parsed.unread).toContain(
+      'ambiguous_municipality_missing_type_word:northampton|bethlehem',
+    );
+
+    // Four resolved constable contests: Bethlehem City W1 & W2, Bethlehem Twp (Vote For 2), Hanover Twp (no candidate).
+    expect(
+      parsed.constables.map((c) => [
+        c.municipality,
+        c.unitKind,
+        c.ward,
+        c.voteFor,
+        c.outcomeKind,
+        c.winners.map((w) => [w.holder.full, w.party]),
+      ]),
+    ).toEqual([
+      ['Bethlehem', 'city', 'Ward 1', 1, 'ballot_winner', [['John A. Rivera', 'DEM']]],
+      ['Bethlehem', 'city', 'Ward 2', 1, 'write_in_only', []],
+      [
+        'Bethlehem',
+        'township',
+        null,
+        2,
+        'ballot_winner',
+        [
+          ['Sarah E. Kline', 'REP'],
+          ['Daniel P. Morris', 'DEM'],
+        ],
+      ],
+      ['Hanover', 'township', null, 1, 'no_candidate', []],
+    ]);
+
+    // Unified board-size derivation from the exact same parsed contests:
+    // Bethlehem City -> 2 wards (2 seats); Bethlehem Township -> Vote For 2 (2 seats); Hanover Township -> 1 seat.
+    expect(
+      parsed.boardSizes.map((b) => [b.municipality, b.unitKind, b.seatCount, b.wards]),
+    ).toEqual([
+      ['Bethlehem', 'city', 2, ['Ward 1', 'Ward 2']],
+      ['Bethlehem', 'township', 2, []],
+      ['Hanover', 'township', 1, []],
+    ]);
+
+    // Only 6-year township auditors survive (2-year expired term and County Auditor are dropped).
+    expect(parsed.auditors.map((a) => [a.township, a.holder.full, a.party, a.termEnd])).toEqual([
+      ['Bethlehem', 'Patricia L. Gomez', 'DEM', '2028'],
+      ['Lower Nazareth', 'Angela R. Novak', 'DEM/REP', '2028'],
+    ]);
+  });
+
+  it('derives ward + high constable sizes for warded boroughs in the same pass', () => {
+    const text = [
+      'CONSTABLE DARLINGTON BOROUGH WARD 1',
+      'Vote For 1',
+      'REP Owen Grant                          120   100.0%',
+      'CONSTABLE DARLINGTON BOROUGH WARD 2',
+      'Vote For 1',
+      'DEM Nora Hayes                          110   100.0%',
+      'HIGH CONSTABLE DARLINGTON BOROUGH',
+      'Vote For 1',
+      'DAR Peter Walsh                         215   100.0%',
+    ].join('\n');
+
+    const parsed = parsePa2021ResultsText(text, {
+      county: 'Beaver',
+      electionYear: 2021,
+      officialStatus: 'official',
+      sourceUrl:
+        'https://www.beavercountypa.gov/getmedia/32706371-5dab-436d-8241-c858d3bfa6bb/SummaryResults11022021.pdf',
+    });
+
+    const sizes = derivePaConstableBoardSizes(parsed.constables);
+    expect(sizes).toEqual([
+      {
+        county: 'Beaver',
+        municipality: 'Darlington',
+        unitKind: 'borough',
+        electionYear: 2021,
+        seatCount: 3,
+        wards: ['Ward 1', 'Ward 2'],
+        hasHighConstable: true,
+        sourceUrl:
+          'https://www.beavercountypa.gov/getmedia/32706371-5dab-436d-8241-c858d3bfa6bb/SummaryResults11022021.pdf',
+        derivedFrom:
+          '44 Pa.C.S. § 7113: 2 ward constable contests plus high constable in 2021 county results',
+      },
+    ]);
+  });
+
+  it('selects supplemental 2021 township auditors ONLY where the PA DCED state list has fewer than 3', () => {
+    const text = [
+      'AUDITOR EDEN TOWNSHIP (6 Year Term)',
+      'Vote For 1',
+      'REP Hannah Weaver                       320   100.0%',
+      'AUDITOR FULTON TOWNSHIP (6 Year Term)',
+      'Vote For 1',
+      'DEM Samuel King                         290   100.0%',
+      'AUDITOR DRUMORE TOWNSHIP (6 Year Term)',
+      'Vote For 1',
+      'REP Existing Member                     250   100.0%',
+    ].join('\n');
+
+    const parsed = parsePa2021ResultsText(text, {
+      county: 'Lancaster',
+      electionYear: 2021,
+      officialStatus: 'official',
+      sourceUrl:
+        'https://vr.co.lancaster.pa.us/ElectionReturns/November_2,_2021_-_Municipal_Election/Categories.html',
+    });
+
+    const stateListAuditors = new Map<
+      string,
+      { readonly count: number; readonly personKeys?: ReadonlySet<string> }
+    >([
+      // Eden already has 3 auditors on PA DCED -> skip!
+      ['lancaster|eden', { count: 3 }],
+      // Fulton has only 1 auditor on PA DCED -> accept Samuel King!
+      ['lancaster|fulton', { count: 1, personKeys: new Set(['other person']) }],
+      // Drumore has 2 auditors on PA DCED, and Existing Member is already one of them -> skip duplicate!
+      ['lancaster|drumore', { count: 2, personKeys: new Set(['existing member']) }],
+    ]);
+
+    const result = selectSupplementalPaTownshipAuditors(
+      parsed.auditors,
+      stateListAuditors,
+      '2026-12-26',
+    );
+    expect(result.skippedFullStateList).toBe(1);
+    expect(result.skippedDuplicateStateHolder).toBe(1);
+    expect(
+      result.rows.map((r) => [
+        r.unit.county,
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([['Lancaster', 'Fulton', 'township', 'Auditor', 'Samuel King', '2028']]);
+  });
+
+  it('parses Lehigh LiveVoterTurnout XML with DEM/REP/DAR leading prefixes and joins cleanly to PCCD', () => {
+    const lehighXml = `<?xml version="1.0" encoding="UTF-8"?>
+<ElectionResult>
+  <Contest text="Constable Allentown City Ward 1" voteFor="1">
+    <Choice text="DEM Maria Alvarez" totalVotes="512" isWriteIn="false" />
+    <Choice text="Write-In" totalVotes="4" isWriteIn="true" />
+  </Contest>
+  <Contest text="Constable Emmaus Borough" voteFor="1">
+    <Choice text="REP Thomas Becker" totalVotes="890" isWriteIn="false" />
+    <Choice text="Write-In" totalVotes="5" isWriteIn="true" />
+  </Contest>
+  <Contest text="Constable Whitehall Township" voteFor="1">
+    <Choice text="DAR Devon Carter" totalVotes="1420" isWriteIn="false" />
+  </Contest>
+  <Contest text="Constable Salisbury Township" voteFor="1">
+    <Choice text="DEM Frank Miller" totalVotes="730" isWriteIn="false" />
+  </Contest>
+</ElectionResult>`;
+
+    const lehighParsed = parsePa2021LiveVoterTurnoutXml(lehighXml, {
+      county: 'Lehigh',
+      electionYear: 2021,
+      officialStatus: 'unofficial',
+      sourceUrl: 'https://www.livevoterturnout.com/ENR/lehighpaenr/1/summary_1.xml',
+    });
+
+    const countyWinners = extractCountyWinnersForPccdJoin(lehighParsed.constables);
+    expect(countyWinners).toHaveLength(4);
+
+    const pccdHtml = `<table>
+      <tr><th>County</th><th>Last Name</th><th>First Name</th><th>Type</th><th>Cert Expiration</th></tr>
+      <tr><td>Lehigh</td><td>ALVAREZ</td><td>MARIA</td><td>Constable</td><td>12/31/2026</td></tr>
+      <tr><td>Lehigh</td><td>BECKER</td><td>THOMAS</td><td>Constable</td><td>12/31/2027</td></tr>
+      <tr><td>Lehigh</td><td>CARTER</td><td>DEVON</td><td>Constable</td><td>12/31/2026</td></tr>
+    </table>`;
+
+    const extracted = extractPaPccdCertifiedRecords(pccdHtml, {
+      sourceUrl: PA_PCCD_CONSTABLES_URL,
+      readOn: '2026-12-26',
+    });
+    const joined = joinPccdWithCountyWinners(extracted?.records ?? [], countyWinners);
+
+    expect(joined.rows.map((r) => [r.unit.name, r.unit.kind, r.seat, r.holder?.full])).toEqual([
+      ['Allentown', 'city', 'Ward 1', 'Maria Alvarez'],
+      ['Emmaus', 'borough', null, 'Thomas Becker'],
+      ['Whitehall', 'township', null, 'Devon Carter'],
+    ]);
+    // Frank Miller won in 2021 but is absent from PCCD -> last elected only, not sitting.
+    expect(joined.lastElectedOnly.map((w) => [w.municipality, w.holder.full, w.status])).toEqual([
+      ['Salisbury', 'Frank Miller', 'last_elected_unconfirmed'],
+    ]);
+  });
+
+  it('parses Allegheny WPRDC CSV and Delaware/Greene HTML summary formats', () => {
+    const csv = [
+      'contest_name,choice_name,party_name,total_votes,vote_for',
+      'Constable Dormont Borough,Jane Doe,DEM,410,1',
+      'Constable Dormont Borough,Jane Doe,REP,320,1',
+      'Constable Dormont Borough,Write-in,NON,15,1',
+      'Constable Elizabeth Township,John Roe,REP,612,1',
+    ].join('\n');
+
+    const csvParsed = parsePa2021WprdcCsv(csv, {
+      county: 'Allegheny',
+      electionYear: 2021,
+      officialStatus: 'official',
+      sourceUrl: 'https://data.wprdc.org/datastore/dump/73b61240-e3c5-444c-bd1b-68d19d5eb4d5',
+    });
+    expect(
+      csvParsed.constables.map((c) => [
+        c.municipality,
+        c.unitKind,
+        c.winners[0]?.holder.full,
+        c.winners[0]?.votes,
+        c.winners[0]?.party,
+      ]),
+    ).toEqual([
+      ['Dormont', 'borough', 'Jane Doe', 730, 'DEM/REP'],
+      ['Elizabeth', 'township', 'John Roe', 612, 'REP'],
+    ]);
+
+    const html = `<table>
+      <tr><th>CONSTABLE EDEN TOWNSHIP (Vote For 1)</th></tr>
+      <tr><td>REP Samuel Hershey</td><td>518</td></tr>
+      <tr><td>Write-In</td><td>3</td></tr>
+    </table>`;
+    const htmlParsed = parsePa2021ResultsHtml(html, {
+      county: 'Lancaster',
+      electionYear: 2021,
+      officialStatus: 'official',
+      sourceUrl:
+        'https://vr.co.lancaster.pa.us/ElectionReturns/November_2,_2021_-_Municipal_Election/Categories.html',
+    });
+    expect(htmlParsed.constables).toHaveLength(1);
+    expect(htmlParsed.constables[0]?.winners[0]?.holder.full).toBe('Samuel Hershey');
+  });
+});
+
+describe('Erie County Court of Common Pleas & PA county certified constable list reader', () => {
+  it('uses the verified Erie court PDF URL and strips private contact details cleanly', () => {
+    expect(PA_ERIE_COURT_CONSTABLES_URL).toBe(
+      'https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf',
+    );
+    expect(PA_ERIE_COURT_CONSTABLES.url).toBe(PA_ERIE_COURT_CONSTABLES_URL);
+    expect(
+      stripPrivateContactDetails(
+        'John A. Smith 1234 Peach St, Erie, PA 16501 (814) 555-0199 jsmith@example.test PO Box 99',
+      ),
+    ).toBe('John A. Smith');
+  });
+
+  it('drops every deputy and vacant line, strips home addresses/phones/emails, and enforces borough/township type words', () => {
+    const erieListText = [
+      'Erie County Court of Common Pleas Certified Constables',
+      'Updated 8/27/2026',
+      '',
+      'Erie City Ward 1          Michael J. Brennan     1234 Peach St, Erie, PA 16501    814-555-0101   mbrennan@example.test   12/31/2027',
+      'Erie City Ward 1          Deputy Kevin Ward      567 State St, Erie, PA 16501     814-555-0102   12/31/2027',
+      'Erie City Ward 2          Vacant',
+      'Millcreek Township        Laura K. Novak         4810 West Ridge Rd, Erie, PA 16506  814-555-0103   12/31/2026',
+      'North East Borough        David R. Porter        PO Box 112, North East, PA 16428  814-555-0104   12/31/2027',
+      'North East Township       Steven M. Clark        9001 Station Rd, North East, PA 16428  814-555-0105  12/31/2027',
+      'North East                Bare Ambiguous         100 Main St  814-555-0106  12/31/2027',
+      'Girard Borough            Rachel L. Evans        220 Main St, Girard, PA 16417    814-555-0107   12/31/2027',
+      'Girard Township           Dep. Charles Ross      8800 Ridge Rd, Girard, PA 16417  814-555-0108   12/31/2027',
+    ].join('\n');
+
+    const parsed = parsePaCountyConstableListText(erieListText, {
+      directory: PA_ERIE_COURT_CONSTABLES.key,
+      county: 'Erie',
+      sourceUrl: PA_ERIE_COURT_CONSTABLES_URL,
+      readOn: '2026-12-26',
+    });
+
+    expect(parsed).not.toBeNull();
+    expect(parsed?.skippedDeputies).toBe(2);
+    expect(parsed?.skippedVacancies).toBe(1);
+    expect(parsed?.unread).toContain('ambiguous_municipality_missing_type_word:erie|north east');
+
+    expect(
+      parsed?.rows.map((r) => [
+        r.unit.county,
+        r.unit.name,
+        r.unit.kind,
+        r.seat,
+        r.holder?.full,
+        r.selection,
+      ]),
+    ).toEqual([
+      ['Erie', 'Erie', 'city', 'Ward 1', 'Michael J. Brennan', 'elected'],
+      ['Erie', 'Girard', 'borough', null, 'Rachel L. Evans', 'elected'],
+      ['Erie', 'Millcreek', 'township', null, 'Laura K. Novak', 'elected'],
+      ['Erie', 'North East', 'borough', null, 'David R. Porter', 'elected'],
+      ['Erie', 'North East', 'township', null, 'Steven M. Clark', 'elected'],
+    ]);
+
+    // Zero private contact details in any emitted row or quote!
+    const serialized = JSON.stringify(parsed?.rows);
+    expect(serialized).not.toMatch(
+      /555-|example\.test|Peach St|State St|West Ridge|Station Rd|Main St|Ridge Rd|PO Box|16501|16506|16428|16417/iu,
+    );
+  });
+
+  it('streams the Erie court PDF strictly with transientStream: true and parses real PDF bytes', async () => {
+    const pdfBytes = makeSimplePdf([
+      'Erie County Court of Common Pleas Certified Constables',
+      'Erie City Ward 1',
+      'Michael J. Brennan 1234 Peach St, Erie, PA 16501 814-555-0101 12/31/2027',
+      'Deputy Kevin Ward 567 State St, Erie, PA 16501 814-555-0102 12/31/2027',
+      'Millcreek Township',
+      'Laura K. Novak 4810 West Ridge Rd, Erie, PA 16506 814-555-0103 12/31/2026',
+    ]);
+
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('must use transientStream, never fetch')),
+      download: () => Promise.reject(new Error('must use transientStream, never download')),
+      async stream(req, consume) {
+        requests.push(req);
+        const outcome = await consume(Readable.from([Buffer.from(pdfBytes)]), {
+          status: 200,
+          contentType: 'application/pdf',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: pdfBytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: pdfBytes.length,
+          aborted: outcome === 'abort',
+        };
+      },
+    };
+
+    const read = await readPaErieCourtConstables(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00.000Z') }),
+    );
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      url: PA_ERIE_COURT_CONSTABLES_URL,
+      transientStream: true,
+      class: 'adapter',
+      state: 'PA',
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.rows.map((r) => [r.unit.name, r.unit.kind, r.seat, r.holder?.full])).toEqual([
+        ['Erie', 'city', 'Ward 1', 'Michael J. Brennan'],
+        ['Millcreek', 'township', null, 'Laura K. Novak'],
+      ]);
+      const serialized = JSON.stringify(read.rows);
+      expect(serialized).not.toMatch(/555-|Peach St|West Ridge|16501|16506/iu);
+    }
+  });
+
+  it('reports host refusal cleanly when the Erie court host answers 403', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('not used')),
+      download: () => Promise.reject(new Error('not used')),
+      stream: () => Promise.resolve({ kind: 'challenge', status: 403 }),
+    };
+
+    const read = await readPaErieCourtConstables(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00.000Z') }),
+    );
+    expect(read).toEqual({
+      kind: 'refused',
+      directory: PA_ERIE_COURT_CONSTABLES.key,
+      url: PA_ERIE_COURT_CONSTABLES_URL,
+      status: 403,
+    });
+  });
+});

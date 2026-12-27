@@ -210,6 +210,51 @@ export const NewMoneyTargetSchema = z
   .strict();
 export type NewMoneyTarget = z.infer<typeof NewMoneyTargetSchema>;
 
+const MAX_SUMMARY_KEYS = 1000;
+const NewsKey = z.string().regex(/^[0-9a-f-]{36}(:[0-9a-f-]{10,36}){1,2}$/);
+
+/**
+ * Of a row that stands for the news of many followed offices of one load: how many offices, and what
+ * was told of each, as `<office>:<election day>` or `<office>:<person>:<first day>`, so that none is
+ * told again. The office of the target is the newest of them.
+ */
+export const NewsSummarySchema = z
+  .object({
+    office_count: z.number().int().min(2),
+    keys: z.array(NewsKey).min(2).max(MAX_SUMMARY_KEYS),
+  })
+  .strict();
+export type NewsSummary = z.infer<typeof NewsSummarySchema>;
+
+/** That the results of one election day of a followed office are certified; `bundle_id` is the load it came with. */
+export const ResultCertifiedTargetSchema = z
+  .object({
+    type: z.literal('office'),
+    id: Id,
+    election_date: IsoDate,
+    bundle_id: Id,
+    summary: NewsSummarySchema.optional(),
+  })
+  .strict();
+export type ResultCertifiedTarget = z.infer<typeof ResultCertifiedTargetSchema>;
+
+// A body elected at large has a few dozen seats at most.
+const MAX_MORE_HOLDERS = 1000;
+
+/** A new holder of a followed office, and how many others took a seat of it in the same load. */
+export const HolderChangedTargetSchema = z
+  .object({
+    type: z.literal('office'),
+    id: Id,
+    person_id: Id,
+    since: IsoDate,
+    more_count: z.number().int().min(0).max(MAX_MORE_HOLDERS),
+    bundle_id: Id,
+    summary: NewsSummarySchema.optional(),
+  })
+  .strict();
+export type HolderChangedTarget = z.infer<typeof HolderChangedTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
   | 'new_filing'
@@ -231,7 +276,9 @@ export type StoredNotificationType =
   | 'new_registration'
   | 'new_vote'
   | 'new_money'
-  | 'government_ends';
+  | 'government_ends'
+  | 'result_certified'
+  | 'holder_changed';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -268,6 +315,8 @@ export const TARGET_SCHEMAS = {
   new_vote: NewVoteTargetSchema,
   new_money: NewMoneyTargetSchema,
   government_ends: GovernmentEndsTargetSchema,
+  result_certified: ResultCertifiedTargetSchema,
+  holder_changed: HolderChangedTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -581,6 +630,74 @@ export function newMoneyRow(input: {
     target,
     groupKey: `new_money:${target.id}`,
     dedupeKey: `new_money:${target.id}:${target.person_id}:${Id.parse(input.bundleId)}`,
+    pinned: false,
+  };
+}
+
+// One row for many offices is one per load.
+function newsDedupeKey(
+  type: string,
+  target: { bundle_id: string; summary?: unknown },
+  own: string,
+) {
+  return target.summary === undefined ? `${type}:${own}` : `${type}:load:${target.bundle_id}`;
+}
+
+/**
+ * The row certified results give a follower of the office: one per office and election day, however
+ * many contests of the office that day settled and however often the results are loaded. With a
+ * `summary`, the one row for many offices.
+ */
+export function resultCertifiedRow(input: {
+  officeId: string;
+  electionDate: string;
+  bundleId: string;
+  summary?: NewsSummary | undefined;
+}): NotificationRowInput {
+  const target = ResultCertifiedTargetSchema.parse({
+    type: 'office',
+    id: input.officeId,
+    election_date: input.electionDate,
+    bundle_id: input.bundleId,
+    ...(input.summary === undefined ? {} : { summary: input.summary }),
+  });
+  return {
+    type: 'result_certified',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: newsDedupeKey('result_certified', target, `${target.id}:${target.election_date}`),
+    pinned: false,
+  };
+}
+
+/**
+ * The row a new holder gives a follower of the office: one per office and person. With a `summary`,
+ * the one row for many offices.
+ */
+export function holderChangedRow(input: {
+  officeId: string;
+  personId: string;
+  since: string;
+  moreCount: number;
+  bundleId: string;
+  summary?: NewsSummary | undefined;
+}): NotificationRowInput {
+  const target = HolderChangedTargetSchema.parse({
+    type: 'office',
+    id: input.officeId,
+    person_id: input.personId,
+    since: input.since,
+    more_count: input.moreCount,
+    bundle_id: input.bundleId,
+    ...(input.summary === undefined ? {} : { summary: input.summary }),
+  });
+  return {
+    type: 'holder_changed',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: newsDedupeKey('holder_changed', target, `${target.id}:${target.person_id}`),
     pinned: false,
   };
 }

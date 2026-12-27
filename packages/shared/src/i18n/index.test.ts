@@ -3,12 +3,33 @@ import { BRAND } from '../brand.ts';
 import { ERROR_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
 import { NAMESPACES, RESOURCES, createI18n, formatDate, formatShare } from './index.ts';
+import { RESOURCES as APP_RESOURCES } from './index.app.ts';
 import type { TFunction } from './index.ts';
 
 // Held in constants so the catalog check does not read them as catalog keys.
 const PLURAL_NAMESPACE = 'pluralFixture';
 const PLURAL_KEY = 'item';
 const NOT_RESOLVED = 'fixture key not resolved';
+
+describe('the words only the server writes', () => {
+  it('join the catalogs of the full root, beside the words of the same group', () => {
+    const { t } = createI18n();
+    expect(t('notifications:holderChanged.title')).toBe('New in office');
+    expect(t('notifications:holderChanged.row', { person: 'A. Person' })).toBe(
+      'A. Person is new in office.',
+    );
+    expect(t('common:legalPages.footerPrivacy')).toBe('Privacy policy');
+  });
+
+  it('stay out of the app, which holds every other word of the four catalogs', () => {
+    expect(Object.keys(APP_RESOURCES.en.notifications)).not.toContain('opsAlert');
+    expect(Object.keys(APP_RESOURCES.en.notifications.holderChanged)).not.toContain('title');
+    expect(Object.keys(APP_RESOURCES.en.common)).not.toContain('legalPages');
+    for (const namespace of ['common', 'notifications', 'office', 'profile'] as const) {
+      expect(RESOURCES.en[namespace]).toMatchObject(APP_RESOURCES.en[namespace]);
+    }
+  });
+});
 
 describe('createI18n', () => {
   it('resolves the fixed phrases', () => {
@@ -38,6 +59,17 @@ describe('createI18n', () => {
     // It blames no side: a failed request may never have reached the server.
     expect(t('errors:generic')).not.toBe(t('errors:internal'));
     expect(Object.keys(ERROR_CODES)).not.toContain('generic');
+  });
+
+  it('says of nobody that they withdrew', () => {
+    // A list tells who is no longer on it, not why.
+    expect(JSON.stringify(RESOURCES)).not.toMatch(/withdrew/iu);
+    const { t } = createI18n();
+    expect([
+      t('common:candidacy.withdrawn'),
+      t('profile:status.withdrawn'),
+      t('profile:timeline.status.withdrawn'),
+    ]).toEqual(Array(3).fill('No longer running'));
   });
 
   it("defaults appName to the brand's display name", () => {

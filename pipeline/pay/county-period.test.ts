@@ -165,4 +165,52 @@ describe('county salary periods', () => {
     expect(read('2027-10-01').columns.pay_annual_cents).toBeNull();
     expect(read('2027-10-01').years).toHaveLength(2);
   });
+
+  it('keeps Ohio county commissioner pay active on January 1, 2027 with both statutory term schedules', () => {
+    const ohRules = rulesFor('OH');
+    expect(ohRules).not.toBeNull();
+    if (!ohRules) return;
+    const commissioner: OfficeRef = {
+      state: 'OH',
+      templateKey: 'county-commissioner',
+      officeTypeId: 'county-commission',
+      jurisdictionKind: 'county',
+      countyGeoid: '39001',
+      partisan: true,
+      schedule: 'oh_general',
+      trackSet: 'oh_partisan',
+      staggerGroup: null,
+      termYears: 4,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    const jan1 = countyPayOn(ohRules, commissioner, '2027-01-01');
+    expect(jan1?.value.amountCents).toBe(6_096_600);
+    expect(jan1?.value.maxAmountCents).toBe(6_492_200);
+    expect(
+      cachedPayInForce(
+        {
+          source_url: jan1?.citation.sourceUrl ?? null,
+          rule_citation: jan1?.citation.citation,
+          quote: jan1?.citation.quote ?? null,
+        },
+        '2027-01-01',
+        jan1?.value.amountCents ?? null,
+        'county-commission',
+      ),
+    ).toBe(true);
+    expect(
+      cachedPayInForce(
+        {
+          source_url: jan1?.citation.sourceUrl ?? null,
+          rule_citation: jan1?.citation.citation,
+          quote: jan1?.citation.quote ?? null,
+        },
+        '2028-01-01',
+        jan1?.value.amountCents ?? null,
+        'county-commission',
+      ),
+    ).toBe(false);
+  });
 });

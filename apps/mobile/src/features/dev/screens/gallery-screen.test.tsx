@@ -42,6 +42,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -113,6 +114,7 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
@@ -513,6 +515,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(checklistStepFixtures.STATES),
   },
   {
+    id: 'C-ElectionOfficeRow',
+    slug: 'election-office-row',
+    states: Object.keys(electionOfficeRowFixtures.STATES),
+  },
+  {
     id: 'C-EligibilityRow',
     slug: 'eligibility-row',
     states: Object.keys(eligibilityRowFixtures.STATES),
@@ -575,6 +582,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     id: 'C-FundingFooter',
     slug: 'funding-footer',
     states: Object.keys(fundingFooterFixtures.STATES),
+  },
+  {
+    id: 'C-CampaignMoney',
+    slug: 'campaign-money',
+    states: Object.keys(campaignMoneyFixtures.STATES),
   },
   { id: 'C-GiftFigures', slug: 'gift-figures', states: Object.keys(giftFiguresFixtures.STATES) },
   { id: 'C-MoneyHistory', slug: 'money-history', states: Object.keys(moneyHistoryFixtures.STATES) },
@@ -951,6 +963,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FilterSheet',
       'MiniMapStill',
       'C-ChecklistStep',
+      'C-ElectionOfficeRow',
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
@@ -978,6 +991,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-MoneyRowDetail',
       'C-ReceiptLinks',
       'C-FundingFooter',
+      'C-CampaignMoney',
       'C-GiftFigures',
       'C-MoneyHistory',
       'C-OutsideTotals',

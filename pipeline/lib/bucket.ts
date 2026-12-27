@@ -323,6 +323,10 @@ export const bucketKeys = Object.freeze({
   fetchQueuePrefix: () => 'pipeline-state/fetch-queue/',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
+  pagesSnapshot: (period: string, st: string) => {
+    const valid = period.length === 7 ? month(period) : date(period);
+    return `pipeline-state/pages-snapshots/${valid}/${state(st)}.ndjson.gz`;
+  },
   bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
   slugs: (kind: 'offices' | 'people') => `pipeline-state/slugs/${kind}.json.gz`,
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
@@ -345,6 +349,8 @@ export const bucketKeys = Object.freeze({
   aiBatchOpen: (id: string) => `ai-batches/open/${batchId(id)}.json`,
   aiLedgerRun: (m: string, run: string) => `ai-ledger/${month(m)}/pipeline/${runId(run)}.json`,
   aiLedgerStopped: (m: string) => `ai-ledger/${month(m)}/pipeline-stopped.json`,
+  aiKeyResting: (m: string, key: 1 | 2) => `ai-ledger/${month(m)}/key-${String(key)}-resting.json`,
+  aiPoolAlerts: (m: string) => `ai-ledger/${month(m)}/pool-alerts.json`,
   aiLedgerWorker: (m: string) => `ai-ledger/${month(m)}/worker.json`,
   aiLedgerTotal: (m: string) => `ai-ledger/${month(m)}/pipeline-total.json`,
   rawFilings: (
@@ -386,6 +392,7 @@ export const bucketKeys = Object.freeze({
   formsState: (st: string) => `pipeline-state/forms/${state(st)}.json`,
   filingsAttempts: () => 'pipeline-state/filings/attempts.json',
   filingsPublished: () => 'pipeline-state/filings/published.json',
+  filingsLastRead: (source: string) => `pipeline-state/filings/${slug(source)}.last-read.json`,
   filingsParts: (source: string) => `pipeline-state/filings/${slug(source)}.parts.json`,
   resultsState: (st: string, d: string) => `pipeline-state/results/${state(st)}/${date(d)}.json.gz`,
   aiBatchPending: (run: string, n: number) => {

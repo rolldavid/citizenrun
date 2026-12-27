@@ -318,6 +318,7 @@ function result(number: number, overrides: Partial<ResultView> = {}): ResultView
     electionDate: '2024-11-05',
     kind: 'general',
     party: null,
+    seat: null,
     turnoutClass: 'presidential_general',
     totalVotes: 4150,
     turnoutPct: null,
@@ -1249,6 +1250,11 @@ export const uploadProgress = withUpload({
   total: 3,
   sentBytes: 1_800_000,
   totalBytes: 3_000_000,
+  onDiscard: noop,
+}) satisfies HomeViewModel;
+
+export const uploadFinishing = withUpload({
+  status: 'finishing',
   onDiscard: noop,
 }) satisfies HomeViewModel;
 

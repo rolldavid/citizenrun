@@ -168,7 +168,7 @@ describe('Idaho, the merged template', () => {
       ['Ada County Board of County Commissioners', 'county-commission', 3, false, ada],
       ['Ada County Clerk of the District Court', 'county-clerk', 1, false, ada],
       ['Ada County Coroner', 'county-row-other', 1, false, ada],
-      ['Ada County Magistrate Judge', 'trial-judge', 1, true, ada],
+      ['Ada County Magistrate Judge', 'trial-judge', 21, false, ada],
       ['Ada County Prosecuting Attorney', 'district-attorney', 1, false, ada],
       ['Ada County Sheriff', 'sheriff', 1, false, ada],
       ['Ada County Treasurer', 'county-treasurer', 1, false, ada],

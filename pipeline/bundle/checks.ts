@@ -1,6 +1,6 @@
 // Steps 5 to 8 of the bundle writer: the blocking checks. A detail names files, kinds, counts and
 // keys, never a matched value.
-import { filingRowLooksPersonal, looksPersonal, officeSlugBase } from '@citizenrun/shared';
+import { officeSlugBase, personalHits } from '@citizenrun/shared';
 import type { BFiling, BGeometry, BJurisdiction, BOffice, BPerson } from '@citizenrun/shared';
 import {
   applyOfficeSlugTransfers,
@@ -58,16 +58,6 @@ function cut(detail: string): string {
   return text.length <= DETAIL_MAX ? text : `${text.slice(0, DETAIL_MAX - 3)}...`;
 }
 
-function strings(value: unknown, out: string[]): void {
-  if (typeof value === 'string') {
-    out.push(value);
-  } else if (Array.isArray(value)) {
-    for (const item of value) strings(item, out);
-  } else if (value !== null && typeof value === 'object') {
-    for (const item of Object.values(value)) strings(item, out);
-  }
-}
-
 /** A clash as a log line names it; with spaces for hyphens, as the logger masks a long slug. */
 export function clashFields(clash: OfficeSlugClash): {
   slug: string;
@@ -112,6 +102,16 @@ export function failureCounts(
   });
 }
 
+/** The files the loader scans whole beside those of people (PIPE-loader-gates `personal_data`). */
+const SCANNED_FILES = [
+  'results',
+  'finance_report_deadlines',
+  'campaign_links',
+  'legislative_committees',
+  'committee_memberships',
+  'office_pay_years',
+] as const;
+
 /**
  * The offices a bundle leaves out to pass `slug_unique`: every clashing one when fewer than
  * SLUG_CLASH_STOP clash and no person's slug does; otherwise none, and the bundle stops.
@@ -123,12 +123,15 @@ export function clashesToLeaveOut(check: CheckResult): readonly OfficeSlugClash[
 }
 
 /**
- * D-084: no address, post office box, phone number or email in any string of a person, alias or
- * officeholder row, nested ones included. `where_to_file` is on offices and tracks and is not scanned.
+ * D-084: the loader's own scan (`personalHits`) over every file it reads, with every string of a
+ * person, alias or officeholder row, nested ones included. `where_to_file` is on offices and tracks
+ * and is not scanned. The writer has taken out what it found before this, so a match is a fault.
  */
 export function personalDataCheck(
   rows: Pick<AssembledRows, 'people' | 'person_aliases' | 'officeholders'> &
-    Partial<Pick<AssembledRows, 'results'>> & { readonly filings?: readonly BFiling[] },
+    Partial<Pick<AssembledRows, (typeof SCANNED_FILES)[number]>> & {
+      readonly filings?: readonly BFiling[];
+    },
 ): CheckResult {
   const matches: string[] = [];
   const kinds: Record<string, number> = {};
@@ -136,25 +139,15 @@ export function personalDataCheck(
     matches.push(`${kind}:${key}`);
     kinds[kind] = (kinds[kind] ?? 0) + 1;
   };
-  for (const file of ['people', 'person_aliases', 'officeholders'] as const) {
-    for (const row of rows[file]) {
-      const found: string[] = [];
-      strings(row, found);
-      if (found.some((text) => looksPersonal(text))) {
-        match(file, row.source_key);
-      }
-    }
-  }
-  // The candidates' names of each result (D-084).
-  for (const row of rows.results ?? []) {
-    if ((row.candidates ?? []).some((candidate) => looksPersonal(candidate.name))) {
-      match('results', row.source_key);
+  for (const file of ['people', 'person_aliases', 'officeholders', ...SCANNED_FILES] as const) {
+    for (const row of rows[file] ?? []) {
+      if (personalHits(file, row, { everyString: true }).length > 0) match(file, row.source_key);
     }
   }
   // Every string of every filings row, `raw` included (B-filings). A filing's key holds a
   // candidate's name, so only its position is named.
   (rows.filings ?? []).forEach((row, index) => {
-    if (filingRowLooksPersonal(row)) match('filings', `#${String(index)}`);
+    if (personalHits('filings', row).length > 0) match('filings', `#${String(index)}`);
   });
   return {
     name: 'personal_data',
@@ -434,48 +427,63 @@ export async function updateSlugRegistries(
     return next;
   };
   const officeRegistry = await loadSlugRegistry(ctx.bucket, 'offices');
-  const priorOffices =
-    options.priorOffices !== undefined
-      ? options.priorOffices
-      : await loadPublishedOffices(ctx.bucket);
-  const officeBySlug = new Map((options.offices ?? []).map((office) => [office.slug, office]));
-  const jurisdictionByKey = new Map(
-    (options.jurisdictions ?? []).map((unit) => [unit.source_key, unit]),
-  );
   const refList = [...refs.values()];
-  const refByIdentity = new Map(refList.map((ref) => [ref.identity, ref]));
-  const officeRequests: OfficeSlugRequest[] = refList.map((ref) => {
-    const office = officeBySlug.get(ref.slug);
-    const unit = jurisdictionByKey.get(ref.jurisdiction_key);
-    const base =
-      office !== undefined && unit !== undefined
-        ? officeSlugBase(unit.state, unit.name, office.title)
-        : '';
-    return {
-      identity: ref.identity,
-      base,
-      officeTypeId: ref.office_type_id,
-      jurisdictionKey: ref.jurisdiction_key,
-      jurisdictionKind: ref.jurisdiction_kind,
-      districtKey: ref.district_key,
-    };
-  });
   const replayedRegistry = applyOfficeSlugTransfers(
     officeRegistry,
     recordedOfficeSlugTransfers(officeRegistry, refList),
   );
   // Stage 4 gives a held slug to a new office only by a transfer, so a claim without a record names
-  // the one successor, however many other new offices the land has.
+  // the one successor, however many other new offices the land has. Only load the previous full
+  // bundle's offices and build slug-base requests when an unregistered office actually claims a
+  // held slug, avoiding multi-gigabyte heap spikes during nationwide bundle assembly.
   const held = new Set(replayedRegistry.values());
-  const claims = officeRequests.filter(({ identity }) => {
-    const ref = refByIdentity.get(identity);
-    return ref?.slug_from === undefined && held.has(ref?.slug ?? '');
-  });
-  const acceptedTransfers = planOfficeSlugTransfers(replayedRegistry, claims, {
-    activeIdentities: new Set(refByIdentity.keys()),
-    priorOffices,
-  }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
-  const effectiveOfficeRegistry = applyOfficeSlugTransfers(replayedRegistry, acceptedTransfers);
+  const claimRefs = refList.filter(
+    (ref) =>
+      ref.slug_from === undefined && !replayedRegistry.has(ref.identity) && held.has(ref.slug),
+  );
+  let effectiveOfficeRegistry = replayedRegistry;
+  if (claimRefs.length > 0) {
+    const claimSlugs = new Set(claimRefs.map((ref) => ref.slug));
+    const claimUnitKeys = new Set(claimRefs.map((ref) => ref.jurisdiction_key));
+    const priorOffices =
+      options.priorOffices !== undefined
+        ? options.priorOffices
+        : await loadPublishedOffices(ctx.bucket, undefined, claimUnitKeys);
+    const officeBySlug = new Map<string, Pick<BOffice, 'slug' | 'title'>>();
+    for (const office of options.offices ?? []) {
+      if (claimSlugs.has(office.slug)) officeBySlug.set(office.slug, office);
+    }
+    const jurisdictionByKey = new Map<
+      string,
+      Pick<BJurisdiction, 'source_key' | 'state' | 'name'>
+    >();
+    for (const unit of options.jurisdictions ?? []) {
+      if (claimUnitKeys.has(unit.source_key)) jurisdictionByKey.set(unit.source_key, unit);
+    }
+    const refByIdentity = new Map(claimRefs.map((ref) => [ref.identity, ref]));
+    const claims: OfficeSlugRequest[] = claimRefs.map((ref) => {
+      const office = officeBySlug.get(ref.slug);
+      const unit = jurisdictionByKey.get(ref.jurisdiction_key);
+      const base =
+        office !== undefined && unit !== undefined
+          ? officeSlugBase(unit.state, unit.name, office.title)
+          : '';
+      return {
+        identity: ref.identity,
+        base,
+        officeTypeId: ref.office_type_id,
+        jurisdictionKey: ref.jurisdiction_key,
+        jurisdictionKind: ref.jurisdiction_kind,
+        districtKey: ref.district_key,
+      };
+    });
+    const acceptedTransfers = planOfficeSlugTransfers(replayedRegistry, claims, {
+      activeIdentities: new Set(refList.map((ref) => ref.identity)),
+      priorOffices,
+    }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
+    effectiveOfficeRegistry = applyOfficeSlugTransfers(replayedRegistry, acceptedTransfers);
+  }
+  held.clear();
   const offices = check(
     'offices',
     effectiveOfficeRegistry,

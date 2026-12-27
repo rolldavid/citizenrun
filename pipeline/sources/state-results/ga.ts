@@ -4,6 +4,7 @@
 // official statewide JSON payload, `isOfficialResults`, and `mediaExportPath`, which points to the
 // full `/cdn/results/Georgia/export-<election>.json` export containing all 159 counties'
 // `localResults[]` (including uncontested county, municipal, school, and court contests).
+import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -32,6 +33,10 @@ const CLIENT = 'Georgia';
 const HISTORY_FROM = '2018-01-01';
 
 export const GA_JURISDICTION_URL = `${HOST_URL}/results/public/api/jurisdictions/${CLIENT}`;
+export const GA_ACCG_MAY_2026_URL = 'https://ers.accg.org/export.php?type=results&election_id=3';
+export const GA_ACCG_JUNE_2026_RUNOFF_URL =
+  'https://ers.accg.org/export.php?type=results&election_id=4';
+export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
 
 /** Cities that span multiple Georgia counties whose localResults tallies must be summed together. */
 export const GA_MULTI_COUNTY_CITIES: ReadonlySet<string> = new Set([
@@ -98,12 +103,19 @@ const ExportBallotItemSchema = z.object({
     .optional(),
 });
 
+const ExportResultsContainerSchema = z.union([
+  z.array(ExportBallotItemSchema),
+  z.object({
+    ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
+  }),
+]);
+
 const ExportLocalResultSchema = z.object({
   name: FlexibleTextSchema,
   countyName: z.string().nullable().optional(),
   localityName: z.string().nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
 });
 
 const FullExportSchema = z.object({
@@ -117,10 +129,22 @@ const FullExportSchema = z.object({
     })
     .nullable()
     .optional(),
-  results: z.array(ExportBallotItemSchema).nullable().optional(),
+  results: ExportResultsContainerSchema.nullable().optional(),
   ballotItems: z.array(ExportBallotItemSchema).nullable().optional(),
   localResults: z.array(ExportLocalResultSchema).nullable().optional(),
 });
+
+type ExportBallotItem = z.infer<typeof ExportBallotItemSchema>;
+
+function extractExportItems(
+  ballotItems: readonly ExportBallotItem[] | null | undefined,
+  results: z.infer<typeof ExportResultsContainerSchema> | null | undefined,
+): readonly ExportBallotItem[] {
+  if (ballotItems !== null && ballotItems !== undefined) return ballotItems;
+  if (results === null || results === undefined) return [];
+  if (Array.isArray(results)) return results;
+  return results.ballotItems ?? [];
+}
 
 export type GaElection = {
   readonly id: string;
@@ -224,11 +248,15 @@ export function selectGaElection(
 }
 
 /** Trailing party suffix Georgia appends to partisan primary contest titles (`... - Rep`, `... - Dem`). */
-const GA_PRIMARY_PARTY_SUFFIX = /\s+-\s+(Rep|Dem|Republican|Democratic|Lib|Libertarian)$/iu;
+const GA_PRIMARY_PARTY_SUFFIX =
+  /(?:\s+-\s+(Rep|Dem|Republican|Democratic|Lib|Libertarian)|\s*\((Rep|Dem|Republican|Democratic|R|D|L)\))$/iu;
 const PRIMARY_LABEL = /\bprimary\b/iu;
 const INCUMBENT_TAG = /\s*\(I\)$/u;
 const YES_NO_CHOICE = /^(?:yes|no|for|against|approve|reject|retain|do not retain)$/iu;
 const QUESTION_CONTEST_TYPE = /\b(?:question|measure|referendum|proposition|amendment)\b/iu;
+const ACCG_NON_FINAL = /^(?:no|n|false|0|unofficial|partial)$/iu;
+const ACCG_NONPARTISAN_PARTY = /^(?:np|nonpartisan|non-partisan|none|n\/a|-)$/iu;
+const UNEXPIRED_TITLE_MARKER = /\((?:s|special)\)|\b(?:unexpired|special(?:\s+election)?)\b/iu;
 
 function normalizeCandidateName(name: string): string {
   return cleanCell(name)
@@ -291,8 +319,9 @@ function normalizeTally(tally: ContestTally, isPrimary: boolean): ContestTally {
   let partyText = tally.partyText;
   if (partyText === null && isPrimary) {
     const match = GA_PRIMARY_PARTY_SUFFIX.exec(contestName);
-    if (match?.[1] !== undefined) {
-      partyText = match[1];
+    const matchedParty = match?.[1] ?? match?.[2];
+    if (match !== null && matchedParty !== undefined) {
+      partyText = matchedParty;
       contestName = contestName.slice(0, match.index).trim();
     }
   }
@@ -486,7 +515,7 @@ export function parseGaData(raw: Uint8Array): readonly ContestTally[] {
 
   const statewideTallies: ContestTally[] = [];
   const statewideNames = new Set<string>();
-  const statewideItems = data.ballotItems ?? data.results ?? [];
+  const statewideItems = extractExportItems(data.ballotItems, data.results);
 
   for (const item of statewideItems) {
     const tally = parseExportItem(item, null, electionLabel, isPrimary);
@@ -503,7 +532,7 @@ export function parseGaData(raw: Uint8Array): readonly ContestTally[] {
       flexibleText(local.name) || local.countyName || local.localityName || '',
     );
     if (countyName === null) continue;
-    const items = local.ballotItems ?? local.results ?? [];
+    const items = extractExportItems(local.ballotItems, local.results);
     for (const item of items) {
       const tally = parseExportItem(item, countyName, electionLabel, isPrimary);
       if (tally === null) continue;
@@ -518,6 +547,251 @@ export function parseGaData(raw: Uint8Array): readonly ContestTally[] {
   }
 
   return sortTallies([...statewideTallies, ...mergeGaMultiCountyTallies(localTallies)]);
+}
+
+function canonicalGaParty(raw: string | null | undefined): string | null {
+  const cleaned = cleanCell(raw ?? undefined);
+  if (cleaned === '' || ACCG_NONPARTISAN_PARTY.test(cleaned)) return null;
+  const lower = cleaned.toLowerCase();
+  if (lower === 'r' || lower === 'rep' || lower === 'republican') return 'republican';
+  if (lower === 'd' || lower === 'dem' || lower === 'democrat' || lower === 'democratic') {
+    return 'democratic';
+  }
+  if (lower === 'l' || lower === 'lib' || lower === 'libertarian') return 'libertarian';
+  return lower;
+}
+
+function readCsvField(row: Readonly<Record<string, string>>, keys: readonly string[]): string {
+  for (const [k, v] of Object.entries(row)) {
+    const norm = k
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, '_');
+    if (keys.includes(norm)) return cleanCell(v);
+  }
+  return '';
+}
+
+function parseWholeVotes(raw: string): number | null {
+  const cleaned = raw.replace(/,/gu, '').trim();
+  if (cleaned === '' || !/^\d+$/u.test(cleaned)) return null;
+  const parsed = Number.parseInt(cleaned, 10);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/**
+ * Parses an ACCG county election results CSV export (May 2026 general primary / nonpartisan
+ * election and June 2026 runoff) into normalized `ContestTally` rows. Skips rows marked
+ * non-final by default, preserves nonpartisan (`partyText: null`) and partisan primary tallies,
+ * and drops ballot questions.
+ */
+export function parseGaAccgCsv(
+  raw: Uint8Array,
+  options?: {
+    readonly electionLabel?: string;
+    readonly includeNonFinal?: boolean;
+  },
+): readonly ContestTally[] {
+  const text = decodeText(raw);
+  let records: Record<string, string>[];
+  try {
+    records = parseCsv<Record<string, string>>(text, {
+      columns: true,
+      skip_empty_lines: true,
+      relax_column_count: true,
+      trim: true,
+    });
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the ACCG results export is not valid CSV');
+  }
+
+  const electionLabel = options?.electionLabel ?? 'May 2026 General Primary / Nonpartisan Election';
+  const includeNonFinal = options?.includeNonFinal === true;
+  const buckets = new Map<
+    string,
+    {
+      readonly county: string | null;
+      readonly contestName: string;
+      readonly partyText: string | null;
+      readonly accumulator: ContestAccumulator;
+      readonly choices: string[];
+    }
+  >();
+
+  for (const record of records) {
+    const finalCell = readCsvField(record, ['final', 'is_final', 'certified']);
+    if (!includeNonFinal && finalCell !== '' && ACCG_NON_FINAL.test(finalCell)) {
+      continue;
+    }
+    const rawRace = readCsvField(record, ['race', 'contest', 'office', 'office_name', 'title']);
+    const rawCandidate = readCsvField(record, ['candidate', 'name', 'candidate_name', 'choice']);
+    const votes = parseWholeVotes(readCsvField(record, ['votes', 'vote_count', 'total_votes']));
+    if (rawRace === '' || rawCandidate === '' || votes === null) continue;
+    if (QUESTION_CONTEST_TYPE.test(rawRace)) continue;
+
+    const rawCounty = readCsvField(record, ['county', 'county_name', 'jurisdiction']);
+    const county = normalizeGaCountyName(rawCounty);
+    const rawPartyCol = readCsvField(record, ['party', 'political_party']);
+    let contestName = rawRace;
+    let partyText = canonicalGaParty(rawPartyCol);
+    const suffixMatch = GA_PRIMARY_PARTY_SUFFIX.exec(contestName);
+    const suffixParty = suffixMatch?.[1] ?? suffixMatch?.[2];
+    if (suffixMatch !== null && suffixParty !== undefined) {
+      if (partyText === null) partyText = canonicalGaParty(suffixParty);
+      contestName = contestName.slice(0, suffixMatch.index).trim();
+    }
+
+    const key = [
+      (county ?? '').toLowerCase(),
+      contestName.toLowerCase(),
+      (partyText ?? '').toLowerCase(),
+    ].join('|');
+    let bucket = buckets.get(key);
+    if (bucket === undefined) {
+      bucket = {
+        county,
+        contestName,
+        partyText,
+        accumulator: new ContestAccumulator(contestName, {
+          districtText: null,
+          partyText,
+          electionLabel,
+        }),
+        choices: [],
+      };
+      buckets.set(key, bucket);
+    }
+    bucket.choices.push(rawCandidate);
+    bucket.accumulator.add({
+      choice: rawCandidate,
+      namedWriteIn: null,
+      partyText,
+      votes,
+      place: null,
+      magnitude: parseSeatCountFromTitle(contestName) ?? 1,
+    });
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const bucket of buckets.values()) {
+    if (bucket.choices.length > 0 && bucket.choices.every((c) => YES_NO_CHOICE.test(c))) continue;
+    const tally = bucket.accumulator.tally(SOURCE_ID, bucket.county);
+    tallies.push(normalizeTally(tally, bucket.partyText !== null));
+  }
+  return sortTallies(tallies);
+}
+
+function strictMajorityWinner(
+  tally: ContestTally,
+): { readonly name: string; readonly votes: number; readonly totalVotes: number } | null {
+  if ((tally.magnitude ?? 1) !== 1 || tally.candidates.length === 0) return null;
+  const totalVotes =
+    tally.candidates.reduce((sum, c) => sum + c.votes, 0) + Math.max(0, tally.writeInTotal);
+  if (totalVotes <= 0) return null;
+  const sorted = [...tally.candidates].sort((a, b) => b.votes - a.votes);
+  const top = sorted[0];
+  if (top === undefined) return null;
+  const second = sorted[1];
+  if (second !== undefined && second.votes === top.votes) return null;
+  if (top.votes * 2 <= totalVotes) return null;
+  return { name: top.name, votes: top.votes, totalVotes };
+}
+
+/**
+ * True when a Georgia May nonpartisan single-seat contest failed to produce a strict majority
+ * (>50%) winner and therefore requires a June runoff under O.C.G.A. § 21-2-501(a)(1).
+ */
+export function requiresGaNonpartisanMayRunoff(tally: ContestTally): boolean {
+  if (tally.partyText !== null || (tally.magnitude ?? 1) !== 1) return false;
+  return strictMajorityWinner(tally) === null;
+}
+
+export type GaUnopposedPrimaryWinner = {
+  readonly jurisdictionText: string | null;
+  readonly contestName: string;
+  readonly party: 'democratic' | 'republican';
+  readonly winnerName: string;
+  readonly winnerVotes: number;
+  readonly totalVotes: number;
+  readonly decidedIn: 'primary' | 'primary_runoff';
+  readonly isUnexpired: boolean;
+  readonly provenance: string;
+  readonly caveat: string;
+};
+
+function gaSeatKey(jurisdictionText: string | null, contestName: string): string {
+  return `${(jurisdictionText ?? '').trim().toLowerCase()}|${contestName.trim().toLowerCase()}`;
+}
+
+/**
+ * Identifies Georgia partisan primary winners who face no candidate from the opposite major party
+ * (using the May primary tallies and optional June primary runoff tallies). Contests where both
+ * major parties fielded candidates, contests already superseded by a November general tally, and
+ * primaries without a strict majority (>50%) and without a decided runoff are excluded.
+ */
+export function extractGaUnopposedPrimaryWinners(input: {
+  readonly primaryTallies: readonly ContestTally[];
+  readonly runoffTallies?: readonly ContestTally[];
+  readonly generalTallies?: readonly ContestTally[];
+}): readonly GaUnopposedPrimaryWinner[] {
+  const generalSeats = new Set(
+    (input.generalTallies ?? []).map((t) => gaSeatKey(t.jurisdictionText, t.contestName)),
+  );
+  const runoffBySeatAndParty = new Map<string, ContestTally>();
+  for (const runoff of input.runoffTallies ?? []) {
+    const party = canonicalGaParty(runoff.partyText);
+    if (party === null) continue;
+    runoffBySeatAndParty.set(
+      `${gaSeatKey(runoff.jurisdictionText, runoff.contestName)}|${party}`,
+      runoff,
+    );
+  }
+
+  const bySeat = new Map<string, { readonly party: string; readonly tally: ContestTally }[]>();
+  for (const tally of input.primaryTallies) {
+    const party = canonicalGaParty(tally.partyText);
+    if (party === null || tally.candidates.length === 0) continue;
+    const key = gaSeatKey(tally.jurisdictionText, tally.contestName);
+    const list = bySeat.get(key) ?? [];
+    list.push({ party, tally });
+    bySeat.set(key, list);
+  }
+
+  const out: GaUnopposedPrimaryWinner[] = [];
+  for (const [seatKey, entries] of bySeat.entries()) {
+    if (generalSeats.has(seatKey)) continue;
+    const distinctParties = new Set(entries.map((e) => e.party));
+    if (distinctParties.size !== 1) continue;
+    const sole = entries[0];
+    if (sole === undefined) continue;
+    if (sole.party !== 'democratic' && sole.party !== 'republican') continue;
+
+    const runoff = runoffBySeatAndParty.get(`${seatKey}|${sole.party}`);
+    const decidedTally = runoff ?? sole.tally;
+    const decidedIn = runoff !== undefined ? 'primary_runoff' : 'primary';
+    const winner = strictMajorityWinner(decidedTally);
+    if (winner === null) continue;
+
+    out.push({
+      jurisdictionText: sole.tally.jurisdictionText,
+      contestName: sole.tally.contestName,
+      party: sole.party,
+      winnerName: winner.name,
+      winnerVotes: winner.votes,
+      totalVotes: winner.totalVotes,
+      decidedIn,
+      isUnexpired: UNEXPIRED_TITLE_MARKER.test(sole.tally.contestName),
+      provenance: GA_UNOPPOSED_PRIMARY_PROVENANCE,
+      caveat:
+        'An independent or write-in candidate can still qualify for the November general election.',
+    });
+  }
+
+  return out.sort(
+    (a, b) =>
+      byteOrder(a.jurisdictionText ?? '', b.jurisdictionText ?? '') ||
+      byteOrder(a.contestName, b.contestName),
+  );
 }
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly GaElection[] | null>>();

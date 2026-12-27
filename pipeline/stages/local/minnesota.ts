@@ -10,6 +10,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 type Target = { slug: string; unit: string };
+type SizedTarget = Target & { seats: number; board: boolean };
 const townKey = (name: string) =>
   name
     .toLowerCase()
@@ -37,7 +38,7 @@ export function townshipSeats(input: {
       .filter((u) => u.state === 'MN' && u.kind === 'township' && u.census_active === true)
       .map((u) => [u.source_key, u]),
   );
-  const targets = new Map<string, Target | null>();
+  const targets = new Map<string, SizedTarget | null>();
   for (const ref of input.refs) {
     const unit = units.get(ref.jurisdiction_key),
       record = input.records.get(ref.slug);
@@ -54,15 +55,20 @@ export function townshipSeats(input: {
     )
       continue;
     const board = ref.office_type_id === 'township-board';
-    if ((!board && ref.office_type_id !== 'township-officer') || ref.seats !== (board ? 3 : 1))
-      continue;
+    if (!board && ref.office_type_id !== 'township-officer') continue;
+    if (board ? ref.seats !== 3 && ref.seats !== 5 : ref.seats !== 1) continue;
     for (const title of board ? ['Board of Supervisors'] : ['Clerk', 'Treasurer']) {
       if (record.title !== unit.name + ' ' + title) continue;
       const key = ref.county_geoid + '|' + townKey(unit.name) + '|' + title.toLowerCase();
-      targets.set(key, targets.has(key) ? null : { slug: ref.slug, unit: unit.source_key });
+      targets.set(
+        key,
+        targets.has(key)
+          ? null
+          : { slug: ref.slug, unit: unit.source_key, seats: ref.seats, board },
+      );
     }
   }
-  const groups = new Map<Target, DirectoryHolder[]>();
+  const groups = new Map<SizedTarget, DirectoryHolder[]>();
   for (const row of input.rows) {
     const s = mnTownships.find((d) => d.key === row.directory);
     if (
@@ -124,24 +130,33 @@ export function townshipSeats(input: {
   for (const [target, rows] of groups) {
     const names = new Set(rows.map((r) => nameKey(r.first, r.last)));
     if (names.size !== rows.length || names.has(null)) continue;
-    const titles = rows
-      .map((r) => r.office_title)
-      .sort()
-      .join('|');
-    if (!/^(?:Clerk|Treasurer|Chair(?:man|person)\|Supervisor\|Supervisor)$/.test(titles)) continue;
-    const first = rows[0];
-    if (
-      rows.length === 3 &&
-      (first?.directory === 'mn-27107-townships' ||
-        first?.directory === 'mn-27119-townships' ||
-        first?.directory === 'mn-27005-townships') &&
-      rows
-        .map((row) => row.quote.slice(-4))
-        .sort()
-        .join(',') !== '2027,2028,2029'
-    )
-      continue;
-    for (const row of rows) placements.set(row, target);
+    if (rows.length !== target.seats) continue;
+    if (!target.board) {
+      const onlyTitle = rows[0]?.office_title;
+      if (onlyTitle !== 'Clerk' && onlyTitle !== 'Treasurer') continue;
+    } else {
+      const chairCount = rows.filter(
+        (r) => r.office_title === 'Chairman' || r.office_title === 'Chairperson',
+      ).length;
+      const supervisorCount = rows.filter((r) => r.office_title === 'Supervisor').length;
+      const validWithChair = chairCount === 1 && supervisorCount === target.seats - 1;
+      const validWithoutChair = chairCount === 0 && supervisorCount === target.seats;
+      if (!validWithChair && !validWithoutChair) continue;
+      const first = rows[0];
+      if (
+        target.seats === 3 &&
+        (first?.directory === 'mn-27107-townships' ||
+          first?.directory === 'mn-27119-townships' ||
+          first?.directory === 'mn-27005-townships') &&
+        rows
+          .map((row) => row.quote.slice(-4))
+          .sort()
+          .join(',') !== '2027,2028,2029'
+      )
+        continue;
+    }
+    const placed: Target = { slug: target.slug, unit: target.unit };
+    for (const row of rows) placements.set(row, placed);
   }
   return placements;
 }

@@ -111,6 +111,22 @@ const FIRE_DISTRICT_WHERE = cite(
   FIRE_DISTRICT_QUOTE,
   FROM_2021,
 );
+/** Census jurisdiction key for the Kansas City Main Street Rail Transportation Development District. */
+export const MO_KC_MAIN_STREET_RAIL_TDD = 'census:251031';
+const KCEB_TDD_FILING_URL = 'https://kceb.org/tdd-candidate-filing/';
+const TDD_FEE_CENTS = 500;
+const TDD_FEE = cite(
+  'RSMo 238.220',
+  `${SECTION}238.220`,
+  'Candidates for director of a transportation development district pay a filing fee of five dollars.',
+  FROM_2021,
+);
+const KC_RAIL_TDD_WHERE = cite(
+  'Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)',
+  KCEB_TDD_FILING_URL,
+  'Declarations of candidacy for the Kansas City Main Street Rail Transportation Development District are filed at the Kansas City Board of Election Commissioners main office, 4407 Dr. Martin Luther King Jr. Blvd., Kansas City, MO 64130 (closes at noon on December 31).',
+  FROM_2021,
+);
 
 /** 115.127.5 as amended in 2021 (A.L. 2021 H.B. 271) and in 2026 (A.L. 2026 H.B. 1871, 1940). */
 const WINDOWS: readonly Versioned<Window>[] = [
@@ -257,6 +273,13 @@ function isFireProtectionDistrict(office: OfficeRef): boolean {
   );
 }
 
+function isKcMainStreetRailTdd(office: OfficeRef): boolean {
+  return (
+    office.templateKey === 'kansas-city-main-street-rail-tdd-directors' ||
+    office.jurisdictionKey === MO_KC_MAIN_STREET_RAIL_TDD
+  );
+}
+
 function aprilTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -273,6 +296,7 @@ function aprilTracks(
   const unrolled = daysBefore(contest.date, 7 * window.closeTuesdays);
   const closes = window.closeRollsPastHoliday ? pastHolidays(unrolled, holidays) : unrolled;
   const fireDistrict = isFireProtectionDistrict(office);
+  const kcRailTdd = isKcMainStreetRailTdd(office);
   const where = WHERE_TO_FILE[office.trackSet] ?? null;
   return [
     {
@@ -283,23 +307,34 @@ function aprilTracks(
       petitionOpens: null,
       petitionDue: null,
       // Fire protection district directors pay a $100 fee equal to a county candidate (RSMo 321.130,
-      // 321.210, 115.357.1(2)); other district declarations require no statutory fee or petition.
+      // 321.210, 115.357.1(2)); transportation development district directors pay $5 (RSMo 238.220);
+      // other district declarations require no statutory fee or petition.
       fee: fireDistrict
         ? computed({ kind: 'fixed', cents: FIRE_DISTRICT_FEE_CENTS }, FIRE_DISTRICT_FEE)
-        : computed({ kind: 'none' }, window.closes),
-      signatures: computed({ kind: 'none' }, fireDistrict ? FIRE_DISTRICT_WHERE : window.closes),
+        : kcRailTdd
+          ? computed({ kind: 'fixed', cents: TDD_FEE_CENTS }, TDD_FEE)
+          : computed({ kind: 'none' }, window.closes),
+      signatures: computed(
+        { kind: 'none' },
+        fireDistrict ? FIRE_DISTRICT_WHERE : kcRailTdd ? TDD_FEE : window.closes,
+      ),
       alternatives: [],
       whereToFile: fireDistrict
         ? computed(
             'the headquarters of the fire protection district (pay the $100 filing fee at the district office)',
             FIRE_DISTRICT_WHERE,
           )
-        : where === null
+        : kcRailTdd
           ? computed(
-              'the special district or election authority conducting the election',
-              window.closes,
+              'the Kansas City Board of Election Commissioners, 4407 Dr. Martin Luther King Jr. Blvd., Kansas City, MO 64130 (closes at noon on December 31)',
+              KC_RAIL_TDD_WHERE,
             )
-          : selectVersion(where, contest.date),
+          : where === null
+            ? computed(
+                'the special district or election authority conducting the election',
+                window.closes,
+              )
+            : selectVersion(where, contest.date),
       withdrawalDeadline: computed(daysBefore(contest.date, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
     },
   ];

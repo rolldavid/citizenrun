@@ -36,6 +36,7 @@ import type {
   StateStatementsRead,
 } from '../sources/states/ny-ethics.ts';
 import { WV_READERS } from '../sources/states/wv-ethics.ts';
+import { NJ_READERS } from '../sources/states/nj-fds.ts';
 import { ETHICS_BATCH1_READERS } from '../sources/ethics-batch1.ts';
 import type { Batch1State } from '../sources/ethics-batch1.ts';
 import { KY_READERS, NV_READERS, OK_READERS, SC_READERS } from '../sources/ethics-batch2.ts';
@@ -56,14 +57,17 @@ import type { ClFdRead, ClFdReadOptions } from '../sources/judicial-disclosures.
 import type { PeopleFacts } from './own-words-people.ts';
 import {
   buildMemberIndex,
+  buildStatementHolders,
   isLink,
   knownPerson,
   matchCandidateFiling,
   matchEthicsName,
   matchMemberFiling,
   matchStateName,
+  matchStateStatement,
   nameTokens,
   sharedTokens,
+  statementNameAgreesForId,
   tokensAgree,
 } from './documents-match.ts';
 import type {
@@ -74,6 +78,7 @@ import type {
   MatchResult,
   MemberIndex,
   NicknameIndex,
+  StatementHolder,
 } from './documents-match.ts';
 import type { CongressMember } from '../sources/congress-terms.ts';
 import { documentQuote } from './documents-quote.ts';
@@ -109,6 +114,7 @@ export const DOCUMENT_SCOPES = [
   'IL',
   'MN',
   'CT',
+  'NJ',
 ] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
@@ -138,6 +144,7 @@ export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = 
   IL: ['il-ethics-decisions'],
   MN: ['mn-ethics-enforcement'],
   CT: ['ct-ethics-enforcement'],
+  NJ: ['nj-dca-fds', 'nj-doe-school-ethics'],
 };
 
 /** The states whose readers share one shape: an ethics reader, a statement reader, or both. */
@@ -168,6 +175,7 @@ export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> =
   IL: batch1Row('IL'),
   MN: batch1Row('MN'),
   CT: batch1Row('CT'),
+  NJ: NJ_READERS,
 });
 
 // ---- Kinds -------------------------------------------------------------------------------------
@@ -662,21 +670,92 @@ async function ethicsRows(
   return { id: opts.id, rows, faults: [...read.faults], counts };
 }
 
-/** A state's statements (Washington's F-1 and each further state's): M4 on the filer's name; a link with the index's facts, never contents. */
+const WA_STATEMENT_URL_ID = /\/public\/statement\/(\d{1,20})(?:$|[/?#])/u;
+
+/**
+ * Resolves WA PDC `person_id` values to a single verified `person_key` across all F-1 statements
+ * (current and earlier years). Fail-closed: a `person_id` is linked only when every seat-and-name
+ * or statement-URL proof for that `person_id` agrees on exactly ONE known person.
+ */
+export function resolveWaPersonIds(
+  statements: readonly WaStatementLink[],
+  opts: {
+    readonly aliases: readonly AliasEntry[];
+    readonly holders: readonly StatementHolder[];
+    readonly nicknames: NicknameIndex;
+    readonly proposalPool: readonly KnownPerson[];
+  },
+): ReadonlyMap<string, string> {
+  const holderByStatementId = new Map<string, StatementHolder[]>();
+  for (const holder of opts.holders) {
+    const id = WA_STATEMENT_URL_ID.exec(holder.personSourceUrl ?? '')?.[1];
+    if (id === undefined) continue;
+    const list = holderByStatementId.get(id) ?? [];
+    list.push(holder);
+    holderByStatementId.set(id, list);
+  }
+
+  const candidateKeysByPid = new Map<string, Set<string>>();
+  const record = (pid: string, personKey: string): void => {
+    const set = candidateKeysByPid.get(pid) ?? new Set<string>();
+    set.add(personKey);
+    candidateKeysByPid.set(pid, set);
+  };
+
+  for (const statement of statements) {
+    const pid = statement.personId ?? null;
+    if (pid === null) continue;
+
+    // Proof A: exact statement URL recorded on a known officeholder, confirmed by name agreement.
+    const urlHolders = holderByStatementId.get(statement.documentId);
+    if (urlHolders !== undefined) {
+      const agreeing = [
+        ...new Set(
+          urlHolders
+            .filter((holder) =>
+              statementNameAgreesForId(statement.filerName, holder.person, opts.nicknames),
+            )
+            .map((holder) => holder.person.personKey),
+        ),
+      ];
+      if (agreeing.length === 1 && agreeing[0] !== undefined) {
+        record(pid, agreeing[0]);
+      }
+    }
+
+    // Proof B: strict (state, seat/office, full name) match or reviewed alias on this statement.
+    const match = matchStateStatement(statement, opts);
+    if (isLink(match)) {
+      record(pid, match.personKey);
+    }
+  }
+
+  // Fail-closed: keep only person_ids that resolve to a single unambiguous person_key.
+  const resolved = new Map<string, string>();
+  for (const [pid, keys] of candidateKeysByPid) {
+    if (keys.size === 1) {
+      const [only] = keys;
+      if (only !== undefined) resolved.set(pid, only);
+    }
+  }
+  return resolved;
+}
+
+/** A state's statements (Washington's F-1 and each further state's): matched by seat + name (or reviewed alias); link only, never contents. */
 function statementRows(
   build: Build,
   read: {
     readonly statements: readonly (WaStatementLink | StateStatementLink)[];
     readonly faults: readonly string[];
   },
-  link: (name: string) => MatchResult,
+  link: (statement: WaStatementLink | StateStatementLink) => MatchResult,
   opts: { readonly id: string; readonly scope: string } = { id: 'wa-pdc-f1', scope: 'WA' },
 ): SourceOutcome {
   const counts: Counter = { statements: read.statements.length };
   const rows: BPersonDocument[] = [];
   const checkedAt = build.ctx.now.toISOString();
   for (const statement of read.statements) {
-    const match = link(statement.filerName);
+    const match = link(statement);
     if (!isLink(match)) {
       bump(counts, `unlinked_${match.miss}`);
       if (match.candidates !== undefined && match.candidates.length > 0) {
@@ -812,7 +891,8 @@ export async function changeTest(
     case 'GA':
     case 'IL':
     case 'MN':
-    case 'CT': {
+    case 'CT':
+    case 'NJ': {
       const readers = readersOf(deps, scope);
       for (const reader of readers.judicial ?? []) {
         const judicial = await reader.read(ctx, {
@@ -832,13 +912,17 @@ export async function changeTest(
         if (ethics.changed && !stopped(ethics.faults)) return changed;
         if (answered(ethics)) polled.push(readers.ethics.id);
       }
-      if (readers.statements !== undefined) {
-        const statements = await readers.statements.read(ctx, {
-          prior: prior(readers.statements.id).listings,
+      const statementReaders = [
+        ...(readers.statements === undefined ? [] : [readers.statements]),
+        ...(readers.extraStatements ?? []),
+      ];
+      for (const reader of statementReaders) {
+        const statements = await reader.read(ctx, {
+          prior: prior(reader.id).listings,
           changeTest: true,
         });
         if (statements.changed && !stopped(statements.faults)) return changed;
-        if (answered(statements)) polled.push(readers.statements.id);
+        if (answered(statements)) polled.push(reader.id);
       }
       break;
     }
@@ -1060,7 +1144,17 @@ async function buildState(
   }
   const statementsBefore = prior('wa-pdc-f1');
   const statements = await deps.readWaStatements(ctx, { prior: statementsBefore.listings });
-  outcomes.push(statementRows(build, statements, link));
+  const statementHolders = buildStatementHolders(state, build.people);
+  const nicknames = await deps.nicknames(ctx);
+  const matchOpts = { aliases, holders: statementHolders, nicknames, proposalPool: pool };
+  const resolvedByPid = resolveWaPersonIds(statements.statements, matchOpts);
+  outcomes.push(
+    statementRows(build, statements, (statement) => {
+      const pid = 'personId' in statement ? (statement.personId ?? null) : null;
+      const knownPersonKey = pid === null ? null : (resolvedByPid.get(pid) ?? null);
+      return matchStateStatement({ ...statement, knownPersonKey }, matchOpts);
+    }),
+  );
   if (stopped(statements.faults) || statements.listings.length === 0) {
     states.push({ ...statementsBefore, source: 'wa-pdc-f1' });
   } else {
@@ -1138,18 +1232,32 @@ async function buildRegisteredState(
       datasets[ethicsId] = crawlDataset(ctx, ethicsFirst.url);
     }
   }
-  if (readers.statements !== undefined) {
-    const statementsId = readers.statements.id;
-    const statementsBefore = prior(statementsId);
-    const statements: StateStatementsRead = await readers.statements.read(ctx, {
-      prior: statementsBefore.listings,
-    });
-    outcomes.push(statementRows(build, statements, link, { id: statementsId, scope: state }));
-    const statementsNext = nextState(ctx, statementsId, statementsBefore, statements);
-    states.push(statementsNext ?? { ...statementsBefore, source: statementsId });
-    const statementsFirst = statements.listings[0];
-    if (statementsNext !== null && statementsFirst !== undefined) {
-      datasets[statementsId] = crawlDataset(ctx, statementsFirst.url);
+  const statementReaders = [
+    ...(readers.statements === undefined ? [] : [readers.statements]),
+    ...(readers.extraStatements ?? []),
+  ];
+  if (statementReaders.length > 0) {
+    const statementHolders = buildStatementHolders(state, build.people);
+    const nicknames = await deps.nicknames(ctx);
+    const matchOpts = { aliases, holders: statementHolders, nicknames, proposalPool: pool };
+    for (const reader of statementReaders) {
+      const statementsId = reader.id;
+      const statementsBefore = prior(statementsId);
+      const statements: StateStatementsRead = await reader.read(ctx, {
+        prior: statementsBefore.listings,
+      });
+      outcomes.push(
+        statementRows(build, statements, (statement) => matchStateStatement(statement, matchOpts), {
+          id: statementsId,
+          scope: state,
+        }),
+      );
+      const statementsNext = nextState(ctx, statementsId, statementsBefore, statements);
+      states.push(statementsNext ?? { ...statementsBefore, source: statementsId });
+      const statementsFirst = statements.listings[0];
+      if (statementsNext !== null && statementsFirst !== undefined) {
+        datasets[statementsId] = crawlDataset(ctx, statementsFirst.url);
+      }
     }
   }
   return { outcomes, states, unknownCodes: [], datasets };

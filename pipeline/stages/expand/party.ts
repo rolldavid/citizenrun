@@ -13,6 +13,12 @@ import type {
 } from '@citizenrun/shared';
 import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts';
 import { manhattanQuota } from './nyc-precincts.ts';
+import {
+  completeStatePrecinctMap,
+  IN_MAP,
+  MI_MAP,
+  parseStatePrecinctKey,
+} from '../../sources/precinct-keys.ts';
 import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
 import { texasPrecinct, TX_26P, completeTexas, texasCounties } from '../../sources/tx-precincts.ts';
 import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
@@ -23,9 +29,11 @@ import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
 import { alleghenyPrecincts, alleghenyQuota } from './pa-allegheny.ts';
 import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
+import { maCtLocalPartyCommittees } from './ma-ct-party.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
+import type { ExpandUnit } from './units.ts';
 import {
   PRECINCT_OFFICE_TYPE,
   countyVtds,
@@ -155,6 +163,7 @@ export async function partyCommittees(input: {
   readonly fallbackRow: FallbackRowFn;
   readonly vtd?: PrecinctInput | null | undefined;
   readonly rollout?: boolean | undefined;
+  readonly units?: readonly ExpandUnit[] | undefined;
 }): Promise<PartyCommittees> {
   const committee = input.template.party_committee;
   const out: {
@@ -194,6 +203,48 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== WA_MAP.counties)
   )
     throw Error('Unverified Washington precinct map');
+  if (
+    state === 'MI' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(MI_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${MI_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: MI_MAP.state, expectedCount: MI_MAP.count, expectedCounties: MI_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== MI_MAP.counties)
+  )
+    throw Error('Unverified Michigan precinct map');
+  if (
+    state === 'IN' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(IN_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${IN_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: IN_MAP.state, expectedCount: IN_MAP.count, expectedCounties: IN_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== IN_MAP.counties)
+  )
+    throw Error('Unverified Indiana precinct map');
+  if (vtd !== null && precinctState) {
+    const currentByCounty = new Set<string>();
+    const legacyByCounty = new Set<string>();
+    for (const d of vtd.districts) {
+      if (d.source_key.startsWith('tiger:vtd:')) {
+        const county = d.source_key.slice('tiger:vtd:'.length, 'tiger:vtd:'.length + 5);
+        if (/^\d{5}$/u.test(county)) legacyByCounty.add(county);
+      } else {
+        const parsed = parseStatePrecinctKey(d.source_key);
+        if (parsed !== null && parsed.state === state) currentByCounty.add(parsed.county);
+      }
+    }
+    for (const county of currentByCounty) {
+      if (legacyByCounty.has(county)) {
+        throw Error(`Mixed 2020 VTD and current precinct map in county ${county}`);
+      }
+    }
+  }
   if (
     state === 'NY' &&
     vtd?.districts.some((d) => d.source_key.startsWith(NYC_ED.prefix)) &&
@@ -351,6 +402,25 @@ export async function partyCommittees(input: {
         }
       });
     }
+  }
+  if ((state === 'MA' || state === 'CT') && input.units !== undefined && input.units.length > 0) {
+    const local = await maCtLocalPartyCommittees({
+      state,
+      template: input.template,
+      committee,
+      selection,
+      selectionMeta,
+      ctx: input.ctx,
+      units: input.units,
+      geometry: input.geometry,
+      countyZone: input.countyZone,
+      fallbackRow: input.fallbackRow,
+    });
+    out.jurisdictions.push(...local.jurisdictions);
+    out.districts.push(...local.districts);
+    out.fallbacks.push(...local.fallbacks);
+    out.geometry.push(...local.geometry);
+    out.drafts.push(...local.drafts);
   }
   return out;
 }

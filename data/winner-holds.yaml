@@ -1,0 +1,166 @@
+# Verified person-level holds for election winners who resigned, declined, were ruled
+# ineligible, or had their win voided before taking office. Entries require an official
+# government source (proclamation, official county/city page, or court/canvass act).
+# Held winners are filtered out of Stage 10a holder derivation and elect rows while leaving
+# the underlying Stage 7 election result intact.
+
+- id: ar-2026-boone-county-assessor
+  state: AR
+  office_slug: ar-boone-county-assessor
+  winner_name: 'Brandi Diffey'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.boonecountyar.com/assessor
+  quote: 'Boone County Quorum Court declared a vacancy in the office of County Assessor after Brandi Diffey resigned effective November 2, 2026 and appointed Brandi Kernodle, published on the official county assessor page.'
+  verified_on: 2026-12-26
+  next_look: 2027-01-15
+  notes: 'Official county assessor page names the appointed successor; person-level hold prevents the resigned November winner from replacing the appointee at term handover.'
+
+- id: tx-2026-house-93
+  state: TX
+  office_slug: tx-texas-state-representative-district-93
+  office_type_id: state-house
+  district_key: 'tiger:sldl:48093'
+  winner_name: 'Ericka Lomick'
+  election_date: 2026-11-03
+  reason: ineligible
+  source_url: https://gov.texas.gov/uploads/files/press/PROC_calling_HD_93_Special_Election_Proc_IMAGE_12-21-2026.pdf
+  quote: 'Governor proclamation calling a February 2, 2027 special election for Texas House District 93 after November 2026 winner Ericka Lomick was declared ineligible.'
+  verified_on: 2026-12-26
+  next_look: 2027-02-03
+  notes: 'Special election is tracked as tx-2027-house-93; person-level hold keeps the disqualified winner out of derived elect and officeholder rows until the special election winner is seated.'
+
+- id: or-2025-prairie-city-mayor-recall
+  state: OR
+  office_type_id: mayor
+  title_pattern: '^Prairie City\b'
+  winner_name: 'Ed Clark'
+  election_date: null
+  recalled_on: 2025-10-07
+  reason: recalled
+  source_url: https://grantcountyoregon.net/DocumentCenter/View/2343/Certified-Election-Results-10-07-2025-Recall
+  quote: 'Prairie City Mayor Recall Election 10/07/2025: Yes, I Vote For the Recall 219; No, I Vote Against the Recall 106 (certified by Grant County Clerk Laurie Cates).'
+  verified_on: 2026-12-27
+  next_look: 2027-05-01
+  notes: 'Prairie City mayor recalled October 7, 2025; person-level hold keeps the recalled holder out of derived rows from prior election results while allowing successors.'
+
+- id: or-2026-lake-county-sd7-pos2-recall
+  state: OR
+  office_type_id: school-board
+  title_pattern: '^Lake County School District (?:7|#7)\b'
+  winner_name: "Amanda O'Bryan"
+  election_date: null
+  recalled_on: 2026-10-13
+  reason: recalled
+  source_url: https://www.lakecountyor.org/government/recall_election_10-13-2026.php
+  quote: "Recall of Lake County School District #7, Director, Position 2 - Amanda O'Bryan (recall election October 13, 2026; 897 yes of 1,179 ballots)."
+  verified_on: 2026-12-27
+  next_look: 2027-05-20
+  notes: 'Lake County School District 7 Position 2 director recalled October 13, 2026; person-level hold keeps the recalled holder out of derived rows from May 2023/2025 results while leaving co-directors and successors unaffected.'
+- id: in-2026-richland-township-monroe-trustee
+  state: IN
+  office_type_id: township-officer
+  district_key: 'tiger:cousub:1810564152'
+  winner_name: 'Dawn M. Durnil'
+  election_date: 2026-11-03
+  reason: voided
+  source_url: https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788
+  quote: 'WHEREAS, as of January 1, 2027, and pursuant to Ind. Code § 36-1.5-4-6, the Township shall cease to exist, and the office of the Richland Township Trustee shall be terminated; ... WHEREAS, Dawn Durnil became the duly elected Township Trustee on November 3, 2026 and therefore, pursuant to the Plan, shall serve as the Director of Public Assistance for the Reorganized Town'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Town of Ellettsville Resolutions 40-2026 and 41-2026 confirm voters approved the Ellettsville-Richland Township Plan of Reorganization on November 3, 2026 effective January 1, 2027; elected trustee becomes a town employee (Director of Public Assistance) rather than an elected township officer.'
+
+- id: in-2026-richland-township-monroe-board-thrasher
+  state: IN
+  office_type_id: township-board
+  district_key: 'tiger:cousub:1810564152'
+  winner_name: 'Jay M. Thrasher'
+  election_date: 2026-11-03
+  reason: voided
+  source_url: https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788
+  quote: 'WHEREAS, on November 3, 2026, the citizens of the Town of Ellettsville, Indiana (the "Town") and the citizens of Richland Township, Monroe County, Indiana (the "Township") approved a Plan of Reorganization (the "Plan") which merges the Township into the Town pursuant to the provisions of The Government Modernization Act under Ind. Code § 36-1.5 et seq. ... effective January 1, 2027; and WHEREAS, as of January 1, 2027, and pursuant to Ind. Code § 36-1.5-4-6, the Township shall cease to exist'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Richland Township (Monroe County) dissolves into the reorganized Town of Ellettsville on January 1, 2027; hold prevents the November 3, 2026 township board winner from being seated in a terminated office while keeping Stage 7 election results intact.'
+
+- id: in-2026-richland-township-monroe-board-thomsen
+  state: IN
+  office_type_id: township-board
+  district_key: 'tiger:cousub:1810564152'
+  winner_name: 'Elaine Thomsen'
+  election_date: 2026-11-03
+  reason: voided
+  source_url: https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788
+  quote: 'WHEREAS, on November 3, 2026, the citizens of the Town of Ellettsville, Indiana (the "Town") and the citizens of Richland Township, Monroe County, Indiana (the "Township") approved a Plan of Reorganization (the "Plan") which merges the Township into the Town pursuant to the provisions of The Government Modernization Act under Ind. Code § 36-1.5 et seq. ... effective January 1, 2027; and WHEREAS, as of January 1, 2027, and pursuant to Ind. Code § 36-1.5-4-6, the Township shall cease to exist'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Richland Township (Monroe County) dissolves into the reorganized Town of Ellettsville on January 1, 2027; hold prevents the November 3, 2026 township board winner from being seated in a terminated office while keeping Stage 7 election results intact.'
+
+- id: in-2026-richland-township-monroe-board-willibey
+  state: IN
+  office_type_id: township-board
+  district_key: 'tiger:cousub:1810564152'
+  winner_name: 'David Willibey'
+  election_date: 2026-11-03
+  reason: voided
+  source_url: https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788
+  quote: 'WHEREAS, on November 3, 2026, the citizens of the Town of Ellettsville, Indiana (the "Town") and the citizens of Richland Township, Monroe County, Indiana (the "Township") approved a Plan of Reorganization (the "Plan") which merges the Township into the Town pursuant to the provisions of The Government Modernization Act under Ind. Code § 36-1.5 et seq. ... effective January 1, 2027; and WHEREAS, as of January 1, 2027, and pursuant to Ind. Code § 36-1.5-4-6, the Township shall cease to exist'
+  verified_on: 2026-12-27
+  next_look: 2027-01-15
+  notes: 'Richland Township (Monroe County) dissolves into the reorganized Town of Ellettsville on January 1, 2027; hold prevents the November 3, 2026 township board winner from being seated in a terminated office while keeping Stage 7 election results intact.'
+
+# Nevada: post-election resignations and judicial retirement verified from Clark County Election
+# Department Candidates Elected in the 2026 Elections (12/21/2026) and the 84th (2027) Session
+# Nevada Legislature rosters.
+- id: nv-2026-assembly-3
+  state: NV
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32003'
+  winner_name: 'Selena Torres-Fossett'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 3: Selena Torres-Fossett resigned after being elected. Jordan (appointed) Natalia DEM 2-Year Unexpired Term.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Resigned November 16, 2026 per 84th (2027) Assembly roster; Clark County Commission appointed Natalia Jordan to the two-year unexpired term.'
+
+- id: nv-2026-assembly-37
+  state: NV
+  office_type_id: state-house
+  district_key: 'tiger:sldl:32037'
+  winner_name: 'Shea M. Backus'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'State Assembly District 37: Shea M. Backus was elected this office but vacated it after being appointed to the State Senate District 6 vacancy. Warnke (appointed) Richmond DEM 2-Year Unexpired Term.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Vacated Assembly 37 upon appointment to Senate District 6; Clark County Commission appointed Richmond Warnke to Assembly 37.'
+
+- id: nv-2024-senate-6
+  state: NV
+  office_type_id: state-senate
+  district_key: 'tiger:sldu:32006'
+  winner_name: 'Nicole Cannizzaro'
+  election_date: 2024-11-05
+  reason: resigned
+  source_url: https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027
+  quote: 'Senator Nicole Cannizzaro resigned from the Senate on November 20th, 2026. Backus, Shea M. Democratic No. 6 Clark (Part) Term Ends: 2028.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Resigned Senate District 6 on November 20, 2026 after winning Attorney General; person-level hold keeps her 2024 Senate win from displacing appointee Shea M. Backus.'
+
+- id: nv-2026-district-court-8-dept-6
+  state: NV
+  office_slug: nv-district-court-judge-8-department-6
+  office_type_id: trial-judge
+  winner_name: 'Jacqueline M. Bluth'
+  election_date: 2026-11-03
+  effective_on: 2027-01-05
+  reason: resigned
+  source_url: https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf
+  quote: 'District Court Judge Department 6: Jacqueline M. Bluth will retire effective Jan. 5, 2027. The Governor will then make an appointment for the vacancy.'
+  verified_on: 2026-12-27
+  next_look: 2027-02-01
+  notes: 'Retires effective January 5, 2027; person-level hold activates on retirement day while the Eighth Judicial District Department 6 seat awaits gubernatorial appointment.'

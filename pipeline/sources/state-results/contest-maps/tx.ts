@@ -62,6 +62,9 @@ function group(m: RegExpExecArray, name: string): string {
 /** Trailing primary/runoff party marker sometimes attached to contest headings. */
 const PARTY_TAIL = String.raw`(?: (?:DEM|REP|DEMOCRATIC|REPUBLICAN|LIBERTARIAN|GREEN|LIB|GRN))?`;
 
+/** Optional unexpired-term qualifier attached to Texas county contest titles. */
+const UNEXPIRED_TAIL = String.raw`(?: UNEXPIRED(?: TERM)?)?`;
+
 /** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date; else null. */
 function pickOne(
   offices: readonly ContestOffice[],
@@ -165,17 +168,25 @@ function countyForRow(row: AllowedFilingRow, parse: ParseContext): ContestJurisd
   return bare?.groups?.['county'] ? txCounty(bare.groups['county'], parse) : null;
 }
 
-/** Rewrite TLC abbreviated county titles (`COUNTY COMM PCT 2`, `ALPHA CO COMM 3`) into forms `resolveTxOffice` reads. */
+/** Rewrite abbreviated and SOS county titles (`COUNTY COMM PCT 2`, `COMMISSIONER PCT NO 4`, `ALPHA CO COMM 3`) into forms `resolveTxOffice` reads. */
 function canonicalCountyOfficeText(text: string): string {
-  const comm =
-    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*(?<pct>[1-4])| 0*(?<pctBare>[1-4]))?$/u.exec(
+  const withCounty =
+    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])| 0*(?<pctBare>[1-4]))?$/u.exec(
       text,
     );
-  if (comm !== null) {
-    const prefix = comm.groups?.['prefix'] ? `${comm.groups['prefix']} ` : '';
-    const pctNum = comm.groups?.['pct'] || comm.groups?.['pctBare'] || '';
+  if (withCounty !== null) {
+    const prefix = withCounty.groups?.['prefix'] ? `${withCounty.groups['prefix']} ` : '';
+    const pctNum = withCounty.groups?.['pct'] || withCounty.groups?.['pctBare'] || '';
     const pct = pctNum !== '' ? ` PRECINCT ${pctNum}` : '';
     return `${prefix}COUNTY COMMISSIONER${pct}`;
+  }
+  const bareComm =
+    /^COMM(?:ISSIONER)? (?:(?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])|0*(?<pctBare>[1-4]))$/u.exec(
+      text,
+    );
+  if (bareComm !== null) {
+    const pctNum = bareComm.groups?.['pct'] || bareComm.groups?.['pctBare'] || '';
+    return `COUNTY COMMISSIONER PRECINCT ${pctNum}`;
   }
   return text
     .replace(/\bCO JUDGE\b/u, 'COUNTY JUDGE')
@@ -438,15 +449,15 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4]| 0*[1-4])?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${PARTY_TAIL}`,
+      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:(?:COUNTY|CO) )?COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*[1-4]| 0*[1-4])|(?:COUNTY|CO) COMM(?:ISSIONER)?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${UNEXPIRED_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (_m, row, parse) => {
       const county = countyForRow(row, parse);
       if (county === null) return null;
-      const stripped = normaliseTxOfficeText(row.office_text).replace(
-        new RegExp(`${PARTY_TAIL}$`, 'u'),
-        '',
-      );
+      const stripped = normaliseTxOfficeText(row.office_text)
+        .replace(new RegExp(`${PARTY_TAIL}$`, 'u'), '')
+        .replace(new RegExp(`${UNEXPIRED_TAIL}$`, 'u'), '')
+        .trim();
       const officeText = canonicalCountyOfficeText(stripped);
       const baseCounty = normaliseTxOfficeText(county.name).replace(/ COUNTY$/u, '');
       const roleOnly = officeText

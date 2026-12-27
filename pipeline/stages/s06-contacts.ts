@@ -90,6 +90,12 @@ import {
 } from '../sources/tx-eminent-domain-contacts.ts';
 import type { TxCensusUnit, TxEminentDomainRow } from '../sources/tx-eminent-domain-contacts.ts';
 import {
+  DC_ANC,
+  fetchDcAncSeatMailboxes,
+  matchDcAncSeatMailboxes,
+  type AncSeatMailbox,
+} from '../sources/state-local-rosters/dc-anc.ts';
+import {
   WA_SAO_SOURCE_ID,
   fetchWaSaoLocalGovernments,
   matchWaSaoContacts,
@@ -114,6 +120,7 @@ export const S06_CONTACT_SOURCE_IDS = [
   NJ_MUNI_SOURCE_ID,
   VT_MUNI_SOURCE_ID,
   ME_CLERK_SOURCE_ID,
+  DC_ANC.key,
 ] as const;
 
 type SourceRow = Pick<SourceEntry, 'id' | 'forbidden' | 'adapter' | 'link_only'>;
@@ -146,6 +153,7 @@ export type S06ContactsDeps = {
   readonly fetchMeClerks?: (
     ctx: RunContext,
   ) => Promise<ContactFeedLoadResult<StateDirectoryContactRow>>;
+  readonly fetchDcAncMailboxes?: (ctx: RunContext) => Promise<readonly AncSeatMailbox[]>;
 };
 
 type MemoizedNationalFeeds = {
@@ -257,7 +265,12 @@ function buildUnitViews(
       active: true,
     };
 
-    fvapUnits.push(common);
+    fvapUnits.push({
+      ...common,
+      fips_state: listing?.fips_state ?? null,
+      fips_county: listing?.fips_county ?? null,
+      fips_place: listing?.fips_place ?? null,
+    });
     txUnits.push(common);
     waUnits.push(common);
     stateUnits.push({
@@ -334,6 +347,8 @@ export function makeS06Contacts(deps: S06ContactsDeps = {}): StageModule {
   const fetchNj = deps.fetchNjMuni ?? ((ctx: RunContext) => fetchNjMunicipalContacts(ctx));
   const fetchVt = deps.fetchVtMuni ?? ((ctx: RunContext) => fetchVtMunicipalContacts(ctx));
   const fetchMe = deps.fetchMeClerks ?? ((ctx: RunContext) => fetchMeClerkContacts(ctx));
+  const fetchDcAnc =
+    deps.fetchDcAncMailboxes ?? ((ctx: RunContext) => fetchDcAncSeatMailboxes(ctx));
 
   const memoByCtx = new WeakMap<RunContext, MemoizedNationalFeeds>();
   let cachedSources: Promise<readonly SourceRow[]> | null = null;
@@ -585,6 +600,20 @@ export function makeS06Contacts(deps: S06ContactsDeps = {}): StageModule {
           candidates.push(...matched.contacts);
           mergeTally(feedRefusals, matched.refusedByReason);
           feedCounts[ME_CLERK_SOURCE_ID] = matched.contacts.length;
+        }
+      }
+
+      if (state === 'DC' && canReadSource(DC_ANC.key, sources)) {
+        const mailboxes = await safeLoadFeed(ctx, DC_ANC.key, () => fetchDcAnc(ctx));
+        if (mailboxes !== null && mailboxes.length > 0) {
+          const matched = matchDcAncSeatMailboxes(mailboxes, offices, {
+            checkedAt: ctx.today,
+          });
+          candidates.push(...matched.contacts);
+          for (let i = 0; i < matched.unmatched; i += 1) {
+            feedRefusals.add('owner_not_found');
+          }
+          feedCounts[DC_ANC.key] = matched.contacts.length;
         }
       }
 

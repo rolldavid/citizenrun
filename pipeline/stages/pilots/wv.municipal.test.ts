@@ -113,6 +113,10 @@ describe('West Virginia municipal family', () => {
       ['municipal-mayor', 'mayor', false],
       ['municipal-recorder', 'city-officer', false],
       ['municipal-council', 'city-council', true],
+      ['charleston-mayor', 'mayor', false],
+      ['charleston-treasurer', 'city-officer', false],
+      ['charleston-council-at-large', 'city-council', false],
+      ['charleston-council-ward', 'city-council', false],
     ]);
     expect([...new Set(named.map((o) => o.schedule))].sort()).toEqual(
       [...wvMunicipalPart.schedules].sort(),
@@ -124,22 +128,59 @@ describe('West Virginia municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // § 8-5-7(a): unless its charter provides otherwise, every municipality elects a mayor, a
-    // recorder and council members; the council's size is each municipality's (§ 8-5-7(b)), so it
-    // comes from the body's `placeholder: true` entry.
-    for (const [key, name, district] of UNITS) {
+    // recorder and council members; Charleston's charter (§ 35) elects a mayor, treasurer, and
+    // 26 council members (6 at-large and 20 ward seats).
+    for (const [key, name, district] of UNITS.slice(1)) {
       expect(rows(key), name).toEqual([
         [`${name} Council`, 'city-council', 1, true, district],
         [`${name} Mayor`, 'mayor', 1, false, district],
         [`${name} Recorder`, 'city-officer', 1, false, district],
       ]);
     }
+    const charlestonRows = rows(CHARLESTON);
+    expect(charlestonRows).toHaveLength(23); // Mayor + Treasurer + Council At-Large (6) + Wards 1..20
+    expect(charlestonRows.reduce((sum, row) => sum + row[2], 0)).toBe(28); // + 1 Municipal Judge in courts = 29
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Mayor',
+      'mayor',
+      1,
+      false,
+      'tiger:place:5414600',
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Treasurer',
+      'city-officer',
+      1,
+      false,
+      'tiger:place:5414600',
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council At-Large',
+      'city-council',
+      6,
+      false,
+      'tiger:place:5414600',
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council, Ward 1',
+      'city-council',
+      1,
+      false,
+      'parent_fallback:census:176983:ward-1',
+    ]);
+    expect(charlestonRows).toContainEqual([
+      'Charleston city Council, Ward 20',
+      'city-council',
+      1,
+      false,
+      'parent_fallback:census:176983:ward-20',
+    ]);
   });
 
   it('a body each unit sets gets its placeholder entry', () => {
-    // No saved municipality has a sourced council count, so each gets exactly one council office
-    // from the `municipal-council` entry beside the mayor and recorder, and no PIPE-expand step 3
-    // placeholder beside it (08 section 5.6 rule 2, PIPE-expand step 2).
-    for (const [key, name, district] of UNITS) {
+    // Cedar Grove and Barboursville have no sourced council count, so each gets one council
+    // placeholder; Charleston has sourced charter seats and therefore no placeholder.
+    for (const [key, name, district] of UNITS.slice(1)) {
       const councils = officesOf(run, key).filter((o) => o.office_type_id === 'city-council');
       expect(councils, name).toHaveLength(1);
       const council = councils[0];
@@ -164,17 +205,25 @@ describe('West Virginia municipal family', () => {
     }
     expect(
       run.expand.offices.filter((o) => o.placeholder && o.title.endsWith(' Council')),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
   });
 
   it('elections follow the schedules and spring towns compute January filing dates', () => {
-    // Each municipality holds its election with a statewide primary or general it agrees with its
-    // county commission, or on its charter day until 2032 (§§ 8-5-5, 3-1-31(a)): no state default,
-    // so `wv_muni_local_date` gives no contest and no election is made.
-    const offices = UNITS.flatMap(([key]) => officesOf(run, key));
-    expect(offices).toHaveLength(9);
-    for (const office of offices) {
+    // Generic municipalities set their own election day (§§ 8-5-5, 3-1-31(a)), so `wv_muni_local_date`
+    // gives no contest; Charleston's 23 municipal offices follow `wv_muni_charleston_general`
+    // (quadrennial November general elections).
+    const genericOffices = UNITS.slice(1).flatMap(([key]) => officesOf(run, key));
+    expect(genericOffices).toHaveLength(6);
+    for (const office of genericOffices) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+    const charlestonOffices = officesOf(run, CHARLESTON);
+    expect(charlestonOffices).toHaveLength(23);
+    for (const office of charlestonOffices) {
+      expect(
+        electionsOf(run, office.slug).map((e) => e.election_date),
+        office.title,
+      ).toContain('2026-11-03');
     }
     const juneTracks = wvRules.filingTracks({
       office: {
@@ -238,6 +287,43 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['election-administration', 2],
   ],
   'municipal-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+  'charleston-mayor': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['bail-and-sentencing', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+  'charleston-council-at-large': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+  'charleston-council-ward': [
     ['zoning-land-use', 3],
     ['building-energy-codes', 2],
     ['property-tax-levy', 2],
@@ -315,7 +401,8 @@ describe('West Virginia statute pass, municipal', () => {
     expect(found).toEqual(STATUTE_POWERS);
 
     // Each saved municipality's mayor carries the entry's quoted rows in place of the national
-    // defaults; its council is the placeholder and has none.
+    // defaults; generic councils are placeholders with none, while Charleston's concrete council
+    // entries carry the governing-body powers.
     for (const [key, name] of UNITS) {
       const mayor = powerRows(key, `${name} Mayor`);
       expect(mayor, name).toEqual(entryRows('municipal-mayor'));
@@ -323,8 +410,13 @@ describe('West Virginia statute pass, municipal', () => {
         mayor.map(([power, relevance]) => [power, relevance]),
         name,
       ).toEqual(byPower([...(STATUTE_POWERS['municipal-mayor'] ?? [])]));
+    }
+    for (const [key, name] of UNITS.slice(1)) {
       expect(powerRows(key, `${name} Council`), name).toEqual([]);
     }
+    expect(powerRows(CHARLESTON, 'Charleston city Council At-Large')).toEqual(
+      entryRows('charleston-council-at-large'),
+    );
     // The quotes the expansion carries are the Code's own words.
     const charleston = powerRows(CHARLESTON, 'Charleston city Mayor');
     expect(charleston.find(([power]) => power === 'zoning-land-use')).toEqual([
@@ -353,9 +445,10 @@ describe('West Virginia statute pass, municipal', () => {
     // Under W. Va. Code § 8-5-7(a), the recorder sits on the municipal governing body and carries
     // its nine statutory governing-body powers in place of the city-officer national default.
     expect(entry('municipal-recorder').powers).toHaveLength(9);
-    for (const [key, name] of UNITS) {
+    for (const [key, name] of UNITS.slice(1)) {
       expect(powerRows(key, `${name} Recorder`), name).toEqual(entryRows('municipal-recorder'));
     }
+    expect(entry('charleston-treasurer').powers).toHaveLength(0);
   });
 
   it('a term start whose year each municipality sets is left unwritten', () => {

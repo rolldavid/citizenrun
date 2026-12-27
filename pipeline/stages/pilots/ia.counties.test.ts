@@ -21,6 +21,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { planOfficeSlugTransfers } from '../../lib/slug.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -183,7 +184,7 @@ describe('Iowa counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(20);
+    expect(offices).toHaveLength(24);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [IA_COUNTY_PARTISAN, IA_COUNTY_SUPERVISOR_DISTRICT].sort(),
     );
@@ -346,11 +347,110 @@ describe('Iowa counties fragment', () => {
     const named = offices
       .map((o) => o.applies_to?.name_pattern)
       .filter((p): p is string => p !== undefined && p !== null);
-    expect([...new Set(named)].sort()).toEqual([
-      '^Black Hawk County$',
-      '^Johnson County$',
-      '^Polk County$',
-      '^Story County$',
+    expect([...new Set(named)].sort()).toEqual(
+      [
+        '^(Adair|Adams|Cass|Chickasaw|Dickinson|Grundy|Guthrie|Humboldt|Kossuth|Lee|Lyon|Mitchell|Montgomery|Osceola|Palo Alto|Pocahontas|Sioux|Tama|Warren|Washington|Webster|Winneshiek) County$',
+        '^(Benton|Clarke|Delaware|Jackson) County$',
+        '^(Bremer|Butler|Calhoun|Cerro Gordo|Floyd|Franklin|Hamilton|Howard|Ida|Linn|Madison|Monona|Sac|Taylor|Winnebago|Worth) County$',
+        "^(Buena Vista|Carroll|Cherokee|Dallas|Greene|Jones|Muscatine|O'Brien|Page|Plymouth|Woodbury|Wright) County$",
+        '^Black Hawk County$',
+        '^Johnson County$',
+        '^Polk County$',
+        '^Story County$',
+      ].sort(),
+    );
+  });
+
+  it('38 more plan-three counties expand by district and 16 plan-two counties keep countywide residence-district boards', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const countyEntries = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.office_type === 'county-commission' && o.placeholder !== true);
+
+    const matching = (countyName: string) =>
+      countyEntries.filter(
+        (o) =>
+          o.applies_to?.name_pattern !== null &&
+          o.applies_to?.name_pattern !== undefined &&
+          new RegExp(o.applies_to.name_pattern).test(countyName),
+      );
+
+    // Plan-three counties: Linn has 3 districts (not 5); Tama and Warren have 5 districts (not old 3).
+    for (const [name, expected] of [
+      ['Linn County', 3],
+      ['Bremer County', 3],
+      ['Tama County', 5],
+      ['Warren County', 5],
+      ['Sioux County', 5],
+    ] as const) {
+      const matched = matching(name);
+      expect(matched, name).toHaveLength(1);
+      expect(matched[0]?.seats.arrangement, name).toBe('by_district');
+      expect(matched[0]?.seats.district_count?.value, name).toBe(expected);
+      expect(matched[0]?.body_size?.value, name).toBe(expected);
+    }
+
+    // Plan-two counties: countywide board with residence district eligibility; Dallas, Page, Wright,
+    // and Jones all have 5 seats, Benton has 3.
+    for (const [name, expected] of [
+      ['Benton County', 3],
+      ['Dallas County', 5],
+      ['Jones County', 5],
+      ["O'Brien County", 5],
+      ['Page County', 5],
+      ['Wright County', 5],
+    ] as const) {
+      const matched = matching(name);
+      expect(matched, name).toHaveLength(1);
+      expect(matched[0]?.seats.arrangement, name).toBe('at_large');
+      expect(matched[0]?.seats.count?.value, name).toBe(expected);
+      expect(matched[0]?.body_size?.value, name).toBe(expected);
+      expect(matched[0]?.elected_in_part?.value, name).toBe(true);
+      expect(
+        matched[0]?.eligibility.some((e) => e.citation === 'Iowa Code § 331.206(1)(b)'),
+        name,
+      ).toBe(true);
+    }
+
+    // 1-to-1 slug preservation carries a plan-two county's placeholder slug to its modeled board.
+    const transfers = planOfficeSlugTransfers(
+      new Map([
+        [
+          'census:126537|county-commission-placeholder|tiger:county:19011',
+          'ia-benton-county-board-of-supervisors',
+        ],
+      ]),
+      [
+        {
+          identity: 'census:126537|plan-2-supervisors-3|tiger:county:19011',
+          base: 'ia-benton-county-board-of-supervisors',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:126537',
+          jurisdictionKind: 'county',
+          districtKey: 'tiger:county:19011',
+        },
+      ],
+      {
+        priorOffices: new Map([
+          [
+            'ia-benton-county-board-of-supervisors',
+            {
+              jurisdiction_key: 'census:126537',
+              district_key: 'tiger:county:19011',
+              office_type_id: 'county-commission',
+              placeholder: true,
+            },
+          ],
+        ]),
+      },
+    );
+    expect(transfers).toEqual([
+      {
+        fromIdentity: 'census:126537|county-commission-placeholder|tiger:county:19011',
+        toIdentity: 'census:126537|plan-2-supervisors-3|tiger:county:19011',
+        slug: 'ia-benton-county-board-of-supervisors',
+      },
     ]);
   });
 
@@ -549,7 +649,7 @@ describe('Iowa statute pass, county', () => {
     const fragment = (await fragmentTemplateForTest(FRAGMENT)).template.government_types
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices.map((o) => o.key));
-    expect(fragment).toHaveLength(20);
+    expect(fragment).toHaveLength(24);
     const rollJan1 = {
       kind: 'roll',
       month: 1,

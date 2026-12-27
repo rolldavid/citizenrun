@@ -108,6 +108,8 @@ const COVERED: readonly string[] = [
   'user_consents',
   'user_issues',
   'uploads',
+  // Goes with its upload, and its files with the owner's: early-media.int.test.ts fills it.
+  'early_media',
   'rate_limits',
   'app_events',
   'data_exports',
@@ -176,6 +178,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   office_issues: 'civic data loaded from public records',
   office_power_tops: 'civic data loaded from public records',
   office_opening_order: 'civic data loaded from public records',
+  offices_to_score: 'ids of offices that wait for the scoring job',
   office_level_order: 'civic data loaded from public records',
   office_next_votes: 'civic data loaded from public records',
   search_words: 'the words of the office names, from public records',

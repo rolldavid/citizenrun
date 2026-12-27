@@ -1,0 +1,11 @@
+{
+  "url": "https://www.chesterpud.org/board-members",
+  "fetchedAt": "2026-12-27T07:25:00.000Z",
+  "sha256": "d1dec517de20fb0ae38162580e9f4cdca5ad73b51f00cc5896a5538d54514c3e",
+  "contentType": "text/html",
+  "originalSha256": "f33da7293d6ec40cb98cf146705c13983ee3e9344e291d9b0f7ce44fee35fbd3",
+  "transformations": [
+    "extracted main board intro article and member card articles from the live official Streamline page",
+    "removed site chrome, scripts, styles, and all contact fields (email addresses, phone numbers, and mailing addresses)"
+  ]
+}

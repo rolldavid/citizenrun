@@ -1,0 +1,68 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  MA_BOSTON_COUNCIL,
+  readBostonCouncil,
+} from '../../../sources/state-local-rosters/ma-boston-council.ts';
+import {
+  MA_MSA_SHERIFFS,
+  readMaMsaSheriffs,
+} from '../../../sources/state-local-rosters/ma-msa-sheriffs.ts';
+import {
+  MA_SOMERVILLE_COUNCIL,
+  readMaSomervilleCouncil,
+} from '../../../sources/state-local-rosters/ma-somerville-council.ts';
+import {
+  MA_DLS_OFFICIALS,
+  readMaDlsOfficials,
+} from '../../../sources/state-local-rosters/ma-dls-officials.ts';
+import {
+  MA_TOWN_BOARDS,
+  readMaTownBoards,
+} from '../../../sources/state-local-rosters/ma-town-boards.ts';
+import {
+  MA_MACD_CONSERVATION_WEBSITES,
+  readMaMacdConservationWebsites,
+} from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
+import {
+  MA_DEMOCRATIC_LOCAL_COMMITTEE_CHAIRS,
+  readMassDemsLocalChairs,
+  MA_REPUBLICAN_LOCAL_COMMITTEE_CHAIRS,
+  readMassGopLocalChairs,
+  MA_REPUBLICAN_STATE_COMMITTEE,
+  readMassGopStateCommittee,
+  MA_DEMOCRATIC_STATE_COMMITTEE,
+  readMassDemsStateCommittee,
+} from '../../../sources/state-local-rosters/ma-party-batch1.ts';
+import {
+  MA_BOSTON_DEMOCRATIC_WARD_COMMITTEES,
+  readMaBostonDemocraticWardCommittees,
+  MA_BOSTON_REPUBLICAN_WARD_COMMITTEES,
+  readMaBostonRepublicanWardCommittees,
+  MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES,
+  readMaCambridgeDemocraticWardCommittees,
+} from '../../../sources/state-local-rosters/ma-ward-committees.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [MA_BOSTON_COUNCIL.key, readBostonCouncil],
+  [MA_MACD_CONSERVATION_WEBSITES.key, readMaMacdConservationWebsites],
+  [MA_MSA_SHERIFFS.key, readMaMsaSheriffs],
+  [MA_SOMERVILLE_COUNCIL.key, readMaSomervilleCouncil],
+  [MA_DEMOCRATIC_LOCAL_COMMITTEE_CHAIRS.key, readMassDemsLocalChairs],
+  [MA_REPUBLICAN_LOCAL_COMMITTEE_CHAIRS.key, readMassGopLocalChairs],
+  [MA_REPUBLICAN_STATE_COMMITTEE.key, readMassGopStateCommittee],
+  [MA_DEMOCRATIC_STATE_COMMITTEE.key, readMassDemsStateCommittee],
+  [MA_BOSTON_DEMOCRATIC_WARD_COMMITTEES.key, (ctx) => readMaBostonDemocraticWardCommittees(ctx)],
+  [MA_BOSTON_REPUBLICAN_WARD_COMMITTEES.key, (ctx) => readMaBostonRepublicanWardCommittees(ctx)],
+  [
+    MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES.key,
+    (ctx) => readMaCambridgeDemocraticWardCommittees(ctx),
+  ],
+  [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
+  [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [
+  MA_BOSTON_DEMOCRATIC_WARD_COMMITTEES.key,
+  MA_BOSTON_REPUBLICAN_WARD_COMMITTEES.key,
+  MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES.key,
+];

@@ -1,6 +1,7 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   existsSync,
@@ -12,11 +13,16 @@ import {
 } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAiClient } from '@citizenrun/ai';
+import { createPipelineAi } from './extract/pool-state.ts';
 import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
-import type { LogLevel, Logger } from '@citizenrun/shared';
+import {
+  BJurisdictionSchema,
+  BResultSchema,
+  SafeUrlSchema,
+  createLogger,
+} from '@citizenrun/shared';
+import type { BResult, LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import {
@@ -309,7 +315,7 @@ import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money, s07MoneyDue } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
-import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
+import { isResultsState, makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
 import {
   discoverWards,
   nextWardJournal,
@@ -323,11 +329,14 @@ import {
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
+import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
+import type { MoCensusUnit } from './sources/mo-public-notices.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
+import { snapshotHolderBaselines } from './stages/derive/baseline.ts';
 import {
   ROSTER_SOURCES,
   rosterSnapshotKey,
@@ -555,6 +564,8 @@ export type CliDeps = {
   readonly dailyPlan?: (opts: DailyPlanOptions) => Promise<DailyGapPlan>;
   /** `adapter-health`: default local metrics path when `--input` is omitted. */
   readonly adapterHealthDefaultPath?: () => string;
+  /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
+  readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -715,6 +726,36 @@ const PART_COMMANDS: ReadonlySet<string> = new Set([
   'spike-donors',
 ]);
 const HISTORY_DATE = 'date';
+const CERTIFIED_OUT = 'certified-out';
+
+/**
+ * Deterministic digest of a state's certified results rows, excluding `checked_at` so re-reading
+ * unchanged certified results does not look like a new certified edition.
+ */
+export function certifiedResultsDigest(rows: readonly BResult[]): {
+  readonly count: number;
+  readonly sha256: string | null;
+} {
+  const certified = rows
+    .filter((row) => row.certified)
+    .sort((a, b) => (a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0));
+  if (certified.length === 0) {
+    return { count: 0, sha256: null };
+  }
+  const hash = createHash('sha256');
+  for (const row of certified) {
+    hash.update(`${JSON.stringify({ ...row, checked_at: null })}\n`);
+  }
+  return { count: certified.length, sha256: hash.digest('hex') };
+}
+
+async function certifiedResultsSnapshot(
+  ctx: RunContext,
+  state: string,
+): Promise<{ readonly count: number; readonly sha256: string | null }> {
+  const rows = await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema);
+  return rows === null ? { count: 0, sha256: null } : certifiedResultsDigest(rows);
+}
 
 /** `--date`: a calendar date `YYYY-MM-DD`, or null. */
 function historyDate(value: string | undefined): string | null {
@@ -740,7 +781,7 @@ function resultsCommand(
   forDate: (date: string) => StageModule = (date) =>
     makeS07Results({ withScratchDb, historyDate: date }),
 ): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state]`;
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state] [--certified-out <path>]`;
   return {
     name: 'results',
     usage,
@@ -752,12 +793,19 @@ function resultsCommand(
       const date = historyDate(dateFlag);
       const fromYear = fromYearOf(args);
       const stage = fromYear === undefined ? null : historyStage(module, fromYear);
+      const certifiedOut = args.flags.get(CERTIFIED_OUT);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM && flag !== HISTORY_DATE,
+          (flag) =>
+            flag !== PLAN_OUT &&
+            flag !== PART &&
+            flag !== FROM &&
+            flag !== HISTORY_DATE &&
+            flag !== CERTIFIED_OUT,
         ) ||
         known === undefined ||
         stage === null ||
+        (certifiedOut !== undefined && args.flags.has(PLAN_OUT)) ||
         (dateFlag !== undefined &&
           (date === null ||
             known !== 'state' ||
@@ -778,12 +826,43 @@ function resultsCommand(
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(
-        date === null ? stage : forDate(date),
-        ctx,
-        args.states ?? 'all',
-        { dryRun: args.dryRun, part: known },
-      );
+      const activeStage = date === null ? stage : forDate(date);
+      const beforeCertified = new Map<
+        string,
+        { readonly count: number; readonly sha256: string | null }
+      >();
+      if (certifiedOut !== undefined && !args.dryRun) {
+        const requested =
+          args.states === null || args.states === 'all'
+            ? await activeStage.states(ctx)
+            : args.states;
+        const candidates = requested.filter(
+          (code) => code !== 'US' && (known !== 'state' || isResultsState(code)),
+        );
+        for (const state of candidates) {
+          beforeCertified.set(state, await certifiedResultsSnapshot(ctx, state));
+        }
+      }
+      const { exitCode, summaries } = await runResults(activeStage, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+        part: known,
+      });
+      if (certifiedOut !== undefined) {
+        const certifiedStates: string[] = [];
+        if (!args.dryRun) {
+          for (const summary of summaries) {
+            if (summary.status !== 'done' || summary.state === 'US') continue;
+            const after = await certifiedResultsSnapshot(ctx, summary.state);
+            const before = beforeCertified.get(summary.state) ?? { count: 0, sha256: null };
+            if (after.count > 0 && after.sha256 !== before.sha256) {
+              certifiedStates.push(summary.state);
+            }
+          }
+        }
+        const path = isAbsolute(certifiedOut) ? certifiedOut : resolve(repoRoot(), certifiedOut);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ states: certifiedStates })}\n`);
+      }
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
@@ -3166,6 +3245,95 @@ const lawWatchCommand: Command = {
   },
 };
 
+const MO_FILING_NOTICES_USAGE =
+  'mo-filing-notices [--year <YYYY>] [--since <YYYY-MM-DD>] [--dry-run] [--json]';
+
+async function loadMoCensusUnitsFromBucket(ctx: RunContext): Promise<readonly MoCensusUnit[]> {
+  try {
+    const meta = await readStageMeta(ctx.bucket, 's01-base', 'MO');
+    const edition = meta?.datasets[LISTING_DATASET]?.edition ?? LISTING_EDITION;
+    const units: MoCensusUnit[] = [];
+    for await (const row of readParsedListing(ctx, edition)) {
+      const unit = censusListingRowToMoUnit(row);
+      if (unit !== null) units.push(unit);
+    }
+    return units;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * `mo-filing-notices`: daily caller for Missouri election filing notices on the Column full-text
+ * feed. Extracts unit-scoped filing fees, seats, opening/closing dates, and filing locations,
+ * preserves last-good stored facts on read failure, and raises a stale-read alarm after 3 days
+ * without a good read.
+ */
+function moFilingNoticesCommand(deps: CliDeps): Command {
+  return {
+    name: 'mo-filing-notices',
+    usage: MO_FILING_NOTICES_USAGE,
+    description: 'Fetch and parse Missouri public filing notices for the April election cycle',
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const allowed = new Set(['year', 'since', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const yearRaw = args.flags.get('year');
+      if (yearRaw !== undefined && !/^20\d{2}$/u.test(yearRaw)) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const sinceRaw = args.flags.get('since');
+      if (sinceRaw !== undefined && !isDay(sinceRaw)) {
+        console.error(`usage: pnpm run pipeline ${MO_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const activeFetcher = requireFetcher(fetcher);
+      const yearRaw = args.flags.get('year');
+      const todayMonth = Number(ctx.today.slice(5, 7));
+      const todayYear = Number(ctx.today.slice(0, 4));
+      const targetElectionYear =
+        yearRaw !== undefined ? Number(yearRaw) : todayMonth >= 10 ? todayYear + 1 : todayYear;
+      const since = args.flags.get('since');
+      const censusUnits =
+        deps.moCensusUnits !== undefined
+          ? await deps.moCensusUnits(ctx)
+          : await loadMoCensusUnitsFromBucket(ctx);
+
+      const result = await runMoFilingNoticesDaily(
+        { fetcher: activeFetcher, bucket: ctx.bucket },
+        {
+          censusUnits,
+          targetElectionYear,
+          today: ctx.today,
+          ...(since !== undefined ? { since } : {}),
+          dryRun: args.dryRun,
+        },
+      );
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `mo-filing-notices year=${String(result.targetElectionYear)} ok=${String(result.ok)} stale_alarm=${String(result.staleAlarm)} raw=${String(result.rawFetched)} unique=${String(result.uniqueRaw)} accepted=${String(result.accepted)} stored=${String(result.totalStoredRows)} custom_closing=${String(result.customClosingCount)} capped_twp=${String(result.cappedTownshipCount)} fees=${String(result.feeExtractedCount)} pii_stripped=${String(result.strippedPiiCount)}`,
+        );
+      }
+      if (result.staleAlarm) {
+        console.error(
+          `mo-filing-notices: stale-read alarm — no successful Missouri notice read within ${String(3)} days (last_good_read_at=${result.lastGoodReadAt ?? 'none'})`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
+
 const LOCAL_CYCLES = 'local-cycles';
 const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
 
@@ -3980,6 +4148,9 @@ const snapshotRostersCommand: Command = {
     const counts = await snapshotAllRosterStates(ctx, states, period, {
       skipSources: refusedSources,
     });
+    if (!args.dryRun) {
+      await snapshotHolderBaselines(ctx, states, period);
+    }
     const statesWithoutCopy = states.filter((state) => !statesWithLiveOrExisting.has(state));
     const refusedSegment =
       readAfterPeriod.length > 0 ? ` refused=${String(readAfterPeriod.length)}` : '';
@@ -6550,22 +6721,22 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     recordsMinutesCommand(deps),
     ...recordsCommands(deps),
     ...aiCommands({
-      aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
+      aiFor: createPipelineAi,
       // The spike's open runs hold their own entries (PIPE-spike-labels); the records label
       // source resolves every other entry.
       labels: recordsAndSpikeLabelSource,
       // The minutes passes read the minutes bodies files and the text cache (D-942 O-Q).
       minutes: minutesResolver,
     }),
-    spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
-    summaryMeasureCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeLabelsCommand({ aiFor: createPipelineAi }),
+    summaryMeasureCommand({ aiFor: createPipelineAi }),
     summariesDueCommand(),
-    spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeDonorsCommand({ aiFor: createPipelineAi }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
     promoteCommand(),
-    phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
       usage: SEED_LINE,
@@ -6800,6 +6971,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payCommand(),
     templatesRegroundCommand,
     lawWatchCommand,
+    moFilingNoticesCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,
@@ -6822,9 +6994,11 @@ const OWN_SPENDING = 'own-spending';
 const OWN_SPENDING_ONLY = 'own-spending-only';
 /** `money-raw --notices`: the day's Form 6 and Form 24 notices (D-945); no value. */
 const NOTICES = 'notices';
+/** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
+const FORCE = 'force';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
-const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
 const MONEY_RAW_USAGE =
   'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run] | money-raw --notices [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
@@ -7040,8 +7214,14 @@ function moneyCommands(): Command[] {
       name: 'money-conduits',
       usage: MONEY_CONDUITS_USAGE,
       needsFetcher: () => true,
-      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
-      run: (ctx) => moneyConduitsCommand(ctx),
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_CONDUITS_USAGE,
+          [FORCE],
+          () => (args.flags.get(FORCE) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyConduitsCommand(ctx, { force: args.flags.has(FORCE) }),
     },
     {
       name: 'money-raw',
@@ -7847,7 +8027,8 @@ export async function main(
     noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
-  const replayState = packAll === null ? null : takeReplayState(packAll.argv);
+  const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
+  const replayState = forceSwitch === null ? null : takeReplayState(forceSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7884,6 +8065,7 @@ export async function main(
     summarySwitch === null ||
     artifactAll === null ||
     packAll === null ||
+    forceSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7952,6 +8134,7 @@ export async function main(
       [summarySwitch.on, SUMMARY_SWITCH],
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
+      [forceSwitch.on, FORCE],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

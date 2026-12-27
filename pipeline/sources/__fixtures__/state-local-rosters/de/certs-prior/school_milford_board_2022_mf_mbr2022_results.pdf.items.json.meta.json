@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/milford/board/2022/mf_mbr2022_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "7e6f7f06b90f9df54ff59c2f1665a12dc335af306654da1068ce62b8513aa07b",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

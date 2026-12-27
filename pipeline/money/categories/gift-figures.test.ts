@@ -48,6 +48,42 @@ describe('FederalGiftFiguresAccumulator', () => {
     });
   });
 
+  it('one person across five different ZIP codes does not pass the floor of five, while five different names do and keep (name, zip) donor count', () => {
+    const acc = new FederalGiftFiguresAccumulator();
+    const zips = ['98101', '98102', '98103', '98104', '98105'];
+    for (let i = 0; i < zips.length; i += 1) {
+      acc.add({
+        key: CAMPAIGN,
+        name: 'JANE DOE',
+        zip: zips[i] ?? null,
+        amountCents: 25_000,
+        date: `2026-01-0${String(i + 1)}`,
+        transactionType: '15',
+      });
+    }
+    // Five different named people; Alice also gives from a second ZIP code.
+    const diverse = [
+      { name: 'ALICE ADAMS', zip: '98101', amountCents: 25_000, date: '2026-02-01' },
+      { name: 'ALICE ADAMS', zip: '98109', amountCents: 35_000, date: '2026-02-02' },
+      { name: 'BOB BAKER', zip: '98102', amountCents: 50_000, date: '2026-02-03' },
+      { name: 'CAROL CLARK', zip: '98103', amountCents: 75_000, date: '2026-02-04' },
+      { name: 'DAVID DAVIS', zip: '98104', amountCents: 100_000, date: '2026-02-05' },
+      { name: 'EVE EVANS', zip: '98105', amountCents: 125_000, date: '2026-02-06' },
+    ];
+    for (const gift of diverse) {
+      acc.add({ key: CAMPAIGN_B, transactionType: '15', ...gift });
+    }
+    const result = acc.finish();
+    expect(result.get(CAMPAIGN)).toEqual(EMPTY_GIFT_FIGURES);
+    expect(result.get(CAMPAIGN_B)).toEqual({
+      gift_donor_count: 6,
+      gift_count: 6,
+      gift_cents: 410_000,
+      gift_median_cents: 62_500,
+      gift_through: '2026-02-06',
+    });
+  });
+
   it('four distinct donors giving many times still returns null for all five fields', () => {
     const acc = new FederalGiftFiguresAccumulator();
     for (let donor = 1; donor <= 4; donor += 1) {

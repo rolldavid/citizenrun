@@ -1,0 +1,76 @@
+# Minnesota township five-seat boards (Minn. Stat. 367.33) and verified appointed township
+# clerk/treasurer offices (Minn. Stat. 367.30 options B, C, and D).
+schema_version: 1
+sources:
+  - url: https://www.castlerocktownship.com/township-officials
+  - url: https://eurekamn.gov/board-of-supervisors/
+sizes:
+  - state: MN
+    unit_key: census:106996
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Castle Rock Township officials page lists five elected supervisors (Minn. Stat. 367.33).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:167892
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Eureka Township Board of Supervisors page lists five elected supervisors with terms ending December 2028 and 2030 (Minn. Stat. 367.33).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+removals:
+  - state: MN
+    unit_key: census:129053
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://www.southernminn.com/faribault_daily_news/community/filing-period-for-2026-rice-county-township-elections-opens-dec-30/article_11945185-baea-47ca-946c-0642dfbbba8a.html
+  - state: MN
+    unit_key: census:129054
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://www.southernminn.com/faribault_daily_news/community/filing-period-for-2026-rice-county-township-elections-opens-dec-30/article_11945185-baea-47ca-946c-0642dfbbba8a.html
+  - state: MN
+    unit_key: census:168349
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://www.southernminn.com/faribault_daily_news/community/filing-period-for-2026-rice-county-township-elections-opens-dec-30/article_11945185-baea-47ca-946c-0642dfbbba8a.html
+  - state: MN
+    unit_key: census:129056
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://www.southernminn.com/faribault_daily_news/community/filing-period-for-2026-rice-county-township-elections-opens-dec-30/article_11945185-baea-47ca-946c-0642dfbbba8a.html
+  - state: MN
+    unit_key: census:129054
+    office_type_id: township-officer
+    template_key: town-treasurer
+    reason: appointed_not_elected
+    source_url: https://www.southernminn.com/faribault_daily_news/community/filing-period-for-2026-rice-county-township-elections-opens-dec-30/article_11945185-baea-47ca-946c-0642dfbbba8a.html
+  - state: MN
+    unit_key: census:168550
+    office_type_id: township-officer
+    template_key: town-treasurer
+    reason: appointed_not_elected
+    source_url: https://krwc1360.com/wright-county-townships-elect-2026-officers/
+  - state: MN
+    unit_key: census:128849
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://chisagocountypress.com/news/2026/mar/12/good-turnout-for-township-voting
+  - state: MN
+    unit_key: census:202010
+    office_type_id: township-officer
+    template_key: town-clerk
+    reason: appointed_not_elected
+    source_url: https://chisagocountypress.com/news/2026/mar/12/good-turnout-for-township-voting

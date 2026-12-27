@@ -13,7 +13,7 @@ import type {
   ResultContestSource,
 } from './contest.ts';
 import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
-import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveIl } from './contest-maps/il.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
@@ -52,6 +52,12 @@ const ballots = {
     {
       date: '2026-11-03',
       label: 'General Election - November 3, 2026',
+      id: 'nov2026',
+      kind: 'general',
+    },
+    {
+      date: '2026-11-03',
+      label: 'General & Primary',
       id: 'nov2026',
       kind: 'general',
     },
@@ -151,9 +157,12 @@ function idCountyLocal(
   parse: ParseContext,
   inventory: InventoryResolveContext,
 ): string | null {
-  if (/\b(?:recall|joint|jt\.?)\b/iu.test(tally.contestName)) return null;
+  if (/\b(?:recall|joint|jt\.?|retain|retention)\b/iu.test(tally.contestName)) return null;
   const text = normaliseOfficeText(tally.contestName)
-    .replace(/(?: - (?:\d+[- ]year term|full term)| \((?:\d+[- ]year term|full term)\))$/u, '')
+    .replace(
+      /(?: - (?:\d+[- ]year(?: unexpired)? term|unexpired term|full term)| \((?:\d+[- ]year(?: unexpired)? term|unexpired term|full term)\))$/u,
+      '',
+    )
     .trim();
 
   // Municipal Mayor: `City of Meridian Mayor`, `Mayor - City of Boise`, `Mayor of Eagle`, `Meridian Mayor`.
@@ -207,6 +216,82 @@ function idCountyLocal(
     );
   }
 
+  // Other single-county city councils / aldermen (e.g., Bellevue Aldermen in Blaine County).
+  const muniCouncil =
+    /^(?:(?:city of )?(?<c1>[a-z][a-z .'-]+?) (?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)|(?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)(?: - | of |,? )(?:city of )?(?<c2>[a-z][a-z .'-]+?))(?:(?: - |,? )(?:seat|dist(?:rict|\.)?|pos(?:ition)?) ?#?0*\d{1,2})?$/u.exec(
+      text,
+    );
+  const councilCity = muniCouncil?.groups?.['c1'] ?? muniCouncil?.groups?.['c2'];
+  if (councilCity !== undefined) {
+    const stripCity = (v: string) =>
+      normaliseOfficeText(v)
+        .replace(/^city of /u, '')
+        .replace(/(?:\s+city)+$/u, '')
+        .trim();
+    const wanted = stripCity(councilCity);
+    const hits =
+      wanted === ''
+        ? []
+        : inventory.units.filter(
+            (u) =>
+              u.active &&
+              u.kind === 'city' &&
+              u.countyGeoids.length === 1 &&
+              u.countyGeoids[0] === fips &&
+              stripCity(u.name) === wanted,
+          );
+    const [unit] = hits;
+    if (hits.length === 1 && unit !== undefined) {
+      const slug = pickUniqueOffice(
+        parse.offices.filter(
+          (o) => o.jurisdictionKey === unit.key && o.officeTypeId === 'city-council',
+        ),
+        electionDate,
+        parse,
+      );
+      if (slug !== null) return slug;
+    }
+  }
+
+  // Single-county community college boards (e.g. North Idaho College in Kootenai County,
+  // College of Eastern Idaho printed as `College District 1/3/5` in Bonneville County).
+  const college =
+    /^(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)(?: district)?) (?:board of )?trustees?|community college(?: trustee)?(?: - |,? )(?<d2>.+?)|(?<bonn>college district)(?: (?:trustee )?(?:zone|seat|district))? 0*\d{1,2})(?:(?: - |,? )(?:trustee )?(?:zone|seat|district) 0*\d{1,2})?$/u.exec(
+      text,
+    );
+  if (college !== null) {
+    const rawCollege =
+      college.groups?.['bonn'] !== undefined
+        ? fips === '16019'
+          ? 'college of eastern idaho'
+          : ''
+        : (college.groups?.['d1'] ?? college.groups?.['d2'] ?? '')
+            .replace(/\s+district$/u, '')
+            .trim();
+    if (rawCollege !== '') {
+      const prefix = `${rawCollege} `;
+      const hits = inventory.units.filter(
+        (u) =>
+          u.active &&
+          u.kind === 'school_district' &&
+          u.countyGeoids.length === 1 &&
+          u.countyGeoids[0] === fips &&
+          (normaliseOfficeText(u.name) === rawCollege ||
+            normaliseOfficeText(u.name).startsWith(prefix)),
+      );
+      const [unit] = hits;
+      if (hits.length === 1 && unit !== undefined) {
+        return pickUniqueOffice(
+          parse.offices.filter(
+            (o) => o.jurisdictionKey === unit.key && o.officeTypeId === 'community-college-board',
+          ),
+          electionDate,
+          parse,
+        );
+      }
+    }
+  }
+
   // School District Board of Trustees by Zone (1..5), wholly within the reporting county.
   const school =
     /^(?:(?<d1>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?) (?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<z1>[1-5])|(?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<z2>[1-5])(?: - |,? )(?<d2>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?))$/u.exec(
@@ -250,19 +335,15 @@ function idCountyLocal(
   // Special districts wholly within the reporting county (fire, water & sewer, hospital, highway,
   // library, recreation, cemetery, soil & water conservation, auditorium).
   const special =
-    /^(?<dist>.+? (?<kind>fire protection|water (?:and|&) sewer|water sewer|hospital|soil (?:and|&) water conservation|cemetery(?: maintenance)?|highway|library|recreation|auditorium) district) (?:board of )?(?:commissioners?|directors?|trustees?|supervisors?)(?:(?: - |,? )(?:subdistrict|zone|seat|district) 0*\d{1,2})?$/u.exec(
+    /^(?:(?<dist>.+? (?<kind>fire protection|water (?:and|&) sewer|water sewer|hospital|soil (?:and|&) water conservation|cemetery(?: maintenance)?|highway|library|recreation|auditorium) district)(?: (?:board of )?(?:commissioners?|directors?|trustees?|supervisors?)(?: \(county wide\))?)?|(?<kind2>highway) district commissioner(?: \(county wide\))?(?: - |,? )(?<dist2>.+? highway district))(?:(?: - |,? )(?:subdistrict|zone|seat|district) 0*\d{1,2})?$/u.exec(
       text,
     );
-  if (special?.groups?.['dist'] !== undefined && special.groups['kind'] !== undefined) {
-    const officeTypeId = ID_SPECIAL_TYPES[special.groups['kind']];
+  const specDist = special?.groups?.['dist'] ?? special?.groups?.['dist2'];
+  const specKind = special?.groups?.['kind'] ?? special?.groups?.['kind2'];
+  if (specDist !== undefined && specKind !== undefined) {
+    const officeTypeId = ID_SPECIAL_TYPES[specKind];
     if (officeTypeId === undefined) return null;
-    const unit = idUnitInCounty(
-      inventory.units,
-      fips,
-      'special_district',
-      special.groups['dist'],
-      [],
-    );
+    const unit = idUnitInCounty(inventory.units, fips, 'special_district', specDist, []);
     if (unit === null) return null;
     return pickUniqueOffice(
       parse.offices.filter(
@@ -397,12 +478,22 @@ function resolveWhollyContainedCountyContest(
   if (counties.length !== 1 || countyUnit === undefined || fips === undefined) {
     return undefined;
   }
+  const inCountyKeys = new Set<string>([`state:${state}`, countyUnit.key]);
+  for (const unit of inventory.units) {
+    if (unit.active && unit.countyGeoids.includes(fips)) {
+      inCountyKeys.add(unit.key);
+    }
+  }
+  const countyParse: ParseContext = {
+    ...parse,
+    jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+  };
   const cleanedTally: ContestTally = {
     ...tally,
     contestName: cleanEnhancedTitle(tally.contestName),
     jurisdictionText: countyUnit.name,
   };
-  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), parse);
+  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
   if (officeSlug === null) return undefined;
   const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
   if (office === undefined || office.jurisdictionKey === `state:${state}`) {
@@ -543,6 +634,32 @@ export function resolveEnhancedCounty(
       !/^16\d{3}$/u.test(fips)
     ) {
       return undefined;
+    }
+    const retainMagistrate = parseIdRetainMagistrateTitle(tally.contestName);
+    if (retainMagistrate !== null) {
+      const magTitle = `${county} Magistrate Judge`;
+      const magOffices = parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'trial-judge' &&
+          o.title === magTitle,
+      );
+      const [magOffice] = magOffices;
+      if (magOffices.length !== 1 || magOffice === undefined) return undefined;
+      const calendar = parse.elections.filter(
+        (e) =>
+          e.officeSlug === magOffice.slug &&
+          e.date === electionDate &&
+          e.kind === 'retention' &&
+          e.party === null,
+      );
+      return {
+        officeSlug: magOffice.slug,
+        kind: 'retention',
+        party: null,
+        electionKey: calendar.length === 1 ? (calendar[0]?.key ?? null) : null,
+      };
     }
     const localSlug = idCountyLocal(tally, electionDate, fips, parse, inventory);
     if (localSlug === null) return undefined;

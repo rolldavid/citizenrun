@@ -134,6 +134,13 @@ export const RATE_LIMIT_POLICIES = {
     VISITOR_NETWORK_HOUR,
   ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
+  // E-UPL-02, E-UPL-03
+  'uploads.ready': [
+    { subject: 'user', action: 'uploads_ready', limit: 30, window: '1m', store: 'db' },
+  ],
+  'uploads.discard': [
+    { subject: 'user', action: 'uploads_discard', limit: 30, window: '1m', store: 'db' },
+  ],
   'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
   'me.events': [{ subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' }], // E-ME-17
   // E-SAFE-02, D-408

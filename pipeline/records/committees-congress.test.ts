@@ -3,6 +3,7 @@ import { BCommitteeSeatSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   parseClerkAssignments,
+  parseClerkMemberRoster,
   parseCommittees,
   parseMembership,
   parseSenateMembership,
@@ -14,7 +15,7 @@ import type {
   SenateSeat,
 } from '../sources/congress-committees.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { buildCongressCommittees } from './committees-congress.ts';
+import { buildClerkHouseState, buildCongressCommittees } from './committees-congress.ts';
 import type { CongressCommitteesInput } from './committees-congress.ts';
 
 const NOW = '2026-12-13T06:43:00.000Z';
@@ -510,5 +511,136 @@ describe('buildCongressCommittees over the saved files', () => {
     expect(out.report.conflicts.senate_omits).toBe(0);
     expect(out.report.conflicts.clerk_role).toBe(0);
     expect(out.report.people_missing).toBe(0);
+    expect(out.vacancies).toEqual([
+      {
+        stateDistrict: 'CA34',
+        state: 'CA',
+        districtCode: '34',
+        predecessorBioguide: 'G000585',
+        cause: 'resignation',
+        vacatedOn: '2026-12-03',
+        publishDate: '2026-12-03',
+        congressNum: 119,
+      },
+    ]);
+    expect(JSON.stringify(out.vacancies)).not.toContain('Gomez');
+  });
+
+  it('buildClerkHouseState enforces the Congress-number guard across the January 3 rollover', async () => {
+    const roster119 = parseClerkMemberRoster(await text('MemberData-excerpt.xml'));
+    const decState = buildClerkHouseState(roster119, '2026-12-25');
+    expect(decState.accepted).toBe(true);
+    expect(decState.expectedCongress).toBe(119);
+    expect(decState.swornByBioguide.get('M001212')?.swornDate).toBe('2025-01-03');
+    expect(decState.vacanciesByDistrict.get('CA34')).toMatchObject({
+      predecessorBioguide: 'G000585',
+      cause: 'resignation',
+      vacatedOn: '2026-12-03',
+    });
+    expect(decState.vacanciesByPredecessor.get('G000585')?.stateDistrict).toBe('CA34');
+
+    // On January 3, 2027 (120th Congress), a 119th Congress XML file is refused.
+    const staleJan3 = buildClerkHouseState(roster119, '2027-01-03');
+    expect(staleJan3.accepted).toBe(false);
+    expect(staleJan3.reason).toBe('stale_congress');
+    expect(staleJan3.expectedCongress).toBe(120);
+    expect(staleJan3.fileCongress).toBe(119);
+    expect(staleJan3.swornByBioguide.size).toBe(0);
+    expect(staleJan3.vacanciesByDistrict.size).toBe(0);
+
+    // Once the 120th Congress XML is published, January 3 sworn-in dates are accepted.
+    const roster120 = parseClerkMemberRoster(
+      '<MemberData publish-date="January 3, 2027">' +
+        '<title-info><congress-num>120</congress-num></title-info>' +
+        '<members><member><statedistrict>CO04</statedistrict>' +
+        '<member-info><bioguideID>Z000404</bioguideID>' +
+        '<sworn-date date="20270103">January 3, 2027</sworn-date></member-info>' +
+        '</member></members></MemberData>',
+    );
+    const freshJan3 = buildClerkHouseState(roster120, '2027-01-03');
+    expect(freshJan3.accepted).toBe(true);
+    expect(freshJan3.swornByBioguide.get('Z000404')).toMatchObject({
+      stateDistrict: 'CO04',
+      swornDate: '2027-01-03',
+      congressNum: 120,
+    });
+  });
+
+  it('holds back House committee seats on and after January 3 until the 120th Congress Clerk file or newer membership file arrives while keeping Senate seats', async () => {
+    const committees = parseCommittees(await text('committees-current-excerpt.yaml'));
+    const seats = parseMembership(await text('committee-membership-current-excerpt.yaml'));
+    const clerk119 = parseClerkAssignments(await text('MemberData-excerpt.xml'), committees);
+    const senateSeats = parseSenateMembership(await text('committee_memberships_SSAF.xml'));
+    const people = new Set(seats.map((s) => `bioguide:${s.bioguide}`));
+    const senateInput = {
+      lists: [...new Set(senateSeats.map((s) => s.thomasId))].sort(),
+      missing: [],
+      seats: senateSeats,
+    };
+
+    // On January 3, 2027 with the stale 119th Congress Clerk XML: House committee seats and House
+    // members on joint committees are held back; Senate seats stay intact.
+    const held = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: clerk119,
+      senate: senateInput,
+      people,
+      now: '2027-01-03T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+    });
+    expect(held.houseSeatsHeld).toMatchObject({
+      reason: 'stale_congress',
+      expectedCongress: 120,
+      fileCongress: 119,
+    });
+    expect(held.houseSeatsHeld?.heldSeats).toBeGreaterThan(0);
+    const byKey = new Map(held.committees.map((c) => [c.source_key, c]));
+    // Zero House committee seats emitted.
+    expect(held.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house')).toEqual([]);
+    // House member on the joint committee is held back; Senate member on the joint committee stays.
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:JSEC|bioguide:S001183'),
+    ).toBeUndefined();
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:JSEC|bioguide:S001227'),
+    ).toBeDefined();
+    // Senate committee seats stay intact.
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:SSAF13|bioguide:B001236'),
+    ).toBeDefined();
+    // Stale 119th Congress vacancies are suppressed.
+    expect(held.vacancies).toEqual([]);
+
+    // Once the Clerk XML switches to the 120th Congress, House committee seats return.
+    const freshClerk = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: { ...clerk119, congressNum: 120, publishDate: '2027-01-03' },
+      senate: senateInput,
+      people,
+      now: '2027-01-03T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+    });
+    expect(freshClerk.houseSeatsHeld).toBeNull();
+    expect(
+      freshClerk.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house').length,
+    ).toBeGreaterThan(0);
+
+    // A membership file modified after January 3 also lifts the hold even if Clerk XML lags.
+    const freshMembership = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: clerk119,
+      senate: senateInput,
+      people,
+      now: '2027-01-05T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+      membershipModifiedOn: '2027-01-05',
+    });
+    expect(freshMembership.houseSeatsHeld).toBeNull();
+    expect(
+      freshMembership.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house').length,
+    ).toBeGreaterThan(0);
   });
 });

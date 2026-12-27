@@ -24,6 +24,13 @@ export type FetchRequest = {
   readonly followRedirect?: (url: string) => boolean;
   /** For stream calls only. Never queue the link or enter a browser path which caches its response. */
   readonly transientStream?: true;
+  /**
+   * Opt-in per-run anonymous session cookie jar scoped strictly to the exact request host (e.g.
+   * public ASP.NET WebForms postbacks without any sign-in). Cookies stay strictly in memory inside
+   * the fetcher instance, are never persisted or logged, never cross hosts, and clear on `close()`.
+   * Caller-supplied `Cookie` headers remain forbidden.
+   */
+  readonly anonymousSession?: true;
   /** Read the original candidate-form file in a browser, never the HTML PDF viewer. */
   readonly formPdf?: true;
   /** Render an approved registered district page whose HTTP document was an empty application shell. */
@@ -42,6 +49,8 @@ export type FetchResult =
       readonly contentType: string | null;
       readonly etag: string | null;
       readonly lastModified: string | null;
+      /** Response `Content-Length` header when present and valid (needed for HEAD requests whose `bytes` is 0). */
+      readonly contentLength?: number | null;
       readonly sha256: string;
       readonly bytes: number;
       readonly cacheKey: string; // cache/raw/<sha256>.<ext>

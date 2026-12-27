@@ -343,6 +343,7 @@ describe('money-state', { timeout: 60_000 }, () => {
       run_id: first.ctx.runId,
       persons: { officeholder: 1, candidate: 2, both: 2 },
       links_used: { state_rule: 3, name_match: 0 },
+      link_recovered_without_office: 0,
       rows_read: 12,
       rows_by_category: { organisation: 6, party_caucus: 1, individual: 4, self: 1 },
       unnamed_org: { rows: 2, cents: 260_000 },

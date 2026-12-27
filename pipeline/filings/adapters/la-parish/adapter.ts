@@ -26,6 +26,7 @@ import type {
   RawPart,
   RawSnapshot,
 } from '../../types.ts';
+import { resolveOffice as resolveLaSosOffice } from '../la-sos/contest-map.ts';
 
 export const LA_PARISH_SOURCE_ID = 'la-parish';
 export const LA_PARISH_STATE = 'LA';
@@ -406,14 +407,44 @@ function joinedName(first: string, last: string, suffix: string): string {
   return `${last}, ${[first, suffix].filter((part) => part !== '').join(' ')}`;
 }
 
+/** Statewide & legislative titles handled by `la-sos`; `la-parish` leaves their officeHint null. */
+const STATEWIDE_OR_LEGISLATIVE_TITLE =
+  /^(?:u\.?\s*s\.?\s*(?:senator|representative)|united\s+states\s+(?:senator|representative)|state\s+(?:senator|representative)|governor|lieutenant\s+governor|secretary\s+of\s+state|attorney\s+general|(?:state\s+)?treasurer|commissioner\s+of\s+.+|public\s+service\s+commission.*|bese|member.*board\s+of\s+elementary\s+and\s+secondary\s+education)$/iu;
+
+function resolveLaParishOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.offices.length === 0) return null;
+  if (STATEWIDE_OR_LEGISLATIVE_TITLE.test(row.office_text)) return null;
+  return resolveLaSosOffice(row, parse);
+}
+
 function resolveElection(
   label: string,
   electionCol: string,
+  officeSlug: string | null,
+  candidateParty: string | null,
   parse: ParseContext,
 ): { readonly date: string; readonly kind: ElectionKind } | null {
   const date = laParishLabelDate(label) ?? laParishLabelDate(electionCol);
   if (date === null) return null;
   const onDate = parse.elections.filter((election) => election.date === date);
+  if (officeSlug !== null) {
+    const own = onDate.filter((election) => election.officeSlug === officeSlug);
+    const [only] = own;
+    if (own.length === 1 && only !== undefined) {
+      return { date: only.date, kind: only.kind };
+    }
+    const byParty =
+      candidateParty === null
+        ? undefined
+        : own.find((election) => election.party === candidateParty);
+    if (byParty !== undefined) {
+      return { date: byParty.date, kind: byParty.kind };
+    }
+    const open = own.filter((election) => election.party === null);
+    if (open.length === 1 && open[0] !== undefined) {
+      return { date: open[0].date, kind: open[0].kind };
+    }
+  }
   const kinds = [...new Set(onDate.map((election) => election.kind))];
   const [onlyKind] = kinds;
   if (kinds.length === 1 && onlyKind !== undefined) {
@@ -509,8 +540,8 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
       }
     }
 
-    const election = resolveElection(label, electionCol, parse);
-    if (election === null) {
+    const date = laParishLabelDate(label) ?? laParishLabelDate(electionCol);
+    if (date === null) {
       errors += 1;
       continue;
     }
@@ -523,18 +554,26 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
     }
 
     const explicitJurisdiction = laParishJurisdiction(district, null) !== null;
+    const party = laParishParty(rawParty);
     const row: AllowedFilingRow = {
       name,
       ...nameParts(name, 'last_first'),
       office_text: office,
       district_text: district === '' ? null : district,
       jurisdiction_text: laParishJurisdiction(district, parishName),
-      party: laParishParty(rawParty),
+      party,
       filed_on: filedOn,
       status,
-      election_date: election.date,
+      election_date: date,
       source_url: LA_PARISH_INQUIRY_URL,
     };
+
+    const officeHint = resolveLaParishOffice(row, parse);
+    const election = resolveElection(label, electionCol, officeHint, party, parse);
+    if (election === null) {
+      errors += 1;
+      continue;
+    }
 
     const key = filingKey({
       state: LA_PARISH_STATE,
@@ -546,7 +585,7 @@ export function parseLaParishLists(raw: Uint8Array, parse: ParseContext): ParseR
     const entry: ParsedFiling = {
       row,
       electionKind: election.kind,
-      officeHint: null,
+      officeHint,
       facts: [],
     };
     const serialized = JSON.stringify(entry);

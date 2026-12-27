@@ -109,6 +109,7 @@ export type {
 } from './data-ops.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
 export * from './notifications/index.ts';
+export * from './posts/index.ts';
 export * from './schema/index.ts';
 export * from './schema/partitioned.ts';
 export {
@@ -158,6 +159,7 @@ export {
   termLimitStandsSql,
   vacancyAwaitsChoiceSql,
 } from './sql/open-seat.ts';
+export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/result-seat.ts';
 export { personTakenDown } from './sql/taken-down.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
@@ -267,7 +269,12 @@ export { matchFilings } from './bundle/match.ts';
 export type { MatchOptions, MatchResult } from './bundle/match.ts';
 export { readActiveMatcher } from './bundle/match-model.ts';
 export type { ActiveMatcher } from './bundle/match-model.ts';
-export { filingNameFromRaw, loadNicknamePairs, poolCandidates } from './bundle/match-person.ts';
+export {
+  asSuffix,
+  filingNameFromRaw,
+  loadNicknamePairs,
+  poolCandidates,
+} from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
 export { contactTakedownKeysOf } from './bundle/contact-takedown.ts';
 export { closeFromResults } from './bundle/results-close.ts';

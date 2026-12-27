@@ -251,22 +251,52 @@ function bodySeats(offices: readonly OfficeSeatsRow[], body: MinutesBody): numbe
   return total;
 }
 
-/** The current holders of a body's offices, with their names and the day their holding began. */
-function bodyHolders(people: PeopleFacts, body: MinutesBody, state: string): MinutesHolder[] {
-  const holders = people.currentOffices({
+/**
+ * The current and former holders of a body's offices, with their names and holding windows
+ * (`since` and `until`), so meetings held before a member left still link to them.
+ */
+export function bodyHolders(
+  people: PeopleFacts,
+  body: MinutesBody,
+  state: string,
+): MinutesHolder[] {
+  const query = {
     officeTypeIds: body.office_type_ids,
     state,
     jurisdiction: body.jurisdiction_key,
-  });
-  return [...holders.entries()]
-    .map(([person, office]) => ({
+  };
+  const current = people.currentOffices(query);
+  const windows: MinutesHolder[] = [];
+  for (const [person, office] of current.entries()) {
+    windows.push({
       person,
       office,
       name: people.nameOf(person),
       lastName: people.lastNameOf(person),
       since: people.currentSince(person, office),
-    }))
-    .sort((a, b) => byteOrder(a.person, b.person));
+      until: null,
+    });
+  }
+  const past = people.pastOffices?.(query);
+  if (past !== undefined) {
+    for (const [person, span] of past.entries()) {
+      windows.push({
+        person,
+        office: span.office ?? null,
+        name: people.nameOf(person),
+        lastName: people.lastNameOf(person),
+        since: span.from,
+        until: span.to,
+      });
+    }
+  }
+  return windows.sort(
+    (a, b) =>
+      byteOrder(a.person, b.person) ||
+      byteOrder(a.until ?? '', b.until ?? '') ||
+      byteOrder(a.since ?? '', b.since ?? '') ||
+      byteOrder(a.office ?? '', b.office ?? ''),
+  );
 }
 
 /**

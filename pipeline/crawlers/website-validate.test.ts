@@ -248,4 +248,68 @@ describe('validateWebsite', () => {
       hygieneAction: 'replace_gov',
     });
   });
+
+  it('holds cross-domain redirects without a government word and rejects /lander stubs', async () => {
+    const { fetcher, bucket } = await realFetcher((_req, url) => {
+      if (url.hostname === 'www.old-borough.example.test') {
+        return {
+          status: 301,
+          headers: { location: 'https://www.comfort-hvac.example.test/' },
+          body: '',
+        };
+      }
+      if (url.hostname === 'www.comfort-hvac.example.test') {
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: '<!doctype html><title>Priority Comfort HVAC</title><body>Furnace and AC repair.</body>',
+        };
+      }
+      if (url.hostname === 'www.old-town.example.test') {
+        return {
+          status: 301,
+          headers: { location: 'https://www.new-town-site.example.test/' },
+          body: '',
+        };
+      }
+      if (url.hostname === 'www.new-town-site.example.test') {
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: '<!doctype html><title>Town of Fixtureville — Official Website</title><body>Town hall agendas and minutes.</body>',
+        };
+      }
+      if (url.hostname === 'www.parked-stub.example.test') {
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: '<script>window.location.href="/lander"</script>',
+        };
+      }
+      if (url.hostname === 'www.broker-redirect.example.test') {
+        return {
+          status: 302,
+          headers: { location: 'https://unstoppabledomains.com/d/example.com' },
+          body: '',
+        };
+      }
+      return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+    });
+
+    await expect(
+      validateWebsite(fetcher, 'https://www.old-borough.example.test/', 'PA', { bucket }),
+    ).resolves.toEqual({ kind: 'invalid' });
+
+    await expect(
+      validateWebsite(fetcher, 'https://www.old-town.example.test/', 'PA', { bucket }),
+    ).resolves.toEqual({ kind: 'valid', website: 'https://www.new-town-site.example.test/' });
+
+    await expect(
+      validateWebsite(fetcher, 'https://www.parked-stub.example.test/', 'PA', { bucket }),
+    ).resolves.toEqual({ kind: 'invalid' });
+
+    await expect(
+      validateWebsite(fetcher, 'https://www.broker-redirect.example.test/', 'ME', { bucket }),
+    ).resolves.toEqual({ kind: 'invalid' });
+  });
 });

@@ -1,3 +1,4 @@
+import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -125,8 +126,9 @@ export const RECEIPT_FILERS = sql`
 
 /**
  * Deletes from staging the links, person cycles, state lobbying rows and category breakdowns
- * whose person key is pending, and every staged receipt that has a matching staged link and whose matching links are
- * all pending (found before the links are deleted). Returns how many rows were skipped.
+ * whose person key is pending, every staged receipt that has a matching staged link and whose matching links are
+ * all pending (found before the links are deleted), and every comparison whose count is right only with
+ * the campaigns of pending links in it: any other stays, for money_gate_13. Returns how many rows were skipped.
  */
 export async function skipPendingRows(
   db: Db | Tx,
@@ -157,11 +159,37 @@ export async function skipPendingRows(
           group by r.line
           having not bool_or(f.kept)`,
     );
-    const [receipts] = await tx.execute<{ n: number }>(
+    await makeSet(
+      tx,
+      'skip_campaigns',
+      sql`select l.data ->> 'campaign_group' as campaign_group, l.data ->> 'fec_committee_id' as committee,
+                 (l.data ->> 'cycle')::int as cycle, (l.data ->> 'person_key') <> all(${keys}::text[]) as kept
+          from ${staged(bundleId, 'finance_filer_links')} l
+          where l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'link_kind' = 'campaign'`,
+    );
+    await makeSet(
+      tx,
+      'skip_comparisons',
+      sql`select c.line from ${staged(bundleId, 'money_comparisons')} c
+          join (select r.data ->> 'entity_key' as entity_key, l.cycle, r.data ->> 'channel' as channel,
+                       l.campaign_group, count(distinct l.committee) as campaigns
+                from ${staged(bundleId, 'money_receipts')} r
+                join skip_campaigns l
+                  on l.committee = r.data ->> 'recipient_committee_id' and l.cycle = (r.data ->> 'cycle')::int
+                where not (r.data ->> 'small_group')::boolean
+                  and (r.data ->> 'amount_net_cents')::numeric >= ${ROW_FLOOR_CENTS}
+                group by 1, 2, 3, 4
+                having count(distinct l.committee) > count(distinct l.committee) filter (where l.kept)) x
+            on x.entity_key = c.data ->> 'entity_key' and x.cycle = (c.data ->> 'cycle')::int
+               and x.channel = c.data ->> 'channel' and x.campaign_group = c.data ->> 'campaign_group'
+               and x.campaigns = (c.data ->> 'campaigns_count')::int`,
+    );
+    const [campaigns] = await tx.execute<{ n: number }>(
       sql`with gone as (
             delete from staging.money_records_rows r
-            using skip_receipts x
-            where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts' and r.part = ''
+            using (select 'money_receipts' as file, line from skip_receipts
+                   union all select 'money_comparisons', line from skip_comparisons) x
+            where r.bundle_id = ${bundleId}::uuid and r.file = x.file and r.part = ''
               and r.line = x.line
             returning 1
           )
@@ -179,7 +207,7 @@ export async function skipPendingRows(
           select count(*)::int as n from gone`,
       'objects',
     );
-    return (receipts?.n ?? 0) + (people?.n ?? 0);
+    return (campaigns?.n ?? 0) + (people?.n ?? 0);
   });
 }
 

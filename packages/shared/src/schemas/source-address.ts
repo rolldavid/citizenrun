@@ -1,36 +1,6 @@
+import { plainText } from '../bundle/address-text.ts';
 import { PHONE, PO_BOX, STREET_ADDRESS, looksPersonal } from '../bundle/personal-data.ts';
-
-/** Bytes written as escapes, side by side. */
-const ESCAPED_RUN = /(?:%[0-9a-f]{2})+/gi;
-/** An escaped sign of plain text. */
-const ESCAPED_SIGN = /%([2-7][0-9a-f])/gi;
-/** What is left of an escape that spells nothing. */
-const BROKEN_ESCAPE = /%\w{0,2}/g;
-/** The dashes a page may write for a hyphen. */
-const DASHES = /[\u2010-\u2015\u2212]/g;
-
-/** What a run of escapes spells; its plain signs alone where it is not valid text. */
-function spelled(run: string): string {
-  try {
-    return decodeURIComponent(run);
-  } catch {
-    return run.replace(ESCAPED_SIGN, (_, code: string) =>
-      String.fromCharCode(Number.parseInt(code, 16)),
-    );
-  }
-}
-
-/** The address as a reader understands it: unescaped, and wide or styled signs as plain ones. */
-function plainText(address: string): string {
-  let text = address;
-  let next = text.replace(ESCAPED_RUN, spelled);
-  // An escape may itself be escaped; the text gets shorter each time.
-  while (next !== text) {
-    text = next;
-    next = text.replace(ESCAPED_RUN, spelled);
-  }
-  return text.replace(BROKEN_ESCAPE, ' ').normalize('NFKC').replace(DASHES, '-');
-}
+import { pageAddressLooksPersonal } from '../bundle/personal-scan.ts';
 
 /** A day in digits and a number of two after it (`2026101906`), but for one in a field of a phone. */
 const DAY_IN_DIGITS =
@@ -78,7 +48,9 @@ function hasJoinedAddress(text: string): boolean {
 
 /**
  * The address of a source as an answer may carry it: null where it holds personal data, written
- * out, escaped or with its words joined (D-084, D-1140).
+ * out, escaped or with its words joined (D-084, D-1140). What the loader refuses is never sent
+ * (`pageAddressLooksPersonal`). This is stricter: a bare run of ten digits, a street address and a post
+ * office box in the address of a page stop no row of a bundle, and are kept back here.
  */
 export function sendableAddress(address: string | null): string | null {
   if (address === null) {
@@ -87,7 +59,8 @@ export function sendableAddress(address: string | null): string | null {
   const read = plainText(address);
   // A form writes a space as a plus sign.
   const texts = [read, read.replaceAll('+', ' ')].map(withoutOfficialNumbers);
-  return texts.some((text) => looksPersonal(text) || PHONE.test(text.replaceAll('_', ' '))) ||
+  return pageAddressLooksPersonal(address) ||
+    texts.some((text) => looksPersonal(text) || PHONE.test(text.replaceAll('_', ' '))) ||
     hasJoinedAddress(read)
     ? null
     : address;

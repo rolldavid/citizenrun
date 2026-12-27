@@ -1,14 +1,27 @@
-import { moderationFlags, postMedia, posts, uploads, users } from '@citizenrun/db';
-import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import {
+  decidePost,
+  moderationFlags,
+  movePost,
+  postMedia,
+  posts,
+  postStatusOf,
+  uploads,
+  users,
+} from '@citizenrun/db';
+import type {
+  Db,
+  DecideContext,
+  DecideOutcome,
+  Enqueue,
+  MediaRowUpdate,
+  PostStatus,
+  Tx,
+} from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
 import type { MediaDeleteReason } from '../media-delete.ts';
-import { decidePost } from './decide-post.ts';
-import type { DecideContext, DecideOutcome } from './decide-post.ts';
-import { movePost, postStatusOf } from './post-status.ts';
-import type { PostStatus } from './post-status.ts';
 
 // The writes J-media.process makes for one post medium (post photo steps 1, 4, 5 and 10 to 14),
 // shared by the photo and video paths and the moderation sweep. No log line carries a key, a
@@ -61,17 +74,6 @@ export type MediaHold =
   | { source: 'image'; label: 'nsfw' | 'nsfl'; blurred: boolean }
   | { source: 'image'; label: 'classifier_error'; blurred: true }
   | { source: 'hash'; label: 'blocklist_near'; blurred: true };
-export type MediaRowUpdate = {
-  width: number;
-  height: number;
-  durationMs: number | null;
-  blurhash: string;
-  nsfwScore: number | null;
-  nsflScore: number | null;
-  originalSha256: string;
-  sha256: string;
-  dhash: bigint;
-};
 
 type Platform = 'ios' | 'android' | 'web';
 
@@ -89,6 +91,20 @@ const MEDIA_KINDS = ['image', 'video'] as const;
 const USER_STATUSES = ['active', 'suspended', 'deleting'] as const;
 const UPLOAD_KINDS = ['photo', 'video'] as const;
 const PLATFORMS = ['ios', 'android', 'web'] as const;
+
+/** An upload's columns with their known values. */
+export function postUploadOf(
+  row: Omit<NonNullable<PostMediaTarget['upload']>, 'kind' | 'platform'> & {
+    kind: string;
+    platform: string;
+  },
+): NonNullable<PostMediaTarget['upload']> {
+  return {
+    ...row,
+    kind: oneOf(UPLOAD_KINDS, row.kind, 'upload kind'),
+    platform: oneOf(PLATFORMS, row.platform, 'platform'),
+  };
+}
 
 /** The medium, its post, the post's author and the upload; null when the medium or its post is gone. */
 export async function loadPostMediaTarget(
@@ -139,14 +155,7 @@ export async function loadPostMediaTarget(
     media: { ...media, kind: oneOf(MEDIA_KINDS, media.kind, 'media kind') },
     post: { ...post, status: postStatusOf(post.status) },
     author: { ...author, status: oneOf(USER_STATUSES, author.status, 'user status') },
-    upload:
-      upload === null
-        ? null
-        : {
-            ...upload,
-            kind: oneOf(UPLOAD_KINDS, upload.kind, 'upload kind'),
-            platform: oneOf(PLATFORMS, upload.platform, 'platform'),
-          },
+    upload: upload === null ? null : postUploadOf(upload),
   };
 }
 

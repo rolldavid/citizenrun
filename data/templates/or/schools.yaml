@@ -40,6 +40,15 @@ government_types:
           quote: 'at each regular district election described in ORS 255.335, school directors shall be elected for a term of four years to succeed the directors whose terms of office expire on June 30 of that year.'
           citation: 'ORS 332.138'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+          quote: 'The term of a board member elected at the regular district election shall commence on the first day of July next following the election'
+          citation: 'ORS 255.335(4)'
         schedule: 'or_school_regular'
         track_set: 'or_school_district'
         partisan:

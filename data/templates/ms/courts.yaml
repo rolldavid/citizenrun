@@ -110,6 +110,9 @@ statewide:
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
       quote: 'In District Number 2: Position Number 1 shall be that office for which the term ends in January 1972; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be for that office for which the term ends in January 1973.'
       citation: Miss. Code Ann. § 23-15-993
+    # Position 1 was not held on the November 3, 2026 ballot due to reapportionment litigation;
+    # 2026 2nd Ex. Sess. S.B. 2001 sets a November 2, 2027 special election (tracked in
+    # data/special-elections.yaml as ms-2027-supreme-court-d2-p1).
     stagger:
       - group: A
         seats: 1
@@ -118,7 +121,7 @@ statewide:
       - group: B
         seats: 1
         every: 8
-        first: 2026
+        first: 2027
       - group: C
         seats: 1
         every: 8

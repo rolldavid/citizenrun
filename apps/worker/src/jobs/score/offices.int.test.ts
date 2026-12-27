@@ -1494,6 +1494,7 @@ describe('J-score.offices', () => {
     );
     expect(own).toEqual({
       reason: 'manual',
+      scope: 'all',
       offices: 1,
       updated: 1,
       snapshots: 0,

@@ -9,6 +9,32 @@ export type CalendarEventKind = 'opens' | 'deadline' | 'petition' | 'election';
 /** A dated event's day, YYYY-MM-DD, and its https source. */
 export type CalendarDate = { date: string; sourceUrl: string | null };
 
+/** One campaign-finance report of a declaration. */
+export type CalendarReport = CalendarDate & {
+  /** Names the report within the declaration; the same while its due date moves. */
+  key: string;
+  name: string;
+  /** The agency's own calendar gives another day. */
+  disputed: boolean;
+  /** The ISO instant the due date last changed. */
+  changedAt: string;
+};
+
+/**
+ * The next election day of an office the feed's reader follows. It says nothing of the follow or of
+ * the reader: its UID holds the office's public id, the same for every reader.
+ */
+export type CalendarOfficeElection = {
+  officeId: string;
+  officeTitle: string;
+  officeSlug: string;
+  /** The jurisdiction's name. */
+  placeName: string;
+  election: CalendarDate;
+  /** As CalendarDeclaration.changedAt. */
+  changedAt: string;
+};
+
 /** One declaration's office and dates; it carries no ballot line, party, plan or progress (INV-06). */
 export type CalendarDeclaration = {
   declarationId: string;
@@ -23,6 +49,9 @@ export type CalendarDeclaration = {
   deadline: (CalendarDate & { closesTime: string | null }) | null;
   petition: CalendarDate | null;
   election: CalendarDate | null;
+  /** The election day was worked out and is not stated by a source yet: its event says so. */
+  electionExpected: boolean;
+  reports: readonly CalendarReport[];
   /**
    * The ISO instant these dates last changed or gave way to later ones. It never goes back, unlike
    * the check time of the date shown: the next election's may be older than the one that passed.
@@ -40,6 +69,7 @@ export type BuildCalendarInput = {
   /** The public URL, for the office-page link when a date has no source. */
   officePageBase: string;
   declarations: readonly CalendarDeclaration[];
+  offices: readonly CalendarOfficeElection[];
 };
 
 /** The 12-hour refresh hint of the calendar (D-252). */
@@ -87,6 +117,14 @@ function dateOf(declaration: CalendarDeclaration, kind: CalendarEventKind): Cale
   }
 }
 
+/** SEQUENCE of a change at `changedMs`: it rises with every later change (L-ics). */
+function sequenceOf(changedMs: number): number {
+  return Math.max(
+    0,
+    Math.floor((changedMs / MS_PER_SECOND - SEQUENCE_EPOCH_SECONDS) / SEQUENCE_STEP_SECONDS),
+  );
+}
+
 /** The iCalendar body for these declarations: all-day events in UTC dates, no time zone anywhere. */
 export function buildCalendar(input: BuildCalendarInput): string {
   const { t } = input;
@@ -96,20 +134,38 @@ export function buildCalendar(input: BuildCalendarInput): string {
     ttl: CALENDAR_TTL_SECONDS,
   });
 
+  const addEvent = (event: {
+    uid: string;
+    date: string;
+    summary: string;
+    lines: readonly string[];
+    url: string;
+    changedMs: number;
+  }): void => {
+    const changed = new Date(event.changedMs);
+    cal.createEvent({
+      id: `${event.uid}@${input.uidHost}`,
+      start: utcMidnight(event.date),
+      allDay: true,
+      summary: event.summary,
+      description: event.lines.join('\n'),
+      url: event.url,
+      stamp: changed,
+      sequence: sequenceOf(event.changedMs),
+      lastModified: changed,
+    });
+  };
+
   for (const declaration of input.declarations) {
     const vars = { office: declaration.officeTitle, place: declaration.placeName };
-    const changed = instantMs(declaration.changedAt);
-    const sequence = Math.max(
-      0,
-      Math.floor((changed / MS_PER_SECOND - SEQUENCE_EPOCH_SECONDS) / SEQUENCE_STEP_SECONDS),
-    );
+    const changedMs = instantMs(declaration.changedAt);
+    const officeUrl = `${input.officePageBase}/office/${declaration.officeSlug}`;
     for (const kind of EVENT_KINDS) {
       const value = dateOf(declaration, kind);
       if (value === null) {
         continue;
       }
-      const start = utcMidnight(value.date);
-      const url = value.sourceUrl ?? `${input.officePageBase}/office/${declaration.officeSlug}`;
+      const url = value.sourceUrl ?? officeUrl;
 
       // One literal call per kind, so the catalog check reads every key.
       let summary: string;
@@ -135,22 +191,52 @@ export function buildCalendar(input: BuildCalendarInput): string {
           break;
         case 'election':
           summary = t('calendar:events.election', vars);
+          if (declaration.electionExpected) {
+            lines.push(t('calendar:expectedDay'));
+          }
           break;
       }
       lines.push(url, t('common:confirmBeforeFiling'));
 
-      cal.createEvent({
-        id: `${declaration.declarationId}-${kind}@${input.uidHost}`,
-        start,
-        allDay: true,
+      addEvent({
+        uid: `${declaration.declarationId}-${kind}`,
+        date: value.date,
         summary,
-        description: lines.join('\n'),
+        lines,
         url,
-        stamp: new Date(changed),
-        sequence,
-        lastModified: new Date(changed),
+        changedMs,
       });
     }
+    for (const report of declaration.reports) {
+      const url = report.sourceUrl ?? officeUrl;
+      addEvent({
+        uid: `${declaration.declarationId}-report-${report.key}`,
+        date: report.date,
+        summary: t('calendar:events.report', { ...vars, report: report.name }),
+        lines: [
+          ...(report.disputed ? [t('calendar:reportDisputed')] : []),
+          url,
+          t('common:confirmBeforeFiling'),
+        ],
+        url,
+        changedMs: Math.max(changedMs, instantMs(report.changedAt)),
+      });
+    }
+  }
+
+  for (const office of input.offices) {
+    const url = office.election.sourceUrl ?? `${input.officePageBase}/office/${office.officeSlug}`;
+    addEvent({
+      uid: `${office.officeId}-election`,
+      date: office.election.date,
+      summary: t('calendar:events.election', {
+        office: office.officeTitle,
+        place: office.placeName,
+      }),
+      lines: [url, t('calendar:dayCanChange')],
+      url,
+      changedMs: instantMs(office.changedAt),
+    });
   }
 
   return cal.toString();

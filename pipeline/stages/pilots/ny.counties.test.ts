@@ -45,6 +45,7 @@ const FAMILY_TYPES = new Set([
   'county-executive',
   'county-clerk',
   'county-treasurer',
+  'county-row-other',
   'district-attorney',
   'sheriff',
 ]);
@@ -199,6 +200,8 @@ const NO_CHARTER = new Set([
 ]);
 /** The counties whose sheriff a charter makes appointive. */
 const APPOINTED_SHERIFF = new Set(['Nassau', 'Westchester']);
+/** The six charter counties with an elected county comptroller in this fragment. */
+const COMPTROLLER = new Set(['Albany', 'Dutchess', 'Oneida', 'Onondaga', 'Suffolk', 'Ulster']);
 
 /**
  * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
@@ -356,7 +359,7 @@ describe('New York counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('ny_county_'));
-    expect(offices).toHaveLength(17);
+    expect(offices).toHaveLength(18);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
     );
@@ -392,6 +395,7 @@ describe('New York counties fragment', () => {
       ['county-treasurer-1', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
       ['county-treasurer-2', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
       ['county-executive', 'county-executive', NY_COUNTY_EVEN_YEAR],
+      ['county-comptroller', 'county-row-other', NY_COUNTY_EVEN_YEAR],
       ['county-legislature', 'county-commission', NY_COUNTY_EVEN_YEAR],
     ]);
     for (const key of ['sheriff', 'county-clerk', 'district-attorney']) {
@@ -416,6 +420,9 @@ describe('New York counties fragment', () => {
       }
       if (EXECUTIVE.has(short)) {
         expected.push(`${name} Executive`);
+      }
+      if (COMPTROLLER.has(short)) {
+        expected.push(`${name} Comptroller`);
       }
       if (!SUPERVISORS.has(short)) {
         expected.push(`${name} Legislature`);
@@ -521,6 +528,13 @@ describe('New York counties fragment', () => {
         ['New York City Charter § 1115'],
         [['zoning-land-use', 1]],
       ]);
+    }
+    for (const entry of extension.filter((o) => o.key.startsWith('nyc-district-attorney-'))) {
+      expect(entry.term_years?.value, entry.key).toBe(4);
+      expect(entry.term_years?.citation, entry.key).toBe('N.Y. County Law § 926(1)');
+      expect(entry.term_years?.source_url, entry.key).toBe(
+        'https://legislation.nysenate.gov/pdf/laws/CNT926',
+      );
     }
     for (const entry of extension) {
       const pattern = entry.applies_to?.name_pattern ?? '';
@@ -832,6 +846,13 @@ describe('New York statute pass, county', () => {
     expect(entry('county', 'county-executive').term_start?.citation).toBe(
       'N.Y. Public Officers Law § 4',
     );
+    const comptroller = entry('county', 'county-comptroller');
+    expect(comptroller.term_years).toBeNull();
+    expect(comptroller.term_start?.value).toEqual(rule);
+    expect(comptroller.term_start?.citation).toBe('N.Y. Public Officers Law § 4');
+    expect(comptroller.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['public-fund-investment', 2, 'N.Y. County Law § 577(1)(g)'],
+    ]);
     expect(entry('county', 'county-legislature').term_start).toBeNull();
     expect(entry('city', 'nyc-district-attorney-new-york').term_start?.value).toEqual(rule);
     expect(entry('city', 'nyc-district-attorney-new-york').term_start?.citation).toBe(

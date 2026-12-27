@@ -16,15 +16,18 @@ import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import type { ParseContext, PreviousSnapshot } from '../../types.ts';
 import { fecParseContext } from '../fec/__fixtures__/zz-parse-context.fixtures.ts';
+import { openFecForm2FilingsUrl } from '../fec/openfec-check.ts';
 import {
+  combineF2ApiParts,
   combineF2Parts,
   createFecF2,
   f2RunCheck,
   fecF2Adapter,
   parseF2,
   splitF2Parts,
+  splitF2Snapshot,
 } from './adapter.ts';
-import type { F2Part } from './adapter.ts';
+import type { F2ApiPart, F2Part } from './adapter.ts';
 import { F2_FEED_URL } from './rss.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
@@ -315,5 +318,425 @@ describe('the Forms 2 adapter', () => {
     const { run } = runOn(bucket, await script());
     await adapter.fetch({ run, parse: PARSE, previous: null });
     expect(f2RunCheck(run)).toMatchObject({ forms: 2, newCandidates: 2, masterAvailable: false });
+  });
+
+  it('a candidate listed in the master only under 2026 is not dropped when filing for 2028', async () => {
+    const bucket = createMemoryBucket();
+    const cn26Only =
+      'S8PA00403|KELLER, CHARLES RUSSELL|IND|2026|PA|S|00|C|N||123 Fixture St||Testville|ZZ|00000\n';
+    await putRawSnapshot(bucket, {
+      state: 'US',
+      source: 'fec',
+      now: new Date('2026-12-01T09:00:00.000Z'),
+      ext: 'txt',
+      body: Buffer.from(cn26Only),
+      url: 'https://www.fec.gov/files/bulk-downloads/2026/cn26.zip',
+      status: 200,
+    });
+    const { run } = runOn(bucket, await script());
+    const snapshot = await adapter.fetch({ run, parse: PARSE, previous: null });
+    const body = (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array();
+    expect(f2RunCheck(run)).toEqual({
+      forms: 2,
+      newCandidates: 2,
+      inMaster: 0,
+      agreeing: 0,
+      conflicts: 0,
+      masterAvailable: true,
+    });
+    expect(
+      adapter
+        .parse(body, PARSE)
+        .rows.map((row) => row.row.source_url)
+        .sort(),
+    ).toEqual([
+      'https://www.fec.gov/data/candidate/H8TX07181/',
+      'https://www.fec.gov/data/candidate/S8PA00403/',
+    ]);
+  });
+
+  it('RSS fallback carries forward cycle parts from the previous snapshot after they age out of the 7-day feed', async () => {
+    const bucket = createMemoryBucket();
+    const first = runOn(bucket, await script());
+    const snapshot = await adapter.fetch({ run: first.run, parse: PARSE, previous: null });
+    const previous: PreviousSnapshot = {
+      url: F2_FEED_URL,
+      rawKey: snapshot?.bodyKey ?? '',
+      sha256: snapshot?.sha256 ?? '',
+      etag: null,
+      lastModified: null,
+      fetchedAt: NOW,
+    };
+    const emptyRss = '<rss version="2.0"><channel></channel></rss>';
+    const second = runOn(bucket, (url) =>
+      url === F2_FEED_URL
+        ? { kind: 'body', contentType: 'application/rss+xml', body: emptyRss }
+        : undefined,
+    );
+    const carried = await adapter.fetch({ run: second.run, parse: PARSE, previous });
+    const body = (await bucket.getBytes(carried?.bodyKey ?? '')) ?? new Uint8Array();
+    expect(splitF2Parts(body).map((part) => [part.url, part.label])).toEqual([
+      [HOUSE_URL, 'new'],
+      [SENATE_URL, 'new'],
+    ]);
+    expect(adapter.parse(body, PARSE).rows).toHaveLength(2);
+  });
+
+  it('OpenFEC API snapshot round-trips deterministically in any order', () => {
+    const apiParts: F2ApiPart[] = [
+      {
+        kind: 'openfec',
+        label: 'new',
+        candidateId: 'H6NC04001',
+        name: 'FIXTURE, ALICE',
+        office: 'H',
+        state: 'NC',
+        district: '04',
+        partyCode: 'DEM',
+        electionYear: 2028,
+        receiptDate: '2026-11-15',
+        fileNumber: 2055001,
+        subId: '4111520260001',
+        meansFiled: 'e-file',
+      },
+      {
+        kind: 'openfec',
+        label: 'in_master',
+        candidateId: 'S8NC00123',
+        name: 'FIXTURE, BOB',
+        office: 'S',
+        state: 'NC',
+        district: '00',
+        partyCode: 'REP',
+        electionYear: 2028,
+        receiptDate: '2026-11-20',
+        fileNumber: null,
+        subId: '4112020260002',
+        meansFiled: 'paper',
+      },
+    ];
+    const body = combineF2ApiParts(apiParts);
+    expect(combineF2ApiParts([...apiParts].reverse())).toEqual(body);
+    expect(splitF2Snapshot(body)).toEqual(apiParts);
+  });
+
+  it('with FEC_API_KEY, reads all Form 2s since the last general election, joins cn district/party, keeps newest, includes paper and valid 2027 specials', async () => {
+    const KEY = 'fixture-openfec-key';
+    const bucket = createMemoryBucket();
+    // Nightly cn26.zip:
+    // - H2NC06114 listed under 2026 with redrawn district 04 (candidate id has 06!) -> returning 2026 member filing for 2028
+    // - H4NC09001 listed under 2026 with district 09 and party REP -> paper filing with blank party
+    // - S8NC00307 already listed under 2028 with party DEM -> in_master (no duplicate row)
+    const cnLines = [
+      'H2NC06114|FOUSHEE, VALERIE|DEM|2026|NC|H|04|I|C||123 Fixture St||Testville|ZZ|00000',
+      'H4NC09001|SMITH, PATRICK|REP|2026|NC|H|09|I|C||123 Fixture St||Testville|ZZ|00000',
+      'S8NC00307|MILLER, JORDAN|DEM|2028|NC|S|00|C|N||123 Fixture St||Testville|ZZ|00000',
+    ].join('\n');
+    await putRawSnapshot(bucket, {
+      state: 'US',
+      source: 'fec',
+      now: new Date('2026-12-01T09:00:00.000Z'),
+      ext: 'txt',
+      body: Buffer.from(`${cnLines}\n`),
+      url: 'https://www.fec.gov/files/bulk-downloads/2026/cn26.zip',
+      status: 200,
+    });
+
+    const page1 = {
+      pagination: { pages: 2, page: 1, per_page: 100 },
+      results: [
+        // Returning 2026 member: filed 2026 amendment AND newer 2028 amendment AND older 2028 original
+        {
+          candidate_id: 'H2NC06114',
+          candidate_name: 'FOUSHEE, VALERIE',
+          office: 'H',
+          state: 'NC',
+          party: 'DEM',
+          election_year: 2026,
+          receipt_date: '2026-12-23T00:00:00',
+          file_number: 2062158,
+          sub_id: '4122320260001',
+          means_filed: 'e-file',
+          amendment_indicator: 'A',
+        },
+        {
+          candidate_id: 'H2NC06114',
+          candidate_name: 'FOUSHEE, VALERIE',
+          office: 'H',
+          state: 'NC',
+          party: 'IND',
+          election_year: 2028,
+          receipt_date: '2026-11-10T00:00:00',
+          file_number: 2051000,
+          sub_id: '4111020260001',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+        {
+          candidate_id: 'H2NC06114',
+          candidate_name: 'FOUSHEE, VALERIE',
+          office: 'H',
+          state: 'NC',
+          party: 'DEM',
+          election_year: 2028,
+          receipt_date: '2026-11-28T00:00:00',
+          file_number: 2054000,
+          sub_id: '4112820260001',
+          means_filed: 'e-file',
+          amendment_indicator: 'A',
+        },
+        // Already in master under 2028 -> in_master & agreeing
+        {
+          candidate_id: 'S8NC00307',
+          candidate_name: 'MILLER, JORDAN',
+          office: 'S',
+          state: 'NC',
+          party: 'DEM',
+          election_year: 2028,
+          receipt_date: '2026-11-12T00:00:00',
+          file_number: 2051500,
+          sub_id: '4111220260001',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+      ],
+    };
+
+    const page2 = {
+      pagination: { pages: 2, page: 2, per_page: 100 },
+      results: [
+        // Paper filing with null file_number and blank party -> joins district 09 & party REP from cn26
+        {
+          candidate_id: 'H4NC09001',
+          candidate_name: 'SMITH, PATRICK',
+          office: 'H',
+          state: 'NC',
+          party: null,
+          election_year: 2028,
+          receipt_date: '2026-11-15T00:00:00',
+          file_number: null,
+          sub_id: '4111520260009',
+          means_filed: 'paper',
+          amendment_indicator: 'N',
+        },
+        // Brand-new 2028 House candidate not yet in cn26 -> district 01 from candidate id
+        {
+          candidate_id: 'H8WA01999',
+          candidate_name: 'NEWCOMER, CLAIRE',
+          office: 'H',
+          state: 'WA',
+          party: 'REP',
+          election_year: 2028,
+          receipt_date: '2026-11-29T00:00:00',
+          file_number: 2054500,
+          sub_id: '4112920260003',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+        // Valid 2027 special Congress filing (NC-10 has a dated 2027 special in parseWithSpecial)
+        {
+          candidate_id: 'H8NC10888',
+          candidate_name: 'SPECIAL, TAYLOR',
+          office: 'H',
+          state: 'NC',
+          party: 'DEM',
+          election_year: 2027,
+          receipt_date: '2026-11-30T00:00:00',
+          file_number: 2054800,
+          sub_id: '4113020260004',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+        // Stray 2027 filing for a seat with NO 2027 election -> withheld, 0 errors
+        {
+          candidate_id: 'S8WA00888',
+          candidate_name: 'TYPO, ALEX',
+          office: 'S',
+          state: 'WA',
+          party: 'DEM',
+          election_year: 2027,
+          receipt_date: '2026-11-30T00:00:00',
+          file_number: 2054801,
+          sub_id: '4113020260005',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+      ],
+    };
+
+    const fetcher = streamingFetcher(bucket, (url) => {
+      if (url === openFecForm2FilingsUrl('2026-11-04', 1)) {
+        return { kind: 'body', contentType: 'application/json', body: JSON.stringify(page1) };
+      }
+      if (url === openFecForm2FilingsUrl('2026-11-04', 2)) {
+        return { kind: 'body', contentType: 'application/json', body: JSON.stringify(page2) };
+      }
+      return undefined;
+    });
+    const baseCtx = testContext(bucket, fetcher, new Date(NOW));
+    const run: RunContext = { ...baseCtx, env: { ...baseCtx.env, FEC_API_KEY: KEY } };
+
+    const specialSlug = 'nc-north-carolina-u-s-representative-congressional-district-10';
+    const parseWithSpecial: ParseContext = {
+      ...PARSE,
+      elections: [
+        ...PARSE.elections,
+        {
+          key: `${specialSlug}|2027-04-06|special|`,
+          officeSlug: specialSlug,
+          date: '2027-04-06',
+          kind: 'special',
+          party: null,
+        },
+      ],
+    };
+
+    const snapshot = await adapter.fetch({ run, parse: parseWithSpecial, previous: null });
+    expect(fetcher.requests.map((request) => request.url)).toEqual([
+      openFecForm2FilingsUrl('2026-11-04', 1),
+      openFecForm2FilingsUrl('2026-11-04', 2),
+    ]);
+    for (const request of fetcher.requests) {
+      expect(request.url).not.toContain(KEY);
+      expect(request.req.headers).toEqual({ 'X-Api-Key': KEY });
+    }
+    expect(f2RunCheck(run)).toEqual({
+      forms: 6,
+      newCandidates: 5,
+      inMaster: 1,
+      agreeing: 1,
+      conflicts: 0,
+      masterAvailable: true,
+    });
+    const body = (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array();
+    const bodyText = Buffer.from(body).toString('utf8');
+    expect(bodyText).not.toContain(KEY);
+    expect(bodyText).not.toContain('123 Fixture St');
+
+    const result = adapter.parse(body, parseWithSpecial);
+    expect(result.errors).toBe(0);
+    // 1 in_master (S8NC00307) + 1 stray 2027 filing with no special election (S8WA00888) = 2 withheld
+    expect(result.withheld).toBe(2);
+    expect(result.rows).toHaveLength(4);
+    for (const row of result.rows) {
+      expect(AllowedFilingRowSchema.parse(row.row)).toEqual(row.row);
+    }
+    expectNoPersonalData(result.rows);
+
+    const byUrl = new Map(result.rows.map((row) => [row.row.source_url, row]));
+    // Returning 2026 member got redrawn district 04 from cn26 and newest 2028 filing (DEM, 2026-11-28)
+    expect(byUrl.get('https://www.fec.gov/data/candidate/H2NC06114/')).toMatchObject({
+      officeHint: 'nc-north-carolina-u-s-representative-congressional-district-4',
+      electionKind: 'primary',
+      row: {
+        office_text: 'H|NC|04',
+        district_text: '04',
+        party: 'democratic',
+        filed_on: '2026-11-28',
+        election_date: '2028-03-07',
+      },
+    });
+    // Paper filing joined district 09 and party REP from cn26
+    expect(byUrl.get('https://www.fec.gov/data/candidate/H4NC09001/')).toMatchObject({
+      officeHint: 'nc-north-carolina-u-s-representative-congressional-district-9',
+      electionKind: 'primary',
+      row: {
+        office_text: 'H|NC|09',
+        district_text: '09',
+        party: 'republican',
+        filed_on: '2026-11-15',
+        election_date: '2028-03-07',
+      },
+    });
+    // Brand-new candidate got district 01 from candidate id
+    expect(byUrl.get('https://www.fec.gov/data/candidate/H8WA01999/')).toMatchObject({
+      officeHint: 'wa-washington-u-s-representative-congressional-district-1',
+      electionKind: 'primary',
+      row: {
+        office_text: 'H|WA|01',
+        district_text: '01',
+        party: 'republican',
+        filed_on: '2026-11-29',
+        election_date: '2028-08-01',
+      },
+    });
+    // Valid 2027 special seated onto its 2027 special election
+    expect(byUrl.get('https://www.fec.gov/data/candidate/H8NC10888/')).toMatchObject({
+      officeHint: specialSlug,
+      electionKind: 'special',
+      row: {
+        office_text: 'H|NC|10',
+        district_text: '10',
+        party: 'democratic',
+        filed_on: '2026-11-30',
+        election_date: '2027-04-06',
+      },
+    });
+  });
+
+  it('when OpenFEC fails with FEC_API_KEY set, fails the fetch without writing a partial snapshot', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = streamingFetcher(bucket, () => ({
+      kind: 'error',
+      status: 500,
+      reason: 'http_status',
+    }));
+    const baseCtx = testContext(bucket, fetcher, new Date(NOW));
+    const run: RunContext = {
+      ...baseCtx,
+      env: { ...baseCtx.env, FEC_API_KEY: 'fixture-openfec-key' },
+    };
+    await expect(adapter.fetch({ run, parse: PARSE, previous: null })).rejects.toMatchObject({
+      name: 'FilingFetchError',
+      reason: 'fetch_failed',
+    });
+    expect(bucket.keys().filter((key) => key.startsWith('raw/filings/'))).toEqual([]);
+  });
+
+  it('in OpenFEC mode, a party disagreement with the cycle master is counted as a conflict', async () => {
+    const bucket = createMemoryBucket();
+    await storeMaster(bucket, 'DEM');
+    const fetcher = streamingFetcher(bucket, (url) =>
+      url === openFecForm2FilingsUrl('2026-11-04', 1)
+        ? {
+            kind: 'body',
+            contentType: 'application/json',
+            body: JSON.stringify({
+              pagination: { pages: 1, page: 1, per_page: 100 },
+              results: [
+                {
+                  candidate_id: 'S8PA00403',
+                  candidate_name: 'KELLER, CHARLES RUSSELL',
+                  office: 'S',
+                  state: 'PA',
+                  party: 'IND',
+                  election_year: 2028,
+                  receipt_date: '2026-11-30T00:00:00',
+                  file_number: 2050454,
+                  sub_id: '4113020260001',
+                  means_filed: 'e-file',
+                  amendment_indicator: 'N',
+                },
+              ],
+            }),
+          }
+        : undefined,
+    );
+    const baseCtx = testContext(bucket, fetcher, new Date(NOW));
+    const run: RunContext = {
+      ...baseCtx,
+      env: { ...baseCtx.env, FEC_API_KEY: 'fixture-openfec-key' },
+    };
+    const snapshot = await adapter.fetch({ run, parse: PARSE, previous: null });
+    expect(f2RunCheck(run)).toEqual({
+      forms: 1,
+      newCandidates: 0,
+      inMaster: 1,
+      agreeing: 0,
+      conflicts: 1,
+      masterAvailable: true,
+    });
+    const body = (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array();
+    expect(adapter.parse(body, PARSE)).toMatchObject({ rows: [], errors: 0, withheld: 1 });
   });
 });

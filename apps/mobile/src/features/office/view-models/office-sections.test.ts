@@ -15,6 +15,7 @@ import {
   officePayAtLeast,
   officePayUpTo,
   officePresident,
+  officeVicePresident,
   officeReady,
   officeTermLimited,
   officeWinAllKnown,
@@ -201,6 +202,22 @@ describe('the empty sections', () => {
     expect(one.empty).not.toContain('lean');
     // A part that is switched off is not a gap.
     expect(dataOf(officeWinSwitchedOff).sections.byId.win.missing).toEqual([]);
+  });
+
+  it('leave out the results and what it takes to win where the page says how it is won', () => {
+    for (const vm of [officePresident, officeVicePresident]) {
+      const { office, depth, sections } = dataOf(vm);
+      expect(depth.electoral).not.toBeNull();
+      expect(sections.byId.results.known).toEqual([]);
+      expect(sections.empty).not.toContain('results');
+      expect(sections.empty).not.toContain('win');
+      expect(sections.byId.win.missing).not.toContain('votesToWin');
+      // What the block does not say is still named.
+      expect(sections.empty).toContain('budget');
+      // The same office without a count of electoral votes says neither.
+      const none = sectionsWith(vm, { ...office, electoral: null });
+      expect(none.empty).toEqual(expect.arrayContaining(['results', 'win']));
+    }
   });
 
   it('do not name the holder of a seat known to be vacant', () => {

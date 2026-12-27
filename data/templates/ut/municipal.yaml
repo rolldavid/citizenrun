@@ -308,7 +308,7 @@ government_types:
       - key: town-council
         office_type: city-council
         applies_to:
-          name_pattern: ' town$'
+          name_pattern: '^(?!Vineyard town$).* town$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -426,7 +426,7 @@ government_types:
       - key: city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^(?!Salt Lake City city$).* city$'
+          name_pattern: '^(?!(Salt Lake City city|Lake Point city)$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'

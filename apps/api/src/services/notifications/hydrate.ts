@@ -11,13 +11,14 @@ import {
   posts,
   readAlertMoney,
   readAlertVotes,
+  readStandingNews,
   targetSchemaFor,
   users as usersTable,
   visibleComment,
   visiblePost,
 } from '@citizenrun/db';
 import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
-import { holderVotes, peopleNamed } from '@citizenrun/shared';
+import { holderVotes, peopleNamed, sendableAddress } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
   ActivityOfficeRef,
@@ -129,7 +130,9 @@ function officeIdOf(type: string, target: unknown): string | null {
     }
     case 'new_filing':
     case 'new_vote':
-    case 'new_money': {
+    case 'new_money':
+    case 'result_certified':
+    case 'holder_changed': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.id : null;
     }
@@ -138,13 +141,14 @@ function officeIdOf(type: string, target: unknown): string | null {
   }
 }
 
-/** The person the target of a filing, registration, vote, money or claim decision row names. */
+/** The person the target of a row about a person names. */
 function personIdOf(type: string, target: unknown): string | null {
   switch (type) {
     case 'new_filing':
     case 'new_registration':
     case 'new_vote':
     case 'new_money':
+    case 'holder_changed':
     case 'claim_decision': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.person_id : null;
@@ -318,6 +322,55 @@ async function readDeclarations(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+type OfficeDay = { officeId: string; electionDate: string };
+type OfficePerson = { officeId: string; personId: string };
+
+/** The page each office's certified results of a day are from, by `<office>:<day>`. */
+async function readResultSources(
+  db: Db | Tx,
+  refs: readonly OfficeDay[],
+): Promise<Map<string, string>> {
+  if (refs.length === 0) {
+    return new Map();
+  }
+  // index: results_contest_key
+  const rows = await db.execute<{ key: string; url: string }>(
+    sql`select distinct on (r.office_id, r.election_date)
+               r.office_id::text || ':' || r.election_date::text as key, r.source_url as url
+        from unnest(${sql.param(refs.map((ref) => ref.officeId))}::uuid[],
+                    ${sql.param(refs.map((ref) => ref.electionDate))}::date[]) as x(office_id, day)
+        join results r on r.office_id = x.office_id and r.election_date = x.day
+                      and r.certified and r.source_url is not null
+        order by r.office_id, r.election_date, r.checked_at desc nulls last, r.id`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.key, row.url]));
+}
+
+/** Each holder's first day in the office as it is stored now, and the page that states it, by `<office>:<person>`. */
+async function readHolderDays(
+  db: Db | Tx,
+  refs: readonly OfficePerson[],
+): Promise<Map<string, { since: string; url: string | null }>> {
+  if (refs.length === 0) {
+    return new Map();
+  }
+  // index: people_pkey; officeholders_person
+  const rows = await db.execute<{ key: string; since: string; url: string | null }>(
+    sql`select distinct on (x.office_id, x.person_id)
+               x.office_id::text || ':' || x.person_id::text as key, h.since::text as since,
+               h.field_meta -> 'since' ->> 'source_url' as url
+        from unnest(${sql.param(refs.map((ref) => ref.officeId))}::uuid[],
+                    ${sql.param(refs.map((ref) => ref.personId))}::uuid[]) as x(office_id, person_id)
+        join people p on p.id = x.person_id
+        join officeholders h on h.person_id in (p.id, p.merged_into) and h.office_id = x.office_id
+                            and h.since is not null
+        order by x.office_id, x.person_id, h.since desc`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.key, { since: row.since, url: row.url }]));
+}
+
 /** The posts the viewer may see (or owns), by id. */
 async function readPosts(
   db: Db | Tx,
@@ -449,11 +502,21 @@ export async function hydrateGroups(
     ),
     readActors(db, viewerId, groups),
   ]);
+  // A row for many offices speaks for those whose news still stands, and names the newest of them.
+  const standing = await readStandingNews(db, [...heads.values()]);
+  for (const [id, { target }] of standing) {
+    const head = heads.get(id);
+    if (head !== undefined) {
+      heads.set(id, { ...head, target });
+    }
+  }
   const officeIds: string[] = [];
   const declarationIds: string[] = [];
   const postIds: string[] = [];
   const commentIds: string[] = [];
   const personIds: string[] = [];
+  const resultRefs: OfficeDay[] = [];
+  const holderRefs: OfficePerson[] = [];
   // A vote or money row speaks for every shown row of its group, so all of them are read.
   const alertRows = await readAlertRows(
     db,
@@ -484,6 +547,15 @@ export async function hydrateGroups(
     if (personId !== null) {
       personIds.push(personId);
     }
+    if (head.type === 'result_certified') {
+      const parsed = targetSchemaFor('result_certified').safeParse(head.target);
+      if (parsed.success) {
+        resultRefs.push({ officeId: parsed.data.id, electionDate: parsed.data.election_date });
+      }
+    }
+    if (head.type === 'holder_changed' && officeId !== null && personId !== null) {
+      holderRefs.push({ officeId, personId });
+    }
     if (head.type === 'public_declaration') {
       const parsed = targetSchemaFor('public_declaration').safeParse(head.target);
       if (parsed.success) {
@@ -509,6 +581,8 @@ export async function hydrateGroups(
     people,
     votes,
     money,
+    resultSources,
+    holderDays,
   ] = await Promise.all([
     readOffices(db, officeIds),
     readDeclarations(db, declarationIds),
@@ -526,6 +600,8 @@ export async function hydrateGroups(
         }),
     readAlertVotes(db, voteRefs, ctx.flags),
     readAlertMoney(db, moneyRefs, ctx.flags),
+    readResultSources(db, resultRefs),
+    readHolderDays(db, holderRefs),
   ]);
   const postsById = await postRefs(visiblePosts, firstMedia, ctx);
   const commentRef = (id: string, postId: string): ActivityCommentRef | null => {
@@ -821,6 +897,51 @@ export async function hydrateGroups(
           endsOn: office.governmentEndsOn,
           timezone: office.timezone,
           sourceUrl: office.governmentEndSource,
+        });
+        break;
+      }
+      case 'result_certified': {
+        const parsed = targetSchemaFor('result_certified').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const office = liveOffice(parsed.data.id);
+        if (office === null) {
+          break;
+        }
+        const { election_date: electionDate } = parsed.data;
+        views.push({
+          ...common,
+          type: 'result_certified',
+          office: officeRefOf(office),
+          electionDate,
+          officeCount: standing.get(head.id)?.officeCount ?? 1,
+          sourceUrl: sendableAddress(resultSources.get(`${office.id}:${electionDate}`) ?? null),
+        });
+        break;
+      }
+      case 'holder_changed': {
+        const parsed = targetSchemaFor('holder_changed').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const office = liveOffice(parsed.data.id);
+        const person = livePerson(parsed.data.person_id);
+        if (office === null || person === null) {
+          break;
+        }
+        const day = holderDays.get(`${office.id}:${parsed.data.person_id}`);
+        views.push({
+          ...common,
+          type: 'holder_changed',
+          office: officeRefOf(office),
+          person,
+          since: day?.since ?? null,
+          moreCount: parsed.data.more_count,
+          officeCount: standing.get(head.id)?.officeCount ?? 1,
+          sourceUrl: sendableAddress(day?.url ?? null),
         });
         break;
       }

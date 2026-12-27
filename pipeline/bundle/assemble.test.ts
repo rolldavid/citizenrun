@@ -815,6 +815,7 @@ function snapshot(partyLabels: string[]): SourceSnapshot {
 /** A ZZ state with a person's party, a result candidate's party and a filing's party, and the labels its sources printed. */
 function partyState(): { input: StateInputs; filings: BFiling[] } {
   const filings = [filingRow('working_families')];
+  const list = snapshot(['Working Families Party', 'Nonpartisan']);
   const input: StateInputs = {
     ...stateInputs({
       known: { people: [person('openstates:zz-1', { party: 'democratic' })] },
@@ -832,7 +833,14 @@ function partyState(): { input: StateInputs; filings: BFiling[] } {
       results: [resultRow('zz-commission', 'constitution')],
     },
     filings: {
-      sources: [{ snapshot: snapshot(['Working Families Party', 'Nonpartisan']), rows: filings }],
+      sources: [
+        {
+          snapshot: list,
+          rows: filings,
+          readAt: list.fetched_at,
+          proven: { complete: true, incomplete: null, unstated: [] },
+        },
+      ],
       facts: [],
       failures: [],
     },
@@ -1204,6 +1212,59 @@ describe('derived facts', () => {
     // The office fact reaches the merge as an ordinary fact, with no stored proof of its own.
     expect(state?.facts).toEqual([vacancy]);
     expect(state?.counts['fact_row_missing']).toBe(1);
+  });
+
+  it('seats a winner compared with an older list beside the members of the list, while seats are free', () => {
+    const slug = 'zz-fixture-council';
+    const names = ['legistar:fixtureville:10', 'legistar:fixtureville:11'];
+    const derivedKey = `result:${slug}:dana fox`;
+    const runWith = (seats: number, results: string[], name = 'Dana Fox') =>
+      assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: names.map((key, i) =>
+              person(key, { name: ['Avery Quinn', 'Robin Hale'][i] ?? key }),
+            ),
+            person_aliases: [],
+            officeholders: names.map((key) => holder(slug, key)),
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive'),
+            people: [person(derivedKey, { name })],
+            person_aliases: [],
+            officeholders: [
+              holder(slug, derivedKey, {
+                field_meta: {
+                  person: proof({ derived: { rule: 'result_winner', inputs: results } }),
+                },
+              }),
+            ],
+            facts: [],
+          },
+        }),
+      ).states[0];
+    const vote = `${slug}|2026-11-03|general|`;
+    const compared = [vote, `${slug}|${String(names[0])}|`];
+
+    const beside = runWith(3, compared);
+    expect(beside?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
+      ...names,
+      derivedKey,
+    ]);
+    expect(beside?.counts['derived_holder_superseded']).toBe(0);
+    // No seat left, no older list named, or a member under the same name: the list stands alone.
+    for (const out of [
+      runWith(2, compared),
+      runWith(3, [vote]),
+      runWith(3, compared, 'Robin Hale'),
+    ]) {
+      expect(out?.rows.officeholders.map((h) => h.person_key).sort()).toEqual(names);
+      expect(out?.counts['derived_holder_superseded']).toBe(1);
+    }
   });
 
   it('replaces a stale sourced holder with a certified derived winner only when all four conditions hold', () => {

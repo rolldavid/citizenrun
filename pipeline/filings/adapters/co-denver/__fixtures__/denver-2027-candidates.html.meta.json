@@ -1,0 +1,11 @@
+{
+  "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Clerk-and-Recorder/Elections-Division/Campaign-Candidate-Resources/Candidate-and-Initiative-Tracking",
+  "fetchedAt": "2026-12-27T04:50:00.000Z",
+  "sha256": "82cace91b82109aa92c3cc21f1d65364a907e85a92a7d7ae4d3e3ac63229b4e1",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2ebf686db9adab487c80ac4e55e82c2b5ab992c0b7fb72fdce8553e6f55655a6",
+  "transformations": [
+    "Extracted the single 2027 Municipal Candidates HTML table from the official Denver Clerk and Recorder tracking page.",
+    "Normalized line endings to LF."
+  ]
+}

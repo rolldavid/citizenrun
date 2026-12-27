@@ -4,6 +4,10 @@
 #   sentence: the reason or published terms basis that decided it
 #   read_on: the date the decision was recorded (YYYY-MM-DD)
 # Validated by TermsDecisionsFileSchema (pipeline/crawl/registry-schema.ts).
+- host: audit.sboa.in.gov
+  decision: allow
+  sentence: 'Public official Indiana State Board of Accounts audit report portal; non-CAPTCHA public government records allowed for civic data collection.'
+  read_on: '2026-12-27'
 - host: countyelectionresults.nebraska.gov
   decision: allow
   sentence: 'Public official Nebraska county election results portal; non-CAPTCHA public records allowed for civic data collection.'

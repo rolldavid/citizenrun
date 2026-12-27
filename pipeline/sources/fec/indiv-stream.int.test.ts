@@ -278,6 +278,10 @@ describe('streamIndiv in money-conduits', () => {
           read: true,
         },
       ],
+      cycle_meta: {
+        '2024': { content_length: expect.any(Number), rule_version: expect.any(String) },
+        '2026': { content_length: expect.any(Number), rule_version: expect.any(String) },
+      },
     });
     const orgPairs = [];
     for await (const row of readStageRows(

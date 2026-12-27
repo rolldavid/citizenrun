@@ -762,6 +762,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -837,6 +846,15 @@ government_types:
           quote: 'Relating to Cullman County, proposing an amendment to the Constitution of Alabama of 1901, to provide that the county superintendent of education shall be elected by the qualified electors of the county in 2024 for a four-year term.'
           citation: 'Cullman County Local Amendment 1 (Act 2021-343), as the Cullman County general election sample ballot of November 8, 2022 states it'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -908,6 +926,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -979,6 +1006,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1050,6 +1086,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1121,6 +1166,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1192,6 +1246,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1263,6 +1326,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1334,6 +1406,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1405,6 +1486,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1476,6 +1566,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1547,6 +1646,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1618,6 +1726,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1689,6 +1806,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1760,6 +1886,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1831,6 +1966,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1902,6 +2046,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -1973,6 +2126,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2044,6 +2206,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2115,6 +2286,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2186,6 +2366,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2257,6 +2446,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2328,6 +2526,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2399,6 +2606,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2470,6 +2686,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2541,6 +2766,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2612,6 +2846,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2683,6 +2926,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2754,6 +3006,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2825,6 +3086,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2896,6 +3166,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -2967,6 +3246,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -3038,6 +3326,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -3109,6 +3406,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -3180,6 +3486,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:
@@ -3251,6 +3566,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-16/16-9-8.html'
+          quote: 'In counties in which the county superintendent of education is elected by popular vote, the successful candidate shall take office on January 1 following the date of election.'
+          citation: 'Ala. Code 16-9-8(a)'
         schedule: 'al_school_partisan'
         track_set: 'al_school_county'
         partisan:

@@ -65,4 +65,13 @@ describe('the section an address names', () => {
     page.place('results', 'lastBallot');
     expect(page.moves).toEqual(['lastBallot, with the focus']);
   });
+
+  it('is how the office is won where electoral votes win it and no other result stands', () => {
+    const page = landingOn('results', new Set());
+    page.place('electoral');
+    expect(page.moves).toEqual(['electoral, with the focus']);
+    const both = landingOn('results', new Set());
+    both.place('results', 'electoral');
+    expect(both.moves).toEqual(['results, with the focus']);
+  });
 });

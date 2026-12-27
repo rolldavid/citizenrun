@@ -981,6 +981,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
+        // A map under another page measures nothing. It keeps the size it comes back to: the camera
+        // is held by it, and would be let into the middle of the country.
+        if (width === 0 || height === 0) return;
         setSize((before) =>
           before !== null && before.width === width && before.height === height
             ? before

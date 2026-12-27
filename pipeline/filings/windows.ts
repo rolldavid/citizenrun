@@ -12,6 +12,8 @@ import {
 import type { OpeningBasis } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError } from '../lib/bucket.ts';
+import { loadSeasonFilings } from '../lib/data-files.ts';
+import type { SeasonFilingEntry } from '../lib/data-files.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
@@ -231,14 +233,90 @@ export async function stateWindows(ctx: RunContext, state: string): Promise<Fili
   return windowsFromTracks(state, joined, offices);
 }
 
-export type OpenWindowsDeps = {
-  /** The state's default zone, null when it has none; data/timezones.yaml when not given. */
-  readonly zoneOf?: (state: string) => string | null;
+/**
+ * Converts rows of the committed 2027 season table (`data/filings/season-2027.yaml`) into
+ * `FilingWindow` entries. When `opens_on` is null, falls back to `closes_on - 90 days` so hourly
+ * polling stays active through the closing window and post-close grace period.
+ */
+export function windowsFromSeasonFilings(entries: readonly SeasonFilingEntry[]): FilingWindow[] {
+  return entries.map((entry) => ({
+    state: entry.state,
+    jurisdictionKey: entry.jurisdiction_key,
+    opensOn: entry.opens_on ?? addDays(entry.closes_on, -UNKNOWN_OPEN_LOOKBACK_DAYS),
+    closesOn: entry.closes_on,
+    electionDate: entry.election_date,
+  }));
+}
+
+/**
+ * True when `now` falls inside a season entry's intensive hourly watch window or on one of its
+ * scheduled post-close follow-up dates, evaluated in `zone` (the state's default time zone).
+ */
+export function isSeasonWatchDue(
+  entry: SeasonFilingEntry,
+  now: Date,
+  zone: string | null,
+): boolean {
+  const day = localDate(now, zone);
+  return (
+    (entry.hourly_watch_from <= day && day <= entry.hourly_watch_to) ||
+    entry.follow_up_dates.includes(day)
+  );
+}
+
+/** A vote day listed in the season table that has no matching contest in the calendar. */
+export type SeasonCalendarGap = {
+  readonly id: string;
+  readonly state: string;
+  readonly place: string;
+  readonly electionDate: string;
+  readonly role: 'election_date' | 'general_date';
 };
 
 /**
- * The open windows at `now` from every state's latest stage 5 output. A state with no stage 5
- * output, or an incomplete one, has no open window.
+ * Compares every vote day in the season table against known calendar contests `(state, electionDate)`.
+ * Any season vote day without a matching contest in `calendar` is reported as a gap.
+ */
+export function findSeasonCalendarGaps(
+  entries: readonly SeasonFilingEntry[],
+  calendar: readonly { readonly state: string; readonly electionDate: string }[],
+): SeasonCalendarGap[] {
+  const covered = new Set(calendar.map((item) => `${item.state}:${item.electionDate}`));
+  const gaps: SeasonCalendarGap[] = [];
+  for (const entry of entries) {
+    if (!covered.has(`${entry.state}:${entry.election_date}`)) {
+      gaps.push({
+        id: entry.id,
+        state: entry.state,
+        place: entry.place,
+        electionDate: entry.election_date,
+        role: 'election_date',
+      });
+    }
+    if (entry.general_date !== null && !covered.has(`${entry.state}:${entry.general_date}`)) {
+      gaps.push({
+        id: entry.id,
+        state: entry.state,
+        place: entry.place,
+        electionDate: entry.general_date,
+        role: 'general_date',
+      });
+    }
+  }
+  return gaps;
+}
+
+export type OpenWindowsDeps = {
+  /** The state's default zone, null when it has none; data/timezones.yaml when not given. */
+  readonly zoneOf?: (state: string) => string | null;
+  /** Extra windows merged with stage 5 tracks; data/filings/season-2027.yaml when not given. */
+  readonly extraWindows?: readonly FilingWindow[];
+};
+
+/**
+ * The open windows at `now` from every state's latest stage 5 output plus the committed season
+ * table (`data/filings/season-2027.yaml`). A state with no stage 5 output, or an incomplete one,
+ * still inherits any open season-table window.
  */
 export async function openWindows(
   ctx: RunContext,
@@ -250,7 +328,8 @@ export async function openWindows(
     const register = await loadTimezoneRegister();
     zoneOf = (state) => zoneForState(register, state);
   }
-  const windows: FilingWindow[] = [];
+  const extraWindows = deps.extraWindows ?? windowsFromSeasonFilings(await loadSeasonFilings());
+  const windows: FilingWindow[] = [...extraWindows];
   for (const state of await listStageStates(ctx, 's05-deadlines')) {
     if (state !== NATIONAL_STATE) {
       windows.push(...(await stateWindows(ctx, state)));

@@ -147,6 +147,24 @@ describe('Virginia run plans', () => {
     expect(after?.requiredAdsCents).toBeNull();
   });
 
+  it('2027 bulletin rules cover electronic SOEI, small-locality exemptions, and 5-day primary extension', () => {
+    const va = rulesFor('VA');
+    const localNonpartisan = va?.runPlan('county-commission', 'nonpartisan', '2027-01-04');
+    expect(localNonpartisan?.validFrom).toBe('2027-01-01');
+    const soei = localNonpartisan?.steps.find((s) => s.id === 'check_eligibility')?.note;
+    expect(soei?.quote).toContain('Ethics Council Online Filing System');
+    expect(soei?.quote).toContain('Paper versions of the SOEI will not be accepted');
+    expect(soei?.quote).toContain('3,500 persons or less');
+    expect(soei?.quote).toContain('Incumbents');
+    expect(soei?.sourceUrl).toContain('2027-11-02-Local-Office-Gen-Bulletin.pdf');
+
+    const localPrimary = va?.runPlan('county-commission', 'party_primary', '2027-01-04');
+    expect(localPrimary?.validFrom).toBe('2027-01-01');
+    const ext = localPrimary?.steps.find((s) => s.id === 'file_paperwork')?.note;
+    expect(ext?.quote).toContain('extended by five (5) days');
+    expect(ext?.ruleCitation).toContain('SB 126');
+  });
+
   it('a date before the first validFrom gives null', () => {
     const va = rulesFor('VA');
     expect(va?.runPlan('city-council', 'party_primary', '2024-06-30')).toBeNull();

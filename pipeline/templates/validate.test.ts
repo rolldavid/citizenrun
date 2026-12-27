@@ -56,7 +56,7 @@ function brokenZz(change: (t: Mutable) => void): string {
 }
 
 /** A cited fixture value. */
-function fixtureCited(value: number | readonly number[]): Mutable {
+function fixtureCited(value: boolean | number | readonly number[]): Mutable {
   return {
     value,
     source_url: 'https://example.test/zz/code',
@@ -584,7 +584,7 @@ describe('validateTemplateText', () => {
     expect(paths(mixed, zzContext())).toEqual(['government_types.1.offices.0.seats.per_district']);
   });
 
-  it('120 entries validate, 121 fail', () => {
+  it('250 entries validate, 251 fail', () => {
     const withEntries = (n: number) =>
       brokenZz((t) => {
         const sheriff = at(t, 'government_types', 0, 'offices', 1);
@@ -593,8 +593,36 @@ describe('validateTemplateText', () => {
           key: `fixture-office-${String(i + 1)}`,
         }));
       });
-    expect(paths(withEntries(120), zzContext())).toEqual([]);
-    expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
+    expect(paths(withEntries(250), zzContext())).toEqual([]);
+    expect(paths(withEntries(251), zzContext())).toEqual(['government_types.0.offices']);
+  });
+
+  it('district_labels accepts non-contiguous string and multi-seat entries on by_district offices', () => {
+    const valid = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council.seats = {
+        arrangement: 'by_district',
+        count: null,
+        district_count: fixtureCited(2),
+        district_labels: ['Ward 1', { label: 'District 3', seats: 2 }],
+        label_pattern: null,
+      };
+    });
+    expect(paths(valid, zzContext())).toEqual([]);
+
+    const duplicate = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council.seats = {
+        arrangement: 'by_district',
+        count: null,
+        district_count: fixtureCited(2),
+        district_labels: ['Ward 1', 'ward 1'],
+        label_pattern: null,
+      };
+    });
+    expect(paths(duplicate, zzContext())).toEqual([
+      'government_types.1.offices.0.seats.district_labels',
+    ]);
   });
 
   it('a special-district block of 20 offices validates, 21 fail (D-962)', () => {
@@ -689,7 +717,7 @@ describe('validateTemplateText', () => {
     expect(errorsOf(special, zzContext())).toEqual([]);
   });
 
-  it('validates applies_to unit_keys/exclude_unit_keys and legal_sizes', () => {
+  it('validates applies_to unit_keys/exclude_unit_keys/exclude_unit_keys_from and legal_sizes', () => {
     const ok = brokenZz((t) => {
       const council = at(t, 'government_types', 1, 'offices', 0);
       council['applies_to'] = {
@@ -698,10 +726,54 @@ describe('validateTemplateText', () => {
         population_max: null,
         unit_keys: ['census:123456'],
         exclude_unit_keys: ['census:654321'],
+        exclude_unit_keys_from: [{ unit_key: 'census:777777', from: '2029-01-01' }],
       };
       council['legal_sizes'] = fixtureCited([4, 6]);
     });
     expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const overlap = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys: ['census:654321'],
+        exclude_unit_keys_from: [{ unit_key: 'census:654321', from: '2027-01-04' }],
+      };
+    });
+    expect(paths(overlap, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.0.unit_key',
+    ]);
+
+    const duplicateDated = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys_from: [
+          { unit_key: 'census:777777', from: '2027-01-04' },
+          { unit_key: 'census:777777', from: '2029-01-01' },
+        ],
+      };
+    });
+    expect(paths(duplicateDated, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.1.unit_key',
+    ]);
+
+    const badDate = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        exclude_unit_keys_from: [{ unit_key: 'census:777777', from: '2029-13-40' }],
+      };
+    });
+    expect(paths(badDate, zzContext())).toEqual([
+      'government_types.1.offices.0.applies_to.exclude_unit_keys_from.0.from',
+    ]);
 
     const unsorted = brokenZz((t) => {
       at(t, 'government_types', 1, 'offices', 0)['legal_sizes'] = fixtureCited([6, 4]);
@@ -1007,5 +1079,23 @@ describe('validateTemplateText', () => {
         zzContext(),
       ),
     ).toContain('statewide.0.term_start.value.seats.1.seat_label');
+  });
+
+  it('validates optional default: true on partisan and rejects default: false', () => {
+    const ok = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        ...fixtureCited(false),
+        default: true,
+      };
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const bad = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        ...fixtureCited(false),
+        default: false,
+      };
+    });
+    expect(paths(bad, zzContext())).toEqual(['government_types.1.offices.0.partisan.default']);
   });
 });
