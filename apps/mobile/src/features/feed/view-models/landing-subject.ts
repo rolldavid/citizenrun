@@ -36,7 +36,10 @@ export function candidacyLine(
     candidacy.status === 'committee_registered'
       ? t('cards:preview.committee', { office: office.title })
       : t('cards:preview.filedFor', { office: office.title });
-  return [said, officeRowPlace(office, t)].join(t('office:winPath.line.separator'));
+  // Where the line wraps, the separator stays with what it follows.
+  return [said, officeRowPlace(office, t)].join(
+    t('office:winPath.line.separator').replace(/^ /, '\u00a0'),
+  );
 }
 
 /** What the sign-up prompt shows of a candidate: the name, the office and the photo. */

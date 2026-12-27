@@ -6,11 +6,11 @@ import {
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { CanvasPage, CardContext } from '@citizenrun/cards';
-import { filingWindowState, landingPromise } from '@citizenrun/shared';
+import { RESOURCES, filingWindowState, landingPromise } from '@citizenrun/shared';
 import type { LandingPromise, OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import { issueShortName } from '@/ui/present/issue-short-name';
-import { officeRowClosing, officeRowPlace } from '@/ui/present/office-row-parts';
+import { officeRowClosing } from '@/ui/present/office-row-parts';
 
 import type { LandingCandidate } from '../view-models/landing.types';
 
@@ -70,25 +70,47 @@ function noPhoto(): null {
   return null;
 }
 
-/** The featured office as the feed draws it: its two header lines and its canvas, with no sticker. */
+/** A state's name; its two letters where the catalog does not name it. */
+function stateName(code: string, t: TFunction): string {
+  const segment = code.toLowerCase();
+  return Object.hasOwn(RESOURCES.en.common.state, segment) ? t(`common:state.${segment}`) : code;
+}
+
+/**
+ * The featured office as the feed draws it: its two header lines and its canvas, with no sticker.
+ * The state is said over the canvas, so the place on it is its own name alone and no two letters
+ * wrap to a line of their own.
+ */
 export function presentLandingCard(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
 ): { page: CanvasPage; line: string; place: string } {
   const data = { office, featuredPerson: null, lastResult: null };
+  const model = buildRunAgainstModel(data, t, ctx, {
+    stickerAllowed: false,
+    photoHrefFor: noPhoto,
+  });
+  const level = t(LEVEL_LABEL_KEY[office.level]);
+  const { jurisdiction } = office;
+  const ofState = jurisdiction.kind === 'state';
+  const { place } = model.top;
+  const ending = `, ${office.state}`;
   return {
     page: {
       key: office.id,
       officeId: office.id,
       template: 'run_against',
-      model: buildRunAgainstModel(data, t, ctx, { stickerAllowed: false, photoHrefFor: noPhoto }),
+      model:
+        ofState || !place.endsWith(ending)
+          ? model
+          : { ...model, top: { ...model.top, place: place.slice(0, -ending.length) } },
       alt: runAgainstAltText(data, t, ctx),
     },
     line: filingLine(office, t, ctx),
-    place: [t(LEVEL_LABEL_KEY[office.level]), officeRowPlace(office, t)].join(
-      t('office:winPath.line.separator'),
-    ),
+    place: ofState
+      ? level
+      : [level, stateName(office.state, t)].join(t('office:winPath.line.separator')),
   };
 }
 

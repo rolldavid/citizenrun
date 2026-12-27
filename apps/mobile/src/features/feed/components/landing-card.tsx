@@ -1,4 +1,4 @@
-import { CardCanvas, illustrationFor } from '@citizenrun/cards';
+import { CANVAS, CardCanvas, illustrationFor } from '@citizenrun/cards';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -24,9 +24,20 @@ const HEADER: ViewStyle = {
   alignItems: 'center',
   gap: space.x3,
   minHeight: size.cardHeaderMin,
-  paddingVertical: space.x2,
   paddingHorizontal: space.x4,
 };
+/**
+ * The header in the height the page keeps for it: its room is over the words, where the card's edge
+ * is, and the canvas under it brings its own. Its sides are the canvas's own margin.
+ */
+function headerOf(width: number): ViewStyle {
+  const side = Math.round((width * CANVAS.margin) / CANVAS.width);
+  return {
+    ...HEADER,
+    paddingTop: size.cardHeaderMin - size.officeTile.md,
+    paddingHorizontal: side,
+  };
+}
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const BARS: ViewStyle = { flex: 1, gap: space.x2 };
 const OVER: ViewStyle = { position: 'absolute', top: 0, left: 0 };
@@ -54,7 +65,7 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
       ]}
       testID="landing.card"
     >
-      <View style={HEADER}>
+      <View style={headerOf(width)}>
         <OfficeTile illustration={illustrationFor(office.officeTypeId)} size="md" />
         <View style={WORDS}>
           <Text role="label">{line}</Text>
@@ -111,7 +122,7 @@ export function LandingCardSkeleton({ width }: { width: number }): JSX.Element {
       ]}
       testID="landing.card-skeleton"
     >
-      <View style={HEADER}>
+      <View style={headerOf(width)}>
         <Skeleton shape="block" width={size.officeTile.md} height={size.officeTile.md} />
         <View style={BARS}>
           <Skeleton shape="block" width={width / 2} height={SKELETON_TEXT_BAR} />

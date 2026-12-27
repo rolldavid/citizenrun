@@ -63,7 +63,7 @@ describe('presentPromise', () => {
     ]);
     // No source is recorded for its pay, so none is claimed.
     expect(promise.source).toEqual([
-      { text: 'That one is County Treasurer in Fixture County, ZZ.', tag: null },
+      { text: 'That is County Treasurer, Fixture County, ZZ.', tag: null },
     ]);
     expect(promise.sourcesPath).toBeNull();
   });
@@ -79,7 +79,7 @@ describe('presentPromise', () => {
     } as unknown as NonNullable<OfficeSummary['fieldMeta']['payAnnualCents']>;
     const office = { ...TREASURER, fieldMeta: { payAnnualCents: proof, filingDeadline: proof } };
     const link = presentPromise(office, t, 'en').source?.find((run) => run.tag !== null);
-    expect(link?.text).toBe('See its pay and deadline\u00a0sources');
+    expect(link?.text).toBe('See\u00a0sources');
   });
 
   it('leaves out the clause of each part that is not known', () => {
@@ -143,10 +143,16 @@ describe('presentPromise', () => {
 });
 
 describe('presentLandingCard', () => {
-  it('leads with the days left to file, then the level and the place', () => {
-    const { line, place } = presentLandingCard(TREASURER, t, ctx);
+  it('leads with the days left to file, then the level and the state, and the canvas has the place', () => {
+    const { page, line, place } = presentLandingCard(TREASURER, t, ctx);
     expect(line).toBe('Filing closes in 12 days');
-    expect(place).toBe(`County office · ${TREASURER.jurisdiction.name}, ZZ`);
+    // A state the catalog names is said by its name, and another by its letters.
+    expect(place).toBe('County office · ZZ');
+    expect(presentLandingCard({ ...TREASURER, state: 'WI' }, t, ctx).place).toBe(
+      'County office · Wisconsin',
+    );
+    expect(page.model).toMatchObject({ top: { place: TREASURER.jurisdiction.name } });
+    expect(page.alt).toContain(`${TREASURER.jurisdiction.name}, ZZ`);
   });
 
   it('says today on the last day, and where filing stands on any other', () => {
