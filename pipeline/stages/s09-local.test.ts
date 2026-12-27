@@ -8049,8 +8049,11 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       name: 'Fixturetown City Council',
       office_type_ids: ['city-council'],
       site: townSite,
+      platform: 'other',
       pages: [{ url: councilUrl, role: 'members', page_kind: 'roster' }],
       found_via: 'unit_website',
+      read_on: '2026-12-26',
+      terms: { url: null, read_on: '2026-12-26', decision: 'no_terms_found' },
     };
 
     const novElection = BElectionSchema.parse({
