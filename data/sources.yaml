@@ -66119,3 +66119,54 @@
   notes: 'Reads verified HTTPS municipal and school spring-election notices from data/wi-spring-notices.json; extracts incumbent holder, office, seat/district/ward label, vacant-seat flags, April/May 2027 term-end dates, and Form EL-163 noncandidacy filings without emptying current seats before April 2027.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ks-ballot-notices
+  kind: crawl_host
+  name: 'Kansas County General Election Notices (Township Clerks)'
+  publisher: 'Kansas County Election Officers via Kansas Press Association Public Notices'
+  url: https://kansaspublicnotices.com/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Statutory K.S.A. 25-105 county notices of general election published on kansaspublicnotices.com. Extracts only notice county, township, clerk candidate name, paper publication date, and source URL; strips all addresses and contact details in memory.'
+  licence_spdx: null
+  attribution: 'Kansas County Election Officers via Kansas Press Association Public Notices'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [kansaspublicnotices.com]
+  robots_decisions:
+    - {
+        url: 'https://kansaspublicnotices.com/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt answered 404 (every path allowed). Restores multi-column PDF reading order, verifies notice county against newspaper county, excludes contested/empty/declined seats (including Linn township in Washington County), and qualifies sole-candidate township clerks from January 11, 2027 with basis "only candidate on the ballot".'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-clearwater-cemetery
+  kind: crawl_host
+  name: 'Sedgwick County Official General Election Results (Clearwater Cemetery District)'
+  publisher: 'Sedgwick County Election Office'
+  url: https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Sedgwick County November 3, 2026 General Election Summary Results PDF for the Clearwater Cemetery District at-large trustee seat created under L. 2026, ch. 23 (SB 396). Robots.txt allows /media/.'
+  licence_spdx: null
+  attribution: 'Sedgwick County Election Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.sedgwickcounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: reads pages 62-64 (Cemetery Board of Trustee Clearwater Cemetery, Vote For 1, 306 write-in votes), joins verified spelling variants of the leading write-in candidate, and qualifies the at-large trustee from January 11, 2027 through January 2031.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
