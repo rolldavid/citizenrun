@@ -434,8 +434,8 @@ export function parseTxAppraisalOpenElectionsCsv(
 
   candidatesOut.sort(
     (a, b) =>
-      (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full) ||
-      a.holder.full.localeCompare(b.holder.full),
+      (a.seat ?? a.holder?.full ?? '').localeCompare(b.seat ?? b.holder?.full ?? '') ||
+      (a.holder?.full ?? '').localeCompare(b.holder?.full ?? ''),
   );
   const { rows, droppedContact } = cleanRows(candidatesOut);
   return { rows, droppedContact, skipped };
@@ -522,7 +522,7 @@ export async function readTxAppraisalOpenElections(
   allRows.sort(
     (a, b) =>
       a.unit.name.localeCompare(b.unit.name) ||
-      (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full),
+      (a.seat ?? a.holder?.full ?? '').localeCompare(b.seat ?? b.holder?.full ?? ''),
   );
 
   return {

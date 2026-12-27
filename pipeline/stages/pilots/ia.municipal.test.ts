@@ -178,7 +178,11 @@ describe('Iowa municipal family', () => {
         level: 'local' as const,
         state: 'IA' as const,
         geometry_quality: 'exact' as const,
+        geom_hash: null,
         population: 500,
+        population_18: null,
+        lean: null,
+        lean_basis: null,
         field_meta: {},
       },
     });

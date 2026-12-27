@@ -56,17 +56,14 @@ function mockFetcher(
       const hit = responses.get(req.url);
       if (hit === undefined) {
         return {
-          kind: 'http_error' as const,
+          kind: 'error' as const,
           status: 404,
-          url: req.url,
-          finalUrl: req.url,
+          reason: 'http_status' as const,
         };
       }
       if (hit.kind === 'refused') {
         return {
           kind: 'challenge' as const,
-          url: req.url,
-          finalUrl: req.url,
           status: hit.status,
         };
       }
@@ -74,8 +71,7 @@ function mockFetcher(
         return {
           kind: 'error' as const,
           status: hit.status,
-          url: req.url,
-          finalUrl: req.url,
+          reason: 'http_status' as const,
         };
       }
       const cacheKey = `cache/${encodeURIComponent(req.url)}`;
@@ -84,15 +80,28 @@ function mockFetcher(
       return {
         kind: 'ok' as const,
         status: hit.status,
-        url: req.url,
         finalUrl: req.url,
         cacheKey,
         contentType: req.url.endsWith('.json') ? 'application/json' : 'text/plain',
         etag: null,
         lastModified: null,
-        fetchedAt: '2027-01-03T00:00:00Z',
-        fromCache: false,
+        sha256: '0'.repeat(64),
+        bytes: bytes.byteLength,
       };
+    },
+    download() {
+      return Promise.resolve({
+        kind: 'error' as const,
+        status: null,
+        reason: 'network' as const,
+      });
+    },
+    stream() {
+      return Promise.resolve({
+        kind: 'error' as const,
+        status: null,
+        reason: 'network' as const,
+      });
     },
   };
   return { fetcher, urls };
@@ -108,8 +117,7 @@ function makeCtx(
     env,
     bucket,
     fetcher,
-    logger: captureLogger().logger,
-    today,
+    log: captureLogger().log,
     now: new Date(`${today}T12:00:00Z`),
   });
 }

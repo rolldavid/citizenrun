@@ -44,10 +44,10 @@ function fakeCtx(
     fetch(req: FetchRequest): Promise<FetchResult> {
       const hit = routes.get(req.url);
       if (hit === undefined) {
-        return Promise.resolve({ kind: 'http_error', url: req.url, status: 404 });
+        return Promise.resolve({ kind: 'error', status: 404, reason: 'http_status' });
       }
       if (hit.status >= 400) {
-        return Promise.resolve({ kind: 'http_error', url: req.url, status: hit.status });
+        return Promise.resolve({ kind: 'error', status: hit.status, reason: 'http_status' });
       }
       const cacheKey = `cache:${req.url}`;
       bytesByKey.set(cacheKey, Buffer.from(hit.body, 'utf8'));

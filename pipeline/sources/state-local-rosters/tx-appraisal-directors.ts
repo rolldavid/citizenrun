@@ -747,7 +747,9 @@ function buildCountyElectedRows(
     return { rows: [], droppedContact: 0, skipped: candidates.length };
   }
 
-  candidates.sort((a, b) => (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full));
+  candidates.sort((a, b) =>
+    (a.seat ?? a.holder?.full ?? '').localeCompare(b.seat ?? b.holder?.full ?? ''),
+  );
   const { rows, droppedContact } = cleanRows(candidates);
   return { rows, droppedContact, skipped };
 }
@@ -878,7 +880,7 @@ export function parseTxAppraisalTrueProdigyJson(
   allRows.sort(
     (a, b) =>
       a.unit.name.localeCompare(b.unit.name) ||
-      (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full),
+      (a.seat ?? a.holder?.full ?? '').localeCompare(b.seat ?? b.holder?.full ?? ''),
   );
   return { rows: allRows, droppedContact, skipped };
 }
@@ -1038,7 +1040,7 @@ export async function readTxAppraisalDirectors(
   allRows.sort(
     (a, b) =>
       a.unit.name.localeCompare(b.unit.name) ||
-      (a.seat ?? a.holder.full).localeCompare(b.seat ?? b.holder.full),
+      (a.seat ?? a.holder?.full ?? '').localeCompare(b.seat ?? b.holder?.full ?? ''),
   );
 
   return {

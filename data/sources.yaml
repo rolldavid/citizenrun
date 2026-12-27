@@ -67675,8 +67675,8 @@
     ]
   fetch_class: adapter
   notes: 'Live robots.txt checked 2026-12-27 across all 16 CAD hosts covering 20 counties (15 HTML CAD pages plus TrueProdigy public portal API for Ellis, Potter, Randall, Victoria, and Webb; additional hosts registered in tx-appraisal-directors-hosts). Streams HTML and JSON without caching, keeps only explicitly elected seats, and gates November 2026 cancelled-election winners on termStart=2027-01-01.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '19 4 * * 1' }
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: tx-appraisal-directors-hosts
   kind: crawl_host
@@ -67702,8 +67702,8 @@
     ]
   fetch_class: adapter
   notes: 'Live robots.txt checked 2026-12-27 on bastropcad.org (200 empty), www.cameroncad.org (404), nuecescad.net (200), orangecad.net (200), prod-container.trueprodigyapi.com (404), and www.tad.org (200) — all allow their board paths/endpoints. Read by the tx-appraisal-directors adapter.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '19 4 * * 1' }
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: tx-appraisal-openelections
   kind: adapter
@@ -67721,8 +67721,8 @@
   hosts: [api.github.com, raw.githubusercontent.com]
   fetch_class: adapter
   notes: 'Reads explicit 2026/counties/20261103__tx__general__<county>__precinct.csv files at pinned commits resolved via api.github.com (api.github.com and raw.githubusercontent.com return 404 for robots.txt). Handles Fort Bend 3-seat at-large contest, county-scoped generic titles in Bexar/Brazoria/Gregg/Midland/Tom Green, and rejects cross-county HCAD rows in Fort Bend.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '23 4 * * 1' }
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: ks-ike-lab-county-officers
   kind: crawl_host
   name: 'Insight Kansas Election Lab (IKE Lab) County General Election Winners'

@@ -16,8 +16,9 @@ import {
   applyVerifiedTermLengths,
   loadVerifiedTermLengths,
 } from '../../stages/expand/term-lengths.ts';
+import type { BodyOffice } from '../../stages/local/bodies.ts';
 import { matchCanonicalRowOfficer } from '../../stages/local/directory-match.ts';
-import type { BodyOffice, DirectoryOfficeRecord } from '../../stages/local/directory-match.ts';
+import type { DirectoryOfficeRecord } from '../../stages/local/directory-match.ts';
 import { vtJusticeHoldings } from '../../stages/local/vt-justices.ts';
 import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts';
 import { directoryHolderOf } from '../../stages/s09-local.ts';
@@ -257,7 +258,7 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
     const omitted = nonVillages
       .filter((u) => !byKey.has(u.key))
       .map((u) => [u.key, u.name])
-      .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      .sort((a, b) => (a[0] ?? '').localeCompare(b[0] ?? ''));
     expect(omitted).toEqual([
       ['census:176557', 'Newport city'],
       ['census:176635', 'Pittsford town'],
@@ -303,6 +304,9 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
       { stubKinds: { town: 'township' } },
     );
     const templateOut: TemplateOutput = {
+      schema_version: 1,
+      state: 'VT',
+      checked_at: '2026-12-27T00:00:00.000Z',
       template: fragment.template,
       grounded: {},
     };
@@ -475,14 +479,14 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
     const countyOffices: BodyOffice[] = [
       {
         slug: 'vt-chittenden-county-assistant-judge',
-        unitKey: 'census:135927',
+        jurisdictionKey: 'census:135927',
         officeTypeId: 'trial-judge',
         label: null,
         seats: 2,
       },
       {
         slug: 'vt-chittenden-county-probate-judge',
-        unitKey: 'census:135927',
+        jurisdictionKey: 'census:135927',
         officeTypeId: 'trial-judge',
         label: null,
         seats: 1,
@@ -492,23 +496,15 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
       [
         'vt-chittenden-county-assistant-judge',
         {
-          slug: 'vt-chittenden-county-assistant-judge',
-          office_type_id: 'trial-judge',
           title: 'Chittenden County Assistant Judge',
           placeholder: false,
-          seats: 2,
-          body_size: 2,
         },
       ],
       [
         'vt-chittenden-county-probate-judge',
         {
-          slug: 'vt-chittenden-county-probate-judge',
-          office_type_id: 'trial-judge',
           title: 'Chittenden County Probate Judge',
           placeholder: false,
-          seats: 1,
-          body_size: 1,
         },
       ],
     ]);
@@ -557,7 +553,7 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
     const townOffices: BodyOffice[] = [
       {
         slug: 'vt-justice-of-the-peace-orwell-town',
-        unitKey: 'census:176574',
+        jurisdictionKey: 'census:176574',
         officeTypeId: 'trial-judge',
         label: null,
         seats: 5,
@@ -567,12 +563,8 @@ describe('Vermont Justice of the Peace ballot seat counts and constitutional cap
       [
         'vt-justice-of-the-peace-orwell-town',
         {
-          slug: 'vt-justice-of-the-peace-orwell-town',
-          office_type_id: 'trial-judge',
           title: 'Justice of the peace, Orwell town',
           placeholder: false,
-          seats: 5,
-          body_size: 5,
         },
       ],
     ]);

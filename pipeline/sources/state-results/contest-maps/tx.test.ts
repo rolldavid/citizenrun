@@ -494,7 +494,12 @@ describe('tx results contest map', () => {
         ...PARSE.jurisdictions,
         ...counties
           .filter(([name, key]) => !existingKeys.has(key) && !existingNames.has(`${name} County`))
-          .map(([name, key]) => ({ key, kind: 'county' as const, name: `${name} County` })),
+          .map(([name, key]) => ({
+            key,
+            kind: 'county' as const,
+            name: `${name} County`,
+            parentKey: null,
+          })),
       ],
       offices: [
         ...PARSE.offices,

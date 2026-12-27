@@ -275,7 +275,16 @@ function samePersonName(a: string, b: string): boolean {
   if (na === nb) return true;
   const pa = parseRosterPerson(a);
   const pb = parseRosterPerson(b);
-  if (pa === null || pb === null) return false;
+  if (
+    pa === null ||
+    pb === null ||
+    pa.last === null ||
+    pb.last === null ||
+    pa.first === null ||
+    pb.first === null
+  ) {
+    return false;
+  }
   const lastA = pa.last.toLowerCase();
   const lastB = pb.last.toLowerCase();
   const firstA = pa.first.toLowerCase();

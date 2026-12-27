@@ -92,7 +92,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('bastrop.html'),
       READ_DAY,
     );
-    expect(bastrop.rows.map((r) => [r.seat, r.holder.full, r.termEnd])).toEqual([
+    expect(bastrop.rows.map((r) => [r.seat, r.holder?.full, r.termEnd])).toEqual([
       ['Place 1', 'Paul Johnson', '2026-12-31'],
       ['Place 2', 'John Sabol', '2026-12-31'],
       ['Place 3', 'Michelle Gaertner', '2026-12-31'],
@@ -103,7 +103,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('cameron.html'),
       READ_DAY,
     );
-    expect(cameron.rows.map((r) => [r.seat, r.holder.full])).toEqual([
+    expect(cameron.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
       [null, 'Alejandro Garcia-Moreno'],
       [null, 'Philip Cowen'],
       [null, 'Ricardo "Ricky" De La Garza'],
@@ -119,7 +119,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       READ_DAY,
     );
     expect(
-      ellis.rows.map((r) => [r.unit.name, r.seat, r.holder.full, r.termStart, r.termEnd]),
+      ellis.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.termStart, r.termEnd]),
     ).toEqual([
       ['Ellis County', 'Place 1', 'Paula Baucum', '2024-07-01', '2026-12-31'],
       ['Ellis County', 'Place 2', 'Jennifer Zarate', '2024-07-01', '2026-12-31'],
@@ -132,7 +132,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       READ_DAY,
     );
     expect(
-      prad.rows.map((r) => [r.unit.name, r.seat, r.holder.full, r.termStart, r.termEnd]),
+      prad.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.termStart, r.termEnd]),
     ).toEqual([
       ['Potter County', 'Place 1', 'Thomas Warren II', '2024-07-01', '2026-12-31'],
       ['Potter County', 'Place 2', 'Jodie Wheeler', '2024-07-01', '2026-12-31'],
@@ -147,7 +147,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('victoria.json'),
       READ_DAY,
     );
-    expect(victoria.rows.map((r) => [r.unit.name, r.seat, r.holder.full])).toEqual([
+    expect(victoria.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
       ['Victoria County', 'Place 1', 'Judy Clegg'],
       ['Victoria County', 'Place 2', 'Zed Stewart'],
       ['Victoria County', 'Place 3', 'Dale Zuck'],
@@ -158,7 +158,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('webb.json'),
       READ_DAY,
     );
-    expect(webb.rows.map((r) => [r.unit.name, r.seat, r.holder.full])).toEqual([
+    expect(webb.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
       ['Webb County', 'Place 1', 'Hector "Tito" Garcia'],
       ['Webb County', 'Place 2', 'Cynthia Mares'],
       ['Webb County', 'Place 3', 'Jerry Garza'],
@@ -181,7 +181,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('tarrant.html'),
       READ_DAY,
     );
-    expect(tarrant.rows.map((r) => `${r.seat ?? ''}:${r.holder.full}`)).toEqual([
+    expect(tarrant.rows.map((r) => `${r.seat ?? ''}:${r.holder?.full ?? ''}`)).toEqual([
       'Place 1:Eric Morris',
       'Place 2:Callie Rigney',
       'Place 3:Matt Bryant',
@@ -192,7 +192,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('comal.html'),
       READ_DAY,
     );
-    expect(comal.rows.map((r) => [r.seat, r.holder.full, r.termEnd])).toEqual([
+    expect(comal.rows.map((r) => [r.seat, r.holder?.full, r.termEnd])).toEqual([
       ['Place 1', 'Robert Johnson', '2026-12-31'],
       ['Place 2', 'Craig O’Neil', '2026-12-31'],
       ['Place 3', 'Robert Brown', '2026-12-31'],
@@ -203,7 +203,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('guadalupe.html'),
       READ_DAY,
     );
-    expect(guadalupe.rows.map((r) => [r.seat, r.holder.full, r.termEnd])).toEqual([
+    expect(guadalupe.rows.map((r) => [r.seat, r.holder?.full, r.termEnd])).toEqual([
       ['Place 1', 'Pam Kifer', '2026-12-31'],
       ['Place 2', 'Peggy Herman', '2026-12-31'],
       ['Place 3', 'Charles O. Kelm', '2026-12-31'],
@@ -214,7 +214,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('galveston.html'),
       READ_DAY,
     );
-    expect(galveston.rows.map((r) => [r.seat, r.holder.full, r.termEnd])).toEqual([
+    expect(galveston.rows.map((r) => [r.seat, r.holder?.full, r.termEnd])).toEqual([
       ['Place 1', 'Warren Clark', '2026-12-31'],
       ['Place 2', 'Kathy Preston', '2026-12-31'],
       ['Place 3', 'William Pate', '2026-12-31'],
@@ -225,7 +225,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('johnson.html'),
       READ_DAY,
     );
-    expect(johnson.rows.map((r) => [r.seat, r.holder.full, r.termStart, r.termEnd])).toEqual([
+    expect(johnson.rows.map((r) => [r.seat, r.holder?.full, r.termStart, r.termEnd])).toEqual([
       ['Place 1', 'Tina White', '2024-07-01', '2026-12-31'],
       ['Place 2', 'Chris Saunders', '2025-04-10', '2026-12-31'],
     ]);
@@ -237,7 +237,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       await loadFixture('dallas.html'),
       READ_DAY,
     );
-    expect(dallas.rows.map((r) => [r.seat, r.holder.full, r.termStart, r.termEnd])).toEqual([
+    expect(dallas.rows.map((r) => [r.seat, r.holder?.full, r.termStart, r.termEnd])).toEqual([
       ['Place 1', 'P. Wylie Burge', '2027-01-01', null],
       ['Place 2', 'Stephen H. Mitchell', '2027-01-01', null],
       ['Place 3', 'Ekambar Singirikonda', '2027-01-01', null],
@@ -369,6 +369,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
     const unitOffices: readonly BodyOffice[] = [
       {
         slug: 'tx-galveston-county-appraisal-district-board-of-directors',
+        jurisdictionKey: 'census:175884',
         officeTypeId: 'board-of-review',
         seats: 3,
         label: null,
@@ -376,6 +377,7 @@ describe('tx-appraisal-directors CAD board page parser', () => {
       },
       {
         slug: 'tx-galveston-county-commissioner-precinct-1',
+        jurisdictionKey: 'census:175884',
         officeTypeId: 'county-commission',
         seats: 1,
         label: 'Precinct 1',

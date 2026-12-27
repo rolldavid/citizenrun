@@ -46,7 +46,6 @@ function clarityHolding(input: {
     proof: p,
     sinceProof: input.since === null ? null : p,
     termEndProof: p,
-    carried: false,
   };
 }
 
@@ -91,7 +90,6 @@ function countyPageHolding(input: {
     proof: p,
     sinceProof: null,
     termEndProof: p,
-    carried: false,
   };
 }
 

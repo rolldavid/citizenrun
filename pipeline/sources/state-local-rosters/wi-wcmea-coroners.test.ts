@@ -411,7 +411,7 @@ describe('Wisconsin county coroners (wi-wcmea-coroners)', () => {
         async stream(req, consume) {
           const body = htmlByUrl.get(req.url);
           if (body === undefined) {
-            return { kind: 'http_error', status: 404, url: req.url };
+            return { kind: 'error', status: 404, reason: 'http_status' };
           }
           const payload = Buffer.from(body, 'utf8');
           await consume(Readable.from([payload]), {

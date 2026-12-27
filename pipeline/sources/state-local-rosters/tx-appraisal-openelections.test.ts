@@ -66,8 +66,8 @@ describe('tx-appraisal-openelections November 2026 county CSV parser', () => {
         // Never seat before January 1, 2027 and never assign one uniform staggered termEnd.
         expect(row.termStart).toBe(TX_APPRAISAL_2026_TERM_START);
         expect(row.termEnd).toBeNull();
-        expect(row.holder.full.toLowerCase()).not.toContain('under vote');
-        expect(row.holder.full.toLowerCase()).not.toContain('over vote');
+        expect((row.holder?.full ?? '').toLowerCase()).not.toContain('under vote');
+        expect((row.holder?.full ?? '').toLowerCase()).not.toContain('over vote');
       }
       totalRows += parsed.rows.length;
     }
@@ -84,7 +84,7 @@ describe('tx-appraisal-openelections November 2026 county CSV parser', () => {
     );
     expect(parsed.rows).toHaveLength(3);
     for (const row of parsed.rows) {
-      expect(row.holder.full).not.toMatch(/under|over|blank|total/i);
+      expect(row.holder?.full ?? '').not.toMatch(/under|over|blank|total/i);
     }
   });
 

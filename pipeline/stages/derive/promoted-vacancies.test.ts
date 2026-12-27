@@ -741,7 +741,7 @@ describe('deriveHolders open-old-seat on incompatible office win', () => {
           office_slug: wiMayor.slug,
           election_date: '2026-11-03',
           winner_name: 'Nora Dual',
-          reason: 'declined_office',
+          reason: 'declined',
           source_url: 'https://example.test/declined',
           quote: 'Nora Dual declined to take office as Mayor.',
           checked_at: '2027-01-02T00:00:00.000Z',
