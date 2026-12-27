@@ -254,14 +254,14 @@ export const run = {
     close: 'Close',
     offline: 'No connection. Nothing was started.',
     lost: "No connection. We don't know yet if your run started. Try again.",
-    last: 'This will be your third. Three at a time is the most.',
+    last: 'This will be your third. The most is 3 at a time.',
   },
   // In the place of the question, for someone who runs for as many offices as one account may.
   limit: {
     title: "You're running for {{count, number}} offices",
-    body: 'Three at a time is the most. Choose one to drop to run for {{office}}.',
+    body: 'The most is 3 at a time. Choose one to drop to run for {{office}}.',
     bodyOver:
-      'Three at a time is the most. To run for {{office}}, drop {{count, number}} of them, one at a time.',
+      'The most is 3 at a time. To run for {{office}}, drop {{count, number}} of them, one at a time.',
     over: 'The election was {{date}}',
     closes: 'Filing closes {{date}}',
     election: 'The election is {{date}}',

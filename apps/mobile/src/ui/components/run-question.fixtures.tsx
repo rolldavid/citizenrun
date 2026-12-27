@@ -7,7 +7,7 @@ const press = (): void => undefined;
 
 const LIMIT = {
   title: "You're running for 3 offices",
-  body: 'Three at a time is the most. Choose one to drop to run for County Treasurer.',
+  body: 'The most is 3 at a time. Choose one to drop to run for County Treasurer.',
   rows: [
     {
       id: 'over',
@@ -22,7 +22,7 @@ const LIMIT = {
       title: 'City Council Member',
       place: 'Fixture Marlow, ZZ',
       illustration: 'city-council',
-      date: 'Filing closes Jan 22, 2027',
+      date: 'Filing closes Fri, Dec 18',
       standing: '1 step done · Public',
     },
     {

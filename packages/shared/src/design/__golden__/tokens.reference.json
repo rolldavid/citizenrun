@@ -1716,6 +1716,8 @@
       "heartHold": 400,
       "flagDip": 600,
       "toastHold": 4000,
+      "celebrate": 2000,
+      "celebrationHold": 2500,
       "revealStep": 240,
       "entrance": 600,
       "entranceStagger": 60,
@@ -1737,7 +1739,8 @@
       "like": 1.15,
       "done": 1.06,
       "run": 1.08,
-      "glowFloat": 1.1
+      "glowFloat": 1.1,
+      "celebrate": 0.8
     },
     "rotate": {
       "run": 0
@@ -1750,6 +1753,11 @@
       "riseSent": 12,
       "riseIncoming": 8,
       "burst": 12,
+      "celebrate": [
+        440,
+        460,
+        300
+      ],
       "glowFloat": [
         -16,
         14
