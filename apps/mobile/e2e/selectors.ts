@@ -123,6 +123,7 @@ export const SELECTORS = {
     studio: 'post.studio',
     // The stage of the slides: the slide in view, its texts, the field one is typed in, the strip.
     canvas: 'post.canvas',
+    slideRemove: 'post.strip-remove',
     canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
     canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
     addText: 'post.add-text',

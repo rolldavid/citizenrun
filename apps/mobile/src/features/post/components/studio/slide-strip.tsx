@@ -83,9 +83,8 @@ const REMOVE_PLACE: ViewStyle = {
   position: 'absolute',
   top: -ROW_ROOM,
   right: -space.x4,
-  width: size.target,
-  height: size.target,
 };
+const REMOVE_TARGET: ViewStyle = { width: size.target, height: size.target };
 const CENTERED: ViewStyle = { flexGrow: 1, justifyContent: 'center' };
 // Out of sight and still met by the Tab key and a screen reader, as a skip link is.
 const UNSEEN: ViewStyle = {
@@ -204,13 +203,15 @@ function Thumb({
             pressScale="icon"
             onPress={remove.onPress}
             picture={
-              <View
-                style={[
-                  REMOVE,
-                  { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
-                ]}
-              >
-                <Icon name="close" size="small" />
+              <View style={REMOVE_TARGET}>
+                <View
+                  style={[
+                    REMOVE,
+                    { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
+                  ]}
+                >
+                  <Icon name="close" size="small" />
+                </View>
               </View>
             }
             testID={remove.testID}
