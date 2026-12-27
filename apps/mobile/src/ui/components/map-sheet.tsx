@@ -113,7 +113,9 @@ function Sheet({
   onHoverOffice,
   onCoveredHeightChange,
   closeLabel,
+  backName = null,
   onClose,
+  onDismiss = onClose,
   initialDetent = 'half',
   testID,
   height,
@@ -149,9 +151,9 @@ function Sheet({
   const target = tops === null ? null : tops[detent];
 
   /** What the caller asked for, as the callbacks that outlive a render read it. */
-  const latest = useRef({ onClose, onCoveredHeightChange, onSwipePlace, tops, height });
+  const latest = useRef({ onClose, onDismiss, onCoveredHeightChange, onSwipePlace, tops, height });
   useEffect(() => {
-    latest.current = { onClose, onCoveredHeightChange, onSwipePlace, tops, height };
+    latest.current = { onClose, onDismiss, onCoveredHeightChange, onSwipePlace, tops, height };
   });
   /** Where the sheet last settled, in the box it settled in; null until it has. */
   const settled = useRef<{ height: number; top: number } | null>(null);
@@ -191,13 +193,21 @@ function Sheet({
     latest.current.onClose();
   }, [report]);
 
+  const onDragged = useCallback((): void => {
+    closed.current = true;
+    report(0);
+    latest.current.onDismiss();
+  }, [report]);
+
   const swipe = useCallback((direction: 'next' | 'previous'): void => {
     latest.current.onSwipePlace?.(direction);
   }, []);
 
-  const close = useCallback((): void => {
-    scheduleOnUI(settle, latest.current.height, 'standard', onClosed);
-  }, [settle, onClosed]);
+  const close = (): void => {
+    // The larger place takes this one's room: the sheet stays where it stands.
+    if (backName !== null) onClose();
+    else scheduleOnUI(settle, height, 'standard', onClosed);
+  };
 
   useEffect(() => {
     if (tops === null || target === null || closed.current) {
@@ -271,7 +281,7 @@ function Sheet({
       // Where the sheet would be a moment after the release, at the speed it was let go.
       const projected = event.canceled ? at : at + (event.velocityY * AHEAD_MS) / 1000;
       if (!event.canceled && box.height - projected < box.peekHeight / 2) {
-        settle(box.height, 'standard', onClosed);
+        settle(box.height, 'standard', onDragged);
         return;
       }
       let to = 0;
@@ -339,6 +349,7 @@ function Sheet({
                 place={place}
                 counting={status === 'loading'}
                 closeLabel={closeLabel}
+                backName={backName}
                 onClose={close}
                 testID={testID}
                 gutter={gutter}

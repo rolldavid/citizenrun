@@ -325,7 +325,10 @@ describe('MAP-controller', () => {
     };
     core.update(input({ filter: at('local'), selection: district }));
     let { layerState, overlay } = core.getSnapshot();
-    expect(layerState.selectedDistrict).toEqual({ source: 'local', tileId: 5 });
+    expect(layerState.selectedDistrict).toEqual({
+      source: 'local',
+      districtId: 'fixture-district-5',
+    });
     expect(overlay.features).toEqual([]);
 
     const outline = outlineOf([-78.7, 35.7, -78.5, 35.9]);
@@ -343,7 +346,10 @@ describe('MAP-controller', () => {
         selection: { ...district, level: 'county', districtKind: 'county' },
       }),
     );
-    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({ source: 'county', tileId: 5 });
+    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
+      source: 'county',
+      districtId: 'fixture-district-5',
+    });
     expect(core.getSnapshot().layerState.chosen).toBe('local');
     // A precinct is drawn from the precinct tiles.
     core.update(
@@ -354,7 +360,7 @@ describe('MAP-controller', () => {
     );
     expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
       source: 'precinct',
-      tileId: 5,
+      districtId: 'fixture-district-5',
     });
 
     core.update(
@@ -470,7 +476,11 @@ describe('MAP-controller', () => {
     vi.advanceTimersByTime(499);
     expect(core.getSnapshot().tooltip).toBeNull();
     vi.advanceTimersByTime(1);
-    expect(core.getSnapshot().tooltip).toEqual({ target, point: { x: 10, y: 20 } });
+    expect(core.getSnapshot().tooltip).toEqual({
+      target,
+      point: { x: 10, y: 20 },
+      clear: 0,
+    });
     core.hover(null, null);
     expect(core.getSnapshot().tooltip).toBeNull();
     vi.advanceTimersByTime(1000);

@@ -2,6 +2,8 @@
 // answers with a camera request (MAP-privacy).
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
@@ -13,6 +15,8 @@ export type NearMeButtonProps = {
   onPress: () => void;
 };
 
+// On one line at the right with the wider button under it.
+const AT_THE_EDGE: ViewStyle = { alignSelf: 'flex-end' };
 const TEST_ID = 'explore.map-near-me';
 
 export function NearMeButton({ compact, disabled, onPress }: NearMeButtonProps): JSX.Element {
@@ -31,14 +35,16 @@ export function NearMeButton({ compact, disabled, onPress }: NearMeButtonProps):
     );
   }
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="near"
-      label={label}
-      disabled={disabled}
-      onPress={onPress}
-      testID={TEST_ID}
-    />
+    <View style={AT_THE_EDGE}>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="near"
+        label={label}
+        disabled={disabled}
+        onPress={onPress}
+        testID={TEST_ID}
+      />
+    </View>
   );
 }

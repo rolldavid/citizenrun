@@ -11,10 +11,14 @@ import type { MapFilter } from './match-count';
 /** MAP-outline: an outline as OfficeSummary.outline carries it. */
 export type OutlineInput = Outline;
 
+/** The place to choose at a request's point once the map is there: one of this kind, or the smallest drawn. */
+export type PlaceAsked = 'county' | 'city' | 'township' | 'smallest';
+
 export type MapCameraRequest =
-  | { seq: number; kind: 'point'; point: LngLat; zoom: number } // place search, "Near me"
+  | { seq: number; kind: 'point'; point: LngLat; zoom: number; choose?: PlaceAsked } // place search, "Near me"
   | { seq: number; kind: 'bounds'; bounds: LngLatBounds; maxZoom: number } // open on a district
-  | { seq: number; kind: 'region'; area: MapArea };
+  | { seq: number; kind: 'region'; area: MapArea }
+  | { seq: number; kind: 'view'; view: MapViewport }; // back to a view the map showed before
 
 export type MapViewport = { bounds: LngLatBounds; zoom: number; area: MapArea };
 
@@ -22,12 +26,15 @@ export type MapSelection =
   | {
       kind: 'district';
       districtId: string; // districts.id: the sheet lists E-EXP-01 district=<id>
-      tileId: number;
+      /** The district's feature id; null when it was chosen by its number, whose tile does not say it. */
+      tileId: number | null;
       level: Level;
       /** The tile's `kind` (a county, a city, a school district, a precinct); null when no tile said. */
       districtKind: string | null;
       name: string | null; // districts.name when known
-      officeCount: number | null; // the tile's n
+      officeCount: number | null; // the tile's n, or the number that was pressed
+      /** What the place's own list holds under the same filters, where its number on the map said it. */
+      listCount?: number | null;
       outline: OutlineInput | null; // set when the district has no tile feature; drawn from cr-overlay
     }
   | {
@@ -82,13 +89,14 @@ export type OfficeMapProps = {
   selection: MapSelection | null;
   highlight: { tileId: number; level: MapLevel } | null; // a list row hovered on a desktop
   cameraRequest: MapCameraRequest | null; // acted on once, when its seq changes
-  insets: MapPadding; // what the sheet covers; zero on a desktop
+  insets: MapPadding; // what lies over the map: the sheet, and a phone's floating controls
   isOffline: boolean; // from the view-model
   firstOpenSequence: boolean; // MAP-first-open-sequence; declared, not yet run
   testID: string; // 'explore.map'
   onLevelChange: (level: MapLevel | null) => void; // null: All
   onSelectionChange: (
     selection: MapSelection | null,
+    // Null with 'key' is Escape on the map: one step back. Null with 'clear' leaves the camera where it is.
     cause: 'press' | 'neighbor' | 'key' | 'clear',
   ) => void;
   /** The district under the pointer, each time it changes; null where there is none. */

@@ -1,7 +1,7 @@
 // SCR-explore: the data half of Explore. The search text, a place's point and the device's position
 // live only in memory for the visit (MAP-privacy; INV-04, INV-40, INV-48): never in the address, a
 // log, an event, a query key of this file or device storage.
-import { regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
+import { REGIONS, regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
 import type {
   Level,
   LngLat,
@@ -63,8 +63,11 @@ import type {
   MapViewport,
   OfficeMapHandle,
   OfficeMapProps,
+  PlaceAsked,
 } from '../map/office-map.types';
 import { selectionForOffice } from '../map/selection';
+import { NO_TRAIL, backTo, trailAfter } from '../map/selection-trail';
+import type { Trail } from '../map/selection-trail';
 
 import {
   activeFilterCount,
@@ -150,6 +153,7 @@ type State = {
   places: readonly PlaceRow[];
   clearedSeq: number;
   selection: MapSelection | null;
+  trail: Trail; // how the chosen place was come to: the way back
   highlight: OfficeMapProps['highlight'];
   markedCells: readonly string[]; // the tiles of the district under the pointer on the map
   cameraRequest: MapCameraRequest | null;
@@ -183,6 +187,7 @@ function initialState(view: 'map' | null): State {
     places: NO_PLACES,
     clearedSeq: 0,
     selection: null,
+    trail: NO_TRAIL,
     highlight: null,
     markedCells: NO_CELLS,
     cameraRequest: null,
@@ -202,7 +207,12 @@ const SEARCH_CLOSED: Partial<State> = {
 };
 
 const NO_OFFICE_TYPES: readonly OfficeType[] = [];
-const NO_SELECTION: Partial<State> = { selection: null, highlight: null, hoveredIndex: null };
+const NO_SELECTION: Partial<State> = {
+  selection: null,
+  trail: NO_TRAIL,
+  highlight: null,
+  hoveredIndex: null,
+};
 
 /** The filters as they are kept, and what of the map goes with a level that is no longer chosen. */
 function withFilters(state: State, next: ExploreFilters): Partial<State> {
@@ -227,7 +237,7 @@ type Live = {
   countTimer: Timer | null;
   placeSeq: number;
   marked: string; // the ids of the marked tiles, to tell a change
-  placePoints: Map<string, LngLat>;
+  placePoints: Map<string, { point: LngLat; choose: PlaceAsked | null }>;
   cameraSeq: number;
   officeLink: 'pending' | 'applied' | 'cleared';
   nearMeBusy: boolean;
@@ -253,6 +263,20 @@ function newLive(): Live {
 function stopTimer(timer: Timer | null): null {
   if (timer !== null) clearTimeout(timer);
   return null;
+}
+
+/** The place a suggestion names, to be chosen once the map is there. A typed address opens nothing by itself. */
+function placeAskedFor(kind: PlaceRow['kind']): PlaceAsked | null {
+  switch (kind) {
+    case 'county':
+    case 'city':
+    case 'township':
+      return kind;
+    case 'zip':
+      return 'smallest';
+    case 'address':
+      return null;
+  }
 }
 
 function isGrant(state: PermissionState): boolean {
@@ -648,15 +672,55 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     }
   }, [zipStatus, closeSearch]);
 
-  const changeSelection = (next: MapSelection | null): void => {
+  const changeSelection = (next: MapSelection | null, isNeighbour = false): void => {
     forgetOffice();
     // The place's offices are listed where the search results stand.
     if (next !== null) closeSearch();
     update((current) => ({
       ...NO_SELECTION,
       selection: next,
+      trail:
+        next === null
+          ? NO_TRAIL
+          : isNeighbour
+            ? current.trail
+            : trailAfter(
+                current.trail,
+                { selection: current.selection, view: current.sessionViewport },
+                next,
+              ),
       clearedSeq: current.clearedSeq + (current.selection !== null && next === null ? 1 : 0),
     }));
+  };
+
+  /** One press back: to the larger place this one was chosen from, else to the map with nothing chosen. */
+  const stepBack = (): void => {
+    forgetOffice();
+    const live = liveRef.current;
+    live.cameraSeq += 1;
+    const seq = live.cameraSeq;
+    update((current) => {
+      if (current.selection === null) return {};
+      const step = current.trail.at(-1);
+      const view = step?.view ?? null;
+      const selection = step?.selection ?? null;
+      return {
+        ...NO_SELECTION,
+        selection,
+        trail: current.trail.slice(0, -1),
+        // Before the camera has moved, and on a link to an office, that is the view the map opens on.
+        cameraRequest:
+          view === null
+            ? {
+                seq,
+                kind: 'bounds',
+                bounds: home ?? REGIONS[current.sessionViewport?.area ?? 'lower48'].fit,
+                maxZoom: AUTO_MAX_ZOOM,
+              }
+            : { seq, kind: 'view', view },
+        clearedSeq: current.clearedSeq + (selection === null ? 1 : 0),
+      };
+    });
   };
 
   const onQueryChange = (text: string): void => {
@@ -710,7 +774,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         }
         const rows = outcome.value.items.slice(0, PLACE_MAX).map((suggestion, index): PlaceRow => {
           const id = `p${String(index)}`;
-          live.placePoints.set(id, [suggestion.lng, suggestion.lat]);
+          live.placePoints.set(id, {
+            point: [suggestion.lng, suggestion.lat],
+            choose: placeAskedFor(suggestion.kind),
+          });
           return { id, label: suggestion.label, kind: suggestion.kind };
         });
         update({ places: rows });
@@ -730,8 +797,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const { meta, coverage, officeTypes, refetch: refetchResources } = resources;
   const onSelectPlace = (id: string): void => {
     const live = liveRef.current;
-    const point = live.placePoints.get(id);
-    if (point === undefined) return;
+    const place = live.placePoints.get(id);
+    if (place === undefined) return;
+    const { point, choose } = place;
     const area = regionOf(point);
     // A place outside the covered areas is not followed.
     if (area === null || coverage === null || !coverage.areas.includes(area)) return;
@@ -741,7 +809,14 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     update({
       ...NO_SELECTION,
       mode: 'map',
-      cameraRequest: { seq: live.cameraSeq, kind: 'point', point, zoom: PLACE_ZOOM },
+      cameraRequest: {
+        seq: live.cameraSeq,
+        kind: 'point',
+        point,
+        zoom: PLACE_ZOOM,
+        // The place that was searched for is opened, not only shown.
+        ...(choose === null ? {} : { choose }),
+      },
     });
   };
 
@@ -898,7 +973,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           cameraRequest: state.cameraRequest,
         }),
         onLevelChange: onSelectLevel,
-        onSelectionChange: changeSelection,
+        onSelectionChange: (next, cause) => {
+          if (next === null && cause === 'key') stepBack();
+          else changeSelection(next, cause === 'neighbor');
+        },
         onHoverDistrict,
         onNearMe,
         // Kept in memory and sent nowhere.
@@ -929,17 +1007,21 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         ? 'loading'
         : state.mapStatus;
 
+  // What the number on the map said, until the place's own list answers.
+  const listCount = selection?.kind === 'district' ? (selection.listCount ?? null) : null;
   const sheet: ExploreMap['sheet'] =
     selection === null
       ? null
       : {
           place: sheetPlaceOf(
             selection,
-            sheetQuery.data?.pages[0]?.total ?? null,
+            sheetQuery.data?.pages[0]?.total ?? listCount,
             sheetOffices.length,
             hoveredIndex,
             sheetFiltered,
           ),
+          listCount,
+          back: backTo(state.trail),
           byLevel,
           filtered: Object.keys(sheetFilters).some((key) => key !== 'level'),
           sort: filters.sort,
@@ -988,8 +1070,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               hoveredIndex: index < 0 ? null : index,
             });
           },
-          onClose: () => {
-            mapRef.current?.clearSelection();
+          onClose: stepBack,
+          onDismiss: () => {
             changeSelection(null);
           },
         };

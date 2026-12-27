@@ -15,7 +15,13 @@ import type { MapArea } from '@citizenrun/shared';
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
 import { mapStyle, size, space } from '@/ui/tokens';
 
-import { MIN_ZOOM, SELECT_MAX_ZOOM } from './map-constants';
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  NEXT_NUMBERS_REACH,
+  NEXT_NUMBERS_ZOOM,
+  SELECT_MAX_ZOOM,
+} from './map-constants';
 import type { MapCameraRequest, MapViewport } from './office-map.types';
 
 /** The measured controls over the map, and what the sheet covers. */
@@ -66,7 +72,7 @@ export function cameraPadding(layout: MapLayout): MapPadding {
   const inset = mapStyle.controlInset;
   const zoomColumn = layout.zoomButtonsShown ? size.target + inset : 0;
   return {
-    top: inset + layout.topRowHeight + inset,
+    top: layout.insets.top + inset + layout.topRowHeight + inset,
     right: layout.insets.right + inset + zoomColumn,
     bottom: layout.insets.bottom + inset + layout.legendHeight + inset,
     left: layout.insets.left + inset,
@@ -175,6 +181,7 @@ export type RequestDecision =
   | { kind: 'ignore' }
   | { kind: 'fly-point'; point: LngLat; zoom: number }
   | { kind: 'fly-bounds'; bounds: LngLatBounds; maxZoom: number }
+  | { kind: 'fly-view'; bounds: LngLatBounds; zoom: number }
   | {
       kind: 'change-region';
       area: MapArea;
@@ -191,6 +198,13 @@ export function decideCameraRequest(
     return coveredAreas.includes(request.area)
       ? { kind: 'change-region', area: request.area, target: null }
       : { kind: 'ignore' };
+  }
+  if (request.kind === 'view') {
+    const { area, bounds, zoom } = request.view;
+    if (!coveredAreas.includes(area)) return { kind: 'ignore' };
+    return area === areaInView
+      ? { kind: 'fly-view', bounds, zoom }
+      : { kind: 'change-region', area, target: { bounds, maxZoom: MAX_ZOOM } };
   }
   const area =
     request.kind === 'point' ? regionOf(request.point) : regionOf(boundsCentre(request.bounds));
@@ -211,20 +225,111 @@ export type SelectionMove =
   | { kind: 'fly'; center: LngLat; zoom: number }
   | { kind: 'fit'; bounds: LngLatBounds; maxZoom: number };
 
-/** MAP-selection: a pin flies to its point; a district fits when wholly in view, else its pressed point is centred (PC7B-22). */
+/** Which sides of `box` lie outside `view`, where the map may have drawn only a part of the place. */
+function cutSides(
+  box: LngLatBounds,
+  view: LngLatBounds,
+): { west: boolean; south: boolean; east: boolean; north: boolean } {
+  return {
+    west: box[0] < view[0],
+    south: box[1] < view[1],
+    east: eastOf(box) > eastOf(view),
+    north: box[3] > view[3],
+  };
+}
+
+/**
+ * The box of a place the map shows a part of. Its tiles hold it only as far as they reach, so a side
+ * that runs out of view is set at least as far from the place's own point as the side across from it.
+ */
+export function wholeBox(
+  box: LngLatBounds,
+  view: LngLatBounds,
+  point: LngLat | null,
+  limit: LngLatBounds,
+): LngLatBounds {
+  let [west, south, , north] = box;
+  let east = eastOf(box);
+  const cut = cutSides(box, view);
+  if (point !== null) {
+    const [lng, lat] = point;
+    if (cut.west && !cut.east) west = Math.min(west, 2 * lng - east);
+    if (cut.east && !cut.west) east = Math.max(east, 2 * lng - box[0]);
+    if (cut.south && !cut.north) south = Math.min(south, 2 * lat - north);
+    if (cut.north && !cut.south) north = Math.max(north, 2 * lat - box[1]);
+  }
+  const inside: LngLatBounds = [
+    Math.max(west, limit[0]),
+    Math.max(south, limit[1]),
+    Math.min(east, eastOf(limit)),
+    Math.min(north, limit[3]),
+  ];
+  return inside[0] < inside[2] && inside[1] < inside[3] ? inside : box;
+}
+
+/**
+ * MAP-selection: the one move that shows what was chosen. A pin keeps the zoom. A district is fitted
+ * to its own box. One that already fills the view keeps the zoom, so nobody is taken further out than
+ * they stood; and one whose shape is not drawn is flown to, as close as its number says.
+ */
 export function selectionMove(input: {
   kind: 'place' | 'district';
+  /** The pin's point, or the point a number or a name stands on. */
   point: LngLat | null;
-  featureBounds: LngLatBounds | null;
+  /** The box round every drawn piece of the district; null when none is drawn. */
+  box: LngLatBounds | null;
   pressed: LngLat;
   view: LngLatBounds;
   zoom: number;
+  leastZoom: number | null;
+  /** The box the camera is held in. */
+  limit: LngLatBounds;
 }): SelectionMove {
-  if (input.kind === 'place') {
-    return { kind: 'fly', center: input.point ?? input.pressed, zoom: input.zoom };
+  const { point, box, pressed, view, zoom } = input;
+  if (input.kind === 'place') return { kind: 'fly', center: point ?? pressed, zoom };
+  if (box === null) {
+    return {
+      kind: 'fly',
+      center: point ?? pressed,
+      zoom: Math.min(Math.max(zoom, input.leastZoom ?? zoom), SELECT_MAX_ZOOM),
+    };
   }
-  if (input.featureBounds !== null && boundsInside(input.featureBounds, input.view)) {
-    return { kind: 'fit', bounds: input.featureBounds, maxZoom: SELECT_MAX_ZOOM };
-  }
-  return { kind: 'fly', center: input.pressed, zoom: input.zoom };
+  if (boundsInside(view, box)) return { kind: 'fly', center: pressed, zoom };
+  return {
+    kind: 'fit',
+    bounds: wholeBox(box, view, point, input.limit),
+    maxZoom: SELECT_MAX_ZOOM,
+  };
+}
+
+/** How far one point stands from another on a map at `zoom`, in points of the screen. */
+export function pointsBetween(from: LngLat, to: LngLat, zoom: number): { x: number; y: number } {
+  const metresPerPoint = WEB_MERCATOR_WORLD_M / (TILE_SIZE * 2 ** zoom);
+  const [fromX, fromY] = lngLatToMercator(from);
+  const [toX, toY] = lngLatToMercator(to);
+  return { x: (toX - fromX) / metresPerPoint, y: (fromY - toY) / metresPerPoint };
+}
+
+/** The zoom that fits `bounds` into what `padding` leaves of a map of `size`; null where it leaves nothing. */
+export function fittedZoom(
+  bounds: LngLatBounds,
+  size: { width: number; height: number },
+  padding: MapPadding,
+  maxZoom: number,
+): number | null {
+  const width = size.width - padding.left - padding.right;
+  const height = size.height - padding.top - padding.bottom;
+  const { x, y } = pointsBetween([bounds[0], bounds[3]], [eastOf(bounds), bounds[1]], 0);
+  if (width <= 0 || height <= 0 || x <= 0 || y <= 0) return null;
+  return Math.min(Math.log2(width / x), Math.log2(height / y), maxZoom);
+}
+
+/**
+ * MAP-selection: the zoom that shows what a chosen place holds, where the numbers in it begin a
+ * little closer than its own box is fitted at; null where the box is close enough, or far from it.
+ */
+export function numbersZoom(kind: string | null, fitted: number | null): number | null {
+  const from = kind === null ? undefined : NEXT_NUMBERS_ZOOM[kind];
+  if (from === undefined || fitted === null) return null;
+  return fitted < from && from - fitted <= NEXT_NUMBERS_REACH ? from : null;
 }

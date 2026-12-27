@@ -60,6 +60,11 @@ type Attribution = {
   /** Stops watching the control; called when it is removed. */
   release: () => void;
 };
+/**
+ * Focus that the keyboard moved: the selector of KEYBOARD_FOCUS in `@/ui/focus`. After a click and any
+ * key the browser alone calls a clicked canvas `:focus-visible`; the root's `data-focus` tells the two apart.
+ */
+const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
 const COMPACT_CLASS = 'maplibregl-compact';
 const SHOWN_CLASS = 'maplibregl-compact-show';
 
@@ -526,7 +531,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         canvas.addEventListener('focus', () => {
           latest.current.onFocusChange?.({
             focused: true,
-            keyboard: canvas.matches(':focus-visible'),
+            keyboard: canvas.matches(KEYBOARD_FOCUS),
           });
         });
         canvas.addEventListener('blur', () => {
@@ -570,7 +575,16 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
       });
 
+      const leaveHover = (): void => {
+        if (t.hoverKey === null) return;
+        t.hoverKey = null;
+        canvas.style.cursor = '';
+        latest.current.onHover?.(null);
+      };
+
       map.on('mousemove', (event: MapLibre.MapMouseEvent) => {
+        // Under a moving camera nothing is pointed at: the next move of the pointer after it is read.
+        if (map.isMoving()) return;
         const hit = hitOf(map, event, latest.current.interactiveLayerIds);
         const key = hoverKeyOf(hit.features);
         if (!hoverChanged(t.hoverKey, key)) return;
@@ -579,16 +593,13 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onHover?.(key === null ? null : hit);
       });
 
-      map.on('mouseout', () => {
-        if (t.hoverKey === null) return;
-        t.hoverKey = null;
-        canvas.style.cursor = '';
-        latest.current.onHover?.(null);
-      });
+      map.on('mouseout', leaveHover);
 
       // Another size of the map fires the start and the end of a move in one go, with nothing moving.
       map.on('movestart', () => {
-        if (map.isMoving()) latest.current.onMoveStart?.();
+        if (!map.isMoving()) return;
+        leaveHover();
+        latest.current.onMoveStart?.();
       });
 
       map.on('moveend', () => {

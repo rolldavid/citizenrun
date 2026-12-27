@@ -990,6 +990,37 @@ describe('the web map surface', () => {
     expect(hovers).toHaveLength(2);
   });
 
+  it('nothing is under the pointer while the camera moves', async () => {
+    const map = await load();
+    const said: string[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onHover: (hit) => {
+          said.push(String(hit?.features[0]?.id ?? 'none'));
+        },
+        onMoveStart: () => {
+          said.push('move');
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      { id: 3, layer: { id: 'cr-pins-hit' }, source: 'cr-places', properties: {}, geometry: null },
+    ];
+    const pointer = { point: { x: 1, y: 2 }, lngLat: { lng: -78, lat: 35 } };
+    fire(glMap, 'mousemove', pointer);
+    glMap.moving = true;
+    fire(glMap, 'movestart');
+    fire(glMap, 'mousemove', pointer);
+    expect(said).toEqual(['3', 'none', 'move']);
+    expect(glMap.canvas.style.cursor).toBe('');
+    // The first move of the pointer after it is read again.
+    glMap.moving = false;
+    fire(glMap, 'mousemove', pointer);
+    expect(said).toEqual(['3', 'none', 'move', '3']);
+  });
+
   it('the pointer leaving the map over a feature reports null once', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];
@@ -1042,7 +1073,11 @@ describe('the web map surface', () => {
     const onFocusChange = vi.fn();
     const { glMap } = await mount(map, surfaceProps({ onFocusChange }));
     Object.defineProperty(glMap.canvas, 'matches', {
-      value: (selector: string): boolean => selector === ':focus-visible',
+      // The browser's part alone: jsdom has no `:focus-visible` of its own, and the root's mark is read for real.
+      value: (selector: string): boolean => {
+        const root = selector.replace(/ :focus-visible$/, '');
+        return root !== selector && document.documentElement.matches(root);
+      },
     });
     act(() => {
       glMap.canvas.dispatchEvent(new FocusEvent('focus'));
@@ -1052,6 +1087,17 @@ describe('the web map surface', () => {
       glMap.canvas.dispatchEvent(new FocusEvent('blur'));
     });
     expect(onFocusChange).toHaveBeenLastCalledWith({ focused: false, keyboard: false });
+
+    // A click moved the focus last: the browser may still say `:focus-visible`, and the map draws no frame.
+    document.documentElement.dataset.focus = 'pointer';
+    try {
+      act(() => {
+        glMap.canvas.dispatchEvent(new FocusEvent('focus'));
+      });
+      expect(onFocusChange).toHaveBeenLastCalledWith({ focused: true, keyboard: false });
+    } finally {
+      delete document.documentElement.dataset.focus;
+    }
   });
 
   it('the end of a move reports the camera', async () => {

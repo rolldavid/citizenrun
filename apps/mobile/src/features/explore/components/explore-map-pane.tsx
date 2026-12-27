@@ -36,6 +36,8 @@ export type ExploreMapPaneProps = {
    * the map or under it. 'side': the wide map, with the place's panel over its left side.
    */
   sheet: 'over' | 'beside' | 'side';
+  /** How far the screen's own controls reach over the map from its top. Default 0. */
+  top?: number;
   /** The wide-map button's state; null where the map has no list beside it to hide. */
   wide: OfficeMapProps['wide'];
 };
@@ -53,6 +55,7 @@ export type ExploreSheetProps = {
 };
 
 const PANE: ViewStyle = { flex: 1, overflow: 'hidden' };
+const SHEET_ROOM: ViewStyle = { position: 'absolute', right: 0, bottom: 0, left: 0 };
 const NO_INSETS: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 // The wide map's place panel: over the map's left side, under the level control.
 const SIDE_PANEL: ViewStyle = {
@@ -62,8 +65,9 @@ const SIDE_PANEL: ViewStyle = {
   left: mapStyle.controlInset,
   width: size.mapPanel,
   maxWidth: '100%',
-  borderRadius: radius.card,
 };
+// The panel is as high as its rows. What is left under it is the map's, to press and to drag.
+const SIDE_CARD: ViewStyle = { flexShrink: 1, minHeight: 0, borderRadius: radius.card };
 // What the panel covers of the map: the camera and the key keep to the right of it.
 const SIDE_INSETS: MapPadding = { ...NO_INSETS, left: mapStyle.controlInset + size.mapPanel };
 
@@ -74,12 +78,14 @@ function SidePanel({ children }: { children: ReactNode }): JSX.Element {
   const reduced = useReducedMotion();
   const fade = useFade(shown || reduced);
   return (
-    <Animated.View
-      style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay'), fade]}
-      testID={EXPLORE_TEST_IDS.mapSidePanel}
-    >
-      {children}
-    </Animated.View>
+    <View style={SIDE_PANEL} pointerEvents="box-none">
+      <Animated.View
+        style={[SIDE_CARD, elevationStyle(theme.name, 'overlay'), fade]}
+        testID={EXPLORE_TEST_IDS.mapSidePanel}
+      >
+        {children}
+      </Animated.View>
+    </View>
   );
 }
 
@@ -105,9 +111,22 @@ export function ExploreSheet({
   if (parts === null) {
     return null;
   }
+  const shown = presentSheet(sheet, { issueId }, t, ctx, focusHeading);
+  // Until the list answers, the place's number is the one that was pressed on the map.
+  const told = sheet.listCount ?? null;
+  const place =
+    shown.place !== null && shown.place.countLabel === null && told !== null
+      ? { ...shown.place, countLabel: t('explore:map.placeCount', { count: told }) }
+      : shown.place;
+  const back = sheet.back ?? null;
   return (
     <parts.MapSheet
-      {...presentSheet(sheet, { issueId }, t, ctx, focusHeading)}
+      {...shown}
+      place={place}
+      {...(back === null
+        ? {}
+        : { closeLabel: back, backName: t('explore:map.backTo', { place: back }) })}
+      {...(sheet.onDismiss === undefined ? {} : { onDismiss: sheet.onDismiss })}
       testID={EXPLORE_TEST_IDS.mapSheet}
       {...(initialDetent === undefined ? {} : { initialDetent })}
       {...(onCoveredHeightChange === undefined ? {} : { onCoveredHeightChange })}
@@ -127,15 +146,22 @@ export function ExploreMapPane({
   stale,
   ctx,
   sheet,
+  top = 0,
   wide,
 }: ExploreMapPaneProps): JSX.Element {
   const over = sheet === 'over';
   const side = sheet === 'side' && map.sheet !== null;
   /** What the sheet last said it covers; 0 while there is none. */
   const [coveredHeight, setCoveredHeight] = useState(0);
+  const [height, setHeight] = useState(0);
+  // A sheet opens to half of its box. The camera is given that room with the press, not once the
+  // sheet has come to rest, so it flies once.
+  const room = Math.max(0, height - top);
+  const covered =
+    over && map.sheet !== null && coveredHeight === 0 ? room - Math.round(room / 2) : coveredHeight;
   const insets = useMemo<MapPadding>(
-    () => (over ? { ...NO_INSETS, bottom: coveredHeight } : side ? SIDE_INSETS : NO_INSETS),
-    [over, side, coveredHeight],
+    () => (over ? { ...NO_INSETS, top, bottom: covered } : side ? SIDE_INSETS : NO_INSETS),
+    [over, side, top, covered],
   );
   // The sheet's code is asked for as soon as the map is shown, so a first selection finds it.
   useGestureParts(true);
@@ -147,7 +173,12 @@ export function ExploreMapPane({
   // it did not arrive, the notice that asks for it again.
   const { parts, failed, retry } = useExploreMapLoad(mounts);
   return (
-    <View style={PANE}>
+    <View
+      style={PANE}
+      onLayout={(event) => {
+        setHeight(event.nativeEvent.layout.height);
+      }}
+    >
       {props !== null && mounts && parts !== null ? (
         <parts.OfficeMap
           {...props}
@@ -165,12 +196,15 @@ export function ExploreMapPane({
         />
       )}
       {over && map.sheet !== null ? (
-        <ExploreSheet
-          sheet={map.sheet}
-          issueId={mapIssueOf(map, selectedIssueId)}
-          ctx={ctx}
-          onCoveredHeightChange={setCoveredHeight}
-        />
+        // At its highest the sheet stands below the screen's controls.
+        <View style={[SHEET_ROOM, { top }]} pointerEvents="box-none">
+          <ExploreSheet
+            sheet={map.sheet}
+            issueId={mapIssueOf(map, selectedIssueId)}
+            ctx={ctx}
+            onCoveredHeightChange={setCoveredHeight}
+          />
+        </View>
       ) : null}
       {side && map.sheet !== null ? (
         <SidePanel>

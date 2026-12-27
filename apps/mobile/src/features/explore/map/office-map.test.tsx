@@ -31,6 +31,7 @@ import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
 import { OfficeMap } from './office-map';
 import type { MapSelection, OfficeMapHandle, OfficeMapProps } from './office-map.types';
+import { resetPlaceHint } from './place-hint-session';
 
 // The navigation module reads the router's focus effect; the components read its link and focus.
 vi.mock('expo-router', async () => {
@@ -79,12 +80,29 @@ function pin(id: number, lng: number): MapFeature {
 }
 
 const BUBBLE: MapFeature = {
-  layerId: 'cr-bubbles-hit',
+  layerId: 'cr-numbers',
   sourceId: 'cr-offices',
   id: 9001,
   properties: { cluster: true, count: 40, expand_zoom: 9 },
   point: [-80.2, 35.4],
   bounds: null,
+};
+
+/** A number of the newer tiles: a state's own total, with the place it stands for. */
+const NUMBER: MapFeature = {
+  ...BUBBLE,
+  id: 9002,
+  properties: {
+    cluster: true,
+    count: 1200,
+    places: 30,
+    expand_zoom: 5,
+    district_id: 'd_fixture_state_11',
+    name: 'Fixture State',
+    level: 'state',
+    kind: 'state',
+  },
+  point: [-82.7, 40.3],
 };
 
 function district(id: number, name: string): MapFeature {
@@ -229,6 +247,7 @@ function surfaceCamera([width, height]: readonly [number, number]): MapCamera {
 
 beforeEach(() => {
   resetRouterMock();
+  resetPlaceHint();
 });
 
 describe('OfficeMap', () => {
@@ -386,6 +405,120 @@ describe('OfficeMap', () => {
     expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
+  describe('a press on a number that names its place', () => {
+    /** Pieces of the state's shape, as the tiles cut it. */
+    const piece = (bounds: LngLatBounds, id = 11): MapFeature => ({
+      layerId: 'cr-state-fill',
+      sourceId: 'cr-districts-state',
+      id,
+      properties: { district_id: `d_fixture_state_${String(id)}`, name: 'Fixture State', n: 4 },
+      point: null,
+      bounds,
+    });
+
+    it('chooses the place at once with its name and number, and flies once to its own box', async () => {
+      const onSelectionChange = vi.fn();
+      draw({ onSelectionChange });
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 4, bounds: [-110, 25, -70, 50] });
+      mapFake.scriptFeatures([
+        piece([-84, 38, -82, 42]),
+        piece([-82, 38.5, -80.5, 41.5]),
+        piece([-88, 38, -85, 42], 12),
+      ]);
+      const read = callsOf('getCamera').length;
+      act(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-82.71, 40.29]));
+        // In the same turn: nothing has been read of the map yet.
+        expect(onSelectionChange).toHaveBeenCalledWith(
+          {
+            kind: 'district',
+            districtId: 'd_fixture_state_11',
+            tileId: null,
+            level: 'state',
+            districtKind: 'state',
+            name: 'Fixture State',
+            officeCount: 1200,
+            listCount: 1200,
+            outline: null,
+          },
+          'press',
+        );
+        expect(callsOf('getCamera')).toHaveLength(read);
+      });
+      await settle(() => undefined);
+      expect(callsOf('flyTo')).toEqual([]);
+      const fits = callsOf('fitBounds');
+      expect(fits).toHaveLength(1);
+      expect(fits[0]?.bounds).toEqual([-84, 38, -80.5, 42]);
+      // From the country to one state is a flight, not a nudge.
+      expect(fits[0]?.opts.durationMs).toBe(1200);
+      expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives the camera the room its sheet takes with the same press', async () => {
+      function Page(): JSX.Element {
+        const [selection, setSelection] = useState<MapSelection | null>(null);
+        const covered = selection === null ? 0 : 400;
+        return (
+          <OfficeMap
+            {...officeMapProps({
+              selection,
+              onSelectionChange: setSelection,
+              insets: { top: 0, right: 0, bottom: covered, left: 0 },
+            })}
+          />
+        );
+      }
+      setViewport(PHONE[0], PHONE[1]);
+      const view = renderWithProviders(<Page />);
+      layOut(view.container, PHONE);
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 4, bounds: [-110, 25, -70, 50] });
+      mapFake.scriptFeatures([piece([-84, 38, -80.5, 42])]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-82.71, 40.29]));
+      });
+      const moves = [...callsOf('fitBounds'), ...callsOf('flyTo')];
+      expect(moves).toHaveLength(1);
+      expect(moves[0]?.opts.padding.bottom).toBeGreaterThan(400);
+      // Its own number is not said twice, and its name stands where the number was.
+      expect(
+        JSON.stringify(lastProps().layers.find(({ id }) => id === 'cr-numbers')?.filter),
+      ).toContain('d_fixture_state_11');
+      const label = lastProps().geojson['cr-overlay']?.features[0];
+      expect(label?.geometry).toEqual({ type: 'Point', coordinates: [-82.7, 40.3] });
+    });
+
+    it('shows the numbers in it, where they begin a little closer than its box', async () => {
+      draw();
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 3, bounds: [-130, 15, -50, 60] });
+      // At this width its box is fitted at 4.7, and what it holds has its numbers from 5.
+      mapFake.scriptFeatures([piece([-104, 27, -94, 34])]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-99, 31]));
+      });
+      expect(callsOf('fitBounds')).toEqual([]);
+      const [fly] = callsOf('flyTo');
+      expect(fly?.target.zoom).toBe(5);
+      expect(fly?.target.center[0]).toBeCloseTo(-99, 6);
+    });
+
+    it('flies to its point, as close as the number says, where its shape is not drawn', async () => {
+      draw();
+      ready();
+      mapFake.scriptCamera({ center: [-90, 38], zoom: 4, bounds: [-110, 25, -70, 50] });
+      mapFake.scriptFeatures([]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-82.71, 40.29]));
+      });
+      expect(callsOf('flyTo').map((call) => call.target)).toEqual([
+        { center: [-82.7, 40.3], zoom: 5 },
+      ]);
+    });
+  });
+
   it('a press on nothing clears', async () => {
     const onSelectionChange = vi.fn();
     const drawn = draw({ onSelectionChange });
@@ -416,7 +549,10 @@ describe('OfficeMap', () => {
     expect(fit?.opts.maxZoom).toBe(14);
     expect(fit?.opts.durationMs).toBe(240);
     expect(onSelectionChange).toHaveBeenCalledWith(DISTRICT, 'press');
-    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual(['cr-federal-fill']);
+    // Read once: the pieces of its shape, and its neighbours.
+    expect(callsOf('queryRenderedFeatures').map((query) => query.layerIds)).toEqual([
+      ['cr-federal-fill', 'cr-federal-line'],
+    ]);
 
     drawn.redraw({ selection: DISTRICT });
     const label = lastProps().geojson['cr-overlay']?.features.find(
@@ -475,7 +611,7 @@ describe('OfficeMap', () => {
     act(() => {
       mapFake.emitKeyCommand('clear');
     });
-    expect(onSelectionChange).toHaveBeenCalledWith(null, 'clear');
+    expect(onSelectionChange).toHaveBeenCalledWith(null, 'key');
   });
 
   it('hover and highlight', () => {
@@ -580,6 +716,51 @@ describe('OfficeMap', () => {
     }
   });
 
+  it('the tooltip of a number keeps clear of it, and goes with a press and with a moving camera', async () => {
+    vi.useFakeTimers();
+    try {
+      draw();
+      mapFake.scriptCamera({ ...CAMERA, center: [-82.7, 40.3], zoom: 4 });
+      ready();
+      act(() => {
+        mapFake.emitCameraIdle({ ...CAMERA, center: [-82.7, 40.3], zoom: 4 });
+      });
+      const point = (): void => {
+        act(() => {
+          mapFake.emitHover(hitOn([NUMBER], [-82.7, 40.3]));
+          vi.advanceTimersByTime(500);
+        });
+      };
+      const tooltip = (): HTMLElement | null => screen.queryByTestId('explore.map-tooltip');
+      point();
+      expect(tooltip()?.textContent).toBe('State · Fixture State, 1,200 offices');
+      // The pointer stands on its middle, at 120 and 300: a disc of 17 with its ring, then a gap.
+      expect(tooltip()?.style.left).toBe('146.5px');
+      expect(tooltip()?.style.top).toBe('326.5px');
+
+      act(() => {
+        mapFake.emitMoveStart();
+      });
+      expect(tooltip()).toBeNull();
+
+      point();
+      expect(tooltip()).not.toBeNull();
+      act(() => {
+        mapFake.emitPress(hitOn([NUMBER], [-82.7, 40.3]));
+      });
+      expect(tooltip()).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(tooltip()).toBeNull();
+      await act(async () => {
+        await Promise.resolve();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a pin under the pointer is named by its office, and several by their count', () => {
     vi.useFakeTimers();
     try {
@@ -664,7 +845,7 @@ describe('OfficeMap', () => {
     });
     expect(line()).toBe('Zoom in to see city and town borders.');
     // The pins and the bubbles are of the level already.
-    const pins = lastProps().layers.find((layer) => layer.id === 'cr-bubbles-hit');
+    const pins = lastProps().layers.find((layer) => layer.id === 'cr-numbers');
     expect(JSON.stringify(pins?.filter)).toContain('l:l');
     // One line stands there, never two, and nothing interrupts.
     expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
@@ -719,7 +900,7 @@ describe('OfficeMap', () => {
     });
     expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual([
       'cr-pins-hit',
-      'cr-bubbles-hit',
+      'cr-numbers',
       'cr-special-fill',
     ]);
     expect(empty()?.textContent).toContain('We have no special district offices in this view yet.');
@@ -1128,7 +1309,7 @@ describe('OfficeMap', () => {
     expect(lastProps().interactiveLayerIds).toEqual(interactiveLayerIds('state'));
     // The district is still drawn as selected, from its own level's tiles.
     const selected = lastProps().layers.find((layer) => layer.id === 'cr-federal-sel-line');
-    expect(selected?.filter).toEqual(['==', ['id'], 7]);
+    expect(selected?.filter).toEqual(['==', ['get', 'district_id'], 'd_fixture_district_7']);
   });
 
   it('keeps a selection that arrives with its level', () => {
@@ -1211,7 +1392,7 @@ describe('OfficeMap', () => {
 
     drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(JSON.stringify(layer('cr-pins-hit').filter)).toContain('c:l2112.1');
-    expect(JSON.stringify(layer('cr-bubbles-0-disc').filter)).toContain('c:l2112.1');
+    expect(JSON.stringify(layer('cr-numbers').filter)).toContain('c:l2112.1');
     expect(Array.isArray(layer('cr-local-fill').paint['fill-opacity'])).toBe(true);
     // Nothing is recolored: the fill is the level's own.
     expect(layer('cr-local-fill').paint['fill-color']).toEqual(fill);
@@ -1265,8 +1446,9 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
       'The map does not use the Next vote filter yet. The list does.',
     );
-    // With a place chosen it stands alone in the corner.
-    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open, selection: DISTRICT });
+    // Beside a list, with a place chosen, it stands alone in the corner.
+    const wide = { on: false, onToggle: vi.fn() };
+    drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open, selection: DISTRICT, wide });
     expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
     expect(screen.getByTestId('explore.map-open-note')).toBeTruthy();
     // The first tiles that tell end it.
@@ -1508,7 +1690,10 @@ describe('OfficeMap', () => {
       'press',
     );
     // Its neighbours are the places of its own size.
-    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual(['cr-local-fill']);
+    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual([
+      'cr-local-fill',
+      'cr-local-line',
+    ]);
     drawn.redraw({ highlight: { tileId: 21, level: 'special' } });
     expect(callsOf('setFeatureState').at(-1)?.target).toEqual({
       sourceId: 'cr-districts-special',
@@ -1578,6 +1763,107 @@ describe('OfficeMap', () => {
     expect(prompt()).toBeUndefined();
     drawn.redraw({ filter: levelFilter('federal'), selection: null });
     expect(prompt()).toBeUndefined();
+  });
+
+  it('makes room on a phone for the place that is chosen: the notes go, and the controls keep under the screen’s own', () => {
+    const drawn = draw({ myIssuesSet: true, insets: { top: 104, right: 0, bottom: 0, left: 0 } });
+    ready();
+    expect(screen.queryByTestId('explore.map-notes')).not.toBeNull();
+    const row = screen.getByTestId('explore.level').closest<HTMLElement>('[style*="top: 116px"]');
+    expect(row).not.toBeNull();
+    drawn.redraw({ myIssuesSet: true, selection: DISTRICT });
+    expect(screen.queryByTestId('explore.map-notes')).toBeNull();
+    // Beside a list the notes stand clear of the place: they stay.
+    drawn.redraw({
+      myIssuesSet: true,
+      selection: DISTRICT,
+      wide: { on: false, onToggle: vi.fn() },
+    });
+    expect(screen.queryByTestId('explore.map-notes')).not.toBeNull();
+  });
+
+  it('goes back to a view exactly, and the choice it came from does not take the camera again', async () => {
+    const drawn = draw(FEDERAL);
+    ready();
+    mapFake.scriptCamera(CAMERA);
+    await settle(() => {
+      mapFake.emitPress(hitOn([district(7, 'Fixture District 7')], [-80.1, 35.3]));
+    });
+    expect(callsOf('fitBounds')).toHaveLength(1);
+    const view = {
+      bounds: [-100, 25, -70, 45] as LngLatBounds,
+      zoom: 4.2,
+      area: 'lower48' as const,
+    };
+    await settle(() => {
+      drawn.redraw({ ...FEDERAL, cameraRequest: { seq: 1, kind: 'view', view } });
+    });
+    await settle(() => {
+      drawn.redraw({ ...FEDERAL, cameraRequest: null });
+    });
+    const fits = callsOf('fitBounds');
+    expect(fits).toHaveLength(2);
+    expect(fits[1]?.bounds).toEqual(view.bounds);
+    expect(fits[1]?.opts).toEqual({
+      durationMs: 1200,
+      maxZoom: 16,
+      padding: { top: 0, right: 0, bottom: 0, left: 0 },
+    });
+  });
+
+  it('opens the place that was searched for, once the map is there', async () => {
+    const onSelectionChange = vi.fn();
+    const drawn = draw({ onSelectionChange });
+    ready();
+    mapFake.scriptCamera(CAMERA);
+    const town = (id: number, kind: string, layerId: string): MapFeature => ({
+      ...district(id, `Fixture ${kind}`),
+      layerId,
+      properties: { district_id: `d_fixture_${kind}`, name: `Fixture ${kind}`, kind, n: 2 },
+    });
+    mapFake.scriptFeatures([town(4, 'city', 'cr-local-fill'), town(5, 'county', 'cr-county-fill')]);
+    const search = (seq: number, choose: 'county' | 'smallest' | 'township'): Promise<void> =>
+      settle(() => {
+        drawn.redraw({
+          onSelectionChange,
+          cameraRequest: { seq, kind: 'point', point: [-80, 35.5], zoom: 10, choose },
+        });
+      });
+    const arrive = (): Promise<void> =>
+      settle(() => {
+        mapFake.emitCameraIdle(CAMERA);
+        mapFake.emitSettled();
+      });
+    await search(1, 'county');
+    // The tiles of the view it leaves can settle first: they are not the place's.
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    await arrive();
+    expect(onSelectionChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ districtId: 'd_fixture_county', name: 'Fixture county' }),
+      'press',
+    );
+    await search(2, 'smallest');
+    await arrive();
+    expect(onSelectionChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ districtId: 'd_fixture_city' }),
+      'press',
+    );
+    // None of that kind is drawn there: the map shows the point and opens nothing in its place.
+    onSelectionChange.mockClear();
+    await search(3, 'township');
+    await arrive();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    // A person who moves the map on their way has gone somewhere else.
+    await search(4, 'county');
+    await settle(() => {
+      mapFake.emitCameraIdle(CAMERA);
+      mapFake.emitMoveStart();
+      mapFake.emitSettled();
+    });
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   it('an Escape that clears the place closes nothing else, and one with no place goes on to the page', () => {
@@ -1842,7 +2128,7 @@ describe('OfficeMap, the first open', () => {
     expect(layerOf('cr-places-local-line').layout['visibility']).toBe('visible');
     expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(0);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
-    expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(0);
+    expect(layerOf('cr-numbers').paint['icon-opacity']).toBe(0);
     expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
     expect(lastProps().layerIds).toEqual(dataLayerIds(true));
     expect(callsOf('fitBounds')).toEqual([]);
@@ -1888,7 +2174,7 @@ describe('OfficeMap, the first open', () => {
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
       pass(1);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
-      expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(1);
+      expect(layerOf('cr-numbers').paint['icon-opacity']).toBe(1);
     });
   });
 

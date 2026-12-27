@@ -20,10 +20,13 @@ import {
   decideCameraRequest,
   isSameView,
   durationOf,
+  fittedZoom,
+  pointsBetween,
   regionAtOpen,
   regionMaxBounds,
   selectionMove,
   unionBounds,
+  wholeBox,
 } from './camera';
 import { MIN_ZOOM } from './map-constants';
 
@@ -196,37 +199,104 @@ describe('decideCameraRequest', () => {
 });
 
 describe('selectionMove', () => {
-  const view: LngLatBounds = [-80, 35, -78, 36.5];
-  const pressed: LngLat = [-78.9, 35.9];
+  const limit: LngLatBounds = [-130, 20, -60, 55];
+  const base = {
+    kind: 'district' as const,
+    point: null,
+    box: null,
+    pressed: [-78.9, 35.9] as LngLat,
+    view: [-80, 35, -78, 36.5] as LngLatBounds,
+    zoom: 9,
+    leastZoom: null,
+    limit,
+  };
 
-  it('selection moves', () => {
-    expect(
-      selectionMove({ kind: 'place', point: RALEIGH, featureBounds: null, pressed, view, zoom: 9 }),
-    ).toEqual({ kind: 'fly', center: RALEIGH, zoom: 9 });
+  it('a pin keeps the zoom, and a district in view is fitted to its own box', () => {
+    expect(selectionMove({ ...base, kind: 'place', point: RALEIGH })).toEqual({
+      kind: 'fly',
+      center: RALEIGH,
+      zoom: 9,
+    });
     const inside: LngLatBounds = [-79, 35.5, -78.5, 36];
+    expect(selectionMove({ ...base, box: inside })).toEqual({
+      kind: 'fit',
+      bounds: inside,
+      maxZoom: 14,
+    });
+  });
+
+  it('a district that fills the view keeps the zoom', () => {
+    expect(selectionMove({ ...base, box: [-82, 34, -76, 37] })).toEqual({
+      kind: 'fly',
+      center: base.pressed,
+      zoom: 9,
+    });
+  });
+
+  it('one that runs out of view is fitted whole, as far as its own point tells', () => {
+    const cut: LngLatBounds = [-80.2, 35.5, -79.5, 36];
+    // Its point stands 0.4 from its east side, so its west side stands no nearer than that.
+    expect(selectionMove({ ...base, box: cut, point: [-79.9, 35.7] })).toEqual({
+      kind: 'fit',
+      bounds: [expect.closeTo(-80.3, 10), 35.5, -79.5, 36],
+      maxZoom: 14,
+    });
+    // With no point of its own what is drawn is all there is to go by.
+    expect(selectionMove({ ...base, box: cut })).toMatchObject({ bounds: cut });
+  });
+
+  it('one that is not drawn is flown to, as close as its number says', () => {
+    expect(selectionMove({ ...base, point: RALEIGH, leastZoom: 13 })).toEqual({
+      kind: 'fly',
+      center: RALEIGH,
+      zoom: 13,
+    });
+    expect(selectionMove({ ...base, leastZoom: 5 })).toEqual({
+      kind: 'fly',
+      center: base.pressed,
+      zoom: 9,
+    });
+  });
+});
+
+describe('wholeBox', () => {
+  const view: LngLatBounds = [-80, 35, -78, 36.5];
+
+  it('leaves a box that is in view, and one cut on both sides, as they are', () => {
+    const limit: LngLatBounds = [-130, 20, -60, 55];
+    const inside: LngLatBounds = [-79, 35.5, -78.5, 36];
+    expect(wholeBox(inside, view, [-78.6, 35.9], limit)).toEqual(inside);
+    const across: LngLatBounds = [-81, 35.5, -77, 36];
+    expect(wholeBox(across, view, [-78, 35.9], limit)).toEqual(across);
+  });
+
+  it('completes the north and the south, and never leaves the box the camera is held in', () => {
+    const northern: LngLatBounds = [-79, 36, -78.5, 36.6];
+    const whole = wholeBox(northern, view, [-78.7, 36.5], [-130, 20, -60, 36.8]);
+    expect(whole).toEqual([-79, 36, -78.5, 36.8]);
+    const southern: LngLatBounds = [-79, 34.9, -78.5, 35.6];
+    const down = wholeBox(southern, view, [-78.7, 35.1], [-130, 20, -60, 55]);
+    expect(down[1]).toBeCloseTo(34.6, 10);
+  });
+});
+
+describe('fittedZoom and pointsBetween', () => {
+  it('measures on the screen what stands between two points', () => {
+    const world = 512 * 2 ** 3;
+    expect(pointsBetween([0, 0], [90, 0], 3).x).toBeCloseTo(world / 4, 6);
+    expect(pointsBetween([0, 0], [0, 10], 3).y).toBeLessThan(0);
+  });
+
+  it('gives the zoom that fits a box into what the controls leave', () => {
+    const none = { top: 0, right: 0, bottom: 0, left: 0 };
+    // A quarter of the world across 512 points: two levels closer than the world across them.
+    const quarter: LngLatBounds = [0, -1, 90, 1];
+    expect(fittedZoom(quarter, { width: 512, height: 512 }, none, 14)).toBeCloseTo(2, 10);
     expect(
-      selectionMove({
-        kind: 'district',
-        point: null,
-        featureBounds: inside,
-        pressed,
-        view,
-        zoom: 9,
-      }),
-    ).toEqual({ kind: 'fit', bounds: inside, maxZoom: 14 });
-    expect(
-      selectionMove({
-        kind: 'district',
-        point: null,
-        featureBounds: [-82, 34, -76, 37],
-        pressed,
-        view,
-        zoom: 9,
-      }),
-    ).toEqual({ kind: 'fly', center: pressed, zoom: 9 });
-    expect(
-      selectionMove({ kind: 'district', point: null, featureBounds: null, pressed, view, zoom: 9 }),
-    ).toEqual({ kind: 'fly', center: pressed, zoom: 9 });
+      fittedZoom(quarter, { width: 768, height: 512 }, { ...none, left: 256 }, 14),
+    ).toBeCloseTo(2, 10);
+    expect(fittedZoom(quarter, { width: 512, height: 512 }, none, 1)).toBe(1);
+    expect(fittedZoom(quarter, { width: 512, height: 512 }, { ...none, top: 512 }, 14)).toBeNull();
   });
 });
 

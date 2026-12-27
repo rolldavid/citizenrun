@@ -97,9 +97,16 @@ export type MapPlaceProps = {
   onSwipePlace?: (direction: 'next' | 'previous') => void;
   /** The office under the pointer or holding focus; null when it leaves. */
   onHoverOffice?: (id: string | null) => void;
-  /** The visible action that returns to the whole map. */
+  /** The visible action that leaves the place: the words of the button. */
   closeLabel: string;
+  /**
+   * Set when leaving this place goes back to a larger one, which then stands in this same panel:
+   * the button's accessible name, with a back arrow in place of the close mark.
+   */
+  backName?: string | null;
   onClose: () => void;
+  /** The sheet was dragged away. Default: as `onClose`. */
+  onDismiss?: () => void;
   testID: string;
 };
 type Office = MapPlaceProps['offices'][number];
@@ -108,14 +115,11 @@ type Office = MapPlaceProps['offices'][number];
 const LOADING_ROWS = [0, 1, 2] as const;
 
 export const FILL: ViewStyle = { flex: 1 };
-const HEADER: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  paddingVertical: space.x3,
-};
+const HEADER: ViewStyle = { gap: space.x1, paddingVertical: space.x3 };
+const HEAD_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 // The icon that closes the panel stands level with the place's name, its drawing on the panel's edge.
 const CLOSE_ICON: ViewStyle = { alignSelf: 'flex-start', marginRight: -space.x2 };
-const TITLE: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
+const TITLE: ViewStyle = { flex: 1, minWidth: 0 };
 
 const CLOSE: ViewStyle = { marginLeft: space.x2 };
 const ROW: ViewStyle = {
@@ -157,11 +161,18 @@ const GROUP_MORE: ViewStyle = {
   paddingBottom: space.x2,
 };
 const CAUTION: ViewStyle = { paddingVertical: space.x3 };
-const PANEL: ViewStyle = { flex: 1, borderRadius: radius.card, overflow: 'hidden' };
+// As high as what it holds, and no higher than its box: the rows scroll from there.
+const PANEL: ViewStyle = {
+  flexShrink: 1,
+  minHeight: 0,
+  borderRadius: radius.card,
+  overflow: 'hidden',
+};
+const ROWS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
 
 type HeaderProps = Pick<
   MapPlaceProps,
-  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel' | 'focusHeading'
+  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel' | 'backName' | 'focusHeading'
 > & {
   gutter: number;
   /** The place's count is on its way. */
@@ -175,6 +186,7 @@ export function Header({
   testID,
   gutter,
   closeLabel,
+  backName = null,
   onClose,
   focusHeading = false,
   counting,
@@ -205,50 +217,54 @@ export function Header({
         };
   return (
     <View style={[HEADER, { paddingHorizontal: gutter }]} testID={`${testID}-header`} {...actions}>
-      <View style={TITLE}>
-        {place === null ? (
-          <Skeleton shape="line" />
-        ) : (
-          <Text
-            ref={heading}
-            role="heading"
-            heading={2}
-            numberOfLines={2}
-            focusTarget={focusHeading}
-            testID={`${testID}-title`}
-          >
-            {place.title}
-          </Text>
-        )}
-        {place === null ? null : place.countLabel === null ? (
-          counting ? (
+      <View style={HEAD_ROW}>
+        <View style={TITLE}>
+          {place === null ? (
             <Skeleton shape="line" />
-          ) : null
-        ) : (
-          <Text role="caption" tone="secondary" tabular={true}>
-            {place.countLabel}
-          </Text>
-        )}
+          ) : (
+            <Text
+              ref={heading}
+              role="heading"
+              heading={2}
+              numberOfLines={2}
+              focusTarget={focusHeading}
+              testID={`${testID}-title`}
+            >
+              {place.title}
+            </Text>
+          )}
+        </View>
+        <View style={focusHeading ? [CLOSE, CLOSE_ICON] : CLOSE}>
+          {focusHeading ? (
+            <IconButton
+              icon={backName === null ? 'close' : 'back'}
+              label={backName ?? closeLabel}
+              onPress={onClose}
+              testID={`${testID}-close`}
+            />
+          ) : (
+            <Button
+              icon={backName === null ? 'close' : 'back'}
+              size="sm"
+              variant="quiet"
+              label={closeLabel}
+              {...(backName === null ? {} : { accessibilityLabel: backName })}
+              onPress={onClose}
+              testID={`${testID}-close`}
+            />
+          )}
+        </View>
       </View>
-      <View style={focusHeading ? [CLOSE, CLOSE_ICON] : CLOSE}>
-        {focusHeading ? (
-          <IconButton
-            icon="close"
-            label={closeLabel}
-            onPress={onClose}
-            testID={`${testID}-close`}
-          />
-        ) : (
-          <Button
-            icon="close"
-            size="sm"
-            variant="quiet"
-            label={closeLabel}
-            onPress={onClose}
-            testID={`${testID}-close`}
-          />
-        )}
-      </View>
+      {/* The count has the whole width: beside the button its sentence would break before its last word. */}
+      {place === null ? null : place.countLabel === null ? (
+        counting ? (
+          <Skeleton shape="line" />
+        ) : null
+      ) : (
+        <Text role="caption" tone="secondary" tabular={true}>
+          {place.countLabel}
+        </Text>
+      )}
     </View>
   );
 }
@@ -483,8 +499,8 @@ type ContentProps = Pick<
 > & {
   onHoverOffice: MapPlaceProps['onHoverOffice'];
   gutter: number;
-  /** The caution after the last row; null where it stands under the scrolled rows. */
-  caution: string | null;
+  /** The caution after the last row. */
+  caution: string;
   /** The height of the first thing under the header, which the peek shows. */
   onFirstHeight?: (height: number) => void;
 };
@@ -537,7 +553,7 @@ export function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | nul
   return focused;
 }
 
-/** Who to confirm with, at the foot of the place's offices. */
+/** Who to confirm with, after the last of the place's offices. */
 function Caution({ text, gutter }: { text: string; gutter: number }): JSX.Element {
   return (
     <View style={[CAUTION, { paddingHorizontal: gutter }]}>
@@ -614,7 +630,7 @@ export function Content({
   return (
     <>
       {list}
-      {caution === null ? null : <Caution text={caution} gutter={gutter} />}
+      {status === 'loading' ? null : <Caution text={caution} gutter={gutter} />}
     </>
   );
 }
@@ -639,8 +655,8 @@ export function dismissal(
 /**
  * C-MapPlacePanel: the offices of the place chosen on the map, as a card with no drag. On a desktop
  * it stands beside the map in the results column, or over the side of the wide map. Its head names
- * the place, its rows scroll under it, and its foot says who to confirm with. A state, a county, a
- * city or a township lists its offices in one group for each level of government.
+ * the place, its rows scroll under it, and after the last one it says who to confirm with. A state, a
+ * county, a city or a township lists its offices in one group for each level of government.
  */
 export function MapPlacePanel({
   place,
@@ -654,6 +670,7 @@ export function MapPlacePanel({
   onSwipePlace,
   onHoverOffice,
   closeLabel,
+  backName = null,
   onClose,
   testID,
 }: MapPlaceProps): JSX.Element {
@@ -678,6 +695,7 @@ export function MapPlacePanel({
         gutter={space.cardPadding}
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
         closeLabel={closeLabel}
+        backName={backName}
         onClose={onClose}
         {...(focusHeading === undefined ? {} : { focusHeading })}
       />
@@ -686,8 +704,8 @@ export function MapPlacePanel({
         ref={scrollRef}
         style={
           scrollFocused
-            ? [FILL, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
-            : FILL
+            ? [ROWS, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
+            : ROWS
         }
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}
@@ -698,15 +716,12 @@ export function MapPlacePanel({
           status={status}
           emptyText={emptyText}
           retry={retry}
-          caution={null}
+          caution={caution}
           onHoverOffice={onHoverOffice}
           testID={testID}
           gutter={space.cardPadding}
         />
       </ScrollView>
-      {/* The foot stays in view while the rows scroll. */}
-      <Rule variant="soft" />
-      <Caution text={caution} gutter={space.cardPadding} />
     </View>
   );
 }

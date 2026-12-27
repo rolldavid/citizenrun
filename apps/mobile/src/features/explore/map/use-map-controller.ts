@@ -76,6 +76,7 @@ export type HoverTarget =
     }
   // level: null where its offices are of more than one
   | { kind: 'place'; title: string | null; count: number; level: MapLevel | null }
+  // A number that names no place: a cell of an older tile version.
   | { kind: 'bubble'; count: number };
 
 export type ControllerInput = {
@@ -96,7 +97,8 @@ export type ControllerSnapshot = {
   layerState: MapLayerState;
   overlay: MapFeatureCollection; // MAP-layers: the cr-overlay features
   surfaceKey: 'motion' | 'reduced';
-  tooltip: { target: HoverTarget; point: ScreenPoint } | null;
+  /** `clear`: how far the tooltip keeps from the point, so it never stands on the number it is about. */
+  tooltip: { target: HoverTarget; point: ScreenPoint; clear: number } | null;
   firstOpen: { phase: FirstOpenPhase; jumpOnReady: boolean }; // MAP-first-open-sequence
 };
 
@@ -114,7 +116,7 @@ export type MapControllerCore = {
   getSnapshot(): ControllerSnapshot; // the same object until something changes
   subscribe(listener: () => void): () => void;
   cameraIdle(viewport: MapViewport, report: (viewport: MapViewport) => void): void;
-  hover(target: HoverTarget | null, point: ScreenPoint | null): void;
+  hover(target: HoverTarget | null, point: ScreenPoint | null, clear?: number): void;
   // MAP-first-open-sequence: what the surface did, as FirstOpenControls words it.
   flightStarted(start: MapCamera): void;
   otherMove(): void;
@@ -246,7 +248,7 @@ function selectedDistrictOf(selection: MapSelection | null): MapLayerState['sele
   if (selection?.kind !== 'district' || selection.outline !== null) return null;
   return {
     source: selection.districtKind === 'precinct' ? 'precinct' : selection.level,
-    tileId: selection.tileId,
+    districtId: selection.districtId,
   };
 }
 
@@ -571,13 +573,14 @@ export function createMapControllerCore(
       pendingViewport = { viewport, report };
       viewportTimer ??= time.setTimeout(flushViewport, VIEWPORT_THROTTLE_MS);
     },
-    hover(target, point) {
+    hover(target, point, clear = 0) {
+      if (target === null && tooltip === null && tooltipTimer === null) return;
       tooltipTimer = stopTimeout(tooltipTimer);
       tooltip = null;
       if (target !== null && point !== null) {
         tooltipTimer = time.setTimeout(() => {
           tooltipTimer = null;
-          tooltip = { target, point };
+          tooltip = { target, point, clear };
           publish();
         }, gesture.tooltipHoverDelayMs);
       }

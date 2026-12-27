@@ -13,6 +13,8 @@ import {
   fillSelectionFrom,
   fillUnder,
   labelSelectionFrom,
+  numberSelectionFrom,
+  piecesOf,
   placeSelectionFrom,
   resolvePress,
   selectionForOffice,
@@ -70,7 +72,7 @@ function pin(id: number, point: LngLat, properties: Props = {}): MapFeature {
 
 function bubble(id: number, point: LngLat, expandZoom: number | null): MapFeature {
   return {
-    layerId: 'cr-bubbles-hit',
+    layerId: 'cr-numbers',
     sourceId: 'cr-offices',
     id,
     properties: { cluster: true, count: 12, places: 4, expand_zoom: expandZoom },
@@ -132,6 +134,7 @@ describe('resolvePress', () => {
     const onDistrict = resolvePress(hit([underPin]), state());
     expect(onDistrict).toEqual({
       kind: 'select',
+      leastZoom: null,
       feature: underPin,
       selection: {
         kind: 'district',
@@ -201,6 +204,7 @@ describe('resolvePress', () => {
     };
     expect(resolvePress(hit([name, under]), state())).toEqual({
       kind: 'select',
+      leastZoom: null,
       feature: name,
       selection: {
         kind: 'district',
@@ -259,6 +263,50 @@ describe('resolvePress', () => {
     expect(resolvePress(hit([nameless]), state())).toEqual({ kind: 'clear' });
   });
 
+  it('a number that names its place selects it, with the number as its list shows it', () => {
+    const number: MapFeature = {
+      ...bubble(2 ** 50 + 7, NEAR, 8),
+      properties: {
+        cluster: true,
+        count: 35,
+        places: 4,
+        expand_zoom: 8,
+        district_id: 'fixture-district-12',
+        name: 'Fixture County',
+        level: 'county',
+        kind: 'county',
+        match: 9,
+      },
+    };
+    const pressed = resolvePress(hit([number, district(30, null)]), state());
+    expect(pressed).toEqual({
+      kind: 'select',
+      feature: number,
+      leastZoom: 8,
+      selection: {
+        kind: 'district',
+        districtId: 'fixture-district-12',
+        tileId: null,
+        level: 'county',
+        districtKind: 'county',
+        name: 'Fixture County',
+        officeCount: 35,
+        listCount: 35,
+        outline: null,
+      },
+    });
+    // Under a filter it is the number of the offices that pass it.
+    expect(numberSelectionFrom(number, FILTERED.matchOf)).toMatchObject({
+      officeCount: 9,
+      listCount: 9,
+    });
+    // A level this version does not know, or no place: the press flies as it did.
+    for (const change of [{ level: 'parish' }, { district_id: null }]) {
+      const older = { ...number, properties: { ...number.properties, ...change } };
+      expect(resolvePress(hit([older]), state())).toEqual({ kind: 'expand', point: NEAR, zoom: 8 });
+    }
+  });
+
   it('gives nothing for a bubble with no expand_zoom', () => {
     expect(resolvePress(hit([bubble(2 ** 50 + 6, NEAR, null)]), state())).toEqual({
       kind: 'none',
@@ -267,6 +315,14 @@ describe('resolvePress', () => {
 });
 
 describe('place and district selections', () => {
+  it('the pieces of a district are found by its own id', () => {
+    const one = district(30, [-79, 35, -78, 36]);
+    const other = { ...district(31, null), id: null };
+    expect(piecesOf([one, other, one], 'fixture-district-30')).toEqual([one, one]);
+    expect(piecesOf([one, other], 'fixture-district-31')).toEqual([other]);
+    expect(piecesOf([one], 'fixture-district-32')).toEqual([]);
+  });
+
   it('place selection', () => {
     const one = placeSelectionFrom(pin(40, NEAR, { count: 1, slug: 'fixture-office-40' }), ALL);
     expect(one).toMatchObject({

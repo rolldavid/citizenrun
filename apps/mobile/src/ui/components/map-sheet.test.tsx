@@ -338,7 +338,12 @@ describe('MapSheet', () => {
         // What stands under the box is added after the last row, so every row can be scrolled to.
         const hidden = TOPS[props.initialDetent ?? 'half'];
         expect(part(testID, 'foot').style.height, state).toBe(`${String(hidden)}px`);
-        expect(root.textContent, state).toContain(props.caution);
+        // Who to confirm with is said of offices: not while none has come.
+        if (props.status === 'loading') {
+          expect(root.textContent, state).not.toContain(props.caution);
+        } else {
+          expect(root.textContent, state).toContain(props.caution);
+        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -356,8 +361,14 @@ describe('MapSheet', () => {
         expect(panel.style.borderTopLeftRadius, state).toBe(`${String(radius.card)}px`);
         expect(panel.style.borderBottomLeftRadius, state).toBe(`${String(radius.card)}px`);
         expect(panel.style.boxShadow, state).not.toBe('');
-        expect(panel.style.flexGrow, state).toBe('1');
-        expect(panel.textContent, state).toContain(props.caution);
+        // As high as what it holds, and never higher than its column.
+        expect(panel.style.flexGrow, state).toBe('');
+        expect(panel.style.flexShrink, state).toBe('1');
+        if (props.status === 'loading') {
+          expect(panel.textContent, state).not.toContain(props.caution);
+        } else {
+          expect(panel.textContent, state).toContain(props.caution);
+        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -917,12 +928,12 @@ describe('MapSheet', () => {
     expect(screen.queryByTestId(`${testID}-grabber`)).toBeNull();
     expect(screen.queryByTestId(`${testID}-sheet`)).toBeNull();
     expect(screen.queryByTestId(`${testID}-close`)).not.toBeNull();
-    // The close button stands in the header, after the count.
+    // The close button stands in the header beside the name, and the count has the line under both.
     const header = part(testID, 'header');
     const close = part(testID, 'close');
     expect(header.contains(close)).toBe(true);
     const count = within(header).getByText('1 of 6 offices');
-    expect(count.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(count.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_PRECEDING).not.toBe(0);
     // A seam under the header, with no line.
     const line = header.nextElementSibling;
     if (!(line instanceof HTMLElement)) {
@@ -1127,6 +1138,16 @@ describe('MapSheet', () => {
     await release(0, 40, 2000);
     expect(topOf(STATES.half.testID)).toBe(BOX);
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Where the button leads back to a larger place, a sheet dragged away still leaves every place.
+    onClose.mockClear();
+    const onDismiss = vi.fn<() => void>();
+    await open({ ...STATES.half, onCoveredHeightChange, onClose, onDismiss });
+    activate(0, 8);
+    move(0, 40);
+    await release(0, 40, 2000);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('a sideways swipe of the header asks for another place', async () => {
@@ -1478,11 +1499,38 @@ describe('MapSheet', () => {
     }
   });
 
-  it("the panel's foot stays in view under the rows that scroll", () => {
+  it('the panel says who to confirm with once, after the last row that scrolls', () => {
     draw(STATES.byLevel, EXPANDED);
     const panel = screen.getByTestId(STATES.byLevel.testID);
-    expect(panel.lastElementChild?.textContent).toBe(STATES.byLevel.caution);
-    expect(panel.children.item(2)?.textContent).not.toContain(STATES.byLevel.caution);
+    const { caution } = STATES.byLevel;
+    expect(panel.textContent?.split(caution)).toHaveLength(2);
+    expect(panel.textContent?.endsWith(caution)).toBe(true);
+    // The rows and the words are in the one part that scrolls.
+    expect(panel.lastElementChild?.textContent).toContain('County Treasurer');
+  });
+
+  it('leads back to the larger place in words, and says which to a screen reader', async () => {
+    const onClose = vi.fn();
+    const onDismiss = vi.fn();
+    const back = {
+      ...STATES.half,
+      closeLabel: 'Fixture State',
+      backName: 'Back to Fixture State',
+      onClose,
+      onDismiss,
+    };
+    draw(back, EXPANDED);
+    const button = part(back.testID, 'close');
+    expect(button.textContent).toBe('Fixture State');
+    expect(button.getAttribute('aria-label')).toBe('Back to Fixture State');
+    fireEvent.click(button);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // The sheet stays for the place it goes back to: it does not slide away first.
+    await open(back);
+    fireEvent.click(part(back.testID, 'close'));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it("moves focus to the place's name when asked, and takes none otherwise", () => {

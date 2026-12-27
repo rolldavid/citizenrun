@@ -1578,7 +1578,7 @@ describe('ExploreScreenView', () => {
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
       expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
-      expect(panel.style.width).toBe('360px');
+      expect(panel.parentElement?.style.width).toBe('360px');
       expect(panel.style.boxShadow).not.toBe('');
 
       escape();

@@ -39,12 +39,13 @@ import {
   FIXTURE_MAP_META,
   FIXTURE_OFFICE_TYPES,
 } from '../map/__fixtures__/office-map.fixtures';
-import type { MapSelection, OfficeMapHandle } from '../map/office-map.types';
+import type { MapSelection, MapViewport, OfficeMapHandle } from '../map/office-map.types';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
   ExploreCell,
+  ExploreMapSheet,
   ExplorePlaceGroup,
   ExploreReadyData,
   ExploreViewModel,
@@ -907,6 +908,8 @@ describe('useExploreViewModel', () => {
       kind: 'point',
       point: [RALEIGH.lng, RALEIGH.lat],
       zoom: 10,
+      // The town itself is opened once the map is there.
+      choose: 'city',
     });
     // A place id no longer offered does nothing.
     act(() => {
@@ -1242,8 +1245,70 @@ describe('useExploreViewModel', () => {
     act(() => {
       dataOf(hook).map.sheet?.onClose();
     });
-    expect(clearSelection).toHaveBeenCalledTimes(1);
     expect(dataOf(hook).map.sheet).toBeNull();
+  });
+
+  it('goes back the way a person came: to the state a county was chosen from, then to the map', async () => {
+    const hook = await withMap();
+    const place = (id: string, kind: string, name: string, listCount: number): MapSelection => ({
+      kind: 'district',
+      districtId: id,
+      tileId: null,
+      level: kind === 'state' ? 'state' : 'county',
+      districtKind: kind,
+      name,
+      officeCount: null,
+      listCount,
+      outline: null,
+    });
+    const view = (zoom: number): MapViewport => ({
+      bounds: [-90, 30, -80, 40],
+      zoom,
+      area: 'lower48',
+    });
+    const look = (zoom: number): void => {
+      act(() => {
+        propsOf(hook).onViewportChange(view(zoom));
+      });
+    };
+    const choose = (next: MapSelection): void => {
+      act(() => {
+        propsOf(hook).onSelectionChange(next, 'press');
+      });
+    };
+    const sheet = (): ExploreMapSheet | null => dataOf(hook).map.sheet;
+
+    look(4);
+    choose(place('d-fixture-state', 'state', 'Fixture State', 1200));
+    // What the number on the map said stands until the list answers.
+    expect(sheet()?.place).toMatchObject({ name: 'Fixture State', of: 1200 });
+    expect(sheet()?.listCount).toBe(1200);
+    expect(sheet()?.back).toBeNull();
+    look(6);
+    choose(place('d-fixture-county', 'county', 'Fixture County', 90));
+    expect(sheet()?.back).toBe('Fixture State');
+
+    act(() => {
+      sheet()?.onClose();
+    });
+    expect(sheet()?.place.name).toBe('Fixture State');
+    expect(propsOf(hook).cameraRequest).toEqual({ seq: 1, kind: 'view', view: view(6) });
+
+    // Escape on the map is the same step.
+    act(() => {
+      propsOf(hook).onSelectionChange(null, 'key');
+    });
+    expect(sheet()).toBeNull();
+    expect(propsOf(hook).cameraRequest).toEqual({ seq: 2, kind: 'view', view: view(4) });
+
+    // A sheet dragged away, and a press on open water, leave every place at once and move nothing.
+    choose(place('d-fixture-state', 'state', 'Fixture State', 1200));
+    choose(place('d-fixture-county', 'county', 'Fixture County', 90));
+    act(() => {
+      sheet()?.onDismiss?.();
+    });
+    expect(sheet()).toBeNull();
+    expect(propsOf(hook).cameraRequest?.seq).toBe(2);
   });
 
   it("the list of one district's offices takes the filters the map draws by", async () => {
