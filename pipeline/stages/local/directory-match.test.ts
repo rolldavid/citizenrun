@@ -29,6 +29,7 @@ import {
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isTownSupervisorTitle,
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
@@ -39,6 +40,7 @@ import {
   normalizePartyTitle,
   schoolDistrictFallbackKey,
   schoolDistrictKey,
+  townshipBodyOfficeTypes,
 } from './directory-match.ts';
 import type { DirectoryUnitRef } from './directory-match.ts';
 import { seatLabel } from './match.ts';
@@ -3987,5 +3989,295 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         txUnits,
       ),
     ).toBe('census:480001');
+  });
+
+  it('routes New York town council/board/trustee titles to city-council and only Supervisor titles to township-board', () => {
+    for (const title of [
+      'Supervisor',
+      'Town Supervisor',
+      'Minden Town Supervisor',
+      'Supervisor, Town of Avoca',
+    ]) {
+      expect(isTownSupervisorTitle(title)).toBe(true);
+    }
+
+    for (const title of [
+      'Council Member',
+      'Town Councilmember',
+      'Councilman',
+      'Councilwoman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+      'Town Trustee',
+      'Deputy Supervisor',
+      'Highway Supervisor',
+      'Supervisor of Elections',
+      null,
+    ]) {
+      expect(isTownSupervisorTitle(title)).toBe(false);
+    }
+
+    const nyTownOffices = [
+      { officeTypeId: 'township-board' },
+      { officeTypeId: 'city-council' },
+      { officeTypeId: 'township-officer' },
+    ];
+    expect(townshipBodyOfficeTypes(nyTownOffices, 'Supervisor')).toEqual(['township-board']);
+    expect(townshipBodyOfficeTypes(nyTownOffices, 'Town Supervisor')).toEqual(['township-board']);
+    for (const councilTitle of [
+      'Council Member',
+      'Town Councilmember',
+      'Councilman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+      null,
+    ]) {
+      expect(townshipBodyOfficeTypes(nyTownOffices, councilTitle)).toEqual(['city-council']);
+    }
+
+    // Non-NY townships without a city-council office stay on township-board.
+    expect(townshipBodyOfficeTypes([{ officeTypeId: 'township-board' }], 'Board Member')).toEqual([
+      'township-board',
+    ]);
+
+    // Role classification on NY towns keeps council/board/trustee and supervisor as members while
+    // rejecting Deputy Supervisor and row officers.
+    for (const title of [
+      'Supervisor',
+      'Town Supervisor',
+      'Council Member',
+      'Councilman',
+      'Councilperson',
+      'Town Board Member',
+      'Board Member',
+      'Trustee',
+    ]) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: title, body_name: 'Town Board', role: null },
+          'township',
+          'NY',
+        ),
+      ).toBe('member');
+    }
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Deputy Supervisor', body_name: 'Town Board', role: null },
+        'township',
+        'NY',
+      ),
+    ).toBeNull();
+  });
+
+  it('routes Indiana and Missouri township Trustees to township-officer and Township Board Members to township-board without affecting Ohio townships', () => {
+    for (const state of ['IN', 'MO'] as const) {
+      for (const trusteeTitle of [
+        'Trustee',
+        'Township Trustee',
+        'Washington Township Trustee',
+        'Trustee and Treasurer',
+        'Township Trustee and Treasurer',
+        'Trustee/Treasurer',
+        'Trustee - Treasurer',
+      ]) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: trusteeTitle, body_name: null, role: null },
+            'township',
+            state,
+          ),
+        ).toBeNull();
+        expect(
+          classifyDirectoryRole(
+            { office_title: trusteeTitle, body_name: 'Township Board', role: null },
+            'township',
+            state,
+          ),
+        ).toBeNull();
+      }
+
+      for (const boardTitle of [
+        'Board Member',
+        'Township Board Member',
+        'Advisory Board Member',
+        'Township Advisory Board Member',
+        'Township Board',
+        'Washington Township Board Member',
+      ]) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: boardTitle, body_name: null, role: null },
+            'township',
+            state,
+          ),
+        ).toBe('member');
+        expect(
+          classifyDirectoryRole(
+            { office_title: boardTitle, body_name: 'Township Board', role: null },
+            'township',
+            state,
+          ),
+        ).toBe('member');
+      }
+
+      // Generic member/officer titles under body_name Township Board count as board members,
+      // while Township Clerk, Deputy Trustee, and Road/Hwy Commissioner never route to the board.
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Member', body_name: 'Township Board', role: null },
+          'township',
+          state,
+        ),
+      ).toBe('member');
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Township Clerk', body_name: 'Township Board', role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Deputy Trustee', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Road Commissioner', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'HWY COMMISSIONER', body_name: null, role: null },
+          'township',
+          state,
+        ),
+      ).toBeNull();
+    }
+
+    // Ohio township Trustees remain governing-body members.
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Trustee', body_name: null, role: null },
+        'township',
+        'OH',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Township Trustee', body_name: null, role: null },
+        'township',
+        'OH',
+      ),
+    ).toBe('member');
+
+    // Canonical row-officer matching binds IN/MO Trustee to the 1-seat township-officer without
+    // changing Tennessee County Trustee (`county-treasurer`).
+    expect(canonicalRowOfficerFamily('Trustee', 'county-treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('County Trustee', 'county-treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Trustee', 'township-officer')).toBe('township_trustee');
+    expect(canonicalRowOfficerFamily('Trustee and Treasurer', 'township-officer')).toBe(
+      'township_trustee',
+    );
+
+    const inOffices: readonly BodyOffice[] = [
+      {
+        slug: 'in-hamilton-washington-trustee',
+        jurisdictionKey: 'census:180001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'in-hamilton-washington-board',
+        jurisdictionKey: 'census:180001',
+        officeTypeId: 'township-board',
+        seats: 3,
+        label: null,
+      },
+    ];
+    const inRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'in-hamilton-washington-trustee',
+        { title: 'Washington township Trustee', placeholder: false },
+      ],
+      ['in-hamilton-washington-board', { title: 'Washington township Board', placeholder: false }],
+    ]);
+    for (const title of ['Trustee', 'Township Trustee', 'Washington Township Trustee']) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Washington township',
+          unitOffices: inOffices,
+          records: inRecords,
+        }),
+      ).toEqual({ slug: 'in-hamilton-washington-trustee', seat: null });
+    }
+
+    const moOffices: readonly BodyOffice[] = [
+      {
+        slug: 'mo-bates-boone-trustee',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'mo-bates-boone-clerk',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-officer',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'mo-bates-boone-board',
+        jurisdictionKey: 'census:290001',
+        officeTypeId: 'township-board',
+        seats: 2,
+        label: null,
+      },
+    ];
+    const moRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'mo-bates-boone-trustee',
+        { title: 'Boone township Trustee and Treasurer', placeholder: false },
+      ],
+      ['mo-bates-boone-clerk', { title: 'Boone township Clerk', placeholder: false }],
+      ['mo-bates-boone-board', { title: 'Boone township Board Members', placeholder: false }],
+    ]);
+    for (const title of [
+      'Trustee',
+      'Township Trustee',
+      'Trustee and Treasurer',
+      'Trustee/Treasurer',
+    ]) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Boone township',
+          unitOffices: moOffices,
+          records: moRecords,
+        }),
+      ).toEqual({ slug: 'mo-bates-boone-trustee', seat: null });
+    }
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Township Clerk',
+        seat: null,
+        unitName: 'Boone township',
+        unitOffices: moOffices,
+        records: moRecords,
+      }),
+    ).toEqual({ slug: 'mo-bates-boone-clerk', seat: null });
   });
 });

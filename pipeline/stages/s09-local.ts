@@ -1349,6 +1349,7 @@ import {
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
+  townshipBodyOfficeTypes,
 } from './local/directory-match.ts';
 import type {
   DirectoryMatchTelemetry,
@@ -2255,12 +2256,17 @@ function mdSchoolUnit(
 export function directoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
   unitKind?: BJurisdiction['kind'],
+  state?: string,
 ): 'mayor' | 'executive' | 'member' | null {
-  return classifyDirectoryRole(row, unitKind);
+  return classifyDirectoryRole(row, unitKind, state);
 }
 
-/** The governing body's office types of a unit kind, with safe consolidated city-county fallback. */
-function bodyTypes(kind: BJurisdiction['kind'], offices: readonly BodyOffice[]): readonly string[] {
+/** The governing body's office types of a unit kind, with safe consolidated city-county and NY town routing. */
+function bodyTypes(
+  kind: BJurisdiction['kind'],
+  offices: readonly BodyOffice[],
+  officeTitle?: string | null,
+): readonly string[] {
   switch (kind) {
     case 'county':
       return offices.some((o) => o.officeTypeId === 'county-commission')
@@ -2275,7 +2281,7 @@ function bodyTypes(kind: BJurisdiction['kind'], offices: readonly BodyOffice[]):
           ? ['county-commission']
           : ['city-council'];
     case 'township':
-      return ['township-board'];
+      return townshipBodyOfficeTypes(offices, officeTitle);
     case 'school_district':
       return ['school-board', 'community-college-board'];
     case 'special_district':
@@ -3334,7 +3340,7 @@ export function placeDirectoryRows(input: {
     }
     const unitOffices = officesByUnit.get(unitKey) ?? [];
     const kind = unit?.kind ?? 'city';
-    const types = new Set(bodyTypes(kind, unitOffices));
+    const types = new Set(bodyTypes(kind, unitOffices, row.office_title));
     const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
     const manual = row.directory === MO_MANUAL.key;
     let periodHeldEndedOn: string | null = null;
@@ -3569,7 +3575,7 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind);
+    const role = exact ? null : directoryRole(row, kind, unit?.state);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -6332,6 +6338,7 @@ async function runRosters(
       ...(rawLabel !== null && seatLabel === null
         ? { jurisdictionDistrictLabel: true as const }
         : {}),
+      ...(title !== null && title !== '' ? { title } : {}),
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
