@@ -247,13 +247,19 @@ async function outlined(page: Page): Promise<readonly string[]> {
 
 test('no frame round what was clicked', async ({ page }) => {
   await page.goto('/welcome');
-  const heading = page.getByRole('heading', { level: 1 });
-  await heading.click();
+  // A press that ends elsewhere leaves the button with the focus and sends nothing.
+  const button = page.getByTestId('auth.email-continue');
+  await button.hover();
+  await page.mouse.down();
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await expect(button).toBeFocused();
   await page.keyboard.press('Shift');
-  await page.keyboard.press('ArrowDown');
-  expect(await outlined(page), 'after a click and two keys').toEqual([]);
+  expect(await outlined(page), 'after a press and a key').toEqual([]);
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
-  await expect.poll(async () => (await outlined(page)).length, { message: 'after Tab' }).toBe(1);
+  await expect(button).toBeFocused();
+  expect(await outlined(page), 'after Tab').toHaveLength(1);
 });
 
 test('public pages', async ({ page }, testInfo) => {

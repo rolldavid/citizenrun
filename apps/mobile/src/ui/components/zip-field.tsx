@@ -29,7 +29,7 @@ export type ZipFieldProps = {
   busy?: boolean;
   /** Why the last press led nowhere, under the field. */
   error?: string | null;
-  /** Default 'page'. 'hero': the field stands on a gradient, where its line stands off the edge and its error is drawn in the hero's color. */
+  /** Default 'page'. 'hero': the field stands on a gradient, where its error is drawn in the hero's color. */
   ground?: 'page' | 'hero';
   /** The field takes the focus as it is drawn. */
   autoFocus?: boolean;
@@ -98,9 +98,7 @@ export function ZipField({
       setTimeout(() => input.current?.focus(), 0);
     }, 0);
   };
-  const line = focused
-    ? fieldFocusStyle(theme, radius.row, { wrong: error !== null, onHero })
-    : null;
+  const line = focused ? fieldFocusStyle(theme, radius.row, error !== null) : null;
   const button = (
     <Button
       variant="primary"

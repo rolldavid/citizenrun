@@ -111,7 +111,7 @@ export function FieldFrame({
           : theme.color.rule,
     paddingHorizontal: space.x4 - extra,
     paddingVertical: space.x1 - extra,
-    ...(focused ? fieldFocusStyle(theme, radius.control, { wrong: status === 'error' }) : {}),
+    ...(focused ? fieldFocusStyle(theme, radius.control, status === 'error') : {}),
     ...(squareBottom
       ? { borderBottomLeftRadius: radius.none, borderBottomRightRadius: radius.none }
       : {}),

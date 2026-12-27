@@ -93,8 +93,7 @@ describe('ZipField', () => {
       const probe = document.createElement('div');
       probe.style.outlineColor = line;
       expect(getComputedStyle(field).outlineColor).toBe(probe.style.outlineColor);
-      // A gap further in: at the edge it would melt into the gradient.
-      expect(field.style.outlineOffset).toBe(`${String(-width - rule.focusGap)}px`);
+      expect(field.style.outlineOffset).toBe(`${String(-width)}px`);
       cleanup();
     }
   });
