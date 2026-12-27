@@ -62170,13 +62170,13 @@
   url: https://portal.ct.gov/sots/register-manual/section-vii/towns---a-b
   terms_url: https://portal.ct.gov/Policies/Disclaimer
   terms_read_on: 2026-12-24
-  basis: 'Official Connecticut Secretary of the State Register and Manual Section VII public HTML directories covering all 169 cities and towns, boroughs, and 17 regional school districts. Connecticut state portal disclaimer places no restriction on public reuse; streams pages strictly in memory and discards all contact fields.'
+  basis: 'Official CT SOTS Register and Manual Section VII directories (169 cities/towns, boroughs, 17 regional school districts) paired with official EMS public election JSONs (elections 83 and 97) for ballot cross-checks and Nov 4, 2025 one-seat winner precedence. State portal disclaimer places no restriction on public reuse; streams strictly in memory and discards all home addresses (`AD`) and contact fields.'
   licence_spdx: null
   attribution: 'Connecticut Secretary of the State'
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: CT
-  hosts: [portal.ct.gov]
+  hosts: [portal.ct.gov, ctemspublic.tgstg.net]
   robots_decisions:
     - {
         url: 'https://portal.ct.gov/sots/register-manual/section-vii/towns---a-b',
@@ -62185,7 +62185,7 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the 14 alphabetical Section VII town pages and regional school district page strictly in memory (`transientStream: true`), keeping elected town, consolidated-city, borough, and regional school board officers while excluding appointed staff/commissions, known stale town editions, and all phone, email, and address data.'
+  notes: 'Streams the 14 alphabetical Section VII town pages, regional school district page, and official 2023/2025 EMS election JSONs strictly in memory (`transientStream: true`), immediately dropping candidate home-address (`AD`) and contact columns, seating official Nov 4, 2025 one-seat winners first so older Register editions cannot reinstate defeated 2023 winners, keeping elected town, consolidated-city, borough, 7 representative town meeting, and regional school board officers only when body and person stood on a 2023 or 2025 ballot and pass per-body age checks.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

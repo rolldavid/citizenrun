@@ -4318,7 +4318,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^First Selectm[ae]n$'
+  office_pattern: '^First Select(?:m[ae]n|wom[ae]n|person)(?: (?:Full|(?:Two|Four) Year) Term)?$'
   office_type_id: township-board
   unit_kind: township
   unit_from: jurisdiction_name
@@ -4328,7 +4328,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^(?:City/Town|Town) Clerk$'
+  office_pattern: '^(?:City/Town|Town) Clerk(?: (?:Full|(?:Two|Four|Six) Year) Term)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
@@ -4338,7 +4338,17 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^(?:City/Town|Town) Treasurer$'
+  office_pattern: '^City Clerk(?: (?:Full|(?:Two|Four|Six) Year) Term)?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city]
+  district_from: none
+  title: 'City clerk'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:City/Town|Town) Treasurer(?: (?:Full|(?:Two|Four) Year) Term)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
@@ -4348,7 +4358,17 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Tax Collector$'
+  office_pattern: '^City Treasurer(?: (?:Full|(?:Two|Four) Year) Term)?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city]
+  district_from: none
+  title: 'City treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:Tax Collector|Collector of (?:Taxes|Revenue))(?: (?:Full|(?:Two|Four|Six) Year) Term)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
@@ -4375,6 +4395,15 @@
   strip_words: [city]
   district_from: district
   title: 'Board of Aldermen member'
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^Board of Representatives(?: (?:Full|(?:Two|Four) Year) Term)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city]
+  district_from: district
+  title: 'Board of Representatives member'
 - state: CT
   source: ct-sots-results
   office_pattern: '^Court of Common Council$'
@@ -4436,7 +4465,7 @@
   title: 'Board of Education'
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Representative Town Meeting$'
+  office_pattern: '^Representative Town Meeting(?: Member)?(?: (?:Full|Two Year) Term)?$'
   office_type_id: township-board
   unit_kind: township
   unit_from: jurisdiction_name
