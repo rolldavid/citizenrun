@@ -1,18 +1,26 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { buildTarGz } from '../__fixtures__/s09/zz-s09.ts';
-import { election, holder, office, person } from '../bundle/testing/rows.ts';
+import { election, holder, jurisdiction, office, person } from '../bundle/testing/rows.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { StageMetaSchema, readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import type { StageId } from '../lib/runner.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
+import { parseCancellationNotice } from '../sources/state-local-rosters/unopposed-winners.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
+import { UNOPPOSED_WINNERS_FILE, toUnopposedEvidenceRow } from './derive/unopposed-holders.ts';
 import {
   COUNCIL_2,
   COUNCIL_3,
@@ -28,7 +36,12 @@ import {
   writeOutput,
 } from './derive/zz-derive.fixtures.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
-import { makeS10Derive, resolveFullRosterOffices, resolveTermStarts } from './s10-derive.ts';
+import {
+  makeS10Derive,
+  resolveFullRosterOffices,
+  resolveTermStarts,
+  s10Derive,
+} from './s10-derive.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -911,5 +924,284 @@ describe('s10-derive', () => {
       derived_holders: 0,
       winner_holds_applied: 1,
     });
+  });
+
+  it('wires production s10Derive uncontestedWinners caller end-to-end: seats Pinal AZ winners with county guard and holds Class C towns', async () => {
+    const bucket = createMemoryBucket();
+    const azState = 'AZ';
+    const fixturePath = join(
+      dirname(fileURLToPath(import.meta.url)),
+      '..',
+      'sources',
+      'state-local-rosters',
+      '__fixtures__',
+      'pinal-2026-08-26-ed01.txt',
+    );
+    const pinalText = readFileSync(fixturePath, 'utf8');
+    const parsed = parseCancellationNotice('az-cancellation', pinalText, {
+      sourceUrl:
+        'https://public.destinyhosted.com/pinaldocs/2026/BOS/20260826_233/2300_RESOLUTION%20NO%20082626-ED-01.pdf',
+    });
+
+    const jurisdictions = [
+      jurisdiction('tiger:county:04021', {
+        state: azState,
+        kind: 'county',
+        name: 'Pinal County',
+        parent_key: 'state:AZ',
+      }),
+      jurisdiction('tiger:county:04019', {
+        state: azState,
+        kind: 'county',
+        name: 'Pima County',
+        parent_key: 'state:AZ',
+      }),
+      jurisdiction('census:pinal-coolidge', {
+        state: azState,
+        kind: 'school_district',
+        name: 'Coolidge Unified District',
+        parent_key: 'tiger:county:04021',
+      }),
+      jurisdiction('census:pinal-red-rock', {
+        state: azState,
+        kind: 'school_district',
+        name: 'Red Rock Elementary District',
+        parent_key: 'tiger:county:04021',
+      }),
+      jurisdiction('census:pima-red-rock', {
+        state: azState,
+        kind: 'school_district',
+        name: 'Red Rock Elementary District',
+        parent_key: 'tiger:county:04019',
+      }),
+    ];
+
+    const coolidgeOffice = office('az-pinal-coolidge-usd-board', {
+      title: 'Coolidge Unified District Governing Board',
+      jurisdiction_key: 'census:pinal-coolidge',
+      district_key: 'tiger:unsd:0402101',
+      office_type_id: 'school-board',
+      seats: 3,
+      body_size: 3,
+      term_years: 4,
+    });
+    const pinalRedRock = office('az-pinal-red-rock-esd-board', {
+      title: 'Red Rock Elementary District Governing Board',
+      jurisdiction_key: 'census:pinal-red-rock',
+      district_key: 'tiger:elsd:0402105',
+      office_type_id: 'school-board',
+      seats: 3,
+      body_size: 3,
+      term_years: 4,
+    });
+    const pimaRedRock = office('az-pima-red-rock-esd-board', {
+      title: 'Red Rock Elementary District Governing Board',
+      jurisdiction_key: 'census:pima-red-rock',
+      district_key: 'tiger:elsd:0401905',
+      office_type_id: 'school-board',
+      seats: 3,
+      body_size: 3,
+      term_years: 4,
+    });
+
+    const writeStateOutput = async (
+      targetBucket: DataBucket,
+      stage: StageId,
+      st: string,
+      files: Readonly<Record<string, readonly unknown[]>>,
+    ): Promise<void> => {
+      const entries = [];
+      for (const [name, list] of Object.entries(files)) {
+        const bytes = encodeNdjsonGz(list as readonly Readonly<Record<string, unknown>>[]);
+        await targetBucket.putBytes(
+          bucketKeys.stageOut(stage, st, `${name}.ndjson.gz`),
+          bytes,
+          'application/gzip',
+        );
+        entries.push({
+          name,
+          rows: list.length,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+        });
+      }
+      await targetBucket.putJson(
+        bucketKeys.stageMeta(stage, st),
+        {
+          stage,
+          state: st,
+          run_id: 'fixture-run',
+          started_at: '2027-01-05T11:59:00.000Z',
+          finished_at: '2027-01-05T12:00:00.000Z',
+          git_sha: null,
+          files: entries,
+          checks: [],
+          datasets: {},
+        },
+        StageMetaSchema,
+      );
+    };
+
+    const janStart: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const azOffices = [coolidgeOffice, pinalRedRock, pimaRedRock];
+    const azRefs: OfficeRefRow[] = azOffices.map((o) =>
+      OfficeRefRowSchema.parse({
+        slug: o.slug,
+        identity: `${o.jurisdiction_key}|${o.office_type_id}|${o.district_key}`,
+        origin: 's04-expand',
+        template_key: 'school-board',
+        office_type_id: o.office_type_id,
+        jurisdiction_key: o.jurisdiction_key,
+        jurisdiction_kind: 'school_district',
+        district_key: o.district_key,
+        county_geoid: o.slug.includes('pima') ? '04019' : '04021',
+        party: null,
+        party_selection: null,
+        partisan: false,
+        schedule: 'az_school_board',
+        track_set: 'az_school_board',
+        stagger: [],
+        stagger_group: null,
+        seats: o.seats,
+        body_size: o.body_size,
+        term_years: 4,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: o.seats,
+        population: null,
+        term_start: janStart,
+      }),
+    );
+
+    await writeStateOutput(bucket, 's01-base', azState, { jurisdictions });
+    await writeStateOutput(bucket, 's04-expand', azState, {
+      offices: azOffices,
+      [OFFICE_REFS_FILE]: azRefs,
+    });
+    await writeStateOutput(bucket, 's09-local', azState, {
+      [UNOPPOSED_WINNERS_FILE]: parsed.winners.map((w) => toUnopposedEvidenceRow(w)),
+    });
+
+    // Run the REAL production s10Derive export (no test-injected uncontestedWinners mock!)
+    const ctx = filingsRunContext({ bucket, now: new Date('2027-01-05T12:00:00Z') });
+    expect((await runStage(s10Derive, ctx, [azState], { dryRun: false })).exitCode).toBe(0);
+
+    const seated: ReturnType<typeof BOfficeholderSchema.parse>[] = [];
+    for await (const row of readStageRows(
+      bucket,
+      's10-derive',
+      azState,
+      'officeholders',
+      BOfficeholderSchema,
+    )) {
+      seated.push(row);
+    }
+
+    // Coolidge (3) + Pinal Red Rock (1) = 4 seated; Pima Red Rock = 0 seated!
+    expect(seated).toHaveLength(4);
+    expect(seated.filter((h) => h.office_key === coolidgeOffice.slug)).toHaveLength(3);
+    expect(seated.filter((h) => h.office_key === pinalRedRock.slug)).toHaveLength(1);
+    expect(seated.filter((h) => h.office_key === pimaRedRock.slug)).toHaveLength(0);
+
+    // Verify Class C municipal hold through the same production s10Derive export (NC town held until canvass).
+    const ncBucket = createMemoryBucket();
+    const ncTownOffice = office('nc-bakersville-town-council', {
+      title: 'Bakersville Town Council',
+      jurisdiction_key: 'census:nc-bakersville',
+      district_key: 'tiger:place:3703160',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: 1,
+      term_years: 4,
+    });
+    await writeStateOutput(ncBucket, 's01-base', 'NC', {
+      jurisdictions: [
+        jurisdiction('tiger:county:37121', {
+          state: 'NC',
+          kind: 'county',
+          name: 'Mitchell County',
+          parent_key: 'state:NC',
+        }),
+        jurisdiction('census:nc-bakersville', {
+          state: 'NC',
+          kind: 'city',
+          name: 'Bakersville',
+          parent_key: 'tiger:county:37121',
+        }),
+      ],
+    });
+    await writeStateOutput(ncBucket, 's04-expand', 'NC', {
+      offices: [ncTownOffice],
+      [OFFICE_REFS_FILE]: [
+        OfficeRefRowSchema.parse({
+          slug: ncTownOffice.slug,
+          identity: `${ncTownOffice.jurisdiction_key}|${ncTownOffice.office_type_id}|${ncTownOffice.district_key}`,
+          origin: 's04-expand',
+          template_key: 'city-council',
+          office_type_id: ncTownOffice.office_type_id,
+          jurisdiction_key: ncTownOffice.jurisdiction_key,
+          jurisdiction_kind: 'city',
+          district_key: ncTownOffice.district_key,
+          county_geoid: '37121',
+          party: null,
+          party_selection: null,
+          partisan: false,
+          schedule: 'nc_municipal',
+          track_set: 'nc_municipal',
+          stagger: [],
+          stagger_group: null,
+          seats: 1,
+          body_size: 1,
+          term_years: 4,
+          pay_annual_cents: null,
+          pay_range: null,
+          template_seats: 1,
+          population: null,
+          term_start: janStart,
+        }),
+      ],
+    });
+    await writeStateOutput(ncBucket, 's09-local', 'NC', {
+      [UNOPPOSED_WINNERS_FILE]: [
+        toUnopposedEvidenceRow({
+          path: 'set_subtraction',
+          state: 'NC',
+          county: 'Mitchell County',
+          jurisdiction: 'Bakersville',
+          officeTitle: 'Town Council',
+          seat: null,
+          electionDate: '2025-11-04',
+          candidateName: 'Morgan Ellis',
+          holder: {
+            full: 'Morgan Ellis',
+            first: 'Morgan',
+            middle: null,
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          party: null,
+          magnitude: 1,
+          statusFlag: 'Sole Filer',
+          sourceFormat: 'set-subtraction',
+          statutoryBasis: null,
+          sourceUrl:
+            'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2025/Candidate_Listing_2025.csv',
+          quote: 'Bakersville Town Council | Morgan Ellis',
+        }),
+      ],
+    });
+    const ncCtx = filingsRunContext({ bucket: ncBucket, now: new Date('2027-01-05T12:00:00Z') });
+    expect((await runStage(s10Derive, ncCtx, ['NC'], { dryRun: false })).exitCode).toBe(0);
+    const ncSeated: ReturnType<typeof BOfficeholderSchema.parse>[] = [];
+    for await (const row of readStageRows(
+      ncBucket,
+      's10-derive',
+      'NC',
+      'officeholders',
+      BOfficeholderSchema,
+    )) {
+      ncSeated.push(row);
+    }
+    expect(ncSeated).toEqual([]);
   });
 });

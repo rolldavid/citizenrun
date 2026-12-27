@@ -23,6 +23,7 @@ import {
   parseSafeUrl,
   text,
 } from '@citizenrun/shared';
+import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import {
   PHRASES_MAX,
@@ -2574,6 +2575,144 @@ export async function loadWinnerHolds(
   return deepFreeze(rows);
 }
 
+// --- data/unopposed-rules.csv ---
+
+export const UNOPPOSED_RULES_FILE = 'unopposed-rules.csv';
+
+export const UnopposedRuleClassSchema = z.enum(['A', 'B', 'C', 'D']);
+export type UnopposedRuleClass = z.infer<typeof UnopposedRuleClassSchema>;
+
+export const UnopposedRuleOfficeLevelSchema = z.enum([
+  'all',
+  'state',
+  'county',
+  'municipal',
+  'school',
+  'special_district',
+  'party_committee',
+  'judicial',
+]);
+export type UnopposedRuleOfficeLevel = z.infer<typeof UnopposedRuleOfficeLevelSchema>;
+
+export const UnopposedRulePolicySchema = z.enum([
+  'off_ballot_declared',
+  'off_ballot_if_local_vote',
+  'on_ballot',
+  'writein_can_beat',
+]);
+
+export const UnopposedRuleVerificationSchema = z.enum([
+  'verified_statute',
+  'verified_official_manual',
+  'verified_search_text',
+  'unverified_hold',
+]);
+
+const UnopposedRuleCsvRowSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    scope: text(200),
+    office_levels: z
+      .string()
+      .min(1)
+      .transform((raw, ctx) => {
+        const levels = raw
+          .split('|')
+          .map((token) => token.trim())
+          .filter((token) => token !== '');
+        if (levels.length === 0) {
+          ctx.addIssue({ code: 'custom', message: 'office_levels must name at least one level' });
+          return z.NEVER;
+        }
+        const parsed: UnopposedRuleOfficeLevel[] = [];
+        for (const token of levels) {
+          const check = UnopposedRuleOfficeLevelSchema.safeParse(token);
+          if (!check.success) {
+            ctx.addIssue({
+              code: 'custom',
+              message: `unknown office level "${token}"`,
+            });
+            return z.NEVER;
+          }
+          parsed.push(check.data);
+        }
+        return parsed;
+      }),
+    rule_class: UnopposedRuleClassSchema,
+    policy: UnopposedRulePolicySchema,
+    on_ballot: z.enum(['yes', 'no', 'primary_only']),
+    write_in_rule: text(300),
+    winner_is_certain_from: text(300),
+    minimum_votes: z.enum(['none', 'one_vote', 'one_vote_primary']),
+    exceptions: z.string().max(600),
+    statute: text(300),
+    statute_url: z.union([z.literal(''), SafeUrlSchema]),
+    verification_status: UnopposedRuleVerificationSchema,
+    evidence_paper: text(300),
+    publisher: text(300),
+  })
+  .superRefine((row, ctx) => {
+    if (
+      (row.rule_class === 'C' || row.rule_class === 'D') &&
+      (row.policy === 'off_ballot_declared' || row.policy === 'off_ballot_if_local_vote')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['policy'],
+        message: 'Class C/D write-in or unverified rules must never permit off-ballot seating',
+      });
+    }
+    if (row.rule_class === 'A' && row.on_ballot === 'yes') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['on_ballot'],
+        message: 'Class A off-ballot rules must set on_ballot to no or primary_only',
+      });
+    }
+  });
+
+export type UnopposedRuleRow = z.infer<typeof UnopposedRuleCsvRowSchema>;
+
+/** Loads `<dir>/unopposed-rules.csv`, or an empty list when absent; throws DataFileError on invalid rows. */
+export async function loadUnopposedRules(
+  dir: string = dataDir(),
+): Promise<readonly UnopposedRuleRow[]> {
+  const path = join(dir, UNOPPOSED_RULES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = await readFile(path, 'utf8');
+  const records = parseCsv<Record<string, string>>(raw.replace(/^\uFEFF/u, ''), {
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+  });
+  const rows: UnopposedRuleRow[] = [];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  records.forEach((record, index) => {
+    const parsed = UnopposedRuleCsvRowSchema.safeParse(record);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const field = issue.path.length > 0 ? `.${issue.path.join('.')}` : '';
+        problems.push(`${dataFileLabel(path)}: [${String(index)}]${field} ${issue.message}`);
+      }
+      return;
+    }
+    const key = `${parsed.data.state}|${parsed.data.scope.toLowerCase()}`;
+    if (seen.has(key)) {
+      problems.push(`${dataFileLabel(path)}: [${String(index)}] duplicate rule for ${key}`);
+      return;
+    }
+    seen.add(key);
+    rows.push(parsed.data);
+  });
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+  return deepFreeze(rows);
+}
+
 export {
   PARTIAL_TERM_RULES,
   SessionStartEntrySchema,
@@ -2789,6 +2928,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
+    unopposedRules: loadUnopposedRules,
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
   });

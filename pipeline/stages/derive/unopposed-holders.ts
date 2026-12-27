@@ -8,14 +8,29 @@
 // winners into certified general `BResult` rows with full statutory provenance so `deriveHolders`
 // enforces cited term-start dates, the 100-day unknown-start hold, seat caps, sourced-holder
 // protection, and certified-ballot precedence. Pure.
-import { BResultSchema, PartySchema, SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
-import type { BOffice, BResult } from '@citizenrun/shared';
+import {
+  BJurisdictionSchema,
+  BOfficeSchema,
+  BResultSchema,
+  PartySchema,
+  SafeUrlSchema,
+  StateCodeSchema,
+  looksPersonal,
+  text,
+} from '@citizenrun/shared';
+import type { BJurisdiction, BOffice, BResult, ElectionKind } from '@citizenrun/shared';
+import { z } from 'zod';
+import { loadUnopposedRules } from '../../lib/data-files.ts';
+import type { UnopposedRuleRow } from '../../lib/data-files.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   containsPii,
   deriveUnopposedBySetSubtraction,
   normalizeContestKey,
+  officeLevelFromTypeId,
   parseCancellationNotice,
   parseExplicitUnopposedReport,
+  resolveUnopposedRule,
 } from '../../sources/state-local-rosters/unopposed-winners.ts';
 import type {
   CancellationNoticeFormat,
@@ -27,6 +42,11 @@ import type {
   UnopposedWinnerRecord,
   VacancySignal,
 } from '../../sources/state-local-rosters/unopposed-winners.ts';
+import { holderName } from '../../sources/state-local-rosters/types.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../shared/office-ref.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { loadStageRows } from '../shared/stage-io.ts';
+import type { UnifiedWinnerInput } from './winner-writer.ts';
 
 export type UnopposedEvidenceInput =
   | {
@@ -141,6 +161,128 @@ function normalizePlaceName(raw: string): string {
     .trim();
 }
 
+function normalizeCountyKey(raw: string | null | undefined): string {
+  if (raw === null || raw === undefined) return '';
+  return normalizeContestKey(raw)
+    .replace(/\b(?:county|parish|borough)\b/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function normalizeDistrictUnitName(raw: string, dropTrailingNumber: boolean): string {
+  let s = normalizeContestKey(raw)
+    .replace(/\bdomestic\s+water\s+improvement\s+districts?\b/gu, 'water')
+    .replace(/\bwater\s+conservation\s+project\s+districts?\b/gu, 'water conservation')
+    .replace(/\bwater\s+conservation\s+districts?\b/gu, 'water conservation')
+    .replace(/\bunion\s+high\s+school\s+districts?\b/gu, 'union high')
+    .replace(/\belementary\s+school\s+districts?\b/gu, 'elementary')
+    .replace(/\bunified\s+school\s+districts?\b/gu, 'unified')
+    .replace(/\bhigh\s+school\s+districts?\b/gu, 'high')
+    .replace(/\bcommunity\s+college\s+districts?\b/gu, 'community college')
+    .replace(/\bfire\s+and\s+medical\s+(?:authority|district)\b/gu, 'fire')
+    .replace(/\bfire\s+medical\s+(?:authority|district)\b/gu, 'fire')
+    .replace(/\bfire\s+districts?\b/gu, 'fire')
+    .replace(/\bsanitary\s+districts?\b/gu, 'sanitary')
+    .replace(/\bschool\s+districts?\b/gu, '')
+    .replace(/\bschools?\b/gu, '')
+    .replace(/\bdistricts?\b/gu, '')
+    .replace(/\bcap\b$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (dropTrailingNumber) {
+    s = s.replace(/\s+(?:no\s*)?\d+$/u, '').trim();
+  }
+  return s;
+}
+
+function unitHasTrailingNumber(raw: string): boolean {
+  return /(?:^|\s)#?\d+$/u.test(normalizeContestKey(raw));
+}
+
+function districtCategoryMatchesOfficeType(
+  category: string | null | undefined,
+  officeTypeId: string,
+): boolean {
+  if (category === null || category === undefined || category.trim() === '') return true;
+  const cat = category.trim().toLowerCase();
+  const type = officeTypeId.trim().toLowerCase();
+  switch (cat) {
+    case 'school':
+      return type === 'school-board' || type.includes('school') || type.includes('college');
+    case 'fire':
+      return type === 'fire-district-board' || type.includes('fire');
+    case 'water':
+    case 'canal_project':
+      return (
+        type === 'water-district-board' ||
+        type.includes('water') ||
+        type.includes('irrigation') ||
+        type.includes('conservation')
+      );
+    case 'sanitary':
+      return (
+        type === 'sanitary-district-board' || type.includes('sanitary') || type.includes('sewer')
+      );
+    default:
+      return true;
+  }
+}
+
+export type JurisdictionMatchInfo = {
+  readonly name: string;
+  readonly county?: string | null;
+  readonly kind?: string | null;
+};
+
+/**
+ * Builds a jurisdiction match map (`jurisdiction_key -> { name, county, kind }`) from stage 1
+ * jurisdictions and optional stage 2/4 `OfficeRefRow` county GEOIDs so unit matching always
+ * scopes strictly by county.
+ */
+export function buildJurisdictionMatchMap(
+  jurisdictions: readonly BJurisdiction[],
+  officeRefs?: readonly OfficeRefRow[],
+): ReadonlyMap<string, JurisdictionMatchInfo> {
+  const byKey = new Map<string, BJurisdiction>();
+  const countyByFips = new Map<string, string>();
+  for (const j of jurisdictions) {
+    byKey.set(j.source_key, j);
+    if (j.kind === 'county') {
+      const fipsMatch = /:(\d{5})$/u.exec(j.source_key);
+      if (fipsMatch?.[1] !== undefined) {
+        countyByFips.set(fipsMatch[1], j.name);
+      }
+    }
+  }
+  const countyGeoidByJur = new Map<string, string>();
+  for (const ref of officeRefs ?? []) {
+    if (ref.county_geoid !== null && !countyGeoidByJur.has(ref.jurisdiction_key)) {
+      countyGeoidByJur.set(ref.jurisdiction_key, ref.county_geoid);
+    }
+  }
+
+  const out = new Map<string, JurisdictionMatchInfo>();
+  for (const j of jurisdictions) {
+    let county: string | null = null;
+    if (j.kind === 'county') {
+      county = j.name;
+    } else if (j.parent_key !== null) {
+      const parent = byKey.get(j.parent_key);
+      if (parent?.kind === 'county') {
+        county = parent.name;
+      }
+    }
+    if (county === null) {
+      const geoid = countyGeoidByJur.get(j.source_key);
+      if (geoid !== undefined) {
+        county = countyByFips.get(geoid) ?? null;
+      }
+    }
+    out.set(j.source_key, { name: j.name, county, kind: j.kind });
+  }
+  return out;
+}
+
 function normalizeSeatToken(raw: string): string {
   return normalizeContestKey(raw)
     .replace(
@@ -165,30 +307,67 @@ function stripJurisdictionFromTitle(title: string, jurisdiction: string | null):
 function officeMatchesWinner(
   office: BOffice,
   winner: UnopposedWinnerRecord,
-  jurisdictionName: string | undefined,
+  jurisdictionInfo: JurisdictionMatchInfo | undefined,
+  allowNumberOptionalUnitMatch: boolean,
 ): boolean {
   if (office.placeholder) return false;
   if (office.slug.slice(0, 2).toUpperCase() !== winner.state.toUpperCase()) return false;
 
+  // Hard county guard: when winner carries a county and the office's county is known,
+  // they MUST match (never seat a winner in another county).
+  const winCounty = normalizeCountyKey(winner.county);
+  const offCounty = normalizeCountyKey(jurisdictionInfo?.county);
+  if (winCounty !== '' && offCounty !== '' && winCounty !== offCounty) {
+    return false;
+  }
+
+  // Enforce office-family compatibility when winner carries a district category hint.
+  if (!districtCategoryMatchesOfficeType(winner.districtCategory, office.office_type_id)) {
+    return false;
+  }
+
+  const jurisdictionName = jurisdictionInfo?.name;
+
+  if (winner.seat !== null) {
+    const winSeat = normalizeSeatToken(winner.seat);
+    const normOfficeTitle = normalizeContestKey(office.title);
+    const officeSeat = normalizeSeatToken(office.title);
+    if (winSeat !== '' && !normOfficeTitle.includes(normalizeContestKey(winner.seat))) {
+      if (officeSeat === '' || !officeSeat.includes(winSeat)) return false;
+    }
+  }
+
   if (winner.jurisdiction !== null && jurisdictionName !== undefined) {
     const winPlace = normalizePlaceName(winner.jurisdiction);
     const unitPlace = normalizePlaceName(jurisdictionName);
-    if (winPlace !== '' && unitPlace !== '' && winPlace !== unitPlace) {
+    const exactUnitMatch = winPlace !== '' && unitPlace !== '' && winPlace === unitPlace;
+    const districtExactMatch =
+      normalizeDistrictUnitName(winner.jurisdiction, false) !== '' &&
+      normalizeDistrictUnitName(winner.jurisdiction, false) ===
+        normalizeDistrictUnitName(jurisdictionName, false);
+    const districtNumberOptionalMatch =
+      allowNumberOptionalUnitMatch &&
+      unitHasTrailingNumber(winner.jurisdiction) &&
+      !unitHasTrailingNumber(jurisdictionName) &&
+      normalizeDistrictUnitName(winner.jurisdiction, true) !== '' &&
+      normalizeDistrictUnitName(winner.jurisdiction, true) ===
+        normalizeDistrictUnitName(jurisdictionName, true);
+
+    if (!exactUnitMatch && !districtExactMatch && !districtNumberOptionalMatch) {
       return false;
+    }
+    if (
+      (districtExactMatch || districtNumberOptionalMatch) &&
+      winner.districtCategory !== undefined &&
+      winner.districtCategory !== null
+    ) {
+      return true;
     }
   }
 
   const normOfficeTitle = normalizeContestKey(office.title);
   const normWinnerTitle = normalizeContestKey(winner.officeTitle);
   if (normOfficeTitle === '' || normWinnerTitle === '') return false;
-
-  if (winner.seat !== null) {
-    const winSeat = normalizeSeatToken(winner.seat);
-    const officeSeat = normalizeSeatToken(office.title);
-    if (winSeat !== '' && !normOfficeTitle.includes(normalizeContestKey(winner.seat))) {
-      if (officeSeat === '' || !officeSeat.includes(winSeat)) return false;
-    }
-  }
 
   if (normOfficeTitle === normWinnerTitle) return true;
 
@@ -217,13 +396,15 @@ function officeMatchesWinner(
 }
 
 /**
- * Deterministically matches collected unopposed winners to unique non-placeholder `BOffice` rows.
- * Refuses ambiguous multi-office matches rather than guessing a seat.
+ * Deterministically matches collected unopposed winners to unique non-placeholder `BOffice` rows
+ * scoped by `(state, county, unit, office_type, seat)`. Refuses cross-county and ambiguous
+ * multi-office matches rather than guessing a seat.
  */
 export function matchUnopposedWinnersToOffices(input: {
   readonly winners: readonly TaggedUnopposedWinner[];
   readonly offices: readonly BOffice[];
   readonly jurisdictionNames?: ReadonlyMap<string, string>;
+  readonly jurisdictions?: ReadonlyMap<string, JurisdictionMatchInfo>;
 }): {
   readonly matched: readonly UnopposedOfficeWinner[];
   readonly unmatched: readonly TaggedUnopposedWinner[];
@@ -231,14 +412,25 @@ export function matchUnopposedWinnersToOffices(input: {
   const matched: UnopposedOfficeWinner[] = [];
   const unmatched: TaggedUnopposedWinner[] = [];
 
+  const infoFor = (jurisdictionKey: string): JurisdictionMatchInfo | undefined => {
+    const rich = input.jurisdictions?.get(jurisdictionKey);
+    if (rich !== undefined) return rich;
+    const name = input.jurisdictionNames?.get(jurisdictionKey);
+    return name === undefined ? undefined : { name, county: null };
+  };
+
   for (const item of input.winners) {
-    const candidates = input.offices.filter((office) =>
-      officeMatchesWinner(
-        office,
-        item.winner,
-        input.jurisdictionNames?.get(office.jurisdiction_key),
-      ),
+    // Tier 1: exact normalized unit + county + office_type match (preserving district numbers).
+    let candidates = input.offices.filter((office) =>
+      officeMatchesWinner(office, item.winner, infoFor(office.jurisdiction_key), false),
     );
+    // Tier 2: county-scoped number-optional match ONLY when tier 1 found 0 candidates and
+    // the winner's district carries a trailing number omitted by the unit name.
+    if (candidates.length === 0) {
+      candidates = input.offices.filter((office) =>
+        officeMatchesWinner(office, item.winner, infoFor(office.jurisdiction_key), true),
+      );
+    }
     if (candidates.length === 1 && candidates[0] !== undefined) {
       matched.push({
         officeSlug: candidates[0].slug,
@@ -395,8 +587,8 @@ export function unopposedWinnersToResults(input: {
       kind: 'general',
       party: null,
       turnout_class: inferTurnoutClass(group.electionDate),
-      total_votes: 0,
-      winner_votes: 0,
+      total_votes: null,
+      winner_votes: null,
       margin_votes: null,
       contested: false,
       yes_votes: null,
@@ -426,4 +618,290 @@ export function unopposedWinnersToResults(input: {
   }
 
   return { results, provenanceByResultKey, skippedMissingDate, skippedInvalid };
+}
+
+// --- Stage-Persisted Evidence Schema & Production Caller ----------------------------------------
+
+/** Stage-internal NDJSON file holding verified unopposed/cancelled-election winner records. */
+export const UNOPPOSED_WINNERS_FILE = 'unopposed_winners';
+
+/** Schema for stage-persisted unopposed winner evidence rows read by Stage 7 and Stage 10a. */
+export const UnopposedWinnerEvidenceRowSchema = z.strictObject({
+  path: z.enum(['explicit_status_flag', 'set_subtraction', 'cancellation_notice']),
+  state: StateCodeSchema,
+  county: text(200).nullable().optional(),
+  jurisdiction: text(300).nullable(),
+  officeTitle: text(300),
+  seat: text(200).nullable(),
+  electionDate: z.string().regex(ISO_DATE_RE).nullable(),
+  candidateName: text(200),
+  party: text(80).nullable(),
+  magnitude: z.int().min(1).max(200),
+  termYears: z.int().min(1).max(12).nullable().optional(),
+  districtCategory: text(80).nullable().optional(),
+  statusFlag: text(160),
+  sourceFormat: z.enum([
+    'ca-cfmr009',
+    'ca-san-diego',
+    'fl-unopposed',
+    'la-unopposed',
+    'set-subtraction',
+    'ut-pmn',
+    'de-canceled',
+    'az-cancellation',
+    'tx-form-13',
+  ]),
+  statutoryBasis: text(300).nullable(),
+  sourceUrl: SafeUrlSchema,
+  quote: text(2000),
+  officeSlug: text(200).nullable().optional(),
+  kind: z
+    .enum(['general', 'general_runoff', 'primary', 'primary_runoff', 'special', 'retention'])
+    .optional(),
+  certified: z.boolean().optional(),
+  dataset: text(120).optional(),
+});
+export type UnopposedWinnerEvidenceRow = z.infer<typeof UnopposedWinnerEvidenceRowSchema>;
+
+/** Serializes an `UnopposedWinnerRecord` into a validated stage evidence row. */
+export function toUnopposedEvidenceRow(
+  winner: UnopposedWinnerRecord,
+  extra?: {
+    readonly officeSlug?: string | null;
+    readonly kind?: ElectionKind;
+    readonly certified?: boolean;
+    readonly dataset?: string;
+  },
+): UnopposedWinnerEvidenceRow {
+  return UnopposedWinnerEvidenceRowSchema.parse({
+    path: winner.path,
+    state: winner.state,
+    ...(winner.county === undefined ? {} : { county: winner.county }),
+    jurisdiction: winner.jurisdiction,
+    officeTitle: winner.officeTitle,
+    seat: winner.seat,
+    electionDate: winner.electionDate,
+    candidateName: winner.candidateName,
+    party: winner.party,
+    magnitude: winner.magnitude,
+    ...(winner.termYears === undefined ? {} : { termYears: winner.termYears }),
+    ...(winner.districtCategory === undefined ? {} : { districtCategory: winner.districtCategory }),
+    statusFlag: winner.statusFlag,
+    sourceFormat: winner.sourceFormat,
+    statutoryBasis: winner.statutoryBasis,
+    sourceUrl: winner.sourceUrl,
+    quote: winner.quote,
+    ...(extra?.officeSlug === undefined ? {} : { officeSlug: extra.officeSlug }),
+    ...(extra?.kind === undefined ? {} : { kind: extra.kind }),
+    ...(extra?.certified === undefined ? {} : { certified: extra.certified }),
+    ...(extra?.dataset === undefined ? {} : { dataset: extra.dataset }),
+  });
+}
+
+function evidenceRowToRecord(row: UnopposedWinnerEvidenceRow): UnopposedWinnerRecord {
+  return {
+    path: row.path,
+    state: row.state,
+    ...(row.county === undefined ? {} : { county: row.county }),
+    jurisdiction: row.jurisdiction,
+    officeTitle: row.officeTitle,
+    seat: row.seat,
+    electionDate: row.electionDate,
+    candidateName: row.candidateName,
+    holder: holderName(row.candidateName),
+    party: row.party,
+    magnitude: row.magnitude,
+    ...(row.termYears === undefined ? {} : { termYears: row.termYears }),
+    ...(row.districtCategory === undefined ? {} : { districtCategory: row.districtCategory }),
+    statusFlag: row.statusFlag,
+    sourceFormat: row.sourceFormat,
+    statutoryBasis: row.statutoryBasis,
+    sourceUrl: row.sourceUrl,
+    quote: row.quote,
+  };
+}
+
+export type ResolvedUncontestedInputsResult = {
+  /** Verified `UnifiedWinnerInput` entries with pre-resolved non-null `officeSlug`. */
+  readonly inputs: readonly UnifiedWinnerInput[];
+  /** Entries held by the state rule table (e.g. Class C write-in towns waiting for canvass). */
+  readonly heldByRule: readonly {
+    readonly candidateName: string;
+    readonly officeTitle: string;
+    readonly ruleClass: string;
+    readonly policy: string;
+  }[];
+  /** Entries that did not match a unique non-placeholder office in the required county. */
+  readonly unmatched: readonly TaggedUnopposedWinner[];
+};
+
+/**
+ * Enforces the state unopposed/write-in rule table (`data/unopposed-rules.csv`) and resolves
+ * each eligible winner's `officeSlug` from `(unit, county, office_type, seat)` BEFORE merging
+ * into Stage 7 or Stage 10a.
+ *
+ * Guarantees:
+ * - Every returned `UnifiedWinnerInput` has a verified, non-null `officeSlug`.
+ * - Class C / D offices (where any write-in can beat a sole candidate, especially municipal/town
+ *   races) are held until the official canvass and never seated off-ballot.
+ * - Cross-county mismatches are hard-rejected.
+ */
+export function resolveUnopposedWinnersToUnifiedInputs(input: {
+  readonly state: string;
+  readonly rows: readonly UnopposedWinnerEvidenceRow[];
+  readonly offices: readonly BOffice[];
+  readonly jurisdictions: ReadonlyMap<string, JurisdictionMatchInfo>;
+  readonly rules: readonly UnopposedRuleRow[];
+}): ResolvedUncontestedInputsResult {
+  const officeBySlug = new Map<string, BOffice>();
+  for (const office of input.offices) {
+    officeBySlug.set(office.slug, office);
+  }
+
+  const inputs: UnifiedWinnerInput[] = [];
+  const heldByRule: {
+    readonly candidateName: string;
+    readonly officeTitle: string;
+    readonly ruleClass: string;
+    readonly policy: string;
+  }[] = [];
+  const unmatched: TaggedUnopposedWinner[] = [];
+
+  for (const row of input.rows) {
+    if (row.state.toUpperCase() !== input.state.toUpperCase()) continue;
+    const winner = evidenceRowToRecord(row);
+    const dataset = row.dataset ?? `unopposed-${row.sourceFormat}`;
+
+    // Resolve office first (either pre-supplied slug verified against county, or county-scoped match).
+    let office: BOffice | undefined;
+    if (row.officeSlug !== undefined && row.officeSlug !== null && row.officeSlug !== '') {
+      const candidate = officeBySlug.get(row.officeSlug);
+      if (candidate !== undefined && !candidate.placeholder) {
+        const info = input.jurisdictions.get(candidate.jurisdiction_key);
+        const winCounty = normalizeCountyKey(winner.county);
+        const offCounty = normalizeCountyKey(info?.county);
+        if (winCounty === '' || offCounty === '' || winCounty === offCounty) {
+          office = candidate;
+        }
+      }
+    }
+    if (office === undefined) {
+      const matched = matchUnopposedWinnersToOffices({
+        winners: [{ winner, dataset }],
+        offices: input.offices,
+        jurisdictions: input.jurisdictions,
+      });
+      const hit = matched.matched[0];
+      if (hit !== undefined) {
+        office = officeBySlug.get(hit.officeSlug);
+      }
+    }
+
+    if (office === undefined || office.placeholder) {
+      unmatched.push({ winner, dataset });
+      continue;
+    }
+
+    // Enforce state rule table: Class C/D rules ALWAYS hold sole candidates until canvass.
+    const officeLevel = officeLevelFromTypeId(office.office_type_id, office.title);
+    const resolvedRule = resolveUnopposedRule(input.rules, {
+      state: input.state,
+      officeLevel,
+      officeTypeId: office.office_type_id,
+      officeTitle: office.title,
+      partisan: office.partisan,
+    });
+    if (
+      resolvedRule.ruleClass === 'C' ||
+      resolvedRule.ruleClass === 'D' ||
+      resolvedRule.policy === 'writein_can_beat'
+    ) {
+      heldByRule.push({
+        candidateName: winner.candidateName,
+        officeTitle: office.title,
+        ruleClass: resolvedRule.ruleClass,
+        policy: resolvedRule.policy,
+      });
+      continue;
+    }
+    // For Class B (on_ballot), filing-list set subtraction must wait for the ballot result unless
+    // an explicit official cancellation notice or explicit status report declared the race off-ballot.
+    if (resolvedRule.policy === 'on_ballot' && winner.path === 'set_subtraction') {
+      heldByRule.push({
+        candidateName: winner.candidateName,
+        officeTitle: office.title,
+        ruleClass: resolvedRule.ruleClass,
+        policy: resolvedRule.policy,
+      });
+      continue;
+    }
+
+    inputs.push({
+      officeSlug: office.slug,
+      winner,
+      ...(row.kind === undefined ? {} : { kind: row.kind }),
+      ...(row.certified === undefined ? {} : { certified: row.certified }),
+      dataset,
+    });
+  }
+
+  return { inputs, heldByRule, unmatched };
+}
+
+export type UncontestedLoaderContext = {
+  readonly offices?: readonly BOffice[];
+  readonly officeRefs?: readonly OfficeRefRow[];
+  readonly jurisdictions?: readonly BJurisdiction[];
+  readonly rules?: readonly UnopposedRuleRow[];
+};
+
+/**
+ * Production supplier for Stage 10a (`s10Derive`) and Stage 7 (`s07Results`): loads verified
+ * unopposed winner evidence rows from `s09-local/unopposed_winners`, enforces `data/unopposed-rules.csv`,
+ * scopes every unit match by county, and pre-resolves `officeSlug` before returning
+ * `UnifiedWinnerInput[]`.
+ */
+export async function loadUncontestedWinnersForState(
+  ctx: RunContext,
+  state: string,
+  context?: UncontestedLoaderContext,
+): Promise<readonly UnifiedWinnerInput[]> {
+  const evidenceRows =
+    (await loadStageRows(
+      ctx,
+      's09-local',
+      state,
+      UNOPPOSED_WINNERS_FILE,
+      UnopposedWinnerEvidenceRowSchema,
+    )) ?? [];
+  if (evidenceRows.length === 0) return [];
+
+  const offices: readonly BOffice[] = context?.offices ?? [
+    ...((await loadStageRows(ctx, 's02-known', state, 'offices', BOfficeSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's02-coops', state, 'offices', BOfficeSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []),
+  ];
+  if (offices.length === 0) return [];
+
+  const officeRefs: readonly OfficeRefRow[] = context?.officeRefs ?? [
+    ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's02-coops', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+      []),
+  ];
+  const jurisdictions: readonly BJurisdiction[] =
+    context?.jurisdictions ??
+    (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ??
+    [];
+  const rules = context?.rules ?? (await loadUnopposedRules());
+
+  const jurisdictionMap = buildJurisdictionMatchMap(jurisdictions, officeRefs);
+  const resolved = resolveUnopposedWinnersToUnifiedInputs({
+    state,
+    rows: evidenceRows,
+    offices,
+    jurisdictions: jurisdictionMap,
+    rules,
+  });
+  return resolved.inputs;
 }

@@ -234,6 +234,16 @@ export function requiresArkansasLocalRunoff(
   if (winners.length !== 1) return false;
   const top = winners[0];
   if (top === undefined) return false;
+  // Off-ballot unopposed Arkansas declarations carry contested: false, total_votes: null,
+  // and a single winning candidate with 0 votes (no ballot line under Ark. Code § 7-5-207).
+  if (
+    result.contested === false &&
+    result.total_votes === null &&
+    candidates.length === 1 &&
+    candidates.every((candidate) => candidate.votes === 0)
+  ) {
+    return false;
+  }
   const totalVotes =
     result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
   if (totalVotes <= 0) return true;

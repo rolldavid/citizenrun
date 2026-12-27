@@ -3,6 +3,7 @@
 // Texas election canvass winners, last good stored rows, and two agreeing daily reads.
 import { BResultSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -13,7 +14,7 @@ import {
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../../stages/shared/office-ref.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
 import { txCourtFile, txCourtName, txDistrictCourtPeriod, txSurnameKey } from './tx-courts.ts';
-import { pdfItems, type PdfItem } from './va.ts';
+import type { PdfItem } from './va.ts';
 import {
   cleanRows,
   countsOf,
@@ -31,7 +32,24 @@ export const TX_CANVASS_URL_PREFIX = 'https://results.texas-election.com/';
 export const TX_SOS_CANVASS_2026_URL =
   'https://www.sos.texas.gov/sites/default/files/form-library/documents/governor-statement-of-canvass-nov-3-2026-general-elec.pdf';
 export const TX_CANVASS_HANDOVER_DAYS = 60;
+/** Minimum numbered district courts expected from a statewide Texas SOS Statement of Canvass PDF. */
+export const TX_SOS_CANVASS_MIN_COURTS = 200;
 const TX_DISTRICT_PENDING_KEY = 'pipeline-state/local-rosters/TX/tx-district-pending.json';
+
+/** Raised when a fetched Texas Secretary of State Statement of Canvass PDF fails to parse. */
+export class TxCanvassFormatError extends Error {
+  override readonly name = 'TxCanvassFormatError';
+  readonly sourceUrl: string;
+  readonly courtsFound: number;
+  readonly minCourts: number;
+
+  constructor(message: string, sourceUrl: string, courtsFound: number, minCourts: number) {
+    super(message);
+    this.sourceUrl = sourceUrl;
+    this.courtsFound = courtsFound;
+    this.minCourts = minCourts;
+  }
+}
 
 // The county pages and OCA use different given names here. Leave these
 // seats open until independently verified.
@@ -289,10 +307,322 @@ const CANVASS_NON_CANDIDATE_NAME_RE =
   /\b(?:total|county|precinct|ballots?|voters?|write[- ]in|undervotes?|overvotes?|turnout|district|judge|court|election|page|early|mail|provisional|canvass|official|statement)\b/iu;
 
 const CANVASS_PARTY_PREFIX_RE =
-  /^(?:REP|DEM|LIB|GRN|IND|REPUBLICAN|DEMOCRAT(?:IC)?|LIBERTARIAN|GREEN|INDEPENDENT)\s+/iu;
+  /^(?:REP|DEM|LIB|GRN|IND|WRI|REPUBLICAN|DEMOCRAT(?:IC)?|LIBERTARIAN|GREEN|INDEPENDENT|WRITE[- ]?IN)\s+/iu;
 
 const CANVASS_PARTY_SUFFIX_RE =
-  /\s*(?:\((?:REP|DEM|LIB|GRN|IND|R|D|L|G)\)|\b(?:REP|DEM|LIB|GRN|IND|REPUBLICAN|DEMOCRAT(?:IC)?|LIBERTARIAN|GREEN|INDEPENDENT|R|D|L|G))$/iu;
+  /\s*(?:\((?:REP|DEM|LIB|GRN|IND|WRI|R|D|L|G)\)|\b(?:REP|DEM|LIB|GRN|IND|WRI|REPUBLICAN|DEMOCRAT(?:IC)?|LIBERTARIAN|GREEN|INDEPENDENT|WRITE[- ]?IN|R|D|L|G))$/iu;
+
+const CANVASS_ROTATED_PARTY_RE =
+  /^(?:REP|DEM|LIB|GRN|IND|WRI|REPUBLICAN|DEMOCRAT(?:IC)?|LIBERTARIAN|GREEN|INDEPENDENT|WRITE[- ]?IN|R|D|L|G)$/iu;
+
+/** Positioned PDF text item with optional orientation metadata from the PDF page transform. */
+export type TxCanvassPdfItem = PdfItem & {
+  readonly rotated?: boolean;
+};
+
+/**
+ * Extracts positioned text items from every page of a Texas Statement of Canvass PDF, preserving
+ * whether each page or text run is rotated sideways (90°/270°).
+ */
+export async function txCanvassPdfPages(bytes: Uint8Array): Promise<TxCanvassPdfItem[][]> {
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+  const pages: TxCanvassPdfItem[][] = [];
+  for (let n = 1; n <= pdf.numPages; n += 1) {
+    const page = await pdf.getPage(n);
+    const pageRotated = page.rotate === 90 || page.rotate === 270;
+    const content = await page.getTextContent();
+    const items: TxCanvassPdfItem[] = [];
+    for (const item of content.items) {
+      if (!('str' in item)) continue;
+      const str = words(item.str);
+      if (str === '') continue;
+      const transform = item.transform as readonly number[];
+      const a = transform[0] ?? 0;
+      const b = transform[1] ?? 0;
+      const itemRotated = pageRotated || Math.abs(b) > Math.abs(a);
+      items.push({
+        str,
+        x: Math.round((transform[4] ?? 0) * 10) / 10,
+        y: Math.round((transform[5] ?? 0) * 10) / 10,
+        width: Math.round(item.width),
+        ...(itemRotated ? { rotated: true } : {}),
+      });
+    }
+    pages.push(items);
+  }
+  return pages;
+}
+
+function isRotatedCanvassPage(page: readonly TxCanvassPdfItem[]): boolean {
+  if (page.some((item) => item.rotated === true)) return true;
+  const officeHeader = page.find((item) => /^office\s+name$/iu.test(words(item.str)));
+  if (officeHeader !== undefined) {
+    const sameRowHeader = page.some(
+      (item) =>
+        item !== officeHeader &&
+        /^(?:canvass|votes|percent|turnout)$/iu.test(words(item.str)) &&
+        Math.abs(item.x - officeHeader.x) <= 8 &&
+        Math.abs(item.y - officeHeader.y) >= 100,
+    );
+    if (sameRowHeader) return true;
+  }
+  return false;
+}
+
+function cleanCanvassCandidateName(raw: string): string | null {
+  const cleaned = words(raw)
+    .replace(/\s*\(I\)\s*$/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (cleaned === '' || CANVASS_NON_CANDIDATE_NAME_RE.test(cleaned)) return null;
+  const holder = parseCanvassHolder(cleaned);
+  if (!holder || txSurnameKey(cleaned) === null) return null;
+  return cleaned;
+}
+
+/**
+ * Parses positioned PDF pages from the Texas Secretary of State Statement of Canvass into numbered
+ * district-court winners keyed by district number. Handles sideways (90°-rotated) tabular canvass
+ * pages by column (`office`, `name`, `party`, `votes`, `registration`/`turnout`) as well as
+ * portrait pages, carrying multi-line wrapped names and contests across page breaks.
+ */
+export function parseTxDistrictCanvassPages(
+  pages: readonly (readonly TxCanvassPdfItem[])[],
+  options: { readonly sourceUrl: string; readonly electionDate?: string },
+): Map<string, TxDistrictCanvassWinner> {
+  const out = new Map<string, TxDistrictCanvassWinner>();
+  if (!isTxDistrictCanvassUrl(options.sourceUrl)) return out;
+
+  const hasRotated = pages.some((page) => isRotatedCanvassPage(page));
+  if (!hasRotated) {
+    return parseTxDistrictCanvassText(txCanvassLinesFromPages(pages).join('\n'), options);
+  }
+
+  // Extract official certification marker and election date from all pages (including cover pages).
+  const metadataLines: string[] = [];
+  for (const page of pages) {
+    if (isRotatedCanvassPage(page)) {
+      const sorted = [...page].sort((a, b) => a.x - b.x || a.y - b.y);
+      const headerItems = sorted.filter((item) => item.x < 155);
+      for (const item of headerItems) metadataLines.push(item.str);
+    } else {
+      for (const line of txCanvassLinesFromPages([page])) metadataLines.push(line);
+    }
+  }
+  const metadataText = metadataLines.join('\n');
+  if (CANVASS_UNOFFICIAL_RE.test(metadataText) || !CANVASS_OFFICIAL_RE.test(metadataText)) {
+    return out;
+  }
+  const electionDate = options.electionDate ?? extractNovElectionDate(metadataText);
+  if (!electionDate) return out;
+  const termStart = txDistrictTermStartForElection(electionDate);
+  if (!termStart) return out;
+
+  type CandidateDraft = {
+    name: string;
+    readonly votes: number;
+    readonly pageIndex: number;
+    readonly rowX: number;
+  };
+  let activeDistrict: string | null = null;
+  let candidates: CandidateDraft[] = [];
+  let lastCandidate: CandidateDraft | null = null;
+
+  const flush = () => {
+    if (activeDistrict === null || candidates.length === 0) {
+      activeDistrict = null;
+      candidates = [];
+      lastCandidate = null;
+      return;
+    }
+    const cleanedCandidates: { readonly name: string; readonly votes: number }[] = [];
+    const seenNames = new Set<string>();
+    let duplicate = false;
+    for (const draft of candidates) {
+      const cleanName = cleanCanvassCandidateName(draft.name);
+      if (cleanName === null) continue;
+      const norm = cleanName.toLowerCase();
+      if (seenNames.has(norm)) {
+        duplicate = true;
+        break;
+      }
+      seenNames.add(norm);
+      cleanedCandidates.push({ name: cleanName, votes: draft.votes });
+    }
+    if (!duplicate && cleanedCandidates.length > 0) {
+      const ranked = [...cleanedCandidates].sort((a, b) => b.votes - a.votes);
+      const top = ranked[0];
+      const second = ranked[1];
+      if (
+        top !== undefined &&
+        top.votes > 0 &&
+        (second === undefined || top.votes > second.votes)
+      ) {
+        out.set(activeDistrict, {
+          districtId: activeDistrict,
+          electionDate,
+          termStart,
+          winnerName: top.name,
+          losers: ranked.slice(1).map((c) => c.name),
+          sourceUrl: options.sourceUrl,
+        });
+      }
+    }
+    activeDistrict = null;
+    candidates = [];
+    lastCandidate = null;
+  };
+
+  for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+    const page = pages[pageIndex];
+    if (page === undefined || !isRotatedCanvassPage(page)) continue;
+
+    // Group items by row coordinate (`x` increases top-to-bottom on 90°-rotated pages).
+    const sorted = [...page].sort((a, b) => a.x - b.x || a.y - b.y);
+    const rows: TxCanvassPdfItem[][] = [];
+    for (const item of sorted) {
+      const lastRow = rows.at(-1);
+      const anchor = lastRow?.[0];
+      if (lastRow !== undefined && anchor !== undefined && Math.abs(anchor.x - item.x) <= 3.5) {
+        lastRow.push(item);
+      } else {
+        rows.push([item]);
+      }
+    }
+
+    // Locate header row to establish column boundaries and body start dynamically.
+    let headerBottomX = 155;
+    let partyColMinY = 190;
+    let votesColMinY = 260;
+    let pctColMinY = 365;
+    let regColMinY = 430;
+    let turnoutColMinY = 520;
+    for (const row of rows) {
+      row.sort((a, b) => a.y - b.y);
+      const officeCell = row.find((item) => /^office\s+name$/iu.test(words(item.str)));
+      if (officeCell !== undefined) {
+        headerBottomX = Math.max(headerBottomX, officeCell.x + 25);
+        const votesCell = row.find((item) => /^(?:canvass|votes)$/iu.test(words(item.str)));
+        const pctCell = row.find(
+          (item) =>
+            item !== votesCell && /^(?:canvass|percent)$/iu.test(words(item.str)) && item.y > 340,
+        );
+        const turnoutCell = row.find((item) => /^turnout$/iu.test(words(item.str)));
+        if (votesCell !== undefined) votesColMinY = Math.max(220, votesCell.y - 35);
+        if (pctCell !== undefined) pctColMinY = Math.max(votesColMinY + 50, pctCell.y - 15);
+        if (turnoutCell !== undefined) {
+          turnoutColMinY = Math.max(pctColMinY + 60, turnoutCell.y - 10);
+          regColMinY = Math.max(pctColMinY + 45, turnoutColMinY - 95);
+        }
+        partyColMinY = Math.min(votesColMinY - 30, 190);
+        break;
+      }
+    }
+
+    for (const row of rows) {
+      row.sort((a, b) => a.y - b.y);
+      const rx = row[0]?.x ?? 0;
+      if (rx < headerBottomX || rx > 800) continue;
+
+      const joinedAll = words(row.map((item) => item.str).join(' '));
+      if (
+        /^page\s+\d+\s+of\s+\d+/iu.test(joinedAll) ||
+        /^\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}/u.test(joinedAll)
+      ) {
+        continue;
+      }
+
+      const colName = words(
+        row
+          .filter((item) => item.y < partyColMinY)
+          .map((item) => item.str)
+          .join(' '),
+      );
+      const colParty = words(
+        row
+          .filter((item) => item.y >= partyColMinY && item.y < votesColMinY)
+          .map((item) => item.str)
+          .join(' '),
+      );
+      const colVotes = words(
+        row
+          .filter((item) => item.y >= votesColMinY && item.y < pctColMinY)
+          .map((item) => item.str)
+          .join(' '),
+      );
+      const colReg = words(
+        row
+          .filter((item) => item.y >= regColMinY && item.y < turnoutColMinY)
+          .map((item) => item.str)
+          .join(' '),
+      );
+      const colTurnout = words(
+        row
+          .filter((item) => item.y >= turnoutColMinY)
+          .map((item) => item.str)
+          .join(' '),
+      );
+
+      // Contest total row terminates the active contest.
+      if (/^total$/iu.test(colName) && /^(?:\d{1,3}(?:,\d{3})+|\d+)$/u.test(colVotes)) {
+        flush();
+        continue;
+      }
+
+      // Contest heading row carries voter registration count or turnout in the right columns.
+      if ((colReg !== '' || colTurnout !== '') && colVotes === '') {
+        flush();
+        const headingText = words(
+          row
+            .filter((item) => item.y < regColMinY)
+            .map((item) => item.str)
+            .join(' '),
+        );
+        const districtId = parseDistrictCanvassHeading(headingText);
+        if (districtId !== null) {
+          activeDistrict = districtId;
+        }
+        continue;
+      }
+
+      if (activeDistrict === null) continue;
+
+      // Candidate row: name + party + integer vote count in the canvass votes column.
+      if (/^(?:\d{1,3}(?:,\d{3})+|\d+)$/u.test(colVotes)) {
+        if (colParty !== '' && !CANVASS_ROTATED_PARTY_RE.test(colParty)) continue;
+        const votes = Number(colVotes.replaceAll(',', ''));
+        if (!Number.isSafeInteger(votes) || votes < 0) continue;
+        if (colName === '' || CANVASS_TOTAL_OR_BOILERPLATE_RE.test(colName)) continue;
+        const draft: CandidateDraft = {
+          name: colName,
+          votes,
+          pageIndex,
+          rowX: rx,
+        };
+        candidates.push(draft);
+        lastCandidate = draft;
+        continue;
+      }
+
+      // Wrapped continuation line directly beneath a candidate name (e.g. wrapped surname or "(I)").
+      if (
+        colName !== '' &&
+        colParty === '' &&
+        colVotes === '' &&
+        colReg === '' &&
+        colTurnout === '' &&
+        lastCandidate !== null &&
+        lastCandidate.pageIndex === pageIndex &&
+        rx - lastCandidate.rowX <= 18
+      ) {
+        lastCandidate.name = words(`${lastCandidate.name} ${colName}`);
+      }
+    }
+  }
+  flush();
+
+  return out;
+}
 
 function extractNovElectionDate(text: string): string | null {
   const m = CANVASS_MONTH_NOV_RE.exec(text);
@@ -772,18 +1102,23 @@ async function saveDistrictPending(
 export type LoadTxSosCanvassOptions = {
   readonly url?: string;
   readonly electionDate?: string;
-  readonly readPdf?: (bytes: Uint8Array) => Promise<readonly (readonly PdfItem[])[]>;
+  readonly readPdf?: (bytes: Uint8Array) => Promise<readonly (readonly TxCanvassPdfItem[])[]>;
+  /** Minimum numbered district courts required; defaults to `TX_SOS_CANVASS_MIN_COURTS` (200). */
+  readonly minCourts?: number;
 };
 
 /**
  * Fetches and parses the certified Texas Secretary of State Statement of Canvass PDF into
  * numbered district-court winners without relying on the statewide ENR feed or stage 7 certification.
+ * Throws `TxCanvassFormatError` when the fetched PDF cannot be parsed or yields fewer than
+ * `minCourts` (default 200) numbered district courts so layout drift never fails silently.
  */
 export async function loadTxSosDistrictCanvass(
   ctx: RunContext,
   options?: LoadTxSosCanvassOptions,
 ): Promise<Map<string, TxDistrictCanvassWinner>> {
   const url = options?.url ?? TX_SOS_CANVASS_2026_URL;
+  const minCourts = options?.minCourts ?? TX_SOS_CANVASS_MIN_COURTS;
   const fetcher = (ctx as Partial<RunContext>).fetcher;
   if (!isTxDistrictCanvassUrl(url) || fetcher === undefined) return new Map();
 
@@ -818,20 +1153,51 @@ export async function loadTxSosDistrictCanvass(
     return new Map();
   }
   const bytes = Buffer.concat(chunks);
-  if (bytes.length === 0) return new Map();
+  if (bytes.length === 0) {
+    throw new TxCanvassFormatError('Texas SOS canvass PDF response was empty', url, 0, minCourts);
+  }
   if (options?.readPdf === undefined && bytes.subarray(0, 5).toString('ascii') !== '%PDF-') {
-    return new Map();
+    throw new TxCanvassFormatError(
+      'Texas SOS canvass response is not a valid PDF document',
+      url,
+      0,
+      minCourts,
+    );
   }
+  let pages: readonly (readonly TxCanvassPdfItem[])[];
   try {
-    const pages = await (options?.readPdf ?? pdfItems)(bytes);
-    const text = txCanvassLinesFromPages(pages).join('\n');
-    return parseTxDistrictCanvassText(text, {
-      sourceUrl: url,
-      ...(options?.electionDate === undefined ? {} : { electionDate: options.electionDate }),
+    pages = await (options?.readPdf ?? txCanvassPdfPages)(bytes);
+  } catch (error) {
+    const errorClass = error instanceof Error ? error.name : 'UnknownError';
+    (ctx as Partial<RunContext>).log?.error('tx_district.canvass_pdf_parse_failed', {
+      directory: TX_DISTRICT,
+      errorClass,
     });
-  } catch {
-    return new Map();
+    throw new TxCanvassFormatError(
+      `Texas SOS canvass PDF failed to parse: ${errorClass}`,
+      url,
+      0,
+      minCourts,
+    );
   }
+  const winners = parseTxDistrictCanvassPages(pages, {
+    sourceUrl: url,
+    ...(options?.electionDate === undefined ? {} : { electionDate: options.electionDate }),
+  });
+  if (winners.size < minCourts) {
+    (ctx as Partial<RunContext>).log?.error('tx_district.canvass_court_count_low', {
+      directory: TX_DISTRICT,
+      courtsFound: winners.size,
+      minCourts,
+    });
+    throw new TxCanvassFormatError(
+      `Texas SOS canvass PDF parsed only ${String(winners.size)} numbered district courts (expected at least ${String(minCourts)})`,
+      url,
+      winners.size,
+      minCourts,
+    );
+  }
+  return winners;
 }
 
 async function loadDistrictCanvass(
@@ -913,7 +1279,15 @@ export async function readTexasDistrictJudges(
 
   const previous = options?.previous ?? (await loadStoredDistrictRows(ctx));
   const pending = options?.pending ?? (await loadDistrictPending(ctx));
-  const canvass = options?.canvass ?? (await loadDistrictCanvass(ctx, options?.canvassPdf));
+  let canvass: ReadonlyMap<string, TxDistrictCanvassWinner>;
+  try {
+    canvass = options?.canvass ?? (await loadDistrictCanvass(ctx, options?.canvassPdf));
+  } catch (error) {
+    if (error instanceof TxCanvassFormatError) {
+      return { kind: 'format', directory, url: error.sourceUrl };
+    }
+    throw error;
+  }
 
   const reconciled = reconcileTexasDistrictJudges({
     html: live.bytes.toString('utf8'),

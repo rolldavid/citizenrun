@@ -88,7 +88,13 @@ const columns = [
 ];
 const title = 'Precinct Committee Officer - ';
 // Preserve the literal party and office wording on the two county grids
-// that use different ballot titles.
+// that use different ballot titles. Normalize long dashes and whitespace
+// when comparing published race titles so typographic dashes or trailing
+// spaces do not drop valid precinct winners.
+function normalizeRaceTitle(raw: string): string {
+  return words(raw.replace(/[–—‒―−]/gu, '-'));
+}
+
 function officeTitle(s: WaElectedSource, party: 'democratic' | 'republican') {
   const label = party === 'democratic' ? 'Democratic' : 'Republican';
   if (s.county === 'Lewis')
@@ -196,13 +202,14 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
   for (const fields of data) {
     if (fields[0] !== 'PRECINCT') continue;
     const [, rawSeat, race, term, length, rawFull, , , , , preference, status, outcome] = fields;
-    const seat = words(rawSeat ?? '');
+    const seat = words((rawSeat ?? '').replace(/[–—‒―−]/gu, '-'));
     const full = words(rawFull ?? '');
     if (!seat || !race) return null;
+    const normalizedRace = normalizeRaceTitle(race);
     const party =
-      race === officeTitle(s, 'democratic')
+      normalizedRace === normalizeRaceTitle(officeTitle(s, 'democratic'))
         ? 'democratic'
-        : race === officeTitle(s, 'republican')
+        : normalizedRace === normalizeRaceTitle(officeTitle(s, 'republican'))
           ? 'republican'
           : null;
     if (!party) continue;

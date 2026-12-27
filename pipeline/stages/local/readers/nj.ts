@@ -22,11 +22,15 @@ import {
 import {
   NJ_ESSEX_DEMOCRATIC_COMMITTEE,
   readNjEssexDemocraticCommittee,
-  NJ_SOMERSET_DEMOCRATIC_COMMITTEE,
-  readNjSomersetDemocraticCommittee,
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE,
   readNjCumberlandRepublicanCommittee,
 } from '../../../sources/state-local-rosters/nj-party-batch16.ts';
+import {
+  NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
+  readNjSomersetBoardDemocraticCommittee,
+  NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE,
+  readNjSomersetBoardRepublicanCommittee,
+} from '../../../sources/state-local-rosters/nj-somerset-board.ts';
 import {
   NJ_MORRIS_DEMOCRATIC_COMMITTEE,
   readMorrisDemocraticCommittee,
@@ -97,7 +101,14 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_BURLINGTON_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjBurlingtonDemocraticCommittee(ctx)],
   [NJ_CAMDEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCamdenRepublicanCommittee(ctx)],
   [NJ_ESSEX_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjEssexDemocraticCommittee(ctx)],
-  [NJ_SOMERSET_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjSomersetDemocraticCommittee(ctx)],
+  [
+    NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE.key,
+    (ctx) => readNjSomersetBoardDemocraticCommittee(ctx),
+  ],
+  [
+    NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE.key,
+    (ctx) => readNjSomersetBoardRepublicanCommittee(ctx),
+  ],
   [NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key, (ctx) => readNjCumberlandRepublicanCommittee(ctx)],
   [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
   [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
@@ -119,7 +130,8 @@ export const GATED_READERS: readonly string[] = [
   NJ_BURLINGTON_DEMOCRATIC_COMMITTEE.key,
   NJ_CAMDEN_REPUBLICAN_COMMITTEE.key,
   NJ_ESSEX_DEMOCRATIC_COMMITTEE.key,
-  NJ_SOMERSET_DEMOCRATIC_COMMITTEE.key,
+  NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE.key,
+  NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE.key,
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key,
   NJ_OCEAN_DEMOCRATIC_COMMITTEE.key,
   NJ_OCEAN_REPUBLICAN_COMMITTEE.key,

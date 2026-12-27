@@ -36,11 +36,13 @@ import {
   personSlug,
 } from '@citizenrun/shared';
 import type {
+  BElection,
   BJurisdiction,
   BOffice,
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  BResult,
   FieldMetaRow,
   MeetingTime,
   PhotoRecord,
@@ -345,8 +347,10 @@ import {
 import { WY_COUNTY_CLERKS, wyomingClerkTitle } from '../sources/state-local-rosters/wy-clerks.ts';
 import {
   WA_PDC_OFFICIALS,
+  joinWaPdcPersonKeys,
   waPdcRowOfficeTitle,
 } from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import type { WaPdcPersonKeyChange } from '../sources/state-local-rosters/wa-pdc-officials.ts';
 import {
   ohioCommitteeSources,
   ohioCommitteeSource,
@@ -517,6 +521,10 @@ import {
   GA_FULTON_COMMISSION,
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
+import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
+import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import { NJ_SOMERSET_BOARD_SOURCES } from '../sources/state-local-rosters/nj-somerset-board.ts';
+import { PA_STATE_COMMITTEE_SOURCES } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
   officialPartyLabel,
@@ -1383,8 +1391,14 @@ import {
 } from './local/officer-titles.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
+import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-index.ts';
+import { loadSlugRegistry } from '../lib/slug.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
+import { computeRecentTermStart } from './derive/seat-calendar.ts';
+import { loadStateElections } from './shared/elections-io.ts';
+import { resolveTermStarts } from './shared/term-starts.ts';
+import type { TermStartTemplate } from './shared/term-starts.ts';
 import {
   PLACEHOLDER_BODY_MAX_SEATS,
   PLACEHOLDER_BODY_OFFICE_TYPES,
@@ -1427,7 +1441,13 @@ import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { buildOverfullRosterHold } from './local/overfull-hold.ts';
 import type { OverfullRosterHold } from './local/overfull-hold.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
-import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
+import type {
+  BodyMemberRow,
+  BodyOffice,
+  BodyWinnerKey,
+  RecentOfficeTermStart,
+  StoredBodyPage,
+} from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   isCurrentRecord,
@@ -2167,6 +2187,8 @@ export type RosterHolding = {
   /** Explicit statement about this member's seat in the cited roster. */
   readonly seatUpNext?: boolean;
   readonly carried?: true;
+  /** True when the cited title explicitly designates a co-chair (allowed alongside <=1 chair on a chair office). */
+  readonly coChair?: true;
   /** Source directory key when `kind === 'directory'`. */
   readonly directory?: string;
   readonly rosterParty?: string;
@@ -4405,6 +4427,9 @@ export function placeDirectoryRows(input: {
       holdings.push({
         kind: 'directory',
         directory: row.directory,
+        ...(/\bco-?chair(?:man|woman|person)?\b/iu.test(row.office_title ?? '')
+          ? { coChair: true as const }
+          : {}),
         ...(carried ? { carried: true as const } : {}),
         officeKey: target.slug,
         name: row.name,
@@ -4548,14 +4573,18 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     ID_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
     WA_PARTY_BATCH5_SOURCES.some((s) => s.key === row.directory) ||
     PA_PARTY_BATCH3_SOURCES.some((s) => s.key === row.directory) ||
+    row.directory === CT_TOWN_COMMITTEE_CERTIFICATES.key ||
+    MA_WARD_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_SOMERSET_BOARD_SOURCES.some((s) => s.key === row.directory) ||
+    PA_STATE_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
     oregonCommittee(row.directory) ||
     (row.unit.kind === null &&
       ((row.party === 'democratic' &&
-        /\bdemocratic\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+        /\bdemocratic\s+(?:party|(?:central|executive|county|town|ward|city|municipal)\s+committee|committee)$/iu.test(
           row.unit.name,
         )) ||
         (row.party === 'republican' &&
-          /\brepublican\s+(?:party|(?:central|executive|county)\s+committee|committee)$/iu.test(
+          /\brepublican\s+(?:party|(?:central|executive|county|town|ward|city|municipal)\s+committee|committee)$/iu.test(
             row.unit.name,
           ))))
       ? row.party
@@ -4952,6 +4981,19 @@ export type RosterMergeInput = {
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
   /**
+   * Subset of `placeholderBodies` representing unsized town, ward, or state party committee member
+   * offices (never precinct committee offices or single-seat chair offices). Those offices from a
+   * single official directory/roster are exempt from `PLACEHOLDER_BODY_MAX_SEATS` so large
+   * town/ward/state committees are seated without relaxing the 45-seat guard on public governing
+   * boards or the stricter per-precinct seat cap on precinct committee offices.
+   */
+  readonly placeholderPartyBodies?: ReadonlySet<string>;
+  /**
+   * Single-seat party committee chair offices where at most 1 chair plus explicit named co-chairs
+   * from a single official directory may be seated together (never 2+ regular chairs).
+   */
+  readonly partyChairOffices?: ReadonlySet<string>;
+  /**
    * County-level party precinct/ward/township committee offices (`county_approx:party:`) eligible
    * to seat a single official precinct-labeled directory list (including > 45 rows) when every row
    * carries a printed precinct/district label and no precinct/district has more than 2 names.
@@ -4965,6 +5007,12 @@ export type RosterMergeInput = {
   readonly placeholderMaxSeats?: ReadonlyMap<string, number>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
+  /** Old-to-new name-key transitions (e.g. from WA PDC name-order normalization) to keep person keys stable. */
+  readonly personKeyChanges?: readonly WaPdcPersonKeyChange[];
+  /** Prior-run people rows used to keep existing person keys and slugs when a reversed name is normalized. */
+  readonly previousPeople?: readonly BPerson[];
+  /** Registered person keys from the frozen people slug registry, when available. */
+  readonly registeredPersonKeys?: ReadonlySet<string>;
 };
 
 export type RosterMergeOutput = {
@@ -5204,6 +5252,27 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     counts[name] = (counts[name] ?? 0) + by;
   };
   const people = new Map(input.people.map((person) => [person.source_key, person]));
+  const previousPeopleByKey = new Map(
+    (input.previousPeople ?? []).map((person) => [person.source_key, person]),
+  );
+  const joinsByOffice = new Map<
+    string,
+    ReadonlyMap<string, ReturnType<typeof joinWaPdcPersonKeys>[number]>
+  >();
+  const keyJoinFor = (officeKey: string, normalizedKey: string) => {
+    const changes = input.personKeyChanges;
+    if (changes === undefined || changes.length === 0) return undefined;
+    let byNewKey = joinsByOffice.get(officeKey);
+    if (byNewKey === undefined) {
+      const map = new Map<string, ReturnType<typeof joinWaPdcPersonKeys>[number]>();
+      for (const joined of joinWaPdcPersonKeys(officeKey, changes)) {
+        if (!map.has(joined.newNameKey)) map.set(joined.newNameKey, joined);
+      }
+      joinsByOffice.set(officeKey, map);
+      byNewKey = map;
+    }
+    return byNewKey.get(normalizedKey);
+  };
   const rows = new Map(input.officeholders.map((row) => [row.source_key, row]));
   const keyOf = (personKey: string): string | null => {
     const person = people.get(personKey);
@@ -5236,6 +5305,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         readonly kind: RosterKind;
         readonly directory?: string;
         readonly sourceUrl?: string;
+        readonly coChair?: true;
       }
     >
   >();
@@ -5708,7 +5778,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       bySource.set(sourceBucket, set);
       pageSourcesByOffice.set(holding.officeKey, bySource);
     }
-    const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
+    const keyJoin = keyJoinFor(holding.officeKey, key);
+    const same = currentOn(holding.officeKey).filter(
+      (row) =>
+        keyOf(row.person_key) === key ||
+        (keyJoin !== undefined && row.person_key === keyJoin.oldPersonKey),
+    );
     if (same.length > 0) {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
@@ -5739,15 +5814,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       holding.sharedPersonOfficeKey !== holding.officeKey
         ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
         : [];
-    const personKey =
+    const defaultPersonKey =
       primaryMatches[0]?.person_key ??
       rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key);
+    const useJoinedOldKey =
+      primaryMatches.length === 0 &&
+      keyJoin !== undefined &&
+      !people.has(defaultPersonKey) &&
+      (people.has(keyJoin.oldPersonKey) ||
+        previousPeopleByKey.has(keyJoin.oldPersonKey) ||
+        input.registeredPersonKeys?.has(keyJoin.oldPersonKey) === true);
+    const personKey = useJoinedOldKey ? keyJoin.oldPersonKey : defaultPersonKey;
+    if (useJoinedOldKey) bump('roster_person_key_joined');
     if (!people.has(personKey)) {
+      const preservedSlug = useJoinedOldKey ? previousPeopleByKey.get(personKey)?.slug : undefined;
       people.set(
         personKey,
         BPersonSchema.parse({
           source_key: personKey,
-          slug: personSlug(holding.name, personKey),
+          slug: preservedSlug ?? personSlug(holding.name, personKey),
           name: holding.name,
           first_name: holding.first,
           middle_name: holding.middle,
@@ -5815,12 +5900,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           readonly kind: RosterKind;
           readonly directory?: string;
           readonly sourceUrl?: string;
+          readonly coChair?: true;
         }
       >();
     kinds.set(sourceKey, {
       kind: holding.kind,
       ...(holding.directory === undefined ? {} : { directory: holding.directory }),
       ...(holding.proof.source_url === null ? {} : { sourceUrl: holding.proof.source_url }),
+      ...(holding.coChair === true ? { coChair: true as const } : {}),
     });
     added.set(holding.officeKey, kinds);
     bump('roster_new');
@@ -5841,6 +5928,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const currentRows = currentOn(office);
     const totalCurrent = currentRows.length;
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
+    const isPartyPlaceholderBody =
+      isPlaceholderBody &&
+      input.placeholderPartyBodies?.has(office) === true &&
+      !/precinct/iu.test(office);
     const isPartyPrecinctOffice = input.partyPrecinctOffices?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
@@ -5937,7 +6028,11 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     const placeholderCap = input.placeholderMaxSeats?.get(office) ?? PLACEHOLDER_BODY_MAX_SEATS;
-    if (rejected && isPlaceholderBody && totalCurrent <= placeholderCap) {
+    if (
+      rejected &&
+      isPlaceholderBody &&
+      (isPartyPlaceholderBody || totalCurrent <= placeholderCap)
+    ) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
       // with no prior holder on the office, or (for general-purpose/school boards) when one
@@ -6001,6 +6096,47 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
               keepOnlyNameKeys = corroborated;
             }
           }
+        }
+      }
+    }
+    if (
+      rejected &&
+      !isPlaceholderBody &&
+      seats === 1 &&
+      input.partyChairOffices?.has(office) === true &&
+      totalCurrent <= 4
+    ) {
+      // Single-seat party committee chair office: allow at most 1 regular chair plus explicit
+      // named co-chairs from one official directory (never 2+ regular chairs).
+      const kindsSeen = new Set<RosterKind>();
+      const sourceKeys = new Set<string>();
+      let allIdentified = true;
+      for (const entry of keys.values()) {
+        kindsSeen.add(entry.kind);
+        const sourceId =
+          entry.kind === 'directory' || entry.kind === 'special_district'
+            ? entry.directory
+            : entry.sourceUrl;
+        if (sourceId === undefined) {
+          allIdentified = false;
+          break;
+        }
+        sourceKeys.add(sourceId);
+      }
+      if (allIdentified && kindsSeen.size === 1 && sourceKeys.size === 1) {
+        let coChairCount = 0;
+        let nonCoChairCount = 0;
+        for (const row of currentRows) {
+          const addedEntry = keys.get(row.source_key);
+          const quote =
+            row.field_meta['person_key']?.quote ?? row.field_meta['office_key']?.quote ?? '';
+          const isExplicitCoChair =
+            addedEntry?.coChair === true || /\bco-?chair(?:man|woman|person)?\b/iu.test(quote);
+          if (isExplicitCoChair) coChairCount += 1;
+          else nonCoChairCount += 1;
+        }
+        if (nonCoChairCount <= 1 && coChairCount >= 1) {
+          rejected = false;
         }
       }
     }
@@ -6692,8 +6828,71 @@ type RosterInputs = {
   readonly officeRows: readonly BOffice[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly previousPeople?: readonly BPerson[];
   readonly previousHolderNames?: ReadonlyMap<string, string>;
 };
+
+/**
+ * Builds post-election term handover records for offices that had a recent regular election whose
+ * new term has started on or before `today`, attaching certified winners from stage 7 results when
+ * available so `bodyFacts` holds unchanged undated pages past the handover date.
+ */
+export function buildRecentTermStarts(input: {
+  readonly offices: readonly Pick<BOffice, 'slug' | 'office_type_id'>[];
+  readonly refs: readonly OfficeRefRow[];
+  readonly template: TermStartTemplate | null;
+  readonly elections: readonly Pick<
+    BElection,
+    'office_key' | 'election_date' | 'kind' | 'elects_outright'
+  >[];
+  readonly results: readonly Pick<
+    BResult,
+    'office_key' | 'election_date' | 'certified' | 'candidates'
+  >[];
+  readonly today: string;
+}): Map<string, RecentOfficeTermStart> {
+  const termStartRules = resolveTermStarts(input.offices, input.refs, input.template);
+  const winnersByOfficeDate = new Map<string, Set<string>>();
+  const losersByOfficeDate = new Map<string, Set<string>>();
+  for (const result of input.results) {
+    if (!result.certified || !result.candidates) continue;
+    const key = `${result.office_key}|${result.election_date}`;
+    for (const candidate of result.candidates) {
+      if (!candidate.name) continue;
+      const target = candidate.winner ? winnersByOfficeDate : losersByOfficeDate;
+      let set = target.get(key);
+      if (set === undefined) {
+        set = new Set<string>();
+        target.set(key, set);
+      }
+      set.add(candidate.name);
+    }
+  }
+
+  const recentTermStarts = new Map<string, RecentOfficeTermStart>();
+  for (const office of input.offices) {
+    const rule = termStartRules.get(office.slug) ?? null;
+    if (rule === null) continue;
+    const evaluated = computeRecentTermStart({
+      office: { slug: office.slug },
+      rule,
+      elections: input.elections,
+      today: input.today,
+    });
+    if (evaluated.kind !== 'started') continue;
+    const resultKey = `${office.slug}|${evaluated.electionDate}`;
+    const winners = winnersByOfficeDate.get(resultKey);
+    const losers = losersByOfficeDate.get(resultKey);
+    recentTermStarts.set(office.slug, {
+      electionDate: evaluated.electionDate,
+      termStartsOn: evaluated.termStartsOn,
+      enforcedOn: evaluated.enforcedOn,
+      ...(winners !== undefined && winners.size > 0 ? { certifiedWinners: [...winners] } : {}),
+      ...(losers !== undefined && losers.size > 0 ? { certifiedLosers: [...losers] } : {}),
+    });
+  }
+  return recentTermStarts;
+}
 
 type RosterOutputs = {
   readonly capacity: readonly CapacityCheck[];
@@ -6981,10 +7180,21 @@ async function runRosters(
   const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
+  const placeholderPartyBodies = new Set<string>();
+  const partyChairOffices = new Set<string>();
   const placeholderMaxSeats = new Map<string, number>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
+    const isPartyChair =
+      row !== undefined &&
+      !duplicateKeys.has(office.slug) &&
+      office.officeTypeId === 'party-committee' &&
+      office.seats === 1 &&
+      /\bchair(?:man|woman|person)?\b/iu.test(row.title);
+    if (isPartyChair) {
+      partyChairOffices.add(office.slug);
+    }
     if (
       !duplicateKeys.has(office.slug) &&
       isUnsizedBody(row) &&
@@ -6997,13 +7207,14 @@ async function runRosters(
       if (
         PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
         (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+          !isPartyChair &&
           !row.district_key.startsWith('tiger:vtd:'))
       ) {
         placeholderBodies.add(office.slug);
         if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
           placeholderPageBodies.add(office.slug);
         }
-      } else {
+      } else if (!isPartyChair) {
         const officerLimit = unsizedMultiSeatOfficerLimit(
           office.officeTypeId,
           row.title,
@@ -7013,6 +7224,18 @@ async function runRosters(
           placeholderBodies.add(office.slug);
           placeholderMaxSeats.set(office.slug, officerLimit);
         }
+      }
+      // Scope the uncapped party-committee unsized pass strictly to town, ward, and state
+      // committees (never precinct committee offices or single-seat chair offices) so precinct
+      // offices keep their stricter per-precinct seat cap.
+      if (
+        PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+        !isPartyChair &&
+        !row.district_key.startsWith('tiger:vtd:') &&
+        !/\bprecinct\b/iu.test(row.title) &&
+        /\b(?:town|ward|state)\s+committee\b/iu.test(row.title)
+      ) {
+        placeholderPartyBodies.add(office.slug);
       }
     }
   }
@@ -7604,7 +7827,11 @@ async function runRosters(
           MI_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' &&
           njPartyBatch16Period(ctx.today) &&
-          NJ_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          NJ_PARTY_BATCH16_SOURCES.some(
+            (s) =>
+              s.key !== 'nj-somerset-democratic-committee' &&
+              stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'IL' &&
           ilPartyBatch16Period(ctx.today) &&
           IL_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -7881,6 +8108,7 @@ async function runRosters(
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       const retainedChecks: Record<string, string> = {};
+      const personKeyChanges: NonNullable<StoredDirectories['person_key_changes']> = {};
       const txWaterCheckedOn: Record<string, string> = stored?.payload.tx_water_checked_on
         ? { ...stored.payload.tx_water_checked_on }
         : {};
@@ -7904,6 +8132,8 @@ async function runRosters(
           attemptedAt[key] = stored.payload.attempted_at?.[key] ?? stored.read_at;
           const previous = stored.payload.retained_checks?.[key];
           if (previous) retainedChecks[key] = previous;
+          const priorChanges = stored.payload.person_key_changes?.[key];
+          if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
           if (stored.payload.retried_on?.[key] === ctx.today) retriedOn[key] = ctx.today;
           appendAll(rows, prior.get(key) ?? []);
         }
@@ -7935,6 +8165,8 @@ async function runRosters(
             previous.length > 0;
           if (keep) {
             retainedChecks[key] = at;
+            const priorChanges = stored?.payload.person_key_changes?.[key];
+            if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
             appendAll(rows, previous);
           }
           if (previous.length > 0)
@@ -8077,6 +8309,8 @@ async function runRosters(
           rows.length = start;
           outcomes[key] = 'format';
           retainedChecks[key] = priorAt;
+          const priorChanges = stored?.payload.person_key_changes?.[key];
+          if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
           appendAll(rows, previous);
           ctx.log.warn('local.directory_rows_preserved', {
             state,
@@ -8085,6 +8319,15 @@ async function runRosters(
             currentRows: accepted,
           });
         } else {
+          if (read.personKeyChanges && read.personKeyChanges.length > 0) {
+            personKeyChanges[key] = read.personKeyChanges.map((change) => ({
+              person_id: change.personId,
+              old_name: change.oldName,
+              new_name: change.newName,
+              old_name_key: change.oldNameKey,
+              new_name_key: change.newNameKey,
+            }));
+          }
           if (mergedSucceeded !== null) {
             for (const districtNumber of mergedSucceeded) {
               txWaterCheckedOn[districtNumber] = ctx.today;
@@ -8195,6 +8438,7 @@ async function runRosters(
         ...(Object.keys(readerChecks).length ? { reader_checks: readerChecks } : {}),
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
         ...(Object.keys(txWaterCheckedOn).length ? { tx_water_checked_on: txWaterCheckedOn } : {}),
+        ...(Object.keys(personKeyChanges).length ? { person_key_changes: personKeyChanges } : {}),
       };
     },
     dryRun,
@@ -8387,8 +8631,18 @@ async function runRosters(
     );
   }
 
+  const template = await readTemplateOutput(ctx, state);
+  const stateTemplate =
+    template?.state === state && template.template.state === state ? template.template : null;
+
   // The governing bodies' own pages (stored by the daily crawl; no request here).
   const schoolMembers: BodyMemberRow[] = [];
+  if (!dryRun && (ctx.today.slice(5, 7) === '11' || ctx.today.slice(5, 7) === '12')) {
+    await ensurePageIndexSnapshot(ctx.bucket, ctx.today.slice(0, 7), state).catch(() => false);
+    if (ctx.today.endsWith('-12-31')) {
+      await ensurePageIndexSnapshot(ctx.bucket, ctx.today, state).catch(() => false);
+    }
+  }
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
     const winnerBuckets = new Map<
@@ -8422,7 +8676,10 @@ async function runRosters(
         bucketFor(k).winners.add(name);
       }
     }
-    const stateResults = await rowsOf(ctx, 's07-results', state, 'results', BResultSchema);
+    const [stateResults, stateElectionsList] = await Promise.all([
+      rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
+      loadStateElections(ctx, state),
+    ]);
     for (const r of stateResults) {
       if (!r.certified || !r.candidates) continue;
       const ref = refBySlug.get(r.office_key);
@@ -8444,6 +8701,14 @@ async function runRosters(
         ...(b.left.size > 0 ? { left: [...b.left] } : {}),
       });
     }
+    const recentTermStarts = buildRecentTermStarts({
+      offices: input.officeRows,
+      refs: input.refs,
+      template: stateTemplate,
+      elections: stateElectionsList,
+      results: stateResults,
+      today: ctx.today,
+    });
     const read = bodyFacts({
       bodies: bodies.bodies.filter((b) => !txStateManagedUnits.has(b.unit_key)),
       offices: bodyOffices,
@@ -8451,6 +8716,7 @@ async function runRosters(
       today: ctx.today,
       placeholderBodies: placeholderPageBodies,
       ...(winnerKeys.size > 0 ? { winnerKeys } : {}),
+      ...(recentTermStarts.size > 0 ? { recentTermStarts } : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -8617,18 +8883,16 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
-  const template = await readTemplateOutput(ctx, state);
   if (
     (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY' || state === 'AR') &&
     directories.read &&
-    template?.state === state &&
-    template.template.state === state
+    stateTemplate !== null
   ) {
     const courtInput = {
       read: directories.read,
       now: ctx.now,
       units,
-      areas: template.template.county_sets,
+      areas: stateTemplate.county_sets,
       refs: input.refs,
       records: titles,
       blocked: new Set([
@@ -9117,6 +9381,20 @@ async function runRosters(
     }
   }
 
+  const waPdcKeyChanges: WaPdcPersonKeyChange[] = (
+    directories.read?.payload.person_key_changes?.[WA_PDC_OFFICIALS.key] ?? []
+  ).map((change) => ({
+    personId: change.person_id,
+    oldName: change.old_name,
+    newName: change.new_name,
+    oldNameKey: change.old_name_key,
+    newNameKey: change.new_name_key,
+  }));
+  const registeredPersonKeys =
+    waPdcKeyChanges.length > 0
+      ? new Set((await loadSlugRegistry(ctx.bucket, 'people').catch(() => new Map())).keys())
+      : undefined;
+
   const merged = mergeRosterHolders({
     people,
     officeholders,
@@ -9124,10 +9402,17 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
+    placeholderPartyBodies,
+    partyChairOffices,
     partyPrecinctOffices,
     placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
+    ...(waPdcKeyChanges.length > 0 ? { personKeyChanges: waPdcKeyChanges } : {}),
+    ...(input.previousPeople !== undefined ? { previousPeople: input.previousPeople } : {}),
+    ...(registeredPersonKeys !== undefined && registeredPersonKeys.size > 0
+      ? { registeredPersonKeys }
+      : {}),
   });
   add('', merged.counts);
   appendAll(listed, merged.listed);
@@ -9626,7 +9911,16 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
   },
   async bodies(ctx, state) {
     const bodies = await loadStateBodies(ctx, state);
-    return { bodies, pages: await readBodyPages(ctx, state, bodies) };
+    const priorIndex = await readPriorPageIndex(ctx.bucket, state, ctx.today);
+    return {
+      bodies,
+      pages: await readBodyPages(
+        ctx,
+        state,
+        bodies,
+        priorIndex === undefined ? undefined : { priorIndex },
+      ),
+    };
   },
   async charters(ctx, state, previous) {
     const defaults = await loadRelevanceDefaults(repoRoot());
@@ -10013,6 +10307,7 @@ async function runState(
         vacancies,
         people: [...people.values()],
         officeholders: [...officeholders.values()],
+        previousPeople,
         previousHolderNames,
       },
       opts.dryRun,

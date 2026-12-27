@@ -10,10 +10,13 @@ import { txCourtName, txSurnameKey } from './tx-courts.ts';
 import {
   TX_DISTRICT,
   TX_SOS_CANVASS_2026_URL,
+  TX_SOS_CANVASS_MIN_COURTS,
+  TxCanvassFormatError,
   isTxDistrictCanvassUrl,
   isTxVacantName,
   isWithinTxCanvassHandoverWindow,
   loadTxSosDistrictCanvass,
+  parseTxDistrictCanvassPages,
   parseTxDistrictCanvassText,
   reconcileTexasDistrictJudges,
   readTexasDistrictJudges,
@@ -23,6 +26,7 @@ import {
   txDistrictSeatLabel,
   txDistrictUrl,
   txLiveDistrictJudges,
+  type TxCanvassPdfItem,
   type TxDistrictCanvassWinner,
   type TxDistrictPendingObservation,
 } from './tx-district.ts';
@@ -97,6 +101,15 @@ function streamCtx(html: string, day: string, bucket = createMemoryBucket()): Ru
   const fetcher: Pick<Fetcher, 'stream'> = {
     async stream(req, consume) {
       expect(req.transientStream).toBe(true);
+      if (req.url === TX_SOS_CANVASS_2026_URL) {
+        return {
+          kind: 'streamed',
+          status: 404,
+          aborted: false,
+          finalUrl: req.url,
+          bytes: 0,
+        };
+      }
       await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'text/html',
@@ -751,12 +764,13 @@ describe('Texas district judges live register and canvass reconciliation', () =>
 
     const loadedCanvass = await loadTxSosDistrictCanvass(ctx, {
       readPdf: () => Promise.resolve(fakePages),
+      minCourts: 1,
     });
     expect(loadedCanvass.get('11')?.winnerName).toBe('Morgan Chen');
 
     const read = await readTexasDistrictJudges(ctx, {
       previous: [makePreviousDistrict('11th District Court', 'Harris', 'Avery A. Example')],
-      canvassPdf: { readPdf: () => Promise.resolve(fakePages) },
+      canvassPdf: { readPdf: () => Promise.resolve(fakePages), minCourts: 1 },
     });
     expect(read.kind).toBe('ok');
     if (read.kind === 'ok') {
@@ -778,6 +792,248 @@ describe('Texas district judges live register and canvass reconciliation', () =>
         proof: { source_url: TX_SOS_CANVASS_2026_URL },
       });
     }
+  });
+
+  it('parses sideways (90-degree rotated) Texas SOS canvass PDF pages by column and fails loudly below 200 courts', async () => {
+    const rotatedHeader = (): TxCanvassPdfItem[] => [
+      { str: 'Texas Secretary of State', x: 31.1, y: 235.4, width: 124, rotated: true },
+      { str: 'Official Canvass Report', x: 65.1, y: 235.8, width: 123, rotated: true },
+      { str: '2026 NOVEMBER GENERAL ELECTION', x: 82.1, y: 184.3, width: 226, rotated: true },
+      { str: 'November 03, 2026', x: 99.1, y: 248.3, width: 98, rotated: true },
+      { str: 'OFFICE NAME', x: 127.5, y: 20, width: 71, rotated: true },
+      { str: 'CANVASS', x: 129.1, y: 292.8, width: 47, rotated: true },
+      { str: 'VOTES', x: 140.8, y: 306.1, width: 34, rotated: true },
+      { str: 'CANVASS', x: 129.1, y: 376.8, width: 47, rotated: true },
+      { str: 'PERCENT', x: 140.8, y: 376.2, width: 48, rotated: true },
+      { str: 'VOTER', x: 123.3, y: 481.4, width: 36, rotated: true },
+      { str: 'REGISTRATION', x: 135, y: 439.2, width: 78, rotated: true },
+      { str: 'COUNT', x: 146.6, y: 480.9, width: 36, rotated: true },
+      { str: 'TURNOUT', x: 127.5, y: 525, width: 50, rotated: true },
+    ];
+
+    // Sanitized coordinates matching the real 92-page Texas Secretary of State canvass layout:
+    // portrait cover page + sideways tabular pages with wrapped headings, wrapped surnames,
+    // wrapped (I) markers, cross-page contest continuation, and excluded criminal/review courts.
+    const coverPage: TxCanvassPdfItem[] = [
+      { str: 'THE STATE OF TEXAS', x: 247.9, y: 635.4, width: 128 },
+      {
+        str: 'STATEMENT OF CANVASS FOR THE GENERAL ELECTION',
+        x: 145.7,
+        y: 621.3,
+        width: 333,
+      },
+      { str: 'FOR STATE AND DISTRICT OFFICERS', x: 203.6, y: 607.1, width: 217 },
+      { str: 'HELD ON NOVEMBER 3, 2026', x: 229.7, y: 593, width: 164 },
+    ];
+
+    const page1: TxCanvassPdfItem[] = [
+      ...rotatedHeader(),
+      // Contested race where the sitting incumbent (I) loses.
+      {
+        str: 'DISTRICT JUDGE, 502ND JUDICIAL DISTRICT',
+        x: 176.3,
+        y: 20,
+        width: 221,
+        rotated: true,
+      },
+      { str: '19,041,684', x: 176.3, y: 472, width: 45, rotated: true },
+      { str: '1.68 %', x: 176.3, y: 545, width: 30, rotated: true },
+      { str: 'MORGAN CHEN', x: 207.3, y: 20, width: 88, rotated: true },
+      { str: 'DEM', x: 207.3, y: 202, width: 22, rotated: true },
+      { str: '189,433', x: 207.3, y: 307.5, width: 33, rotated: true },
+      { str: '59.16 %', x: 207.3, y: 390.7, width: 33, rotated: true },
+      { str: 'AVERY EXAMPLE (I)', x: 229.3, y: 20, width: 98, rotated: true },
+      { str: 'REP', x: 229.3, y: 202, width: 18, rotated: true },
+      { str: '130,748', x: 229.3, y: 307.5, width: 33, rotated: true },
+      { str: '40.84 %', x: 229.3, y: 390.7, width: 33, rotated: true },
+      { str: 'Total', x: 258.7, y: 173, width: 27, rotated: true },
+      { str: '320,181', x: 258.7, y: 301, width: 39, rotated: true },
+      // Unexpired term wrapped heading + wrapped candidate surname on next row.
+      {
+        str: 'DISTRICT JUDGE, 213TH JUDICIAL DISTRICT -',
+        x: 281.3,
+        y: 20,
+        width: 225,
+        rotated: true,
+      },
+      { str: '19,041,684', x: 281.3, y: 472, width: 45, rotated: true },
+      { str: '2.06 %', x: 281.3, y: 545, width: 30, rotated: true },
+      { str: 'UNEXPIRED TERM', x: 292.9, y: 20, width: 86, rotated: true },
+      { str: 'JORDAN "JO" ALVAREZ', x: 312.3, y: 20, width: 145, rotated: true },
+      { str: 'DEM', x: 312.3, y: 202, width: 22, rotated: true },
+      { str: '215,900', x: 312.3, y: 307.5, width: 33, rotated: true },
+      { str: '55.00 %', x: 312.3, y: 390.7, width: 33, rotated: true },
+      { str: 'RAMIREZ', x: 323.9, y: 20, width: 55, rotated: true },
+      { str: 'CASEY BROOKS', x: 344.3, y: 20, width: 90, rotated: true },
+      { str: 'REP', x: 344.3, y: 202, width: 18, rotated: true },
+      { str: '176,600', x: 344.3, y: 307.5, width: 33, rotated: true },
+      { str: '45.00 %', x: 344.3, y: 390.7, width: 33, rotated: true },
+      { str: 'Total', x: 373.7, y: 173, width: 27, rotated: true },
+      { str: '392,500', x: 373.7, y: 301, width: 39, rotated: true },
+      // Wrapped (I) on next row.
+      {
+        str: 'DISTRICT JUDGE, 225TH JUDICIAL DISTRICT',
+        x: 396.3,
+        y: 20,
+        width: 221,
+        rotated: true,
+      },
+      { str: '19,041,684', x: 396.3, y: 472, width: 45, rotated: true },
+      { str: '3.32 %', x: 396.3, y: 545, width: 30, rotated: true },
+      { str: 'TAYLOR VASQUEZ HORTON', x: 427.3, y: 20, width: 158, rotated: true },
+      { str: 'DEM', x: 427.3, y: 202, width: 22, rotated: true },
+      { str: '432,831', x: 427.3, y: 307.5, width: 33, rotated: true },
+      { str: '100.00 %', x: 427.3, y: 385.7, width: 38, rotated: true },
+      { str: '(I)', x: 438.9, y: 20, width: 11, rotated: true },
+      { str: 'Total', x: 468.7, y: 173, width: 27, rotated: true },
+      { str: '432,831', x: 468.7, y: 301, width: 39, rotated: true },
+      // Contest heading at the bottom of page 1 whose candidate appears at the top of page 2.
+      { str: 'DISTRICT JUDGE, 75TH JUDICIAL DISTRICT', x: 757.3, y: 20, width: 221, rotated: true },
+      { str: '19,041,684', x: 757.3, y: 472, width: 45, rotated: true },
+      { str: '0.10 %', x: 757.3, y: 545, width: 30, rotated: true },
+      { str: 'Page 45 of 90', x: 816.1, y: 260.3, width: 65, rotated: true },
+      { str: '12/02/2026 09:21 AM', x: 819.2, y: 20, width: 90, rotated: true },
+    ];
+
+    const page2: TxCanvassPdfItem[] = [
+      ...rotatedHeader(),
+      // Continuation of 75th District Court from page 1.
+      { str: 'RILEY MERCER (I)', x: 176.3, y: 20, width: 96, rotated: true },
+      { str: 'REP', x: 176.3, y: 202, width: 18, rotated: true },
+      { str: '19,365', x: 176.3, y: 312.5, width: 28, rotated: true },
+      { str: '100.00 %', x: 176.3, y: 385.7, width: 38, rotated: true },
+      { str: 'Total', x: 205.7, y: 173, width: 27, rotated: true },
+      { str: '19,365', x: 205.7, y: 307, width: 33, rotated: true },
+      // Excluded Criminal District Judge.
+      { str: 'CRIMINAL DISTRICT JUDGE DALLAS COUNTY', x: 228.3, y: 20, width: 221, rotated: true },
+      { str: '19,041,684', x: 228.3, y: 472, width: 45, rotated: true },
+      { str: '2.65 %', x: 228.3, y: 545, width: 30, rotated: true },
+      { str: 'NUMBER 1', x: 239.9, y: 20, width: 55, rotated: true },
+      { str: 'SKIP CRIMINAL', x: 259.3, y: 20, width: 90, rotated: true },
+      { str: 'DEM', x: 259.3, y: 202, width: 22, rotated: true },
+      { str: '505,474', x: 259.3, y: 307.5, width: 33, rotated: true },
+      { str: 'Total', x: 288.7, y: 173, width: 27, rotated: true },
+      { str: '505,474', x: 288.7, y: 301, width: 39, rotated: true },
+    ];
+
+    const parsed = parseTxDistrictCanvassPages([coverPage, page1, page2], {
+      sourceUrl: TX_SOS_CANVASS_2026_URL,
+    });
+    expect([...parsed.keys()].sort((a, b) => Number(a) - Number(b))).toEqual([
+      '75',
+      '213',
+      '225',
+      '502',
+    ]);
+    expect(parsed.get('502')).toEqual({
+      districtId: '502',
+      electionDate: '2026-11-03',
+      termStart: '2027-01-01',
+      winnerName: 'MORGAN CHEN',
+      losers: ['AVERY EXAMPLE'],
+      sourceUrl: TX_SOS_CANVASS_2026_URL,
+    });
+    expect(parsed.get('213')?.winnerName).toBe('JORDAN "JO" ALVAREZ RAMIREZ');
+    expect(parsed.get('213')?.losers).toEqual(['CASEY BROOKS']);
+    expect(parsed.get('225')?.winnerName).toBe('TAYLOR VASQUEZ HORTON');
+    expect(parsed.get('75')?.winnerName).toBe('RILEY MERCER');
+
+    // Also auto-detects sideways layout even when items omit the explicit `rotated` flag.
+    const withoutRotatedFlag = [coverPage, page1, page2].map((pg) =>
+      pg.map(({ str, x, y, width }) => ({ str, x, y, width })),
+    );
+    expect(
+      parseTxDistrictCanvassPages(withoutRotatedFlag, { sourceUrl: TX_SOS_CANVASS_2026_URL }).size,
+    ).toBe(4);
+
+    // Fails loudly when fewer than TX_SOS_CANVASS_MIN_COURTS (200) courts are read!
+    const pdfBytes = Buffer.from('%PDF-1.4\nmock', 'ascii');
+    const htmlBytes = Buffer.from(table(single), 'utf8');
+    const fetcher: Pick<Fetcher, 'stream'> = {
+      async stream(req, consume) {
+        const body = req.url === TX_SOS_CANVASS_2026_URL ? pdfBytes : htmlBytes;
+        await consume(Readable.from([body]), {
+          status: 200,
+          contentType: req.url === TX_SOS_CANVASS_2026_URL ? 'application/pdf' : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: body.length,
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          aborted: false,
+          finalUrl: req.url,
+          bytes: body.length,
+        };
+      },
+    };
+    const ctx = {
+      today: '2027-01-01',
+      bucket: createMemoryBucket(),
+      fetcher,
+    } as unknown as RunContext;
+
+    await expect(
+      loadTxSosDistrictCanvass(ctx, { readPdf: () => Promise.resolve([coverPage, page1, page2]) }),
+    ).rejects.toThrow(TxCanvassFormatError);
+
+    const failedRead = await readTexasDistrictJudges(ctx, {
+      canvassPdf: { readPdf: () => Promise.resolve([coverPage, page1, page2]) },
+    });
+    expect(failedRead).toEqual({
+      kind: 'format',
+      directory: TX_DISTRICT,
+      url: TX_SOS_CANVASS_2026_URL,
+    });
+
+    // Succeeds cleanly with default minCourts (200) once >= 200 sideways courts are present.
+    const bulkPages: TxCanvassPdfItem[][] = [coverPage];
+    let emitted = 0;
+    let dist = 1;
+    while (emitted < TX_SOS_CANVASS_MIN_COURTS) {
+      const items: TxCanvassPdfItem[] = [...rotatedHeader()];
+      let rowX = 176.3;
+      while (emitted < TX_SOS_CANVASS_MIN_COURTS && rowX < 730) {
+        const seat = txDistrictSeatLabel(String(dist));
+        dist += 1;
+        if (txDistrictId(seat) === null) continue;
+        const ordinal = seat.replace(' District Court', '').toUpperCase();
+        const tag =
+          String.fromCharCode(65 + Math.floor(emitted / 26)) +
+          String.fromCharCode(97 + (emitted % 26));
+        items.push(
+          {
+            str: `DISTRICT JUDGE, ${ordinal} JUDICIAL DISTRICT`,
+            x: rowX,
+            y: 20,
+            width: 221,
+            rotated: true,
+          },
+          { str: '19,041,684', x: rowX, y: 472, width: 45, rotated: true },
+          { str: '0.10 %', x: rowX, y: 545, width: 30, rotated: true },
+          {
+            str: `JORDAN SAMPLE${tag.toUpperCase()}`,
+            x: rowX + 31,
+            y: 20,
+            width: 110,
+            rotated: true,
+          },
+          { str: 'REP', x: rowX + 31, y: 202, width: 18, rotated: true },
+          { str: '12,345', x: rowX + 31, y: 312.5, width: 28, rotated: true },
+          { str: 'Total', x: rowX + 60, y: 173, width: 27, rotated: true },
+          { str: '12,345', x: rowX + 60, y: 307, width: 33, rotated: true },
+        );
+        rowX += 83;
+        emitted += 1;
+      }
+      bulkPages.push(items);
+    }
+    const bulkWinners = await loadTxSosDistrictCanvass(ctx, {
+      readPdf: () => Promise.resolve(bulkPages),
+    });
+    expect(bulkWinners.size).toBe(TX_SOS_CANVASS_MIN_COURTS);
   });
 });
 
