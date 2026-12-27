@@ -36,6 +36,8 @@ function LiveMapCard({
   style,
   styleUrl,
   outline,
+  state,
+  wholeState,
   mapAlt,
   ...card
 }: MapCardProps & {
@@ -43,6 +45,8 @@ function LiveMapCard({
   style: DistrictMapStyle;
   styleUrl: string;
   outline: OutlineInput;
+  state: string;
+  wholeState: boolean;
   mapAlt: string;
 }): JSX.Element {
   const [status, setStatus] = useState<MapStatus>('loading');
@@ -58,6 +62,8 @@ function LiveMapCard({
           testID={`${card.testID}-map`}
           accessibilityLabel={mapAlt}
           cornerTaken={card.inset != null}
+          state={state}
+          wholeState={wholeState}
           onStateChange={setStatus}
         />
       }
@@ -112,6 +118,8 @@ export function PlaceMapCard({
           style={style}
           styleUrl={styleUrl}
           outline={outline}
+          state={state}
+          wholeState={kind === 'whole'}
           mapAlt={mapAlt ?? district.name}
         />
       )}

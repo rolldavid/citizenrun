@@ -4,11 +4,11 @@ import {
   mapThemeTokens,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
-import { act, screen } from '@testing-library/react';
+import { act, cleanup, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { map } from '@/platform/map';
-import type { MapSurfaceProps } from '@/platform/map';
+import type { LngLatBounds, MapSurfaceProps } from '@/platform/map';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
 import { color, space } from '@/ui/tokens';
@@ -25,6 +25,8 @@ const outline = {
   svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
   bbox: [-8800000, 4200000, -8780000, 4220000],
 } as const;
+const PART = { code: 'NC', whole: false };
+const IN_NC = { state: 'NC', wholeState: false };
 function layOut(container: HTMLElement, [width, height]: readonly [number, number]): void {
   const root = [...container.querySelectorAll('*')].find(
     (element) => typeof Reflect.get(element, '__reactLayoutHandler') === 'function',
@@ -61,7 +63,7 @@ describe('District preview', () => {
     'fills the district with a light tint inside a clear edge, and covers nothing round it, in %s',
     (theme) => {
       const tokens = mapThemeTokens(theme);
-      const layers = buildDistrictMapLayers(tokens, mapLevelTokens(theme), []);
+      const layers = buildDistrictMapLayers(tokens, mapLevelTokens(theme), [], PART);
       expect(layers.map((layer) => layer.id)).toEqual([
         'cr-dmap-states-casing',
         'cr-dmap-states',
@@ -84,7 +86,7 @@ describe('District preview', () => {
   );
   it('names the places in it and round it, over its edge, where the tiles have their names', () => {
     const levels = mapLevelTokens('light');
-    const layers = buildDistrictMapLayers(mapThemeTokens('light'), levels, ['cr-labels']);
+    const layers = buildDistrictMapLayers(mapThemeTokens('light'), levels, ['cr-labels'], PART);
     expect(layers.slice(5).map((layer) => layer.id)).toEqual(
       LABEL_LAYERS.map((name) => `cr-label-${name}`),
     );
@@ -103,6 +105,27 @@ describe('District preview', () => {
       'cr-label-city',
       'cr-label-state',
     ]);
+  });
+  it('does not name the state the district lies in, and names every other', () => {
+    const levels = mapLevelTokens('light');
+    const layers = buildDistrictMapLayers(mapThemeTokens('light'), levels, ['cr-labels'], PART);
+    const named = layers.find((each) => each.id === 'cr-label-state')?.filter;
+    expect(named).toEqual([
+      'all',
+      ['match', ['get', 'kind'], ['state'], true, false],
+      ['any', ['!=', ['get', 'kind'], 'state'], ['!=', ['get', 'st'], 'NC']],
+    ]);
+  });
+  it('keeps every name off the edge of a whole state, and of nothing smaller', () => {
+    const drawn = (whole: boolean, sources: string[]): string[] =>
+      buildDistrictMapLayers(mapThemeTokens('light'), mapLevelTokens('light'), sources, {
+        code: 'TX',
+        whole,
+      }).map((layer) => layer.id);
+    // Over the names, so that it is placed before them and they step aside for it.
+    expect(drawn(true, ['cr-labels']).at(-1)).toBe('cr-dmap-line-room');
+    expect(drawn(false, ['cr-labels'])).not.toContain('cr-dmap-line-room');
+    expect(drawn(true, [])).not.toContain('cr-dmap-line-room');
   });
   it('a tile version without names of its own keeps the names of its base map', () => {
     const style = districtMapStyle(FIXTURE_MAP_META_OLD);
@@ -127,6 +150,7 @@ describe('District preview', () => {
     const view = renderWithProviders(
       <DistrictMap
         {...style}
+        {...IN_NC}
         testID="fixture.district"
         accessibilityLabel="Map with Fixture County highlighted"
         outline={outline}
@@ -155,6 +179,7 @@ describe('District preview', () => {
     expect(props?.onKeyCommand).toBeUndefined();
     act(() => {
       mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
+      mapFake.emitSettled();
     });
     expect(change).toHaveBeenLastCalledWith('ready');
     act(() => {
@@ -171,6 +196,7 @@ describe('District preview', () => {
     const view = renderWithProviders(
       <DistrictMap
         outline={nation}
+        {...IN_NC}
         styleUrl="fixture"
         sources={[]}
         testID="fixture.district"
@@ -216,11 +242,88 @@ describe('District preview', () => {
     const narrow = [-8800000, 4200000, -8795000, 4220000] as const;
     expect(roomAround(size, narrow, true)).toEqual(roomAround(size, narrow));
   });
+  it('a very wide place keeps clear of the left edge and of the small picture', () => {
+    // North Slope Borough: 1100 km from side to side, on the cards of a phone and of a wide page.
+    const wide = [-18600000, 10300000, -15700000, 11500000] as const;
+    for (const width of [296, 328, 398, 720]) {
+      const size = { width, height: 220 };
+      const { left, right } = roomAround(size, wide, true);
+      expect(left).toBeGreaterThanOrEqual(12);
+      expect(right).toBeGreaterThanOrEqual(84);
+      expect(width - left - right).toBeLessThanOrEqual(Math.ceil(width * 0.58) + 1);
+    }
+  });
+  describe('when tiles of the base map fail', () => {
+    const [west, south, east, north] = mercatorBoundsToLngLat(outline.bbox);
+    /** A tile that ends short of the district's box, to its west. */
+    const beside = [west - 1, south - 1, west - 0.01, north + 1] as const;
+    /** One the western part of the district lies on. */
+    const under = [west - 1, south - 1, west + 0.05, north + 1] as const;
+    /** What the card is told of a map whose first whole view lacks these tiles. */
+    function told(lost: readonly LngLatBounds[], styleErrors = lost.length): string[] {
+      const said: string[] = [];
+      const view = renderWithProviders(
+        <DistrictMap
+          outline={outline}
+          styleUrl="fixture"
+          sources={[]}
+          {...IN_NC}
+          testID="fixture.district"
+          accessibilityLabel="Map"
+          onStateChange={(status) => {
+            said.push(status);
+          }}
+        />,
+      );
+      layOut(view.container, [360, 180]);
+      mapFake.scriptBareGround(lost);
+      act(() => {
+        mapFake.emitStatus({ kind: 'loading' });
+        mapFake.emitSettled();
+        mapFake.emitStatus({ kind: 'ready', styleErrors, missing: 0 });
+      });
+      // The style has come and its tiles have not: nothing is shown yet.
+      expect(said).toEqual(['loading']);
+      act(() => {
+        mapFake.emitSettled();
+      });
+      return said;
+    }
+    it('gives the map up where all of them failed, or one under the district', () => {
+      expect(told([under, [east - 0.05, south - 1, east + 1, north + 1]])).toEqual([
+        'loading',
+        'error',
+      ]);
+      cleanup();
+      expect(told([under])).toEqual(['loading', 'error']);
+      cleanup();
+      // The same tile, written a turn of the world to the west.
+      expect(told([[under[0] - 360, under[1], under[2] - 360, under[3]]])).toEqual([
+        'loading',
+        'error',
+      ]);
+    });
+    it('keeps the map where one failed beside the district, or only names did', () => {
+      expect(told([beside])).toEqual(['loading', 'ready']);
+      cleanup();
+      expect(told([], 3)).toEqual(['loading', 'ready']);
+    });
+    it('keeps a map that stands when a tile fails later', () => {
+      const said = told([]);
+      mapFake.scriptBareGround([under]);
+      act(() => {
+        mapFake.emitStatus({ kind: 'ready', styleErrors: 1, missing: 1 });
+        mapFake.emitSettled();
+      });
+      expect(said).toEqual(['loading', 'ready']);
+    });
+  });
   it('reports unusable geometry without mounting', () => {
     const change = vi.fn();
     renderWithProviders(
       <DistrictMap
         outline={{ ...outline, svg: 'invalid' }}
+        {...IN_NC}
         styleUrl="fixture"
         sources={[]}
         testID="fixture.district"

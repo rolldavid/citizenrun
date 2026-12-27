@@ -269,21 +269,32 @@ export function buildRevealLayers(
   ];
 }
 
+/** The state a district lies in, and whether the district is all of it. */
+export type DistrictState = { code: string; whole: boolean };
+
 /**
  * One district on its own map: a light tint of the brand inside a clear edge of it, and the names of
  * the places in it and round it where this tile version has them (`sources`). Nothing is laid over
  * what lies outside it, so that the towns, roads and water beside it can be read; the base map's lines
  * of states are drawn quieter there, so that the district's edge is the one strong line. With no pins
- * to step aside for, every name stands on its own place or not at all.
+ * to step aside for, every name stands on its own place or not at all. The state the district lies in
+ * is not named: its name is large, stands in the middle of the state and would cover the district.
+ * Round a whole state no name stands on the edge.
  */
 export function buildDistrictMapLayers(
   tokens: MapThemeTokens,
   levels: MapLevelTokens,
   sources: readonly string[],
+  state: DistrictState,
 ): MapLayerSpec[] {
   const filter: StyleExpression = ['==', ['get', 'kind'], 'district'];
   const layout = { 'line-join': 'miter' } as const;
   const names = labelLayers({ chosen: null, selectedDistrict: null }, { tokens, levels, sources });
+  const elsewhere: StyleExpression = [
+    'any',
+    ['!=', ['get', 'kind'], 'state'],
+    ['!=', ['get', 'st'], state.code],
+  ];
   const states = (id: string, color: string, width: number): MapLayerSpec =>
     layer(id, 'line', BASE_SOURCE_ID, 'boundary', ANCHOR_LINE, {
       minzoom: 3,
@@ -313,8 +324,28 @@ export function buildDistrictMapLayers(
     }),
     ...names.map((name) => ({
       ...name,
+      filter: name.filter === null ? elsewhere : ['all', name.filter, elsewhere],
       layout: { ...name.layout, 'text-variable-anchor': ['center'], 'text-radial-offset': 0 },
     })),
+    // Unseen marks along the edge, close together. They are placed first, and a name that would lie
+    // on one of them finds no room.
+    ...(state.whole && names.length > 0
+      ? [
+          layer('cr-dmap-line-room', 'symbol', OVERLAY_SOURCE_ID, null, ANCHOR_TOP, {
+            filter,
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': tokens.dims.labelSize,
+              'text-field': '•',
+              'text-font': [MAP_FONTS.regular],
+              'text-size': tokens.dims.labelSize,
+              'text-allow-overlap': true,
+              'text-ignore-placement': false,
+            },
+            paint: { 'text-opacity': 0 },
+          }),
+        ]
+      : []),
   ];
 }
 
