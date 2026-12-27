@@ -561,6 +561,7 @@ describe('the registered sources', () => {
           s.id === 'ky-sbe-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||
+          s.id === 'nh-sos-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
           s.id === 'tx-sos-results' ||

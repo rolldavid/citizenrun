@@ -31934,6 +31934,25 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: va-election-winners
+  kind: crawl_host
+  name: 'Virginia Certified Election Winners (2023-2026) and Special Election Exports'
+  publisher: 'Virginia Department of Elections'
+  url: https://enr.elections.virginia.gov/results/public/api/jurisdictions/virginia
+  terms_url: https://www.elections.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-26
+  basis: 'Official state-published certified Election Winners CSV reports (2023-2026, Windows-1252) and post-2023 special-election JSON exports from enr.elections.virginia.gov; no reuse licence stated, store officeholder facts with the link.'
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VA
+  hosts: [enr.elections.virginia.gov]
+  fetch_class: adapter
+  notes: 'Reads the four general Election Winners CSV reports (2023-Nov-Gen, 2024NovemberGeneral, 2025-November-General, 2026-November-General) and post-2023 special-election JSON exports as one local officeholder roster. Daily from 1 to 15 January and for 30 days after each vote, otherwise weekly.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-sos-county-elections-offices
   kind: crawl_host
   name: 'County Elections Offices'
@@ -62091,7 +62110,33 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams paginated WebForms search results strictly in memory (`transientStream: true`) for elected municipal mayors/councils/township committees, county commissioners and row officers, and fire commissioners while excluding appointed boards, authorities, legal counsel, and duplicate amended filings.'
+  notes: 'Streams paginated WebForms search results strictly in memory (`transientStream: true`) using 21 %County of <X> prefix queries (with A-Z fallback for county-less rows), reading GridView headers by CSS class, splitting town entities from counties, cleaning doubled municipal words, excluding ward seats, committee-chosen mayors, appointed boards, authorities, legal counsel, and duplicate amended filings, and holding oversized boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-ocean-arcgis-officials
+  kind: crawl_host
+  name: 'Ocean County Election Geography Elected Officials Layer'
+  publisher: 'Ocean County Department of Planning / GIS'
+  url: https://services1.arcgis.com/6wQDrmShAknsVQfn/arcgis/rest/services/ElectionGeography_public_f3257c21ec4440cbbc14b90aeb62375b/FeatureServer/2
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Ocean County GIS ArcGIS FeatureServer layer listing municipal elected officials across the 33 municipalities of Ocean County. Read strictly in memory as a second-proof check only once editingInfo.lastEditDate is 2027-01-08 or later.'
+  licence_spdx: null
+  attribution: 'Ocean County Department of Planning / GIS'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: NJ
+  hosts: [services1.arcgis.com]
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/6wQDrmShAknsVQfn/arcgis/rest/services/ElectionGeography_public_f3257c21ec4440cbbc14b90aeb62375b/FeatureServer/2/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Robots, services1.arcgis.com: /robots.txt answered 403 ("Invalid URL", not a challenge), so every path is allowed. Second-proof helper for Ocean County municipal councils and township committees that checks layer metadata and activates only when editingInfo.lastEditDate is 2027-01-08 or later; never runs alongside nj-dca-fds on the same board.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -62292,7 +62337,26 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), seating current-year municipal Personal Financial Disclosure Statement filers while holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, and discarding any address or contact columns.'
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the title line and reading `Local Filing Office Name` as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, normalizes known clerk city aliases, never opens individual disclosure PDFs, and discards all address or contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-gma-cities
+  kind: crawl_host
+  name: 'Georgia Municipal Association Member City Directories'
+  publisher: 'Georgia Municipal Association'
+  url: https://www.gacities.com/gma-cities-districts/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. No terms of use limit found on the public city pages; streams strictly in memory, reads only elected mayor and council titles and names between Elected Officials and Appointed Officials, stamps asOf null as league fallback so official city pages and certified results always win, and discards all contact details.'
+  licence_spdx: null
+  attribution: 'Georgia Municipal Association'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: GA
+  hosts: [www.gacities.com]
+  fetch_class: adapter
+  notes: 'Reads Georgia Municipal Association member city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of cities per daily run (Atlanta and Savannah prioritized first in shard 0) so every city refreshes weekly. Skips repeated first entries, maps Mayor Pro Tem as council member, blocks combined Clerk and Council titles, holds oversized or multi-mayor rosters, and acts strictly as undated league fallback.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -62312,6 +62376,32 @@
   hosts: [www.pccdcis.pa.gov]
   fetch_class: adapter
   notes: 'Streams PCCD Constable Finder search form and statewide results table in memory (transientStream), keeping only active elected certified constables and excluding Philadelphia and all deputy constable records.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-school-directors
+  kind: crawl_host
+  name: 'Pennsylvania School Districts — Boards of School Directors'
+  publisher: 'Great PA Schools'
+  url: https://greatpaschools.com/school_entity-sitemap.xml
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public statewide directory of Pennsylvania school district Boards of School Directors (name, role, and term years under 24 P.S. § 3-303(a)). No licence is stated on the site; facts are stored with per-district source links. Streams strictly in memory (transientStream), excluding Philadelphia, Career & Technical Centers, Intermediate Units, tax firms, and contact PII.'
+  licence_spdx: null
+  attribution: 'Great PA Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: PA
+  hosts: [greatpaschools.com]
+  robots_decisions:
+    - {
+        url: 'https://greatpaschools.com/school_entity-sitemap.xml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified live on 2026-12-26: robots.txt answers 200 and disallows only /wp-content/uploads/wpforms/. Streams the entity sitemap and per-district pages strictly in memory (transientStream: true), qualifying every district by county (disambiguating both Riverside districts), seating up to nine directors with term years, skipping Philadelphia, CTCs, IUs, state-receiver notices, tax firms, and all PII, and preserving the last-good snapshot when a live run falls below 480 districts or 4,200 directors.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -64073,6 +64163,898 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: ca-la-county-elections
+  kind: crawl_host
+  name: 'Los Angeles County RR/CC — 2024 & 2026 Unopposed Filers and Certified Winners'
+  publisher: 'Los Angeles County Registrar-Recorder/County Clerk'
+  url: https://www.lavote.gov/Apps/CandidateList/Index?id=4348
+  terms_url: https://lacounty.gov/disclaimer/
+  terms_read_on: 2026-12-05
+  basis: 'Public election records published by the Los Angeles County Registrar-Recorder/County Clerk. The county disclaimer on lacounty.gov sets no condition on copying public records; candidate filing lists are streamed transiently in memory and all contact fields are discarded at parse time.'
+  licence_spdx: null
+  attribution: 'Los Angeles County Registrar-Recorder/County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  hosts: [www.lavote.gov, content.lavote.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lavote.gov/Apps/CandidateList/Index?id=4348',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.lavote.gov/Apps/CandidateList/Index?id=4324',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://content.lavote.gov/docs/rrcc/svc/4348_scv_excelv2.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://content.lavote.gov/docs/rrcc/svc/4324_final_svc_excel_v2.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified live 2026-12-26: www.lavote.gov/robots.txt returns 404 (absent) and content.lavote.gov/robots.txt returns 400 from S3/CloudFront (absent). Joins November 2026 (4348) and November 2024 (4324) candidate filing lists with certified BIFF5 .xls Statement of Votes Cast zips under one directory key while discarding all candidate addresses, phones, emails and occupations.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ms-mml-town-pages
+  kind: crawl_host
+  name: 'Mississippi Municipal League Municipal Directory'
+  publisher: 'Mississippi Municipal League'
+  url: https://www.mmlonline.com/members/municipalities/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public Mississippi Municipal League municipal directory covering sitting mayors and governing boards (aldermen, council members, commissioners, selectmen) across Mississippi municipalities. No terms of use restrict reading public rosters; streams HTML strictly in memory, holds pages with past Next Election dates, and discards clerks, police, appointed staff, and all contact details.'
+  licence_spdx: null
+  attribution: 'Mississippi Municipal League'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MS
+  hosts: [www.mmlonline.com]
+  robots_decisions:
+    - {
+        url: 'https://www.mmlonline.com/members/municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams Mississippi Municipal League town pages strictly in memory (`transientStream: true`), keeping only elected Mayor and governing-board rows from the Government Contacts table while holding stale pages whose Next Election date is in the past and stripping all contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nh-sos-county-roster
+  kind: crawl_host
+  name: 'New Hampshire Secretary of State 2027-2028 County Officers Roster'
+  publisher: 'New Hampshire Secretary of State'
+  url: https://mm.nh.gov/files/uploads/sos/docs/roster-county-2027-2028.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official certified New Hampshire Secretary of State 2027-2028 county officers roster PDF loaded from owner-saves item nh-sos-officeholder-rosters (public government record; skips home-address columns at parse time).'
+  licence_spdx: null
+  attribution: 'New Hampshire Secretary of State'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NH
+  hosts: [mm.nh.gov]
+  fetch_class: adapter
+  notes: 'Reads the owner-saved New Hampshire 2027-2028 county officers roster PDF for all 10 counties (Sheriff, County Attorney, County Treasurer, Register of Deeds, Register of Probate, and County Commissioners by district), skipping home-address columns on reading.'
+  cadence: yearly
+  schedule:
+    {
+      none: 'Exported from nh-sos-county-roster.ts; reads owner-saved PDF nh-county-roster-2027-2028.pdf.',
+    }
+
+- id: ca-alameda-local-directory
+  kind: crawl_host
+  name: 'Alameda County Elected Officials Directory'
+  publisher: 'Alameda County Registrar of Voters'
+  url: https://alamedacountyca.gov/rov_app/electedofficials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Alameda County Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06001'
+  hosts: [alamedacountyca.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-butte-local-directory
+  kind: crawl_host
+  name: 'Butte County Elected Officials Directory'
+  publisher: 'Butte County Clerk-Recorder / Registrar of Voters'
+  url: https://www.buttevotes.ca.gov/DocumentCenter/View/1507/Elected-Officials-2025?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar PDF directory of sitting municipal, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Butte County Clerk-Recorder / Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06007'
+  hosts: [www.buttevotes.ca.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops contact lines and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-madera-local-directory
+  kind: crawl_host
+  name: 'Madera County Elected Officials List'
+  publisher: 'Madera County Clerk-Recorder / Elections Division'
+  url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting school district and special district board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Madera County Clerk-Recorder / Elections Division'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06039'
+  hosts: [votemadera.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-mariposa-local-directory
+  kind: crawl_host
+  name: 'Mariposa County Current Office Holders Blue Book'
+  publisher: 'Mariposa County Clerk / Elections'
+  url: https://www.mariposacounty.gov/DocumentCenter/View/59879/Current-Office-Holders---Blue-Book
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county Blue Book PDF listing sitting school district and special district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mariposa County Clerk / Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06043'
+  hosts: [www.mariposacounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops all contact text.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-placer-local-directory
+  kind: crawl_host
+  name: 'Placer County Elected Official Index'
+  publisher: 'Placer County Office of Elections'
+  url: https://www.placercountyelections.gov/Uploads/documents/05132026_Elected_Official_Index_FINAL.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections PDF index of sitting city, town, school district, and special district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Placer County Office of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06061'
+  hosts: [www.placercountyelections.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops contact lines and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-school-directory
+  kind: crawl_host
+  name: 'San Mateo County School Offices Directory'
+  publisher: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  url: https://smcacre.gov/elections/school-offices
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting school district governing board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [smcacre.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-special-district-directory
+  kind: crawl_host
+  name: 'San Mateo County Special District Offices Directory'
+  publisher: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  url: https://smcacre.gov/elections/special-district-offices
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting special district governing board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [smcacre.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and stores public officeholder facts only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-stanislaus-local-directory
+  kind: crawl_host
+  name: 'Stanislaus County Elected Officials List'
+  publisher: 'Stanislaus County Clerk-Recorder & Registrar of Voters'
+  url: https://www.stanvote.gov/pdf/elected-officials-list.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county registrar PDF directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Stanislaus County Clerk-Recorder & Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06099'
+  hosts: [www.stanvote.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops all contact text and guards against place-name misreads.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-yolo-local-directory
+  kind: crawl_host
+  name: 'Yolo County All Elected Officials Directory'
+  publisher: 'Yolo County Elections Office'
+  url: https://elections.yolocounty.gov/330/All-Elected-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county elections directory of sitting city, school district, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Yolo County Elections Office'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06113'
+  hosts: [elections.yolocounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; drops all text after holder names and expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-ashland-local-directory
+  kind: crawl_host
+  name: 'Ashland County Official Directory'
+  publisher: 'Ashland County Clerk'
+  url: https://ashlandcountywi.gov/vertical/sites/%7B215E4EAC-21AA-4D0B-8377-85A847C0D0ED%7D/uploads/2026-2027_Directory3.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Ashland County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55003'
+  hosts: [ashlandcountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-bayfield-local-directory
+  kind: crawl_host
+  name: 'Bayfield County Official Directory'
+  publisher: 'Bayfield County Clerk'
+  url: https://www.bayfieldcounty.wi.gov/DocumentCenter/View/21879/Official-County-Directory-2026-2027
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Bayfield County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55007'
+  hosts: [www.bayfieldcounty.wi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-brown-local-directory
+  kind: crawl_host
+  name: 'Brown County Directory'
+  publisher: 'Brown County Clerk'
+  url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Brown County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55009'
+  hosts: [www.browncountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-burnett-local-directory
+  kind: crawl_host
+  name: 'Burnett County Official Directory'
+  publisher: 'Burnett County Clerk'
+  url: https://www.burnettcountywi.gov/DocumentCenter/View/18333/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Burnett County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55013'
+  hosts: [www.burnettcountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-calumet-local-directory
+  kind: crawl_host
+  name: 'Calumet County Official Directory'
+  publisher: 'Calumet County Clerk'
+  url: https://www.calumetcounty.org/692/County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Calumet County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55015'
+  hosts: [www.calumetcounty.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-chippewa-local-directory
+  kind: crawl_host
+  name: 'Chippewa County Official Directory'
+  publisher: 'Chippewa County Clerk'
+  url: https://www.chippewacountywi.gov/DocumentCenter/View/366/County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Chippewa County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55017'
+  hosts: [www.chippewacountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-clark-local-directory
+  kind: crawl_host
+  name: 'Clark County Official Directory'
+  publisher: 'Clark County Clerk'
+  url: https://www.clarkcountywi.gov/_files/ugd/02a99f_c46d29ba61a748bf9c2bafa592d7461c.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Clark County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55019'
+  hosts: [www.clarkcountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-columbia-local-directory
+  kind: crawl_host
+  name: 'Columbia County Official Directory'
+  publisher: 'Columbia County Clerk'
+  url: https://www.co.columbia.wi.us/ColumbiaCounty/Portals/2/CountyClerkFiles/Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Columbia County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55021'
+  hosts: [www.co.columbia.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-crawford-local-directory
+  kind: crawl_host
+  name: 'Crawford County Municipalities Directory'
+  publisher: 'Crawford County Clerk'
+  url: https://www.crawfordcountywi.gov/municipalities
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Crawford County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55023'
+  hosts: [www.crawfordcountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-door-local-directory
+  kind: crawl_host
+  name: 'Door County Official Directory'
+  publisher: 'Door County Clerk'
+  url: https://co.door.wi.gov/DocumentCenter/View/967/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Door County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55029'
+  hosts: [co.door.wi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-grant-local-directory
+  kind: crawl_host
+  name: 'Grant County Official Directory'
+  publisher: 'Grant County Clerk'
+  url: https://gcinternetwebsite.co.grant.wi.gov/wp-content/uploads/simple-file-list/County-Clerk/2026-2027-Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Grant County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55043'
+  hosts: [gcinternetwebsite.co.grant.wi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-jefferson-local-directory
+  kind: crawl_host
+  name: 'Jefferson County Official Directory'
+  publisher: 'Jefferson County Clerk'
+  url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Jefferson County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55055'
+  hosts: [www.jeffersoncountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-juneau-local-directory
+  kind: crawl_host
+  name: 'Juneau County Master Directory'
+  publisher: 'Juneau County Clerk'
+  url: https://cms2.revize.com/revize/juneaucountywi/Department/County%20Clerk/Master%20Directory%202026-2027%20Digital%203.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Juneau County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55057'
+  hosts: [cms2.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-kewaunee-local-directory
+  kind: crawl_host
+  name: 'Kewaunee County Official Directory'
+  publisher: 'Kewaunee County Clerk'
+  url: https://www.kewauneeco.org/i/f/files/2026-2027%20Official%20Directory%20FINAL%205_5_26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kewaunee County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55061'
+  hosts: [www.kewauneeco.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-marinette-local-directory
+  kind: crawl_host
+  name: 'Marinette County Official Directory'
+  publisher: 'Marinette County Clerk'
+  url: https://www.marinettecountywi.gov/i/f/files/County%20Clerk/ELECTIONS/DIRECTORY/Directory%202026%20updated%2011-20-26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Marinette County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55075'
+  hosts: [www.marinettecountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-oneida-local-directory
+  kind: crawl_host
+  name: 'Oneida County Official Directory'
+  publisher: 'Oneida County Clerk'
+  url: https://www.oneidacountywi.gov/wp-content/uploads/2018/08/2026-Directory-Final-Website.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Oneida County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55085'
+  hosts: [www.oneidacountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-ozaukee-local-directory
+  kind: crawl_host
+  name: 'Ozaukee County Enhanced Directory'
+  publisher: 'Ozaukee County Clerk'
+  url: https://ozaukeecounty.gov/DocumentCenter/View/57/Enhanced-Directorypdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Ozaukee County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55089'
+  hosts: [ozaukeecounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-pepin-local-directory
+  kind: crawl_host
+  name: 'Pepin County Official Directory'
+  publisher: 'Pepin County Clerk'
+  url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pepin County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55091'
+  hosts: [www.co.pepin.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-pierce-local-directory
+  kind: crawl_host
+  name: 'Pierce County Official Directory'
+  publisher: 'Pierce County Clerk'
+  url: https://cms5.revize.com/revize/piercewi/Agendas%20and%20Minutes/Government/Board%20of%20Supervisor/2026%20Directory_Pierce%20County.pdf?t=202601051423110
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pierce County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55093'
+  hosts: [cms5.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-polk-local-directory
+  kind: crawl_host
+  name: 'Polk County Official Directory'
+  publisher: 'Polk County Clerk'
+  url: https://cms5.revize.com/revize/polk/Document%20_Center/Government/Elected%20Officials/County%20Clerk/Staff%20Directory/2026%20%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Polk County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55095'
+  hosts: [cms5.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-portage-local-directory
+  kind: crawl_host
+  name: 'Portage County Official Directory'
+  publisher: 'Portage County Clerk'
+  url: https://www.co.portage.wi.gov/640/Portage-County-Official-Directory
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Portage County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55097'
+  hosts: [www.co.portage.wi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-richland-local-directory
+  kind: crawl_host
+  name: 'Richland County Official Directory'
+  publisher: 'Richland County Clerk'
+  url: https://richlandcounty2024.govoffice.com/uploads/dm/27381/officialDirectory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Richland County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55103'
+  hosts: [richlandcounty2024.govoffice.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-rusk-local-directory
+  kind: crawl_host
+  name: 'Rusk County Official Directory'
+  publisher: 'Rusk County Clerk'
+  url: https://ruskcounty.org/vertical/sites/%7B0E3C6206-148D-4975-AF41-4ECFC3FF0AF0%7D/uploads/2026-2027_Start_County_Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Rusk County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55107'
+  hosts: [ruskcounty.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-sauk-local-directory
+  kind: crawl_host
+  name: 'Sauk County Official Directory'
+  publisher: 'Sauk County Clerk'
+  url: https://www.co.sauk.wi.us/sites/default/files/fileattachments/county_clerk/page/2101/saukdirectory2026to2027.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Sauk County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55111'
+  hosts: [www.co.sauk.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-shawano-local-directory
+  kind: crawl_host
+  name: 'Shawano County Official Directory'
+  publisher: 'Shawano County Clerk'
+  url: https://www.co.shawano.wi.us/i_shawano/d/County_Clerk/shawano_county_directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Shawano County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55115'
+  hosts: [www.co.shawano.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-vernon-local-directory
+  kind: crawl_host
+  name: 'Vernon County Official Directory'
+  publisher: 'Vernon County Clerk'
+  url: https://www.vernoncountywi.gov/County%20Clerk/Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Vernon County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55123'
+  hosts: [www.vernoncountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-walworth-local-directory
+  kind: crawl_host
+  name: 'Walworth County Municipal Officials Directory'
+  publisher: 'Walworth County Clerk'
+  url: https://www.co.walworth.wi.us/DocumentCenter/View/20494/Municipal-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Walworth County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55127'
+  hosts: [www.co.walworth.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-washburn-local-directory
+  kind: crawl_host
+  name: 'Washburn County Information Directory'
+  publisher: 'Washburn County Clerk'
+  url: https://co.washburn.wi.us/wp-content/uploads/2026/07/information-directory-2026-original.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Washburn County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55129'
+  hosts: [co.washburn.wi.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-washington-local-directory
+  kind: crawl_host
+  name: 'Washington County Directory'
+  publisher: 'Washington County Clerk'
+  url: https://www.washcowisco.gov/UserFiles/Servers/Server_16227954/Image/2026%20Washington%20County%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Washington County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55131'
+  hosts: [www.washcowisco.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-waukesha-local-directory
+  kind: crawl_host
+  name: 'Waukesha County Official Directory'
+  publisher: 'Waukesha County Clerk'
+  url: https://www.waukeshacounty.gov/media/vcmhmesm/2026-directory-final.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Waukesha County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55133'
+  hosts: [www.waukeshacounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-wood-local-directory
+  kind: crawl_host
+  name: 'Wood County Official Directory'
+  publisher: 'Wood County Clerk'
+  url: https://woodcountywi.gov/Departments/Clerk/Doc/WoodCountyDirectory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, city, and county board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Wood County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55141'
+  hosts: [woodcountywi.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mn-pension-boards
   kind: crawl_host

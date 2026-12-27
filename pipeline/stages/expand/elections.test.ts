@@ -90,6 +90,7 @@ function build(refs: readonly OfficeRefRow[]) {
     today: TODAY,
     now: NOW,
     newestRetrievedOn: null,
+    heldCycles: new Map(),
   });
 }
 
@@ -168,6 +169,7 @@ describe('buildElections beyond the window', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     // 4-year office elected in Nov 2026 (past today) gets its Nov 2030 election past the 1,095-day window.
     expect(out.contestsBySlug.get(fourYear.slug)?.map((c) => c.date)).toEqual([
@@ -203,6 +205,7 @@ describe('buildElections beyond the window', () => {
       today,
       now,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     const zz2030 = zzOut.elections.filter((e) => e.election_date.startsWith('2030-'));
     expect(zz2030.map((e) => [e.election_date, e.kind, e.party])).toEqual([
@@ -251,6 +254,7 @@ describe('buildElections beyond the window', () => {
       today,
       now,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     }).elections.filter((e) => e.election_date.startsWith('2030-'));
     expect(mnElections.map((e) => [e.election_date, e.kind])).toEqual([
       ['2030-08-13', 'primary'],
@@ -286,6 +290,7 @@ describe('buildElections beyond the window', () => {
       today,
       now,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     }).elections.filter((e) => e.election_date.startsWith('2030-'));
     expect(ndElections.map((e) => [e.election_date, e.kind])).toEqual([
       ['2030-06-11', 'primary'],
@@ -326,6 +331,7 @@ describe('buildElections for a retention office', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
   }
 
@@ -428,6 +434,7 @@ describe('buildElections with a result-derived cycle', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
   }
 
@@ -472,6 +479,7 @@ describe('buildElections with a result-derived cycle', () => {
         today: TODAY,
         now: NOW,
         newestRetrievedOn: null,
+        heldCycles: new Map(),
       });
     expect(elect(SHERIFF).yearsUnknown).toBe(1);
     const cycle = derivedCycle(2024, 4);
@@ -607,6 +615,7 @@ describe('buildElections with a cycle on a date the rules give (D-1016 A2)', () 
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
 
   it("an office with no schedule takes its cycle years' uniform May dates, marked derived", () => {

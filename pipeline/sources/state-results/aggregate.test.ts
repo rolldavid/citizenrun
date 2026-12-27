@@ -430,6 +430,77 @@ describe('tallyToResult', () => {
     expect(result.source_url).toBe(SOURCE_URL);
     expect(result.checked_at).toBe(CHECKED_AT);
   });
+
+  it('honors certifiedWinners over round-1 vote leader and holds winners when holdWinner or SD city <50% runoff guard applies', () => {
+    const rcvOverride = row(
+      build(
+        {
+          ...tally([
+            ['Round One Leader', 250],
+            ['Round Three Winner', 220],
+            ['Third Place', 180],
+          ]),
+          certifiedWinners: ['Round Three Winner'],
+        },
+        1,
+        { officeSlug: 'dc-anc-5e02', electionDate: '2026-11-03' },
+      ),
+    );
+    expect(rcvOverride.candidates).toEqual([
+      { name: 'Round One Leader', party: null, votes: 250, winner: false },
+      { name: 'Round Three Winner', party: null, votes: 220, winner: true },
+      { name: 'Third Place', party: null, votes: 180, winner: false },
+    ]);
+    expect(rcvOverride.winner_votes).toBe(220);
+    expect(rcvOverride.margin_votes).toBeNull();
+
+    // Direct SD city guard in aggregate.ts even without holdWinner flag on the tally.
+    const sdCityHeld = row(
+      build(
+        tally([
+          ['Candidate A', 410],
+          ['Candidate B', 320],
+          ['Candidate C', 270],
+        ]),
+        1,
+        { officeSlug: 'sd-vermillion-city-council-southeast-ward', electionDate: '2026-06-02' },
+      ),
+    );
+    expect(sdCityHeld.candidates?.every((c) => !c.winner)).toBe(true);
+    expect(sdCityHeld.winner_votes).toBeNull();
+
+    // SD school board with <50% leader is NOT held.
+    const sdSchool = row(
+      build(
+        tally([
+          ['School A', 410],
+          ['School B', 320],
+          ['School C', 270],
+        ]),
+        1,
+        { officeSlug: 'sd-sioux-falls-school-district-school-board', electionDate: '2026-06-02' },
+      ),
+    );
+    expect(sdSchool.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['School A']);
+
+    // SD general_runoff is NOT held.
+    const sdRunoff = row(
+      build(
+        tally([
+          ['Runoff A', 490],
+          ['Runoff B', 480],
+          ['Runoff C', 30],
+        ]),
+        1,
+        {
+          officeSlug: 'sd-sioux-falls-city-mayor',
+          electionDate: '2026-06-23',
+          kind: 'general_runoff',
+        },
+      ),
+    );
+    expect(sdRunoff.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['Runoff A']);
+  });
 });
 
 describe('resolveContestMagnitude', () => {

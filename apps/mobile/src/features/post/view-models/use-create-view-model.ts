@@ -211,7 +211,9 @@ export function useCreateViewModel(input: {
   const releasePrepared = useCallback(() => {
     const files = prepared.current.map((item) => item.file);
     prepared.current = [];
-    if (files.length > 0) upload.release(files);
+    if (files.length === 0) return;
+    postUpload.stopAhead(files);
+    upload.release(files);
   }, []);
 
   const releasePicked = useCallback((ids: readonly string[]) => {
@@ -222,7 +224,9 @@ export function useCreateViewModel(input: {
       pickedById.current.delete(id);
       items.push(item);
     }
-    if (items.length > 0) upload.release(items);
+    if (items.length === 0) return;
+    postUpload.stopAhead(items.filter((item) => item.kind === 'video'));
+    upload.release(items);
   }, []);
 
   const showUi = useCallback((next: StudioUi) => {
@@ -288,6 +292,10 @@ export function useCreateViewModel(input: {
               ? { type: 'added', items }
               : { type: 'picked', items, truncated: outcome.truncated, webVideoBlocked },
           );
+          // A video has nothing to edit: it is on its way while its caption is written.
+          const first = live.current.media[0];
+          const source = first === undefined ? undefined : pickedById.current.get(first.id);
+          if (source?.kind === 'video') postUpload.sendAhead([source]);
           return;
         }
         case 'invalid_selection':
@@ -454,6 +462,7 @@ export function useCreateViewModel(input: {
       releasePrepared();
       prepared.current = items;
       send({ type: 'prepared' });
+      if (live.current.stage === 'details') postUpload.sendAhead(items.map((item) => item.file));
     };
     void prepare().finally(() => {
       preparingNow.current = false;

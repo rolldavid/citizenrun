@@ -41,6 +41,8 @@ import { shot } from './helpers/shot.ts';
 const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
+/** How long the worker may take over a photo post. */
+const LIVE_WITHIN_MS = 10_000;
 /** The member who follows, runs and posts here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
 /** The member whose inbox holds conversations. */
@@ -228,16 +230,21 @@ test.describe('a member who acts', () => {
       postId = CreatedPostSchema.parse(await answer.json()).id;
       await page.unroute(`**${createPath}`);
 
+      // The row stays until the post is live; then the post and the prompt take its place.
+      const own = page.getByTestId(feed.ownPost);
+      await expect(own.getByTestId(feed.itemMedia).first()).toBeVisible({
+        timeout: LIVE_WITHIN_MS,
+      });
       const prompt = nudge(page, 'after_post');
       await expect(prompt).toBeVisible();
       await expect(page.getByTestId(feed.upload)).toHaveCount(0);
-      const own = page.getByTestId(feed.ownPost);
-      await expect(own.getByTestId(post.processing)).toBeVisible();
       const place = await boxOf(prompt);
       const newest = await boxOf(own);
       expect(place.y + place.height).toBeLessThanOrEqual(newest.y);
       // The new post is the feed's first item. The list's cells stand in no order in the document.
-      await expect(own.getByTestId(feed.item)).toHaveCount(1);
+      await expect(own).toHaveCount(1);
+      // The card is the group; its row of buttons carries the same id.
+      await expect(own.getByTestId(feed.item).and(page.getByRole('group'))).toHaveCount(1);
       for (const item of await page.getByTestId(feed.item).filter({ visible: true }).all()) {
         expect((await boxOf(item)).y).toBeGreaterThanOrEqual(newest.y);
       }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { INDIVIDUAL_LIMIT_CENTS_BY_CYCLE, isSmallGroup, mayCountPeople } from './small-group.ts';
+import {
+  INDIVIDUAL_LIMIT_CENTS_BY_CYCLE,
+  isSmallGroup,
+  mayCountPeople,
+  partFewGivers,
+} from './small-group.ts';
 
 const counted = (count: number | null) =>
   isSmallGroup({
@@ -79,6 +84,35 @@ describe('isSmallGroup', () => {
 
   it('an unknown amount is small', () => {
     expect(uncounted(null, 2026, 2)).toBe(true);
+  });
+});
+
+describe('partFewGivers', () => {
+  const parts = (cents: number, cycle: number, electionsInCycle: number | null) =>
+    partFewGivers({ scope: 'federal', cycle, electionsInCycle }, 150_000_000, 150_000_000 - cents);
+
+  it('an unknown number of elections counts as four', () => {
+    // 4 x 350,000 x 4 = 5,600,000
+    expect(parts(5_600_000, 2026, null)).toBe(true);
+    expect(parts(5_600_001, 2026, null)).toBe(false);
+    expect(parts(-5_600_000, 2026, null)).toBe(true);
+    // $1.5M itemized, $1.05M passed on.
+    expect(parts(45_000_000, 2026, null)).toBe(false);
+    expect(parts(0, 2026, null)).toBe(false);
+  });
+
+  it('a cycle with no limit uses the newest known one', () => {
+    // 4 x 350,000 x 2 = 2,800,000
+    expect(parts(2_800_000, 2028, 2)).toBe(true);
+    expect(parts(2_800_001, 2028, 2)).toBe(false);
+    expect(parts(5_600_000, 2028, null)).toBe(true);
+    expect(parts(5_600_001, 2028, null)).toBe(false);
+  });
+
+  it('a cycle with a limit keeps its own', () => {
+    // 4 x 330,000 x 2 = 2,640,000
+    expect(parts(2_640_000, 2024, 2)).toBe(true);
+    expect(parts(2_640_001, 2024, 2)).toBe(false);
   });
 });
 

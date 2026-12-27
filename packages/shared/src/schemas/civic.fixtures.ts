@@ -1030,6 +1030,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   id: TERM_END_OFFICE_ID,
   slug: 'fixture-county-clerk',
   title: 'Clerk',
+  payYears: [],
   featuredOfficeholder: personSummaryFixture,
   featuredHolderSince: '2023-01-02',
   featuredHolderTermEnd: '2027-01-04',
