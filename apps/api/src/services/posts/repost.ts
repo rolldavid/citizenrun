@@ -73,7 +73,7 @@ export type ShareRow = { id?: string; replacesId?: string | null };
 /**
  * E-POST-07 step 4 and step 5 for a repost or a share: the switch, the text gate, the daily limit,
  * then one transaction, which first deletes the share the new one replaces. Returns the new row's id,
- * or null when a concurrent repeat inserted first.
+ * or null when a concurrent repeat inserted first; the replaced share then stays.
  */
 export async function insertRepostRow(
   deps: Deps,
@@ -100,30 +100,47 @@ export async function insertRepostRow(
   if (!allowed.ok) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
   }
-  return db.transaction(async (tx) => {
-    if (share.replacesId !== undefined && share.replacesId !== null) {
+  const replacesId = share.replacesId ?? null;
+  const insert: RepostInsert = {
+    ...(share.id === undefined ? {} : { id: share.id }),
+    viewerId: viewer.userId,
+    write,
+    note,
+    keywordList: gate.keywordList,
+    needsScreen: gate.needsScreen,
+    now,
+  };
+  if (replacesId === null) {
+    return db.transaction((tx) => insertRepostInTx(tx, deps, insert));
+  }
+  try {
+    return await db.transaction(async (tx) => {
       // As the author deletes a post (E-POST-03): its likes and comments go with it, and a share has no
       // file and no original whose counter it moved.
       // index: posts primary key
       await tx
         .delete(posts)
-        .where(and(eq(posts.id, share.replacesId), eq(posts.authorId, viewer.userId)));
-    }
-    return insertRepostInTx(tx, deps, {
-      id: share.id ?? newId(),
-      viewerId: viewer.userId,
-      write,
-      note,
-      keywordList: gate.keywordList,
-      needsScreen: gate.needsScreen,
-      now,
+        .where(and(eq(posts.id, replacesId), eq(posts.authorId, viewer.userId)));
+      const id = await insertRepostInTx(tx, deps, insert);
+      if (id === null) {
+        throw new NothingInserted();
+      }
+      return id;
     });
-  });
+  } catch (error) {
+    if (error instanceof NothingInserted) {
+      return null;
+    }
+    throw error;
+  }
 }
+
+/** Takes the deletion of the replaced share back when no new one came in its place. */
+class NothingInserted extends Error {}
 
 /** Step 5's insert of a repost or a share. */
 export type RepostInsert = {
-  /** The row's id; a new one when left out. */
+  /** The id the client sent; a new one when left out. */
   id?: string;
   viewerId: string;
   write: RepostWrite;
@@ -142,9 +159,15 @@ type RowValues = {
   createdAt: Date;
 };
 
-/** The insert itself; no row when the viewer's own already exists. */
-async function insertRow(tx: Tx, values: RowValues, write: RepostWrite): Promise<{ id: string }[]> {
-  // The conflict targets name the partial unique indexes with their predicates.
+/** The insert itself; no row when the viewer's own already exists, or the id a client sent does. */
+async function insertRow(
+  tx: Tx,
+  values: RowValues,
+  write: RepostWrite,
+  clientId: boolean,
+): Promise<{ id: string }[]> {
+  // The conflict targets name the partial unique indexes with their predicates; beside a client's id
+  // its own key may conflict as well, so none is named.
   switch (write.kind) {
     case 'repost':
       return tx
@@ -159,10 +182,14 @@ async function insertRow(tx: Tx, values: RowValues, write: RepostWrite): Promise
       return tx
         .insert(posts)
         .values({ ...values, sharedOfficeId: write.officeId })
-        .onConflictDoNothing({
-          target: [posts.authorId, posts.sharedOfficeId],
-          where: sql`${posts.sharedOfficeId} is not null`,
-        })
+        .onConflictDoNothing(
+          clientId
+            ? undefined
+            : {
+                target: [posts.authorId, posts.sharedOfficeId],
+                where: sql`${posts.sharedOfficeId} is not null`,
+              },
+        )
         .returning({ id: posts.id });
     case 'thing':
       return tx
@@ -176,10 +203,7 @@ async function insertRow(tx: Tx, values: RowValues, write: RepostWrite): Promise
           shareOfficeId: write.officeId,
           shareDigest: write.digest,
         })
-        .onConflictDoNothing({
-          target: [posts.authorId, posts.shareType, posts.shareKey],
-          where: sql`${posts.shareType} is not null`,
-        })
+        .onConflictDoNothing()
         .returning({ id: posts.id });
   }
 }
@@ -206,7 +230,7 @@ export async function insertRepostInTx(
     status,
     createdAt: now,
   };
-  const inserted = await insertRow(tx, values, write);
+  const inserted = await insertRow(tx, values, write, input.id !== undefined);
   if (inserted.length === 0) {
     return null;
   }

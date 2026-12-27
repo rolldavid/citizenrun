@@ -4,6 +4,7 @@ import type { ListUserPostsQuery, Page, PostView } from '@citizenrun/shared';
 import { and, desc, eq, isNotNull, lt, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -34,6 +35,8 @@ export async function listUserPosts(
   if (user === null) {
     throw new ApiError('not_found');
   }
+  // While sharing is closed the grid holds the posts alone, as before.
+  const sharesOpen = await flagsOf(deps).isOn('shares_open');
   // index: posts_author
   const rows = await deps.db
     .select({ id: p.id })
@@ -43,7 +46,9 @@ export async function listUserPosts(
       and(
         eq(p.authorId, user.id),
         // A repost is someone else's post; a share is the user's own (D-1160).
-        or(eq(p.kind, 'post'), eq(p.kind, 'share'), isNotNull(p.sharedOfficeId)),
+        sharesOpen
+          ? or(eq(p.kind, 'post'), eq(p.kind, 'share'), isNotNull(p.sharedOfficeId))
+          : eq(p.kind, 'post'),
         or(visiblePost(viewerId, p, au), ownPost(viewerId, p)),
         cursor === null ? undefined : lt(p.id, cursor.id),
       ),

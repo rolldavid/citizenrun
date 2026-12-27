@@ -1,6 +1,7 @@
 import {
   insertBlock,
   insertOffice,
+  insertPerson,
   insertPost,
   insertRateCounter,
   insertRepost,
@@ -8,6 +9,7 @@ import {
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, PostViewPageSchema } from '@citizenrun/shared';
 import type { ErrorCode, PostViewPage } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -30,6 +32,12 @@ beforeEach(async () => {
     new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS + 5 * SECOND_MS),
   );
 });
+
+/** Turns sharing on, past the 30 seconds a switch is kept. */
+async function openSharing(): Promise<void> {
+  await testApp.deps.db.execute(sql`update app_flags set enabled = true where key = 'shares_open'`);
+  testApp.deps.clock.advance(31 * SECOND_MS);
+}
 
 type Signed = { id: string; handle: string; auth: TestAuth };
 
@@ -241,7 +249,34 @@ describe('GET /v1/users/:handle/posts', () => {
     }
   });
 
+  it('lists the posts alone while sharing is closed', async () => {
+    const author = await member();
+    const { db } = testApp.deps;
+    const own = await insertPost(db, { authorId: author.id });
+    const person = await insertPerson(db);
+    const office = await insertOffice(db);
+    await insertPost(db, { authorId: author.id, sharedOfficeId: office.id });
+    await insertPost(db, {
+      authorId: author.id,
+      kind: 'share',
+      shareType: 'person',
+      shareKey: person.id,
+      sharePersonId: person.id,
+      shareDigest: 'a'.repeat(64),
+    });
+    for (const auth of [null, author.auth]) {
+      expect((await pageOf(author.handle, auth)).items.map((item) => item.id)).toEqual([own.id]);
+    }
+    const profile = await testApp.request.get(`/v1/users/${author.handle}`);
+    expect(await profile.json()).toMatchObject({ counts: { posts: 1 } });
+    await openSharing();
+    expect((await pageOf(author.handle)).items).toHaveLength(3);
+    const open = await testApp.request.get(`/v1/users/${author.handle}`);
+    expect(await open.json()).toMatchObject({ counts: { posts: 3 } });
+  });
+
   it('reposts are absent and a shared office is there', async () => {
+    await openSharing();
     const author = await member();
     const { db } = testApp.deps;
     const own = await insertPost(db, { authorId: author.id });

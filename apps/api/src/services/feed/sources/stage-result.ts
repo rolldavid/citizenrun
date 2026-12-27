@@ -1,6 +1,7 @@
 import { closestContestSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 // The newest stage result of an office: the one row the sleeper test of the office cards and the
 // run-against card's last result both read. When offices.decided_in is 'primary', the newest
@@ -15,6 +16,16 @@ export type StageResult = {
   marginVotes: number | null;
   totalVotes: number | null;
 };
+
+/**
+ * Whether a result is the primary that decides its office: that of the district's dominant party, for
+ * an office decided in the primary. The names are the statement's aliases of results, offices, districts.
+ */
+export function primaryDecidesSql(result: string, office: string, district: string): SQL {
+  const [r, o, d] = [result, office, district].map((name) => sql.identifier(name));
+  return sql`(${o}.decided_in = 'primary' and ${r}.kind = 'primary'
+              and ${r}.party = case when ${d}.lean > 0 then 'democratic' else 'republican' end)`;
+}
 
 /** One statement for the whole set; an office with no row of its stage is absent from the map. */
 export async function newestStageResults(
@@ -40,8 +51,7 @@ export async function newestStageResults(
         join districts d on d.id = o.district_id
         where r.office_id = any(${sql.param(ids)}::uuid[])
           and (
-            (o.decided_in = 'primary' and r.kind = 'primary'
-              and r.party = case when d.lean > 0 then 'democratic' else 'republican' end)
+            ${primaryDecidesSql('r', 'o', 'd')}
             or (o.decided_in is distinct from 'primary' and r.kind = 'general'))
         order by r.office_id, r.election_date desc, r.certified desc,
                  ${closestContestSql(sql`r`)}`,

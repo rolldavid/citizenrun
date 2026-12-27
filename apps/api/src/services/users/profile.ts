@@ -42,12 +42,14 @@ async function profileCounts(
   db: Db | Tx,
   userId: string,
   personId: string | null,
+  sharesOpen: boolean,
 ): Promise<Counts> {
   // index: posts_author; follows_target; follows_follower
   const [row] = await db.execute<Counts>(
     sql`select
           (select count(*)::int from posts p
-            where p.author_id = ${userId}::uuid and p.repost_of is null and p.status = 'live') as posts,
+            where p.author_id = ${userId}::uuid
+              and (p.kind = 'post' or (${sharesOpen} and p.repost_of is null)) and p.status = 'live') as posts,
           (select count(distinct f.follower_id)::int from follows f
             where (f.target_type = 'user' and f.target_id = ${userId}::uuid)
                or (${personId}::uuid is not null and f.target_type = 'person'
@@ -119,7 +121,12 @@ export async function getUserProfile(
     throw new ApiError('not_found');
   }
   const personId = await ownedPersonId(deps.db, user.id);
-  const counts = await profileCounts(deps.db, user.id, personId);
+  const counts = await profileCounts(
+    deps.db,
+    user.id,
+    personId,
+    await flagsOf(deps).isOn('shares_open'),
+  );
   const running = await loadRunning(deps, user.id, viewerId, now);
   const isSelf = viewerId === user.id;
   // A logged-out read and one's own profile answer false without reading the switch.

@@ -5,7 +5,8 @@ import type { ShareMoneyFact } from '../funding/share-facts.ts';
 import type { ShareVoteFact } from '../records/share-facts.ts';
 
 // The large sentence of a card as a template and its values (D-1160), and the digest that tells
-// whether a vote or a result was corrected since it was shared. No sentence is written here.
+// whether a vote or a result was corrected since it was shared: it cannot be read back. No sentence is
+// written here.
 
 type ShownVote = Extract<ShareVoteFact, { state: 'shown' }>;
 type ShownMoney = Extract<ShareMoneyFact, { state: 'shown' }>;
@@ -123,58 +124,94 @@ export function resultStatement(office: OfficeSummary, result: ResultView): Shar
     : { template: 'share.result_won', values: { ...values, winner, count: result.marginVotes } };
 }
 
-/**
- * A digest of the fact a statement says: of a vote, how it was cast and on what; of a result, who won
- * and by how much. A name spelled another way, two people merged or a result certified as it stood
- * is no correction, so none of them is part of it. The digest holds no value and cannot be read back.
- */
-export function shareDigest(statement: ShareStatement, measureKey: string | null): string {
-  return createHash('sha256')
-    .update(JSON.stringify([statement.template, factOf(statement, measureKey)]))
-    .digest('hex');
+// A digest is four parts of 16 hexadecimal digits: the fact, a count, a surname (or an outcome that
+// names no one winner) and a first initial.
+const PART = 16;
+/** The part of a value the record does not give. */
+const NOT_GIVEN = '0'.repeat(PART);
+
+type Fact = {
+  /** What is said at all: a difference here is a correction. */
+  what: readonly unknown[];
+  count?: number | null;
+  /** Null where it is not given; a word for an outcome that names no one winner. */
+  outcome?: { name: string } | 'nobody' | 'several' | 'retained' | 'removed' | null;
+};
+
+function part(...values: unknown[]): string {
+  return createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, PART);
+}
+
+/** The last word of a winner's surname and their first initial: `ROE, J. ANN` and `Jane Roe Jr.` are one. */
+function outcomeParts(outcome: Fact['outcome']): string[] {
+  if (outcome === undefined || outcome === null) {
+    return [NOT_GIVEN, NOT_GIVEN];
+  }
+  if (typeof outcome === 'string') {
+    return [part('outcome', outcome), NOT_GIVEN];
+  }
+  const { first, last } = parseName(outcome.name);
+  const surname = (nameKey(null, last) ?? nameKey(outcome.name, null))?.split(' ').at(-1);
+  const initial = nameKey(first, null)?.at(0);
+  return [
+    part('surname', surname ?? outcome.name),
+    initial === undefined ? NOT_GIVEN : part('initial', surname, initial),
+  ];
+}
+
+function digestOf({ what, count = null, outcome }: Fact): string {
+  return [
+    part(what),
+    count === null ? NOT_GIVEN : part('count', count),
+    ...outcomeParts(outcome),
+  ].join('');
+}
+
+/** The digest of a statement whose changes are not told as corrections. */
+export function shareDigest(statement: ShareStatement): string {
+  return digestOf({ what: [statement.template, statement.values] });
+}
+
+/** Of a vote: how it was cast and on what. A name spelled another way is no part of it. */
+export function voteDigest(vote: ShownVote): string {
+  return digestOf({ what: ['vote', vote.onMotion, vote.option, vote.measure.key] });
+}
+
+/** Of a result: who won and by how much. A result certified as it stood is no correction. */
+export function resultDigest(result: ResultView): string {
+  const { electionDate, retention } = result;
+  if (retention !== null) {
+    return digestOf({
+      what: ['retention', electionDate],
+      count: retention.yesPct,
+      outcome: retention.retained === null ? null : retention.retained ? 'retained' : 'removed',
+    });
+  }
+  const unopposed = result.contested === false;
+  const [first, ...others] = (result.candidates ?? []).filter((candidate) => candidate.winner);
+  let outcome: Fact['outcome'] = null;
+  if (first !== undefined) {
+    outcome = others.length > 0 ? 'several' : { name: first.name };
+  } else if (result.candidates !== null && !unopposed) {
+    outcome = 'nobody';
+  }
+  return digestOf({
+    what: [unopposed ? 'unopposed' : 'contest', electionDate],
+    count: unopposed ? null : result.marginVotes,
+    outcome,
+  });
 }
 
 /**
- * Who won, whatever way a source writes the name. A result holds names and no ids, so a winner is
- * told from another by the last word of the surname: `ROE, J. ANN` and `Jane Roe Jr.` are one.
+ * Whether two digests are of the same fact. What one of them was not given is filled in, not
+ * corrected: the names, the margin, or a first name where a source gave the surname alone.
  */
-function winnerKey(winner: string | null): string | null {
-  if (winner === null) {
-    return null;
+export function sameFact(one: string, other: string): boolean {
+  for (let at = 0; at < one.length; at += PART) {
+    const [a, b] = [one.slice(at, at + PART), other.slice(at, at + PART)];
+    if (a !== b && (at === 0 || (a !== NOT_GIVEN && b !== NOT_GIVEN))) {
+      return false;
+    }
   }
-  const surname = nameKey(null, parseName(winner).last) ?? nameKey(winner, null);
-  return surname?.split(' ').at(-1) ?? winner;
-}
-
-function factOf(statement: ShareStatement, measureKey: string | null): unknown[] {
-  switch (statement.template) {
-    case 'share.vote':
-    case 'share.vote_motion':
-      return [statement.values.option, measureKey];
-    case 'share.result_won':
-      return [
-        statement.values.electionDate,
-        winnerKey(statement.values.winner),
-        statement.values.count,
-      ];
-    case 'share.result_decided':
-      return [statement.values.electionDate, statement.values.count];
-    case 'share.result_unopposed':
-      return [statement.values.electionDate, winnerKey(statement.values.winner)];
-    case 'share.result_retention':
-      return [statement.values.electionDate, statement.values.retained, statement.values.yesPct];
-    case 'share.result_in':
-      return [statement.values.electionDate];
-    case 'share.office':
-    case 'share.office_filing':
-    case 'share.office_ended':
-    case 'share.office_retired':
-    case 'share.person_holds':
-    case 'share.person_term_ended':
-    case 'share.person_candidate':
-    case 'share.person_held':
-    case 'share.person':
-    case 'share.money':
-      return Object.entries(statement.values);
-  }
+  return true;
 }

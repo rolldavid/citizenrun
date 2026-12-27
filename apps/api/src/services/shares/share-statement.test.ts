@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import {
   officeStatement,
   personStatement,
+  resultDigest,
   resultStatement,
-  shareDigest,
+  sameFact,
+  voteDigest,
 } from './share-statement.ts';
 
 const things: [string, SharedThing][] = Object.entries(sharedFixtures);
@@ -71,28 +73,88 @@ describe('the statement of a share', () => {
       values: { winner: null },
     });
   });
+});
 
-  it('digests the fact and not how it is spelled', () => {
-    const won = result({ candidates: [candidate('Fixture One', true)] });
-    const digest = (office: OfficeSummary, view: ResultView): string =>
-      shareDigest(resultStatement(office, view), null);
-    const before = digest(ONE_SEAT, won);
-    expect(before).toMatch(/^[0-9a-f]{64}$/u);
-    expect(digest({ ...ONE_SEAT, title: 'Another title' }, won)).toBe(before);
-    expect(digest(ONE_SEAT, { ...won, certified: !won.certified })).toBe(before);
-    for (const name of ['FIXTURE ONE', 'One, Fixture A.', 'F. One Jr.', 'Fixture "Fix" Óne']) {
-      expect(digest(ONE_SEAT, { ...won, candidates: [candidate(name, true)] }), name).toBe(before);
-    }
-    expect(digest(ONE_SEAT, { ...won, marginVotes: 311 })).not.toBe(before);
-    expect(digest(ONE_SEAT, { ...won, candidates: [candidate('Fixture Two', true)] })).not.toBe(
-      before,
+describe('whether a result was corrected', () => {
+  const won = (name: string, over: Partial<ResultView> = {}): string =>
+    resultDigest(
+      result({ candidates: [candidate(name, true), candidate('Fixture Loser', false)], ...over }),
     );
-    const vote = (option: 'yes' | 'no', name: string) =>
-      shareDigest(
-        { template: 'share.vote', values: { name, option, identifier: 'SB 12' } },
-        'measure-1',
-      );
-    expect(vote('yes', 'Fixture One')).toBe(vote('yes', 'Fixture Two'));
-    expect(vote('yes', 'Fixture One')).not.toBe(vote('no', 'Fixture One'));
+  const before = won('Fixture One');
+
+  it('is asked of a digest that says nothing by itself', () => {
+    expect(before).toMatch(/^[0-9a-f]{64}$/u);
+    expect(before).not.toBe(won('Fixture Two'));
+  });
+
+  it('takes a name spelled another way, or certified as it stood, for the same', () => {
+    expect(sameFact(before, won('Fixture One', { certified: !RESULT.certified }))).toBe(true);
+    for (const name of [
+      'FIXTURE ONE',
+      'One, Fixture A.',
+      'F. One Jr.',
+      'Fixture "Fix" \u00d3ne',
+      'One',
+    ]) {
+      expect(sameFact(before, won(name)), name).toBe(true);
+      expect(sameFact(won(name), before), name).toBe(true);
+    }
+  });
+
+  it('takes another winner, count, day or kind of outcome for a correction', () => {
+    const others: [string, string][] = [
+      ['another surname', won('Fixture Two')],
+      ['another first initial', won('Gale One')],
+      ['another count', won('Fixture One', { marginVotes: 311 })],
+      ['another day', won('Fixture One', { electionDate: '2020-11-03' })],
+      ['no opponent', won('Fixture One', { contested: false })],
+      [
+        'two winners',
+        resultDigest(
+          result({ candidates: [candidate('Fixture One', true), candidate('Fixture Two', true)] }),
+        ),
+      ],
+      ['no winner', resultDigest(result({ candidates: [candidate('Fixture One', false)] }))],
+    ];
+    for (const [name, digest] of others) {
+      expect(sameFact(before, digest), name).toBe(false);
+    }
+  });
+
+  it('takes what is filled in for no correction', () => {
+    const unnamed = resultDigest(result({ candidates: null }));
+    expect(sameFact(unnamed, before)).toBe(true);
+    expect(sameFact(unnamed, won('Fixture Two'))).toBe(true);
+    expect(sameFact(unnamed, won('Fixture One', { marginVotes: 311 }))).toBe(false);
+    // The margin came after the winner.
+    expect(sameFact(won('Fixture One', { marginVotes: null }), before)).toBe(true);
+    const alone = { contested: false } as const;
+    expect(
+      sameFact(resultDigest(result({ candidates: null, ...alone })), won('Fixture One', alone)),
+    ).toBe(true);
+    // A first round nobody won is known to have no winner.
+    const undecided = resultDigest(result({ candidates: [candidate('Fixture One', false)] }));
+    expect(sameFact(undecided, before)).toBe(false);
+  });
+
+  it('compares a retention by its outcome and its share', () => {
+    const kept = (retained: boolean | null, yesPct: number): string =>
+      resultDigest(result({ retention: { retained, yesPct, yesVotes: null, noVotes: null } }));
+    expect(sameFact(kept(true, 61), kept(true, 61))).toBe(true);
+    expect(sameFact(kept(true, 61), kept(true, 62))).toBe(false);
+    expect(sameFact(kept(true, 61), kept(false, 61))).toBe(false);
+    expect(sameFact(kept(null, 61), kept(true, 61))).toBe(true);
+  });
+});
+
+describe('whether a vote was corrected', () => {
+  it('compares how it was cast and on what', () => {
+    type Vote = Parameters<typeof voteDigest>[0];
+    const vote = (option: Vote['option'], key: string, onMotion = false): string =>
+      voteDigest({ option, onMotion, measure: { key } } as Vote);
+    expect(sameFact(vote('yes', 'measure-1'), vote('yes', 'measure-1'))).toBe(true);
+    expect(sameFact(vote('yes', 'measure-1'), vote('no', 'measure-1'))).toBe(false);
+    expect(sameFact(vote('yes', 'measure-1'), vote('yes', 'measure-2'))).toBe(false);
+    expect(sameFact(vote('yes', 'measure-1'), vote('yes', 'measure-1', true))).toBe(false);
   });
 });
