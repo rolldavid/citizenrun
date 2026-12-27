@@ -4,8 +4,11 @@ import { dirname, resolve } from 'node:path';
 
 import {
   DeclarationDetailSchema,
+  DeclarationViewPageSchema,
   EmailStartResultSchema,
+  LIMITS,
   MeSchema,
+  OfficeListPageSchema,
   RUN_STEP_IDS,
   formatDate,
   localDateTimeIn,
@@ -432,6 +435,66 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
     // A journey that stopped half way still leaves the user as it found them.
     if (!reset && declarationId !== null) {
       await resetThroughApi(page, declarationId);
+    }
+  }
+});
+
+test('with three runs open, Run offers to drop one and starts the new one', async ({ page }) => {
+  const { request } = page.context();
+  const headers = await apiHeaders(page);
+  const openRuns = async () => {
+    const read = await request.get(operationPath('listMyDeclarations'), {
+      headers,
+      params: { status: 'open', limit: '50' },
+    });
+    expect(read.status(), 'E-RUN-02 lists the open declarations').toBe(200);
+    return DeclarationViewPageSchema.parse(await read.json()).items;
+  };
+  const before = new Set((await openRuns()).map((item) => item.id));
+  try {
+    const listed = await request.get(operationPath('listOffices'), {
+      headers,
+      params: { scope: 'nation' },
+    });
+    expect(listed.status(), 'E-EXP-01 lists offices').toBe(200);
+    const offices = OfficeListPageSchema.parse(await listed.json()).items.filter(
+      (item) => !item.placeholder && !item.viewer.running,
+    );
+    for (const each of offices.splice(0, LIMITS.openRunsAtOnce - before.size)) {
+      const made = await request.post(pathOf('runForOffice', each.id), { headers, data: {} });
+      expect(made.status(), 'E-RUN-01 starts a run below the limit').toBe(201);
+    }
+    const three = await openRuns();
+    expect(three).toHaveLength(LIMITS.openRunsAtOnce);
+    const dropped = three.find((item) => !before.has(item.id));
+    const wanted = offices[0];
+    if (dropped === undefined || wanted === undefined) {
+      throw new Error('The seed has too few offices to run for');
+    }
+
+    // The first press shows the three, the second chooses, the third drops and runs.
+    await page.goto(`/office/${wanted.slug}`);
+    await page.getByTestId(office.runButton).click();
+    await expect(page.getByTestId(run.question)).toContainText(wanted.title);
+    for (const item of three) {
+      await expect(page.getByTestId(run.questionPart.id(`row-${item.id}`))).not.toBeChecked();
+    }
+    await expect(page.getByTestId(run.questionPart.id('yes'))).toBeDisabled();
+    await expectNoA11yViolations(page);
+    await page.getByTestId(run.questionPart.id(`row-${dropped.id}`)).click();
+    await expect(page.getByTestId(run.questionPart.id('ends'))).toContainText(dropped.office.title);
+    await page.getByTestId(run.questionPart.id('yes')).click();
+    await expect(page.getByTestId(run.celebration)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/office/${wanted.slug}/run$`));
+    await expect(page.getByTestId(run.sheet)).toBeVisible();
+
+    const after = await openRuns();
+    expect(after).toHaveLength(LIMITS.openRunsAtOnce);
+    expect(after.map((item) => item.id)).not.toContain(dropped.id);
+    expect(after.map((item) => item.office.id)).toContain(wanted.id);
+  } finally {
+    for (const item of (await openRuns()).filter((each) => !before.has(each.id))) {
+      await request.delete(pathOf('withdrawDeclaration', item.id), { headers });
     }
   }
 });

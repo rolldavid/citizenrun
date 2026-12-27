@@ -263,7 +263,8 @@ export const SELECTORS = {
     noticePartySeat: 'office.notice-party-seat',
   },
   run: {
-    // What a press on Run asks first, and its parts: `yes`, `no`, `closes`, `failure`.
+    // What a press on Run asks first, and its parts: `yes`, `no`, `closes`, `last`, `failure`; and
+    // where three runs are open, `row-` with the id of each, and `ends`.
     question: 'run.question',
     questionPart: derived('run.question', (part: string) => `run.question-${part}`),
     // What stands for a moment once the server has started the run.
