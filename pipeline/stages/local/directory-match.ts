@@ -1365,7 +1365,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   school_superintendent: new Set(['school-superintendent']),
   city_attorney: new Set(['city-officer']),
   constable: new Set(['county-row-other', 'city-officer', 'township-officer']),
-  justice_of_the_peace: new Set(['justice-of-the-peace']),
+  justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
   city_judge: new Set(['trial-judge']),
   city_marshal: new Set(['city-officer']),
   city_court_clerk: new Set(['city-officer']),
@@ -1380,12 +1380,10 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
-  justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   county_judge: new Set(['trial-judge']),
-  city_judge: new Set(['trial-judge']),
 };
 
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
