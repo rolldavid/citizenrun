@@ -4454,3 +4454,2107 @@
   column_split: false
   name_order: first_last
   notes: Weston County Clerk Special Districts HTML page covering special district elected officers; strips office PO boxes and phone numbers.
+
+- directory: wi-langlade-local-directory
+  state: WI
+  county: Langlade
+  county_geoid: '55067'
+  publisher: Langlade County Clerk
+  landing_url: https://www.co.langlade.wi.us/i/f/files/county%20clerk/Phone/2026-2027%20COUNTY%20DIRECTORY%20as%20of%209-1-2026%20(002).pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.langlade.wi.us/i/f/files/county%20clerk/Phone/2026-2027%20COUNTY%20DIRECTORY%20as%20of%209-1-2026%20(002).pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-09-01'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Langlade County 2026-2027 directory PDF covering towns, villages, and cities.
+
+- directory: mi-alcona-directory
+  state: MI
+  county: Alcona
+  county_geoid: '26001'
+  publisher: Alcona County Clerk
+  landing_url: https://alconacountymi.com/wp-content/uploads/2025/09/County-Directory-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://alconacountymi.com/wp-content/uploads/2025/09/County-Directory-2025.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  notes: Alcona County 2025 two-column directory PDF; column splitting keeps neighboring townships separate.
+
+- directory: mi-barry-directory
+  state: MI
+  county: Barry
+  county_geoid: '26015'
+  publisher: Barry County Clerk
+  landing_url: https://cms5.revize.com/revize/barry/Public%20Information/FINAL%20DRAFT%202025%20-%202026%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms5.revize.com/revize/barry/Public%20Information/FINAL%20DRAFT%202025%20-%202026%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025-03-06'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Barry County 2025-2026 directory PDF covering 16 townships and 5 cities and villages.
+
+- directory: mi-benzie-directory
+  state: MI
+  county: Benzie
+  county_geoid: '26019'
+  publisher: Benzie County Clerk
+  landing_url: https://irp.cdn-website.com/d4f60923/files/uploaded/Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://irp.cdn-website.com/d4f60923/files/uploaded/Directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Benzie County directory PDF; refuses pre-November-2024 editions, drops expired MM/YYYY terms, and ignores General Law/Home Rule headings.
+
+- directory: mi-cass-directory
+  state: MI
+  county: Cass
+  county_geoid: '26027'
+  publisher: Cass County Clerk
+  landing_url: https://www.casscountymi.org/DocumentCenter/View/4685/County-Telephone-Directory-2025
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.casscountymi.org/DocumentCenter/View/4685/County-Telephone-Directory-2025
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-10-09'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  notes: Cass County two-column directory PDF; column splitting and board-size guards prevent merged units and inflated trustee lists.
+
+- directory: mi-eaton-directory
+  state: MI
+  county: Eaton
+  county_geoid: '26045'
+  publisher: Eaton County Clerk
+  landing_url: https://www.eatoncounty.org/DocumentCenter/View/219/County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.eatoncounty.org/DocumentCenter/View/219/County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-12-11'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  notes: Eaton County two-column directory PDF covering 16 townships and 10 cities and villages with board-closing and seat-limit guards.
+
+- directory: mi-gratiot-directory
+  state: MI
+  county: Gratiot
+  county_geoid: '26057'
+  publisher: Gratiot County Clerk
+  landing_url: https://www.gratiotmi.com/DocumentCenter/View/136/Local-Government-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.gratiotmi.com/DocumentCenter/View/136/Local-Government-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Gratiot County Local Government Directory PDF (name-then-title lines) covering 16 townships and 6 cities and villages.
+
+- directory: mi-lenawee-directory
+  state: MI
+  county: Lenawee
+  county_geoid: '26091'
+  publisher: Lenawee County Clerk
+  landing_url: https://lenawee.mi.us/DocumentCenter/View/3884/2025-Lenawee-County-Government-Directory-pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lenawee.mi.us/DocumentCenter/View/3884/2025-Lenawee-County-Government-Directory-pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  notes: Lenawee County 2025 Government Directory PDF covering 22 townships and 12 cities and villages.
+
+- directory: mi-manistee-directory
+  state: MI
+  county: Manistee
+  county_geoid: '26101'
+  publisher: Manistee County Clerk
+  landing_url: https://www.manisteecountymi.gov/DocumentCenter/View/2734/2025-26-Official-Directory
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.manisteecountymi.gov/DocumentCenter/View/2734/2025-26-Official-Directory
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025-09-25'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Manistee County 2025-2026 Official Directory PDF covering 14 townships and 6 cities and villages.
+
+- directory: mi-marquette-directory
+  state: MI
+  county: Marquette
+  county_geoid: '26103'
+  publisher: Marquette County Clerk
+  landing_url: https://www.co.marquette.mi.us/county_government/county_directory/2026Directory.pdf?t=20260511110545727
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.marquette.mi.us/county_government/county_directory/2026Directory.pdf?t=20260511110545727
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-05-08'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Marquette County 2026 Directory PDF covering 19 townships and 3 cities.
+
+- directory: mi-menominee-directory
+  state: MI
+  county: Menominee
+  county_geoid: '26109'
+  publisher: Menominee County Clerk
+  landing_url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Menominee County 2025 Directory PDF covering 14 townships and 5 cities and villages.
+
+- directory: mi-newaygo-directory
+  state: MI
+  county: Newaygo
+  county_geoid: '26123'
+  publisher: Newaygo County Clerk
+  landing_url: https://www.newaygocountymi.gov/download/2026-newaygo-county-directory/?wpdmdl=13681
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.newaygocountymi.gov/download/2026-newaygo-county-directory/?wpdmdl=13681
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-03-12'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Newaygo County 2026 Directory PDF covering 24 townships and 4 cities and villages.
+
+- directory: mi-oakland-county-directory
+  state: MI
+  county: Oakland
+  county_geoid: '26125'
+  publisher: Oakland County Executive
+  landing_url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  max_bytes: 15000000
+  notes: Oakland County 2026 County Directory PDF covering 21 townships and 39 cities and villages.
+
+- directory: mi-oceana-directory
+  state: MI
+  county: Oceana
+  county_geoid: '26127'
+  publisher: Oceana County Clerk
+  landing_url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025-11-17'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Oceana County 2025-2026 Official Directory PDF covering 16 townships and 7 cities and villages.
+
+- directory: mi-shiawassee-directory
+  state: MI
+  county: Shiawassee
+  county_geoid: '26155'
+  publisher: Shiawassee County Clerk
+  landing_url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-06-30'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  notes: Shiawassee County 2026 two-column directory PDF; column splitting keeps unit headings separate.
+
+- directory: mi-tuscola-directory
+  state: MI
+  county: Tuscola
+  county_geoid: '26157'
+  publisher: Tuscola County Clerk
+  landing_url: https://www.tuscolacounty.org/localgov/doc/Local%20Unit%20Contact%20List%2012092026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.tuscolacounty.org/localgov/doc/Local%20Unit%20Contact%20List%2012092026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-12-09'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Tuscola County tabular Local Unit Contact List PDF covering 23 townships and 11 cities and villages.
+
+- directory: mi-wexford-townships
+  state: MI
+  county: Wexford
+  county_geoid: '26165'
+  publisher: Wexford County Clerk
+  landing_url: https://wexfordcounty.org/wp-content/uploads/2025/06/Township-Officials-Spreadsheet-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://wexfordcounty.org/wp-content/uploads/2025/06/Township-Officials-Spreadsheet-2025.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - district court
+    - probate court
+    - judge
+    - assessor
+    - appointed
+    - planning commission
+    - zoning
+    - board of review
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025-06-12'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Wexford County 2025 tabular Township Officials Spreadsheet PDF covering 16 townships and 5 cities and villages.
+
+- directory: il-boone-local-directory
+  state: IL
+  county: Boone
+  county_geoid: '17007'
+  publisher: Boone County Clerk and Recorder
+  landing_url: https://www.boonecountyil.gov/Departments/Clerk-Recorder/BCC%202026%20Yearbook%20Final%207.7.26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.boonecountyil.gov/Departments/Clerk-Recorder/BCC%202026%20Yearbook%20Final%207.7.26.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-07-07'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Boone County 2026 Yearbook PDF covering 9 townships and 5 cities and villages.
+
+- directory: il-effingham-local-directory
+  state: IL
+  county: Effingham
+  county_geoid: '17049'
+  publisher: Effingham County Clerk and Recorder
+  landing_url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-06-29'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Effingham County 2026 Website Reference Book PDF covering townships, cities, and villages.
+
+- directory: il-grundy-local-directory
+  state: IL
+  county: Grundy
+  county_geoid: '17063'
+  publisher: Grundy County Clerk and Recorder
+  landing_url: https://grundycountyil.gov/Documents/Communities/Directory%20of%20Officials/BOOKLET%20GRUNDY%20COUNTY%20DIRECTORY%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://grundycountyil.gov/Documents/Communities/Directory%20of%20Officials/BOOKLET%20GRUNDY%20COUNTY%20DIRECTORY%202026.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Grundy County 2026 Directory of Officials booklet PDF covering 17 townships and 12 cities and villages.
+
+- directory: il-jo-daviess-local-directory
+  state: IL
+  county: Jo Daviess
+  county_geoid: '17085'
+  publisher: Jo Daviess County Clerk and Recorder
+  landing_url: https://www.jodaviesscountyil.gov/DocumentCenter/View/345/2025-to-2026-Jo-Daviess-County-Reference-and-Yearbook-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jodaviesscountyil.gov/DocumentCenter/View/345/2025-to-2026-Jo-Daviess-County-Reference-and-Yearbook-PDF
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Jo Daviess County 2025-2026 Reference and Yearbook PDF covering 23 townships and 10 cities and villages.
+
+- directory: il-knox-local-directory
+  state: IL
+  county: Knox
+  county_geoid: '17095'
+  publisher: Knox County Clerk
+  landing_url: https://cms2.revize.com/revize/knoxcounty/KNOX%20COUNTY%20ELECTED%20OFFICIALS%20Revised%20932025.pdf?t=202509031450140
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/knoxcounty/KNOX%20COUNTY%20ELECTED%20OFFICIALS%20Revised%20932025.pdf?t=202509031450140
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2025-09-03'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Knox County Elected Officials PDF covering townships, cities, and villages.
+
+- directory: il-logan-local-directory
+  state: IL
+  county: Logan
+  county_geoid: '17107'
+  publisher: Logan County Clerk and Recorder
+  landing_url: https://logancountyil.gov/images/Reference_and_Yearbook_2025-2026_updated.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://logancountyil.gov/images/Reference_and_Yearbook_2025-2026_updated.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2025-12-30'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Logan County 2025-2026 Reference and Yearbook PDF covering townships, cities, and villages.
+
+- directory: il-peoria-local-directory
+  state: IL
+  county: Peoria
+  county_geoid: '17143'
+  publisher: Peoria County Clerk
+  landing_url: https://www.peoriacounty.gov/DocumentCenter/View/295
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.peoriacounty.gov/DocumentCenter/View/295
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Peoria County Yearbook PDF covering 19 townships and 15 cities and villages.
+
+- directory: il-shelby-local-directory
+  state: IL
+  county: Shelby
+  county_geoid: '17173'
+  publisher: Shelby County Clerk and Recorder
+  landing_url: https://shelbycounty-il.gov/documents/CountyClerk/Forms/2025%20County%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://shelbycounty-il.gov/documents/CountyClerk/Forms/2025%20County%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-12-08'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Shelby County Directory PDF covering 24 townships and 11 cities and villages.
+
+- directory: il-stark-local-directory
+  state: IL
+  county: Stark
+  county_geoid: '17175'
+  publisher: Stark County Clerk and Recorder
+  landing_url: https://www.starkco.illinois.gov/file/486
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.starkco.illinois.gov/file/486
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-09-30'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Stark County Directory PDF covering 8 townships and cities and villages.
+
+- directory: il-stephenson-local-directory
+  state: IL
+  county: Stephenson
+  county_geoid: '17177'
+  publisher: Stephenson County Highway Department
+  landing_url: https://stephensoncountyil.gov/departments/highway_department/township_highway_commissioners.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://stephensoncountyil.gov/departments/highway_department/township_highway_commissioners.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Stephenson County HTML directory covering 18 townships.
+
+- directory: il-tazewell-local-directory
+  state: IL
+  county: Tazewell
+  county_geoid: '17179'
+  publisher: Tazewell County Clerk
+  landing_url: https://tazewell-il.gov/wp-content/uploads/2026/05/FULL-YEARBOOK-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://tazewell-il.gov/wp-content/uploads/2026/05/FULL-YEARBOOK-1.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-05-19'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: true
+  name_order: first_last
+  max_bytes: 40000000
+  notes: Tazewell County 2026 Full Yearbook PDF (33 MB); uses two-column splitting for township and village trustee lists.
+
+- directory: il-vermilion-local-directory
+  state: IL
+  county: Vermilion
+  county_geoid: '17183'
+  publisher: Vermilion County Clerk
+  landing_url: https://www.vercounty.org/wp-content/uploads/2026/12/12-08-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.vercounty.org/wp-content/uploads/2026/12/12-08-2026.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-12-08'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Vermilion County December 2026 Directory PDF covering 19 townships and 20 cities and villages; place-name guard rejects place rows such as Ridge Farm.
+
+- directory: il-washington-local-directory
+  state: IL
+  county: Washington
+  county_geoid: '17189'
+  publisher: Washington County Clerk and Recorder
+  landing_url: https://washingtonco.illinois.gov/wp-content/uploads/2025-2026-BLUE-BOOK-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://washingtonco.illinois.gov/wp-content/uploads/2025-2026-BLUE-BOOK-1.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-01-09'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Washington County 2025-2026 Blue Book PDF covering 16 townships and 12 cities and villages.
+
+- directory: il-woodford-local-directory
+  state: IL
+  county: Woodford
+  county_geoid: '17203'
+  publisher: Woodford County Clerk and Recorder
+  landing_url: https://woodford-county.org/DocumentCenter/View/10989/Woodford-Co-Yearbook-2025-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://woodford-county.org/DocumentCenter/View/10989/Woodford-Co-Yearbook-2025-2026
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - contracted
+    - appointed
+    - multi-township assessor
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+    - precinct committeeperson
+  expected_refresh_by: '2027-12-31'
+  edition_date: '2026-07-08'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Woodford County 2025-2026 Yearbook PDF covering 17 townships and 14 cities and villages.
+
+- directory: mn-anoka-local-directory
+  state: MN
+  county: Anoka
+  county_geoid: '27003'
+  publisher: Anoka County Elections
+  landing_url: https://www.anokacountymn.gov/DocumentCenter/View/42870/POG-7-15-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.anokacountymn.gov/DocumentCenter/View/42870/POG-7-15-2026
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-07-15'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Anoka County Public Officials Guide PDF; townships valid through 2027-03-09, cities held until a post-2027-01-04 edition.
+
+- directory: mn-brown-local-directory
+  state: MN
+  county: Brown
+  county_geoid: '27015'
+  publisher: Brown County Auditor-Treasurer
+  landing_url: https://www.browncountymn.gov/161/Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.browncountymn.gov/161/Townships
+    pick: direct
+  format: html
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Brown County HTML directory (name-then-title) covering 16 townships; cities held until a post-2027-01-04 edition.
+
+- directory: mn-carlton-local-directory
+  state: MN
+  county: Carlton
+  county_geoid: '27017'
+  publisher: Carlton County Auditor-Treasurer
+  landing_url: https://carltoncountymn.gov/DocumentCenter/View/6572
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://carltoncountymn.gov/DocumentCenter/View/6572
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-08-18'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Carlton County August 2026 township directory PDF covering 19 townships.
+
+- directory: mn-clearwater-local-directory
+  state: MN
+  county: Clearwater
+  county_geoid: '27029'
+  publisher: Clearwater County Auditor-Treasurer
+  landing_url: https://clearwatercountymn.gov/officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://clearwatercountymn.gov/officers
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Clearwater County officers HTML page covering 21 townships; cities held until a post-2027-01-04 edition.
+
+- directory: mn-cottonwood-local-directory
+  state: MN
+  county: Cottonwood
+  county_geoid: '27033'
+  publisher: Cottonwood County Auditor-Treasurer
+  landing_url: https://www.cottonwoodcountymn.gov/government/city_officials/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cottonwoodcountymn.gov/government/city_officials/index.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Cottonwood County city officials HTML page; deferred until after the 2027-01-04 Minnesota municipal handover.
+
+- directory: mn-hubbard-local-directory
+  state: MN
+  county: Hubbard
+  county_geoid: '27057'
+  publisher: Hubbard County Auditor-Treasurer
+  landing_url: https://www.co.hubbard.mn.us/uploads/dm/47321/2025_Township_City_Officers_110325.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.hubbard.mn.us/uploads/dm/47321/2025_Township_City_Officers_110325.pdf
+    pick: direct
+  format: pdf
+  shape: staff_cards
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-06-26'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Hubbard County Township and City Officers PDF (serves June 2026 edition; prints name above title); cities held until post-2027-01-04 edition.
+
+- directory: mn-kandiyohi-local-directory
+  state: MN
+  county: Kandiyohi
+  county_geoid: '27067'
+  publisher: Kandiyohi County Administrator
+  landing_url: https://www.kcmn.us/departments/administrator/township_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.kcmn.us/departments/administrator/township_officials.php
+    pick: direct
+  format: html
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Kandiyohi County township officials HTML directory covering 24 townships; cities held until post-2027-01-04 edition.
+
+- directory: mn-marshall-local-directory
+  state: MN
+  county: Marshall
+  county_geoid: '27089'
+  publisher: Marshall County Auditor-Treasurer
+  landing_url: https://www.marshallcountymn.gov/Residents%20Visitors/Township%20City%20Officials%2011%2017%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.marshallcountymn.gov/Residents%20Visitors/Township%20City%20Officials%2011%2017%202026.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-11-17'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Marshall County November 2026 Township and City Officials PDF covering 47 townships; cities held until post-2027-01-04 edition.
+
+- directory: mn-martin-local-directory
+  state: MN
+  county: Martin
+  county_geoid: '27091'
+  publisher: Martin County Auditor-Treasurer
+  landing_url: https://cms9files.revize.com/martincounty25/Government/Election/Public%20Officials%20Guide%202027.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms9files.revize.com/martincounty25/Government/Election/Public%20Officials%20Guide%202027.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2027'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Martin County 2027 Public Officials Guide PDF covering 20 townships and 9 cities (2027 city rows activate on 2027-01-04 handover).
+
+- directory: mn-pennington-local-directory
+  state: MN
+  county: Pennington
+  county_geoid: '27113'
+  publisher: Pennington County Auditor-Treasurer
+  landing_url: https://co.pennington.mn.us/images/2026/Township%20Officers%20-%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.pennington.mn.us/images/2026/Township%20Officers%20-%202026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-10-27'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Pennington County 2026 Township Officers tabular PDF with one township per row.
+
+- directory: mn-pine-local-directory
+  state: MN
+  county: Pine
+  county_geoid: '27115'
+  publisher: Pine County Auditor-Treasurer
+  landing_url: https://www.pinecountymn.gov/document_center/Departments/Auditor/Twp%20Officers%2010.20.2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.pinecountymn.gov/document_center/Departments/Auditor/Twp%20Officers%2010.20.2026.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-10-20'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Pine County October 2026 Township Officers PDF covering 33 townships; place-name guard rejects place names such as Sturgeon Lake and holds pre-2027 cities.
+
+- directory: mn-roseau-local-directory
+  state: MN
+  county: Roseau
+  county_geoid: '27135'
+  publisher: Roseau County Auditor-Recorder
+  landing_url: https://www.roseaucountymn.gov/Documents/Community/Township/2026Township%20Officers.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.roseaucountymn.gov/Documents/Community/Township/2026Township%20Officers.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Roseau County 2026 Township Officers tabular PDF covering 33 townships; pre-2027 cities held until post-handover edition.
+
+- directory: mn-swift-local-directory
+  state: MN
+  county: Swift
+  county_geoid: '27151'
+  publisher: Swift County Auditor
+  landing_url: https://swiftcounty.gov/cityofficals
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://swiftcounty.gov/cityofficals
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-05'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Swift County city officials HTML page; deferred until after the 2027-01-04 Minnesota municipal handover.
+
+- directory: mn-wabasha-local-directory
+  state: MN
+  county: Wabasha
+  county_geoid: '27157'
+  publisher: Wabasha County Auditor-Treasurer
+  landing_url: https://www.co.wabasha.mn.us/document_center/directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.wabasha.mn.us/document_center/directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2025-06-23'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Wabasha County June 2025 Directory PDF covering 16 townships; drops rows whose printed terms ended by December 2026 and holds pre-2027 cities.
+
+- directory: mn-waseca-local-directory
+  state: MN
+  county: Waseca
+  county_geoid: '27161'
+  publisher: Waseca County Auditor-Treasurer
+  landing_url: https://www.wasecacounty.gov/DocumentCenter/View/219/ELECTED-OFFICIALS
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wasecacounty.gov/DocumentCenter/View/219/ELECTED-OFFICIALS
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-05-29'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Waseca County May 2026 Elected Officials PDF (name-then-title) covering 11 townships; pre-2027 cities held until post-handover edition.
+
+- directory: mn-wilkin-local-directory
+  state: MN
+  county: Wilkin
+  county_geoid: '27167'
+  publisher: Wilkin County Auditor-Treasurer
+  landing_url: https://wilkincounty.gov/vertical/sites/%7B6E7AB7CB-4769-4357-B6C8-90E546FFE488%7D/uploads/2026_Township_and_City_Officials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://wilkincounty.gov/vertical/sites/%7B6E7AB7CB-4769-4357-B6C8-90E546FFE488%7D/uploads/2026_Township_and_City_Officials.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-05-22'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Wilkin County 2026 Township and City Officials tabular PDF covering 22 townships; pre-2027 cities held until post-handover edition.
+
+- directory: mn-winona-local-directory
+  state: MN
+  county: Winona
+  county_geoid: '27169'
+  publisher: Winona County Auditor-Treasurer
+  landing_url: https://www.winonacounty.gov/DocumentCenter/View/118/Local-Officials-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.winonacounty.gov/DocumentCenter/View/118/Local-Officials-PDF
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-06-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Winona County June 2026 Local Officials tabular PDF covering 19 townships; pre-2027 cities held until post-handover edition.

@@ -146,6 +146,21 @@ export function resolveBareYearTermEndIso(
         return nthWeekdayOfMonthIso(year, 4, 2, 3);
       }
       return null;
+    case 'MN':
+      // Minnesota town general elections fall on the second Tuesday in March (Minn. Stat. 205.075);
+      // city council/mayoral terms turn over on the first Monday in January (Minn. Stat. 412.02).
+      if (kind === 'township' || kind === 'town') return nthWeekdayOfMonthIso(year, 3, 2, 2);
+      if (kind === 'city') return nthWeekdayOfMonthIso(year, 1, 1, 1);
+      return null;
+    case 'MI':
+      // Michigan township terms begin and end November 20 at noon (MCL 168.362).
+      if (kind === 'township') return `${String(year)}-11-20`;
+      return null;
+    case 'IL':
+      // Illinois township terms begin the third Monday in May (60 ILCS 1/50-15); municipal terms follow the April consolidated election.
+      if (kind === 'township') return nthWeekdayOfMonthIso(year, 5, 1, 3);
+      if (kind === 'city' || kind === 'village') return nthWeekdayOfMonthIso(year, 5, 1, 1);
+      return null;
     case 'NY':
       if (kind === 'school_district') return `${String(year)}-06-30`;
       if (kind === 'village') return nthWeekdayOfMonthIso(year, 4, 1, 1);

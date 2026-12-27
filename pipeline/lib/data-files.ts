@@ -2556,6 +2556,7 @@ export const CountyLocalDirectoryEntrySchema = z
     county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
     column_split: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
+    max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {

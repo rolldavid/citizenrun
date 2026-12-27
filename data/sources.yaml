@@ -60248,6 +60248,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26165'
   hosts: [wexfordcounty.org]
   fetch_class: adapter
   notes: 'Covers 16 Wexford County townships and sitting Supervisors, Clerks, Treasurers, and Trustees with zero contact PII retained.'
@@ -60267,6 +60268,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26125'
   hosts: [cdn.oaklandcountymi.gov]
   fetch_class: adapter
   notes: 'Covers 21 Oakland County townships, 31 cities, and 10 villages with zero contact PII retained.'
@@ -60286,6 +60288,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26045'
   hosts: [www.eatoncounty.org]
   fetch_class: adapter
   notes: 'Covers 16 Eaton County townships and municipalities with zero contact PII retained.'
@@ -60305,6 +60308,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26157'
   hosts: [www.tuscolacounty.org]
   fetch_class: adapter
   notes: 'Covers 23 Tuscola County townships and municipalities with zero contact PII retained.'
@@ -60324,6 +60328,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26155'
   hosts: [shiawassee.net]
   fetch_class: adapter
   notes: 'Covers 16 Shiawassee County townships and municipalities with zero contact PII retained.'
@@ -60343,6 +60348,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26123'
   hosts: [www.newaygocountymi.gov]
   fetch_class: adapter
   notes: 'Covers 24 Newaygo County townships and municipalities with zero contact PII retained.'
@@ -60353,16 +60359,17 @@
   kind: crawl_host
   name: 'Marquette County — 2026 County Directory (Local Units)'
   publisher: 'Marquette County Clerk'
-  url: https://cms4files.revize.com/marquettemi/county_government/county_directory/DirPart52026.pdf
+  url: https://www.co.marquette.mi.us/county_government/county_directory/2026Directory.pdf?t=20260511110545727
   terms_url: null
-  terms_read_on: 2026-12-24
-  basis: 'Official 2026 Marquette County Directory Part 5 PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
+  terms_read_on: 2026-12-26
+  basis: 'Official 2026 Marquette County Directory PDF. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
   licence_spdx: null
   attribution: 'Marquette County Clerk'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MI
-  hosts: [cms4files.revize.com]
+  county_geoid: '26103'
+  hosts: [www.co.marquette.mi.us]
   fetch_class: adapter
   notes: 'Covers 19 Marquette County townships and cities with zero contact PII retained.'
   cadence: weekly
@@ -60400,6 +60407,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26057'
   hosts: [www.gratiotmi.com]
   fetch_class: adapter
   notes: 'Covers 16 Gratiot County townships and municipalities with zero contact PII retained.'
@@ -60419,6 +60427,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26127'
   hosts: [oceana.mi.us]
   fetch_class: adapter
   notes: 'Covers 16 Oceana County townships and municipalities with zero contact PII retained.'
@@ -60438,6 +60447,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26101'
   hosts: [www.manisteecountymi.gov]
   fetch_class: adapter
   notes: 'Covers 14 Manistee County townships and municipalities with zero contact PII retained.'
@@ -60457,6 +60467,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26015'
   hosts: [cms5.revize.com]
   fetch_class: adapter
   notes: 'Covers 16 Barry County townships and municipalities with zero contact PII retained.'
@@ -60476,6 +60487,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26091'
   hosts: [lenawee.mi.us]
   fetch_class: adapter
   notes: 'Covers 22 Lenawee County townships and municipalities with zero contact PII retained.'
@@ -60495,6 +60507,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26001'
   hosts: [alconacountymi.com]
   fetch_class: adapter
   notes: 'Covers 11 Alcona County townships and municipalities with zero contact PII retained.'
@@ -60514,6 +60527,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26027'
   hosts: [www.casscountymi.org]
   fetch_class: adapter
   notes: 'Covers 15 Cass County townships and municipalities with zero contact PII retained.'
@@ -60533,6 +60547,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26109'
   hosts: [www.ingallstonmi.gov]
   fetch_class: adapter
   notes: 'Covers 14 Menominee County townships and municipalities with zero contact PII retained.'
@@ -60552,6 +60567,7 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: MI
+  county_geoid: '26019'
   hosts: [irp.cdn-website.com]
   fetch_class: adapter
   notes: 'Covers 12 Benzie County townships and municipalities with zero contact PII retained.'
@@ -66061,5 +66077,645 @@
   hosts: [www.westongov.com]
   fetch_class: adapter
   notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, strips PO boxes and phone numbers.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-langlade-local-directory
+  kind: crawl_host
+  name: 'Langlade County 2026-2027 Directory'
+  publisher: 'Langlade County Clerk'
+  url: https://www.co.langlade.wi.us/i/f/files/county%20clerk/Phone/2026-2027%20COUNTY%20DIRECTORY%20as%20of%209-1-2026%20(002).pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wisconsin county clerk directory PDF covering town, village, and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Langlade County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WI
+  county_geoid: '55067'
+  hosts: [www.co.langlade.wi.us]
+  fetch_class: adapter
+  notes: 'Langlade County 2026-2027 directory PDF covering towns, villages, and cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-boone-local-directory
+  kind: crawl_host
+  name: 'Boone County 2026 Yearbook'
+  publisher: 'Boone County Clerk and Recorder'
+  url: https://www.boonecountyil.gov/Departments/Clerk-Recorder/BCC%202026%20Yearbook%20Final%207.7.26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Boone County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17007'
+  hosts: [www.boonecountyil.gov]
+  fetch_class: adapter
+  notes: 'Boone County 2026 Yearbook PDF covering 9 townships and 5 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-effingham-local-directory
+  kind: crawl_host
+  name: 'Effingham County 2026 Website Reference Book'
+  publisher: 'Effingham County Clerk and Recorder'
+  url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk reference book PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Effingham County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17049'
+  hosts: [effinghamcountyil.gov]
+  fetch_class: adapter
+  notes: 'Effingham County 2026 Website Reference Book PDF covering townships, cities, and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-grundy-local-directory
+  kind: crawl_host
+  name: 'Grundy County 2026 Directory of Officials'
+  publisher: 'Grundy County Clerk and Recorder'
+  url: https://grundycountyil.gov/Documents/Communities/Directory%20of%20Officials/BOOKLET%20GRUNDY%20COUNTY%20DIRECTORY%202026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk directory PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Grundy County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17063'
+  hosts: [grundycountyil.gov]
+  fetch_class: adapter
+  notes: 'Grundy County 2026 Directory of Officials booklet PDF covering 17 townships and 12 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-jo-daviess-local-directory
+  kind: crawl_host
+  name: 'Jo Daviess County 2025-2026 Reference and Yearbook'
+  publisher: 'Jo Daviess County Clerk and Recorder'
+  url: https://www.jodaviesscountyil.gov/DocumentCenter/View/345/2025-to-2026-Jo-Daviess-County-Reference-and-Yearbook-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Jo Daviess County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17085'
+  hosts: [www.jodaviesscountyil.gov]
+  fetch_class: adapter
+  notes: 'Jo Daviess County 2025-2026 Reference and Yearbook PDF covering 23 townships and 10 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-knox-local-directory
+  kind: crawl_host
+  name: 'Knox County Elected Officials Directory'
+  publisher: 'Knox County Clerk'
+  url: https://cms2.revize.com/revize/knoxcounty/KNOX%20COUNTY%20ELECTED%20OFFICIALS%20Revised%20932025.pdf?t=202509031450140
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk elected officials directory PDF covering township, city, and village officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Knox County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17095'
+  hosts: [cms2.revize.com]
+  fetch_class: adapter
+  notes: 'Knox County Elected Officials PDF covering townships, cities, and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-logan-local-directory
+  kind: crawl_host
+  name: 'Logan County 2025-2026 Reference and Yearbook'
+  publisher: 'Logan County Clerk and Recorder'
+  url: https://logancountyil.gov/images/Reference_and_Yearbook_2025-2026_updated.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Logan County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17107'
+  hosts: [logancountyil.gov]
+  fetch_class: adapter
+  notes: 'Logan County 2025-2026 Reference and Yearbook PDF covering townships, cities, and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-peoria-local-directory
+  kind: crawl_host
+  name: 'Peoria County Yearbook'
+  publisher: 'Peoria County Clerk'
+  url: https://www.peoriacounty.gov/DocumentCenter/View/295
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Peoria County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17143'
+  hosts: [www.peoriacounty.gov]
+  fetch_class: adapter
+  notes: 'Peoria County Yearbook PDF covering 19 townships and 15 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-shelby-local-directory
+  kind: crawl_host
+  name: 'Shelby County Directory'
+  publisher: 'Shelby County Clerk and Recorder'
+  url: https://shelbycounty-il.gov/documents/CountyClerk/Forms/2025%20County%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk directory PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Shelby County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17173'
+  hosts: [shelbycounty-il.gov]
+  fetch_class: adapter
+  notes: 'Shelby County Directory PDF covering 24 townships and 11 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-stark-local-directory
+  kind: crawl_host
+  name: 'Stark County Directory of Officials'
+  publisher: 'Stark County Clerk and Recorder'
+  url: https://www.starkco.illinois.gov/file/486
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk directory PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Stark County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17175'
+  hosts: [www.starkco.illinois.gov]
+  fetch_class: adapter
+  notes: 'Stark County Directory PDF covering 8 townships and cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-stephenson-local-directory
+  kind: crawl_host
+  name: 'Stephenson County Township Officials Directory'
+  publisher: 'Stephenson County Highway Department'
+  url: https://stephensoncountyil.gov/departments/highway_department/township_highway_commissioners.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county HTML directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Stephenson County Highway Department'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17177'
+  hosts: [stephensoncountyil.gov]
+  fetch_class: adapter
+  notes: 'Stephenson County HTML directory covering 18 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-tazewell-local-directory
+  kind: crawl_host
+  name: 'Tazewell County 2026 Full Yearbook'
+  publisher: 'Tazewell County Clerk'
+  url: https://tazewell-il.gov/wp-content/uploads/2026/05/FULL-YEARBOOK-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Tazewell County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17179'
+  hosts: [tazewell-il.gov]
+  fetch_class: adapter
+  notes: 'Tazewell County 2026 Full Yearbook PDF (33 MB); uses two-column splitting for township and village trustee lists.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-vermilion-local-directory
+  kind: crawl_host
+  name: 'Vermilion County Directory of Officials'
+  publisher: 'Vermilion County Clerk'
+  url: https://www.vercounty.org/wp-content/uploads/2026/12/12-08-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk directory PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Vermilion County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17183'
+  hosts: [www.vercounty.org]
+  fetch_class: adapter
+  notes: 'Vermilion County December 2026 Directory PDF covering 19 townships and 20 cities and villages; place-name guard rejects place rows such as Ridge Farm.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-washington-local-directory
+  kind: crawl_host
+  name: 'Washington County 2025-2026 Blue Book'
+  publisher: 'Washington County Clerk and Recorder'
+  url: https://washingtonco.illinois.gov/wp-content/uploads/2025-2026-BLUE-BOOK-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk directory PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Washington County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17189'
+  hosts: [washingtonco.illinois.gov]
+  fetch_class: adapter
+  notes: 'Washington County 2025-2026 Blue Book PDF covering 16 townships and 12 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-woodford-local-directory
+  kind: crawl_host
+  name: 'Woodford County 2025-2026 Yearbook'
+  publisher: 'Woodford County Clerk and Recorder'
+  url: https://woodford-county.org/DocumentCenter/View/10989/Woodford-Co-Yearbook-2025-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Illinois county clerk yearbook PDF covering township, city, and village elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Woodford County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: IL
+  county_geoid: '17203'
+  hosts: [woodford-county.org]
+  fetch_class: adapter
+  notes: 'Woodford County 2025-2026 Yearbook PDF covering 17 townships and 14 cities and villages.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-anoka-local-directory
+  kind: crawl_host
+  name: 'Anoka County Public Officials Guide'
+  publisher: 'Anoka County Elections'
+  url: https://www.anokacountymn.gov/DocumentCenter/View/42870/POG-7-15-2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county directory PDF covering township and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Anoka County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27003'
+  hosts: [www.anokacountymn.gov]
+  fetch_class: adapter
+  notes: 'Anoka County Public Officials Guide PDF; townships valid through 2027-03-09, cities held until a post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-brown-local-directory
+  kind: crawl_host
+  name: 'Brown County Townships Officials Directory'
+  publisher: 'Brown County Auditor-Treasurer'
+  url: https://www.browncountymn.gov/161/Townships
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer HTML directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Brown County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27015'
+  hosts: [www.browncountymn.gov]
+  fetch_class: adapter
+  notes: 'Brown County HTML directory (name-then-title) covering 16 townships; cities held until a post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-carlton-local-directory
+  kind: crawl_host
+  name: 'Carlton County Township Officials Directory'
+  publisher: 'Carlton County Auditor-Treasurer'
+  url: https://carltoncountymn.gov/DocumentCenter/View/6572
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Carlton County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27017'
+  hosts: [carltoncountymn.gov]
+  fetch_class: adapter
+  notes: 'Carlton County August 2026 township directory PDF covering 19 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-clearwater-local-directory
+  kind: crawl_host
+  name: 'Clearwater County Local Officers Directory'
+  publisher: 'Clearwater County Auditor-Treasurer'
+  url: https://clearwatercountymn.gov/officers
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer HTML directory of local elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Clearwater County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27029'
+  hosts: [clearwatercountymn.gov]
+  fetch_class: adapter
+  notes: 'Clearwater County officers HTML page covering 21 townships; cities held until a post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-cottonwood-local-directory
+  kind: crawl_host
+  name: 'Cottonwood County City Officials Directory'
+  publisher: 'Cottonwood County Auditor-Treasurer'
+  url: https://www.cottonwoodcountymn.gov/government/city_officials/index.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cottonwood County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27033'
+  hosts: [www.cottonwoodcountymn.gov]
+  fetch_class: adapter
+  notes: 'Cottonwood County city officials HTML page; deferred until after the 2027-01-04 Minnesota municipal handover.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-hubbard-local-directory
+  kind: crawl_host
+  name: 'Hubbard County Township and City Officers'
+  publisher: 'Hubbard County Auditor-Treasurer'
+  url: https://www.co.hubbard.mn.us/uploads/dm/47321/2025_Township_City_Officers_110325.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Hubbard County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27057'
+  hosts: [www.co.hubbard.mn.us]
+  fetch_class: adapter
+  notes: 'Hubbard County Township and City Officers PDF (serves June 2026 edition; prints name above title); cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kandiyohi-local-directory
+  kind: crawl_host
+  name: 'Kandiyohi County Township Officials Directory'
+  publisher: 'Kandiyohi County Administrator'
+  url: https://www.kcmn.us/departments/administrator/township_officials.php
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kandiyohi County Administrator'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27067'
+  hosts: [www.kcmn.us]
+  fetch_class: adapter
+  notes: 'Kandiyohi County township officials HTML directory covering 24 townships; cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-marshall-local-directory
+  kind: crawl_host
+  name: 'Marshall County Township and City Officials'
+  publisher: 'Marshall County Auditor-Treasurer'
+  url: https://www.marshallcountymn.gov/Residents%20Visitors/Township%20City%20Officials%2011%2017%202026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Marshall County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27089'
+  hosts: [www.marshallcountymn.gov]
+  fetch_class: adapter
+  notes: 'Marshall County November 2026 Township and City Officials PDF covering 47 townships; cities held until post-2027-01-04 edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-martin-local-directory
+  kind: crawl_host
+  name: 'Martin County 2027 Public Officials Guide'
+  publisher: 'Martin County Auditor-Treasurer'
+  url: https://cms9files.revize.com/martincounty25/Government/Election/Public%20Officials%20Guide%202027.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer 2027 public officials guide PDF covering township and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Martin County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27091'
+  hosts: [cms9files.revize.com]
+  fetch_class: adapter
+  notes: 'Martin County 2027 Public Officials Guide PDF covering 20 townships and 9 cities (2027 city rows activate on 2027-01-04 handover).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-pennington-local-directory
+  kind: crawl_host
+  name: 'Pennington County 2026 Township Officers'
+  publisher: 'Pennington County Auditor-Treasurer'
+  url: https://co.pennington.mn.us/images/2026/Township%20Officers%20-%202026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer tabular PDF of elected township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pennington County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27113'
+  hosts: [co.pennington.mn.us]
+  fetch_class: adapter
+  notes: 'Pennington County 2026 Township Officers tabular PDF with one township per row.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-pine-local-directory
+  kind: crawl_host
+  name: 'Pine County Township Officers Directory'
+  publisher: 'Pine County Auditor-Treasurer'
+  url: https://www.pinecountymn.gov/document_center/Departments/Auditor/Twp%20Officers%2010.20.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pine County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27115'
+  hosts: [www.pinecountymn.gov]
+  fetch_class: adapter
+  notes: 'Pine County October 2026 Township Officers PDF covering 33 townships; place-name guard rejects place names such as Sturgeon Lake and holds pre-2027 cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-roseau-local-directory
+  kind: crawl_host
+  name: 'Roseau County 2026 Township Officers'
+  publisher: 'Roseau County Auditor-Recorder'
+  url: https://www.roseaucountymn.gov/Documents/Community/Township/2026Township%20Officers.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-recorder tabular PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Roseau County Auditor-Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27135'
+  hosts: [www.roseaucountymn.gov]
+  fetch_class: adapter
+  notes: 'Roseau County 2026 Township Officers tabular PDF covering 33 townships; pre-2027 cities held until post-handover edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-swift-local-directory
+  kind: crawl_host
+  name: 'Swift County City Officials Directory'
+  publisher: 'Swift County Auditor'
+  url: https://swiftcounty.gov/cityofficals
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county HTML directory of elected city officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Swift County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27151'
+  hosts: [swiftcounty.gov]
+  fetch_class: adapter
+  notes: 'Swift County city officials HTML page; deferred until after the 2027-01-04 Minnesota municipal handover.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-wabasha-local-directory
+  kind: crawl_host
+  name: 'Wabasha County Officials Directory'
+  publisher: 'Wabasha County Auditor-Treasurer'
+  url: https://www.co.wabasha.mn.us/document_center/directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Wabasha County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27157'
+  hosts: [www.co.wabasha.mn.us]
+  fetch_class: adapter
+  notes: 'Wabasha County June 2025 Directory PDF covering 16 townships; drops rows whose printed terms ended by December 2026 and holds pre-2027 cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-waseca-local-directory
+  kind: crawl_host
+  name: 'Waseca County Elected Officials Directory'
+  publisher: 'Waseca County Auditor-Treasurer'
+  url: https://www.wasecacounty.gov/DocumentCenter/View/219/ELECTED-OFFICIALS
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer directory PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Waseca County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27161'
+  hosts: [www.wasecacounty.gov]
+  fetch_class: adapter
+  notes: 'Waseca County May 2026 Elected Officials PDF (name-then-title) covering 11 townships; pre-2027 cities held until post-handover edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-wilkin-local-directory
+  kind: crawl_host
+  name: 'Wilkin County 2026 Township and City Officials'
+  publisher: 'Wilkin County Auditor-Treasurer'
+  url: https://wilkincounty.gov/vertical/sites/%7B6E7AB7CB-4769-4357-B6C8-90E546FFE488%7D/uploads/2026_Township_and_City_Officials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer tabular PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Wilkin County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27167'
+  hosts: [wilkincounty.gov]
+  fetch_class: adapter
+  notes: 'Wilkin County 2026 Township and City Officials tabular PDF covering 22 townships; pre-2027 cities held until post-handover edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-winona-local-directory
+  kind: crawl_host
+  name: 'Winona County Local Officials Directory'
+  publisher: 'Winona County Auditor-Treasurer'
+  url: https://www.winonacounty.gov/DocumentCenter/View/118/Local-Officials-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota county auditor-treasurer tabular PDF covering township elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Winona County Auditor-Treasurer'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  county_geoid: '27169'
+  hosts: [www.winonacounty.gov]
+  fetch_class: adapter
+  notes: 'Winona County June 2026 Local Officials tabular PDF covering 19 townships; pre-2027 cities held until post-handover edition.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

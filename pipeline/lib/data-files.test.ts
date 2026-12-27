@@ -3577,7 +3577,7 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 100 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 148 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -3585,10 +3585,16 @@ describe('data/county-local-directories.yaml', () => {
     const ny = byState('NY');
     const wa = byState('WA');
     const tx = byState('TX');
-    expect(entries).toHaveLength(100);
+    const mi = byState('MI');
+    const il = byState('IL');
+    const mn = byState('MN');
+    expect(entries).toHaveLength(148);
     expect(ca).toHaveLength(10);
-    expect(wi).toHaveLength(31);
+    expect(wi).toHaveLength(32);
     expect(ny).toHaveLength(33);
+    expect(mi).toHaveLength(16);
+    expect(il).toHaveLength(14);
+    expect(mn).toHaveLength(17);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(2);
@@ -3599,7 +3605,31 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(100);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(148);
+    expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-peoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-tazewell-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mn-martin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mn-pennington-local-directory');
+    expect(il.find((entry) => entry.county === 'Tazewell')).toMatchObject({
+      column_split: true,
+      max_bytes: 40000000,
+    });
+    expect(mn.find((entry) => entry.county === 'Martin')?.edition_date).toBe('2027');
+    expect(
+      mn.filter((entry) => entry.effective_from === '2027-01-05').map((e) => e.county),
+    ).toEqual(['Cottonwood', 'Swift']);
+    expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Alcona',
+      'Cass',
+      'Eaton',
+      'Lenawee',
+      'Oakland',
+      'Shiawassee',
+    ]);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('or-umatilla-local-directory');

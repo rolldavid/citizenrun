@@ -70,6 +70,7 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     county_board: null,
     column_split: false,
     name_order: 'first_last',
+    max_bytes: null,
     notes: null,
     ...overrides,
   };
@@ -109,7 +110,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 100 county lists across 13 states with unique keys and 1-line reader export', () => {
+  it('loads all 148 county lists across 16 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -117,11 +118,17 @@ describe('county-local-directories register and reader wiring', () => {
     const waEntries = countyLocalDirectories('WA');
     const txEntries = countyLocalDirectories('TX');
     const orEntries = countyLocalDirectories('OR');
+    const miEntries = countyLocalDirectories('MI');
+    const ilEntries = countyLocalDirectories('IL');
+    const mnEntries = countyLocalDirectories('MN');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(100);
+    expect(allEntries).toHaveLength(148);
     expect(caEntries).toHaveLength(10);
-    expect(wiEntries).toHaveLength(31);
+    expect(wiEntries).toHaveLength(32);
     expect(nyEntries).toHaveLength(33);
+    expect(miEntries).toHaveLength(16);
+    expect(ilEntries).toHaveLength(14);
+    expect(mnEntries).toHaveLength(17);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(6);
     expect(orEntries).toHaveLength(2);
@@ -142,14 +149,23 @@ describe('county-local-directories register and reader wiring', () => {
     expect(nyEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('ny-')),
     );
+    expect(miEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('mi-')),
+    );
+    expect(ilEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('il-')),
+    );
+    expect(mnEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('mn-')),
+    );
     expect(waEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('wa-')),
     );
     expect(txEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('tx-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(100);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(100);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(148);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(148);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -159,11 +175,23 @@ describe('county-local-directories register and reader wiring', () => {
     expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
 
     const wiReaders = countyLocalDirectoryReaders('WI');
-    expect(wiReaders).toHaveLength(31);
+    expect(wiReaders).toHaveLength(32);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(22);
+
+    const miReaders = countyLocalDirectoryReaders('MI');
+    expect(miReaders).toHaveLength(16);
+    expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
+
+    const ilReaders = countyLocalDirectoryReaders('IL');
+    expect(ilReaders).toHaveLength(14);
+    expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
+
+    const mnReaders = countyLocalDirectoryReaders('MN');
+    expect(mnReaders).toHaveLength(17);
+    expect(mnReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mn-')));
 
     const nyReaders = countyLocalDirectoryReaders('NY');
     expect(nyReaders).toHaveLength(33);
@@ -3116,5 +3144,281 @@ describe('New York eight additional county directories (Cortland, Seneca, Otsego
       COUNTY_LOCAL_DIRECTORY_KEYS,
     );
     expect(fallbackResult).toHaveLength(0);
+  });
+});
+
+describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and restored lists)', () => {
+  it('parses Illinois yearbooks with elected township assessors, Highway Commissioners, contracted assessor exclusion, and Vermilion place-name refusal', () => {
+    const vermilion = countyLocalDirectories('IL').find(
+      (e) => e.directory === 'il-vermilion-local-directory',
+    );
+    const tazewell = countyLocalDirectories('IL').find(
+      (e) => e.directory === 'il-tazewell-local-directory',
+    );
+    if (!vermilion || !tazewell) throw new Error('missing IL entries');
+
+    const vermilionUnits = [
+      rowJurisdiction('census:162001', {
+        state: 'IL',
+        kind: 'township',
+        name: 'Elwood Township',
+        parent_key: 'county:17183',
+        census_active: true,
+      }),
+      rowJurisdiction('census:162002', {
+        state: 'IL',
+        kind: 'city',
+        name: 'Ridge Farm',
+        parent_key: 'county:17183',
+        census_active: true,
+      }),
+    ];
+
+    const parsed = parseCountyLocalDirectory({
+      entry: vermilion,
+      lines: [
+        'Elwood Township',
+        'Supervisor: Claire Brooks 217-555-0110',
+        'Clerk: David Morales 120 N Main St, Ridge Farm IL 61870',
+        'Assessor: Nora Patel',
+        'Highway Commissioner: Samuel Reed',
+        'Trustees:',
+        'Hannah Diaz',
+        'Ridge Farm',
+        'Victor Alvarez',
+        'Contracted Assessor: Ignored Contractor',
+        'City of Ridge Farm',
+        'Mayor: Grace Kim',
+      ],
+      sourceUrl: vermilion.edition_link.direct_url,
+      readOn: '2026-12-26',
+      units: vermilionUnits,
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.diagnostics.refusedPlaceNames).toContain('Ridge Farm');
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Elwood', 'Supervisor', 'Claire Brooks'],
+      ['Elwood', 'Clerk', 'David Morales'],
+      ['Elwood', 'Assessor', 'Nora Patel'],
+      ['Elwood', 'Highway Commissioner', 'Samuel Reed'],
+      ['Elwood', 'Trustee', 'Hannah Diaz'],
+      ['Elwood', 'Trustee', 'Victor Alvarez'],
+      ['Ridge Farm', 'Mayor', 'Grace Kim'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // Tazewell IL two-column trustee list splits columns cleanly and carries 40 MB stream ceiling.
+    expect(tazewell.column_split).toBe(true);
+    expect(tazewell.max_bytes).toBe(40_000_000);
+    const tazewellPage: PdfLine[] = [
+      [
+        { str: 'Morton Township', x: 36, y: 740, width: 110 },
+        { str: 'Tremont Township', x: 330, y: 740, width: 115 },
+      ],
+      [
+        { str: 'Supervisor: Morgan Hale', x: 36, y: 720, width: 140 },
+        { str: 'Supervisor: Riley Park', x: 330, y: 720, width: 135 },
+      ],
+      [
+        { str: 'Assessor: Elena Alvarez', x: 36, y: 700, width: 140 },
+        { str: 'Highway Commissioner: Marcus Chen', x: 330, y: 700, width: 190 },
+      ],
+    ];
+    const tazewellParsed = parseCountyLocalDirectory({
+      entry: tazewell,
+      lines: extractPdfTextLines([tazewellPage], tazewell.column_split),
+      sourceUrl: tazewell.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(tazewellParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Morton', 'Supervisor', 'Morgan Hale'],
+      ['Morton', 'Assessor', 'Elena Alvarez'],
+      ['Tremont', 'Supervisor', 'Riley Park'],
+      ['Tremont', 'Highway Commissioner', 'Marcus Chen'],
+    ]);
+  });
+
+  it('enforces Minnesota township 2027-03-09 terms, city 2027-01-04 post-handover rule, Wabasha term expiration, Hubbard staff cards, Pine place refusal, and Pennington matrix tables', () => {
+    const anoka = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-anoka-local-directory',
+    );
+    const martin = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-martin-local-directory',
+    );
+    const hubbard = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-hubbard-local-directory',
+    );
+    const pine = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-pine-local-directory',
+    );
+    const wabasha = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-wabasha-local-directory',
+    );
+    const pennington = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-pennington-local-directory',
+    );
+    if (!anoka || !martin || !hubbard || !pine || !wabasha || !pennington) {
+      throw new Error('missing MN entries');
+    }
+
+    // 1. Pre-2027 MN edition (Anoka 2026-07-15): townships parse, pre-handover cities are held!
+    const anokaParsed = parseCountyLocalDirectory({
+      entry: anoka,
+      lines: [
+        'Linwood Township',
+        'Chair: Owen Carter 2028',
+        'Clerk: Clara Nguyen 2027',
+        'City of Andover',
+        'Mayor: Stale CityMayor 2026',
+        'City Council: Stale CouncilMember',
+      ],
+      sourceUrl: anoka.edition_link.direct_url,
+      readOn: '2027-01-10',
+    });
+    expect(anokaParsed.diagnostics.guardFailed).toBe(false);
+    expect(anokaParsed.rows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full])).toEqual([
+      ['Linwood', 'township', 'Owen Carter'],
+      ['Linwood', 'township', 'Clara Nguyen'],
+    ]);
+
+    // After MN township elections (2027-03-09): continuing 2028 supervisor survives while 2027 clerk expires.
+    const anokaAfterMarch = parseCountyLocalDirectory({
+      entry: anoka,
+      lines: ['Linwood Township', 'Chair: Owen Carter 2028', 'Clerk: Clara Nguyen 2027'],
+      sourceUrl: anoka.edition_link.direct_url,
+      readOn: '2027-03-10',
+    });
+    expect(anokaAfterMarch.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Town Board Chair', 'Owen Carter'],
+    ]);
+
+    // 2. Martin County 2027 edition: before 2027-01-04 holds 2027 city rows; on/after 2027-01-04 admits 2027 cities!
+    const martinLines = [
+      'Silver Lake Township',
+      'Supervisor: Samuel Reed',
+      'City of Fairmont',
+      'Mayor: Grace Kim',
+    ];
+    const martinPreHandover = parseCountyLocalDirectory({
+      entry: martin,
+      lines: martinLines,
+      sourceUrl: martin.edition_link.direct_url,
+      readOn: '2026-12-27',
+    });
+    expect(martinPreHandover.rows.map((r) => [r.unit.name, r.unit.kind])).toEqual([
+      ['Silver Lake', 'township'],
+    ]);
+    const martinPostHandover = parseCountyLocalDirectory({
+      entry: martin,
+      lines: martinLines,
+      sourceUrl: martin.edition_link.direct_url,
+      readOn: '2027-01-05',
+    });
+    expect(martinPostHandover.rows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full])).toEqual([
+      ['Silver Lake', 'township', 'Samuel Reed'],
+      ['Fairmont', 'city', 'Grace Kim'],
+    ]);
+
+    // 3. Hubbard staff_cards (name above title) + Pine place-name refusal (Sturgeon Lake) + Wabasha expired terms.
+    const hubbardParsed = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines: ['Straight River Township', 'Nora Patel', 'Treasurer', 'Marcus Chen', 'Clerk'],
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(hubbardParsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Treasurer', 'Nora Patel'],
+      ['Clerk', 'Marcus Chen'],
+    ]);
+
+    const pineParsed = parseCountyLocalDirectory({
+      entry: pine,
+      lines: ['Windemere Township', 'Supervisor: Hannah Diaz', 'Supervisor: Sturgeon Lake'],
+      sourceUrl: pine.edition_link.direct_url,
+      readOn: '2026-12-26',
+      extraPlaceNames: ['Sturgeon Lake'],
+    });
+    expect(pineParsed.diagnostics.refusedPlaceNames).toContain('Sturgeon Lake');
+    expect(pineParsed.rows.map((r) => r.holder?.full)).toEqual(['Hannah Diaz']);
+
+    const wabashaParsed = parseCountyLocalDirectory({
+      entry: wabasha,
+      lines: ['Elgin Township', 'Supervisor: Expired Holder 2026', 'Clerk: Current Holder 2028'],
+      sourceUrl: wabasha.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(wabashaParsed.diagnostics.expiredTermRows).toBe(1);
+    expect(wabashaParsed.rows.map((r) => r.holder?.full)).toEqual(['Current Holder']);
+
+    // 4. Pennington County MN one-place-per-row matrix table PDF.
+    const penningtonUnits = [
+      rowJurisdiction('census:168001', {
+        state: 'MN',
+        kind: 'township',
+        name: 'Numedal Township',
+        parent_key: 'county:27113',
+        census_active: true,
+      }),
+    ];
+    const penningtonPage: PdfLine[] = [
+      [
+        { str: 'Township', x: 24, y: 740, width: 55 },
+        { str: 'Chair', x: 140, y: 740, width: 35 },
+        { str: 'Supervisor', x: 250, y: 740, width: 60 },
+        { str: 'Clerk', x: 370, y: 740, width: 35 },
+        { str: 'Treasurer', x: 480, y: 740, width: 55 },
+      ],
+      [
+        { str: 'Numedal', x: 24, y: 716, width: 50 },
+        { str: 'Morgan Hale', x: 140, y: 716, width: 70 },
+        { str: 'Riley Park', x: 250, y: 716, width: 65 },
+        { str: 'Victor Alvarez', x: 370, y: 716, width: 80 },
+        { str: 'Elena Brooks', x: 480, y: 716, width: 75 },
+      ],
+    ];
+    const penningtonParsed = parseCountyLocalDirectory({
+      entry: pennington,
+      lines: extractPdfTextLines([penningtonPage], false, true),
+      sourceUrl: pennington.edition_link.direct_url,
+      readOn: '2026-12-26',
+      units: penningtonUnits,
+    });
+    expect(penningtonParsed.diagnostics.guardFailed).toBe(false);
+    expect(penningtonParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Numedal Township', 'Town Board Chair', 'Morgan Hale'],
+      ['Numedal Township', 'Supervisor', 'Riley Park'],
+      ['Numedal Township', 'Clerk', 'Victor Alvarez'],
+      ['Numedal Township', 'Treasurer', 'Elena Brooks'],
+    ]);
+  });
+
+  it('registers the complete Langlade WI URL with closing parenthesis and enforces WI turnover holds', () => {
+    const langlade = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-langlade-local-directory',
+    );
+    if (!langlade) throw new Error('missing Langlade WI entry');
+    expect(langlade.landing_url).toBe(
+      'https://www.co.langlade.wi.us/i/f/files/county%20clerk/Phone/2026-2027%20COUNTY%20DIRECTORY%20as%20of%209-1-2026%20(002).pdf',
+    );
+    expect(langlade.turnover_hold_on).toBe('2027-04-20');
+
+    const parsed = parseCountyLocalDirectory({
+      entry: langlade,
+      lines: [
+        'Town of Ackley',
+        'Town Board Chair: Claire Brooks 715-555-0190',
+        'Supervisor: Samuel Reed',
+        'Clerk: Nora Patel',
+      ],
+      sourceUrl: langlade.edition_link.direct_url,
+      readOn: '2026-12-26',
+    });
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Ackley', 'Town Board Chair', 'Claire Brooks'],
+      ['Ackley', 'Supervisor', 'Samuel Reed'],
+      ['Ackley', 'Clerk', 'Nora Patel'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

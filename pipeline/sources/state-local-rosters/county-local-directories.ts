@@ -152,6 +152,54 @@ export const SOURCE_IDS = [
   'va-accomack-local-directory',
   'wy-uinta-local-directory',
   'wy-weston-local-directory',
+  'wi-langlade-local-directory',
+  'mi-alcona-directory',
+  'mi-barry-directory',
+  'mi-benzie-directory',
+  'mi-cass-directory',
+  'mi-eaton-directory',
+  'mi-gratiot-directory',
+  'mi-lenawee-directory',
+  'mi-manistee-directory',
+  'mi-marquette-directory',
+  'mi-menominee-directory',
+  'mi-newaygo-directory',
+  'mi-oakland-county-directory',
+  'mi-oceana-directory',
+  'mi-shiawassee-directory',
+  'mi-tuscola-directory',
+  'mi-wexford-townships',
+  'il-boone-local-directory',
+  'il-effingham-local-directory',
+  'il-grundy-local-directory',
+  'il-jo-daviess-local-directory',
+  'il-knox-local-directory',
+  'il-logan-local-directory',
+  'il-peoria-local-directory',
+  'il-shelby-local-directory',
+  'il-stark-local-directory',
+  'il-stephenson-local-directory',
+  'il-tazewell-local-directory',
+  'il-vermilion-local-directory',
+  'il-washington-local-directory',
+  'il-woodford-local-directory',
+  'mn-anoka-local-directory',
+  'mn-brown-local-directory',
+  'mn-carlton-local-directory',
+  'mn-clearwater-local-directory',
+  'mn-cottonwood-local-directory',
+  'mn-hubbard-local-directory',
+  'mn-kandiyohi-local-directory',
+  'mn-marshall-local-directory',
+  'mn-martin-local-directory',
+  'mn-pennington-local-directory',
+  'mn-pine-local-directory',
+  'mn-roseau-local-directory',
+  'mn-swift-local-directory',
+  'mn-wabasha-local-directory',
+  'mn-waseca-local-directory',
+  'mn-wilkin-local-directory',
+  'mn-winona-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -198,7 +246,8 @@ export const COUNTY_LOCAL_DIRECTORY_KEYS: ReadonlySet<string> = countyLocalDirec
 export function countyLocalDirectoryReaders(state: string): readonly CountyLocalDirectoryReader[] {
   return countyLocalDirectories(state).map((entry): CountyLocalDirectoryReader => [
     entry.directory,
-    (ctx, _browser, units) => readCountyLocalDirectory(ctx, entry, { units }),
+    (ctx, _browser, units) =>
+      readCountyLocalDirectory(ctx, entry, units !== undefined ? { units } : {}),
   ]);
 }
 
@@ -366,6 +415,9 @@ function resolveStatutoryBareYear(
     if (unitKind === 'special_district') return nthWeekdayOfMonth(year, 12, 5, 1);
     if (year === 2026) return nthWeekdayOfMonth(year, 12, 5, 2);
   }
+  if (state === 'MN' && (unitKind === 'township' || unitKind === 'town' || unitKind === 'city')) {
+    return resolveBareYearTermEndIso(year, state, unitKind, termEndDay) ?? yearStr;
+  }
   return yearStr;
 }
 
@@ -376,9 +428,9 @@ function resolveStatutoryBareYear(
 export function parseCountyTermEnd(
   raw: string | null | undefined,
   context: {
-    readonly state?: string;
-    readonly unitKind?: DirectoryUnitKind | null;
-    readonly termEndDay?: string | null;
+    readonly state?: string | undefined;
+    readonly unitKind?: DirectoryUnitKind | null | undefined;
+    readonly termEndDay?: string | null | undefined;
   } = {},
 ): string | null {
   if (!raw) return null;
@@ -563,9 +615,7 @@ export function buildCountyPlaceIndex(
     if (isExcludedCensusUnit(u.name)) continue;
     const mappedKind = mapJurisdictionKind(u.kind);
     if (mappedKind === null || !expectedKinds.has(mappedKind)) continue;
-    const inCounty =
-      u.parent_key === countyParent ||
-      (u.county_geoid !== undefined && u.county_geoid === entry.county_geoid);
+    const inCounty = u.parent_key === countyParent;
     if (!inCounty) continue;
     const norm = normalizePlaceKey(u.name);
     const dedupKey = `${mappedKind}|${norm}`;
@@ -764,10 +814,7 @@ export function matchCountyBodyToCensusUnit(
 
   for (const u of units) {
     if (u.state !== st || !u.census_active) continue;
-    const inCounty =
-      u.parent_key === countyParent ||
-      (u.county_geoid !== undefined && u.county_geoid === input.countyGeoid);
-    if (!inCounty) continue;
+    if (u.parent_key !== countyParent) continue;
     const mappedKind = mapJurisdictionKind(u.kind);
     if (!areUnitKindsCompatibleForMatch(mappedKind, input.unitKind)) continue;
 
@@ -859,13 +906,19 @@ export function classifyUnitHeading(
     return { kind: 'unit', name: normalizeCase(text), unitKind: 'school_district' };
   }
 
-  // 2. Explicit municipal prefixes (`City of Waterford`, `Town of Paradise`, `Borough of Ohioville`, etc.).
+  const NON_PLACE_UNIT_NAME_RE =
+    /^(?:general\s+law|home\s+rule|charter|fourth\s+class|fifth\s+class|incorporated|unincorporated|local|municipal)$/iu;
+
+  // 2. Explicit municipal prefixes (`City of Waterford`, `Charter Township of Bloomfield`, `Town of Paradise`, `Borough of Ohioville`).
   const prefix =
-    /^(city|town|village|borough|township)\s+of\s+([A-Za-z][A-Za-z .'-]{1,60})$/iu.exec(text);
+    /^(?:charter\s+)?(city|town|village|borough|township)\s+of\s+([A-Za-z][A-Za-z .'-]{1,60})$/iu.exec(
+      text,
+    );
   if (prefix?.[1] !== undefined && prefix[2] !== undefined) {
     const kindWord = prefix[1].toLowerCase() as
       'city' | 'town' | 'village' | 'borough' | 'township';
     const placeName = normalizeCase(prefix[2]);
+    if (NON_PLACE_UNIT_NAME_RE.test(placeName)) return null;
     return { kind: 'unit', name: placeName, unitKind: kindWord };
   }
 
@@ -877,6 +930,7 @@ export function classifyUnitHeading(
   if (suffix?.[1] !== undefined && suffix[2] !== undefined) {
     const rawName = suffix[1].trim();
     if (
+      !NON_PLACE_UNIT_NAME_RE.test(rawName) &&
       !/\b(?:school|water|fire|hospital|sanitary|cemetery|recreation|irrigation|dike|diking|drainage)\b/iu.test(
         rawName,
       )
@@ -945,6 +999,7 @@ export function classifyOfficeHeading(
   raw: string,
   unitKind: DirectoryUnitKind | null,
   skipWords: readonly string[] = [],
+  state?: string,
 ): ClassifiedOffice | null {
   const text = words(raw)
     .replace(/^for\s+/iu, '')
@@ -976,8 +1031,18 @@ export function classifyOfficeHeading(
     return { kind: 'closed', reason: text };
   }
 
-  // Assessor is appointed/excluded outside Illinois unless explicitly configured.
-  if (/^(?:town|village|city|borough)?\s*assessor$/iu.test(text)) {
+  // Assessor is elected in Illinois townships (unless contracted/appointed/multi-township) and excluded elsewhere.
+  if (
+    /^(?:multi[- ]?township\s+)?(?:town|township|village|city|borough)?\s*assessor$/iu.test(text)
+  ) {
+    if (
+      state?.toUpperCase() === 'IL' &&
+      unitKind === 'township' &&
+      !/\bmulti[- ]?township\b/iu.test(text) &&
+      !matchesSkipWord(text, skipWords)
+    ) {
+      return { kind: 'elected', officeTitle: 'Assessor', bodyName: null, seat: null, role: null };
+    }
     return { kind: 'closed', reason: text };
   }
 
@@ -1079,7 +1144,16 @@ export function classifyOfficeHeading(
   }
 
   if (/\b(?:township\s+)?(?:board\s+of\s+)?supervisors?\b/iu.test(text)) {
-    const bodyName = unitKind === 'town' ? 'Town Board' : 'Board of Supervisors';
+    const st = state?.toUpperCase();
+    const isSingleSeatSupervisor =
+      unitKind === 'township' &&
+      (st === 'MI' || st === 'IL') &&
+      !/\bboard\b|\bsupervisors\b/iu.test(text);
+    const bodyName = isSingleSeatSupervisor
+      ? null
+      : unitKind === 'town'
+        ? 'Town Board'
+        : 'Board of Supervisors';
     return { kind: 'elected', officeTitle: 'Supervisor', bodyName, seat, role: null };
   }
 
@@ -1092,6 +1166,22 @@ export function classifyOfficeHeading(
       kind: 'elected',
       officeTitle: unitKind === 'school_district' ? 'Board Member' : 'School Director',
       bodyName: 'School Board',
+      seat,
+      role: null,
+    };
+  }
+
+  if (
+    /\b(?:superintendent\s+of\s+highways|supt\.?\s+of\s+highways|highway\s+superintendent|highway\s+supt\.?|highway\s+commissioner|highway\s+comm\.?|road\s+commissioner|road\s+comm\.?)\b/iu.test(
+      text,
+    )
+  ) {
+    const isIlHighwayCommissioner =
+      state?.toUpperCase() === 'IL' && /\b(?:highway|road)\s+comm/iu.test(text);
+    return {
+      kind: 'elected',
+      officeTitle: isIlHighwayCommissioner ? 'Highway Commissioner' : 'Highway Superintendent',
+      bodyName: null,
       seat,
       role: null,
     };
@@ -1117,6 +1207,15 @@ export function classifyOfficeHeading(
         kind: 'elected',
         officeTitle: isCommissioner ? 'Commissioner' : 'Director',
         bodyName: 'Board of Directors',
+        seat,
+        role: null,
+      };
+    }
+    if (unitKind === 'city' && /\bcommissioners?\b/iu.test(text)) {
+      return {
+        kind: 'elected',
+        officeTitle: 'Commissioner',
+        bodyName: 'City Commission',
         seat,
         role: null,
       };
@@ -1169,19 +1268,6 @@ export function classifyOfficeHeading(
   }
   if (/\bauditors?\b/iu.test(text)) {
     return { kind: 'elected', officeTitle: 'Auditor', bodyName: null, seat, role: null };
-  }
-  if (
-    /\b(?:superintendent\s+of\s+highways|supt\.?\s+of\s+highways|highway\s+superintendent|highway\s+supt\.?|highway\s+commissioner)\b/iu.test(
-      text,
-    )
-  ) {
-    return {
-      kind: 'elected',
-      officeTitle: 'Highway Superintendent',
-      bodyName: null,
-      seat,
-      role: null,
-    };
   }
   if (/\bvillage\s+justices?\b/iu.test(text)) {
     return { kind: 'elected', officeTitle: 'Village Justice', bodyName: null, seat, role: null };
@@ -1567,13 +1653,18 @@ export function evaluateCountyDirectoryGuards(input: {
     const explicitLimit =
       seatLimits?.get(`${normUnit}|${group.officeTitle.toLowerCase()}`) ??
       seatLimits?.get(normUnit);
-    // Wis. Stat. 60.21(1): town boards never exceed 5 members.
+    // Statutory board size limits: WI town boards <= 5 (Wis. Stat. 60.21(1));
+    // MI township trustees <= 4 (MCL 41.70); MI village trustees <= 6 (MCL 62.1).
     const statutoryLimit =
       state === 'WI' &&
       group.unitKind === 'town' &&
       (group.officeTitle === 'Supervisor' || group.officeTitle === 'Town Board Chair')
         ? 5
-        : undefined;
+        : state === 'MI' && group.unitKind === 'township' && group.officeTitle === 'Trustee'
+          ? 4
+          : state === 'MI' && group.unitKind === 'village' && group.officeTitle === 'Trustee'
+            ? 6
+            : undefined;
     const maxSeats = explicitLimit ?? statutoryLimit;
     if (maxSeats !== undefined && group.names.size > maxSeats) {
       overSeatBodies.push({
@@ -1976,8 +2067,8 @@ export function parseCountyLocalDirectory(
     };
   }
 
-  // Spring-election turnover hold (e.g. WI municipal names stop being sure on 2027-04-20
-  // until a post-turnover edition is published). County board rows (terms to 2028) stay valid.
+  // Spring-election turnover hold (e.g. WI municipal names stop being sure on 2027-04-20,
+  // MN township terms end after 2027-03-09). County board rows (terms to 2028) stay valid.
   const turnoverHoldOn = entry.turnover_hold_on ?? null;
   const editionIso =
     editionDate !== null ? (normalizeTermEndIso(editionDate) ?? editionDate) : null;
@@ -1985,6 +2076,16 @@ export function parseCountyLocalDirectory(
     turnoverHoldOn !== null &&
     readOn >= turnoverHoldOn &&
     (editionIso === null || editionIso < turnoverHoldOn);
+
+  // Minnesota city terms turn over on the first Monday in January (2027-01-04): take city rows
+  // only from post-handover / 2027+ editions once the 2027 handover date has arrived.
+  const mnCityHandoverOn = '2027-01-04';
+  const isMnPostHandoverEdition =
+    editionDate !== null &&
+    ((/^\d{4}$/u.test(editionDate) && Number(editionDate) >= 2027) ||
+      (editionIso !== null && editionIso >= mnCityHandoverOn));
+  const mnCityHoldActive =
+    entry.state === 'MN' && (!isMnPostHandoverEdition || readOn < mnCityHandoverOn);
 
   const { placeNames, expectedPlaces: censusPlaces } = buildCountyPlaceIndex(
     entry,
@@ -2018,6 +2119,21 @@ export function parseCountyLocalDirectory(
     readonly role: string | null;
   } | null = null;
   let pendingTermEnd: string | null = null;
+  let matrixColumns: readonly (ClassifiedOffice | null)[] | null = null;
+  const defaultTabularKind: DirectoryUnitKind = entry.expected_kinds[0] ?? 'township';
+
+  const resolveBareCensusUnit = (
+    rawCell: string,
+  ): { readonly name: string; readonly kind: DirectoryUnitKind } | null => {
+    const norm = normalizePlaceKey(rawCell);
+    if (norm === '' || norm.length < 3 || /\d|@/u.test(rawCell)) return null;
+    const matches = censusPlaces.filter(
+      (p) => allowedKinds.has(p.kind) && normalizePlaceKey(p.name) === norm,
+    );
+    if (matches.length !== 1) return null;
+    const only = matches[0];
+    return only !== undefined ? { name: only.name, kind: only.kind } : null;
+  };
 
   const extractExtraTableFields = (
     extraCells: readonly string[],
@@ -2062,7 +2178,12 @@ export function parseCountyLocalDirectory(
 
     const explicitUnit = classifyUnitHeading(left, entry.skip_words);
     if (explicitUnit?.kind === 'unit') {
-      const office = classifyOfficeHeading(right, explicitUnit.unitKind, entry.skip_words);
+      const office = classifyOfficeHeading(
+        right,
+        explicitUnit.unitKind,
+        entry.skip_words,
+        entry.state,
+      );
       if (office !== null) {
         return { unit: { name: explicitUnit.name, kind: explicitUnit.unitKind }, office };
       }
@@ -2071,17 +2192,11 @@ export function parseCountyLocalDirectory(
 
     // Bare place name inside the office cell (e.g. `Wilna - Councilperson`): resolve ONLY when it
     // unambiguously matches a single expected Census place in `entry.expected_kinds`.
-    const normLeft = normalizePlaceKey(left);
-    if (normLeft === '') return null;
-    const matches = censusPlaces.filter(
-      (p) => allowedKinds.has(p.kind) && normalizePlaceKey(p.name) === normLeft,
-    );
-    if (matches.length !== 1) return null;
-    const onlyMatch = matches[0];
-    if (onlyMatch === undefined) return null;
-    const office = classifyOfficeHeading(right, onlyMatch.kind, entry.skip_words);
+    const onlyMatch = resolveBareCensusUnit(left);
+    if (onlyMatch === null) return null;
+    const office = classifyOfficeHeading(right, onlyMatch.kind, entry.skip_words, entry.state);
     if (office === null) return null;
-    return { unit: { name: onlyMatch.name, kind: onlyMatch.kind }, office };
+    return { unit: onlyMatch, office };
   };
 
   const emitHolder = (
@@ -2097,6 +2212,24 @@ export function parseCountyLocalDirectory(
     explicitParty: string | null = null,
   ) => {
     if (!allowedKinds.has(unit.kind)) return;
+
+    // Support semicolon- or slash-separated multi-member board lines (e.g. `Trustees: Ethan Ross / Chloe Price`).
+    if (
+      office.bodyName !== null &&
+      /[;]|(?:\s+\/\s+)/u.test(rawHolderText) &&
+      !INLINE_CONTACT_CUT_RE.test(rawHolderText)
+    ) {
+      const multiParts = rawHolderText
+        .split(/\s*(?:;|\s+\/\s+)\s*/u)
+        .map((p) => words(p))
+        .filter((p) => p !== '');
+      if (multiParts.length > 1) {
+        for (const part of multiParts) {
+          emitHolder(unit, office, part, explicitTermEnd, explicitParty);
+        }
+        return;
+      }
+    }
 
     const termEndDay = unit.kind !== 'county' ? (entry.term_end_day?.[unit.kind] ?? null) : null;
     const fields = extractHolderLineFields(rawHolderText, {
@@ -2125,7 +2258,18 @@ export function parseCountyLocalDirectory(
       return;
     }
 
-    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(unit.kind)) {
+    if (mnCityHoldActive && unit.kind === 'city') {
+      heldTurnoverRows += 1;
+      return;
+    }
+
+    const rowTermEndIso =
+      termEnd !== null
+        ? normalizeTermEndIso(termEnd, { state: entry.state, unitKind: unit.kind, termEndDay })
+        : null;
+    const rowSurvivesTurnover =
+      turnoverHoldOn !== null && rowTermEndIso !== null && rowTermEndIso > turnoverHoldOn;
+    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(unit.kind) && !rowSurvivesTurnover) {
       heldTurnoverRows += 1;
       return;
     }
@@ -2172,6 +2316,56 @@ export function parseCountyLocalDirectory(
     // Tabular shape (`table` / `voter_report`) with pipe or tab-separated columns.
     if ((entry.shape === 'table' || entry.shape === 'voter_report') && /\t|\|/u.test(line)) {
       const cells = line.split(/\t|\|/u).map((c) => words(c));
+      // Detect wide matrix table header (`Township | Chair | Supervisor | Supervisor | Clerk | Treasurer`).
+      if (
+        entry.shape === 'table' &&
+        cells.length >= 3 &&
+        /^(?:township|town|municipality|local\s+unit|unit|jurisdiction|place|city|city\/township|township\/city)$/iu.test(
+          cells[0] ?? '',
+        )
+      ) {
+        const parsedCols = cells.map((cell, idx) =>
+          idx === 0
+            ? null
+            : classifyOfficeHeading(cell, defaultTabularKind, entry.skip_words, entry.state),
+        );
+        const electedColCount = parsedCols.filter((c) => c?.kind === 'elected').length;
+        if (electedColCount >= 2) {
+          matrixColumns = parsedCols;
+          continue;
+        }
+        // Standard tall-table header row (`Township | Office | Name | Address | Phone | Email`): skip.
+        if (
+          cells.some((c) => /^(?:office|title|position|role)$/iu.test(c)) &&
+          cells.some((c) => /^(?:name|official|officer|incumbent|member)$/iu.test(c))
+        ) {
+          matrixColumns = null;
+          continue;
+        }
+      }
+
+      // Emit one-place-per-row matrix table entries (e.g. Pennington MN township table).
+      if (entry.shape === 'table' && matrixColumns !== null && cells.length >= 2) {
+        const maybeUnit = classifyUnitHeading(cells[0] ?? '', entry.skip_words);
+        const matrixUnit =
+          maybeUnit?.kind === 'unit'
+            ? { name: maybeUnit.name, kind: maybeUnit.unitKind }
+            : maybeUnit === null
+              ? resolveBareCensusUnit(cells[0] ?? '')
+              : null;
+        if (matrixUnit !== null) {
+          currentUnit = matrixUnit;
+          for (let colIdx = 1; colIdx < Math.min(cells.length, matrixColumns.length); colIdx++) {
+            const colOffice = matrixColumns[colIdx];
+            const holderCell = cells[colIdx] ?? '';
+            if (colOffice?.kind === 'elected' && holderCell !== '') {
+              emitHolder(matrixUnit, colOffice, holderCell);
+            }
+          }
+          continue;
+        }
+      }
+
       // Handle table rows where the place sits inside the office cell (e.g. `Town of Wilna - Councilperson | Jane Doe | 2027`).
       if (cells.length >= 2) {
         const embeddedCell = splitTableUnitOfficeCell(cells[0] ?? '');
@@ -2192,6 +2386,27 @@ export function parseCountyLocalDirectory(
         }
       }
 
+      // Handle continuation rows in tabular PDFs where unit is omitted on subsequent lines (`Office | Name | ...`).
+      if (cells.length >= 2 && currentUnit !== null) {
+        const firstOffice = classifyOfficeHeading(
+          cells[0] ?? '',
+          currentUnit.kind,
+          entry.skip_words,
+          entry.state,
+        );
+        if (firstOffice?.kind === 'closed') {
+          currentOffice = null;
+          continue;
+        }
+        if (firstOffice?.kind === 'elected') {
+          currentOffice = firstOffice;
+          const holderCell = cells[1] ?? '';
+          const { termEnd, party } = extractExtraTableFields(cells.slice(2), currentUnit.kind);
+          emitHolder(currentUnit, firstOffice, holderCell, termEnd, party);
+          continue;
+        }
+      }
+
       if (cells.length >= 3) {
         const maybeUnit = classifyUnitHeading(cells[0] ?? '', entry.skip_words);
         if (maybeUnit?.kind === 'skipped') {
@@ -2201,12 +2416,22 @@ export function parseCountyLocalDirectory(
         }
         if (maybeUnit?.kind === 'unit') {
           currentUnit = { name: maybeUnit.name, kind: maybeUnit.unitKind };
+        } else if ((cells[0] ?? '') !== '') {
+          const censusMatch = resolveBareCensusUnit(cells[0] ?? '');
+          if (censusMatch !== null) {
+            currentUnit = censusMatch;
+          }
         }
         const unit = currentUnit;
         if (unit !== null) {
           const officeCell = cells[1] ?? '';
           const holderCell = cells[2] ?? '';
-          const officeClass = classifyOfficeHeading(officeCell, unit.kind, entry.skip_words);
+          const officeClass = classifyOfficeHeading(
+            officeCell,
+            unit.kind,
+            entry.skip_words,
+            entry.state,
+          );
           if (officeClass?.kind === 'closed') {
             currentOffice = null;
             continue;
@@ -2224,10 +2449,20 @@ export function parseCountyLocalDirectory(
     // Staff-cards shape (`name` line above `title` line).
     if (entry.shape === 'staff_cards' && currentUnit !== null && i + 1 < lines.length) {
       const nextLine = words(lines[i + 1] ?? '');
-      const nextOffice = classifyOfficeHeading(nextLine, currentUnit.kind, entry.skip_words);
+      const nextOffice = classifyOfficeHeading(
+        nextLine,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (nextOffice?.kind === 'elected') {
         const unitCheck = classifyUnitHeading(line, entry.skip_words);
-        const officeCheck = classifyOfficeHeading(line, currentUnit.kind, entry.skip_words);
+        const officeCheck = classifyOfficeHeading(
+          line,
+          currentUnit.kind,
+          entry.skip_words,
+          entry.state,
+        );
         if (unitCheck === null && officeCheck === null) {
           emitHolder(currentUnit, nextOffice, line);
           i += 1;
@@ -2320,7 +2555,12 @@ export function parseCountyLocalDirectory(
     if (inlineDots?.[1] !== undefined && inlineDots[2] !== undefined) {
       const left = words(inlineDots[1]);
       const right = words(inlineDots[2]);
-      const officeClass = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      const officeClass = classifyOfficeHeading(
+        left,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (officeClass !== null) {
         if (officeClass.kind === 'closed') {
           currentOffice = null;
@@ -2344,7 +2584,12 @@ export function parseCountyLocalDirectory(
     if (inlineColon?.[1] !== undefined && inlineColon[2] !== undefined) {
       const left = words(inlineColon[1]);
       const right = words(inlineColon[2]);
-      const officeClass = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      const officeClass = classifyOfficeHeading(
+        left,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (officeClass !== null) {
         if (officeClass.kind === 'closed') {
           // Immediately close the active board section at every appointed/non-elected title heading!
@@ -2370,7 +2615,12 @@ export function parseCountyLocalDirectory(
     if (inlineDash?.[1] !== undefined && inlineDash[2] !== undefined) {
       const left = words(inlineDash[1]);
       const right = words(inlineDash[2]);
-      const officeClass = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      const officeClass = classifyOfficeHeading(
+        left,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (officeClass !== null) {
         if (officeClass.kind === 'closed') {
           currentOffice = null;
@@ -2383,7 +2633,12 @@ export function parseCountyLocalDirectory(
           continue;
         }
         // Only treat right as a holder if right is NOT itself a seat label (like `Board Member - Area 4`).
-        const combinedOffice = classifyOfficeHeading(line, currentUnit.kind, entry.skip_words);
+        const combinedOffice = classifyOfficeHeading(
+          line,
+          currentUnit.kind,
+          entry.skip_words,
+          entry.state,
+        );
         if (
           combinedOffice?.kind === 'elected' &&
           combinedOffice.seat !== null &&
@@ -2399,7 +2654,12 @@ export function parseCountyLocalDirectory(
         continue;
       }
       // Shape B (`Name - Office` or `Name – Office`, e.g. Calumet WI).
-      const rightOffice = classifyOfficeHeading(right, currentUnit.kind, entry.skip_words);
+      const rightOffice = classifyOfficeHeading(
+        right,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (rightOffice !== null) {
         if (rightOffice.kind === 'closed') {
           currentOffice = null;
@@ -2417,9 +2677,19 @@ export function parseCountyLocalDirectory(
     if (inlineComma?.[1] !== undefined && inlineComma[2] !== undefined) {
       const left = words(inlineComma[1]);
       const right = words(inlineComma[2]);
-      const leftOffice = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      const leftOffice = classifyOfficeHeading(
+        left,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
       if (leftOffice === null) {
-        const rightOffice = classifyOfficeHeading(right, currentUnit.kind, entry.skip_words);
+        const rightOffice = classifyOfficeHeading(
+          right,
+          currentUnit.kind,
+          entry.skip_words,
+          entry.state,
+        );
         if (rightOffice !== null) {
           if (rightOffice.kind === 'closed') {
             currentOffice = null;
@@ -2434,7 +2704,12 @@ export function parseCountyLocalDirectory(
     }
 
     // Standalone office heading (closes previous board immediately!).
-    const standaloneOffice = classifyOfficeHeading(line, currentUnit.kind, entry.skip_words);
+    const standaloneOffice = classifyOfficeHeading(
+      line,
+      currentUnit.kind,
+      entry.skip_words,
+      entry.state,
+    );
     if (standaloneOffice !== null) {
       if (standaloneOffice.kind === 'closed') {
         currentOffice = null;
@@ -2461,9 +2736,11 @@ export function parseCountyLocalDirectory(
     }
   }
 
-  const effectiveExpectedPlaces = turnoverHoldActive
-    ? censusPlaces.filter((p) => !MUNICIPAL_TURNOVER_KINDS.has(p.kind))
-    : censusPlaces;
+  const effectiveExpectedPlaces = censusPlaces.filter((p) => {
+    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(p.kind)) return false;
+    if (mnCityHoldActive && p.kind === 'city') return false;
+    return true;
+  });
 
   const { missingPlacesInText, overSeatBodies } = evaluateCountyDirectoryGuards({
     state: entry.state,
@@ -2944,21 +3221,51 @@ function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
   return bestCut;
 }
 
-/** Extracts text lines from PDF pages, optionally splitting two-column pages left-then-right. */
+function formatPdfRowText(row: PdfLine, tabular: boolean): string {
+  const sorted = [...row].sort((a, b) => a.x - b.x);
+  if (!tabular || sorted.length <= 1) {
+    return words(sorted.map((it) => it.str).join(' '));
+  }
+  const cells: string[] = [];
+  let current = '';
+  let prevEnd = 0;
+  let prevX = 0;
+  let prevHasWidth = false;
+
+  for (const it of sorted) {
+    const token = words(it.str);
+    if (token === '') continue;
+    if (current === '') {
+      current = token;
+    } else {
+      const gap = prevHasWidth ? it.x - prevEnd : it.x - prevX;
+      const isNewColumn = prevHasWidth ? gap >= 14 : gap >= 45;
+      if (isNewColumn) {
+        cells.push(current);
+        current = token;
+      } else {
+        current = `${current} ${token}`;
+      }
+    }
+    prevX = it.x;
+    prevHasWidth = it.width > 0;
+    prevEnd = it.x + Math.max(it.width, 0);
+  }
+  if (current !== '') cells.push(current);
+  return cells.length >= 2 ? cells.join(' | ') : (cells[0] ?? '');
+}
+
+/** Extracts text lines from PDF pages, optionally splitting two-column pages or preserving tabular column separators. */
 export function extractPdfTextLines(
   pages: readonly (readonly PdfLine[])[],
   columnSplit = false,
+  tabular = false,
 ): string[] {
   const lines: string[] = [];
   for (const page of pages) {
     if (!columnSplit) {
       for (const row of page) {
-        const text = words(
-          [...row]
-            .sort((a, b) => a.x - b.x)
-            .map((it) => it.str)
-            .join(' '),
-        );
+        const text = formatPdfRowText(row, tabular);
         if (text !== '') lines.push(text);
       }
       continue;
@@ -2967,12 +3274,7 @@ export function extractPdfTextLines(
     const cutX = findTwoColumnGutterX(page);
     if (cutX === null) {
       for (const row of page) {
-        const text = words(
-          [...row]
-            .sort((a, b) => a.x - b.x)
-            .map((it) => it.str)
-            .join(' '),
-        );
+        const text = formatPdfRowText(row, tabular);
         if (text !== '') lines.push(text);
       }
       continue;
@@ -3898,7 +4200,7 @@ export async function readCountyLocalDirectory(
     targetUrl = discovered.url;
   }
 
-  const fetched = await streamTransient(ctx, targetUrl, entry.state);
+  const fetched = await streamTransient(ctx, targetUrl, entry.state, entry.max_bytes ?? undefined);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
 
@@ -3918,14 +4220,14 @@ export async function readCountyLocalDirectory(
             pages,
             sourceUrl: fetched.finalUrl,
             readOn,
-            units: options.units,
+            ...(options.units !== undefined ? { units: options.units } : {}),
           })
         : parseCaOimr011Pages({
             entry,
             pages,
             sourceUrl: fetched.finalUrl,
             readOn,
-            units: options.units,
+            ...(options.units !== undefined ? { units: options.units } : {}),
           });
     if (parsedReport.diagnostics.guardFailed) {
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
@@ -3949,7 +4251,7 @@ export async function readCountyLocalDirectory(
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
     }
     const pages = await pdfPageLines(fetched.bytes);
-    lines = extractPdfTextLines(pages, entry.column_split);
+    lines = extractPdfTextLines(pages, entry.column_split, entry.shape === 'table');
   } else if (entry.format === 'xlsx') {
     if (!isZipBytes(fetched.bytes)) {
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
@@ -3964,8 +4266,8 @@ export async function readCountyLocalDirectory(
     lines,
     sourceUrl: fetched.finalUrl,
     readOn,
-    units: options.units,
-    seatLimits: options.seatLimits,
+    ...(options.units !== undefined ? { units: options.units } : {}),
+    ...(options.seatLimits !== undefined ? { seatLimits: options.seatLimits } : {}),
   });
 
   if (parsed.diagnostics.guardFailed) {
