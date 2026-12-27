@@ -903,8 +903,9 @@ export function parsePimaPrecinctCommitteemen(
       }
 
       if (layout === null) continue;
+      const activeLayout = layout;
       // Strip forbidden contact columns BEFORE reading any cell.
-      const safeLine = line.filter((i) => i.x < layout.forbiddenX);
+      const safeLine = line.filter((i) => i.x < activeLayout.forbiddenX);
       if (safeLine.length === 0) continue;
 
       const slice = (minX: number, maxX: number): string =>
@@ -915,7 +916,10 @@ export function parsePimaPrecinctCommitteemen(
             .join(' '),
         );
 
-      const rawPrec = slice(layout.precMinX, layout.precMaxX).replace(/^precinct\s*#?\s*/iu, '');
+      const rawPrec = slice(activeLayout.precMinX, activeLayout.precMaxX).replace(
+        /^precinct\s*#?\s*/iu,
+        '',
+      );
       if (rawPrec !== '' && /^[A-Z0-9][A-Z0-9 -]{0,40}$/iu.test(rawPrec)) {
         activePrecinct = /^\d{1,3}$/u.test(rawPrec) ? rawPrec.padStart(3, '0') : rawPrec;
       }

@@ -102,7 +102,6 @@ describe('TX/CO special-district precedence and month-term guards', () => {
         ...ownPageHoldings,
       ],
       seats: new Map([[officeKey, 5]]),
-      checkedAt: '2026-12-26T00:00:00.000Z',
     });
 
     const seatedNames = merged.officeholders
@@ -143,7 +142,6 @@ describe('TX/CO special-district precedence and month-term guards', () => {
         [openOffice, 5],
         [censusSiteOffice, 5],
       ]),
-      checkedAt: '2026-12-26T00:00:00.000Z',
     });
 
     const byOffice = new Map<string, string[]>();

@@ -15,7 +15,13 @@ function mockMultiPageCtx(pages: Readonly<Record<string, string>>): RunContext {
   return {
     today: '2026-12-27',
     fetcher: {
-      stream: async (req, consumer) => {
+      stream: async (
+        req: { readonly url: string },
+        consumer: (
+          body: AsyncIterable<Uint8Array>,
+          meta: Record<string, unknown>,
+        ) => Promise<'done' | 'abort'>,
+      ) => {
         const html = pages[req.url];
         if (html === undefined) {
           return {

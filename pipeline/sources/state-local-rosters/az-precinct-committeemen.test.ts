@@ -41,7 +41,7 @@ import type { PdfItem } from './va.ts';
 const DAY = '2026-12-27';
 
 function item(x: number, y: number, str: string): PdfItem {
-  return { x, y, str };
+  return { x, y, str, width: str.length * 5 };
 }
 
 function makeStreamContext(
@@ -55,7 +55,10 @@ function makeStreamContext(
   return {
     today,
     fetcher: {
-      stream: async (req, consume) => {
+      stream: async (
+        req: FetchRequest,
+        consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> => {
         const res = handler(req);
         if (res.result !== undefined) return res.result;
         const body = res.bytes ?? new Uint8Array();
@@ -246,7 +249,9 @@ describe('Arizona precinct committeemen (eight counties)', () => {
       unitOffices: [
         {
           slug: 'az-maricopa-dem-pc-vtd-0001',
+          jurisdictionKey: 'party:AZ:04013:democratic',
           officeTypeId: 'party-precinct-committee',
+          seats: 1,
           label: null,
         },
       ],
@@ -274,7 +279,9 @@ describe('Arizona precinct committeemen (eight counties)', () => {
       unitOffices: [
         {
           slug: 'az-maricopa-dem-pc-2026-0001',
+          jurisdictionKey: 'party:AZ:04013:democratic',
           officeTypeId: 'party-precinct-committee',
+          seats: 1,
           label: null,
         },
       ],

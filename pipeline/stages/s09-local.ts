@@ -8010,7 +8010,7 @@ async function runRosters(
       .map((u) => ({
         key: u.source_key,
         name: u.name,
-        kind: u.kind,
+        kind: 'special_district' as const,
         censusActive: u.census_active,
         countyGeoid: countyOf(u),
       }));

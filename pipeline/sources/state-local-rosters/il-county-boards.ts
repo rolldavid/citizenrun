@@ -21,7 +21,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import { cleanHolder, normalizeParty, streamTransient } from './batch23-shared.ts';
 import { byteOrder } from './pdf-roster-helpers.ts';
 import { cleanRows, countsOf, directoryRow, withoutContact, words } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource, FetchFailure } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['il-county-boards'] as const;
 
@@ -809,17 +809,17 @@ export async function readIlCountyBoards(
   const targets = options?.targets ?? IL_COUNTY_BOARD_TARGETS;
   const allRows: DirectoryRow[] = [];
   const refused: string[] = [];
-  const failed: FetchFailure[] = [];
+  const failed: string[] = [];
   const unread: string[] = [];
   let pagesRead = 0;
 
   for (const target of targets) {
     const file = await streamTransient(ctx, target.url, 'IL', 6_000_000);
     if (file.kind !== 'ok') {
-      if (file.kind === 'robots_refused' || file.kind === 'terms_refused') {
+      if (file.kind === 'refused') {
         refused.push(target.url);
       } else {
-        failed.push(file);
+        failed.push(target.url);
       }
       continue;
     }

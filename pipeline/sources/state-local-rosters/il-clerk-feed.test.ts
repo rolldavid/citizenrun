@@ -25,7 +25,13 @@ function mockStreamCtx(body: string, status = 200, finalUrl = WILL_CLERK_FEED_UR
   return {
     today: '2026-12-27',
     fetcher: {
-      stream: async (_req, consumer) => {
+      stream: async (
+        _req: unknown,
+        consumer: (
+          body: AsyncIterable<Uint8Array>,
+          meta: Record<string, unknown>,
+        ) => Promise<'done' | 'abort'>,
+      ) => {
         async function* gen(): AsyncGenerator<Uint8Array> {
           await Promise.resolve();
           yield bytes;

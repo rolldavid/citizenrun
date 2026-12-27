@@ -282,6 +282,7 @@ type RunInputs = {
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
   rollout?: Promise<readonly PrecinctRolloutRow[]>;
+  precinctMaps?: Promise<readonly PrecinctMapEntry[]>;
 };
 
 const runInputs = new WeakMap<RunContext, RunInputs>();

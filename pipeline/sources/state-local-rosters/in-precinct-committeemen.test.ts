@@ -61,12 +61,16 @@ function buildMinimalXlsx(rows: readonly (readonly string[])[]): Buffer {
 
   return Buffer.from(
     storedZip([
-      { name: 'xl/workbook.xml', data: workbookXml },
-      { name: 'xl/_rels/workbook.xml.rels', data: relsXml },
-      { name: 'xl/sharedStrings.xml', data: sharedXml },
-      { name: 'xl/worksheets/sheet1.xml', data: sheetXml },
+      { name: 'xl/workbook.xml', data: Buffer.from(workbookXml, 'utf8') },
+      { name: 'xl/_rels/workbook.xml.rels', data: Buffer.from(relsXml, 'utf8') },
+      { name: 'xl/sharedStrings.xml', data: Buffer.from(sharedXml, 'utf8') },
+      { name: 'xl/worksheets/sheet1.xml', data: Buffer.from(sheetXml, 'utf8') },
     ]),
   );
+}
+
+function pdfItem(x: number, y: number, str: string): PdfItem {
+  return { x, y, str, width: str.length * 5 };
 }
 
 describe('Indiana Precinct Committeemen roster builder', () => {
@@ -118,34 +122,34 @@ describe('Indiana Precinct Committeemen roster builder', () => {
 
   it('parses 2024 abbreviated PDF positioned items with wrapped office lines and skips convention delegates', () => {
     const page1: PdfItem[] = [
-      { x: 206, y: 759, str: 'Candidate List - Abbreviated' },
-      { x: 16, y: 743, str: 'OFFICE CATEGORY:' },
-      { x: 180, y: 743, str: 'CONVENTION DELEGATE' },
-      { x: 16, y: 713, str: 'Skip Delegate' },
-      { x: 180, y: 713, str: 'Republican' },
-      { x: 283, y: 713, str: 'Whitley County Republican Convention Delegate' },
-      { x: 504, y: 713, str: '1/10/2024' },
+      pdfItem(206, 759, 'Candidate List - Abbreviated'),
+      pdfItem(16, 743, 'OFFICE CATEGORY:'),
+      pdfItem(180, 743, 'CONVENTION DELEGATE'),
+      pdfItem(16, 713, 'Skip Delegate'),
+      pdfItem(180, 713, 'Republican'),
+      pdfItem(283, 713, 'Whitley County Republican Convention Delegate'),
+      pdfItem(504, 713, '1/10/2024'),
     ];
     const page2: PdfItem[] = [
-      { x: 206, y: 759, str: 'Candidate List - Abbreviated' },
-      { x: 16, y: 743, str: 'OFFICE CATEGORY:' },
-      { x: 180, y: 743, str: 'PRECINCT COMMITTEEMAN' },
-      { x: 16, y: 727, str: 'BALLOT NAME' },
-      { x: 180, y: 727, str: 'PARTY' },
-      { x: 283, y: 727, str: 'OFFICE TITLE' },
-      { x: 504, y: 727, str: 'FILED DATE' },
-      { x: 16, y: 708, str: 'JORDAN BROOKS' },
-      { x: 180, y: 708, str: 'Republican' },
-      { x: 283, y: 713, str: 'Liberty 2 Republican Precinct Commiteeman, Porter' },
-      { x: 283, y: 703, str: 'County' },
-      { x: 504, y: 708, str: '1/26/2024' },
-      { x: 16, y: 684, str: 'Avery Vance' },
-      { x: 180, y: 684, str: 'Republican' },
-      { x: 283, y: 689, str: 'York 2 Republican Precinct Committeeman, Elkhart' },
-      { x: 283, y: 679, str: 'County' },
-      { x: 504, y: 684, str: '1/29/2024' },
-      { x: 16, y: 23, str: '2/13/2024 2:30:07 PM' },
-      { x: 501, y: 23, str: 'PAGE 2 OF 2' },
+      pdfItem(206, 759, 'Candidate List - Abbreviated'),
+      pdfItem(16, 743, 'OFFICE CATEGORY:'),
+      pdfItem(180, 743, 'PRECINCT COMMITTEEMAN'),
+      pdfItem(16, 727, 'BALLOT NAME'),
+      pdfItem(180, 727, 'PARTY'),
+      pdfItem(283, 727, 'OFFICE TITLE'),
+      pdfItem(504, 727, 'FILED DATE'),
+      pdfItem(16, 708, 'JORDAN BROOKS'),
+      pdfItem(180, 708, 'Republican'),
+      pdfItem(283, 713, 'Liberty 2 Republican Precinct Commiteeman, Porter'),
+      pdfItem(283, 703, 'County'),
+      pdfItem(504, 708, '1/26/2024'),
+      pdfItem(16, 684, 'Avery Vance'),
+      pdfItem(180, 684, 'Republican'),
+      pdfItem(283, 689, 'York 2 Republican Precinct Committeeman, Elkhart'),
+      pdfItem(283, 679, 'County'),
+      pdfItem(504, 684, '1/29/2024'),
+      pdfItem(16, 23, '2/13/2024 2:30:07 PM'),
+      pdfItem(501, 23, 'PAGE 2 OF 2'),
     ];
 
     const parsed = parseIn2024CandidateListPdfItems([page1, page2]);
@@ -219,23 +223,23 @@ describe('Indiana Precinct Committeemen roster builder', () => {
 
     const pdf2024Pages: PdfItem[][] = [
       [
-        { x: 16, y: 743, str: 'OFFICE CATEGORY:' },
-        { x: 180, y: 743, str: 'PRECINCT COMMITTEEMAN' },
+        pdfItem(16, 743, 'OFFICE CATEGORY:'),
+        pdfItem(180, 743, 'PRECINCT COMMITTEEMAN'),
         // Contest already in certified 2024 CSV -> BLOCKED!
-        { x: 16, y: 708, str: 'Devon Harper' },
-        { x: 180, y: 708, str: 'Republican' },
-        { x: 283, y: 708, str: 'Liberty 2 Republican Precinct Committeeman, Porter County' },
-        { x: 504, y: 708, str: '1/20/2024' },
+        pdfItem(16, 708, 'Devon Harper'),
+        pdfItem(180, 708, 'Republican'),
+        pdfItem(283, 708, 'Liberty 2 Republican Precinct Committeeman, Porter County'),
+        pdfItem(504, 708, '1/20/2024'),
         // Lone filer omitted from 2024 CSV, NOT withdrawn -> SEATED!
-        { x: 16, y: 684, str: 'QUINN MARSHALL' },
-        { x: 180, y: 684, str: 'Republican' },
-        { x: 283, y: 684, str: 'York 2 Republican Precinct Committeeman, Elkhart County' },
-        { x: 504, y: 684, str: '1/29/2024' },
+        pdfItem(16, 684, 'QUINN MARSHALL'),
+        pdfItem(180, 684, 'Republican'),
+        pdfItem(283, 684, 'York 2 Republican Precinct Committeeman, Elkhart County'),
+        pdfItem(504, 684, '1/29/2024'),
         // Lone filer omitted from 2024 CSV, BUT withdrawn later -> BLOCKED!
-        { x: 16, y: 660, str: 'Drew Bennett' },
-        { x: 180, y: 660, str: 'Republican' },
-        { x: 283, y: 660, str: 'York 8 Republican Precinct Committeeman, Noble County' },
-        { x: 504, y: 660, str: '2/7/2024' },
+        pdfItem(16, 660, 'Drew Bennett'),
+        pdfItem(180, 660, 'Republican'),
+        pdfItem(283, 660, 'York 8 Republican Precinct Committeeman, Noble County'),
+        pdfItem(504, 660, '2/7/2024'),
       ],
     ];
 
@@ -335,7 +339,15 @@ describe('Indiana Precinct Committeemen roster builder', () => {
       officeTitle: vigoRow?.officeTitle ?? null,
       seat: vigoRow?.seat ?? null,
       unitName: 'Vigo County Democratic Party',
-      unitOffices: [{ slug: 'in-vigo-01a', officeTypeId: 'party-precinct-committee', label: null }],
+      unitOffices: [
+        {
+          slug: 'in-vigo-01a',
+          jurisdictionKey: 'party:IN:18167:democratic',
+          officeTypeId: 'party-precinct-committee',
+          seats: 1,
+          label: null,
+        },
+      ],
       records: new Map([
         [
           'in-vigo-01a',

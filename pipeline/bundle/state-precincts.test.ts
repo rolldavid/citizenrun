@@ -93,7 +93,10 @@ describe('state-precincts bundle cutover guard', () => {
     expect(() => checkStatePrecinctMap(withOldDistrict, MI_SPEC, false)).toThrow(/Mixed 2020 VTD/);
 
     const withOldGeometry = michiganBundle();
-    withOldGeometry.geometry.set('MI', [geometry(MI_KEY), geometry('tiger:vtd:26125000001')]);
+    (withOldGeometry.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry(MI_KEY),
+      geometry('tiger:vtd:26125000001'),
+    ]);
     expect(() => checkStatePrecinctMap(withOldGeometry, MI_SPEC, false)).toThrow(/Mixed 2020 VTD/);
 
     const withOldOffice = michiganBundle();
@@ -114,7 +117,9 @@ describe('state-precincts bundle cutover guard', () => {
     if (!rows) throw new Error('missing state');
     rows.districts = [district('tiger:vtd:26125000001')];
     rows.offices = [];
-    legacy.geometry.set('MI', [geometry('tiger:vtd:26125000001')]);
+    (legacy.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry('tiger:vtd:26125000001'),
+    ]);
 
     expect(checkStatePrecinctMap(legacy, MI_SPEC, false)).toBe(false);
     expect(() => checkStatePrecinctMap(legacy, MI_SPEC, true)).toThrow(/Mixed 2020 VTD/);
@@ -128,7 +133,9 @@ describe('state-precincts bundle cutover guard', () => {
     }
 
     const badGeom = michiganBundle();
-    badGeom.geometry.set('MI', [geometry(MI_KEY, { lookup_wkb: null })]);
+    (badGeom.geometry as Map<string, readonly unknown[]>).set('MI', [
+      geometry(MI_KEY, { lookup_wkb: null }),
+    ]);
     expect(() => checkStatePrecinctMap(badGeom, MI_SPEC, true)).toThrow(/Mismatched MI/);
 
     const badTitle = michiganBundle();

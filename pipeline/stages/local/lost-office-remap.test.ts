@@ -1,5 +1,6 @@
 import type { BJurisdiction, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { officeRef as makeOfficeRef } from '../../bundle/testing/rows.ts';
 import type { HolderRow } from '../../extract/stage6-files.ts';
 import { directoryHolderOf, placeDirectoryRows, rosterPageHoldings } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -22,8 +23,7 @@ function officeRef(
     readonly office_type_id: string;
   },
 ): OfficeRefRow {
-  return {
-    slug,
+  return makeOfficeRef(slug, {
     origin: 's04-expand',
     template_key: null,
     jurisdiction_kind: 'county',
@@ -39,7 +39,7 @@ function officeRef(
     track_set: null,
     stagger_group: null,
     ...overrides,
-  };
+  });
 }
 
 function certifiedResult(
@@ -65,6 +65,9 @@ function certifiedResult(
     candidates: winners.map((name) => ({ name, party: null, votes: 6000, winner: true })),
     certified: true,
     source_url: 'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2024_11_05/results_pct_20241105.zip',
+    checked_at: '2026-12-26T00:00:00.000Z',
+    takes_office_on: null,
+    takes_office_basis: null,
     ...overrides,
   };
 }
@@ -482,7 +485,7 @@ describe('remapLostOfficeRow and wardFromWinner', () => {
         bodyName: 'Board of Commissioners',
         officeTitle: 'Commissioner',
         seat: null,
-        holder: { full, first, middle: null, last, suffix: null },
+        holder: { full, first, middle: null, last, suffix: null, nickname: null },
         role: null,
         party: null,
         termStart: null,

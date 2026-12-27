@@ -4303,7 +4303,25 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
 
     // Multi-delegate seating on precinct:MI: (not tiger:vtd:): multiple delegates elected to the
     // SAME 2026 precinct office all seat onto that placeholder party office without 1-seat collision.
-    const oaklandUnits: readonly DirectoryUnitRef[] = [oaklandDem];
+    const oaklandUnits = [
+      {
+        source_key: oaklandDem.source_key,
+        kind: 'party' as const,
+        name: oaklandDem.name,
+        state: 'MI',
+        census_id: null,
+        parent_key: null,
+        population: null,
+        website: null,
+        timezone: null,
+        budget_cents: null,
+        budget_year: null,
+        census_active: null,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+    ];
     const oaklandOffices = forUnit(oaklandDem.source_key);
     const placed = placeDirectoryRows({
       rows: [
@@ -4345,9 +4363,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       units: oaklandUnits,
       offices: oaklandOffices,
       records,
-      placeholderBodies: new Set(['mi-oakland-pontiac-4']),
-      seats: new Map(oaklandOffices.map((o) => [o.slug, o.seats])),
-      checkedAt: new Map([['mi-oakland-democratic-delegates', CHECKED_AT]]),
+      checkedAt: CHECKED_AT,
       today: TODAY,
     });
     expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
