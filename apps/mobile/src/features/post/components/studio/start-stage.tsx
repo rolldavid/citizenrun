@@ -193,16 +193,10 @@ export function StartCard({ vm, least, large, onMode, t }: StartCardProps): JSX.
           state={{ busy: choose.busy }}
           // The press itself opens the chooser: a browser opens one for nothing later than that.
           onPress={vm.onChoose}
-          testID="post.file-input"
-        >
-          {({ hovered }) => (
+          // What the card draws is no part of its name.
+          picture={
             <View
-              style={[
-                CARD,
-                edge,
-                hovered && !choose.disabled ? { borderColor: theme.color.rule } : null,
-                { flex: 1, gap: large ? space.x6 : space.x4, padding: space.x4 },
-              ]}
+              style={[CARD, edge, { flex: 1, gap: large ? space.x6 : space.x4, padding: space.x4 }]}
             >
               <Fan small={!large} t={t} />
               {vm.capabilities.drop && vm.presentation === 'dialog' && !choose.disabled ? (
@@ -212,8 +206,9 @@ export function StartCard({ vm, least, large, onMode, t }: StartCardProps): JSX.
               ) : null}
               <Choose choose={choose} />
             </View>
-          )}
-        </Pressable>
+          }
+          testID="post.file-input"
+        />
       </View>
       {capture ? (
         <View style={CAMERA}>

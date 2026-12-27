@@ -113,6 +113,8 @@ export type StagePress = {
   touch: boolean;
   x: number;
   y: number;
+  /** When it was, in milliseconds. */
+  at: number;
 };
 
 export type StageGestureInput = {
@@ -191,7 +193,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
   const felt = useSharedValue('');
   // What the other thread was last told, so that it hears of a change and not of every frame.
   const told = useSharedValue('');
-  const pressed = useSharedValue<Omit<StagePress, 'x' | 'y'> | null>(null);
+  const pressed = useSharedValue<Omit<StagePress, 'x' | 'y' | 'at'> | null>(null);
 
   const photoLive = photo?.live ?? null;
   useEffect(() => {
@@ -631,7 +633,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     onActivate: (event) => {
       'worklet';
       const at = pressed.get();
-      if (at !== null) scheduleOnRN(onPress, { ...at, x: event.x, y: event.y });
+      if (at !== null) scheduleOnRN(onPress, { ...at, x: event.x, y: event.y, at: Date.now() });
     },
   });
   const gesture = useSimultaneousGestures(pan, pinch, twist, tap);

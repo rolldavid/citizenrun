@@ -7503,6 +7503,17 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'create-create-text-snapped', path: '/dev/screens/create/createTextSnapped', auth: 'none' },
   { id: 'create-create-turning', path: '/dev/screens/create/createTurning', auth: 'none' },
   { id: 'create-create-bin', path: '/dev/screens/create/createBin', auth: 'none' },
+  { id: 'create-create-stickers', path: '/dev/screens/create/createStickers', auth: 'none' },
+  {
+    id: 'create-create-sticker-selected',
+    path: '/dev/screens/create/createStickerSelected',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-sticker-tray',
+    path: '/dev/screens/create/createStickerTray',
+    auth: 'none',
+  },
   {
     id: 'create-create-text-position',
     path: '/dev/screens/create/createTextPosition',

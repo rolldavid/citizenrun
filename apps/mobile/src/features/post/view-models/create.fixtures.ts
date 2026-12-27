@@ -409,6 +409,51 @@ export const createTurning = townHall({ boxId: 'media-4-box-3' }) satisfies Post
 
 export const createBin = townHall({ boxId: 'media-4-box-4' }) satisfies PostStudioViewModel;
 
+/** The app's stickers, one that names a place with its tag, and an emoji, among the words. */
+const STICKERED: StudioSlide = {
+  ...words(0, 'cobalt', [{ font: 'anton', scale: 2.4, y: 0.42, text: 'TOWN HALL' }]),
+  boxes: [
+    ...words(0, 'cobalt', [{ font: 'anton', scale: 2.4, y: 0.42, text: 'TOWN HALL' }]).boxes,
+    { id: 'sticker-1', sticker: 'vote', text: 'Vote', x: 0.24, y: 0.2, scale: 1, rotation: -8 },
+    {
+      id: 'sticker-2',
+      sticker: 'emoji',
+      text: '\u{1F389}',
+      x: 0.78,
+      y: 0.22,
+      scale: 1,
+      rotation: 10,
+    },
+    {
+      id: 'sticker-3',
+      sticker: 'place',
+      text: 'City Council, Ward 3',
+      x: 0.5,
+      y: 0.64,
+      scale: 1,
+      rotation: 0,
+    },
+    {
+      id: 'sticker-4',
+      sticker: 'sparkles',
+      text: 'Sparkles',
+      x: 0.8,
+      y: 0.82,
+      scale: 0.9,
+      rotation: 0,
+    },
+  ],
+};
+
+export const createStickers = edit([STICKERED]) satisfies PostStudioViewModel;
+
+export const createStickerSelected = edit([STICKERED], {
+  boxId: 'sticker-1',
+}) satisfies PostStudioViewModel;
+
+/** The tray is open: its still is create-stills.fixtures.ts's. */
+export const createStickerTray = edit([STICKERED]) satisfies PostStudioViewModel;
+
 export const createTextPosition = townHall({
   boxId: 'media-4-box-4',
   positionOpen: true,

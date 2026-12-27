@@ -16,7 +16,7 @@ const LOW = 560;
 /** The least room under the canvas on a phone: two rows of tools and the air round them. */
 const DOCK = 2 * size.target + 3 * space.x2;
 /** On a tall phone the slide stands this far under the bar at most. */
-const MOST_LEAD = space.x8;
+const MOST_LEAD = space.x12;
 
 type Size = { width: number; height: number };
 /** A slide in the studio's own points: where it stands, and how wide it is. */

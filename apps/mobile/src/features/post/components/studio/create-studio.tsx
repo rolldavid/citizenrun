@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TFunction } from '@citizenrun/shared';
 import { isSlideSticker } from '@citizenrun/shared/slide';
-import type { JSX, ReactNode, RefObject } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -24,6 +24,7 @@ import { stepOut } from '../create-frame';
 import { DiscardDialog } from '../discard-dialog';
 import { pausedBannerText, presentPost } from '../present-create';
 import { TagSheet } from '../tag-sheet';
+import { FOCUS_REST, useStageFocus } from '../use-stage-focus';
 import { usePostT } from '../use-post-t';
 import { DetailsAuthor, DetailsCaption, DetailsTags } from './details-form';
 import { PostPreview } from './post-preview';
@@ -53,8 +54,6 @@ export type StudioStill = {
 };
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-// Takes the focus and draws no ring: it only gives focus somewhere to stand.
-const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The pane comes first in the tree, so the focus starts at its header, and stands at the right.
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row-reverse' };
 const PANE: ViewStyle = { width: size.messagesList };
@@ -64,42 +63,6 @@ const GROWS: ViewStyle = { flexGrow: 1 };
 const WIDE: ViewStyle = { flex: 1, minWidth: 0 };
 // The picture is over what stands round it while it moves.
 const OVER: ViewStyle = { zIndex: z.sticky };
-
-/**
- * Gives the studio the focus when the stage changes. The control that had it is gone, or is now the
- * next stage's button, and focus left on nothing leaves the keyboard outside the dialog. The studio
- * takes it at its start, so Tab goes on to the stage's first control, unless something in it has
- * taken the focus already. It can hold the focus only until the focus moves on.
- */
-function useStageFocus(
-  stage: string,
-  root: RefObject<ViewInstance | null>,
-  inDialog: boolean,
-): { tabIndex?: -1; onBlur?: () => void } {
-  const [shown, setShown] = useState(stage);
-  // A dialog from the start: it would give its first focus to a button, and open its tooltip.
-  const [resting, setResting] = useState(inDialog);
-  if (shown !== stage) {
-    setShown(stage);
-    setResting(true);
-  }
-  // As the stage is put in place: the dialog gives a focus that is still lost to its first control.
-  useLayoutEffect(() => {
-    // On the web, whose element has attributes: a phone's view has none, and no focus to lose.
-    const host: unknown = root.current;
-    if (!resting || typeof host !== 'object' || host === null || !('setAttribute' in host)) return;
-    const element = host as HTMLElement; // only a browser's element has the method
-    if (!element.contains(element.ownerDocument.activeElement)) element.focus();
-  }, [resting, shown, root]);
-  return resting
-    ? {
-        tabIndex: -1,
-        onBlur: () => {
-          setResting(false);
-        },
-      }
-    : {};
-}
 
 type StageProps = {
   vm: PostStudioViewModel;
@@ -414,6 +377,9 @@ function EditStage({
           <ScrollView
             style={riding ? null : FILL}
             contentContainerStyle={{
+              // On a tall phone the slides stand in the middle of the room under the picture.
+              flexGrow: 1,
+              justifyContent: phone && box === null ? 'center' : 'flex-start',
               paddingTop: space.x3,
               paddingHorizontal: inset,
               paddingBottom: phone ? space.x2 + (riding ? 0 : bottom) : space.x4,

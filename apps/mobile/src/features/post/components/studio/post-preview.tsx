@@ -44,7 +44,6 @@ const LENGTH: ViewStyle = { ...CHIP, bottom: size.mediaControlInset, left: size.
 // In the room the slides had under it, so the slide stands where it stood while it was made.
 const UNDER: ViewStyle = { position: 'absolute' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
-const COUNTER_SMALL: ViewStyle = { top: space.x1, right: space.x1 };
 const LENGTH_SMALL: ViewStyle = { bottom: space.x1, left: space.x1 };
 const MUTE_SMALL: ViewStyle = { right: 0, bottom: 0 };
 const CENTRE: ViewStyle = { ...COVER, alignItems: 'center', justifyContent: 'center' };
@@ -168,13 +167,9 @@ function SlidesPreview({
             );
           })}
         </ScrollView>
-        {many ? (
+        {many && !small ? (
           <View
-            style={[
-              COUNTER,
-              small ? COUNTER_SMALL : null,
-              { backgroundColor: theme.color.mediaControlBg },
-            ]}
+            style={[COUNTER, { backgroundColor: theme.color.mediaControlBg }]}
             pointerEvents="none"
             testID="post.details-preview-counter"
           >

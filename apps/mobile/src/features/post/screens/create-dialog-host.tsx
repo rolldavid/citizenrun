@@ -5,6 +5,7 @@ import type { ArrivalModel } from '@/features/post/components/studio-arrival';
 import { usePostT } from '@/features/post/components/use-post-t';
 import { onDemand } from '@/lib/on-demand';
 import { OnDemandDialog } from '@/ui/on-demand-dialog';
+import { DarkScope } from '@/ui/theme';
 
 // SCR-create's dialog loads on demand, so what makes a post stays off every route's first load (D-164).
 const dialogCode = onDemand(() => import('./create-dialog'));
@@ -30,21 +31,24 @@ export function CreateDialogHost({
     onLeave: onClose,
   };
   return (
-    <OnDemandDialog
-      load={load}
-      behind={behind}
-      frame={{
-        size: 'media',
-        title: t('post:create.title'),
-        onClose,
-        testID: 'post.create-dialog',
-      }}
-      waiting={<StudioWaiting vm={arrival} />}
-      failed={(retry) => <StudioFailed vm={arrival} onRetry={retry} />}
-    >
-      {(parts, takesOver) => (
-        <parts.CreateDialog behind={behind} onClose={onClose} takesOver={takesOver} />
-      )}
-    </OnDemandDialog>
+    // Dark from the first frame, as Create itself is.
+    <DarkScope>
+      <OnDemandDialog
+        load={load}
+        behind={behind}
+        frame={{
+          size: 'media',
+          title: t('post:create.title'),
+          onClose,
+          testID: 'post.create-dialog',
+        }}
+        waiting={<StudioWaiting vm={arrival} />}
+        failed={(retry) => <StudioFailed vm={arrival} onRetry={retry} />}
+      >
+        {(parts, takesOver) => (
+          <parts.CreateDialog behind={behind} onClose={onClose} takesOver={takesOver} />
+        )}
+      </OnDemandDialog>
+    </DarkScope>
   );
 }

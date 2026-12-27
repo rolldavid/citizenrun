@@ -374,9 +374,8 @@ export function SlideCanvas({
 
   const lastPress = useRef({ at: 0, x: 0, y: 0 });
   /** Two presses on one place of a photo zoom in on it, and two more zoom out again. */
-  const pressPhoto = (x: number, y: number): void => {
+  const pressPhoto = (x: number, y: number, now: number): void => {
     if (slide.kind !== 'photo' || view === null) return;
-    const now = Date.now();
     const before = lastPress.current;
     const twice =
       now - before.at < timing.doubleTapMs && Math.hypot(x - before.x, y - before.y) < DOUBLE_NEAR;
@@ -413,7 +412,7 @@ export function SlideCanvas({
           }
         : null,
     // A finger writes with one press; a pointer chooses with the first, and writes with the next.
-    onPress: ({ boxId, wasSelected, touch, x, y }) => {
+    onPress: ({ boxId, wasSelected, touch, x, y, at }) => {
       onHand(touch ? 'touch' : 'mouse');
       if (typing !== null) {
         // Put down with a finger, nothing is left round it.
@@ -432,7 +431,7 @@ export function SlideCanvas({
         return;
       }
       if (selectedBoxId !== null) onSelectBox(null);
-      else if (slide.kind === 'photo') pressPhoto(x, y);
+      else if (slide.kind === 'photo') pressPhoto(x, y, at);
       else if (slide.boxes.length === 0) onAddBox?.();
     },
     onTake: (id, touch) => {
@@ -742,7 +741,7 @@ export function SlideCanvas({
               testID={`${testID}-over`}
             />
           )}
-          {selected === null || typing !== null || fingers ? null : (
+          {selected === null || typing !== null || fingers || shown.touch ? null : (
             <SelectionFrame
               place={selected.place}
               scale={selected.layout.scale}

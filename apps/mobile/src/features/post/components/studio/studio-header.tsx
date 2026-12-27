@@ -2,11 +2,13 @@ import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { PostStudioViewModel } from '@/features/post/view-models/create.types';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
 import { Text } from '@/ui/components/text';
+import { useFade } from '@/ui/motion';
 import { size, space, z } from '@/ui/tokens';
 
 import { presentPost } from '../present-create';
@@ -36,8 +38,8 @@ const LAST: ViewStyle = { paddingRight: space.x3 };
 
 /**
  * The bar of the studio: the way back, its title, and at one place the thing the stage ends with:
- * "Next", then "Post". On a phone a text is put down where the way back is while it is typed, and
- * Back leaves the slides; everywhere else the way out of the post ends the bar.
+ * "Next", then "Post". On a phone Back leaves the slides, and "Done" stands in the bar while a text
+ * is typed; everywhere else the way out of the post ends the bar.
  */
 export function StudioHeader({
   vm,
@@ -60,6 +62,7 @@ export function StudioHeader({
   const typing = studio.typingBoxId !== null;
   // Asking to leave takes nobody out of the words: a slide's, or the caption.
   const bar = useKeepsFocus(typing || stage === 'details');
+  const named = useFade(!(phone && typing));
   const post = presentPost(vm, t);
   const title = (
     <Text role="bodyStrong" heading={phone ? 1 : 2} numberOfLines={1}>
@@ -79,20 +82,13 @@ export function StudioHeader({
   return (
     <View ref={bar} style={HEADER}>
       {beside ? null : (
-        <View style={TITLE} pointerEvents="none">
+        // "Done" takes the title's room: it is not seen meanwhile, and still heads the page.
+        <Animated.View style={[TITLE, named]} pointerEvents="none">
           {title}
-        </View>
+        </Animated.View>
       )}
       <View style={SIDE}>
-        {stage === 'start' ? null : phone && typing ? (
-          <Button
-            variant="quiet"
-            size="sm"
-            label={t('post:studio.done')}
-            onPress={onDone}
-            testID="post.typing-done"
-          />
-        ) : (
+        {stage === 'start' ? null : (
           <IconButton
             icon="back"
             label={t('common:ui.nav.back')}
@@ -106,6 +102,17 @@ export function StudioHeader({
         ) : null}
       </View>
       <View style={[SIDE, phone ? LAST : null]}>
+        {phone && typing ? (
+          <View>
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('post:studio.done')}
+              onPress={onDone}
+              testID="post.typing-done"
+            />
+          </View>
+        ) : null}
         {stage === 'start' ? null : (
           // In a view of its own: a button places itself at the start of the row it stands in.
           <View>

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { CreateScreenView } from './create-screen';
 import { StudioFailed, StudioWaiting } from '../components/studio-arrival';
@@ -275,7 +275,7 @@ describe('CreateScreenView', () => {
     const slide = dots?.previousElementSibling;
     expect(dots?.style.position).toBe('absolute');
     expect(Number.parseFloat(dots?.style.top ?? '')).toBe(
-      Number.parseFloat((slide as HTMLElement).style.height),
+      Number.parseFloat((slide as HTMLElement).style.height) + space.x3,
     );
   });
 
@@ -360,13 +360,13 @@ describe('CreateScreenView', () => {
     const onCapture = vi.fn();
     await draw({ ...fixture('createStart'), onCapture });
     fireEvent.click(screen.getByTestId('post.capture'));
-    const menu = screen.getByTestId('post.capture-menu');
-    expect(within(menu).getAllByRole('menuitem').map(nameOf)).toEqual(['Photo', 'Video']);
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Video' }));
-    expect(onCapture).toHaveBeenCalledExactlyOnceWith('video');
+    expect(onCapture).toHaveBeenLastCalledWith('photo');
+    fireEvent.click(screen.getByRole('button', { name: 'Take a video' }));
+    expect(onCapture).toHaveBeenLastCalledWith('video');
 
     await draw({ ...fixture('createStart'), capabilities: { capture: false, drop: false } });
     expect(screen.queryByTestId('post.capture')).toBeNull();
+    expect(screen.queryByTestId('post.capture-video')).toBeNull();
   });
 
   it('a file held over the page says that it can be dropped', async () => {
@@ -445,16 +445,17 @@ describe('CreateScreenView', () => {
     expect(never).not.toHaveBeenCalled();
   });
 
-  it('on a phone the first stage leaves by the tabs, the slides by Back, and the details by an X', async () => {
+  it('on a phone the first stage and the details leave by an X, and the slides by Back', async () => {
     const onLeave = vi.fn();
-    await draw(fixture('createStart'));
-    expect(screen.queryByTestId('post.close')).toBeNull();
+    await draw({ ...fixture('createStart'), onLeave });
+    fireEvent.click(screen.getByTestId('post.close'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
     await draw(fixture('createPhotoOne'));
     expect(screen.queryByTestId('post.close')).toBeNull();
     expect(screen.getByTestId('post.back')).toBeDefined();
     await draw({ ...fixture('createDetails'), onLeave });
     fireEvent.click(screen.getByTestId('post.close'));
-    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onLeave).toHaveBeenCalledTimes(2);
   });
 
   it('the header leaves the focus in the words typed on a slide or in the caption', async () => {
@@ -518,8 +519,8 @@ describe('CreateScreenView', () => {
     const field = screen.getByTestId('post.canvas-typing');
     fireEvent.change(field, { target: { value: 'Town hall tonight' } });
     expect(onBoxChange).toHaveBeenCalledWith(vm.studio.typingBoxId, { text: 'Town hall tonight' });
-    // The bar holds the one way on: the next stage waits behind it.
-    expect(screen.queryByTestId('post.crop-confirm')).toBeNull();
+    // The next stage is one press away from the words, too.
+    expect(screen.getByTestId('post.crop-confirm')).toBeDefined();
     fireEvent.click(screen.getByTestId('post.typing-done'));
     expect(onEndTyping).toHaveBeenCalledTimes(1);
   });
@@ -582,8 +583,9 @@ describe('CreateScreenView', () => {
     const { slides, slideId } = vm.studio;
     await draw({ ...vm, presentation: 'dialog' });
     const list = screen.getByRole('list', { name: 'Slides' });
+    // The way to remove a slide stands on the slide in view, among them.
     const names = within(list).getAllByRole('button').map(nameOf);
-    expect(names.slice(0, slides.length)).toEqual(
+    expect(names.filter((name) => name.startsWith('Slide'))).toEqual(
       slides.map(
         (slide, index) =>
           `Slide ${String(index + 1)} of ${String(slides.length)}, ${slide.kind === 'text' ? 'text' : 'photo'}`,
@@ -606,7 +608,12 @@ describe('CreateScreenView', () => {
   it('a photo has a zoom and the shape of the post; a text has fonts, colors and a plate', async () => {
     const onRatioChange = vi.fn();
     await draw({ ...fixture('createPhotoOne'), onRatioChange });
+    // A pinch and a wheel zoom; the slider is there for who has neither.
+    expect(screen.queryByRole('slider', { name: 'Zoom' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom' }));
     expect(screen.getByRole('slider', { name: 'Zoom' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Make the post square' }));
+    expect(onRatioChange).toHaveBeenCalledExactlyOnceWith('square');
     expect(screen.queryByTestId('post.color')).toBeNull();
     const onBoxChange = vi.fn();
     const vm = withStudio('createTextSelected', { onBoxChange });
@@ -615,8 +622,71 @@ describe('CreateScreenView', () => {
     expect(onBoxChange).toHaveBeenLastCalledWith(vm.studio.boxId, { font: 'caveat-brush' });
     fireEvent.click(screen.getByRole('radio', { name: 'Green' }));
     expect(onBoxChange).toHaveBeenLastCalledWith(vm.studio.boxId, { tone: 'green' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Sheer' }));
+    // The plate steps on with each press: this one was solid.
+    fireEvent.click(screen.getByRole('button', { name: 'Plate: Solid' }));
     expect(onBoxChange).toHaveBeenLastCalledWith(vm.studio.boxId, { plate: 'veil' });
+  });
+
+  it('a sticker is one press in the tray, which closes; a word finds one', async () => {
+    const onAddSticker = vi.fn();
+    for (const form of ['screen', 'dialog'] as const) {
+      onAddSticker.mockClear();
+      await draw({ ...withStudio('createStickers', { onAddSticker }), presentation: form });
+      const open = async (): Promise<HTMLElement> => {
+        fireEvent.click(screen.getByTestId('post.add-sticker'));
+        return screen.findByTestId('post.stickers');
+      };
+      fireEvent.click(within(await open()).getByRole('button', { name: 'Open seat' }));
+      expect(onAddSticker, form).toHaveBeenLastCalledWith('open-seat', 'Open seat');
+      await waitFor(() => {
+        expect(screen.queryByTestId('post.stickers'), form).toBeNull();
+      });
+      await open();
+      fireEvent.change(await screen.findByTestId('post.sticker-search'), {
+        target: { value: 'ballot box' },
+      });
+      fireEvent.click(await screen.findByTestId('post.sticker-found-emoji'));
+      expect(onAddSticker, form).toHaveBeenLastCalledWith('emoji', '\u{1F5F3}\uFE0F');
+    }
+  });
+
+  it('a mention and a place are found among the tags, each among its own', async () => {
+    const onAddTagSticker = vi.fn(() => true);
+    const { tagPicker } = fixture('createTagPickerPeople');
+    const found = { ...tagPicker, onQueryChange: vi.fn() };
+    const vm = withStudio('createStickers', { onAddTagSticker });
+    const { redraw } = await draw(vm);
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    fireEvent.click(await screen.findByTestId('post.sticker-place'));
+    fireEvent.change(screen.getByTestId('post.sticker-name'), { target: { value: 'treasurer' } });
+    redraw({ ...vm, tagPicker: found });
+    const office = await screen.findByTestId('post.sticker-name-office');
+    expect(screen.queryByTestId('post.sticker-name-person')).toBeNull();
+    expect(screen.queryByTestId('post.sticker-name-user')).toBeNull();
+    fireEvent.click(office);
+    const chosen = tagPicker.results.find((result) => result.kind === 'office');
+    expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(chosen?.office.id);
+  });
+
+  it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {
+    const onBoxChange = vi.fn();
+    const onRemoveBox = vi.fn();
+    const onStartTyping = vi.fn();
+    const vm = withStudio('createStickerSelected', { onBoxChange, onRemoveBox, onStartTyping });
+    await draw({ ...vm, presentation: 'dialog' });
+    const stop = screen.getByRole('button', { name: 'Vote' });
+    expect(stop.getAttribute('aria-roledescription')).toBe('sticker');
+    act(() => {
+      stop.focus();
+    });
+    fireEvent.keyDown(stop, { key: 'ArrowRight' });
+    expect(onBoxChange).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(stop, { key: 'Enter' });
+    expect(onStartTyping).not.toHaveBeenCalled();
+    fireEvent.keyDown(stop, { key: 'Delete' });
+    expect(onRemoveBox).toHaveBeenCalledExactlyOnceWith(vm.studio.boxId);
+    expect(screen.queryByTestId('post.font')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove sticker' })).toBeDefined();
   });
 
   it('the caption is typed on the screen and posted as typed', async () => {
@@ -656,7 +726,10 @@ describe('CreateScreenView', () => {
     const onPost = vi.fn();
     await draw({ ...fixture('createUploadBusy'), onPost });
     const post = screen.getByTestId('post.submit');
-    expect(nameOf(post)).toBe('Finish or discard the post being sent');
+    expect(nameOf(post)).toBe('Post');
+    expect(screen.getByTestId('post.waits').textContent).toBe(
+      'Finish or discard the post being sent',
+    );
     expect(post.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(post);
     expect(onPost).not.toHaveBeenCalled();
@@ -802,10 +875,12 @@ describe('CreateScreenView', () => {
   it('a stage change in the dialog leaves the focus in the dialog, at the start of the stage', async () => {
     const { root, redraw } = await draw(fixture('createStartDialog'));
     const studio = screen.getByTestId('post.studio');
-    expect(studio.hasAttribute('tabindex')).toBe(false);
+    // It has the focus from the start, so no button opens its tooltip by itself.
+    expect(document.activeElement).toBe(studio);
     act(() => {
       screen.getByTestId('post.file-input').focus();
     });
+    expect(studio.hasAttribute('tabindex')).toBe(false);
     redraw({ ...fixture('createPhotoMany'), presentation: 'dialog' });
     expect(document.activeElement).toBe(studio);
     act(() => {
@@ -837,8 +912,7 @@ describe('CreateScreenView', () => {
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
     // A camera that was not allowed is asked for again, for what was being taken.
     await draw({ ...fixture('createFailedCameraDenied'), onCapture });
-    fireEvent.click(screen.getByTestId('post.capture'));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Video' }));
+    fireEvent.click(screen.getByTestId('post.capture-video'));
     fireEvent.click(screen.getByTestId('post.failure-allow'));
     expect(onCapture).toHaveBeenCalledTimes(2);
     expect(onCapture).toHaveBeenLastCalledWith('video');

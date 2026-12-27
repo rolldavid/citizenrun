@@ -207,7 +207,8 @@ describe('Create on a phone, over a session', () => {
     for (const n of [1, 2]) {
       front(true);
       expect(has('post.file-input'), String(n)).toBe(true);
-      expect(bar()).toBe('shown');
+      // Create has the whole screen from its first stage on.
+      expect(bar()).toBe('hidden');
       await toDetails(n);
       expect(bar()).toBe('hidden');
       expect(caption().value).toBe('');
@@ -478,9 +479,11 @@ describe('Create in its dialog, over a session', () => {
     await toDetails(1);
     fireEvent.change(caption(), { target: { value: 'The refused one' } });
     press('post.submit');
-    // Sent: the dialog is gone, and no new one stands in its place.
+    // Sent: the dialog leaves, and no new one stands in its place.
+    await vi.waitFor(() => {
+      expect(closed).toBe(1);
+    });
     expect(has('post.create-dialog')).toBe(false);
-    expect(closed).toBe(1);
     const refused = await untilRefused();
     expect(has('post.create-dialog')).toBe(false);
     show({ open: true, behind: false });
