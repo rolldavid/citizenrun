@@ -1599,6 +1599,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-run-question',
+    path: '/dev/gallery?only=run-question',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-run-celebration',
+    path: '/dev/gallery?only=run-celebration',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-pending-action-row',
     path: '/dev/gallery?only=pending-action-row',
     auth: 'none',
@@ -2707,6 +2719,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-sign-up-prompt-x130',
     path: '/dev/gallery?only=sign-up-prompt&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-run-question-x130',
+    path: '/dev/gallery?only=run-question&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-run-celebration-x130',
+    path: '/dev/gallery?only=run-celebration&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
