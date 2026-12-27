@@ -1676,6 +1676,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.fultoncountyny.gov/sites/default/files/Fulton%20County%20Directory.pdf',
     'https://www.fvap.gov/api/public/search-offices',
     'https://www.gaappeals.gov/judges/',
+    'https://www.gacities.com/gma-cities-districts/',
     'https://www.gasupreme.gov/court-information/biographies/',
     'https://www.gilbertaz.gov/',
     'https://www.gorhammaine.gov/home/news/june-9-2026-state-primary-annual-school-budget-election-voting-information',

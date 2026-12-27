@@ -383,7 +383,8 @@ export function leagueFallback<
   const league = (r: T) =>
     r.kind === 'directory' &&
     (r.proof.source_url?.startsWith('https://iowaleague.org/cities/') ||
-      r.proof.source_url?.startsWith('https://www.masc.sc/municipality/'));
+      r.proof.source_url?.startsWith('https://www.masc.sc/municipality/') ||
+      r.proof.source_url?.startsWith('https://www.gacities.com/gma-cities-districts/'));
   const blocked = new Set([
     ...current.filter((h) => h.until === null).map((h) => h.office_key),
     ...vacancies.map((v) => v.office_key),
