@@ -45,6 +45,7 @@ const VARIANT_KEYS: Record<string, string[]> = {
   post: ['post'],
   repost: ['original', 'reposts', 'repostCount'],
   office_share: ['post'],
+  share: ['post'],
   run_against: ['office', 'featuredPerson', 'lastResult'],
   sleeper_win: ['office', 'sleeper', 'result'],
   issue_spotlight: ['issueId', 'scope', 'offices'],
@@ -220,10 +221,12 @@ describe('feed shapes', () => {
     expect(CardTypeSchema.options).toEqual([...CARD_TYPES]);
   });
 
-  it('FeedItem has the fourteen variants', () => {
+  it('FeedItem has a variant for each card type, and the share that is stored as a post', () => {
     const values = discriminators(FeedItemSchema.options);
-    expect(values).toHaveLength(14);
-    expect(new Set(values)).toEqual(new Set(CARD_TYPES));
+    expect(values).toHaveLength(15);
+    expect(new Set(values)).toEqual(new Set([...CARD_TYPES, 'share']));
+    expect(CARD_TYPES).not.toContain('share');
+    expect(CARD_TYPES).toHaveLength(14);
   });
 
   it('each FeedItem variant has the keys of FeedItem', () => {

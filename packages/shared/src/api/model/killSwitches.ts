@@ -9,5 +9,5 @@ export interface KillSwitches {
   uploadsOpen: FlagState;
   webVideoOpen: FlagState;
   dmsOpen: FlagState;
-  sharesOpen?: FlagState;
+  sharesOpen: FlagState;
 }

@@ -1,10 +1,10 @@
-import type { FeedItem, RepostEntry, UserSummary } from '@citizenrun/shared';
+import type { CardType, FeedItem, RepostEntry, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { FEED_ITEM_FIXTURES } from '../__fixtures__/feed-items.fixtures.ts';
 import { t } from '../regions/testing/support.ts';
 import { officeShareHeaderLine, repostHeaderLine } from './repost.ts';
 
-function fixture<T extends FeedItem['type']>(type: T): Extract<FeedItem, { type: T }> {
+function fixture<T extends CardType>(type: T): Extract<FeedItem, { type: T }> {
   const item = FEED_ITEM_FIXTURES[type];
   if (item.type !== type) {
     throw new Error(`The ${type} fixture changed its type.`);

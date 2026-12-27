@@ -75,6 +75,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       uploadsOpen: { enabled: true, message: null },
       webVideoOpen: { enabled: true, message: null },
       dmsOpen: { enabled: true, message: null },
+      sharesOpen: { enabled: true, message: null },
     },
     personalize: true,
     dmPolicy: 'everyone',

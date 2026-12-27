@@ -179,8 +179,8 @@ export const KillSwitchesSchema = z
     uploadsOpen: FlagStateSchema,
     webVideoOpen: FlagStateSchema,
     dmsOpen: FlagStateSchema,
-    /** Sharing to one's followers (D-1160). A client that finds none offers no such button. */
-    sharesOpen: FlagStateSchema.optional(),
+    /** Sharing to one's followers (D-1160). */
+    sharesOpen: FlagStateSchema,
   })
   .meta({ id: 'KillSwitches' });
 
