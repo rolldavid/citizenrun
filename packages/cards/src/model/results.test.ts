@@ -53,7 +53,7 @@ describe('buildResultsModel', () => {
       office: 'County Treasurer',
       placeLine: 'Election Nov 3, 2026',
       districtName: 'Fixture Wren County',
-      outline: null,
+      place: null,
       illustrationId: 'county-treasurer',
       facts: [
         {

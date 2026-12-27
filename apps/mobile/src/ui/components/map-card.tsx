@@ -28,9 +28,9 @@ export type MapCardProps = {
   /** The live map, shown once `mapReady`. */
   map?: ReactNode;
   mapReady?: boolean;
-  /** A picture of `size.mapInset` a side in the map's upper right corner, seen with the map. */
+  /** A picture of `size.placePicture.inset` a side in the map's upper right corner, seen with the map. */
   inset?: ReactNode;
-  /** What fills the map's place until the map has drawn, and where there is none. Default: a pin. */
+  /** What stands in the map's place until the map has drawn, and where there is none. Default: a pin. */
   stillPicture?: ReactNode;
   /** The live map's credit, drawn under the card while the map is shown. */
   credit?: ReactNode;
@@ -47,20 +47,13 @@ const FRAME: ViewStyle = {
 };
 const COVER: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 };
 const STILL: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
-const PIN: ViewStyle = {
-  width: size.target,
-  height: size.target,
-  alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: radius.full,
-};
 const FILL: ViewStyle = { flex: 1 };
 const INSET: ViewStyle = {
   position: 'absolute',
   top: space.x3,
   right: space.x3,
-  width: size.mapInset,
-  height: size.mapInset,
+  width: size.placePicture.inset,
+  height: size.placePicture.inset,
 };
 const FOOT: ViewStyle = {
   flexDirection: 'row',
@@ -86,18 +79,6 @@ const WITH_CREDIT: ViewStyle = { gap: space.x2 };
 /** The height of a map card's picture: one for phones, one for wider windows. */
 export function useMapCardHeight(): number {
   return useBreakpoint().breakpoint === 'compact' ? size.mapCard : size.mapCardWide;
-}
-
-/** What stands for a map with no picture of its own: a pin on the calm tint of the rows' icons. */
-function PinStill(): JSX.Element {
-  const theme = useTheme();
-  return (
-    <View style={[STILL, { backgroundColor: theme.color.tintBlue }]}>
-      <View style={[PIN, { backgroundColor: theme.color.surface }]}>
-        <Icon name="pin" size="standard" tone="brand" />
-      </View>
-    </View>
-  );
 }
 
 /**
@@ -138,7 +119,11 @@ export function MapCard({
         importantForAccessibility="no-hide-descendants"
         style={[FRAME, { height, backgroundColor: theme.color.bg }]}
       >
-        <Animated.View style={[COVER, fadeOut]}>{stillPicture ?? <PinStill />}</Animated.View>
+        <Animated.View style={[COVER, fadeOut]}>
+          <View style={[STILL, { backgroundColor: theme.color.tintBlue }]}>
+            {stillPicture ?? <Icon name="pin" size="standard" tone="brand" />}
+          </View>
+        </Animated.View>
         {map === null ? null : (
           <Animated.View style={[FILL, fadeIn]}>
             {map}

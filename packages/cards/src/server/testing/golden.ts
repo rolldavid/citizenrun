@@ -7,6 +7,8 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
 import { expect } from 'vitest';
+import { provideStatePaths } from '../../art/state-path-store.ts';
+import { STATE_PATHS } from '../../art/state-paths.ts';
 import { canvasColorsFrom } from '../../colors.ts';
 import type { CanvasColors, CardTheme } from '../../colors.ts';
 import { renderCardPng } from '../render-png.ts';
@@ -279,6 +281,9 @@ export function ruleProblems(markup: string): string[] {
       : [];
   });
 }
+
+// The markup a golden holds is written apart from its picture, so the shapes of the states are handed over here.
+provideStatePaths(STATE_PATHS);
 
 /** The canvas colors of each theme. */
 export const CARD_COLORS: Readonly<Record<CardTheme, CanvasColors>> = {
