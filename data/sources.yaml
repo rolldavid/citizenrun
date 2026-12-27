@@ -65160,3 +65160,29 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-courts-judges
+  kind: crawl_host
+  name: 'North Carolina Judicial Branch Directory: Superior and District Court Judges'
+  publisher: 'North Carolina Administrative Office of the Courts'
+  url: 'https://www.nccourts.gov/judicial-directory'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public statewide directory of sitting elected North Carolina Superior Court (group 560) and District Court (group 555) judges published by the North Carolina Administrative Office of the Courts. robots.txt allows /judicial-directory; reads only judge names and job titles, excluding appointed Special Judges and Business Court judges and dropping all phone numbers and mailing addresses at parse.'
+  licence_spdx: null
+  attribution: 'North Carolina Administrative Office of the Courts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: 'Weekly signal of sitting elected Superior Court and District Court judges and interim appointments between elections; fails closed below 250 sitting elected judges.'
+  state: NC
+  hosts: [www.nccourts.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.nccourts.gov/judicial-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }

@@ -1862,6 +1862,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.nc.gov/your-government/county-government-websites',
     'https://www.ncagr.gov/divisions/soil-water/district-directory/open',
     'https://www.ncard.us/find-your-register-of-deeds/',
+    'https://www.nccourts.gov/judicial-directory',
     'https://www.ncdistrictattorney.org/citizens/find-your-da/',
     'https://www.ncdp.org/county-parties/',
     'https://www.ncdp.org/leaders/ncdp/',

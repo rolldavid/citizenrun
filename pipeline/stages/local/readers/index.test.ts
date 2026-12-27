@@ -699,6 +699,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nc-buncombe-democratic-committee',
     'nc-ncard-registers',
     'nc-nccda-attorneys',
+    'nc-courts-judges',
     'nc-democratic-officers',
     'nc-republican-officers',
   ],
