@@ -122,6 +122,9 @@ export const SHELL_CSS =
   '\n' +
   ':focus:not(:focus-visible){outline:none!important}' +
   '\n' +
+  // What the app marks the page with while a pointer moved the focus last (head.FocusSource).
+  'html[data-focus=pointer] :focus{outline:none!important}' +
+  '\n' +
   NO_SCROLLBAR_CSS;
 
 /** The color tokens a server page uses, in the order its custom properties are written. */

@@ -233,6 +233,35 @@ test('landing', async ({ page }) => {
   await shot(page, 'landing');
 });
 
+/** The elements that draw a line outside themselves, as the frame of the focus does. */
+async function outlined(page: Page): Promise<readonly string[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('body *'))
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0;
+      })
+      .map((element) => element.outerHTML.slice(0, 160)),
+  );
+}
+
+test('no frame round what was clicked', async ({ page }) => {
+  await page.goto('/welcome');
+  // A press that ends elsewhere leaves the button with the focus and sends nothing.
+  const button = page.getByTestId('auth.email-continue');
+  await button.hover();
+  await page.mouse.down();
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await expect(button).toBeFocused();
+  await page.keyboard.press('Shift');
+  expect(await outlined(page), 'after a press and a key').toEqual([]);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  expect(await outlined(page), 'after Tab').toHaveLength(1);
+});
+
 test('public pages', async ({ page }, testInfo) => {
   for (const target of await publicPages(page.request, testInfo)) {
     const response = await openPublic(page, target);
