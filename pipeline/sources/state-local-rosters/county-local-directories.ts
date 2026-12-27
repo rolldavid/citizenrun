@@ -770,7 +770,16 @@ export function buildCountyPlaceIndex(
   for (const u of stateUnits) {
     addPlace(u.name);
     if (isExcludedCensusUnit(u.name)) continue;
-    const mappedKind = mapJurisdictionKind(u.kind);
+    let mappedKind = mapJurisdictionKind(u.kind);
+    if (mappedKind === 'township' && !expectedKinds.has('township') && expectedKinds.has('town')) {
+      mappedKind = 'town';
+    } else if (
+      mappedKind === 'city' &&
+      /\bvillage\b/iu.test(u.name) &&
+      expectedKinds.has('village')
+    ) {
+      mappedKind = 'village';
+    }
     if (mappedKind === null || !expectedKinds.has(mappedKind)) continue;
     const inCounty = u.parent_key === countyParent;
     if (!inCounty) continue;
@@ -4142,7 +4151,7 @@ export function parseOrDp012aPages(options: ParseVoterReportPagesOptions): Voter
       // 1. Check whether this line is a data row using the detected column bands.
       if (activeCols !== null && activeCols.name !== null) {
         const cols = activeCols;
-        const nameBand = cols.name;
+        const nameBand = activeCols.name;
         const piiCount = sorted.filter((it) =>
           cols.piiBands.some((b) => it.x >= b.min && it.x < b.max),
         ).length;
@@ -4342,8 +4351,8 @@ export function parseOrDp012aLines(options: ParseVoterReportLinesOptions): Voter
     pages: [pageRows],
     sourceUrl,
     readOn,
-    units,
-    extraPlaceNames,
+    ...(units !== undefined ? { units } : {}),
+    ...(extraPlaceNames !== undefined ? { extraPlaceNames } : {}),
   });
 }
 
@@ -4405,7 +4414,7 @@ export function parseCaOimr011Pages(options: ParseVoterReportPagesOptions): Vote
       // 1. Check whether this row is an incumbent data row inside detected column bands.
       if (activeCols !== null && activeCols.name !== null) {
         const cols = activeCols;
-        const nameBand = cols.name;
+        const nameBand = activeCols.name;
         const piiCount = sorted.filter((it) =>
           cols.piiBands.some((b) => it.x >= b.min && it.x < b.max),
         ).length;
@@ -4615,8 +4624,8 @@ export function parseCaOimr011Lines(options: ParseVoterReportLinesOptions): Vote
     pages: [pageRows],
     sourceUrl,
     readOn,
-    units,
-    extraPlaceNames,
+    ...(units !== undefined ? { units } : {}),
+    ...(extraPlaceNames !== undefined ? { extraPlaceNames } : {}),
   });
 }
 

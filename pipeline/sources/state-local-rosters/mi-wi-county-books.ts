@@ -1971,7 +1971,7 @@ export function parseWiAdamsBookPages(
           for (const rawCand of candidates) {
             if (/\(Appointed\)/iu.test(rawCand) || VACANT_RE.test(words(rawCand))) continue;
             const holder = parsePersonName(rawCand);
-            if (holder !== null) {
+            if (holder !== null && currentUnit !== null) {
               emitRow(ctx, {
                 unitName: currentUnit.name,
                 unitKind: currentUnit.kind,

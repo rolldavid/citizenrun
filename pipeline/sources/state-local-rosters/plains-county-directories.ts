@@ -2067,7 +2067,7 @@ export function parseKsMcPhersonPdf(pages: readonly (readonly PdfLine[])[]): Can
           continue;
         }
         const town = pendingTown[c];
-        if (town === null || /\d{3}[-.\s]\d{3}/u.test(cell)) continue;
+        if (town === null || town === undefined || /\d{3}[-.\s]\d{3}/u.test(cell)) continue;
         const holder = parsePlainsPersonName(cell);
         if (holder !== null) {
           out.push({

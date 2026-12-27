@@ -42,7 +42,7 @@ function pdfRow(y: number, cols: readonly (readonly [number, string])[]): PdfLin
 }
 
 function rotatedItem(x: number, y: number, str: string): PdfItem {
-  return { str, x, y };
+  return { str, x, y, width: str.length * 5 };
 }
 
 describe('Illinois county books, township pages, highway commissioners, and Quad Cities register', () => {

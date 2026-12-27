@@ -9,6 +9,7 @@ import {
   BResultSchema,
   nameKey,
 } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -9522,7 +9523,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         name: 'Valley Fire District 1',
       }),
     ];
-    const offices: BodyOffice[] = [
+    const offices: Parameters<typeof placeDirectoryRows>[0]['offices'][number][] = [
       {
         slug: 'wa-fixture-city-council',
         jurisdictionKey: 'census:530001',
@@ -9547,11 +9548,11 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     ];
     const makeRow = (
       unitName: string,
-      unitKind: DirectoryHolder['unit_kind'],
+      unitKind: Parameters<typeof placeDirectoryRows>[0]['rows'][number]['unit_kind'],
       bodyName: string,
       meetingSchedule: string,
       quote: string,
-    ): DirectoryHolder => ({
+    ): Parameters<typeof placeDirectoryRows>[0]['rows'][number] => ({
       directory: 'wa-fixture-meetings',
       unit_name: unitName,
       unit_kind: unitKind,

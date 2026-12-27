@@ -2418,7 +2418,6 @@ describe('county-scoped printed-body-name to Census unit alias table', () => {
       kind: 'city',
       name: 'Waterford',
       parent_key: 'county:06099',
-      county_geoid: '06099',
       census_active: true,
     });
     expect(
@@ -2797,34 +2796,30 @@ describe('New York eight additional county directories (Cortland, Seneca, Otsego
     const jeffersonUnits = [
       rowJurisdiction('census:170424', {
         state: 'NY',
-        kind: 'town',
+        kind: 'township',
         name: 'Wilna',
         parent_key: 'county:36045',
-        county_geoid: '36045',
         census_active: true,
       }),
       rowJurisdiction('census:170425', {
         state: 'NY',
-        kind: 'town',
+        kind: 'township',
         name: 'Adams',
         parent_key: 'county:36045',
-        county_geoid: '36045',
         census_active: true,
       }),
       rowJurisdiction('census:170426', {
         state: 'NY',
-        kind: 'village',
-        name: 'Adams',
+        kind: 'city',
+        name: 'Adams village',
         parent_key: 'county:36045',
-        county_geoid: '36045',
         census_active: true,
       }),
       rowJurisdiction('census:170427', {
         state: 'NY',
-        kind: 'village',
-        name: 'Carthage',
+        kind: 'city',
+        name: 'Carthage village',
         parent_key: 'county:36045',
-        county_geoid: '36045',
         census_active: true,
       }),
       rowJurisdiction('census:170428', {
@@ -2832,7 +2827,6 @@ describe('New York eight additional county directories (Cortland, Seneca, Otsego
         kind: 'city',
         name: 'Watertown',
         parent_key: 'county:36045',
-        county_geoid: '36045',
         census_active: true,
       }),
     ];
