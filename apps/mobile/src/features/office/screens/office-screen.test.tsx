@@ -1511,6 +1511,21 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByText('Map data')).toBeNull();
   });
 
+  it('the room over the section after the map takes no press from the credits that reach into it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    let section = screen.getByTestId('office.mini-map').parentElement;
+    while (section !== null && section.style.paddingTop !== '24px') section = section.parentElement;
+    const next = section?.nextElementSibling as HTMLElement | null;
+    expect(next?.style.paddingTop).toBe('24px');
+    for (const each of [section, next]) {
+      expect(each?.className).toContain('r-pointerEvents');
+      expect(getComputedStyle(each as Element).pointerEvents).toBe('none');
+      // What the section holds is pressed as ever.
+      expect(getComputedStyle(each?.firstElementChild as Element).pointerEvents).toBe('auto');
+    }
+  });
+
   it("the members line leaves the last line of the credits its target's room", () => {
     setViewport(...COMPACT);
     const { where } = dataOf(fixtures.officeMembersOnly);

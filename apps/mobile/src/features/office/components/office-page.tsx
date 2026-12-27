@@ -107,6 +107,9 @@ function Block({ id, enter, style, onPlace, children, target }: BlockProps): JSX
   const entrance = useEntrance(enter ?? 0);
   return (
     <Animated.View
+      // The room over a block is nobody's: what the block above reaches into it, as the credits of the
+      // map do, is still pressed there.
+      pointerEvents="box-none"
       style={[style, enter === undefined ? null : entrance]}
       onLayout={(event: LayoutChangeEvent) => {
         onPlace(id, event.nativeEvent.layout.y);
