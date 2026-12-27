@@ -286,4 +286,25 @@ describe('mi-county-township-rebuild', () => {
     const refused = await readMiCountyDirectory(refusedCtx, eaton);
     expect(refused.kind).toBe('refused');
   });
+
+  it('parses MM/YYYY term ends (11/2024) and drops expired rows on Benzie directory pages', () => {
+    const benzie = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-benzie-directory');
+    if (!benzie) throw new Error('missing Benzie config');
+
+    const page: PdfItem[] = [
+      item(40, 720, 'Almira Township'),
+      item(40, 700, 'Supervisor: Mark Expired 11/2024'),
+      item(40, 680, 'Clerk: Nora Active 11/2028'),
+    ];
+
+    const read = parseMiCountyDirectoryPdf([page], benzie, {
+      sourceUrl: benzie.url,
+      readOn: '2026-12-26',
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Clerk', 'Nora Active', '2028-11'],
+    ]);
+  });
 });

@@ -40,6 +40,8 @@ export const WI_MUNI_VILLAGE_OFFICERS = 'wi_muni_village_officers';
 export const WI_MUNI_VILLAGE_TRUSTEES = 'wi_muni_village_trustees';
 /** A town's board, clerk and treasurer, elected in odd-numbered years (60.30(1)(a)). */
 export const WI_MUNI_TOWN = 'wi_muni_town';
+/** A staggered 4- or 5-member town board, electing supervisors in both odd and even years (60.21(1)). */
+export const WI_MUNI_TOWN_STAGGERED = 'wi_muni_town_staggered';
 /** Nomination papers and the declaration of candidacy for a city office (8.10(2)(a), 8.21). */
 export const WI_MUNI_PAPERS = 'wi_muni_papers';
 /** Nomination by caucus (January 2 to January 21, 8.05(1)(a)) or optional nomination papers (8.05(3), (4)). */
@@ -77,6 +79,11 @@ const TOWN_YEARS = cite(
   'Wis. Stat. 60.30(1)(a)',
   '60.30',
   'At the annual spring election in odd-numbered years, each town shall elect:',
+);
+const TOWN_STAGGERED_YEARS = cite(
+  'Wis. Stat. 60.21(1)',
+  '60.21',
+  'If the number is increased to 5, the town shall elect 3 supervisors in odd-numbered years and 2 supervisors in even-numbered years.',
 );
 const VILLAGE_YEARS = cite(
   'Wis. Stat. 61.19',
@@ -125,6 +132,8 @@ function contests(input: {
       return [spring(year, TRUSTEE_YEARS)];
     case WI_MUNI_TOWN:
       return isOdd(year) ? [spring(year, TOWN_YEARS)] : [];
+    case WI_MUNI_TOWN_STAGGERED:
+      return [spring(year, TOWN_STAGGERED_YEARS)];
     case WI_MUNI_VILLAGE_OFFICERS: {
       const largeCounty = office.countyGeoid !== null && COUNTIES_OF_750000.has(office.countyGeoid);
       if (largeCounty) {
@@ -393,7 +402,13 @@ function runPlan(
 /** Wisconsin's municipal family: city, village and town offices at the spring election. */
 export const wiMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [WI_MUNI_CITY, WI_MUNI_VILLAGE_OFFICERS, WI_MUNI_VILLAGE_TRUSTEES, WI_MUNI_TOWN],
+  schedules: [
+    WI_MUNI_CITY,
+    WI_MUNI_VILLAGE_OFFICERS,
+    WI_MUNI_VILLAGE_TRUSTEES,
+    WI_MUNI_TOWN,
+    WI_MUNI_TOWN_STAGGERED,
+  ],
   trackSets: [WI_MUNI_PAPERS, WI_MUNI_CAUCUS],
   runPlanOfficeTypes: RUN_PLAN_OFFICE_TYPES,
   contests,
