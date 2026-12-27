@@ -289,6 +289,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://okvoterportal.okelections.gov/cebinfo',
     'https://open.pluralpolicy.com/data/',
     'https://open.sd.gov/executive_salaries.aspx',
+    'https://opendataworks.org/data/latest/odw-meetings-csv.zip',
     'https://opi.mt.gov/',
     'https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf',
     'https://pacga.org/',

@@ -62984,6 +62984,25 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: open-data-works-minutes-index
+  kind: dataset
+  name: 'Open Data Works Local Government Minutes Index'
+  publisher: 'Open Data Works'
+  url: https://opendataworks.org/data/latest/odw-meetings-csv.zip
+  terms_url: https://opendataworks.org/data
+  terms_read_on: 2026-12-26
+  basis: 'Published openly by Open Data Works under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads the Open Data Works meetings pack (odw-meetings.csv and odw-meeting-pages.csv) gated by manifest content_sha256 to seed local governing-body minutes indexes and extract roll-call members present across two consecutive meetings with verbatim quote verification and contact stripping.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
+
 - id: pr-oce
   kind: crawl_host
   name: 'Puerto Rico Office of the Election Comptroller Published Donor Search'
