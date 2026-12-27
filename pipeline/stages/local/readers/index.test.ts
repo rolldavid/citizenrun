@@ -1065,6 +1065,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-democratic-county-officers',
     'sd-sdsa-sheriffs',
     'sd-sdsaa-states-attorneys',
+    'sd-vacancy-notices',
   ],
   TN: [
     'tn-comptroller-assessors-trustees',
@@ -1172,6 +1173,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-municipal-websites',
     'vt-sas-states-attorneys',
     'vt-democratic-state-committee',
+    'vt-sos-town-meetings',
   ],
   WA: [
     'wa-sos-county-elections-offices',

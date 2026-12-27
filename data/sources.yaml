@@ -64073,3 +64073,50 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: vt-sos-town-meetings
+  kind: crawl_host
+  name: 'Vermont Secretary of State Town Meeting Election Results Feed'
+  publisher: 'Vermont Secretary of State'
+  url: https://static.electionresults.vermont.gov/elections/elections.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal town meeting election results feed published by the Vermont Secretary of State; state portal policies place no restriction on automated access or reuse of public election records.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: VT
+  hosts: [static.electionresults.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://static.electionresults.vermont.gov/elections/elections.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads Vermont spring town meeting results from elections.json and per-election <guid>-t.json files (static.electionresults.vermont.gov/robots.txt answered 404 on 2026-12-27). Keeps only candidates with an explicit isWinner mark and positive votes, skips towns lacking winner marks, and computes termEnd from each contest title printed term length.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-vacancy-notices
+  kind: crawl_host
+  name: 'South Dakota Statutory Vacancy Notices'
+  publisher: 'South Dakota News Media Association / Local Government Auditors'
+  url: https://sdpublicnotices.com/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public statutory Notices of Vacancy published under SDCL §§ 9-13-6, 13-7-5, and 8-3-1 ahead of South Dakota local spring and June elections. Reads search grid previews only and never opens individual detail pages.'
+  licence_spdx: null
+  attribution: 'South Dakota News Media Association'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: SD
+  hosts: [sdpublicnotices.com]
+  robots_decisions:
+    - { url: 'https://sdpublicnotices.com/', decision: allowed, rule: null, checked_on: 2026-12-27 }
+  fetch_class: adapter
+  notes: 'Searches South Dakota winter Notice of Vacancy previews (sdpublicnotices.com/robots.txt answered 200 with Allow: / on 2026-12-27) for sitting incumbents named via Currently held by, Presently held by, Incumbent, or term lines. Enforces winter-cycle notice-date, statutory termEnd, ellipsis-truncation, and zero-PII guards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
