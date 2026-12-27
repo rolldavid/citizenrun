@@ -64863,3 +64863,443 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-albany-local-directory
+  kind: crawl_host
+  name: 'Albany County Elected Officials Directory'
+  publisher: 'Albany County Board of Elections'
+  url: https://content.civicplus.com/api/assets/ny-albanycounty/2f6fb717-f8cc-4a1f-9cfa-bf600cb2bac7?cache=1800
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Albany County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36001'
+  hosts: [content.civicplus.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact fields, and drops rows whose printed term ended before the run date.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-broome-local-directory
+  kind: crawl_host
+  name: 'Broome County Official Directory'
+  publisher: 'Broome County Legislature'
+  url: https://broomecountyny.gov/sites/default/files/dept/legis/2026%20Directory%20Final.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Broome County Legislature'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36007'
+  hosts: [broomecountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, splits two-column PDF pages left-then-right, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-cayuga-local-directory
+  kind: crawl_host
+  name: 'Cayuga County Directory of Officials'
+  publisher: 'Cayuga County Board of Elections'
+  url: https://www.cayugacounty.gov/DocumentCenter/View/33257/2026-Directory-of-Officials-?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cayuga County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36011'
+  hosts: [www.cayugacounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips contact fields, excludes appointed heads, and drops seats expiring on 2026-12-31 once 2027 begins.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-clinton-local-directory
+  kind: crawl_host
+  name: 'Clinton County Elected Officials Directory'
+  publisher: 'Clinton County Board of Elections'
+  url: https://clintoncountyny.gov/boe/elected-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections HTML directory of 2027 town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Clinton County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36019'
+  hosts: [clintoncountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; 2027 edition held until 2027-01-01 before activating, strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-delaware-local-directory
+  kind: crawl_host
+  name: 'Delaware County Directory'
+  publisher: 'Delaware County Clerk'
+  url: https://www.delcony.gov/clk/wp-content/uploads/sites/148/2026/05/County-Directory-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county clerk directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Delaware County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36025'
+  hosts: [www.delcony.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, splits two-column PDF pages left-then-right, and strips home and business phone fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-erie-local-directory
+  kind: crawl_host
+  name: 'Erie County Public Office Directory'
+  publisher: 'Erie County Board of Elections'
+  url: https://elections.erie.gov/PublicOffice
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections spreadsheet directory of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Erie County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36029'
+  hosts: [elections.erie.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; reads published XLSX workbooks transiently, converts Excel serial term end dates, and strips all contact columns.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-essex-local-directory
+  kind: crawl_host
+  name: 'Essex County Directory'
+  publisher: 'Essex County'
+  url: https://essexcountyny.gov/downloads/County/Essex_County_NY_2026_Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Essex County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36031'
+  hosts: [essexcountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, splits two-column PDF pages left-then-right, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-herkimer-local-directory
+  kind: crawl_host
+  name: 'Herkimer County Municipal Directory'
+  publisher: 'Herkimer County'
+  url: https://herkimercountyny.gov/download/document.php?docid=247
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Herkimer County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36043'
+  hosts: [herkimercountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, closes sections at deputy headings, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-jefferson-local-directory
+  kind: crawl_host
+  name: 'Jefferson County Elected Officials Directory'
+  publisher: 'Jefferson County Board of Elections'
+  url: https://www.jeffersoncountyny.gov/departments/elections/elected-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections HTML table of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Jefferson County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36045'
+  hosts: [www.jeffersoncountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; parses HTML table cells cleanly and drops expired printed terms and contact text.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-lewis-local-directory
+  kind: crawl_host
+  name: 'Lewis County Municipal Directory'
+  publisher: 'Lewis County Board of Legislators'
+  url: https://lewiscountyny.gov/departments/board-of-legislators/directory/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county HTML directory of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Lewis County Board of Legislators'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36049'
+  hosts: [lewiscountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; reads name-then-category cards and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nassau-local-directory
+  kind: crawl_host
+  name: 'Nassau County Elected Officials List'
+  publisher: 'Nassau County'
+  url: https://www.nassaucountyny.gov/DocumentCenter/View/51151/2026-Elected-Officials-List
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Nassau County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36059'
+  hosts: [www.nassaucountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-oneida-local-directory
+  kind: crawl_host
+  name: 'Oneida County Office Holder Report'
+  publisher: 'Oneida County Board of Elections'
+  url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections office holder report PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Oneida County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36065'
+  hosts: [oneidacountynyvotes.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, excludes state courts, and drops all contact and voter fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-onondaga-local-directory
+  kind: crawl_host
+  name: 'Onondaga County Elected Officials Directory'
+  publisher: 'Onondaga County Board of Elections'
+  url: https://onondaga.gov/elections/wp-content/uploads/sites/191/2026/04/2026-Elected-Officials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Onondaga County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36067'
+  hosts: [onondaga.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, strips voter numbers and home addresses at parse time, and enforces printed term end dates.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-oswego-local-directory
+  kind: crawl_host
+  name: 'Oswego County Government Directory'
+  publisher: 'Oswego County Legislature'
+  url: https://cms3.revize.com/revize/repository/oswegocountyny/County%20Legislature/2026%20Government%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county government directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Oswego County Legislature'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36075'
+  hosts: [cms3.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, splits two-column PDF pages left-then-right, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-putnam-local-directory
+  kind: crawl_host
+  name: 'Putnam County Elected Officials Directory'
+  publisher: 'Putnam County Board of Elections'
+  url: https://boe.putnamcountyny.gov/wp-content/uploads/2026/12/2026-WEBPAGE-ELECTED-OFFICIALS-12-17.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Putnam County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36079'
+  hosts: [boe.putnamcountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, enforces printed term end dates, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-saratoga-local-directory
+  kind: crawl_host
+  name: 'Saratoga County Directory'
+  publisher: 'Saratoga County'
+  url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/02/2026-County-Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Saratoga County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36091'
+  hosts: [www.saratogacountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, closes sections at deputy headings, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-schoharie-local-directory
+  kind: crawl_host
+  name: 'Schoharie County Directory'
+  publisher: 'Schoharie County'
+  url: https://cms2.revize.com/revize/schohariecountyny/2026SCDirectoryRev1_2.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Schoharie County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36095'
+  hosts: [cms2.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, parses dotted leader rows, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-st-lawrence-local-directory
+  kind: crawl_host
+  name: 'St. Lawrence County Clerk Roster'
+  publisher: 'St. Lawrence County Clerk'
+  url: https://www.stlawco.gov/sites/default/files/CountyClerk/2026%20County%20Clerk%20Roster.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county clerk roster PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'St. Lawrence County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36089'
+  hosts: [www.stlawco.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, parses dotted leader rows, closes sections at heading boundaries, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-steuben-local-directory
+  kind: crawl_host
+  name: 'Steuben County Directory of Officials'
+  publisher: 'Steuben County'
+  url: https://steubencountyny.gov/DocumentCenter/View/1542/Steuben-County-Directory-of-Officials-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Steuben County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36101'
+  hosts: [steubencountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, drops expired printed term ends, and strips home and cell phone lines.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-sullivan-local-directory
+  kind: crawl_host
+  name: 'Sullivan County Directory'
+  publisher: 'Sullivan County Legislature'
+  url: https://www.sullivanny.gov/sites/default/files/departments/BOL/Directory/2026%20county%20directory_a.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Sullivan County Legislature'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36105'
+  hosts: [www.sullivanny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, parses dotted leader rows, refuses place names as holders, and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-warren-local-directory
+  kind: crawl_host
+  name: 'Warren County Elected Officials Directory'
+  publisher: 'Warren County Board of Elections'
+  url: https://www.warrencountyny.gov/sites/default/files/boe/election/2027/Elected%20Officials%202027%20.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of 2027 town, village, and city elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Warren County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36113'
+  hosts: [www.warrencountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; 2027 edition held until 2027-01-01 before activating, streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-wyoming-local-directory
+  kind: crawl_host
+  name: 'Wyoming County Official Roster'
+  publisher: 'Wyoming County'
+  url: https://www.wyomingcountyny.gov/DocumentCenter/View/8965/2026-ROSTER-
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county roster PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Wyoming County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36121'
+  hosts: [www.wyomingcountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; streamed transiently in memory, skips appointed assessors and registrars, and strips all address and contact columns.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

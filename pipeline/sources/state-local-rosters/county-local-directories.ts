@@ -3,6 +3,7 @@
 // and PDF documents while enforcing zero-PII streaming, place-name refusal, immediate board closing
 // on every new title heading, MM/YYYY and pre-election freshness checks, missing-Census-place and
 // over-seat fail-closed guards, and body-by-body edition retention.
+import { Readable } from 'node:stream';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import {
@@ -11,6 +12,7 @@ import {
   type CountyLocalDirectoryEntry,
 } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { readXlsxSheets } from '../../lib/xlsx.ts';
 import {
   compareDirectoryEditionsByBody,
   isDirectoryEditionCurrent,
@@ -81,6 +83,28 @@ export const SOURCE_IDS = [
   'wi-washington-local-directory',
   'wi-waukesha-local-directory',
   'wi-wood-local-directory',
+  'ny-albany-local-directory',
+  'ny-broome-local-directory',
+  'ny-cayuga-local-directory',
+  'ny-clinton-local-directory',
+  'ny-delaware-local-directory',
+  'ny-erie-local-directory',
+  'ny-essex-local-directory',
+  'ny-herkimer-local-directory',
+  'ny-jefferson-local-directory',
+  'ny-lewis-local-directory',
+  'ny-nassau-local-directory',
+  'ny-oneida-local-directory',
+  'ny-onondaga-local-directory',
+  'ny-oswego-local-directory',
+  'ny-putnam-local-directory',
+  'ny-saratoga-local-directory',
+  'ny-schoharie-local-directory',
+  'ny-st-lawrence-local-directory',
+  'ny-steuben-local-directory',
+  'ny-sullivan-local-directory',
+  'ny-warren-local-directory',
+  'ny-wyoming-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -642,7 +666,7 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+clerk|deputy\s+treasurer|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|central\s+committee|precinct\s+committee)\b/iu;
 
 const SEAT_LABEL_RE =
   /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
@@ -722,7 +746,7 @@ export function classifyOfficeHeading(
   }
 
   if (
-    /\b(?:city\s+council|town\s+council|borough\s+council|common\s+council|council\s*members?|councilmen|councilwomen|council)\b/iu.test(
+    /\b(?:city\s+council|town\s+council|town\s+board(?:\s+members?)?|borough\s+council|common\s+council|council\s*members?|councilman|councilwoman|councilperson|councilpersons|councilmen|councilwomen|council)\b/iu.test(
       text,
     )
   ) {
@@ -820,20 +844,27 @@ export function classifyOfficeHeading(
   if (/^(?:town|village|city|borough|township)?\s*clerk\s*[-/]\s*treasurer$/iu.test(text)) {
     return { kind: 'elected', officeTitle: 'Clerk-Treasurer', bodyName: null, seat, role: null };
   }
-  if (/^(?:town|village|city|borough|township)?\s*clerk$/iu.test(text)) {
+  if (
+    /^(?:town|village|city|borough|township)?\s*clerk(?:\s*[-/]\s*(?:tax\s+)?collector)?$/iu.test(
+      text,
+    )
+  ) {
     return { kind: 'elected', officeTitle: 'Clerk', bodyName: null, seat, role: null };
   }
   if (/^(?:town|village|city|borough|township)?\s*treasurer$/iu.test(text)) {
     return { kind: 'elected', officeTitle: 'Treasurer', bodyName: null, seat, role: null };
   }
-  if (/\b(?:tax\s+collector|collector\s+of\s+taxes)\b/iu.test(text)) {
+  if (
+    /\b(?:tax\s+collector|collector\s+of\s+taxes|receiver\s+of\s+taxes)\b/iu.test(text) ||
+    (unitKind === 'town' && /^(?:town\s+)?collector$/iu.test(text))
+  ) {
     return { kind: 'elected', officeTitle: 'Tax Collector', bodyName: null, seat, role: null };
   }
   if (/\bauditors?\b/iu.test(text)) {
     return { kind: 'elected', officeTitle: 'Auditor', bodyName: null, seat, role: null };
   }
   if (
-    /\b(?:superintendent\s+of\s+highways|highway\s+superintendent|highway\s+commissioner)\b/iu.test(
+    /\b(?:superintendent\s+of\s+highways|supt\.?\s+of\s+highways|highway\s+superintendent|highway\s+supt\.?|highway\s+commissioner)\b/iu.test(
       text,
     )
   ) {
@@ -845,8 +876,20 @@ export function classifyOfficeHeading(
       role: null,
     };
   }
-  if (/\btown\s+justice\b/iu.test(text)) {
-    return { kind: 'elected', officeTitle: 'Town Justice', bodyName: null, seat, role: null };
+  if (/\bvillage\s+justices?\b/iu.test(text)) {
+    return { kind: 'elected', officeTitle: 'Village Justice', bodyName: null, seat, role: null };
+  }
+  if (
+    /\btown\s+justices?\b/iu.test(text) ||
+    ((unitKind === 'town' || unitKind === 'village') && /^justices?$/iu.test(text))
+  ) {
+    return {
+      kind: 'elected',
+      officeTitle: unitKind === 'village' ? 'Village Justice' : 'Town Justice',
+      bodyName: null,
+      seat,
+      role: null,
+    };
   }
 
   // Check seat-only sub-headings inside an already-known board unit (e.g. `Trustee Area 5`).
@@ -893,7 +936,7 @@ export function classifyOfficeHeading(
 // --- Contact stripping & candidate name parsing ---
 
 const INLINE_CONTACT_CUT_RE =
-  /(?:\.{3,}|\b(?:p\.?o\.?\s*box|box\s+\d+|cell|home|tel|phone|fax|email|e-mail|office|work|mailing|address)\s*:?|\b[HWC]\s*:\s*|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b|\S+@\S+|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|trl|trail)\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)/iu;
+  /(?:\.{3,}|\b(?:p\.?o\.?\s*box|box\s+\d+|cell|home|tel|phone|fax|email|e-mail|office|work|mailing|address|voter\s*(?:id|no\.?|#|number))\s*:?|\(\s*[HBCW]\s*\)|\b[HWC]\s*:\s*|\bNY\d{6,}\b|\b\d{6,}\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b|\S+@\S+|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|trl|trail)\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)/iu;
 
 /**
  * Extracts term end and party before dropping all trailing contact data (addresses, phones, emails,
@@ -920,11 +963,11 @@ export function extractHolderLineFields(
     : 'elected';
 
   // Extract term end before stripping trailing digits/addresses.
-  // Strip phone numbers and 5-digit ZIP codes first so they never look like years.
+  // Strip phone numbers, voter numbers, and 5-digit ZIP codes first so they never look like years.
   const withoutPhoneZip = raw
     .replace(/\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b/gu, ' ')
     .replace(/\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b/gu, ' ')
-    .replace(/\b\d{5}(?:-\d{4})?\b/gu, ' ')
+    .replace(/\b(?:NY\d{6,}|\d{5,}(?:-\d{4})?)\b/gu, ' ')
     .replace(/^\d{1,5}\s+[A-Za-z]/u, ' ');
   const termEnd = parseCountyTermEnd(withoutPhoneZip, {
     state: opts.state,
@@ -942,7 +985,7 @@ export function extractHolderLineFields(
 
   cleaned = cleaned
     .replace(
-      /\b(?:term\s+(?:ends?|ending|exp(?:ires?)?\.?)|expires?|exp\.?|until|thru|through)\s*:?\s*(?:[A-Za-z]+\s+\d{1,2},?\s+20\d{2}|[A-Za-z]+\s+20\d{2}|\d{1,2}\/\d{1,2}\/20\d{2}|\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|20\d{2})/giu,
+      /\b(?:term\s+(?:ends?|ending|exp(?:ires?)?\.?)|expires?|exp\.?|until|thru|through)(?::\s*|\s+)(?:[A-Za-z]+\s+\d{1,2},?\s+20\d{2}|[A-Za-z]+\s+20\d{2}|\d{1,2}\/\d{1,2}\/20\d{2}|\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|20\d{2})/giu,
       ' ',
     )
     .replace(/\b20\d{2}\s*[-–—]\s*20\d{2}\b/gu, ' ')
@@ -1804,7 +1847,12 @@ export function parseCountyLocalDirectory(
     const unitHeading = classifyUnitHeading(line, entry.skip_words);
     if (unitHeading !== null) {
       if (unitHeading.kind === 'skipped') {
-        currentUnit = null;
+        // Top-level non-local sections (Federal/State/County/Judicial) exit the current unit;
+        // office-level closing headings inside a municipality (e.g. Assessor, Deputy, Planning Board)
+        // close only the active office so subsequent elected offices in the same town still parse.
+        if (currentUnit === null || SKIP_SECTION_RE.test(line)) {
+          currentUnit = null;
+        }
         currentOffice = null;
         pendingTermEnd = null;
       } else {
@@ -1862,6 +1910,30 @@ export function parseCountyLocalDirectory(
         }
       }
       continue;
+    }
+
+    // Inline `Office ..... Name` (dotted leader lines, e.g. St. Lawrence, Schoharie, Sullivan).
+    const inlineDots = /^([^.]{2,70}?)\s*\.{3,}\s*(.+)$/u.exec(line);
+    if (inlineDots?.[1] !== undefined && inlineDots[2] !== undefined) {
+      const left = words(inlineDots[1]);
+      const right = words(inlineDots[2]);
+      const officeClass = classifyOfficeHeading(left, currentUnit.kind, entry.skip_words);
+      if (officeClass !== null) {
+        if (officeClass.kind === 'closed') {
+          currentOffice = null;
+          pendingTermEnd = null;
+          continue;
+        }
+        if (/\(\s*(?:appointed|appt\.?)\s*\)|\bappointed\b/iu.test(right)) {
+          currentOffice = null;
+          pendingTermEnd = null;
+          continue;
+        }
+        currentOffice = officeClass;
+        emitHolder(currentUnit, officeClass, right);
+        pendingTermEnd = null;
+        continue;
+      }
     }
 
     // Inline `Office: Name` or `Office - Name` line (works across `inline`, `block`, `place_blocks`).
@@ -2111,6 +2183,95 @@ export function extractHtmlLines(html: string): string[] {
   return lines;
 }
 
+/** Finds the horizontal split point separating a two-column PDF page, or null when single-column. */
+function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
+  const items = page.flatMap((row) => row);
+  if (items.length < 2) return null;
+
+  const hasWidths = items.some((it) => it.width > 0);
+  const minX = Math.min(...items.map((it) => it.x));
+  const maxRight = Math.max(...items.map((it) => it.x + Math.max(it.width, 0)));
+  const span = maxRight - minX;
+  if (span < 220) return null;
+
+  const midX = (minX + maxRight) / 2;
+  const bandLow = minX + span * 0.28;
+  const bandHigh = minX + span * 0.72;
+
+  if (!hasWidths) {
+    const distinctXs = [...new Set(items.map((it) => it.x))].sort((a, b) => a - b);
+    let bestCut = midX;
+    let bestGap = -1;
+    for (let i = 0; i < distinctXs.length - 1; i++) {
+      const a = distinctXs[i] ?? 0;
+      const b = distinctXs[i + 1] ?? 0;
+      const candidate = (a + b) / 2;
+      if (candidate < bandLow || candidate > bandHigh) continue;
+      const gap = b - a;
+      if (
+        gap > bestGap ||
+        (gap === bestGap && Math.abs(candidate - midX) < Math.abs(bestCut - midX))
+      ) {
+        bestGap = gap;
+        bestCut = candidate;
+      }
+    }
+    const hasLeft = items.some((it) => it.x < bestCut);
+    const hasRight = items.some((it) => it.x >= bestCut);
+    return hasLeft && hasRight ? bestCut : null;
+  }
+
+  const intervals = items
+    .map((it) => ({ left: it.x, right: it.x + Math.max(it.width, 1) }))
+    .filter((iv) => iv.right - iv.left < span * 0.65);
+
+  if (intervals.length < 2) return null;
+
+  const candidates = new Set<number>([midX]);
+  const rightEdges = intervals.map((iv) => iv.right).sort((a, b) => a - b);
+  const leftEdges = intervals.map((iv) => iv.left).sort((a, b) => a - b);
+  for (const r of rightEdges) {
+    const nextLeft = leftEdges.find((l) => l >= r);
+    const pt = nextLeft !== undefined ? (r + nextLeft) / 2 : r + 1;
+    if (pt >= bandLow && pt <= bandHigh) candidates.add(pt);
+  }
+
+  let bestCut: number | null = null;
+  let bestCrossings = Number.POSITIVE_INFINITY;
+  let bestClearance = -1;
+  let bestDist = Number.POSITIVE_INFINITY;
+
+  for (const cut of candidates) {
+    let crossings = 0;
+    let nearestLeft = Number.NEGATIVE_INFINITY;
+    let nearestRight = Number.POSITIVE_INFINITY;
+    for (const iv of intervals) {
+      if (iv.left < cut && iv.right > cut) {
+        crossings += 1;
+      } else if (iv.right <= cut && iv.right > nearestLeft) {
+        nearestLeft = iv.right;
+      } else if (iv.left >= cut && iv.left < nearestRight) {
+        nearestRight = iv.left;
+      }
+    }
+    if (!Number.isFinite(nearestLeft) || !Number.isFinite(nearestRight)) continue;
+    const clearance = nearestRight - nearestLeft;
+    const dist = Math.abs(cut - midX);
+    const better =
+      crossings < bestCrossings ||
+      (crossings === bestCrossings && clearance > bestClearance) ||
+      (crossings === bestCrossings && clearance === bestClearance && dist < bestDist);
+    if (better) {
+      bestCut = cut;
+      bestCrossings = crossings;
+      bestClearance = clearance;
+      bestDist = dist;
+    }
+  }
+
+  return bestCut;
+}
+
 /** Extracts text lines from PDF pages, optionally splitting two-column pages left-then-right. */
 export function extractPdfTextLines(
   pages: readonly (readonly PdfLine[])[],
@@ -2120,36 +2281,137 @@ export function extractPdfTextLines(
   for (const page of pages) {
     if (!columnSplit) {
       for (const row of page) {
-        const text = words(row.map((it) => it.str).join(' '));
+        const text = words(
+          [...row]
+            .sort((a, b) => a.x - b.x)
+            .map((it) => it.str)
+            .join(' '),
+        );
         if (text !== '') lines.push(text);
       }
       continue;
     }
 
-    const xs = page.flatMap((row) => row.map((it) => it.x));
-    const minX = xs.length > 0 ? Math.min(...xs) : 0;
-    const maxX = xs.length > 0 ? Math.max(...xs) : 600;
-    const midX = (minX + maxX) / 2;
+    const cutX = findTwoColumnGutterX(page);
+    if (cutX === null) {
+      for (const row of page) {
+        const text = words(
+          [...row]
+            .sort((a, b) => a.x - b.x)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        if (text !== '') lines.push(text);
+      }
+      continue;
+    }
 
+    const headerLines: string[] = [];
     const leftLines: string[] = [];
     const rightLines: string[] = [];
+    const footerLines: string[] = [];
+    let seenColumnRow = false;
+
     for (const row of page) {
+      const sorted = [...row].sort((a, b) => a.x - b.x);
+      const crossesGutter = sorted.some(
+        (it) => it.width > 0 && it.x < cutX && it.x + it.width > cutX,
+      );
+      if (crossesGutter) {
+        const full = words(sorted.map((it) => it.str).join(' '));
+        if (full !== '') {
+          if (!seenColumnRow) headerLines.push(full);
+          else footerLines.push(full);
+        }
+        continue;
+      }
+
       const left = words(
-        row
-          .filter((it) => it.x < midX)
+        sorted
+          .filter((it) => it.x < cutX)
           .map((it) => it.str)
           .join(' '),
       );
       const right = words(
-        row
-          .filter((it) => it.x >= midX)
+        sorted
+          .filter((it) => it.x >= cutX)
           .map((it) => it.str)
           .join(' '),
       );
+      if (left !== '' || right !== '') seenColumnRow = true;
       if (left !== '') leftLines.push(left);
       if (right !== '') rightLines.push(right);
     }
-    lines.push(...leftLines, ...rightLines);
+    lines.push(...headerLines, ...leftLines, ...rightLines, ...footerLines);
+  }
+  return lines;
+}
+
+const XLSX_CONTACT_HEADER_RE =
+  /\b(?:address|street|mailing|zip|phone|tel|cell|fax|email|e-mail|voter\s*(?:id|no\.?|#|number))\b/iu;
+
+const XLSX_DATE_HEADER_RE = /\b(?:term|expir|end|thru|through|date)\b/iu;
+
+/** Converts an Excel serial day number (1900 date system) into an ISO `YYYY-MM-DD` date. */
+export function excelSerialToIso(serial: number): string | null {
+  if (!Number.isFinite(serial) || !Number.isInteger(serial) || serial < 40000 || serial > 60000) {
+    return null;
+  }
+  const epochMs = Date.UTC(1899, 11, 30);
+  return new Date(epochMs + serial * 86_400_000).toISOString().slice(0, 10);
+}
+
+function isZipBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07)
+  );
+}
+
+/** Extracts pipe-delimited tabular lines from an XLSX workbook, stripping contact columns and converting Excel serial dates. */
+export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
+  const lines: string[] = [];
+  let currentSheet: string | null = null;
+  let dropCols = new Set<number>();
+  let dateCols = new Set<number>();
+
+  for await (const row of readXlsxSheets(Readable.from([Buffer.from(bytes)]), {})) {
+    if (row.sheet !== currentSheet) {
+      currentSheet = row.sheet;
+      dropCols = new Set<number>();
+      dateCols = new Set<number>();
+    }
+    const rawCells = row.values.map((v) => (v === null ? '' : words(String(v))));
+    if (rawCells.every((c) => c === '')) continue;
+
+    if (row.rowNumber === 1) {
+      rawCells.forEach((header, idx) => {
+        if (XLSX_CONTACT_HEADER_RE.test(header)) dropCols.add(idx);
+        if (XLSX_DATE_HEADER_RE.test(header)) dateCols.add(idx);
+      });
+      continue;
+    }
+
+    const kept: string[] = [];
+    for (let idx = 0; idx < row.values.length; idx++) {
+      if (dropCols.has(idx)) continue;
+      const val = row.values[idx];
+      if (val === null || val === undefined) {
+        kept.push('');
+        continue;
+      }
+      if (typeof val === 'number' && (dateCols.has(idx) || (val >= 43831 && val <= 55153))) {
+        kept.push(excelSerialToIso(val) ?? String(val));
+      } else {
+        kept.push(words(String(val)));
+      }
+    }
+    while (kept.length > 0 && kept.at(-1) === '') kept.pop();
+    if (kept.some((c) => c !== '')) {
+      lines.push(kept.join(' | '));
+    }
   }
   return lines;
 }
@@ -2173,6 +2435,10 @@ export async function readCountyLocalDirectory(
   options: ReadCountyDirectoryOptions = {},
 ): Promise<DirectoryRead> {
   const readOn = ctx.now.toISOString().slice(0, 10);
+  if (entry.effective_from !== null && entry.effective_from > readOn) {
+    return { kind: 'deferred', directory: entry.directory };
+  }
+
   let targetUrl = entry.edition_link.direct_url;
   let documents = 0;
 
@@ -2202,6 +2468,11 @@ export async function readCountyLocalDirectory(
     }
     const pages = await pdfPageLines(fetched.bytes);
     lines = extractPdfTextLines(pages, entry.column_split);
+  } else if (entry.format === 'xlsx') {
+    if (!isZipBytes(fetched.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    lines = await extractXlsxLines(fetched.bytes);
   } else {
     lines = extractHtmlLines(fetched.bytes.toString('utf8'));
   }

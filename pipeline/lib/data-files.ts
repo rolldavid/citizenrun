@@ -2470,7 +2470,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 
-export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf'] as const;
+export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf', 'xlsx'] as const;
 export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
 
 export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;

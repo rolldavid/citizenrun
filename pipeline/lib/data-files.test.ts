@@ -3573,20 +3573,36 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register with 9 California and 31 Wisconsin lists', async () => {
+  it('validates the committed county local directories register with 9 California, 31 Wisconsin, and 22 New York lists', async () => {
     const entries = await loadCountyLocalDirectories();
     const ca = entries.filter((entry) => entry.state === 'CA');
     const wi = entries.filter((entry) => entry.state === 'WI');
-    expect(entries).toHaveLength(40);
+    const ny = entries.filter((entry) => entry.state === 'NY');
+    expect(entries).toHaveLength(62);
     expect(ca).toHaveLength(9);
     expect(wi).toHaveLength(31);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(40);
+    expect(ny).toHaveLength(22);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(62);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-columbia-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-waukesha-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cayuga-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-clinton-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-warren-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);
+    expect(
+      ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
+    ).toEqual(['Clinton', 'Warren']);
+    expect(ny.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Broome',
+      'Delaware',
+      'Essex',
+      'Oswego',
+    ]);
+    expect(ny.find((entry) => entry.county === 'Cayuga')?.edition_date).toBe('2026-04-15');
+    expect(ny.find((entry) => entry.county === 'Erie')?.format).toBe('xlsx');
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(loadCountyLocalDirectoriesSync()).toEqual(entries);

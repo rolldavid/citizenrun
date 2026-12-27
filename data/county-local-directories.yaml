@@ -1727,3 +1727,984 @@
   column_split: false
   name_order: first_last
   notes: Wood County directory PDF covering towns, villages, cities, and 19 county supervisory districts.
+
+- directory: ny-albany-local-directory
+  state: NY
+  county: Albany
+  county_geoid: '36001'
+  publisher: Albany County Board of Elections
+  landing_url: https://content.civicplus.com/api/assets/ny-albanycounty/2f6fb717-f8cc-4a1f-9cfa-bf600cb2bac7?cache=1800
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://content.civicplus.com/api/assets/ny-albanycounty/2f6fb717-f8cc-4a1f-9cfa-bf600cb2bac7?cache=1800
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-08-11'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Albany County Board of Elections directory PDF covering towns, villages, and cities with printed term end dates.
+
+- directory: ny-broome-local-directory
+  state: NY
+  county: Broome
+  county_geoid: '36007'
+  publisher: Broome County Legislature
+  landing_url: https://broomecountyny.gov/sites/default/files/dept/legis/2026%20Directory%20Final.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://broomecountyny.gov/sites/default/files/dept/legis/2026%20Directory%20Final.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Broome County two-column directory PDF covering towns, villages, and cities; split left column then right column before parsing.
+
+- directory: ny-cayuga-local-directory
+  state: NY
+  county: Cayuga
+  county_geoid: '36011'
+  publisher: Cayuga County Board of Elections
+  landing_url: https://www.cayugacounty.gov/1465/Directory-of-Elected-Officials
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*Directory[-_ ]?of[-_ ]?Officials'
+    text_pattern: 'Directory\s+of\s+(?:Elected\s+)?Officials'
+    direct_url: https://www.cayugacounty.gov/DocumentCenter/View/33257/2026-Directory-of-Officials-?bidId=
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-04-15'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cayuga County April 2026 Directory of Officials PDF covering 23 towns and 8 villages with per-row term end years; seats ending on 2026-12-31 expire on 2027-01-01 while later terms remain active.
+
+- directory: ny-clinton-local-directory
+  state: NY
+  county: Clinton
+  county_geoid: '36019'
+  publisher: Clinton County Board of Elections
+  landing_url: https://clintoncountyny.gov/boe/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://clintoncountyny.gov/boe/elected-officials
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-23'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Clinton County Board of Elections 2027 HTML table effective January 1, 2027; held until 2027-01-01.
+
+- directory: ny-delaware-local-directory
+  state: NY
+  county: Delaware
+  county_geoid: '36025'
+  publisher: Delaware County Clerk
+  landing_url: https://www.delcony.gov/clk/wp-content/uploads/sites/148/2026/05/County-Directory-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.delcony.gov/clk/wp-content/uploads/sites/148/2026/05/County-Directory-2026.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-05'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Delaware County two-column directory PDF covering towns and villages; splits columns before parsing and strips home and business phone markers.
+
+- directory: ny-erie-local-directory
+  state: NY
+  county: Erie
+  county_geoid: '36029'
+  publisher: Erie County Board of Elections
+  landing_url: https://elections.erie.gov/PublicOffice
+  edition_link:
+    href_pattern: '.*\.xlsx'
+    text_pattern: '(?:Town|Village|Public\s+Office|Elected\s+Officials)'
+    direct_url: https://elections.erie.gov/PublicOffice
+    pick: newest_year
+  format: xlsx
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-30'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Erie County Board of Elections spreadsheet index covering towns, villages, and cities with Excel serial term end dates.
+
+- directory: ny-essex-local-directory
+  state: NY
+  county: Essex
+  county_geoid: '36031'
+  publisher: Essex County
+  landing_url: https://essexcountyny.gov/downloads/County/Essex_County_NY_2026_Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://essexcountyny.gov/downloads/County/Essex_County_NY_2026_Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-03-25'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Essex County two-column directory PDF covering towns and villages; split left column then right column before parsing.
+
+- directory: ny-herkimer-local-directory
+  state: NY
+  county: Herkimer
+  county_geoid: '36043'
+  publisher: Herkimer County
+  landing_url: https://herkimercountyny.gov/download/document.php?docid=247
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://herkimercountyny.gov/download/document.php?docid=247
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Herkimer County directory PDF with one block per municipality; closes section at deputy and appointed headings.
+
+- directory: ny-jefferson-local-directory
+  state: NY
+  county: Jefferson
+  county_geoid: '36045'
+  publisher: Jefferson County Board of Elections
+  landing_url: https://www.jeffersoncountyny.gov/departments/elections/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jeffersoncountyny.gov/departments/elections/elected-officials
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-01-01'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Jefferson County Board of Elections HTML table covering town, village, and city offices with printed term dates.
+
+- directory: ny-lewis-local-directory
+  state: NY
+  county: Lewis
+  county_geoid: '36049'
+  publisher: Lewis County Board of Legislators
+  landing_url: https://lewiscountyny.gov/departments/board-of-legislators/directory/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lewiscountyny.gov/departments/board-of-legislators/directory/
+    pick: direct
+  format: html
+  shape: staff_cards
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Lewis County HTML directory with name followed by office category line per card.
+
+- directory: ny-nassau-local-directory
+  state: NY
+  county: Nassau
+  county_geoid: '36059'
+  publisher: Nassau County
+  landing_url: https://www.nassaucountyny.gov/DocumentCenter/View/51151/2026-Elected-Officials-List
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.nassaucountyny.gov/DocumentCenter/View/51151/2026-Elected-Officials-List
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Nassau County 2026 Elected Officials List PDF covering the three towns and two cities.
+
+- directory: ny-oneida-local-directory
+  state: NY
+  county: Oneida
+  county_geoid: '36065'
+  publisher: Oneida County Board of Elections
+  landing_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+    pick: direct
+  format: pdf
+  shape: voter_report
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-09-28'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Oneida County Board of Elections office holder report PDF; streams transiently and excludes state court entries and voter fields.
+
+- directory: ny-onondaga-local-directory
+  state: NY
+  county: Onondaga
+  county_geoid: '36067'
+  publisher: Onondaga County Board of Elections
+  landing_url: https://onondaga.gov/elections/wp-content/uploads/sites/191/2026/04/2026-Elected-Officials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://onondaga.gov/elections/wp-content/uploads/sites/191/2026/04/2026-Elected-Officials.pdf
+    pick: direct
+  format: pdf
+  shape: voter_report
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-04'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Onondaga County Board of Elections 2026 Elected Officials PDF; strips voter numbers and home addresses at parse time.
+
+- directory: ny-oswego-local-directory
+  state: NY
+  county: Oswego
+  county_geoid: '36075'
+  publisher: Oswego County Legislature
+  landing_url: https://cms3.revize.com/revize/repository/oswegocountyny/County%20Legislature/2026%20Government%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms3.revize.com/revize/repository/oswegocountyny/County%20Legislature/2026%20Government%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Oswego County two-column 2026 Government Directory PDF covering towns, villages, and cities.
+
+- directory: ny-putnam-local-directory
+  state: NY
+  county: Putnam
+  county_geoid: '36079'
+  publisher: Putnam County Board of Elections
+  landing_url: https://boe.putnamcountyny.gov/wp-content/uploads/2026/12/2026-WEBPAGE-ELECTED-OFFICIALS-12-17.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://boe.putnamcountyny.gov/wp-content/uploads/2026/12/2026-WEBPAGE-ELECTED-OFFICIALS-12-17.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-12-17'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Putnam County Board of Elections December 2026 PDF listing town and village elected officials with term end dates.
+
+- directory: ny-saratoga-local-directory
+  state: NY
+  county: Saratoga
+  county_geoid: '36091'
+  publisher: Saratoga County
+  landing_url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/02/2026-County-Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/02/2026-County-Directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Saratoga County 2026 County Directory PDF covering towns, villages, and cities; closes sections at deputy headings.
+
+- directory: ny-schoharie-local-directory
+  state: NY
+  county: Schoharie
+  county_geoid: '36095'
+  publisher: Schoharie County
+  landing_url: https://cms2.revize.com/revize/schohariecountyny/2026SCDirectoryRev1_2.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/schohariecountyny/2026SCDirectoryRev1_2.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Schoharie County 2026 directory PDF using dotted leader lines with party markers for towns and villages.
+
+- directory: ny-st-lawrence-local-directory
+  state: NY
+  county: St. Lawrence
+  county_geoid: '36089'
+  publisher: St. Lawrence County Clerk
+  landing_url: https://www.stlawco.gov/sites/default/files/CountyClerk/2026%20County%20Clerk%20Roster.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.stlawco.gov/sites/default/files/CountyClerk/2026%20County%20Clerk%20Roster.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: St. Lawrence County Clerk 2026 Roster PDF using dotted leader lines across towns, villages, and cities.
+
+- directory: ny-steuben-local-directory
+  state: NY
+  county: Steuben
+  county_geoid: '36101'
+  publisher: Steuben County
+  landing_url: https://steubencountyny.gov/DocumentCenter/View/1542/Steuben-County-Directory-of-Officials-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://steubencountyny.gov/DocumentCenter/View/1542/Steuben-County-Directory-of-Officials-PDF
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Steuben County Directory of Officials PDF covering towns, villages, and cities; filters expired printed term ends and strips phone lines.
+
+- directory: ny-sullivan-local-directory
+  state: NY
+  county: Sullivan
+  county_geoid: '36105'
+  publisher: Sullivan County Legislature
+  landing_url: https://www.sullivanny.gov/sites/default/files/departments/BOL/Directory/2026%20county%20directory_a.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sullivanny.gov/sites/default/files/departments/BOL/Directory/2026%20county%20directory_a.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Sullivan County February 2026 directory PDF using dotted leader lines; refuses hamlet and post-office names as person names.
+
+- directory: ny-warren-local-directory
+  state: NY
+  county: Warren
+  county_geoid: '36113'
+  publisher: Warren County Board of Elections
+  landing_url: https://www.warrencountyny.gov/sites/default/files/boe/election/2027/Elected%20Officials%202027%20.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.warrencountyny.gov/sites/default/files/boe/election/2027/Elected%20Officials%202027%20.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: null
+  edition_date: '2027'
+  last_election_date: '2026-11-03'
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Warren County Board of Elections 2027 Elected Officials PDF holding November 2026 winners; held until 2027-01-01.
+
+- directory: ny-wyoming-local-directory
+  state: NY
+  county: Wyoming
+  county_geoid: '36121'
+  publisher: Wyoming County
+  landing_url: https://www.wyomingcountyny.gov/DocumentCenter/View/8965/2026-ROSTER-
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wyomingcountyny.gov/DocumentCenter/View/8965/2026-ROSTER-
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-01-02'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Wyoming County 2026 Roster PDF covering towns and villages; skips appointed assessors and registrars and strips address columns.
