@@ -23,6 +23,7 @@
     - sheriff
     - mayor
     - city-council
+    - city-officer
     - school-board
     - soil-water-conservation-board
   jurisdiction_key: null
@@ -57,4 +58,14 @@
   jurisdiction_key: null
   ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.elections.virginia.gov/media/candidatesandpacs/ELECT-522(C)-Statement-of-Petition-Signatures-for-Primary-Candidates-rev-2-16-21-(fillable).pdf
+  field_map: null
+# ELECT-612.2 (Rev. 1/2027): signed and notarized withdrawal notice submitted to the General Registrar.
+- id: va-candidate-withdrawal
+  kind: other
+  title: Candidate Withdrawal (ELECT 612.2)
+  office_types: *offices
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-access-documents/ELECT-612.2-Candidate-Withdrawal-(Rev-1-2027).pdf
+  reviewed_sha256: 2f21ff6b281fca7a8df3b19593790bf3971d49c6754b31ac34d95e387d7b53e3
   field_map: null

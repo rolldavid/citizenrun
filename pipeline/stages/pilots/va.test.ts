@@ -260,7 +260,7 @@ describe('VA pilot expansion', () => {
       const [track] = tracksOf(run, election.source_key);
       const primary = election.kind === 'primary';
       expect(track).toMatchObject({
-        opens_on: primary ? '2027-03-15' : null,
+        opens_on: primary ? '2027-03-15' : '2027-01-04',
         petition_opens: '2027-01-01',
         petition_due: primary ? '2027-04-01' : '2027-06-15',
         signatures: 125,
