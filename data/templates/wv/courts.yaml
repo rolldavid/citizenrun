@@ -10931,9 +10931,24 @@ government_types:
           quote: 'Thereafter, the mayor, members of council, municipal judge and treasurer shall be elected at intervals of four years in conjunction with the state and county election administered by the clerk of the county court of Kanawha County, West Virginia'
           citation: 'Charleston City Charter § 35'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.wvsao.gov/ChiefInspector/Default
+          quote: 'Elective: Municipal Judge: Matthew Smith 1/03/2023-1/04/2027'
+          citation: 'West Virginia State Auditor, Chief Inspector Division, City of Charleston FY 2025 Audited Financial Statements, p. 5; Charleston City Charter § 35'
         schedule: wv_court_municipal_local
         track_set: wv_court_municipal_local_filing
-        partisan: null
+        partisan:
+          value: true
+          source_url: https://kanawha.us/wp-content/uploads/2026/11/Official-Summary-Report.pdf
+          quote: 'FOR MUNICIPAL JUDGE CITY OF CHARLESTON Vote For 1 DEM MATT SMITH'
+          citation: 'Kanawha County Official Summary Report, General Election, November 3, 2026, p. 7'
         powers:
           - power: bail-and-sentencing
             relevance: 3
@@ -10968,4 +10983,4 @@ government_types:
             citation: 'Charleston City Charter § 45'
         district: null
         wikidata_position: null
-        roster_url: null
+        roster_url: https://www.charlestonwv.gov/government/city-departments/municipal-court

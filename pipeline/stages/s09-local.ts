@@ -15,8 +15,10 @@ import {
   LOCAL_TERM_END_HOLD_DAYS,
   evaluateCaliforniaTermGuard,
   evaluateLocalTermHold,
+  evaluateWvCharlestonTermStop,
   isRosterReadKept,
   isSourceDeferredByEditionDate,
+  isWvCharlestonUnit,
   shouldKeepPreviousDirectoryRows,
   type CaliforniaTermCategory,
   type LocalTermHoldResult,
@@ -3828,6 +3830,21 @@ export function placeDirectoryRows(input: {
         noteDrop(row, 'not_current');
         continue;
       }
+    }
+    if (
+      isWvCharlestonUnit({
+        state: unit?.state,
+        unitKey,
+        unitName: unit?.name ?? row.unit_name,
+      }) &&
+      evaluateWvCharlestonTermStop({
+        termEnd: row.term_end,
+        readOn: row.read_on,
+        today: input.today,
+      }).status === 'expired'
+    ) {
+      noteDrop(row, 'not_current');
+      continue;
     }
     // Never end an NJ DCA mayor on the state directory's printed term_end date alone; only a
     // finance-register-corroborated term_end governs expiration or turnover holds.

@@ -17,6 +17,21 @@ export const ROSTER_UNCONFIRMED_DAYS = 21;
 /** Days past a printed or statutory term end during which a local holder is kept with `termEndedOn`. */
 export const LOCAL_TERM_END_HOLD_DAYS = 60;
 
+/** Census unit key for the City of Charleston, West Virginia. */
+export const WV_CHARLESTON_UNIT_KEY = 'census:176983';
+
+/** General election date for Charleston's 29 quadrennial municipal seats. */
+export const WV_CHARLESTON_ELECTION_DATE = '2026-11-03';
+
+/** Final day of the 2023–2027 Charleston municipal term (hands over Monday, January 4, 2027). */
+export const WV_CHARLESTON_TERM_END = '2027-01-03';
+
+/** Handover day on which Charleston's 29 municipal seats turn over without a post-term hold. */
+export const WV_CHARLESTON_TERM_STOP = '2027-01-04';
+
+/** Total directly elected municipal seats in Charleston, WV (mayor, treasurer, judge, 26 council). */
+export const WV_CHARLESTON_SEAT_COUNT = 29;
+
 export type LocalTermHoldResult =
   | { readonly status: 'current' }
   | { readonly status: 'held'; readonly termEndedOn: string }
@@ -26,6 +41,8 @@ export type RosterTurnoverDecision =
   | { readonly status: 'current'; readonly reason: 'in_term' | 'dated_after_term_end' }
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
+
+export type FixedStopTermResult = { readonly status: 'current' } | { readonly status: 'expired' };
 
 /**
  * Parses a slash-delimited or ISO term-end string into normalized written precision
@@ -169,6 +186,115 @@ export function evaluateRosterTurnover(input: {
     }
   }
   return hold;
+}
+
+/**
+ * True when a unit identifies the City of Charleston, West Virginia (`census:176983`).
+ * Strictly excludes South Charleston and municipalities in other states.
+ */
+export function isWvCharlestonUnit(input: {
+  readonly state: string | null | undefined;
+  readonly unitKey?: string | null | undefined;
+  readonly unitName?: string | null | undefined;
+}): boolean {
+  if (input.state !== 'WV') return false;
+  if (input.unitKey === WV_CHARLESTON_UNIT_KEY) return true;
+  if (input.unitName === null || input.unitName === undefined) return false;
+  const normalized = input.unitName.trim().toLowerCase().replace(/\s+/gu, ' ');
+  return (
+    normalized === 'charleston' ||
+    normalized === 'charleston city' ||
+    normalized === 'city of charleston'
+  );
+}
+
+/**
+ * Evaluates Charleston, West Virginia's January 4, 2027 handover stop across its 29 elected seats
+ * (mayor, city treasurer, municipal judge, 6 at-large council members, and 20 ward council members).
+ *
+ * - Through `2027-01-03`, outgoing terms ending on `2027-01-04` (or undated council rows) remain
+ *   current, while any earlier expired term standing beside them on the same page is dropped.
+ * - From `2027-01-04` onward, outgoing rows (`termEnd <= 2027-01-04` or undated pre-handover rows)
+ *   expire immediately with zero hold days so outgoing officers never linger past handover.
+ * - Any row carrying a running term strictly past `2027-01-04` (e.g. a 2027–2031 term) or matching
+ *   a certified November 2026 winner remains current.
+ */
+export function evaluateWvCharlestonTermStop(input: {
+  readonly termEnd: string | null;
+  readonly readOn?: string | null | undefined;
+  readonly today: string;
+  readonly certifiedWinnerMatch?: boolean | undefined;
+}): FixedStopTermResult {
+  const { termEnd, today } = input;
+  if (termEnd !== null) {
+    const endedOn = normalizeTermEndIso(termEnd);
+    if (endedOn === null) return { status: 'expired' };
+    if (today < WV_CHARLESTON_TERM_STOP) {
+      return endedOn >= today ? { status: 'current' } : { status: 'expired' };
+    }
+    return endedOn > WV_CHARLESTON_TERM_STOP && endedOn >= today
+      ? { status: 'current' }
+      : { status: 'expired' };
+  }
+  if (today < WV_CHARLESTON_TERM_STOP) {
+    return { status: 'current' };
+  }
+  if (input.certifiedWinnerMatch === true) {
+    return { status: 'current' };
+  }
+  return { status: 'expired' };
+}
+
+export type AuditRosterPartition<T> = {
+  readonly running: readonly T[];
+  readonly ended: readonly T[];
+};
+
+/**
+ * Partitions rows read from an audit or roster page where ended terms stand beside running ones.
+ * Evaluates each row individually so ended officers drop without ever discarding sibling officers
+ * whose printed terms are still running on `today`.
+ */
+export function partitionAuditRosterRowsByTerm<T>(
+  rows: readonly T[],
+  options: {
+    readonly today: string;
+    readonly getTermEnd: (row: T) => string | null;
+    readonly getReadOn?: ((row: T) => string | null) | undefined;
+    readonly isCharlestonRow?: ((row: T) => boolean) | undefined;
+    readonly isCertifiedWinner?: ((row: T) => boolean) | undefined;
+  },
+): AuditRosterPartition<T> {
+  const running: T[] = [];
+  const ended: T[] = [];
+  for (const row of rows) {
+    const termEnd = options.getTermEnd(row);
+    if (options.isCharlestonRow?.(row) === true) {
+      const verdict = evaluateWvCharlestonTermStop({
+        termEnd,
+        readOn: options.getReadOn?.(row) ?? null,
+        today: options.today,
+        certifiedWinnerMatch: options.isCertifiedWinner?.(row),
+      });
+      if (verdict.status === 'current') {
+        running.push(row);
+      } else {
+        ended.push(row);
+      }
+      continue;
+    }
+    if (termEnd === null) {
+      running.push(row);
+      continue;
+    }
+    const endedOn = normalizeTermEndIso(termEnd);
+    if (endedOn !== null && endedOn >= options.today) {
+      running.push(row);
+    } else {
+      ended.push(row);
+    }
+  }
+  return { running, ended };
 }
 
 /**

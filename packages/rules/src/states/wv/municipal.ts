@@ -9,7 +9,7 @@
 // the last Saturday in January (W. Va. Code § 3-5-7(c)).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
-import { MONDAY, SATURDAY, nthWeekdayOfMonth } from '../../dates.ts';
+import { MONDAY, SATURDAY, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -25,24 +25,62 @@ const CODE = 'https://code.wvlegislature.gov/';
 
 /** The day of a municipality's regular election: set by each municipality, never computed. */
 export const WV_MUNI_LOCAL_DATE = 'wv_muni_local_date';
+/**
+ * Charleston's quadrennial regular municipal election (2018, 2022, 2026, 2030, ...), held in
+ * conjunction with the November state and county general election under Charleston City Charter § 35
+ * and W. Va. Code §§ 8-5-5(a), 3-1-31(a).
+ */
+export const WV_MUNI_CHARLESTON_GENERAL = 'wv_muni_charleston_general';
 /** The certificates of announcement filed with the recorder or clerk before that locally set day. */
 export const WV_MUNI_LOCAL_FILING = 'wv_muni_local_filing';
+
+const CHARLESTON_FIRST_GENERAL_YEAR = 2018;
 
 function sectionUrl(section: string): string {
   return `${CODE}${section}/`;
 }
 
+const CHARLESTON_GENERAL_DAY: Citation = {
+  citation: 'W. Va. Code § 3-1-31(a); Charleston City Charter § 35',
+  sourceUrl: sectionUrl('3-1-31'),
+  quote:
+    'General elections shall be held in the several election precincts of the state on the Tuesday next after the first Monday in November of each even year.',
+  validFrom: '2018-01-01',
+  validTo: null,
+};
+
 /**
  * The election day is the municipality's own: concurrent with a statewide primary or general
  * election by agreement with the county commission (8-5-5(a), 3-1-31(a)), or its charter's day until
- * the charter conforms (8-5-5(b)). No contest is given (D-330).
+ * the charter conforms (8-5-5(b)). No contest is given for general municipalities (D-330);
+ * Charleston holds its quadrennial municipal election concurrently with the November general
+ * election (2018, 2022, 2026, 2030, ...).
  */
 function contests(input: {
   readonly office: { readonly schedule: string };
+  readonly year: number;
 }): readonly ContestOut[] {
   switch (input.office.schedule) {
     case WV_MUNI_LOCAL_DATE:
       return [];
+    case WV_MUNI_CHARLESTON_GENERAL: {
+      const { year } = input;
+      if (
+        year < CHARLESTON_FIRST_GENERAL_YEAR ||
+        (year - CHARLESTON_FIRST_GENERAL_YEAR) % 4 !== 0
+      ) {
+        return [];
+      }
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: CHARLESTON_GENERAL_DAY,
+          electsOutright: false,
+        },
+      ];
+    }
     default:
       throw new RangeError(`wv municipal: unknown schedule ${input.office.schedule}`);
   }
@@ -200,7 +238,7 @@ function runPlan(
 /** West Virginia's municipal family: city, town and village offices elected on locally set days. */
 export const wvMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [WV_MUNI_LOCAL_DATE],
+  schedules: [WV_MUNI_LOCAL_DATE, WV_MUNI_CHARLESTON_GENERAL],
   trackSets: [WV_MUNI_LOCAL_FILING],
   runPlanOfficeTypes: [...WV_MUNI_RUN_PLAN_TYPES],
   contests,
