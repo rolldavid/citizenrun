@@ -1232,6 +1232,26 @@
     ]
   district_from: none
   title: 'Soil and Water Commissioner'
+- state: IA
+  source: ia-clarity-results
+  office_pattern: '^(?<unit>.+?)\s*(?:Township Township|Township|Twp\.?) (?:Trustees?|Tustee)(?: 20\d{2} Term)?(?: To Fill (?:a )?Vacancy)?$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [township, twp]
+  district_from: none
+  title: 'Board of Trustees'
+  note: 'Iowa Clarity 99-county general results (elections 122322 and 127077): township trustees, scoped strictly to the reporting county FIPS.'
+- state: IA
+  source: ia-clarity-results
+  office_pattern: '^(?<unit>.+?)\s*(?:Township Township|Township|Twp\.?) Clerk(?: To Fill (?:a )?Vacancy)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [township, twp]
+  district_from: none
+  title: 'Township Clerk'
+  note: 'Iowa Clarity 99-county general results (elections 122322 and 127077): township clerk, scoped strictly to the reporting county FIPS.'
 
 # --- ID (MEDSL: office strings name the county; Enhanced Voting names the seat) ---
 - state: ID

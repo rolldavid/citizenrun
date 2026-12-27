@@ -132,6 +132,51 @@ function iaCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+const IA_TOWNSHIP_SPELLING_ALIASES: Readonly<Record<string, string>> = {
+  'crawford|soilder': 'soldier',
+  'fayette|pleas valley': 'pleasant valley',
+  'floyd|st charles': 'st charles',
+  'hancock|twin lake': 'twin lakes',
+  'howard|oak dale': 'oakdale',
+  'jasper|lynngrove': 'lynn grove',
+  'jones|scotch gove': 'scotch grove',
+  'lucas|ottercreek': 'otter creek',
+  'muscatine|wapsinonic': 'wapsinonoc',
+  'wayne|southfork': 'south fork',
+  'woodbury|westfork': 'west fork',
+};
+
+function townshipBase(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/\b(?:township|twp\.?)\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * The one Iowa township inside `county` matching `raw`. Never cross-matches a namesake township
+ * in another county: requires a resolved parent county and `unit.parentKey === county.key`.
+ */
+function iaTownship(
+  raw: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const county = iaCounty('', row, parse);
+  if (county === null) return null;
+  const base = townshipBase(raw);
+  if (base === '') return null;
+  const cBase = countyBase(county.name);
+  const canonical = IA_TOWNSHIP_SPELLING_ALIASES[`${cBase}|${base}`] ?? base;
+  const found = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'township' &&
+      unit.parentKey === county.key &&
+      townshipBase(unit.name) === canonical,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
 /** The one Iowa city matching `raw` (`Des Moines`, `Des Moines city`, `City of Des Moines`). */
 function iaCity(raw: string, parse: ParseContext): ContestJurisdiction | null {
   const norm = normaliseOfficeText(raw)
@@ -519,6 +564,46 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
             office.jurisdictionKey === city.key &&
             office.officeTypeId === 'city-council' &&
             normaliseOfficeText(office.title) === expectedTitle,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-trustee',
+    test: rx(
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) (?:trustees?|tustee)(?: 20\\d{2} term)?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const township = iaTownship(group(m, 'township'), row, parse);
+      if (township === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === township.key &&
+            office.officeTypeId === 'township-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-clerk',
+    test: rx(
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) clerk${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const township = iaTownship(group(m, 'township'), row, parse);
+      if (township === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === township.key &&
+            office.officeTypeId === 'township-officer',
         ),
         row,
         parse,

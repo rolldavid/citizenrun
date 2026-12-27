@@ -81,10 +81,16 @@
 
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
     {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
-    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"}
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"},
+
+    {"state":"IA","source":"ia-clarity-results","year":2024,"office_text":"Center Township Trustee","district_text":null,"jurisdiction_text":"Allamakee","county_fips":"19005","key":"IA|census:940120|township-board|all"},
+    {"state":"IA","source":"ia-clarity-results","year":2026,"office_text":"Center Township Clerk","district_text":null,"jurisdiction_text":"Allamakee","county_fips":"19005","key":"IA|census:940120|township-officer|all"},
+    {"state":"IA","source":"ia-clarity-results","year":2024,"office_text":"Center Township Trustee","district_text":null,"jurisdiction_text":"Decatur","county_fips":"19053","key":"IA|census:940121|township-board|all"},
+    {"state":"IA","source":"ia-clarity-results","year":2026,"office_text":"Center Township Clerk","district_text":null,"jurisdiction_text":"Decatur","county_fips":"19053","key":"IA|census:940121|township-officer|all"}
   ],
   "unplaced": [
-    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"}
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"},
+    {"state":"IA","source":"ia-clarity-results","year":2024,"office_text":"Amaqua Township - Public Measure AMA","district_text":null,"jurisdiction_text":"Boone","county_fips":"19015"}
   ],
   "units": [
     {"key":"census:940001","kind":"city","name":"Asheville city","county_geoids":["37021"],"active":true},
@@ -133,6 +139,9 @@
     {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
 
     {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
-    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true}
+    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true},
+
+    {"key":"census:940120","kind":"township","name":"Center township","county_geoids":["19005"],"active":true},
+    {"key":"census:940121","kind":"township","name":"Center township","county_geoids":["19053"],"active":true}
   ]
 }

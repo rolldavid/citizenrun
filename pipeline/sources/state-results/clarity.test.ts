@@ -20,6 +20,7 @@ import {
   claritySource,
   currentVersionUrl,
   detailXmlUrl,
+  electionSettingsUrl,
   enhancedVotingAnswerSite,
   enhancedVotingScope,
   enhancedVotingSource,
@@ -28,6 +29,9 @@ import {
   loadClarityElections,
   parseClarityDetailXml,
   parseClaritySummaryJson,
+  parseParticipatingCounties,
+  participatingCountyDetailXmlUrl,
+  participatingCountySummaryJsonUrl,
   summaryJsonUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
@@ -1251,5 +1255,74 @@ describe('a results source that serves several states', () => {
     );
     const generalTallies = parseClarityDetailXml(generalXml, 'county');
     expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
+  });
+
+  it('parses statewide electionsettings.json participatingcounties and builds county URLs including apostrophes', () => {
+    const site = 'https://electionresults.iowa.gov/IA/127077/';
+    expect(electionSettingsUrl(site, '387428')).toBe(
+      'https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json',
+    );
+    const payload = Buffer.from(
+      JSON.stringify({
+        settings: {
+          electiondetails: {
+            participatingcounties: [
+              'Black_Hawk|127084|386639|11/13/2026 8:10:47 AM CST|16',
+              "O'Brien|127148|386554|11/10/2026 10:11:48 AM CST|16",
+              'Adair|127078|386381|11/13/2026 2:12:21 PM CST|16',
+              'Malformed|notanid|386381',
+              '',
+            ],
+          },
+        },
+      }),
+      'utf8',
+    );
+    const counties = parseParticipatingCounties(new Uint8Array(payload), 'ia-clarity-results');
+    expect(counties).toEqual([
+      {
+        county: 'Adair',
+        rawCounty: 'Adair',
+        electionId: '127078',
+        version: '386381',
+        updatedAt: '11/13/2026 2:12:21 PM CST',
+      },
+      {
+        county: 'Black Hawk',
+        rawCounty: 'Black_Hawk',
+        electionId: '127084',
+        version: '386639',
+        updatedAt: '11/13/2026 8:10:47 AM CST',
+      },
+      {
+        county: "O'Brien",
+        rawCounty: "O'Brien",
+        electionId: '127148',
+        version: '386554',
+        updatedAt: '11/10/2026 10:11:48 AM CST',
+      },
+    ]);
+    const obrien = counties[2];
+    expect(obrien).toBeDefined();
+    if (obrien !== undefined) {
+      const sumUrl = participatingCountySummaryJsonUrl(site, obrien);
+      expect(sumUrl).toBe(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/json/en/summary.json',
+      );
+      expect(participatingCountyDetailXmlUrl(site, obrien)).toBe(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/reports/detailxml.zip',
+      );
+      expect(clarityCountyFromUrl(sumUrl)).toBe("O'Brien");
+      expect(clarityExportState(sumUrl)).toBe('IA');
+    }
+    expect(
+      clarityCountyFromUrl(
+        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
+      ),
+    ).toBe("O'Brien");
+    expect(() =>
+      parseParticipatingCounties(new Uint8Array(Buffer.from('not json', 'utf8'))),
+    ).toThrow(ResultsFormatError);
+    expect(() => parseParticipatingCounties({ settings: {} })).toThrow(ResultsFormatError);
   });
 });
