@@ -72,7 +72,8 @@ export type SiteBoardEvidence = z.infer<typeof SiteBoardEvidence>;
 export type CoSiteParseResult =
   | { readonly kind: 'ok'; readonly data: SiteBoardEvidence }
   | {
-      readonly kind: 'suspicious' | 'scope' | 'county' | 'capacity' | 'expired' | 'empty';
+      readonly kind:
+        'suspicious' | 'scope' | 'county' | 'capacity' | 'conflict' | 'expired' | 'empty';
     };
 
 export type CoSiteSeatHold =
@@ -336,7 +337,7 @@ export function parseDistrictNumbersInText(text: string): ReadonlySet<number> {
 
   // Match phrases anchored by District(s) / Metro(politan) / Nos. / No. / #
   const anchorRe =
-    /\b(?:(?:metro(?:politan)?\s+)?districts?\s*(?:nos?\.?|numbers?|#)?|nos?\.?|md\s*nos?\.?|mds?\s*nos?\.?)\s*(\d{1,2}(?:\s*(?:[-–—]|to|through|thru|,|&|\band\b)\s*\d{1,2})*)/giu;
+    /\b(?:(?:metro(?:politan)?\s+)?districts?\s*(?:nos?\.?|numbers?|#)?|nos?\.?|md\s*nos?\.?|mds?\s*nos?\.?)\s*(\d{1,2}(?:\s*(?:,\s*(?:and|&)\b|[-–—]|to|through|thru|,|&|\band\b)\s*\d{1,2})*)/giu;
   let match: RegExpExecArray | null;
   while ((match = anchorRe.exec(clean)) !== null) {
     const spec = match[1] ?? '';
@@ -346,7 +347,7 @@ export function parseDistrictNumbersInText(text: string): ReadonlySet<number> {
 }
 
 function parseNumberSpec(spec: string, out: Set<number>): void {
-  const parts = spec.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean);
+  const parts = spec.split(/\s*(?:,\s*(?:and|&)\b|,|&|\band\b)\s*/iu).filter(Boolean);
   for (const part of parts) {
     const range = /^(\d{1,2})\s*(?:-|to|through|thru)\s*(\d{1,2})$/iu.exec(part.trim());
     if (range?.[1] !== undefined && range[2] !== undefined) {
@@ -513,9 +514,9 @@ export function scrubContactText(raw: string): string {
         /\b(?:mailing\s+address|home\s+address|address|phone|tel|email(?:\s+address)?)\s*:.*$/iu,
         ' ',
       )
-      // Remove street addresses with CO zip codes
+      // Remove street addresses (require full street-type word boundary so "term" never matches "Ter")
       .replace(
-        /\b\d{1,6}\s+[A-Za-z0-9.\s'-]{2,50}\b(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Blvd|Boulevard|Ln|Lane|Way|Ct|Court|Pl|Place|Cir(?:cle)?|Pkwy|Parkway|Trl|Trail|Ter(?:race)?)\.?(?:,?\s+(?:Suite|Ste|Unit|Apt|#)\s*[A-Za-z0-9-]+)?(?:,?\s+[A-Za-z\s]+,?\s*(?:CO|Colorado)\s*\d{5}(?:-\d{4})?)?/giu,
+        /\b\d{1,6}\s+[A-Za-z0-9.' ]{2,50}\b(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Blvd|Boulevard|Ln|Lane|Way|Ct|Court|Pl|Place|Cir(?:cle)?|Pkwy|Parkway|Trl|Trail|Ter(?:race)?|Hwy|Highway)\b\.?(?:,?\s+(?:Suite|Ste|Unit|Apt|#)\s*[A-Za-z0-9-]+)?(?:,?\s+[A-Za-z\s]+,?\s*(?:CO|Colorado)\s*\d{5}(?:-\d{4})?)?/giu,
         ' ',
       ),
   );
@@ -720,6 +721,7 @@ function normalizeRole(raw: string): string | null {
   const cleaned = titleCaseAllCaps(
     scrubContactText(raw)
       .replace(/\bseretary\b/giu, 'Secretary')
+      .replace(/\basstistant\b/giu, 'Assistant')
       .replace(/\s*\([^)]*\)\s*/gu, ' ')
       .replace(/^board\s+(?=(?:president|vice|chair|secretary|treasurer|director|member)\b)/iu, '')
       .replace(/\s*[-–—,:]\s*$/u, ''),
@@ -1041,8 +1043,12 @@ function extractCardBlocks($: CheerioAPI): SectionBlock[] {
 function extractDocumentLines(
   $: CheerioAPI,
 ): { readonly text: string; readonly isHeading: boolean }[] {
-  const root =
-    $('main, [role="main"]').first().length > 0 ? $('main, [role="main"]').first() : $('body');
+  const body = $('body');
+  const mainEl = $('main, [role="main"]').first();
+  const bodyLen = normalizeText(body.text()).length;
+  const mainLen = mainEl.length > 0 ? normalizeText(mainEl.text()).length : 0;
+  // Some builders (e.g. GoDaddy) wrap only the hero banner in <main> and place board sections in <body>.
+  const root = mainEl.length > 0 && mainLen >= bodyLen * 0.5 ? mainEl : body;
   const lines: { readonly text: string; readonly isHeading: boolean }[] = [];
   const seenBlocks = new Set<object>();
 
@@ -1053,12 +1059,15 @@ function extractDocumentLines(
     }
   };
 
-  root.find('h1, h2, h3, h4, h5, h6, p, li, div').each((_, el) => {
+  root.find('h1, h2, h3, h4, h5, h6, p, li, div, cite, dt, dd').each((_, el) => {
     const node = $(el);
     const tag = el.tagName.toLowerCase();
     const isHeading = /^h[1-6]$/.test(tag);
     // For divs, only emit leaf text containers (no block children) to avoid duplication
-    if (tag === 'div' && node.find('h1, h2, h3, h4, h5, h6, p, li, table, div').length > 0) {
+    if (
+      tag === 'div' &&
+      node.find('h1, h2, h3, h4, h5, h6, p, li, table, div, cite, dt, dd').length > 0
+    ) {
       return;
     }
     if (node.closest('table').length > 0) return;
@@ -1083,15 +1092,81 @@ function extractDocumentLines(
 const INLINE_TERM_RE =
   /\b(?:terms?\s*(?:expires?|expiring|expiration|ends?|ending|to|through|thru|up)?|expires?|expiring|ending)\s*:?\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+20\d{2}|(?:0?[1-9]|1[0-2])\/(?:\d{1,2}\/)?20\d{2}|20\d{2}(?:\s*[-–—]\s*20\d{2})?)/iu;
 
+const TRAILING_MONTH_YEAR_RE =
+  /,\s*((?:January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sept|Sep|October|Oct|November|Nov|December|Dec)\.?\s+20\d{2})$/iu;
+
 const STANDALONE_TERM_RE =
   /^(?:(?:current\s+)?terms?\s*(?:expires?|expiring|expiration|ends?|ending|to|through|thru|of\s+office)?\s*:?\s*)?(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+20\d{2}|(?:0?[1-9]|1[0-2])\/(?:\d{1,2}\/)?20\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|(?:expires?|ends?|term)\s*:?\s*20\d{2})$/iu;
 
 const SECTION_HEADER_LINE_RE =
-  /^(?:(?:current\s+)?(?:board\s+of\s+directors|board\s+members|boards?\s+of\s+directors)|(?:[A-Za-z0-9'.&\s-]{2,80}\s+)?(?:metro(?:politan)?\s+)?districts?\s*(?:nos?\.?\s*)?\d+(?:\s*(?:[-–—,]|&|\band\b)\s*\d+)*(?:\s+board(?:\s+of\s+directors|\s+members)?)?|district\s+nos?\.?\s*\d+(?:\s*(?:[-–—,]|&|\band\b)\s*\d+)*:?)$/iu;
+  /^(?:(?:current\s+)?(?:board\s+of\s+directors|board\s+members|boards?\s+of\s+directors|names?\s+and\s+contact\s+information\s+of\s+board\s+members)|(?:[A-Za-z0-9'.&\s-]{2,80}\s+)?(?:metro(?:politan)?\s+)?districts?\s*(?:nos?\.?\s*)?\d+(?:\s*(?:,\s*(?:and|&)\b|[-–—,]|to|through|thru|&|\band\b)\s*\d+)*(?:\s+board(?:\s+of\s+directors|\s+members)?)?|district\s+nos?\.?\s*\d+(?:\s*(?:,\s*(?:and|&)\b|[-–—,]|to|through|thru|&|\band\b)\s*\d+)*:?)$/iu;
 
-function parseInlineMemberLine(line: string): RawCandidate | 'vacancy' | null {
+const LEADING_ROLE_SPACE_RE =
+  /^(President|Vice[\s-]?President|Chairman|Chairwoman|Chairperson|Chair|Vice[\s-]?Chair(?:man|woman|person)?|Secretary(?:\s*[/&-]\s*Treasurer)?|Assistant\s+Secretary(?:\s*[/&-]\s*Treasurer)?|Treasurer|Assistant\s+Treasurer|Director)\s+([A-Z].+)$/u;
+
+function splitNameAndRole(left: string): { readonly rawName: string; readonly rawRole: string } {
+  const cleanedLeft = normalizeText(
+    left
+      .replace(/,\s*,+/gu, ',')
+      .replace(/,\s*[-–—]+\s*$/u, '')
+      .replace(/[-–—,:|(\s]+$/u, ''),
+  );
+  let rawName = cleanedLeft;
+  let rawRole = '';
+  const commaRole = /^(.+?),\s*([^,]+)$/u.exec(cleanedLeft);
+  if (commaRole?.[1] && commaRole[2]) {
+    if (BOARD_ROLE_RE.test(commaRole[2]) && !NON_BOARD_STAFF_RE.test(commaRole[2])) {
+      rawName = normalizeText(commaRole[1]);
+      rawRole = normalizeText(commaRole[2]);
+      return { rawName, rawRole };
+    }
+    // Role before name separated by comma: "Treasurer, Michael Sheldon"
+    if (
+      BOARD_ROLE_RE.test(commaRole[1]) &&
+      !NON_BOARD_STAFF_RE.test(commaRole[1]) &&
+      parseSiteDirectorName(commaRole[2]) !== null
+    ) {
+      rawRole = normalizeText(commaRole[1]);
+      rawName = normalizeText(commaRole[2]);
+      return { rawName, rawRole };
+    }
+  }
+  const dashRole = /^(.+?)(?:\s+[-–—|]\s+|\s*[-–—]\s+|\s+[-–—]\s*)(.+)$/u.exec(cleanedLeft);
+  if (dashRole?.[1] && dashRole[2] && BOARD_ROLE_RE.test(dashRole[2])) {
+    rawName = normalizeText(dashRole[1]);
+    rawRole = normalizeText(dashRole[2]);
+    return { rawName, rawRole };
+  }
+  // Role before name: "President: Jane Doe" or "President - Jane Doe"
+  const roleFirst = /^([A-Za-z /-]{3,40})\s*[:\-–—]\s*(.+)$/u.exec(cleanedLeft);
+  if (roleFirst?.[1] && roleFirst[2] && BOARD_ROLE_RE.test(roleFirst[1])) {
+    rawRole = normalizeText(roleFirst[1]);
+    rawName = normalizeText(roleFirst[2]);
+    return { rawName, rawRole };
+  }
+  return { rawName, rawRole };
+}
+
+function parseInlineMemberLine(
+  line: string,
+  inBoardSection = false,
+): RawCandidate | 'vacancy' | null {
   const scrubbed = scrubContactText(line);
   if (scrubbed.length < 6 || scrubbed.length > 220) return null;
+
+  // Transparency-notice inline label: "Name: Donna Jones , Board Chair"
+  if (inBoardSection) {
+    const labeledName = /^Name:\s*(.+)$/iu.exec(scrubbed);
+    if (labeledName?.[1]) {
+      const rest = normalizeText(labeledName[1].replace(/\s+,/gu, ','));
+      if (VACANCY_RE.test(rest)) return 'vacancy';
+      const { rawName, rawRole } = splitNameAndRole(rest);
+      if (parseSiteDirectorName(rawName) !== null) {
+        return { rawName, rawRole, rawTerm: '' };
+      }
+      return null;
+    }
+  }
 
   const termMatch = INLINE_TERM_RE.exec(scrubbed);
   if (termMatch !== null) {
@@ -1100,38 +1175,32 @@ function parseInlineMemberLine(line: string): RawCandidate | 'vacancy' | null {
       scrubbed
         .slice(0, termMatch.index)
         .replace(/\b(?:appointed|elected)\s+(?:[A-Za-z]+\s+)?20\d{2}\b.*$/iu, '')
-        .replace(/\b[24][\s-]?year\s+term\b.*$/iu, '')
-        .replace(/\b\d+\s+term\b.*$/iu, '')
-        .replace(/[-–—,:|]+\s*$/u, ''),
+        .replace(/\b[24][\s-]?year\s*(?:term)?\s*$/iu, '')
+        .replace(/\b\d+\s+(?:term\s*)?$/iu, '')
+        .replace(/,\s*[-–—]+\s*$/u, '')
+        .replace(/[-–—,:|(\s]+$/u, ''),
     );
     if (VACANCY_RE.test(left) || /^(?:vacan\w*|vancan\w*|open\s+seat)\b/iu.test(left)) {
       return 'vacancy';
     }
-    // Split optional trailing role after comma or dash: "Chad Ellington, President"
-    let rawName = left;
-    let rawRole = '';
-    const commaRole = /^(.+?),\s*([^,]+)$/u.exec(left);
-    if (commaRole?.[1] && commaRole[2] && BOARD_ROLE_RE.test(commaRole[2])) {
-      rawName = normalizeText(commaRole[1]);
-      rawRole = normalizeText(commaRole[2]);
-    } else {
-      const dashRole = /^(.+?)\s+[-–—|]\s+(.+)$/u.exec(left);
-      if (dashRole?.[1] && dashRole[2] && BOARD_ROLE_RE.test(dashRole[2])) {
-        rawName = normalizeText(dashRole[1]);
-        rawRole = normalizeText(dashRole[2]);
-      } else {
-        // Role before name: "President: Jane Doe" or "President - Jane Doe"
-        const roleFirst = /^([A-Za-z /-]{3,40})\s*[:\-–—]\s*(.+)$/u.exec(left);
-        if (roleFirst?.[1] && roleFirst[2] && BOARD_ROLE_RE.test(roleFirst[1])) {
-          rawRole = normalizeText(roleFirst[1]);
-          rawName = normalizeText(roleFirst[2]);
-        }
-      }
-    }
+    const { rawName, rawRole } = splitNameAndRole(left);
     if (parseSiteDirectorName(rawName) !== null) {
       return { rawName, rawRole, rawTerm };
     }
     return null;
+  }
+
+  // Board-section shorthand: "Matthew Hopper, May 2029" or "Treasurer, Michael Sheldon, May 2027"
+  if (inBoardSection) {
+    const trailingTerm = TRAILING_MONTH_YEAR_RE.exec(scrubbed);
+    if (trailingTerm?.[1]) {
+      const left = normalizeText(scrubbed.slice(0, trailingTerm.index));
+      if (VACANCY_RE.test(left)) return 'vacancy';
+      const { rawName, rawRole } = splitNameAndRole(left);
+      if (parseSiteDirectorName(rawName) !== null) {
+        return { rawName, rawRole, rawTerm: trailingTerm[1] };
+      }
+    }
   }
 
   // Inline Name + Role (without term), e.g., "Jane Doe, President" or "President: Jane Doe"
@@ -1150,7 +1219,7 @@ function parseInlineMemberLine(line: string): RawCandidate | 'vacancy' | null {
     };
   }
 
-  const dashPair = /^(.+?)\s+[-–—:|]\s+(.{3,60})$/u.exec(scrubbed);
+  const dashPair = /^(.+?)(?:\s+[-–—:|]\s+|\s*[-–—:]\s+|\s+[-–—]\s*)(.{3,60})$/u.exec(scrubbed);
   if (dashPair?.[1] && dashPair[2]) {
     if (
       BOARD_ROLE_RE.test(dashPair[2]) &&
@@ -1171,6 +1240,23 @@ function parseInlineMemberLine(line: string): RawCandidate | 'vacancy' | null {
       return {
         rawName: normalizeText(dashPair[2]),
         rawRole: normalizeText(dashPair[1]),
+        rawTerm: '',
+      };
+    }
+  }
+
+  // Space-separated "President Dan Nielson" / "Chairman Hecky Heckendorf" inside board section
+  if (inBoardSection) {
+    const spaceRole = LEADING_ROLE_SPACE_RE.exec(scrubbed);
+    if (
+      spaceRole?.[1] &&
+      spaceRole[2] &&
+      !NON_BOARD_STAFF_RE.test(spaceRole[1]) &&
+      parseSiteDirectorName(spaceRole[2]) !== null
+    ) {
+      return {
+        rawName: normalizeText(spaceRole[2]),
+        rawRole: normalizeText(spaceRole[1]),
         rawTerm: '',
       };
     }
@@ -1232,7 +1318,7 @@ function extractLineBlocks($: CheerioAPI): SectionBlock[] {
     if (inExcluded) continue;
 
     // 1. Try single-line entry (GoDaddy / Streamline freeform / cospecialdistricts / 4milefire)
-    const inline = parseInlineMemberLine(text);
+    const inline = parseInlineMemberLine(text, sawBoardHeader);
     if (inline === 'vacancy') {
       currentVacancies += 1;
       continue;
@@ -1331,6 +1417,7 @@ function finalizeCandidates(
   layout: SiteBoardEvidence['layout'],
 ): CoSiteParseResult {
   const members: SiteBoardMember[] = [];
+  const memberByKey = new Map<string, number>();
   const seenKeys = new Set<string>();
   let droppedExpired = 0;
   let totalValidBeforeExpiry = 0;
@@ -1346,11 +1433,31 @@ function finalizeCandidates(
     if (parsedName === null) continue;
     const dedupe =
       nameKey(parsedName.first ?? '', parsedName.last ?? '') || parsedName.full.toLowerCase();
+
+    const term = parseCoTermEnd(item.rawTerm, day);
+    const existingIdx = memberByKey.get(dedupe);
+    if (existingIdx !== undefined) {
+      // Collapse identical repeated evidence; quarantine conflicting non-null term end dates.
+      const existing = members[existingIdx];
+      if (existing !== undefined && !term.expired && term.termEnd !== null) {
+        if (existing.termEnd !== null && existing.termEnd !== term.termEnd) {
+          return { kind: 'conflict' };
+        }
+        if (existing.termEnd === null) {
+          members[existingIdx] = {
+            ...existing,
+            termEnd: term.termEnd,
+            termLabel: term.termLabel,
+          };
+        }
+      }
+      continue;
+    }
+
     if (seenKeys.has(dedupe)) continue;
     seenKeys.add(dedupe);
     totalValidBeforeExpiry += 1;
 
-    const term = parseCoTermEnd(item.rawTerm, day);
     if (term.expired) {
       droppedExpired += 1;
       continue;
@@ -1367,6 +1474,7 @@ function finalizeCandidates(
     };
     const checked = SiteBoardMember.safeParse(candidate);
     if (!checked.success) continue;
+    memberByKey.set(dedupe, members.length);
     members.push(checked.data);
   }
 
@@ -1450,7 +1558,14 @@ export function parseCoDistrictSitePage(
       maxSeats,
       'table',
     );
-    if (res.kind === 'ok' || res.kind === 'capacity' || res.kind === 'expired') return res;
+    if (
+      res.kind === 'ok' ||
+      res.kind === 'capacity' ||
+      res.kind === 'conflict' ||
+      res.kind === 'expired'
+    ) {
+      return res;
+    }
   }
 
   // Layout B: Streamline / CMS profile cards
@@ -1465,7 +1580,14 @@ export function parseCoDistrictSitePage(
       maxSeats,
       'cards',
     );
-    if (res.kind === 'ok' || res.kind === 'capacity' || res.kind === 'expired') return res;
+    if (
+      res.kind === 'ok' ||
+      res.kind === 'capacity' ||
+      res.kind === 'conflict' ||
+      res.kind === 'expired'
+    ) {
+      return res;
+    }
   }
 
   // Layout C: GoDaddy / freeform / Wix / Squarespace line-based blocks
@@ -1480,7 +1602,14 @@ export function parseCoDistrictSitePage(
       maxSeats,
       'lines',
     );
-    if (res.kind === 'ok' || res.kind === 'capacity' || res.kind === 'expired') return res;
+    if (
+      res.kind === 'ok' ||
+      res.kind === 'capacity' ||
+      res.kind === 'conflict' ||
+      res.kind === 'expired'
+    ) {
+      return res;
+    }
   }
 
   // Layout D: Generic governing-body parser fallback (members.ts) for single-district pages
@@ -1495,11 +1624,81 @@ export function parseCoDistrictSitePage(
         rawSeat: m.seat,
       }));
       const res = finalizeCandidates(candidates, 0, entry, pageIdentity, day, maxSeats, 'members');
-      if (res.kind === 'ok' || res.kind === 'capacity' || res.kind === 'expired') return res;
+      if (
+        res.kind === 'ok' ||
+        res.kind === 'capacity' ||
+        res.kind === 'conflict' ||
+        res.kind === 'expired'
+      ) {
+        return res;
+      }
     }
   }
 
   return { kind: 'empty' };
+}
+
+const BOARD_LINK_EXCLUDE_RE =
+  /\b(?:pension|cancel(?:led|ed)?|election|agenda|minutes|budget|audit|shift|career|jobs?|contact|pay|bill|map|news|calendar|archive)\b/iu;
+
+const BOARD_LINK_RANKS: readonly { readonly re: RegExp; readonly score: number }[] = [
+  { re: /\b(?:board[\s-]*members?|board[\s-]*of[\s-]*directors?|directors?)\b/iu, score: 100 },
+  {
+    re: /\b(?:board[\s-]*overview|meet[\s-]*(?:the[\s-]*)?board|staff[\s&/-]*board)\b/iu,
+    score: 85,
+  },
+  { re: /\b(?:governance|transparency)\b/iu, score: 65 },
+  { re: /\b(?:personnel|leadership|about[\s-]*us)\b/iu, score: 40 },
+];
+
+/**
+ * Discovers ranked same-origin board/governance/transparency/personnel links from a district's
+ * front or overview page for bounded one-hop traversal. Excludes documents (PDF/DOC), off-site
+ * hosts, self-links, and pension/election/minutes/shift pages.
+ */
+export function discoverBoardLinks(html: string, baseUrl: string, limit = 3): readonly string[] {
+  let base: URL;
+  try {
+    base = new URL(baseUrl);
+  } catch {
+    return [];
+  }
+  const normalizedBase = `${base.origin}${base.pathname.replace(/\/+$/u, '') || '/'}`;
+  const $ = load(html);
+  const scored = new Map<string, number>();
+
+  $('a[href]').each((_, el) => {
+    const href = ($(el).attr('href') ?? '').trim();
+    if (href === '' || href.startsWith('#') || /^(?:mailto|tel|javascript):/iu.test(href)) return;
+    let target: URL;
+    try {
+      target = new URL(href, base);
+    } catch {
+      return;
+    }
+    if (target.protocol !== 'https:' || target.origin !== base.origin) return;
+    if (/\.(?:pdf|docx?|xlsx?|pptx?|zip|jpg|jpeg|png|gif|svg)$/iu.test(target.pathname)) return;
+    target.hash = '';
+    const norm = `${target.origin}${target.pathname.replace(/\/+$/u, '') || '/'}${target.search}`;
+    if (norm === normalizedBase) return;
+
+    const label = normalizeText($(el).text());
+    const combined = `${label} ${target.pathname.replace(/[-_/]+/gu, ' ')}`;
+    if (BOARD_LINK_EXCLUDE_RE.test(combined)) return;
+
+    let best = 0;
+    for (const rule of BOARD_LINK_RANKS) {
+      if (rule.re.test(combined) && rule.score > best) best = rule.score;
+    }
+    if (best === 0) return;
+    const prev = scored.get(norm) ?? 0;
+    if (best > prev) scored.set(norm, best);
+  });
+
+  return [...scored.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([url]) => url);
 }
 
 /** Builds a clean, contact-free evidence quote for one director. */
@@ -1552,5 +1751,10 @@ export async function readCoDistrictSitePage(
   if (r.kind !== 'streamed' || r.status !== 200 || r.aborted) {
     return { kind: 'stop' };
   }
-  return { kind: 'ok', html: Buffer.concat(chunks).toString('utf8'), finalUrl: r.finalUrl };
+  const html = Buffer.concat(chunks).toString('utf8');
+  // A zero-byte or blank HTTP 200 is treated as a transient failure so prior rows stay intact.
+  if (html.trim().length === 0) {
+    return { kind: 'stop' };
+  }
+  return { kind: 'ok', html, finalUrl: r.finalUrl };
 }

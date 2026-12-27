@@ -524,6 +524,30 @@ export function siteUrl(raw: string): string | null {
   return parseSafeUrl(https, SOURCE_URL_MAX)?.url ?? null;
 }
 
+/**
+ * Repairs known broken Colorado special-district URL patterns in DOLA `lginfo.csv`:
+ * - `www.<sub...>.specialdistrict.org` fails TLS certificate verification; drop `www.`.
+ * - Retired management portal host `ccgcolorado.com` dropped its district pages; return null.
+ */
+export function repairCoDistrictSiteUrl(raw: string): string | null {
+  const url = siteUrl(raw);
+  if (url === null) return null;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'ccgcolorado.com' || host.endsWith('.ccgcolorado.com')) {
+      return null;
+    }
+    if (/^www\.[^.]+\.specialdistrict\.org$/iu.test(host)) {
+      parsed.hostname = host.slice(4);
+      return parseSafeUrl(parsed.toString(), SOURCE_URL_MAX)?.url ?? null;
+    }
+  } catch {
+    return null;
+  }
+  return url;
+}
+
 const SUFFIX_TAIL = /,?\s+(jr|sr|ii|iii|iv|v|vi)\.?$/i;
 const NOT_A_NAME = /[0-9@]/;
 const VACANT = /^(vacant|vacancy)\b/i;
@@ -1081,7 +1105,7 @@ export function dolaDistricts(input: {
       continue;
     }
     bump(counts, 'districts');
-    const website = siteUrl(government.url);
+    const website = repairCoDistrictSiteUrl(government.url);
     const own = [...new Set(input.counties.get(government.lgId) ?? [])].sort();
     const statewide = own.length === COLORADO_COUNTY_COUNT;
     const district = SdDistrictSchema.safeParse({
