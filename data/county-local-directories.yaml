@@ -2708,3 +2708,1359 @@
   column_split: false
   name_order: first_last
   notes: Wyoming County 2026 Roster PDF covering towns and villages; skips appointed assessors and registrars and strips address columns.
+
+- directory: ny-monroe-local-directory
+  state: NY
+  county: Monroe
+  county_geoid: '36055'
+  publisher: Monroe County Board of Elections
+  landing_url: https://www.monroecounty.gov/files/boe/Elected%20Officials/Political%20Handbooks/Political%20Handbook%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.monroecounty.gov/files/boe/Elected%20Officials/Political%20Handbooks/Political%20Handbook%202026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    village: '04-06'
+    school_district: '06-30'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+    - offices and office holders
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02-09'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+    - school_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Monroe County Political Handbook PDF covering villages, Rochester city, and school boards alongside towns (behind fallback guard so primary town roster stays authoritative).
+
+- directory: ny-niagara-local-directory
+  state: NY
+  county: Niagara
+  county_geoid: '36063'
+  publisher: Niagara County Board of Elections
+  landing_url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2026/11/20261106132902-elected-officials-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2026/11/20261106132902-elected-officials-2026.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-06'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Niagara County Board of Elections 2026 elected officials PDF covering towns, cities, and villages.
+
+- directory: ny-tioga-local-directory
+  state: NY
+  county: Tioga
+  county_geoid: '36107'
+  publisher: Tioga County Board of Elections
+  landing_url: https://www.tiogacountyny.gov/media/lj4fruel/2026-elected-officials_updated-02-02-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.tiogacountyny.gov/media/lj4fruel/2026-elected-officials_updated-02-02-2026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    town: '12-31'
+    village: '04-06'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - supreme court
+    - county judge
+    - family court
+    - surrogate
+    - planning board
+    - zoning
+    - appointed
+    - assessor
+    - registrar
+    - deputy
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02-02'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Tioga County Board of Elections February 2026 elected officials PDF covering towns and villages.
+
+- directory: ca-ventura-local-directory
+  state: CA
+  county: Ventura
+  county_geoid: '06111'
+  publisher: Ventura County Clerk-Recorder & Registrar of Voters
+  landing_url: https://clerkrecorder.venturacounty.gov/wp-content/uploads/2026/12/oimr011_incumbentlistbyofficeid_12-09-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://clerkrecorder.venturacounty.gov/wp-content/uploads/2026/12/oimr011_incumbentlistbyofficeid_12-09-2026.pdf
+    pick: direct
+  format: pdf
+  shape: voter_report
+  voter_report_kind: ca_oimr011
+  term_date_order: after_name
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - governor
+    - superior court
+    - court of appeal
+    - appeal justice
+    - judge
+    - justice
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - mac
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-12-09'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Ventura County OIMR011 incumbent list by office ID report; drops voter ID, address, and phone columns at read time, excludes state/judicial/MAC offices, and filters December 2026 expired terms.
+
+- directory: or-umatilla-local-directory
+  state: OR
+  county: Umatilla
+  county_geoid: '41059'
+  publisher: Umatilla County Elections
+  landing_url: https://www.co.umatilla.or.us/fileadmin/user_upload/Elections/Board_Member_Report_-_5-28-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.umatilla.or.us/fileadmin/user_upload/Elections/Board_Member_Report_-_5-28-2026.pdf
+    pick: direct
+  format: pdf
+  shape: voter_report
+  voter_report_kind: or_dp012a
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - justice
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-05-28'
+  last_election_date: '2025-05-20'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: last_first
+  notes: Umatilla County OCVR DP-012(A) Board Member Report; drops voter ID, home address, and phone columns strictly at read time and maps printed dates to termStart (never termEnd).
+
+- directory: wa-clallam-local-directory
+  state: WA
+  county: Clallam
+  county_geoid: '53009'
+  publisher: Clallam County Auditor
+  landing_url: https://clallamcountywa.gov/DocumentCenter/View/15418/List-of-elected-officials?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://clallamcountywa.gov/DocumentCenter/View/15418/List-of-elected-officials?bidId=
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - state senate
+    - superior court
+    - district court
+    - judge
+    - precinct committee
+    - pco
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-19'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Clallam County Auditor list of elected officials covering cities, school districts, and fire, hospital, water, and port districts.
+
+- directory: wa-cowlitz-local-directory
+  state: WA
+  county: Cowlitz
+  county_geoid: '53015'
+  publisher: Cowlitz County Elections
+  landing_url: https://www.co.cowlitz.wa.us/DocumentCenter/View/39742/Elected_Officials-102026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.cowlitz.wa.us/DocumentCenter/View/39742/Elected_Officials-102026
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - state senate
+    - superior court
+    - district court
+    - judge
+    - precinct committee
+    - pco
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-10-20'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cowlitz County Elections elected officials PDF; parses term ends printed above, beside, or after each holder and strips home address lines.
+
+- directory: wa-pend-oreille-local-directory
+  state: WA
+  county: Pend Oreille
+  county_geoid: '53051'
+  publisher: Pend Oreille County Auditor
+  landing_url: https://www.pendoreille.gov/media/32211
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.pendoreille.gov/media/32211
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - state senate
+    - superior court
+    - district court
+    - judge
+    - precinct committee
+    - pco
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-02-26'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Pend Oreille County Auditor elected officials PDF covering towns, cities, schools, fire, cemetery, hospital, port, and water districts.
+
+- directory: wa-san-juan-local-directory
+  state: WA
+  county: San Juan
+  county_geoid: '53055'
+  publisher: San Juan County Elections
+  landing_url: https://www.sanjuancountywa.gov/1223/Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sanjuancountywa.gov/1223/Elected-Officials
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: before_name
+  term_end_day:
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - state senate
+    - superior court
+    - district court
+    - judge
+    - precinct committee
+    - pco
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2025-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: San Juan County Elections HTML directory printing next-election dates above each office heading.
+
+- directory: wa-skagit-local-directory
+  state: WA
+  county: Skagit
+  county_geoid: '53057'
+  publisher: Skagit County Auditor
+  landing_url: https://www.skagitcountywa.gov/media/kwmfrwok/2026-11-20-skagit-county-elected-officials-list.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.skagitcountywa.gov/media/kwmfrwok/2026-11-20-skagit-county-elected-officials-list.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - state senate
+    - superior court
+    - district court
+    - judge
+    - precinct committee
+    - pco
+    - planning commission
+    - zoning
+    - advisory
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-20'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Skagit County Auditor elected officials PDF covering cities, towns, schools, fire, water, hospital, cemetery, and port districts; refuses hospital street addresses as body headings.
+
+- directory: wa-skagit-dike-drainage-directory
+  state: WA
+  county: Skagit
+  county_geoid: '53057'
+  publisher: Skagit County Auditor
+  landing_url: https://www.skagitcountywa.gov/media/mn2hhx0f/ddielectedofficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.skagitcountywa.gov/media/mn2hhx0f/ddielectedofficials.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - appointed
+    - secretary
+    - engineer
+    - attorney
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Skagit County dike and drainage district elected commissioners PDF (57 commissioners across 19 districts not present in state result files).
+
+- directory: tx-atascosa-local-directory
+  state: TX
+  county: Atascosa
+  county_geoid: '48013'
+  publisher: Atascosa County Elections
+  landing_url: https://co.atascosa.tx.us/wp-content/uploads/2026/01/ENTITY-CONTACT-LIST.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.atascosa.tx.us/wp-content/uploads/2026/01/ENTITY-CONTACT-LIST.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - judge
+    - justice of the peace
+    - constable
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Atascosa County entity contact list PDF covering cities, school districts, and fire and hospital boards behind fallback protection.
+
+- directory: tx-brazoria-local-directory
+  state: TX
+  county: Brazoria
+  county_geoid: '48039'
+  publisher: Brazoria County Tax Assessor-Collector
+  landing_url: https://www.brazoriacountytx.gov/Documents/Departments/Tax%20Office/Property%20Taxes/Brazoria%20County%20Taxing%20Entity%20Contact%20Information.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.brazoriacountytx.gov/Documents/Departments/Tax%20Office/Property%20Taxes/Brazoria%20County%20Taxing%20Entity%20Contact%20Information.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: last_first
+  notes: Brazoria County taxing entity governing body PDF (last-name-first rows) covering MUDs, hospital, emergency services, school, and municipal boards behind fallback protection.
+
+- directory: tx-dewitt-local-directory
+  state: TX
+  county: DeWitt
+  county_geoid: '48123'
+  publisher: DeWitt County Tax Assessor-Collector
+  landing_url: https://www.co.dewitt.tx.us/page/sb2worksheets
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.dewitt.tx.us/page/sb2worksheets
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: DeWitt County Tax Code 26.16 governing body HTML page covering cities, towns, school districts, hospital, and water boards behind fallback protection.
+
+- directory: tx-ellis-local-directory
+  state: TX
+  county: Ellis
+  county_geoid: '48139'
+  publisher: Ellis County Elections
+  landing_url: https://www.elliscountytx.gov/DocumentCenter/View/6870/Elected_Officials_List?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.elliscountytx.gov/DocumentCenter/View/6870/Elected_Officials_List?bidId=
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '05-31'
+    school_district: '05-31'
+    special_district: '05-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - judge
+    - justice of the peace
+    - constable
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-06-15'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Ellis County Elections elected officials PDF printing bare term years resolved to May turnover dates by body kind behind fallback protection.
+
+- directory: tx-hood-local-directory
+  state: TX
+  county: Hood
+  county_geoid: '48221'
+  publisher: Hood County Elections
+  landing_url: https://hoodcountytx.documents-on-demand.com/Document/44445839-4b00-f111-a486-000c29a59557/Hood%20County%20Elected%20Officials%20-%20Updated%202.2.2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://hoodcountytx.documents-on-demand.com/Document/44445839-4b00-f111-a486-000c29a59557/Hood%20County%20Elected%20Officials%20-%20Updated%202.2.2026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '05-31'
+    school_district: '05-31'
+    special_district: '05-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - judge
+    - justice of the peace
+    - constable
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-02-02'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Hood County Elections February 2026 elected officials PDF covering cities, school districts, and water districts behind fallback protection.
+
+- directory: tx-palo-pinto-local-directory
+  state: TX
+  county: Palo Pinto
+  county_geoid: '48363'
+  publisher: Palo Pinto County Tax Assessor-Collector
+  landing_url: https://www.co.palo-pinto.tx.us/upload/page/0052/GOV_BODY_EMAILS_v3_1_UA.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.palo-pinto.tx.us/upload/page/0052/GOV_BODY_EMAILS_v3_1_UA.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-05'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Palo Pinto County governing bodies PDF covering cities, school districts, hospital, water, and fire districts behind fallback protection; strips email columns.
+
+- directory: az-cochise-local-directory
+  state: AZ
+  county: Cochise
+  county_geoid: '04003'
+  publisher: Cochise County Elections
+  landing_url: https://www.cochise.az.gov/DocumentCenter/View/108/Special-District-Governing-Board--List-of-Special-Districts-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cochise.az.gov/DocumentCenter/View/108/Special-District-Governing-Board--List-of-Special-Districts-PDF
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cochise County special district governing boards PDF covering fire, water, hospital, and school districts.
+
+- directory: ga-upson-local-directory
+  state: GA
+  county: Upson
+  county_geoid: '13293'
+  publisher: Upson County Elections
+  landing_url: https://www.upsoncountyga.org/416/Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.upsoncountyga.org/416/Elected-Officials
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - superior court
+    - probate court
+    - magistrate
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Upson County Elections HTML elected officials directory covering municipal mayors and councils.
+
+- directory: ga-whitfield-local-directory
+  state: GA
+  county: Whitfield
+  county_geoid: '13313'
+  publisher: Whitfield County Board of Elections
+  landing_url: https://cms1files.revize.com/whitfield/ELECTED%20OFFICIALS%20YEAR%20OF%20ELECTION.pdf?t=202612111645250
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms1files.revize.com/whitfield/ELECTED%20OFFICIALS%20YEAR%20OF%20ELECTION.pdf?t=202612111645250
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - superior court
+    - probate court
+    - magistrate
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Whitfield County Board of Elections elected officials PDF covering cities, towns, and school boards.
+
+- directory: id-teton-local-directory
+  state: ID
+  county: Teton
+  county_geoid: '16081'
+  publisher: Teton County Elections
+  landing_url: https://tetoncountyidaho.gov/documents/Department/Elections/1.31.2026%20Elected%20Officials%20Master%20List.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://tetoncountyidaho.gov/documents/Department/Elections/1.31.2026%20Elected%20Officials%20Master%20List.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - district court
+    - magistrate
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-01-31'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Teton County Idaho January 2026 Elected Officials Master List PDF covering cities, school board, cemetery, library, and fire districts.
+
+- directory: mt-lake-local-directory
+  state: MT
+  county: Lake
+  county_geoid: '30047'
+  publisher: Lake County Election Office
+  landing_url: https://www.lakemt.gov/DocumentCenter/View/5082/Lake-County-Elected-Officials-and-Boards-12_2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lakemt.gov/DocumentCenter/View/5082/Lake-County-Elected-Officials-and-Boards-12_2026
+    pick: direct
+  format: pdf
+  shape: inline
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    school_district: '05-31'
+    special_district: '05-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - district court
+    - justice of the peace
+    - judge
+    - planning board
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-12-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Lake County Montana December 2026 two-column elected officials and boards PDF covering school, rural fire, library, and city boards.
+
+- directory: mt-lincoln-local-directory
+  state: MT
+  county: Lincoln
+  county_geoid: '30053'
+  publisher: Lincoln County Clerk and Recorder
+  landing_url: https://lincolncountymt.us/clerk-and-recorder-home/boards-and-committees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lincolncountymt.us/clerk-and-recorder-home/boards-and-committees/
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    school_district: '05-31'
+    special_district: '05-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - district court
+    - judge
+    - planning board
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Lincoln County Montana HTML boards directory covering fire, cemetery, water, library, and municipal boards with terms through 2031.
+
+- directory: or-yamhill-local-directory
+  state: OR
+  county: Yamhill
+  county_geoid: '41071'
+  publisher: Yamhill County Clerk
+  landing_url: https://www.yamhillcounty.gov/DocumentCenter/View/18169/PositionHolders-2025
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.yamhillcounty.gov/DocumentCenter/View/18169/PositionHolders-2025
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    school_district: '06-30'
+    special_district: '06-30'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - circuit court
+    - judge
+    - precinct committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2025'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Yamhill County Clerk Position Holders PDF covering cities, school districts, fire, and water boards; filters 2026 expiring terms per row.
+
+- directory: sc-cherokee-local-directory
+  state: SC
+  county: Cherokee
+  county_geoid: '45021'
+  publisher: Cherokee County Voter Registration & Elections
+  landing_url: https://cherokeecountysc.gov/wp-content/uploads/2026/12/Elected-Officials-2026-Election-Terms.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cherokeecountysc.gov/wp-content/uploads/2026/12/Elected-Officials-2026-Election-Terms.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - circuit court
+    - probate
+    - magistrate
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-12'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Cherokee County December 2026 Elected Officials and Election Terms PDF covering cities, towns, school, and special district boards.
+
+- directory: sc-georgetown-local-directory
+  state: SC
+  county: Georgetown
+  county_geoid: '45043'
+  publisher: Georgetown County
+  landing_url: https://www.gtcountysc.gov/413/Find-Your-Representatives
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.gtcountysc.gov/413/Find-Your-Representatives
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - circuit court
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+    - school_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Georgetown County Find Your Representatives HTML page covering town councils and school board representatives.
+
+- directory: va-accomack-town-directory
+  state: VA
+  county: Accomack
+  county_geoid: '51001'
+  publisher: Accomack County
+  landing_url: https://www.accomack.gov/548/Mayors-Town-Council-Members
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.accomack.gov/548/Mayors-Town-Council-Members
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    town: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Accomack County Mayors and Town Council Members HTML directory covering 14 incorporated towns; filters expired 2026 town terms per row.
+
+- directory: va-accomack-local-directory
+  state: VA
+  county: Accomack
+  county_geoid: '51001'
+  publisher: Accomack County
+  landing_url: https://www.accomack.gov/544/Local-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.accomack.gov/544/Local-Officials
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - general assembly
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Accomack County Local Officials HTML directory covering soil and water conservation district directors.
+
+- directory: wy-uinta-local-directory
+  state: WY
+  county: Uinta
+  county_geoid: '56041'
+  publisher: Uinta County Clerk
+  landing_url: https://www.uintacountywy.gov/532/Boards-Elected-by-Special-District
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.uintacountywy.gov/532/Boards-Elected-by-Special-District
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Uinta County Clerk Boards Elected by Special District HTML page covering water, cemetery, and fire district boards.
+
+- directory: wy-weston-local-directory
+  state: WY
+  county: Weston
+  county_geoid: '56045'
+  publisher: Weston County Clerk
+  landing_url: https://www.westongov.com/special-districts/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.westongov.com/special-districts/
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: none
+  term_end_day: null
+  skip_words:
+    - federal
+    - state
+    - congress
+    - legislature
+    - judge
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Weston County Clerk Special Districts HTML page covering special district elected officers; strips office PO boxes and phone numbers.

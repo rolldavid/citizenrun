@@ -65303,3 +65303,603 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, skips appointed assessors and registrars, and strips all address and contact columns.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-monroe-local-directory
+  kind: crawl_host
+  name: 'Monroe County Political Handbook'
+  publisher: 'Monroe County Board of Elections'
+  url: https://www.monroecounty.gov/files/boe/Elected%20Officials/Political%20Handbooks/Political%20Handbook%202026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections Political Handbook PDF of village, city, town, and school elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Monroe County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36055'
+  hosts: [www.monroecounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory behind fallback guard.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-niagara-local-directory
+  kind: crawl_host
+  name: 'Niagara County Elected Officials Directory'
+  publisher: 'Niagara County Board of Elections'
+  url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2026/11/20261106132902-elected-officials-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town, city, and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Niagara County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36063'
+  hosts: [bunny-wp-pullzone-5gvysryqkd.b-cdn.net]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-tioga-local-directory
+  kind: crawl_host
+  name: 'Tioga County Elected Officials Directory'
+  publisher: 'Tioga County Board of Elections'
+  url: https://www.tiogacountyny.gov/media/lj4fruel/2026-elected-officials_updated-02-02-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official New York county board of elections directory PDF of sitting town and village elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Tioga County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  county_geoid: '36107'
+  hosts: [www.tiogacountyny.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory and strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-ventura-local-directory
+  kind: crawl_host
+  name: 'Ventura County Incumbent List by Office ID (OIMR011)'
+  publisher: 'Ventura County Clerk-Recorder & Registrar of Voters'
+  url: https://clerkrecorder.venturacounty.gov/wp-content/uploads/2026/12/oimr011_incumbentlistbyofficeid_12-09-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official California county voter-system incumbent report PDF (OIMR011) of local city, school, and special district officeholders; public record facts only.'
+  licence_spdx: null
+  attribution: 'Ventura County Clerk-Recorder & Registrar of Voters'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CA
+  county_geoid: '06111'
+  hosts: [clerkrecorder.venturacounty.gov]
+  fetch_class: adapter
+  notes: 'Voter-system report reader (OIMR011); drops voter ID, residence/mailing address, and phone columns strictly at read time, excludes state/judicial/MAC offices, and filters expired December 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-umatilla-local-directory
+  kind: crawl_host
+  name: 'Umatilla County Board Member Report (DP-012(A))'
+  publisher: 'Umatilla County Elections'
+  url: https://www.co.umatilla.or.us/fileadmin/user_upload/Elections/Board_Member_Report_-_5-28-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Oregon county OCVR DP-012(A) board member report PDF of city, school, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Umatilla County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: OR
+  county_geoid: '41059'
+  hosts: [www.co.umatilla.or.us]
+  fetch_class: adapter
+  notes: 'Voter-system report reader (DP-012(A)); drops voter ID, home address, and phone columns strictly at read time and maps printed dates to termStart (never termEnd).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-clallam-local-directory
+  kind: crawl_host
+  name: 'Clallam County List of Elected Officials'
+  publisher: 'Clallam County Auditor'
+  url: https://clallamcountywa.gov/DocumentCenter/View/15418/List-of-elected-officials?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county auditor PDF of sitting city, school, fire, hospital, water, and port district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Clallam County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53009'
+  hosts: [clallamcountywa.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory behind fallback guard.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-cowlitz-local-directory
+  kind: crawl_host
+  name: 'Cowlitz County Elected Officials Directory'
+  publisher: 'Cowlitz County Elections'
+  url: https://www.co.cowlitz.wa.us/DocumentCenter/View/39742/Elected_Officials-102026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county elections PDF of sitting municipal, school, fire, cemetery, water, and special district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cowlitz County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53015'
+  hosts: [www.co.cowlitz.wa.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory and drops home addresses.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-pend-oreille-local-directory
+  kind: crawl_host
+  name: 'Pend Oreille County Elected Officials Directory'
+  publisher: 'Pend Oreille County Auditor'
+  url: https://www.pendoreille.gov/media/32211
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county auditor PDF of sitting town, city, school, cemetery, fire, hospital, port, and water district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Pend Oreille County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53051'
+  hosts: [www.pendoreille.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory behind fallback guard.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-san-juan-local-directory
+  kind: crawl_host
+  name: 'San Juan County Elected Officials'
+  publisher: 'San Juan County Elections'
+  url: https://www.sanjuancountywa.gov/1223/Elected-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county elections HTML directory of sitting town, school, fire, water, hospital, cemetery, and port officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'San Juan County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53055'
+  hosts: [www.sanjuancountywa.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, handles next-election dates printed above office headings.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-skagit-local-directory
+  kind: crawl_host
+  name: 'Skagit County Elected Officials List'
+  publisher: 'Skagit County Auditor'
+  url: https://www.skagitcountywa.gov/media/kwmfrwok/2026-11-20-skagit-county-elected-officials-list.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county auditor PDF of sitting city, town, school, fire, water, hospital, cemetery, and port district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Skagit County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53057'
+  hosts: [www.skagitcountywa.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory and drops home addresses.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-skagit-dike-drainage-directory
+  kind: crawl_host
+  name: 'Skagit County Dike and Drainage District Elected Officials'
+  publisher: 'Skagit County Auditor'
+  url: https://www.skagitcountywa.gov/media/mn2hhx0f/ddielectedofficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Washington county auditor PDF of elected dike and drainage district commissioners across 19 Skagit County districts; public record facts only.'
+  licence_spdx: null
+  attribution: 'Skagit County Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WA
+  county_geoid: '53057'
+  hosts: [www.skagitcountywa.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader for Skagit dike and drainage district commissioners; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-atascosa-local-directory
+  kind: crawl_host
+  name: 'Atascosa County Entity Contact List'
+  publisher: 'Atascosa County Elections'
+  url: https://co.atascosa.tx.us/wp-content/uploads/2026/01/ENTITY-CONTACT-LIST.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county elections PDF of sitting city, school, fire, and hospital governing body members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Atascosa County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48013'
+  hosts: [co.atascosa.tx.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader behind fallback guard so statewide municipal mayors and councils stay protected; strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-brazoria-local-directory
+  kind: crawl_host
+  name: 'Brazoria County Taxing Entity Contact Information'
+  publisher: 'Brazoria County Tax Assessor-Collector'
+  url: https://www.brazoriacountytx.gov/Documents/Departments/Tax%20Office/Property%20Taxes/Brazoria%20County%20Taxing%20Entity%20Contact%20Information.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county tax office PDF of taxing entity governing body members (MUDs, hospital, emergency services, schools, cities); public record facts only.'
+  licence_spdx: null
+  attribution: 'Brazoria County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48039'
+  hosts: [www.brazoriacountytx.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader (last-name-first) behind fallback guard so statewide municipal rosters stay protected; strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dewitt-local-directory
+  kind: crawl_host
+  name: 'DeWitt County Tax Code 26.16 Governing Bodies'
+  publisher: 'DeWitt County Tax Assessor-Collector'
+  url: https://www.co.dewitt.tx.us/page/sb2worksheets
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county Tax Code 26.16 HTML page listing taxing entity governing body members; public record facts only.'
+  licence_spdx: null
+  attribution: 'DeWitt County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48123'
+  hosts: [www.co.dewitt.tx.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader behind fallback guard so statewide municipal mayors and councils stay protected; strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-ellis-local-directory
+  kind: crawl_host
+  name: 'Ellis County Elected Officials List'
+  publisher: 'Ellis County Elections'
+  url: https://www.elliscountytx.gov/DocumentCenter/View/6870/Elected_Officials_List?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county elections PDF of sitting city, school, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Ellis County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48139'
+  hosts: [www.elliscountytx.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader behind fallback guard; resolves bare term years to May turnover dates by body kind and strips contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-hood-local-directory
+  kind: crawl_host
+  name: 'Hood County Elected Officials'
+  publisher: 'Hood County Elections'
+  url: https://hoodcountytx.documents-on-demand.com/Document/44445839-4b00-f111-a486-000c29a59557/Hood%20County%20Elected%20Officials%20-%20Updated%202.2.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county elections PDF of sitting city, school, and water district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Hood County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48221'
+  hosts: [hoodcountytx.documents-on-demand.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader behind fallback guard so statewide municipal mayors and councils stay protected; strips all contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-palo-pinto-local-directory
+  kind: crawl_host
+  name: 'Palo Pinto County Governing Body Directory'
+  publisher: 'Palo Pinto County Tax Assessor-Collector'
+  url: https://www.co.palo-pinto.tx.us/upload/page/0052/GOV_BODY_EMAILS_v3_1_UA.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Texas county tax office PDF of city, school, hospital, water, and fire district governing body members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Palo Pinto County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  county_geoid: '48363'
+  hosts: [www.co.palo-pinto.tx.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader behind fallback guard; streamed transiently in memory and drops all email addresses at read time.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-cochise-local-directory
+  kind: crawl_host
+  name: 'Cochise County Special District Governing Boards'
+  publisher: 'Cochise County Elections'
+  url: https://www.cochise.az.gov/DocumentCenter/View/108/Special-District-Governing-Board--List-of-Special-Districts-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Arizona county elections PDF of special district and school governing board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cochise County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  county_geoid: '04003'
+  hosts: [www.cochise.az.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-upson-local-directory
+  kind: crawl_host
+  name: 'Upson County Elected Officials'
+  publisher: 'Upson County Elections'
+  url: https://www.upsoncountyga.org/416/Elected-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Georgia county elections HTML directory of municipal elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Upson County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: GA
+  county_geoid: '13293'
+  hosts: [www.upsoncountyga.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-whitfield-local-directory
+  kind: crawl_host
+  name: 'Whitfield County Elected Officials Year of Election'
+  publisher: 'Whitfield County Board of Elections'
+  url: https://cms1files.revize.com/whitfield/ELECTED%20OFFICIALS%20YEAR%20OF%20ELECTION.pdf?t=202612111645250
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Georgia county board of elections PDF of city, town, and school board elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Whitfield County Board of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: GA
+  county_geoid: '13313'
+  hosts: [cms1files.revize.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-teton-local-directory
+  kind: crawl_host
+  name: 'Teton County Elected Officials Master List'
+  publisher: 'Teton County Elections'
+  url: https://tetoncountyidaho.gov/documents/Department/Elections/1.31.2026%20Elected%20Officials%20Master%20List.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Idaho county elections PDF master list of city, school, cemetery, library, and fire district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Teton County Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: ID
+  county_geoid: '16081'
+  hosts: [tetoncountyidaho.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-lake-local-directory
+  kind: crawl_host
+  name: 'Lake County Elected Officials and Boards'
+  publisher: 'Lake County Election Office'
+  url: https://www.lakemt.gov/DocumentCenter/View/5082/Lake-County-Elected-Officials-and-Boards-12_2026
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Montana county election office PDF of city, school, rural fire, and library district board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Lake County Election Office'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  county_geoid: '30047'
+  hosts: [www.lakemt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader with two-column PDF splitting; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-lincoln-local-directory
+  kind: crawl_host
+  name: 'Lincoln County Boards and Committees'
+  publisher: 'Lincoln County Clerk and Recorder'
+  url: https://lincolncountymt.us/clerk-and-recorder-home/boards-and-committees/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Montana county clerk HTML directory of elected fire, cemetery, water, library, and municipal boards; public record facts only.'
+  licence_spdx: null
+  attribution: 'Lincoln County Clerk and Recorder'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MT
+  county_geoid: '30053'
+  hosts: [lincolncountymt.us]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-yamhill-local-directory
+  kind: crawl_host
+  name: 'Yamhill County Position Holders'
+  publisher: 'Yamhill County Clerk'
+  url: https://www.yamhillcounty.gov/DocumentCenter/View/18169/PositionHolders-2025
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Oregon county clerk PDF of city, school, fire, and water district position holders; public record facts only.'
+  licence_spdx: null
+  attribution: 'Yamhill County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: OR
+  county_geoid: '41071'
+  hosts: [www.yamhillcounty.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, filters expired 2026 terms per row.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-cherokee-local-directory
+  kind: crawl_host
+  name: 'Cherokee County Elected Officials and Election Terms'
+  publisher: 'Cherokee County Voter Registration & Elections'
+  url: https://cherokeecountysc.gov/wp-content/uploads/2026/12/Elected-Officials-2026-Election-Terms.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official South Carolina county elections PDF of city, town, school, and special district elected officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Cherokee County Voter Registration & Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: SC
+  county_geoid: '45021'
+  hosts: [cherokeecountysc.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-georgetown-local-directory
+  kind: crawl_host
+  name: 'Georgetown County Find Your Representatives'
+  publisher: 'Georgetown County'
+  url: https://www.gtcountysc.gov/413/Find-Your-Representatives
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official South Carolina county HTML directory of town council and school board officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Georgetown County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: SC
+  county_geoid: '45043'
+  hosts: [www.gtcountysc.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-accomack-town-directory
+  kind: crawl_host
+  name: 'Accomack County Mayors and Town Council Members'
+  publisher: 'Accomack County'
+  url: https://www.accomack.gov/548/Mayors-Town-Council-Members
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Virginia county HTML directory of mayors and town council members across 14 incorporated towns; public record facts only.'
+  licence_spdx: null
+  attribution: 'Accomack County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VA
+  county_geoid: '51001'
+  hosts: [www.accomack.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, filters expired 2026 terms per row.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-accomack-local-directory
+  kind: crawl_host
+  name: 'Accomack County Local Officials'
+  publisher: 'Accomack County'
+  url: https://www.accomack.gov/544/Local-Officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Virginia county HTML directory of local soil and water conservation district officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Accomack County'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VA
+  county_geoid: '51001'
+  hosts: [www.accomack.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-uinta-local-directory
+  kind: crawl_host
+  name: 'Uinta County Boards Elected by Special District'
+  publisher: 'Uinta County Clerk'
+  url: https://www.uintacountywy.gov/532/Boards-Elected-by-Special-District
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wyoming county clerk HTML directory of elected water, cemetery, and fire district board members; public record facts only.'
+  licence_spdx: null
+  attribution: 'Uinta County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WY
+  county_geoid: '56041'
+  hosts: [www.uintacountywy.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-weston-local-directory
+  kind: crawl_host
+  name: 'Weston County Special Districts Directory'
+  publisher: 'Weston County Clerk'
+  url: https://www.westongov.com/special-districts/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Wyoming county clerk HTML directory of elected special district board officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Weston County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: WY
+  county_geoid: '56045'
+  hosts: [www.westongov.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed weekly in January and December or on change, strips PO boxes and phone numbers.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

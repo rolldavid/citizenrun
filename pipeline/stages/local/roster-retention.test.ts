@@ -3,6 +3,7 @@ import {
   CARRIED_DIRECTORY_OUTCOMES,
   ROSTER_UNCONFIRMED_DAYS,
   compareDirectoryEditionsByBody,
+  evaluateCountyDirectoryRefreshSchedule,
   evaluateLocalTermHold,
   isDirectoryEditionCurrent,
   isRosterAgeUnconfirmed,
@@ -10,6 +11,7 @@ import {
   isTermCurrentForElection,
   normalizeTermEndIso,
   normalizeTermEndWritten,
+  resolveBareYearTermEndIso,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
   shouldKeepPreviousDirectoryRows,
@@ -361,5 +363,117 @@ describe('roster retention helpers', () => {
     const filtered = leagueFallback([...primary, county], [], [], fallbackKeys);
     expect(filtered).toHaveLength(5);
     expect(filtered.map((h) => h.name)).not.toContain('Six Extra');
+  });
+
+  it('resolves bare term-end years to full last-day ISO dates per state and body kind', () => {
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'school_district')).toBe('2026-12-11');
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'special_district')).toBe('2026-12-04');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'school_district')).toBe('2028-12-08');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'special_district')).toBe('2028-12-01');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'city')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'school_district', '11-30')).toBe('2027-11-30');
+    expect(resolveBareYearTermEndIso(2027, 'CO', 'special_district')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'NJ', 'borough')).toBe('2027-01-07');
+    expect(resolveBareYearTermEndIso(2027, 'WI', 'town')).toBe('2027-04-20');
+    expect(resolveBareYearTermEndIso(2027, 'OR', 'special_district')).toBe('2027-06-30');
+    expect(resolveBareYearTermEndIso(2027, 'ZZ', 'city')).toBeNull();
+
+    // Context-aware normalizeTermEndIso and evaluateLocalTermHold avoid premature Dec 31 holds.
+    expect(normalizeTermEndIso('2027', { state: 'TX', unitKind: 'city' })).toBe('2027-05-31');
+    expect(
+      evaluateLocalTermHold('2027', '2027-06-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'held',
+      termEndedOn: '2027-05-31',
+    });
+    expect(
+      evaluateLocalTermHold('2027', '2027-08-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'expired',
+    });
+  });
+
+  it('schedules county directory refreshes weekly in January and December and on change otherwise', () => {
+    // Future effectiveFrom (e.g. Warren NY 2027 edition) defers until 2027-01-01.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2026-12-27',
+        lastReadOn: null,
+        effectiveFrom: '2027-01-01',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'deferred_effective_from',
+      nextScheduledReadOn: '2027-01-01',
+    });
+
+    // January 6-31 2027 turnover round forces a re-read for any list last read before Jan 6.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-06',
+        lastReadOn: '2027-01-03',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'january_turnover_round',
+      nextScheduledReadOn: '2027-01-06',
+    });
+
+    // Within January, unchanged lists wait 7 days then re-read weekly.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-10',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-01-13',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-13',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-01-13',
+    });
+
+    // In February through November, unchanged lists skip until December 1, while changes read immediately.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-12-01',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+        linkChanged: true,
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'content_changed',
+      nextScheduledReadOn: '2027-03-15',
+    });
+
+    // In December, weekly cadence resumes automatically.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-12-08',
+        lastReadOn: '2027-12-01',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-12-08',
+    });
   });
 });

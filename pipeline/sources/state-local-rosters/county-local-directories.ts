@@ -7,18 +7,23 @@ import { Readable } from 'node:stream';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import {
+  loadCountyDirectoryUnitAliasesSync,
   loadCountyLocalDirectoriesSync,
   type CountyDirectoryEditionLinkRule,
+  type CountyDirectoryUnitAliasEntry,
   type CountyLocalDirectoryEntry,
 } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readXlsxSheets } from '../../lib/xlsx.ts';
 import {
   compareDirectoryEditionsByBody,
+  evaluateCountyDirectoryRefreshSchedule,
   isDirectoryEditionCurrent,
   isTermCurrentForElection,
   normalizeTermEndIso,
+  resolveBareYearTermEndIso,
   type BodyEditionComparison,
+  type CountyDirectoryRefreshDecision,
 } from '../../stages/local/roster-retention.ts';
 import {
   cleanHolder,
@@ -35,12 +40,15 @@ import {
   holderName,
   officialUrl,
   readFailure,
+  rowCarriesContact,
   words,
   type DirectoryRead,
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
 } from './types.ts';
+
+export { evaluateCountyDirectoryRefreshSchedule, type CountyDirectoryRefreshDecision };
 
 export const SOURCE_IDS = [
   'ca-alameda-local-directory',
@@ -105,6 +113,36 @@ export const SOURCE_IDS = [
   'ny-sullivan-local-directory',
   'ny-warren-local-directory',
   'ny-wyoming-local-directory',
+  'ny-monroe-local-directory',
+  'ny-niagara-local-directory',
+  'ny-tioga-local-directory',
+  'ca-ventura-local-directory',
+  'or-umatilla-local-directory',
+  'wa-clallam-local-directory',
+  'wa-cowlitz-local-directory',
+  'wa-pend-oreille-local-directory',
+  'wa-san-juan-local-directory',
+  'wa-skagit-local-directory',
+  'wa-skagit-dike-drainage-directory',
+  'tx-atascosa-local-directory',
+  'tx-brazoria-local-directory',
+  'tx-dewitt-local-directory',
+  'tx-ellis-local-directory',
+  'tx-hood-local-directory',
+  'tx-palo-pinto-local-directory',
+  'az-cochise-local-directory',
+  'ga-upson-local-directory',
+  'ga-whitfield-local-directory',
+  'id-teton-local-directory',
+  'mt-lake-local-directory',
+  'mt-lincoln-local-directory',
+  'or-yamhill-local-directory',
+  'sc-cherokee-local-directory',
+  'sc-georgetown-local-directory',
+  'va-accomack-town-directory',
+  'va-accomack-local-directory',
+  'wy-uinta-local-directory',
+  'wy-weston-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -308,8 +346,12 @@ function resolveStatutoryBareYear(
   yearStr: string,
   state?: string,
   unitKind?: DirectoryUnitKind | null,
+  termEndDay?: string | null,
 ): string {
   const year = Number(yearStr);
+  if (termEndDay !== undefined && termEndDay !== null && termEndDay !== '') {
+    return resolveBareYearTermEndIso(year, state, unitKind, termEndDay) ?? yearStr;
+  }
   if (state === 'CA') {
     if (unitKind === 'school_district') return nthWeekdayOfMonth(year, 12, 5, 2);
     if (unitKind === 'special_district') return nthWeekdayOfMonth(year, 12, 5, 1);
@@ -324,7 +366,11 @@ function resolveStatutoryBareYear(
  */
 export function parseCountyTermEnd(
   raw: string | null | undefined,
-  context: { readonly state?: string; readonly unitKind?: DirectoryUnitKind | null } = {},
+  context: {
+    readonly state?: string;
+    readonly unitKind?: DirectoryUnitKind | null;
+    readonly termEndDay?: string | null;
+  } = {},
 ): string | null {
   if (!raw) return null;
   const text = words(
@@ -377,7 +423,7 @@ export function parseCountyTermEnd(
 
   const range = /\b20\d{2}\s*[-–—]\s*(20\d{2})\b/u.exec(text);
   if (range?.[1] !== undefined) {
-    return resolveStatutoryBareYear(range[1], context.state, context.unitKind);
+    return resolveStatutoryBareYear(range[1], context.state, context.unitKind, context.termEndDay);
   }
 
   const explicitYear =
@@ -385,12 +431,22 @@ export function parseCountyTermEnd(
       text,
     );
   if (explicitYear?.[1] !== undefined) {
-    return resolveStatutoryBareYear(explicitYear[1], context.state, context.unitKind);
+    return resolveStatutoryBareYear(
+      explicitYear[1],
+      context.state,
+      context.unitKind,
+      context.termEndDay,
+    );
   }
 
   const bareYear = /\b(20[2-3]\d)\b/u.exec(text);
   if (bareYear?.[1] !== undefined) {
-    return resolveStatutoryBareYear(bareYear[1], context.state, context.unitKind);
+    return resolveStatutoryBareYear(
+      bareYear[1],
+      context.state,
+      context.unitKind,
+      context.termEndDay,
+    );
   }
 
   return null;
@@ -536,19 +592,204 @@ function mapJurisdictionKind(kind: string): DirectoryUnitKind | null {
   }
 }
 
+// --- County-scoped printed-body-name to Census unit alias table ---
+
+let cachedUnitAliases: readonly CountyDirectoryUnitAliasEntry[] | null = null;
+
+function unitAliasesCache(): readonly CountyDirectoryUnitAliasEntry[] {
+  if (cachedUnitAliases === null) {
+    cachedUnitAliases = loadCountyDirectoryUnitAliasesSync();
+  }
+  return cachedUnitAliases;
+}
+
+/** Returns configured county-scoped printed-name to Census unit aliases, optionally filtered. */
+export function countyDirectoryUnitAliases(
+  state?: string,
+  countyGeoid?: string,
+): readonly CountyDirectoryUnitAliasEntry[] {
+  const all = unitAliasesCache();
+  return all.filter((entry) => {
+    if (state !== undefined && entry.state !== state.toUpperCase()) return false;
+    if (countyGeoid !== undefined && entry.county_geoid !== countyGeoid) return false;
+    return true;
+  });
+}
+
+const MUNICIPAL_MATCH_KINDS: ReadonlySet<DirectoryUnitKind> = new Set([
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+]);
+
+/**
+ * True when two unit kinds may match the same Census government unit.
+ * Strictly isolates school districts and special districts from municipalities (cities, towns,
+ * villages, townships, boroughs) so a school or water district never joins a town of the same name.
+ */
+export function areUnitKindsCompatibleForMatch(
+  a: DirectoryUnitKind | null,
+  b: DirectoryUnitKind | null,
+): boolean {
+  if (a === null || b === null) return false;
+  if (a === b) return true;
+  if (a === 'school_district' || b === 'school_district') return false;
+  if (a === 'special_district' || b === 'special_district') return false;
+  if (a === 'county' || b === 'county') return false;
+  if (a === 'municipality' && MUNICIPAL_MATCH_KINDS.has(b)) return true;
+  if (b === 'municipality' && MUNICIPAL_MATCH_KINDS.has(a)) return true;
+  return false;
+}
+
+/**
+ * Normalizes a printed directory body heading for county-scoped alias and Census matching:
+ * strips Oregon trailing district/zone suffixes (e.g. `, 5R`, `, Zone 6`), removes trailing
+ * board/office boilerplate (`Board of Commissioners`, `Town Offices`, `(Landowner)`), expands
+ * district abbreviations (`CSD`, `MUD`, `ESD`, `ISD`, `USD`), and normalizes district numbers.
+ */
+export function normalizePrintedBodyName(raw: string, state?: string): string {
+  let text = words(raw)
+    .replace(/\s*\((?:landowner|pop\.?|population|est\.?)[^)]*\)\s*/giu, ' ')
+    .replace(/\s+board\s+of\s+(?:commissioner\s*s|directors?|trustees?)\b.*$/iu, '')
+    .replace(/\s+governing\s+board\b.*$/iu, '')
+    .replace(/\s+(?:town|village|city)\s+(?:offices?|hall)\b$/iu, '')
+    .replace(/,\s*zone\s+[A-Za-z0-9-]+$/iu, '');
+
+  if (state?.toUpperCase() === 'OR') {
+    text = text.replace(/,\s*\d+[A-Za-z]?$/u, '');
+  }
+
+  return words(
+    text
+      .replace(/&/gu, ' and ')
+      .replace(/\bcsd\b/giu, 'community services district')
+      .replace(/\bmud\b/giu, 'municipal utility district')
+      .replace(/\besd\b/giu, 'emergency services district')
+      .replace(/\bfpd\b/giu, 'fire protection district')
+      .replace(/\brpd\b/giu, 'recreation and park district')
+      .replace(/\bisd\b/giu, 'independent school district')
+      .replace(/\busd\b/giu, 'unified school district')
+      .replace(/\bno\.?\s*0*(\d+)\b/giu, '$1')
+      .replace(/#\s*0*(\d+)\b/gu, '$1')
+      .replace(/\b0+(\d+)\b/gu, '$1')
+      .replace(/[.,:;]+/gu, ' '),
+  ).toLowerCase();
+}
+
+/**
+ * Resolves a printed body heading through the county-scoped alias table, requiring exact state,
+ * 5-digit county GEOID, and compatible unit kind (never joining a school or special district to a
+ * municipality of the same name).
+ */
+export function resolveCountyBodyAlias(
+  input: {
+    readonly state: string;
+    readonly countyGeoid: string;
+    readonly printedName: string;
+    readonly unitKind: DirectoryUnitKind | null;
+  },
+  aliases: readonly CountyDirectoryUnitAliasEntry[] = unitAliasesCache(),
+): CountyDirectoryUnitAliasEntry | null {
+  if (input.unitKind === null) return null;
+  const st = input.state.toUpperCase();
+  const rawLower = words(input.printedName).toLowerCase();
+  const norm = normalizePrintedBodyName(input.printedName, st);
+  if (rawLower === '' && norm === '') return null;
+
+  for (const alias of aliases) {
+    if (alias.state !== st || alias.county_geoid !== input.countyGeoid) continue;
+    if (!areUnitKindsCompatibleForMatch(alias.unit_kind, input.unitKind)) continue;
+    if (words(alias.printed_name).toLowerCase() === rawLower) return alias;
+  }
+
+  for (const alias of aliases) {
+    if (alias.state !== st || alias.county_geoid !== input.countyGeoid) continue;
+    if (!areUnitKindsCompatibleForMatch(alias.unit_kind, input.unitKind)) continue;
+    if (normalizePrintedBodyName(alias.printed_name, st) === norm) return alias;
+  }
+
+  return null;
+}
+
+export type CountyBodyCensusMatch = {
+  readonly censusUnitKey: string;
+  readonly censusName: string;
+  readonly matchedBy: 'alias' | 'census';
+};
+
+/**
+ * Matches a printed county directory body to a Census unit within the same county and compatible
+ * unit kind, checking the county-scoped alias table first and falling back to normalized same-county
+ * Census unit lookup.
+ */
+export function matchCountyBodyToCensusUnit(
+  input: {
+    readonly state: string;
+    readonly countyGeoid: string;
+    readonly printedName: string;
+    readonly unitKind: DirectoryUnitKind | null;
+  },
+  units: readonly BJurisdiction[] = [],
+  aliases: readonly CountyDirectoryUnitAliasEntry[] = unitAliasesCache(),
+): CountyBodyCensusMatch | null {
+  if (input.unitKind === null) return null;
+  const alias = resolveCountyBodyAlias(input, aliases);
+  if (alias !== null) {
+    return {
+      censusUnitKey: alias.census_unit_key,
+      censusName: alias.census_name,
+      matchedBy: 'alias',
+    };
+  }
+
+  const st = input.state.toUpperCase();
+  const countyParent = `county:${input.countyGeoid}`;
+  const targetNorm = normalizePrintedBodyName(input.printedName, st);
+  const targetPlace = normalizePlaceKey(input.printedName);
+
+  for (const u of units) {
+    if (u.state !== st || !u.census_active) continue;
+    const inCounty =
+      u.parent_key === countyParent ||
+      (u.county_geoid !== undefined && u.county_geoid === input.countyGeoid);
+    if (!inCounty) continue;
+    const mappedKind = mapJurisdictionKind(u.kind);
+    if (!areUnitKindsCompatibleForMatch(mappedKind, input.unitKind)) continue;
+
+    if (normalizePrintedBodyName(u.name, st) === targetNorm) {
+      return { censusUnitKey: u.source_key, censusName: u.name, matchedBy: 'census' };
+    }
+    if (
+      MUNICIPAL_MATCH_KINDS.has(input.unitKind) &&
+      targetPlace !== '' &&
+      normalizePlaceKey(u.name) === targetPlace
+    ) {
+      return { censusUnitKey: u.source_key, censusName: u.name, matchedBy: 'census' };
+    }
+  }
+
+  return null;
+}
+
 // --- Unit heading classification ---
 
 const SKIP_SECTION_RE =
-  /^(?:federal|united\s+states|u\.?s\.?\s+(?:senat|house|rep|congress)|state\s+(?:of\s+|senat|assembly|rep|officer|official|executive)|congressional|legislative|judicial|superior\s+court|court\s+of\s+appeal|supreme\s+court|county\s+(?:central\s+committee|officers?|elected\s+officials|departments?)|elected\s+officials|table\s+of\s+contents|index|page\s+\d+|municipal\s+advisory\s+council)/iu;
+  /^(?:federal|united\s+states|u\.?s\.?\s+(?:senat|house|rep|congress)|state\s+(?:of\s+|senat|assembly|rep|officer|official|executive)|congressional|legislative|judicial|superior\s+court|court\s+of\s+appeal|supreme\s+court|county\s+(?:central\s+committee|officers?|elected\s+officials|departments?)|elected\s+officials|offices\s+and\s+office\s+holders|table\s+of\s+contents|index|page\s+\d+|municipal\s+advisory\s+council)/iu;
 
 const APPOINTED_AUTHORITY_UNIT_RE =
-  /\b(?:municipal\s+authority|water\s+authority|sewer\s+authority|sanitary\s+authority|housing\s+authority|redevelopment\s+authority|parking\s+authority|industrial\s+development\s+authority|planning\s+commission|zoning\s+(?:hearing\s+)?board|advisory\s+(?:council|board|committee)|pension\s+plan|retirement\s+board)\b/iu;
+  /\b(?:municipal\s+authority|water\s+authority|sewer\s+authority|sanitary\s+authority|housing\s+authority|redevelopment\s+authority|parking\s+authority|industrial\s+development\s+authority|planning\s+commission|zoning\s+(?:hearing\s+)?board|advisory\s+(?:council|board|committee)|municipal\s+advisory\s+council|\bmac\b|pension\s+plan|retirement\s+board)\b/iu;
 
 const SCHOOL_DISTRICT_RE =
-  /\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|school\s+district|community\s+college\s+district|board\s+of\s+education|isd|usd|esd|jusd|uhsd)\b/iu;
+  /\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|school\s+district|community\s+college(?:\s+district)?|board\s+of\s+education|isd|usd|jusd|uhsd)\b/iu;
 
 const SPECIAL_DISTRICT_RE =
-  /\b(?:water\s+district|water\s+agency|water\s+control\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+district|fire\s+district|hospital\s+district|healthcare\s+district|health\s+care\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+district|drainage\s+district|dike\s+district|diking\s+district|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b)\b/iu;
+  /\b(?:water\s+(?:control\s+|conservation\s+)?district|water\s+agency|fresh\s+water\s+supply\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+(?:protection\s+)?district|fire\s+district|emergency\s+services\s+district|hospital\s+district|healthcare\s+district|health\s+care\s+district|health\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+(?:improvement\s+)?district|dike\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|diking\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|drainage\s+(?:and|&)\s+irrigation(?:\s+improvement)?\s+district|consolidated\s+diking\s+district|dike\s+(?:improvement\s+)?district|diking\s+(?:improvement\s+)?district|drainage\s+(?:improvement\s+)?district|sub-?flood\s+control\s+zone|flood\s+control\s+district|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|valley\s+of\s+the\s+tetons\s+library|radio\s*(?:and|&)\s*data\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b|esd\b|fwsd\b|lid\b)\b/iu;
+
+const STREET_ADDRESS_HEADING_RE =
+  /^(?:\d{1,5}\s+[A-Za-z]|p\.?o\.?\s*box\b)|\b(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|parkway|trl|trail|suite|ste\.?)\b.*\b\d{5}\b|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pkwy|parkway)\b/iu;
 
 export type ClassifiedUnit =
   | { readonly kind: 'unit'; readonly name: string; readonly unitKind: DirectoryUnitKind }
@@ -579,12 +820,15 @@ export function classifyUnitHeading(
       /\s*\((?:landowner|pop\.?|population|est\.?|town\s+hall|village\s+hall|city\s+hall)[^)]*\)\s*/giu,
       ' ',
     )
+    .replace(/\s+board\s+of\s+(?:commissioner\s*s|directors?|trustees?)\s*$/iu, '')
+    .replace(/\s+governing\s+board\s*$/iu, '')
     .replace(/[:\-–—•*]+$/u, '')
     .trim();
   if (text === '' || text.length > 140) return null;
-  // Never treat a street address or email/phone line as a unit heading.
+  // Never treat a street address (including hospital street addresses) or email/phone line as a unit heading.
   if (
     /^\d{2,}\s+/u.test(text) ||
+    STREET_ADDRESS_HEADING_RE.test(text) ||
     /@/u.test(text) ||
     /\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b/u.test(text)
   ) {
@@ -621,7 +865,9 @@ export function classifyUnitHeading(
   if (suffix?.[1] !== undefined && suffix[2] !== undefined) {
     const rawName = suffix[1].trim();
     if (
-      !/\b(?:school|water|fire|hospital|sanitary|cemetery|recreation|irrigation)\b/iu.test(rawName)
+      !/\b(?:school|water|fire|hospital|sanitary|cemetery|recreation|irrigation|dike|diking|drainage)\b/iu.test(
+        rawName,
+      )
     ) {
       const kindRaw = suffix[2].toLowerCase();
       const unitKind: DirectoryUnitKind =
@@ -666,14 +912,17 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
 
 const SEAT_LABEL_RE =
   /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
 
 function extractSeatLabel(text: string): string | null {
   const m = SEAT_LABEL_RE.exec(text);
-  return m?.[1] !== undefined ? words(m[1]) : null;
+  if (m?.[1] !== undefined) return words(m[1]);
+  const councilNum = /\bcouncil\s+(\d+)\b/iu.exec(text);
+  if (councilNum?.[1] !== undefined) return `Position ${councilNum[1]}`;
+  return null;
 }
 
 /**
@@ -686,6 +935,8 @@ export function classifyOfficeHeading(
   skipWords: readonly string[] = [],
 ): ClassifiedOffice | null {
   const text = words(raw)
+    .replace(/^for\s+/iu, '')
+    .replace(/\s+vote\s+for\s+\d+\b.*$/iu, '')
     .replace(/[:\-–—•*]+$/u, '')
     .trim();
   if (text === '' || text.length > 140) return null;
@@ -743,6 +994,35 @@ export function classifyOfficeHeading(
       seat,
       role: 'President',
     };
+  }
+
+  if (
+    (unitKind === 'school_district' || unitKind === 'special_district') &&
+    /^(?:asst\.?\s+|assistant\s+)?(?:vice[\s-]+)?president\b/iu.test(text)
+  ) {
+    const role = /^asst|^assistant/iu.test(text)
+      ? 'Assistant Vice President'
+      : /vice/iu.test(text)
+        ? 'Vice President'
+        : 'President';
+    return unitKind === 'school_district'
+      ? { kind: 'elected', officeTitle: 'Board Member', bodyName: 'School Board', seat, role }
+      : { kind: 'elected', officeTitle: 'Director', bodyName: 'Board of Directors', seat, role };
+  }
+
+  if (
+    (unitKind === 'school_district' || unitKind === 'special_district') &&
+    /^members?(?:\s*\([^)]*\))?$/iu.test(text)
+  ) {
+    return unitKind === 'school_district'
+      ? { kind: 'elected', officeTitle: 'Board Member', bodyName: 'School Board', seat, role: null }
+      : {
+          kind: 'elected',
+          officeTitle: 'Director',
+          bodyName: 'Board of Directors',
+          seat,
+          role: null,
+        };
   }
 
   if (
@@ -892,10 +1172,10 @@ export function classifyOfficeHeading(
     };
   }
 
-  // Check seat-only sub-headings inside an already-known board unit (e.g. `Trustee Area 5`).
+  // Check seat-only sub-headings inside an already-known board unit (e.g. `Trustee Area 5`, `Place 1 At-Large`).
   if (
     seat !== null &&
-    /^(?:trustee\s+area|area|district|division|ward|zone|position|place|seat)\s+[A-Za-z0-9-]+$/iu.test(
+    /^(?:trustee\s+area|area|district|division|ward|zone|position|place|seat)\s+[A-Za-z0-9-]+(?:\s+at[- ]large)?$/iu.test(
       text,
     )
   ) {
@@ -947,6 +1227,7 @@ export function extractHolderLineFields(
   opts: {
     readonly state?: string;
     readonly unitKind?: DirectoryUnitKind | null;
+    readonly termEndDay?: string | null;
     readonly nameOrder?: 'first_last' | 'last_first';
   } = {},
 ): {
@@ -972,6 +1253,7 @@ export function extractHolderLineFields(
   const termEnd = parseCountyTermEnd(withoutPhoneZip, {
     state: opts.state,
     unitKind: opts.unitKind,
+    termEndDay: opts.termEndDay,
   });
 
   // Cut everything from the first contact token, dot leader, email, or bracketed note onward.
@@ -1718,9 +2000,11 @@ export function parseCountyLocalDirectory(
     explicitTermEnd: string | null = null,
     explicitParty: string | null = null,
   ) => {
+    const termEndDay = unit.kind !== 'county' ? (entry.term_end_day?.[unit.kind] ?? null) : null;
     const fields = extractHolderLineFields(rawHolderText, {
       state: entry.state,
       unitKind: unit.kind,
+      termEndDay,
       nameOrder: entry.name_order,
     });
     const termEnd = explicitTermEnd ?? fields.termEnd ?? pendingTermEnd;
@@ -1812,9 +2096,15 @@ export function parseCountyLocalDirectory(
           }
           if (officeClass?.kind === 'elected') {
             currentOffice = officeClass;
+            const termEndDay =
+              unit.kind !== 'county' ? (entry.term_end_day?.[unit.kind] ?? null) : null;
             const term =
               termCell !== ''
-                ? parseCountyTermEnd(termCell, { state: entry.state, unitKind: unit.kind })
+                ? parseCountyTermEnd(termCell, {
+                    state: entry.state,
+                    unitKind: unit.kind,
+                    termEndDay,
+                  })
                 : null;
             const party = normalizeParty(partyCell);
             emitHolder(unit, officeClass, holderCell, term, party);
@@ -1865,24 +2155,27 @@ export function parseCountyLocalDirectory(
 
     if (currentUnit === null) continue;
 
-    // Handle `before_name` term-end lines standing above an office or name.
+    const unitTermEndDay =
+      currentUnit.kind !== 'county' ? (entry.term_end_day?.[currentUnit.kind] ?? null) : null;
+
+    // Handle `before_name` term-end lines standing above an office or name (e.g. San Juan WA).
     if (
       entry.term_date_order === 'before_name' &&
-      /^(?:term\s+(?:ends?|exp(?:ires?)?\.?)|next\s+election|expires?)\s*:?\s*(?:\d{1,2}\/\d{1,2}\/20\d{2}|\d{1,2}\/20\d{2}|20\d{2})/iu.test(
+      /^(?:term\s+(?:ends?|exp(?:ires?)?\.?)|next\s+election|expires?|term)\s*:?\s*(?:\d{1,2}\/\d{1,2}\/20\d{2}|\d{1,2}\/20\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|20\d{2})/iu.test(
         line,
       )
     ) {
       pendingTermEnd = parseCountyTermEnd(line, {
         state: entry.state,
         unitKind: currentUnit.kind,
+        termEndDay: unitTermEndDay,
       });
       continue;
     }
 
-    // Handle standalone term-end line following a holder in `after_name` block layout.
+    // Handle standalone term-end line following (or preceding, e.g. Cowlitz WA) a holder in `after_name` block layout.
     if (
       entry.term_date_order === 'after_name' &&
-      rows.length > 0 &&
       /^(?:term\s+(?:ends?|ending|exp(?:ires?)?\.?)|expires?|exp\.?|term)\s*:?\s*(?:[A-Za-z]+\s+\d{1,2},?\s+20\d{2}|[A-Za-z]+\s+20\d{2}|\d{1,2}\/\d{1,2}\/20\d{2}|\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|20\d{2})$/iu.test(
         line,
       )
@@ -1890,6 +2183,7 @@ export function parseCountyLocalDirectory(
       const term = parseCountyTermEnd(line, {
         state: entry.state,
         unitKind: currentUnit.kind,
+        termEndDay: unitTermEndDay,
       });
       const last = rows.at(-1);
       if (
@@ -1908,6 +2202,8 @@ export function parseCountyLocalDirectory(
             quote: words(`${last.quote} | term ends ${term}`),
           };
         }
+      } else if (term !== null) {
+        pendingTermEnd = term;
       }
       continue;
     }
@@ -2054,7 +2350,7 @@ export function parseCountyLocalDirectory(
     // Holder line inside an active elected office section.
     if (currentOffice !== null) {
       emitHolder(currentUnit, currentOffice, line);
-      if (entry.term_date_order === 'before_name') pendingTermEnd = null;
+      pendingTermEnd = null;
     }
   }
 
@@ -2416,6 +2712,775 @@ export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
   return lines;
 }
 
+// --- Voter-system report parsers (OR DP-012(A) & CA OIMR011) ---
+
+export type VoterReportParseDiagnostics = {
+  readonly reportKind: 'or_dp012a' | 'ca_oimr011';
+  readonly editionDate: string | null;
+  readonly refusedPreElectionEdition: boolean;
+  readonly positionsCount: number;
+  readonly vacantPositions: number;
+  readonly expiredTermRows: number;
+  readonly futureTermStartRows: number;
+  readonly skippedNonLocalRows: number;
+  readonly droppedPiiTokens: number;
+  readonly refusedPlaceNames: readonly string[];
+  readonly rejectedFirms: readonly string[];
+  readonly guardFailed: boolean;
+};
+
+export type VoterReportParseResult = {
+  readonly rows: readonly DirectoryRow[];
+  readonly unreadLines: readonly string[];
+  readonly diagnostics: VoterReportParseDiagnostics;
+};
+
+function flipLastFirstName(raw: string): string {
+  const cleaned = words(raw);
+  const comma = /^([^,]+),\s*(.+)$/u.exec(cleaned);
+  if (!comma?.[1] || !comma[2]) return cleaned;
+  const right = words(comma[2]);
+  if (/^(?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/iu.test(right)) return cleaned;
+  return words(`${right} ${comma[1]}`);
+}
+
+function parseStrictIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const text = words(raw);
+  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(text);
+  if (iso?.[0] !== undefined && normalizeTermEndIso(iso[0]) !== null) return iso[0];
+  const mdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(text);
+  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
+    const candidate = `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+    if (normalizeTermEndIso(candidate) !== null) return candidate;
+  }
+  return null;
+}
+
+const VOTER_REPORT_PII_HEADER_RE =
+  /\b(?:voter\s*(?:id|no\.?|#|number)|id\s*(?:no\.?|#)|address|mailing|residence|residential|street|city|state|zip|phone|tel|cell|fax|email|e-mail|contact)\b/iu;
+
+const VOTER_REPORT_NON_LOCAL_RE =
+  /\b(?:united\s+states\s+senat|u\.?s\.?\s+senat|u\.?s\.?\s+rep|representative\s+in\s+congress|congressional|governor|lieutenant\s+governor|secretary\s+of\s+state|state\s+controller|state\s+treasurer|attorney\s+general|insurance\s+commissioner|board\s+of\s+equalization|superintendent\s+of\s+public\s+instruction|state\s+senat|state\s+assembly|member\s+of\s+the\s+state\s+assembly|state\s+representative|court\s+of\s+appeal|appeals?\s+justice|supreme\s+court|superior\s+court|circuit\s+court|district\s+court|municipal\s+advisory\s+council|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
+
+type XBand = { readonly min: number; readonly max: number };
+
+type DetectedColumnLayout = {
+  readonly name: XBand | null;
+  readonly startDate: XBand | null;
+  readonly endDate: XBand | null;
+  readonly status: XBand | null;
+  readonly method: XBand | null;
+  readonly piiBands: readonly XBand[];
+};
+
+function detectVoterReportColumns(page: readonly PdfLine[]): DetectedColumnLayout | null {
+  for (const row of page) {
+    const sorted = [...row].sort((a, b) => a.x - b.x);
+    const hasNameHeader = sorted.some((it) =>
+      /^(?:name|incumbent|member(?:\s+name)?|official)$/iu.test(words(it.str)),
+    );
+    if (!hasNameHeader) continue;
+
+    type HeaderAnchor = {
+      readonly role: 'name' | 'startDate' | 'endDate' | 'status' | 'method' | 'pii' | 'other';
+      readonly x: number;
+    };
+    const anchors: HeaderAnchor[] = [];
+    for (const it of sorted) {
+      const label = words(it.str);
+      if (label === '') continue;
+      let role: HeaderAnchor['role'] = 'other';
+      if (/^(?:name|incumbent|member(?:\s+name)?|official)$/iu.test(label)) {
+        role = 'name';
+      } else if (VOTER_REPORT_PII_HEADER_RE.test(label)) {
+        role = 'pii';
+      } else if (
+        /^(?:end\s+date|term\s+end|term\s+exp(?:ires?)?|exp(?:ir(?:es?|ation))?|to\s+date|ends?)$/iu.test(
+          label,
+        )
+      ) {
+        role = 'endDate';
+      } else if (
+        /^(?:start\s+date|term\s+start|date|elected\s+date|from\s+date|begins?|term\s+began|appt\.?\s*\/?\s*elec\.?\s*date)$/iu.test(
+          label,
+        )
+      ) {
+        role = 'startDate';
+      } else if (/^(?:status|active)$/iu.test(label)) {
+        role = 'status';
+      } else if (
+        /^(?:assignment|method|how\s+seated|type|seated|elected\/appointed)$/iu.test(label)
+      ) {
+        role = 'method';
+      }
+      anchors.push({ role, x: it.x });
+    }
+
+    if (anchors.length < 2) continue;
+
+    let name: XBand | null = null;
+    let startDate: XBand | null = null;
+    let endDate: XBand | null = null;
+    let status: XBand | null = null;
+    let method: XBand | null = null;
+    const piiBands: XBand[] = [];
+
+    for (let idx = 0; idx < anchors.length; idx++) {
+      const anchor = anchors[idx];
+      if (anchor === undefined) continue;
+      const next = anchors[idx + 1];
+      const band: XBand = {
+        min: anchor.x - 6,
+        max: next !== undefined ? next.x - 6 : Number.POSITIVE_INFINITY,
+      };
+      if (anchor.role === 'name' && name === null) name = band;
+      else if (anchor.role === 'startDate' && startDate === null) startDate = band;
+      else if (anchor.role === 'endDate' && endDate === null) endDate = band;
+      else if (anchor.role === 'status' && status === null) status = band;
+      else if (anchor.role === 'method' && method === null) method = band;
+      else if (anchor.role === 'pii') piiBands.push(band);
+    }
+
+    if (name !== null) {
+      return { name, startDate, endDate, status, method, piiBands };
+    }
+  }
+  return null;
+}
+
+function readBandText(row: PdfLine, band: XBand | null): string {
+  if (band === null) return '';
+  return words(
+    [...row]
+      .filter((it) => it.x >= band.min && it.x < band.max)
+      .sort((a, b) => a.x - b.x)
+      .map((it) => it.str)
+      .join(' '),
+  );
+}
+
+function splitEmbeddedUnitAndOffice(
+  raw: string,
+  skipWords: readonly string[],
+): {
+  readonly unit: { readonly name: string; readonly kind: DirectoryUnitKind };
+  readonly officeText: string;
+} | null {
+  const commaIdx = raw.indexOf(',');
+  if (commaIdx <= 0) return null;
+  const left = words(raw.slice(0, commaIdx));
+  const right = words(raw.slice(commaIdx + 1));
+  if (left === '' || right === '') return null;
+  const maybeUnit = classifyUnitHeading(left, skipWords);
+  if (maybeUnit?.kind !== 'unit') return null;
+  const maybeOffice = classifyOfficeHeading(right, maybeUnit.unitKind, skipWords);
+  if (maybeOffice === null) return null;
+  return {
+    unit: { name: maybeUnit.name, kind: maybeUnit.unitKind },
+    officeText: right,
+  };
+}
+
+function looksLikePiiCell(raw: string): boolean {
+  const cleaned = words(raw);
+  if (cleaned === '') return false;
+  return (
+    /^\d{5,12}$/u.test(cleaned) ||
+    /^(?:p\.?o\.?\s*box|\d{1,5}\s+[A-Za-z])/iu.test(cleaned) ||
+    /\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b/u.test(cleaned) ||
+    /@/u.test(cleaned) ||
+    /\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/u.test(cleaned)
+  );
+}
+
+export type ParseVoterReportPagesOptions = {
+  readonly entry: CountyLocalDirectoryEntry;
+  readonly pages: readonly (readonly PdfLine[])[];
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly units?: readonly BJurisdiction[];
+  readonly extraPlaceNames?: readonly string[];
+};
+
+export type ParseVoterReportLinesOptions = {
+  readonly entry: CountyLocalDirectoryEntry;
+  readonly lines: readonly string[];
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly units?: readonly BJurisdiction[];
+  readonly extraPlaceNames?: readonly string[];
+};
+
+/**
+ * Parses Oregon Centralized Voter Registration (OCVR) Report `DP-012(A)` Board Member Report PDFs
+ * strictly by x-coordinate column bands:
+ * - Drops Voter ID, Mailing/Home Address, City/State/ZIP, Phone, and Email columns at read time.
+ * - Maps the printed date strictly to `termStart` (NEVER `termEnd`).
+ * - Overrides the active unit whenever a position heading embeds a different local unit prefix
+ *   (e.g. `City of Brookings, Mayor` after a fire district) so a mayor never lands on the wrong body.
+ * - Tracks filled and vacant position counts.
+ */
+export function parseOrDp012aPages(options: ParseVoterReportPagesOptions): VoterReportParseResult {
+  const { entry, pages, sourceUrl, readOn, units, extraPlaceNames } = options;
+  const firstPageText = words((pages[0] ?? []).flatMap((row) => row.map((it) => it.str)).join(' '));
+  const editionDate = resolveEditionDate(
+    entry.edition_date,
+    extractEditionDateFromText(firstPageText) ?? parseStrictIsoDate(firstPageText),
+  );
+
+  if (
+    entry.last_election_date !== null &&
+    editionDate !== null &&
+    !isDirectoryEditionCurrent(editionDate, entry.last_election_date)
+  ) {
+    return {
+      rows: [],
+      unreadLines: [],
+      diagnostics: {
+        reportKind: 'or_dp012a',
+        editionDate,
+        refusedPreElectionEdition: true,
+        positionsCount: 0,
+        vacantPositions: 0,
+        expiredTermRows: 0,
+        futureTermStartRows: 0,
+        skippedNonLocalRows: 0,
+        droppedPiiTokens: 0,
+        refusedPlaceNames: [],
+        rejectedFirms: [],
+        guardFailed: true,
+      },
+    };
+  }
+
+  const { placeNames } = buildCountyPlaceIndex(entry, units, extraPlaceNames);
+  const diagMut = { refusedPlaceNames: [] as string[], rejectedFirms: [] as string[] };
+  const rows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+
+  let activeCols: DetectedColumnLayout | null = null;
+  let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
+  let currentOffice: {
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+    readonly role: string | null;
+  } | null = null;
+  let currentPositionFilled = false;
+  let positionsCount = 0;
+  let vacantPositions = 0;
+  let futureTermStartRows = 0;
+  let skippedNonLocalRows = 0;
+  let droppedPiiTokens = 0;
+
+  const closeCurrentPosition = () => {
+    if (currentUnit !== null && currentOffice !== null && !currentPositionFilled) {
+      vacantPositions += 1;
+    }
+    currentPositionFilled = false;
+  };
+
+  for (const page of pages) {
+    const detected = detectVoterReportColumns(page);
+    if (detected !== null) activeCols = detected;
+
+    for (const row of page) {
+      const sorted = [...row].sort((a, b) => a.x - b.x);
+      const fullLine = words(sorted.map((it) => it.str).join(' '));
+      if (fullLine === '') continue;
+
+      // Skip report banner, column header, and page-footer lines.
+      if (
+        /^(?:DP-?012\(?A\)?|OCVR|Oregon\s+Centralized|Board\s+Member\s+Report|District\s+Position|Page\s+\d+|Run\s+Date|Report\s+Date|Total\s+Positions)/iu.test(
+          fullLine,
+        ) ||
+        (/\bName\b/u.test(fullLine) && VOTER_REPORT_PII_HEADER_RE.test(fullLine))
+      ) {
+        continue;
+      }
+
+      // 1. Check whether this line is a data row using the detected column bands.
+      if (activeCols !== null && activeCols.name !== null) {
+        const cols = activeCols;
+        const nameBand = cols.name;
+        const piiCount = sorted.filter((it) =>
+          cols.piiBands.some((b) => it.x >= b.min && it.x < b.max),
+        ).length;
+        const leftAnchorPii = sorted.some(
+          (it) => it.x < nameBand.min && /^\d{5,12}$/u.test(words(it.str)),
+        );
+        const nameRaw = readBandText(row, cols.name);
+        const dateRaw = readBandText(row, cols.startDate);
+        const statusRaw = readBandText(row, cols.status);
+        const methodRaw = readBandText(row, cols.method);
+
+        const isDataRow =
+          (leftAnchorPii || piiCount > 0 || parseStrictIsoDate(dateRaw) !== null) &&
+          nameRaw !== '' &&
+          !/^(?:district|office|position)\s*:/iu.test(fullLine);
+
+        if (isDataRow) {
+          droppedPiiTokens += piiCount + (leftAnchorPii ? 1 : 0);
+          if (currentUnit === null || currentOffice === null) continue;
+          if (/^(?:vacant|open|unfilled|none)$/iu.test(nameRaw)) {
+            continue;
+          }
+          if (statusRaw !== '' && !/^(?:a|active)$/iu.test(statusRaw)) {
+            continue;
+          }
+
+          // CRITICAL: In OR DP-012(A), the printed date is ALWAYS termStart, NEVER termEnd.
+          const termStart = parseStrictIsoDate(dateRaw);
+          if (termStart !== null && termStart > readOn) {
+            futureTermStartRows += 1;
+            continue;
+          }
+
+          const flipped = flipLastFirstName(nameRaw);
+          const holder = parseGuardedHolder(flipped, placeNames, diagMut);
+          if (holder === null) continue;
+
+          const selection: 'elected' | 'appointed' = /\b(?:appoint|appt)/iu.test(
+            `${methodRaw} ${statusRaw}`,
+          )
+            ? 'appointed'
+            : 'elected';
+
+          const quoteParts = [
+            currentUnit.name,
+            currentOffice.officeTitle,
+            currentOffice.seat,
+            holder.full,
+            selection,
+            termStart ? `term started ${termStart}` : null,
+          ].filter((part): part is string => part !== null && part !== '');
+
+          const built = directoryRow({
+            directory: entry.directory,
+            unit: {
+              state: entry.state,
+              name: currentUnit.name,
+              kind: currentUnit.kind,
+              county: entry.county,
+            },
+            officeTitle: currentOffice.officeTitle,
+            bodyName: currentOffice.bodyName,
+            seat: currentOffice.seat,
+            holder,
+            role: currentOffice.role,
+            termStart,
+            termEnd: null,
+            selection,
+            sourceUrl,
+            quote: words(quoteParts.join(' | ')),
+            readOn,
+            asOf: editionDate,
+          });
+          if (!rowCarriesContact(built)) {
+            rows.push(built);
+            currentPositionFilled = true;
+          }
+          continue;
+        }
+      }
+
+      // 2. Skip non-local federal/state/judicial/advisory headings.
+      if (VOTER_REPORT_NON_LOCAL_RE.test(fullLine)) {
+        closeCurrentPosition();
+        currentUnit = null;
+        currentOffice = null;
+        skippedNonLocalRows += 1;
+        continue;
+      }
+
+      // 3. Explicit District/Jurisdiction or Position/Office labels.
+      const strippedLine = words(
+        fullLine.replace(/^(?:district|jurisdiction|entity|office|position)\s*:\s*/iu, ''),
+      );
+
+      // Guard against embedded `<Unit>, <Office>` lines (e.g. `City of Brookings, Mayor` after a fire district).
+      const embedded = splitEmbeddedUnitAndOffice(strippedLine, entry.skip_words);
+      if (embedded !== null) {
+        closeCurrentPosition();
+        currentUnit = embedded.unit;
+        const officeClass = classifyOfficeHeading(
+          embedded.officeText,
+          currentUnit.kind,
+          entry.skip_words,
+        );
+        if (officeClass?.kind === 'elected') {
+          currentOffice = officeClass;
+          positionsCount += 1;
+        } else {
+          currentOffice = null;
+        }
+        continue;
+      }
+
+      const unitCheck = classifyUnitHeading(strippedLine, entry.skip_words);
+      if (unitCheck !== null) {
+        closeCurrentPosition();
+        if (unitCheck.kind === 'skipped') {
+          currentUnit = null;
+          currentOffice = null;
+          skippedNonLocalRows += 1;
+        } else {
+          currentUnit = { name: unitCheck.name, kind: unitCheck.unitKind };
+          currentOffice = null;
+          placeNames.add(unitCheck.name.toLowerCase());
+        }
+        continue;
+      }
+
+      if (currentUnit !== null) {
+        const officeCheck = classifyOfficeHeading(strippedLine, currentUnit.kind, entry.skip_words);
+        if (officeCheck !== null) {
+          closeCurrentPosition();
+          if (officeCheck.kind === 'closed') {
+            currentOffice = null;
+            skippedNonLocalRows += 1;
+          } else {
+            currentOffice = officeCheck;
+            positionsCount += 1;
+          }
+          continue;
+        }
+      }
+    }
+  }
+
+  closeCurrentPosition();
+
+  return {
+    rows,
+    unreadLines,
+    diagnostics: {
+      reportKind: 'or_dp012a',
+      editionDate,
+      refusedPreElectionEdition: false,
+      positionsCount,
+      vacantPositions,
+      expiredTermRows: 0,
+      futureTermStartRows,
+      skippedNonLocalRows,
+      droppedPiiTokens,
+      refusedPlaceNames: diagMut.refusedPlaceNames,
+      rejectedFirms: diagMut.rejectedFirms,
+      guardFailed: false,
+    },
+  };
+}
+
+/**
+ * Parses pipe- or tab-delimited text rows extracted from an Oregon `DP-012(A)` Board Member Report,
+ * dropping Voter ID, Address, Phone, and Email columns by header index (or PII pattern) at read
+ * time and mapping the printed date strictly to `termStart` (never `termEnd`).
+ */
+export function parseOrDp012aLines(options: ParseVoterReportLinesOptions): VoterReportParseResult {
+  const { entry, lines, sourceUrl, readOn, units, extraPlaceNames } = options;
+  const pageRows: PdfLine[] = [];
+  let y = 800;
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '') continue;
+    if (/\t|\|/u.test(line)) {
+      const cells = line.split(/\t|\|/u).map((c) => words(c));
+      const pdfRow = cells.map((cell, idx) => ({
+        str: cell,
+        x: 20 + idx * 110,
+        y,
+        width: Math.max(cell.length * 5, 20),
+      }));
+      pageRows.push(pdfRow);
+    } else {
+      pageRows.push([{ str: line, x: 20, y, width: line.length * 5 }]);
+    }
+    y -= 12;
+  }
+  return parseOrDp012aPages({
+    entry,
+    pages: [pageRows],
+    sourceUrl,
+    readOn,
+    units,
+    extraPlaceNames,
+  });
+}
+
+/**
+ * Parses California Elections Report `OIMR011` (Incumbent List by Office ID) PDFs strictly by
+ * x-coordinate column bands:
+ * - Drops Voter ID, Residence Address, Mailing Address, Phone, and Email columns at read time.
+ * - Excludes non-local offices (federal, state, Court of Appeal / Superior Court judicial,
+ *   Municipal Advisory Councils / MACs, central committees).
+ * - Parses both `termStart` and `termEnd` and filters out terms expired before `readOn` (including
+ *   California December 4 special district and December 11 school district expirations).
+ */
+export function parseCaOimr011Pages(options: ParseVoterReportPagesOptions): VoterReportParseResult {
+  const { entry, pages, sourceUrl, readOn, units, extraPlaceNames } = options;
+  const firstPageText = words((pages[0] ?? []).flatMap((row) => row.map((it) => it.str)).join(' '));
+  const editionDate = resolveEditionDate(
+    entry.edition_date,
+    extractEditionDateFromText(firstPageText) ?? parseStrictIsoDate(firstPageText),
+  );
+
+  const { placeNames } = buildCountyPlaceIndex(entry, units, extraPlaceNames);
+  const diagMut = { refusedPlaceNames: [] as string[], rejectedFirms: [] as string[] };
+  const rows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+
+  let activeCols: DetectedColumnLayout | null = null;
+  let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
+  let currentOffice: {
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+    readonly role: string | null;
+  } | null = null;
+  let positionsCount = 0;
+  let vacantPositions = 0;
+  let expiredTermRows = 0;
+  let futureTermStartRows = 0;
+  let skippedNonLocalRows = 0;
+  let droppedPiiTokens = 0;
+
+  for (const page of pages) {
+    const detected = detectVoterReportColumns(page);
+    if (detected !== null) activeCols = detected;
+
+    for (const row of page) {
+      const sorted = [...row].sort((a, b) => a.x - b.x);
+      const fullLine = words(sorted.map((it) => it.str).join(' '));
+      if (fullLine === '') continue;
+
+      if (
+        /^(?:OIMR011|Incumbent\s+List|Page\s+\d+|Run\s+Date|Report\s+Date|Ventura\s+County\s+Clerk)/iu.test(
+          fullLine,
+        ) ||
+        (/\b(?:Name|Incumbent)\b/iu.test(fullLine) && VOTER_REPORT_PII_HEADER_RE.test(fullLine))
+      ) {
+        continue;
+      }
+
+      // 1. Check whether this row is an incumbent data row inside detected column bands.
+      if (activeCols !== null && activeCols.name !== null) {
+        const cols = activeCols;
+        const nameBand = cols.name;
+        const piiCount = sorted.filter((it) =>
+          cols.piiBands.some((b) => it.x >= b.min && it.x < b.max),
+        ).length;
+        const leftAnchorPii = sorted.some(
+          (it) => it.x < nameBand.min && /^\d{5,12}$/u.test(words(it.str)),
+        );
+        const nameRaw = readBandText(row, cols.name);
+        const startRaw = readBandText(row, cols.startDate);
+        const endRaw = readBandText(row, cols.endDate);
+        const methodRaw = readBandText(row, cols.method);
+
+        const hasDate =
+          parseStrictIsoDate(startRaw) !== null || parseStrictIsoDate(endRaw) !== null;
+        const isDataRow =
+          (hasDate || piiCount > 0 || leftAnchorPii) &&
+          nameRaw !== '' &&
+          !looksLikePiiCell(nameRaw) &&
+          !/^(?:office\s+id|district|for\s+)/iu.test(fullLine);
+
+        if (isDataRow) {
+          droppedPiiTokens += piiCount + (leftAnchorPii ? 1 : 0);
+          if (currentUnit === null || currentOffice === null) {
+            skippedNonLocalRows += 1;
+            continue;
+          }
+          if (/^(?:vacant|open|unfilled|none)$/iu.test(nameRaw)) {
+            vacantPositions += 1;
+            continue;
+          }
+
+          const termStart = parseStrictIsoDate(startRaw);
+          const termEnd =
+            parseStrictIsoDate(endRaw) ??
+            parseCountyTermEnd(endRaw, { state: entry.state, unitKind: currentUnit.kind });
+
+          if (termStart !== null && termStart > readOn) {
+            futureTermStartRows += 1;
+            continue;
+          }
+
+          if (
+            termEnd !== null &&
+            !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)
+          ) {
+            expiredTermRows += 1;
+            continue;
+          }
+
+          const flipped = flipLastFirstName(nameRaw);
+          const holder = parseGuardedHolder(flipped, placeNames, diagMut);
+          if (holder === null) continue;
+
+          const selection: 'elected' | 'appointed' = /\bappointed\s+in\s+lieu\b/iu.test(methodRaw)
+            ? 'elected'
+            : /\b(?:appoint|appt)/iu.test(methodRaw)
+              ? 'appointed'
+              : 'elected';
+
+          const quoteParts = [
+            currentUnit.name,
+            currentOffice.officeTitle,
+            currentOffice.seat,
+            holder.full,
+            selection,
+            termStart ? `term started ${termStart}` : null,
+            termEnd ? `term ends ${termEnd}` : null,
+          ].filter((part): part is string => part !== null && part !== '');
+
+          const built = directoryRow({
+            directory: entry.directory,
+            unit: {
+              state: entry.state,
+              name: currentUnit.name,
+              kind: currentUnit.kind,
+              county: entry.county,
+            },
+            officeTitle: currentOffice.officeTitle,
+            bodyName: currentOffice.bodyName,
+            seat: currentOffice.seat,
+            holder,
+            role: currentOffice.role,
+            termStart,
+            termEnd,
+            selection,
+            sourceUrl,
+            quote: words(quoteParts.join(' | ')),
+            readOn,
+            asOf: editionDate,
+          });
+          if (!rowCarriesContact(built)) {
+            rows.push(built);
+          }
+          continue;
+        }
+      }
+
+      // 2. Strip optional leading numeric office ID code (`0412 - Ojai Valley Sanitary District`, `Office ID 104: ...`).
+      const stripped = words(
+        fullLine.replace(
+          /^(?:office\s+id\s*:?\s*[A-Z0-9-]{1,16}|[A-Z]{0,4}\d[A-Z0-9-]{1,12})\s*[-–—:]\s*/iu,
+          '',
+        ),
+      );
+
+      // 3. Reject Federal, State, Judicial (Court of Appeal / Superior Court), and MAC/advisory blocks.
+      if (VOTER_REPORT_NON_LOCAL_RE.test(stripped) || VOTER_REPORT_NON_LOCAL_RE.test(fullLine)) {
+        currentUnit = null;
+        currentOffice = null;
+        skippedNonLocalRows += 1;
+        continue;
+      }
+
+      const embedded = splitEmbeddedUnitAndOffice(stripped, entry.skip_words);
+      if (embedded !== null) {
+        currentUnit = embedded.unit;
+        const officeClass = classifyOfficeHeading(
+          embedded.officeText,
+          currentUnit.kind,
+          entry.skip_words,
+        );
+        if (officeClass?.kind === 'elected') {
+          currentOffice = officeClass;
+          positionsCount += 1;
+        } else {
+          currentOffice = null;
+        }
+        continue;
+      }
+
+      const unitCheck = classifyUnitHeading(stripped, entry.skip_words);
+      if (unitCheck !== null) {
+        if (unitCheck.kind === 'skipped') {
+          currentUnit = null;
+          currentOffice = null;
+          skippedNonLocalRows += 1;
+        } else {
+          currentUnit = { name: unitCheck.name, kind: unitCheck.unitKind };
+          currentOffice = null;
+          placeNames.add(unitCheck.name.toLowerCase());
+        }
+        continue;
+      }
+
+      if (currentUnit !== null) {
+        const officeCheck = classifyOfficeHeading(stripped, currentUnit.kind, entry.skip_words);
+        if (officeCheck !== null) {
+          if (officeCheck.kind === 'closed') {
+            currentOffice = null;
+            skippedNonLocalRows += 1;
+          } else {
+            currentOffice = officeCheck;
+            positionsCount += 1;
+          }
+          continue;
+        }
+      }
+    }
+  }
+
+  return {
+    rows,
+    unreadLines,
+    diagnostics: {
+      reportKind: 'ca_oimr011',
+      editionDate,
+      refusedPreElectionEdition: false,
+      positionsCount,
+      vacantPositions,
+      expiredTermRows,
+      futureTermStartRows,
+      skippedNonLocalRows,
+      droppedPiiTokens,
+      refusedPlaceNames: diagMut.refusedPlaceNames,
+      rejectedFirms: diagMut.rejectedFirms,
+      guardFailed: false,
+    },
+  };
+}
+
+/**
+ * Parses pipe- or tab-delimited text rows extracted from a California `OIMR011` incumbent report,
+ * dropping Voter ID, Address, Phone, and Email columns strictly at read time.
+ */
+export function parseCaOimr011Lines(options: ParseVoterReportLinesOptions): VoterReportParseResult {
+  const { entry, lines, sourceUrl, readOn, units, extraPlaceNames } = options;
+  const pageRows: PdfLine[] = [];
+  let y = 800;
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '') continue;
+    if (/\t|\|/u.test(line)) {
+      const cells = line.split(/\t|\|/u).map((c) => words(c));
+      const pdfRow = cells.map((cell, idx) => ({
+        str: cell,
+        x: 20 + idx * 110,
+        y,
+        width: Math.max(cell.length * 5, 20),
+      }));
+      pageRows.push(pdfRow);
+    } else {
+      pageRows.push([{ str: line, x: 20, y, width: line.length * 5 }]);
+    }
+    y -= 12;
+  }
+  return parseCaOimr011Pages({
+    entry,
+    pages: [pageRows],
+    sourceUrl,
+    readOn,
+    units,
+    extraPlaceNames,
+  });
+}
+
 // --- Networked reader entry point ---
 
 export type ReadCountyDirectoryOptions = {
@@ -2460,6 +3525,47 @@ export async function readCountyLocalDirectory(
   const fetched = await streamTransient(ctx, targetUrl, entry.state);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
+
+  if (
+    entry.format === 'pdf' &&
+    entry.shape === 'voter_report' &&
+    entry.voter_report_kind !== null
+  ) {
+    if (!isPdfBytes(fetched.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pages = await pdfPageLines(fetched.bytes);
+    const parsedReport =
+      entry.voter_report_kind === 'or_dp012a'
+        ? parseOrDp012aPages({
+            entry,
+            pages,
+            sourceUrl: fetched.finalUrl,
+            readOn,
+            units: options.units,
+          })
+        : parseCaOimr011Pages({
+            entry,
+            pages,
+            sourceUrl: fetched.finalUrl,
+            readOn,
+            units: options.units,
+          });
+    if (parsedReport.diagnostics.guardFailed) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const finalRows =
+      options.previousRows !== undefined && options.previousRows.length > 0
+        ? compareCountyDirectoryEditions(options.previousRows, parsedReport.rows).merged
+        : parsedReport.rows;
+    return finalizeDirectoryRead(
+      entry.directory,
+      fetched.finalUrl,
+      finalRows,
+      documents,
+      parsedReport.unreadLines,
+    );
+  }
 
   let lines: string[];
   if (entry.format === 'pdf') {

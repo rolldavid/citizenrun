@@ -91,6 +91,10 @@ import {
   CountyLocalDirectoriesFileSchema,
   loadCountyLocalDirectories,
   loadCountyLocalDirectoriesSync,
+  COUNTY_DIRECTORY_UNIT_ALIASES_FILE,
+  CountyDirectoryUnitAliasesFileSchema,
+  loadCountyDirectoryUnitAliases,
+  loadCountyDirectoryUnitAliasesSync,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -3573,21 +3577,37 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register with 9 California, 31 Wisconsin, and 22 New York lists', async () => {
+  it('validates the committed county local directories register across all 92 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
-    const ca = entries.filter((entry) => entry.state === 'CA');
-    const wi = entries.filter((entry) => entry.state === 'WI');
-    const ny = entries.filter((entry) => entry.state === 'NY');
-    expect(entries).toHaveLength(62);
-    expect(ca).toHaveLength(9);
+    const byState = (st: string) => entries.filter((entry) => entry.state === st);
+    const ca = byState('CA');
+    const wi = byState('WI');
+    const ny = byState('NY');
+    const wa = byState('WA');
+    const tx = byState('TX');
+    expect(entries).toHaveLength(92);
+    expect(ca).toHaveLength(10);
     expect(wi).toHaveLength(31);
-    expect(ny).toHaveLength(22);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(62);
+    expect(ny).toHaveLength(25);
+    expect(wa).toHaveLength(6);
+    expect(tx).toHaveLength(6);
+    expect(byState('OR')).toHaveLength(2);
+    expect(byState('GA')).toHaveLength(2);
+    expect(byState('MT')).toHaveLength(2);
+    expect(byState('SC')).toHaveLength(2);
+    expect(byState('VA')).toHaveLength(2);
+    expect(byState('WY')).toHaveLength(2);
+    expect(byState('AZ')).toHaveLength(1);
+    expect(byState('ID')).toHaveLength(1);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(92);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('wi-columbia-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('wi-waukesha-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('ny-cayuga-local-directory');
-    expect(entries.map((entry) => entry.directory)).toContain('ny-clinton-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('or-umatilla-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wa-skagit-dike-drainage-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('tx-brazoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-monroe-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-niagara-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-tioga-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-warren-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
@@ -3603,6 +3623,20 @@ describe('data/county-local-directories.yaml', () => {
     ]);
     expect(ny.find((entry) => entry.county === 'Cayuga')?.edition_date).toBe('2026-04-15');
     expect(ny.find((entry) => entry.county === 'Erie')?.format).toBe('xlsx');
+    expect(
+      entries.find((e) => e.directory === 'or-umatilla-local-directory')?.voter_report_kind,
+    ).toBe('or_dp012a');
+    expect(
+      entries.find((e) => e.directory === 'ca-ventura-local-directory')?.voter_report_kind,
+    ).toBe('ca_oimr011');
+    expect(entries.find((e) => e.directory === 'tx-brazoria-local-directory')?.name_order).toBe(
+      'last_first',
+    );
+    expect(entries.find((e) => e.directory === 'tx-ellis-local-directory')?.term_end_day).toEqual({
+      city: '05-31',
+      school_district: '05-31',
+      special_district: '05-31',
+    });
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(loadCountyLocalDirectoriesSync()).toEqual(entries);
@@ -3610,7 +3644,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(COUNTY_LOCAL_DIRECTORIES_FILE).toBe('county-local-directories.yaml');
   });
 
-  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, and missing link rules', () => {
+  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, mismatched voter_report_kind, and missing link rules', () => {
     const valid = [
       '- directory: ca-fixture-local-directory',
       '  state: CA',
@@ -3646,6 +3680,9 @@ describe('data/county-local-directories.yaml', () => {
       problemsOf(valid.replace('shape: block', 'shape: unknown'), CountyLocalDirectoriesFileSchema),
     ).not.toEqual([]);
     expect(
+      problemsOf(`${valid}\n  voter_report_kind: or_dp012a`, CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
       problemsOf(
         valid.replace("href_pattern: 'elected.*\\\\.pdf'", 'href_pattern: null'),
         CountyLocalDirectoriesFileSchema,
@@ -3658,6 +3695,75 @@ describe('data/county-local-directories.yaml', () => {
     try {
       await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
       expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-directory-unit-aliases.yaml', () => {
+  it('validates the committed county-scoped alias table and enforces county + kind isolation', async () => {
+    const aliases = await loadCountyDirectoryUnitAliases();
+    expect(aliases.length).toBeGreaterThanOrEqual(45);
+    expect(Object.isFrozen(aliases)).toBe(true);
+    expect(Object.isFrozen(aliases[0])).toBe(true);
+    expect(loadCountyDirectoryUnitAliasesSync()).toEqual(aliases);
+    expect(DATA_FILE_LOADERS['countyDirectoryUnitAliases']).toBe(loadCountyDirectoryUnitAliases);
+    expect(COUNTY_DIRECTORY_UNIT_ALIASES_FILE).toBe('county-directory-unit-aliases.yaml');
+    expect(
+      aliases.find((a) => a.county_geoid === '41059' && a.printed_name === 'Echo Fire District')
+        ?.census_unit_key,
+    ).toBe('census:111770');
+    expect(
+      aliases.find((a) => a.county_geoid === '48139' && a.printed_name === 'MIDLOTHIAN ISD')
+        ?.unit_kind,
+    ).toBe('school_district');
+  });
+
+  it('rejects duplicate county-scoped aliases, invalid census keys, and school/water districts tagged as towns', () => {
+    const valid = [
+      '- state: OR',
+      "  county_geoid: '41059'",
+      '  printed_name: Echo Fire District',
+      '  unit_kind: special_district',
+      '  census_unit_key: census:111770',
+      '  census_name: Echo Rural Fire Protection District',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyDirectoryUnitAliasesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyDirectoryUnitAliasesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('census:111770', 'bad:111770'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('unit_kind: special_district', 'unit_kind: town'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        [
+          '- state: TX',
+          "  county_geoid: '48139'",
+          '  printed_name: MIDLOTHIAN ISD',
+          '  unit_kind: city',
+          '  census_unit_key: census:182930',
+          '  census_name: Midlothian Independent School District',
+        ].join('\n'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-directory-unit-aliases.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-unit-aliases-'));
+    try {
+      await expect(loadCountyDirectoryUnitAliases(dir)).resolves.toEqual([]);
+      expect(loadCountyDirectoryUnitAliasesSync(dir)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

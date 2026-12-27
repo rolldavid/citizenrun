@@ -57,7 +57,122 @@ export function normalizeTermEndWritten(termEnd: string): string | null {
   return null;
 }
 
-export function normalizeTermEndIso(termEnd: string): string | null {
+export type BareYearTermContext = {
+  readonly state?: string;
+  readonly unitKind?: string | null;
+  /** Optional explicit MM-DD last day configured for this list and body kind (e.g. `05-31`). */
+  readonly termEndDay?: string | null;
+};
+
+/** Computes the Nth occurrence (1-indexed) of `weekday` (0=Sun..5=Fri..6=Sat) in `year`-`month` (1..12). */
+function nthWeekdayOfMonthIso(year: number, month: number, weekday: number, nth: number): string {
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstDow + 7) % 7;
+  const day = 1 + offset + (nth - 1) * 7;
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function clampMonthDayIso(year: number, mmDd: string): string | null {
+  const m = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.exec(mmDd.trim());
+  if (m?.[1] === undefined || m[2] === undefined) return null;
+  const month = Number(m[1]);
+  const rawDay = Number(m[2]);
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(rawDay, maxDay);
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Resolves a bare 4-digit term-end year to its statutory last-day ISO date (`YYYY-MM-DD`) using an
+ * explicit `MM-DD` override or the state and body-kind turnover rule. Returns null when no rule
+ * applies so callers can preserve the bare year instead of assuming December 31.
+ */
+export function resolveBareYearTermEndIso(
+  year: number,
+  state?: string,
+  unitKind?: string | null,
+  termEndDay?: string | null,
+): string | null {
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) return null;
+  if (termEndDay !== undefined && termEndDay !== null && termEndDay !== '') {
+    return clampMonthDayIso(year, termEndDay);
+  }
+  const st = state?.toUpperCase();
+  if (!st) return null;
+  const kind = unitKind ?? null;
+
+  switch (st) {
+    case 'CA':
+      if (kind === 'school_district') return nthWeekdayOfMonthIso(year, 12, 5, 2);
+      if (kind === 'special_district') return nthWeekdayOfMonthIso(year, 12, 5, 1);
+      return nthWeekdayOfMonthIso(year, 12, 5, 2);
+    case 'CO':
+      if (kind === 'special_district') return `${String(year)}-05-31`;
+      if (kind === 'school_district') return `${String(year)}-11-30`;
+      return null;
+    case 'TX':
+      if (
+        kind === 'city' ||
+        kind === 'town' ||
+        kind === 'village' ||
+        kind === 'municipality' ||
+        kind === 'school_district' ||
+        kind === 'special_district'
+      ) {
+        return `${String(year)}-05-31`;
+      }
+      return null;
+    case 'NJ':
+      if (
+        kind === 'city' ||
+        kind === 'borough' ||
+        kind === 'town' ||
+        kind === 'township' ||
+        kind === 'village' ||
+        kind === 'municipality' ||
+        kind === 'school_district'
+      ) {
+        return `${String(year)}-01-07`;
+      }
+      return null;
+    case 'WI':
+      if (
+        kind === 'town' ||
+        kind === 'village' ||
+        kind === 'city' ||
+        kind === 'municipality' ||
+        kind === 'county'
+      ) {
+        return nthWeekdayOfMonthIso(year, 4, 2, 3);
+      }
+      return null;
+    case 'NY':
+      if (kind === 'school_district') return `${String(year)}-06-30`;
+      if (kind === 'village') return nthWeekdayOfMonthIso(year, 4, 1, 1);
+      if (kind === 'town' || kind === 'city' || kind === 'county') return `${String(year)}-12-31`;
+      return null;
+    case 'OR':
+      if (kind === 'school_district' || kind === 'special_district') return `${String(year)}-06-30`;
+      if (kind === 'city' || kind === 'town') return `${String(year)}-12-31`;
+      return null;
+    case 'MT':
+      if (kind === 'school_district' || kind === 'special_district') return `${String(year)}-05-31`;
+      if (kind === 'city' || kind === 'town') return `${String(year)}-12-31`;
+      return null;
+    case 'WA':
+    case 'VA':
+    case 'AZ':
+    case 'GA':
+    case 'ID':
+    case 'SC':
+    case 'WY':
+      return `${String(year)}-12-31`;
+    default:
+      return null;
+  }
+}
+
+export function normalizeTermEndIso(termEnd: string, context?: BareYearTermContext): string | null {
   const written = normalizeTermEndWritten(termEnd);
   if (written === null) return null;
   if (/^\d{4}-\d{2}-\d{2}$/u.test(written)) return written;
@@ -70,8 +185,107 @@ export function normalizeTermEndIso(termEnd: string): string | null {
     }
     return null;
   }
-  if (/^\d{4}$/u.test(written)) return `${written}-12-31`;
+  if (/^\d{4}$/u.test(written)) {
+    if (context !== undefined) {
+      const resolved = resolveBareYearTermEndIso(
+        Number(written),
+        context.state,
+        context.unitKind,
+        context.termEndDay,
+      );
+      if (resolved !== null) return resolved;
+    }
+    return `${written}-12-31`;
+  }
   return null;
+}
+
+export type CountyDirectoryRefreshReason =
+  | 'deferred_effective_from'
+  | 'initial_read'
+  | 'content_changed'
+  | 'january_turnover_round'
+  | 'december_january_weekly'
+  | 'unchanged_skip';
+
+export type CountyDirectoryRefreshDecision = {
+  readonly shouldRead: boolean;
+  readonly reason: CountyDirectoryRefreshReason;
+  readonly nextScheduledReadOn: string | null;
+};
+
+function addDaysIso(isoDay: string, days: number): string {
+  const ms = Date.parse(`${isoDay}T00:00:00.000Z`);
+  return new Date(ms + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Evaluates whether a county local directory should be re-read on `today`:
+ * - Defers future editions until `effectiveFrom` arrives.
+ * - Always reads immediately on initial read or when the landing link or file hash changed.
+ * - Runs an initial post-turnover pass between January 6 and January 31, 2027.
+ * - Reads weekly (every 7 days) during January and December, and on change only in February-November.
+ */
+export function evaluateCountyDirectoryRefreshSchedule(input: {
+  readonly today: string;
+  readonly lastReadOn: string | null;
+  readonly effectiveFrom?: string | null;
+  readonly contentChanged?: boolean;
+  readonly linkChanged?: boolean;
+  readonly turnoverRoundStart?: string;
+  readonly turnoverRoundEnd?: string;
+}): CountyDirectoryRefreshDecision {
+  const {
+    today,
+    lastReadOn,
+    effectiveFrom = null,
+    contentChanged = false,
+    linkChanged = false,
+    turnoverRoundStart = '2027-01-06',
+    turnoverRoundEnd = '2027-01-31',
+  } = input;
+
+  if (effectiveFrom !== null && today < effectiveFrom) {
+    return {
+      shouldRead: false,
+      reason: 'deferred_effective_from',
+      nextScheduledReadOn: effectiveFrom,
+    };
+  }
+
+  if (lastReadOn === null) {
+    return { shouldRead: true, reason: 'initial_read', nextScheduledReadOn: today };
+  }
+
+  if (contentChanged || linkChanged) {
+    return { shouldRead: true, reason: 'content_changed', nextScheduledReadOn: today };
+  }
+
+  if (today >= turnoverRoundStart && today <= turnoverRoundEnd && lastReadOn < turnoverRoundStart) {
+    return { shouldRead: true, reason: 'january_turnover_round', nextScheduledReadOn: today };
+  }
+
+  const month = Number(today.slice(5, 7));
+  if (month === 1 || month === 12) {
+    const todayMs = Date.parse(`${today}T00:00:00.000Z`);
+    const lastMs = Date.parse(`${lastReadOn}T00:00:00.000Z`);
+    const elapsedDays = Math.floor((todayMs - lastMs) / DAY_MS);
+    if (elapsedDays >= 7) {
+      return { shouldRead: true, reason: 'december_january_weekly', nextScheduledReadOn: today };
+    }
+    return {
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: addDaysIso(lastReadOn, 7),
+    };
+  }
+
+  const year = today.slice(0, 4);
+  return {
+    shouldRead: false,
+    reason: 'unchanged_skip',
+    nextScheduledReadOn: `${year}-12-01`,
+  };
 }
 
 /**
@@ -119,9 +333,10 @@ export function evaluateLocalTermHold(
   termEnd: string | null,
   today: string,
   holdDays: number = LOCAL_TERM_END_HOLD_DAYS,
+  context?: BareYearTermContext,
 ): LocalTermHoldResult {
   if (termEnd === null) return { status: 'current' };
-  const endedOn = normalizeTermEndIso(termEnd);
+  const endedOn = normalizeTermEndIso(termEnd, context);
   if (endedOn === null) {
     return termEnd < today.slice(0, termEnd.length) ? { status: 'expired' } : { status: 'current' };
   }
