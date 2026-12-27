@@ -1,9 +1,9 @@
 import type { ShareType } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { recordContextReader, resolveRecordContext } from '../records/context.ts';
 import { resolveTarget } from '../records/targets.ts';
 import { loadShared } from './load-shared.ts';
-import type { SharedRead } from './load-shared.ts';
+import type { ShareRef, SharedRead } from './load-shared.ts';
 
 const ASKED = 'asked';
 
@@ -41,4 +41,17 @@ export async function readShare(
     }
   }
   return read;
+}
+
+/** Whether the thing of a stored share is no longer in the record, so that its share is not shown. */
+export async function shareIsGone(deps: Deps, ref: ShareRef): Promise<boolean> {
+  const now = deps.clock.now();
+  const read = await loadShared(deps.db, {
+    refs: [ref],
+    viewerId: null,
+    now,
+    ctx: { media: deps.storage.media, log: deps.logger },
+    record: await recordContextReader(deps, now),
+  });
+  return read.get(ref.id)?.thing.state === 'gone';
 }

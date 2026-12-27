@@ -56,7 +56,7 @@ export async function createComment(
   body: CreateCommentBody,
 ): Promise<CommentView> {
   const now = deps.clock.now();
-  const post = await postForCommenting(deps.db, viewer.userId, postId);
+  const post = await postForCommenting(deps, viewer.userId, postId);
   if (post === null) {
     throw new ApiError('not_found');
   }

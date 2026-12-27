@@ -76,7 +76,7 @@ export async function listComments(
 ): Promise<Page<CommentView>> {
   const viewerId = viewer?.userId ?? null;
   const after = afterCursor(query.cursor);
-  const post = await postForReading(deps.db, viewerId, postId);
+  const post = await postForReading(deps, viewerId, postId);
   if (post === null) {
     throw new ApiError('not_found');
   }
@@ -113,7 +113,7 @@ export async function listReplies(
   if (parent === undefined || parent.parentId !== null) {
     throw new ApiError('not_found');
   }
-  const post = await postForReading(deps.db, viewerId, parent.postId);
+  const post = await postForReading(deps, viewerId, parent.postId);
   if (post === null) {
     throw new ApiError('not_found');
   }
