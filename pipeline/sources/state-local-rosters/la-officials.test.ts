@@ -411,6 +411,7 @@ describe('la-officials', () => {
       seat: 'Division A',
       termEnd: '2030-12-31',
     });
+  });
 
   it('keeps undated appointed rows and parses Justice of the Peace and Constable exports', () => {
     const undatedCsv = [

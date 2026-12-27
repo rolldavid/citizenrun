@@ -930,8 +930,6 @@ export function parseLaOfficeCsv(
     if (parsedTermEnd !== null && parsedTermEnd < holdFloor) {
       unread += 1;
       continue;
-    }      unread += 1;
-      continue;
     }
 
     const holder = parseLaHolder(firstRaw, lastRaw, suffixRaw);

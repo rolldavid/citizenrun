@@ -15,7 +15,6 @@ import {
   sortTallies,
   withZip,
 } from './read.ts';
-import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
