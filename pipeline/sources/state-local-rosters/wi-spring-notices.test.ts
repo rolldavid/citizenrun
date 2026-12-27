@@ -1,0 +1,147 @@
+import { looksPersonal, parseSafeUrl } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import {
+  SOURCE_IDS,
+  WI_TYPE_A_SPRING_NOTICES,
+  extractHtmlNoticeText,
+  loadWiSpringNoticeSites,
+  parseWiSpringSiteNoticeText,
+} from './wi-spring-notices.ts';
+import type { WiSpringNoticeSite } from './wi-spring-notices.ts';
+
+describe('wi-spring-notices registry and parser', () => {
+  it('loads the verified HTTPS Wisconsin spring-notice registry with zero duplicates or PII', async () => {
+    const sites = await loadWiSpringNoticeSites();
+    expect(SOURCE_IDS).toEqual(['wi-type-a-spring-notices']);
+    expect(WI_TYPE_A_SPRING_NOTICES.key).toBe('wi-type-a-spring-notices');
+    expect(sites.length).toBeGreaterThanOrEqual(170);
+
+    const seenKeys = new Set<string>();
+    const seenUrls = new Set<string>();
+    for (const site of sites) {
+      expect(site.state).toBe('WI');
+      expect(site.noticeUrl.startsWith('https://')).toBe(true);
+      expect(seenKeys.has(site.censusKey)).toBe(false);
+      expect(seenUrls.has(site.noticeUrl)).toBe(false);
+      expect(looksPersonal(site.unitName)).toBe(false);
+      expect(looksPersonal(site.county)).toBe(false);
+      expect(parseSafeUrl(site.noticeUrl)).not.toBeNull();
+      expect(site.noticeUrl.includes('@')).toBe(false);
+      seenKeys.add(site.censusKey);
+      seenUrls.add(site.noticeUrl);
+    }
+
+    // Known fall-only / staff-only excluded units must stay out of the registry
+    expect(seenKeys.has('census:136681')).toBe(false); // Albany town (fall 2026)
+    expect(seenKeys.has('census:202836')).toBe(false); // Decatur town (fall 2026)
+    expect(seenKeys.has('census:202867')).toBe(false); // Lancaster CSD
+    expect(seenKeys.has('census:177202')).toBe(false); // Kimberly village
+  });
+
+  it('extracts Town Type A incumbents with seat labels and excludes bottom clerk signature', () => {
+    const site: WiSpringNoticeSite = {
+      censusKey: 'census:136767',
+      state: 'WI',
+      county: 'St. Croix',
+      unitKind: 'town',
+      unitName: 'Star Prairie',
+      format: 'html',
+      noticeUrl:
+        'https://townofstarprairiewi.gov/news-and-notices/type-a-notice-of-spring-election-tuesday-april-6-2027/',
+      mentionsNoncandidacy: false,
+    };
+    const html = `
+      <main>
+        <h1>NOTICE OF SPRING ELECTION — TOWN OF STAR PRAIRIE</h1>
+        <p>An election is to be held in the Town of Star Prairie on Tuesday, April 6, 2027.
+        The following offices are to be elected to succeed the present incumbents listed.
+        The term for all offices is two years, beginning Tuesday, April 20, 2027.</p>
+        <table>
+          <tr><th>Office</th><th>Incumbent</th></tr>
+          <tr><td>Town Board Supervisor 1</td><td>Darryl Wendt</td></tr>
+          <tr><td>Town Board Supervisor 2</td><td>Robert Crotty</td></tr>
+          <tr><td>Town Board Chair</td><td>Thomas J. Heintz</td></tr>
+        </table>
+        <p>Done in the Town of Star Prairie this 18th Day of November 2026</p>
+        <p>Andrea Neumann, Clerk/Treasurer</p>
+      </main>
+    `;
+    const parsed = parseWiSpringSiteNoticeText(site, extractHtmlNoticeText(html), '2026-12-27');
+    expect(parsed.extraction.noticeKind).toBe('type_a');
+    expect(parsed.rows.map((r) => [r.officeTitle, r.seat, r.holder?.full, r.termEnd])).toEqual([
+      ['Town Board Supervisor', 'Seat 1', 'Darryl Wendt', '2027-04-20'],
+      ['Town Board Supervisor', 'Seat 2', 'Robert Crotty', '2027-04-20'],
+      ['Town Board Chairperson', null, 'Thomas J. Heintz', '2027-04-20'],
+    ]);
+    // Signature clerk must NEVER appear as a seated officeholder
+    expect(parsed.rows.some((r) => r.holder?.full.includes('Andrea Neumann'))).toBe(false);
+    expect(parsed.rows.every((r) => !looksPersonal(r.quote))).toBe(true);
+  });
+
+  it('prevents a school board notice posted on a town site from attributing seats to the town', () => {
+    const townSite: WiSpringNoticeSite = {
+      censusKey: 'census:136813',
+      state: 'WI',
+      county: 'Waushara',
+      unitKind: 'town',
+      unitName: 'Saxeville',
+      format: 'pdf',
+      noticeUrl: 'https://example.gov/waupaca-school-notice.pdf',
+      mentionsNoncandidacy: false,
+    };
+    const schoolText = `
+      NOTICE OF SCHOOL BOARD ELECTION
+      School District of Waupaca
+      An election is to be held on Tuesday, April 6, 2027.
+      The following offices are to be elected to succeed the present incumbents listed.
+      The term of office for school board member is three years beginning Monday, April 26, 2027.
+      Office Incumbent
+      School Board Member Dale Feldt
+      School Board Member Molly MacDonald
+    `;
+    const parsed = parseWiSpringSiteNoticeText(townSite, schoolText, '2026-12-27');
+    expect(parsed.rows).toEqual([]);
+  });
+
+  it('keeps noncandidacy notices separate from empty seats and records open April 2027 races', () => {
+    const site: WiSpringNoticeSite = {
+      censusKey: 'census:177554',
+      state: 'WI',
+      county: 'Marathon',
+      unitKind: 'town',
+      unitName: 'Day',
+      format: 'pdf',
+      noticeUrl:
+        'https://townofdaywi.gov/assets/files/2026/12/notice-of-noncandidacy-posting_april-2027.pdf',
+      mentionsNoncandidacy: true,
+    };
+    const text = `
+      OFFICIAL NOTICE OF NONCANDIDACY
+      Town of Day, Marathon County
+      No\u019fce is hereby given to the electors of the Town of Day that the following
+      incumbent officeholder has filed a No\u019ffica\u019fon of Noncandidacy for the Spring
+      Elec\u019fon to be held April 6, 2027:
+      Office: Supervisor #2
+      Incumbent: Chad Hoffman
+      Term Expiring: April 2027
+      Noncandidacy filed: December 16, 2026
+      Posted by Rebecca Post, Town Clerk, on December 18, 2026, pursuant to Wis. Stat. § 8.10(2)(am).
+    `;
+    const parsed = parseWiSpringSiteNoticeText(site, text, '2026-12-27');
+    expect(parsed.extraction.noticeKind).toBe('noncandidacy');
+    // Does not falsely emit a vacant DirectoryRow before April 2027
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.noncandidacyFilings).toEqual([
+      {
+        incumbent: 'Chad Hoffman',
+        office: 'Town Board Supervisor',
+        seatLabel: 'Seat 2',
+        filedDate: '2026-12-16',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-20',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
+  });
+});

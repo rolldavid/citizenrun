@@ -1286,6 +1286,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-marquette-officials',
     'wi-manitowoc-officials',
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
+    'wi-type-a-spring-notices',
   ],
   WV: [
     'wv-county-courts',

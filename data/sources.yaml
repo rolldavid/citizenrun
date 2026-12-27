@@ -66101,3 +66101,21 @@
   notes: 'Two-column PDF covering La Paz County fire, hospital, sanitary, domestic water improvement, and school district boards; excludes 2026-ending terms, vacancies, non-board staff, and landowner-voted irrigation/drainage districts.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-type-a-spring-notices
+  kind: crawl_host
+  name: 'Wisconsin Municipal and School District Type A Spring Election and Noncandidacy Notices'
+  publisher: 'Wisconsin towns, villages, cities, and school districts'
+  url: https://www.townofelba.com/news-and-notices/notice-of-spring-election-town-of-elba/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Statutory Type A Spring Election Notices (Wis. Stat. § 10.01(2)(a)) and Notifications of Noncandidacy (Form EL-163, Wis. Stat. §§ 8.10(2)(am), 120.06(6)(b)3) published directly on official Wisconsin municipal and school district websites. Strips contact PII in memory and excludes bottom clerk signatures.'
+  licence_spdx: null
+  attribution: 'Wisconsin municipal and school district clerks'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  fetch_class: crawl
+  notes: 'Reads verified HTTPS municipal and school spring-election notices from data/wi-spring-notices.json; extracts incumbent holder, office, seat/district/ward label, vacant-seat flags, April/May 2027 term-end dates, and Form EL-163 noncandidacy filings without emptying current seats before April 2027.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

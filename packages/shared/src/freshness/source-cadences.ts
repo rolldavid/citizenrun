@@ -780,6 +780,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.tn.gov/tref/tref-candidates/tref-candidate-forms-and-publications.html',
     'https://www.tncourts.gov/',
     'https://www.tompkinscountyny.gov/All-Departments/Board-of-Elections',
+    'https://www.townofelba.com/news-and-notices/notice-of-spring-election-town-of-elba/',
     'https://www.townofpinedale.us/post/town-of-pinedale-election-proclamation',
     'https://www.treasurer.ca.gov/',
     'https://www.treasurer.mo.gov/',
