@@ -1,6 +1,6 @@
 # TEST-maestro-photo-post: one photo from the device's library, kept at its crop, a caption and the
-# office of officeWithDeadline as its tag, then Post; Home shows the post processing and, pulled
-# down until it is live, the post itself. The newest item of the system's picker is chosen by its
+# office of officeWithDeadline as its tag, then Post; Home shows the post by itself once it is live,
+# and never as one that is processed. The newest item of the system's picker is chosen by its
 # words, which belong to the system, inside a flow for each platform. Every other target is found
 # by id. The flow reads no push state, so it passes with PUSH_CONFIGURED true or false.
 appId: ${APP_ID}
@@ -95,25 +95,16 @@ onFlowComplete:
 - tapOn:
     id: 'post.submit'
     waitToSettleTimeoutMs: 200
-# Home, at once: the post is sent, then processed.
+# Home follows the post by itself: nothing is pulled down, and nothing says that it is processed.
 - extendedWaitUntil:
     visible:
-      id: 'post.processing'
+      id: 'feed.own-post'
     timeout: 60000
-- assertVisible:
-    id: 'post.processing'
-# Nothing polls the post: Home is pulled down until it is live.
-- repeat:
-    while:
-      visible:
-        id: 'post.processing'
-    times: 6
-    commands:
-      - swipe:
-          start: 50%, 30%
-          end: 50%, 80%
-      - waitForAnimationToEnd
 - assertNotVisible:
     id: 'post.processing'
+- assertNotVisible:
+    id: 'feed.upload'
+# A post's caption is read with its author's handle before it.
 - assertVisible:
-    id: 'feed.own-post'
+    id: 'feed.item-caption'
+    text: '.*Fixture caption from the photo post flow\.'
