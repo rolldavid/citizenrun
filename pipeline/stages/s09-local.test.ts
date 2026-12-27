@@ -8302,5 +8302,168 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyCountyJudge.slug, 'Avery Vance'],
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
+  it('splits printed meeting rules into week, day, hour and place across councils, towns and districts while preserving raw text', () => {
+    const units: BJurisdiction[] = [
+      rowJurisdiction('census:530001', { state: STATE, kind: 'city', name: 'Fixture City' }),
+      rowJurisdiction('census:530002', { state: STATE, kind: 'township', name: 'Cedar Township' }),
+      rowJurisdiction('census:530003', {
+        state: STATE,
+        kind: 'special_district',
+        name: 'Valley Fire District 1',
+      }),
+    ];
+    const offices: BodyOffice[] = [
+      {
+        slug: 'wa-fixture-city-council',
+        jurisdictionKey: 'census:530001',
+        officeTypeId: 'city-council',
+        seats: 5,
+        label: null,
+      },
+      {
+        slug: 'wa-cedar-township-board',
+        jurisdictionKey: 'census:530002',
+        officeTypeId: 'township-board',
+        seats: 3,
+        label: null,
+      },
+      {
+        slug: 'wa-valley-fire-district-1-board',
+        jurisdictionKey: 'census:530003',
+        officeTypeId: 'special-district-fire',
+        seats: 5,
+        label: null,
+      },
+    ];
+    const makeRow = (
+      unitName: string,
+      unitKind: DirectoryHolder['unit_kind'],
+      bodyName: string,
+      meetingSchedule: string,
+      quote: string,
+    ): DirectoryHolder => ({
+      directory: 'wa-fixture-meetings',
+      unit_name: unitName,
+      unit_kind: unitKind,
+      office_title: null,
+      body_name: bodyName,
+      seat: null,
+      name: null,
+      first: null,
+      middle: null,
+      last: null,
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: meetingSchedule,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://directory.wa.gov/meetings',
+      quote,
+      read_on: '2026-12-26',
+    });
+
+    const placed = placeDirectoryRows({
+      rows: [
+        makeRow(
+          'Fixture City',
+          'city',
+          'City Council',
+          '1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+          'Fixture City Council: 1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+        ),
+        makeRow(
+          'Cedar Township',
+          'township',
+          'Township Board',
+          'THIRD TUESDAY OF EACH MONTH',
+          'Cedar Township Board: THIRD TUESDAY OF EACH MONTH',
+        ),
+        makeRow(
+          'Valley Fire District 1',
+          'special_district',
+          'Board of Commissioners',
+          '2nd Tuesday at 19:00 at Station 1',
+          'Valley Fire District 1: 2nd Tuesday at 19:00 at Station 1',
+        ),
+        makeRow(
+          'Valley Fire District 1',
+          'special_district',
+          'Board of Commissioners',
+          'At the call of the Chair',
+          'Valley Fire District 1: At the call of the Chair',
+        ),
+      ],
+      units,
+      offices,
+      checkedAt: '2026-12-26T06:00:00.000Z',
+      today: '2026-12-26',
+    });
+
+    // Existing `meeting_times` facts stay intact for rules with classifiable hours.
+    const meetingFacts = placed.facts
+      .filter((f) => f.field === 'meeting_times')
+      .map((f) => [f.key, f.value]);
+    expect(meetingFacts).toEqual([
+      ['wa-fixture-city-council', ['evenings']],
+      ['wa-valley-fire-district-1-board', ['evenings']],
+    ]);
+
+    // Structured rules preserve the exact printed sentence and extract week/day/hour/place,
+    // keeping unparseable rules as raw text with empty/null structured fields.
+    expect(
+      placed.meetingRules.map((r) => ({
+        office_key: r.office_key,
+        raw: r.raw,
+        week: r.week,
+        day: r.day,
+        hour: r.hour,
+        place: r.place,
+        classes: r.classes,
+      })),
+    ).toEqual([
+      {
+        office_key: 'wa-fixture-city-council',
+        raw: '1st and 3rd Tuesday at 7:00 p.m. in the Council Chambers',
+        week: '1st,3rd',
+        day: 'tuesday',
+        hour: '19:00',
+        place: 'Council Chambers',
+        classes: ['evenings'],
+      },
+      {
+        office_key: 'wa-cedar-township-board',
+        raw: 'THIRD TUESDAY OF EACH MONTH',
+        week: '3rd',
+        day: 'tuesday',
+        hour: null,
+        place: null,
+        classes: null,
+      },
+      {
+        office_key: 'wa-valley-fire-district-1-board',
+        raw: '2nd Tuesday at 19:00 at Station 1',
+        week: '2nd',
+        day: 'tuesday',
+        hour: '19:00',
+        place: 'Station 1',
+        classes: ['evenings'],
+      },
+      {
+        office_key: 'wa-valley-fire-district-1-board',
+        raw: 'At the call of the Chair',
+        week: null,
+        day: null,
+        hour: null,
+        place: null,
+        classes: null,
+      },
+    ]);
+    expect(placed.counts['meeting_rule_parsed']).toBe(3);
+    expect(placed.counts['meeting_rule_raw_only']).toBe(1);
+    expect(placed.counts['meeting_no_time']).toBe(2);
   });
 });

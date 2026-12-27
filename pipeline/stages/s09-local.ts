@@ -26,6 +26,7 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  IsoInstantSchema,
   SafeUrlSchema,
   looksPersonal,
   nameKey,
@@ -47,7 +48,11 @@ import { loadBodiesRegisters } from '../crawl/bodies-discover.ts';
 import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { seatKey, seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
-import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
+import {
+  meetingClassesOf,
+  parseMeetingRule,
+  type ParsedMeetingRule,
+} from '../crawlers/parsers/bodies/sentences.ts';
 import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
@@ -1436,6 +1441,8 @@ export const S09_LOCAL_FILES = {
   listedHolders: 'listed_holders',
   /** Stage-internal: the co-op and pension board calendars and member counts (R-037). */
   coopElections: 'coop_elections',
+  /** Stage-internal: printed governing-body meeting rules split into week, day, hour and place. */
+  meetingRules: 'meeting_rules',
 } as const;
 
 /** The process's requests to webapi.legistar.com on its UTC day (D-770). */
@@ -2335,12 +2342,33 @@ export type RetainedDropSummary = {
   readonly oldestReadOn: string | null;
 };
 
+/** A printed governing-body meeting rule split into structured week, day, hour and place. */
+export const MeetingRuleRowSchema = z.strictObject({
+  office_key: z.string().min(1),
+  raw: z.string().min(1).max(1000),
+  weeks: z.array(z.enum(['1st', '2nd', '3rd', '4th', '5th', 'last', 'every', 'biweekly'])),
+  days: z.array(
+    z.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
+  ),
+  hours: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)),
+  week: z.string().min(1).max(60).nullable(),
+  day: z.string().min(1).max(80).nullable(),
+  hour: z.string().min(1).max(60).nullable(),
+  place: z.string().min(1).max(200).nullable(),
+  classes: z.array(z.enum(['daytime', 'evenings', 'weekends'])).nullable(),
+  source_url: SafeUrlSchema,
+  quote: z.string().min(1).max(4000),
+  checked_at: IsoInstantSchema,
+});
+export type MeetingRuleRow = z.infer<typeof MeetingRuleRowSchema>;
+
 export type DirectoryPlacement = {
   readonly attempts: readonly Attempt[];
   readonly zeroYields: readonly RosterZeroYield[];
 
   readonly holdings: readonly RosterHolding[];
   readonly facts: readonly Fact[];
+  readonly meetingRules: readonly MeetingRuleRow[];
   readonly listed: readonly ListedHolderRow[];
   readonly candidates: SiteCandidates;
   readonly counts: Readonly<Record<string, number>>;
@@ -2816,6 +2844,7 @@ export function placeDirectoryRows(input: {
   }
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
+  const meetingRules: MeetingRuleRow[] = [];
   const listed: ListedHolderRow[] = [];
   const candidates: Record<string, SiteCandidates[string]> = {};
   const attempts: Attempt[] = [];
@@ -2846,6 +2875,41 @@ export function placeDirectoryRows(input: {
     }
   };
   const factSeen = new Set<string>();
+  const meetingRuleSeen = new Set<string>();
+  const addMeetingRule = (
+    office: string,
+    rule: ParsedMeetingRule,
+    classes: readonly string[] | null,
+    row: DirectoryHolder,
+    factCheckedAt: string,
+  ) => {
+    if (rule.raw === '' || looksPersonal(rule.raw) || looksPersonal(row.quote)) return;
+    const dedupeKey = `${office}|${rule.raw}`;
+    if (meetingRuleSeen.has(dedupeKey)) return;
+    meetingRuleSeen.add(dedupeKey);
+    const parsed = MeetingRuleRowSchema.safeParse({
+      office_key: office,
+      raw: rule.raw,
+      weeks: [...rule.weeks],
+      days: [...rule.days],
+      hours: [...rule.hours],
+      week: rule.week,
+      day: rule.day,
+      hour: rule.hour,
+      place: rule.place,
+      classes: classes === null ? null : [...classes],
+      source_url: row.source_url,
+      quote: row.quote,
+      checked_at: factCheckedAt,
+    });
+    if (!parsed.success) return;
+    meetingRules.push(parsed.data);
+    bump(
+      rule.weeks.length > 0 || rule.days.length > 0 || rule.hours.length > 0
+        ? 'meeting_rule_parsed'
+        : 'meeting_rule_raw_only',
+    );
+  };
   const addFact = (
     office: string,
     field: string,
@@ -3599,10 +3663,14 @@ export function placeDirectoryRows(input: {
           addFact(office.slug, 'term_years', row.term_years, row, checkedAt);
         if (row.meeting_schedule !== null) {
           const classes = meetingClassesOf(row.meeting_schedule);
+          const rule = 'classes' in classes ? classes.rule : parseMeetingRule(row.meeting_schedule);
           if ('classes' in classes) {
-            addFact(office.slug, 'meeting_times', classes.classes.split(','), row, checkedAt);
+            const classList = classes.classes.split(',');
+            addFact(office.slug, 'meeting_times', classList, row, checkedAt);
+            addMeetingRule(office.slug, rule, classList, row, checkedAt);
           } else {
             bump(classes.skip);
+            addMeetingRule(office.slug, rule, null, row, checkedAt);
           }
         }
         const page = row.body_page;
@@ -4192,6 +4260,7 @@ export function placeDirectoryRows(input: {
   return {
     holdings,
     facts,
+    meetingRules,
     attempts,
     zeroYields,
     listed,
@@ -6064,6 +6133,7 @@ type RosterOutputs = {
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
   readonly facts: readonly Fact[];
+  readonly meetingRules: readonly MeetingRuleRow[];
   readonly listed: readonly ListedHolderRow[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly elections: readonly CoopElectionRow[];
@@ -6440,6 +6510,38 @@ async function runRosters(
     }
   }
   const facts: Fact[] = [];
+  const meetingRules: MeetingRuleRow[] = [];
+  const meetingRuleKeys = new Set<string>();
+  const pushMeetingRule = (row: MeetingRuleRow): void => {
+    const key = `${row.office_key}|${row.raw}`;
+    if (meetingRuleKeys.has(key)) return;
+    meetingRuleKeys.add(key);
+    meetingRules.push(row);
+  };
+  const pushMeetingRuleFromFact = (fact: Fact): void => {
+    if (fact.field !== 'meeting_times') return;
+    const raw = fact.evidence.quote?.trim() ?? '';
+    const sourceUrl = fact.evidence.source_url;
+    if (raw === '' || sourceUrl === null || looksPersonal(raw)) return;
+    const rule = parseMeetingRule(raw);
+    const classList = Array.isArray(fact.value) ? fact.value : null;
+    const parsed = MeetingRuleRowSchema.safeParse({
+      office_key: fact.key,
+      raw: rule.raw,
+      weeks: [...rule.weeks],
+      days: [...rule.days],
+      hours: [...rule.hours],
+      week: rule.week,
+      day: rule.day,
+      hour: rule.hour,
+      place: rule.place,
+      classes: classList,
+      source_url: sourceUrl,
+      quote: raw,
+      checked_at: fact.evidence.checked_at,
+    });
+    if (parsed.success) pushMeetingRule(parsed.data);
+  };
   const linkAttempts: Attempt[] = [];
   const rosterZeroYields: RosterZeroYield[] = [];
   const listed: ListedHolderRow[] = [];
@@ -7580,6 +7682,7 @@ async function runRosters(
     }
     appendAll(holdings, placed.holdings);
     appendAll(facts, placed.facts);
+    for (const ruleRow of placed.meetingRules) pushMeetingRule(ruleRow);
     appendAll(linkAttempts, placed.attempts);
     appendAll(rosterZeroYields, placed.zeroYields);
     appendAll(listed, placed.listed);
@@ -7701,7 +7804,10 @@ async function runRosters(
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
-    for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
+    for (const fact of read.facts) {
+      observeLink(linkAttempts, fact, 'body-page');
+      pushMeetingRuleFromFact(fact);
+    }
     appendAll(
       rosterZeroYields,
       read.zeroYields.map((item) => ({ ...item, method: 'body-page' as const })),
@@ -7847,7 +7953,10 @@ async function runRosters(
     );
     add('co_notices_', notices.counts);
     appendAll(holdings, notices.holdings);
-    if (notices.facts.length > 0) appendAll(facts, notices.facts);
+    if (notices.facts.length > 0) {
+      appendAll(facts, notices.facts);
+      for (const fact of notices.facts) pushMeetingRuleFromFact(fact);
+    }
     if (notices.counts.checked > 0)
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
@@ -8448,6 +8557,7 @@ async function runRosters(
     }));
 
   const aliases = merged.people.flatMap(personAliases);
+  meetingRules.sort((a, b) => byteOrder(a.office_key, b.office_key) || byteOrder(a.raw, b.raw));
   return {
     people: merged.people,
     aliases,
@@ -8455,6 +8565,7 @@ async function runRosters(
     attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
     facts,
+    meetingRules,
     listed,
     partyConflicts: merged.partyConflicts ?? [],
     elections: electionRows,
@@ -9339,6 +9450,9 @@ async function runState(
     files.push(
       await opts.out.writeRows(S09_LOCAL_FILES.listedHolders, [...rosters.listed]),
       await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
+      ...(rosters.meetingRules.length > 0
+        ? [await opts.out.writeRows(S09_LOCAL_FILES.meetingRules, [...rosters.meetingRules])]
+        : []),
       await opts.out.writeRows(ATTEMPTS_FILE, [...rosters.attempts]),
       await opts.out.writeRows(CAPACITY_FILE, [...rosters.capacity]),
     );
