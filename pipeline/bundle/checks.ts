@@ -456,11 +456,14 @@ export async function updateSlugRegistries(
       options.priorOffices !== undefined
         ? options.priorOffices
         : await loadPublishedOffices(ctx.bucket, undefined, claimUnitKeys);
-    const officeBySlug = new Map<string, BOffice>();
+    const officeBySlug = new Map<string, Pick<BOffice, 'slug' | 'title'>>();
     for (const office of options.offices ?? []) {
       if (claimSlugs.has(office.slug)) officeBySlug.set(office.slug, office);
     }
-    const jurisdictionByKey = new Map<string, BJurisdiction>();
+    const jurisdictionByKey = new Map<
+      string,
+      Pick<BJurisdiction, 'source_key' | 'state' | 'name'>
+    >();
     for (const unit of options.jurisdictions ?? []) {
       if (claimUnitKeys.has(unit.source_key)) jurisdictionByKey.set(unit.source_key, unit);
     }
