@@ -42,7 +42,7 @@ import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { MoreButton } from './more-button';
 import { personActions } from './person-actions';
-import { hasPersonAside, PersonAside } from './person-aside';
+import { hasPersonAside, hasPersonColumn, PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
@@ -269,13 +269,14 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     setMenuOpen(true);
   };
 
+  const column = expanded && hasPersonColumn(data, support);
   const aside = hasPersonAside(data, support, besideMoney) ? (
     <PersonAside
       data={data}
       support={support}
+      column={column}
       besideMoney={besideMoney}
       besideFilings={frame === 'filings'}
-      // Under the posts it moves from the loading page to the grid's end.
       stale={stale}
       bind={bind}
       onOpenProof={setProof}
@@ -332,7 +333,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       )}
       <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
       {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
-      {(expanded && aside !== null) || frame === 'filings' ? null : (
+      {column || frame === 'filings' ? null : (
         <View style={OFFICE}>
           <PersonOffice data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
         </View>
@@ -355,7 +356,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       <View key={label} role="tabpanel" aria-label={label}>
         {content}
       </View>,
-      expanded || onItsWay ? null : aside,
+      column || onItsWay ? null : aside,
     );
   const body = (): JSX.Element => {
     switch (tab) {
@@ -413,7 +414,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
                   <EmptyState title={t('profile:person.noPostsNamed', { name: person.name })} />
                 )
               }
-              end={expanded ? null : aside}
+              end={column ? null : aside}
               t={t}
               onRefresh={data.onRefresh}
               refreshing={vm.refreshing}
@@ -432,7 +433,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         width="page"
         offline={stale}
         scroll={tab !== 'posts'}
-        aside={aside}
+        aside={column ? aside : null}
         appBar={
           compact
             ? {

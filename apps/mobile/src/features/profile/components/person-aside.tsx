@@ -6,7 +6,6 @@ import type { ViewStyle } from 'react-native';
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { space } from '@/ui/tokens';
 
@@ -26,6 +25,8 @@ const CLAIM: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
 export type PersonAsideProps = {
   data: PersonReadyData;
   support: PersonSupport | null;
+  /** It is the column beside the tabs; else it stands under them. */
+  column: boolean;
   /** Record or Funding is on the screen: the page does not offer the claim beside it. */
   besideMoney: boolean;
   /** Filings is on the screen: it names the office itself, with its dates. */
@@ -46,23 +47,24 @@ function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): 
 }
 
 /**
- * Whether the page has a column beside it: with nothing but the office to stand there it is one
- * column, and the office stands under the tabs as on a phone.
+ * Whether the page has a column beside it at expanded. The office alone, or the one quiet button of
+ * a claim, makes none: the page is then one column, laid out as on a phone.
  */
+export function hasPersonColumn(data: PersonReadyData, support: PersonSupport | null): boolean {
+  return support !== null || (data.positions !== null && data.person.retiredAt === null);
+}
+
+/** Whether anything stands beside the tabs, or under them. */
 export function hasPersonAside(
   data: PersonReadyData,
   support: PersonSupport | null,
   besideMoney: boolean,
 ): boolean {
-  return (
-    support !== null ||
-    offersClaim(data, besideMoney) ||
-    (data.positions !== null && data.person.retiredAt === null)
-  );
+  return hasPersonColumn(data, support) || offersClaim(data, besideMoney);
 }
 
 /**
- * What stands beside a person's tabs at expanded, and under them elsewhere: at expanded the office
+ * What stands beside a person's tabs in a column, and under them elsewhere: in the column the office
  * as a row with the source of who holds it and, under it, where it is; the campaign's links with their
  * source, "Claim this profile" as one quiet button, and where the person stands on the viewer's
  * issues. The filings name the office and its place themselves, so beside them neither is said again.
@@ -70,6 +72,7 @@ export function hasPersonAside(
 export function PersonAside({
   data,
   support,
+  column,
   besideMoney,
   besideFilings,
   stale,
@@ -78,13 +81,12 @@ export function PersonAside({
   t,
   ctx,
 }: PersonAsideProps): JSX.Element {
-  const expanded = useBreakpoint().breakpoint === 'expanded';
   const { person, claim } = data;
   const claims = offersClaim(data, besideMoney);
   return (
-    <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
+    <View style={column ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
       {/* Elsewhere the office stands above what the tab shows, and its place in the filings. */}
-      {expanded && !besideFilings ? (
+      {column && !besideFilings ? (
         <>
           <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
           <PersonWhere where={data.where} t={t} />

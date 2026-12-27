@@ -1471,14 +1471,11 @@ describe('PersonScreenView', () => {
   });
 
   it('the filings hold the office and its place, and beside the posts the two stand together', () => {
-    const support = dataOf(fixtures.personSeatMap);
-    // The claim gives the page a column beside it.
-    const claimable = withData(fixtures.personSeatMap, {
-      claim: support.claim ?? dataOf(fixtures.personUnclaimed).claim,
-    });
+    // The campaign's links give the page a column beside it.
+    const linked = withData(fixtures.personSeatMap, { support: SUPPORT });
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      draw(claimable);
+      draw(linked);
       openTab('filings');
       const panel = screen.getByRole('tabpanel');
       const place = within(panel).getByTestId('person.mini-map');
@@ -1517,6 +1514,21 @@ describe('PersonScreenView', () => {
     const tabs = screen.getByTestId('person.tab-posts');
     expect(tabs.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(screen.queryByTestId('person.aside')).toBeNull();
+    setViewport(...COMPACT);
+    // A claim is one quiet button: it stands under the tabs too, and makes no column.
+    setViewport(...EXPANDED);
+    draw(fixtures.personUnclaimed);
+    openTab('filings');
+    const panel = screen.getByRole('tabpanel');
+    const claim = screen.getByTestId('person.claim');
+    expect(panel.compareDocumentPosition(claim) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    openTab('posts');
+    expect(
+      screen
+        .getByTestId('person.tab-posts')
+        .compareDocumentPosition(screen.getByTestId('person.office-row')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
     setViewport(...COMPACT);
   });
 
