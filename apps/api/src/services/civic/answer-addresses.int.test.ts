@@ -433,8 +433,26 @@ async function world(): Promise<World> {
     sourceUrl: `${SITE}/registered-bench`,
     checkedAt: CHECKED_AT,
   });
+  // A board with one seat won in the general and another in the runoff after it.
+  const board = await insertOffice(db, { seats: 5 });
+  for (const [seat, kind, days] of [
+    ['seat-1', 'general', -30],
+    ['seat-2', 'general_runoff', -5],
+  ] as const) {
+    await insertResult(db, {
+      officeId: board.id,
+      seat,
+      kind,
+      electionDate: day(days),
+      certified: true,
+      candidates: [{ name: `Fern Okafor ${kind}`, party: null, votes: 900, winner: true }],
+      sourceUrl: `${SITE}/${seat}`,
+      checkedAt: CHECKED_AT,
+      takesOfficeBasis: 'unknown_start',
+    });
+  }
   return {
-    officeIds: [officeId, money.officeId, president.id, judge.id, council.id],
+    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id],
     personIds: [record.member.id, candidate.id],
   };
 }

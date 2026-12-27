@@ -1,5 +1,5 @@
 import { issues, officeTypes } from '@citizenrun/db';
-import type { Db, NewOfficeRow } from '@citizenrun/db';
+import type { Db, NewOfficeRow, NewResultRow } from '@citizenrun/db';
 import {
   insertDistrict,
   insertElection,
@@ -189,6 +189,41 @@ describe('ruleCards', () => {
       r: R.state,
       reasonRefs: { follow: null, district: null, state: 'ZZ' },
     });
+  });
+
+  it('of two seats of one day the closest contest, and of two parties the first by id', async () => {
+    const { viewerId, home } = await viewerIn('ZZ');
+    const cardOf = async (rows: readonly Partial<NewResultRow>[]) => {
+      const officeId = await officeIn(home);
+      const ids: string[] = [];
+      for (const row of rows) {
+        const day = { officeId, electionDate: plusDays(TODAY, -5), certified: true };
+        ids.push((await insertResult(db, { ...day, ...row })).id);
+      }
+      const card = ofType(await cardsFor(viewerId), 'results').find((c) => c.officeId === officeId);
+      return { ids, resultId: card?.resultId };
+    };
+    // Each place in turn has the closest contest, so no order of the ids gives the answer.
+    for (const closest of [0, 1, 2]) {
+      const seats = [0, 1, 2].map((n) => ({
+        seat: `ward-${String(n + 1)}`,
+        contested: n === closest || (n + 1) % 3 === closest,
+        marginVotes: n === closest ? 20 : (n + 1) % 3 === closest ? 300 : null,
+      }));
+      const { ids, resultId } = await cardOf(seats);
+      expect(resultId).toBe(ids[closest]);
+    }
+    for (const close of ['democratic', 'republican']) {
+      const { ids, resultId } = await cardOf(
+        ['democratic', 'republican'].map((party) => ({
+          kind: 'primary',
+          party,
+          contested: true,
+          marginVotes: party === close ? 20 : 300,
+        })),
+      );
+      expect(resultId).toBe(ids.toSorted()[0]);
+    }
   });
 
   it('the $40,000 threshold', async () => {

@@ -987,6 +987,8 @@ export const ResultViewSchema = z
     electionDate: IsoDateSchema,
     kind: ElectionKindComponent,
     party: nullableText,
+    /** The seat of a board that filled more than one in contests of their own that day, by its stored name (`ward-1`); else null. The words are resultSeatOf's. */
+    seat: nullableText,
     turnoutClass: TurnoutClassComponent,
     totalVotes: nullableInt,
     turnoutPct: nullableInt,
@@ -1404,6 +1406,16 @@ export const EndedGovernmentSchema = z
 
 export type EndedGovernment = z.infer<typeof EndedGovernmentSchema>;
 
+/** The winners of one election day who do not hold the office yet. */
+const IncomingDaySchema = z.object({
+  names: z.array(z.string()).min(1),
+  /** The first day of the term; null when it is not known. A day in the past says when the term began, never that the winner took the seat. */
+  takesOfficeOn: nullableDate,
+  electionDate: IsoDateSchema,
+  sourceUrl: nullableText,
+  checkedAt: InstantSchema.nullable(),
+});
+
 /** The office page: every summary key and the page's own. */
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
@@ -1605,18 +1617,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   holdersNotKnown: z.number().int().min(0),
   /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
-   * D-1134), in the order of the result; null when there are none.
+   * D-1134), in the order of the result; null when there are none. `earlier` has the winners of the
+   * same vote's days before that one, the newest first, each with its own page: the seats of a board
+   * that were won in the general while others went to a runoff. Nobody is named twice.
    */
-  incomingWinners: z
-    .object({
-      names: z.array(z.string()).min(1),
-      /** The first day of the term; null when it is not known. A day in the past says when the term began, never that the winner took the seat. */
-      takesOfficeOn: nullableDate,
-      electionDate: IsoDateSchema,
-      sourceUrl: nullableText,
-      checkedAt: InstantSchema.nullable(),
-    })
-    .nullable(),
+  incomingWinners: IncomingDaySchema.extend({ earlier: z.array(IncomingDaySchema) }).nullable(),
   /**
    * The people of the office's newest past ballot while no result of it is on file, by party and name;
    * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is

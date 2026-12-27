@@ -81,6 +81,7 @@ export const FIXTURE_RESULT: ResultView = {
   electionDate: '2023-11-07',
   kind: 'general',
   party: null,
+  seat: null,
   turnoutClass: 'odd_year_general',
   totalVotes: 3900,
   turnoutPct: null,

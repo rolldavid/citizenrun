@@ -255,6 +255,20 @@ export const office = {
     yearGeneralRunoff: '{{year}} runoff',
     yearSpecial: '{{year}} special election',
     yearRetention: '{{year}} retention',
+    // A result with its seat, where a line names it by its year.
+    yearSeat: '{{year}} ({{seat}})',
+    // Which seat of a board a result is of, where the board filled more than one that day.
+    seat: {
+      ward: 'Ward {{label}}',
+      district: 'District {{label}}',
+      seat: 'Seat {{label}}',
+      position: 'Position {{label}}',
+      place: 'Place {{label}}',
+      post: 'Post {{label}}',
+      atLarge: 'At large',
+      shortTerm: 'Short term',
+      partShortTerm: '{{seat}}, short term',
+    },
     uncontested: 'Nobody else ran',
     unofficial: 'Unofficial',
     // The sheet of one result: everyone who ran.

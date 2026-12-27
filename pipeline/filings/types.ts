@@ -38,6 +38,16 @@ export type ParsedFiling = {
   readonly facts: readonly Fact[]; // template cross-checks: seats, term, partisan, not_running (D-325)
 };
 
+/**
+ * A row that was read and that no value of CandidacyStatusFromFiling is true of, by the parts of its filing
+ * key. The person stays as they were known, if they were (D-1147).
+ */
+export type UnstatedFiling = {
+  readonly electionDate: string;
+  readonly officeText: string;
+  readonly rawName: string;
+};
+
 export interface FilingAdapter {
   readonly id: string; // the `source` value and the data/sources.yaml id
   readonly state: string; // postal code; 'US' for a national source, whose rows carry their own state
@@ -57,6 +67,8 @@ export type ParseResult = {
   readonly errors: number; // rows that could not be parsed
   readonly partyLabels: readonly string[]; // distinct raw party labels seen
   readonly statusLabels: readonly string[]; // distinct raw status labels seen
+  /** Rows that were read and are given no row, because no status is true of them. */
+  readonly unstated?: readonly UnstatedFiling[];
   /**
    * Records the snapshot holds that the adapter read and, by its own rules, gives no row (a Form 2
    * whose candidate the candidate master lists; a finance registration with no office): counted,

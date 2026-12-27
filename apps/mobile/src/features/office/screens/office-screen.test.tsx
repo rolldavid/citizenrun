@@ -688,7 +688,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed. Party not known yet. Filed Mar 2 · created from public filings',
         'Fixture Candidate Ortiz. Qualified. Party not known yet. Filed Feb 20 · created from public filings',
         'Fixture Candidate Park. Committee registered. Party not known yet. Registered a campaign committee',
-        'Fixture Candidate Reyes. Withdrew. Party not known yet. Filed Feb 25 · created from public filings',
+        'Fixture Candidate Reyes. No longer running. Party not known yet. Filed Feb 25 · created from public filings',
       ]);
       const head = within(section).getByText("Says they're running");
       const declared = within(section).getByTestId('office.declared-runners');
@@ -769,7 +769,7 @@ describe('OfficeScreenView', () => {
         expect(follows(row, menu)).toBe(true);
         // With the control at its end, the row keeps its status: the tag stands before the line.
         const tag = within(row).getByText(
-          ['Filed', 'Qualified', 'Committee registered', 'Withdrew'][index] ?? '',
+          ['Filed', 'Qualified', 'Committee registered', 'No longer running'][index] ?? '',
         );
         const line = within(row).getByText(/created from public filings|Registered a campaign/u);
         expect(follows(tag, line)).toBe(true);
@@ -823,7 +823,7 @@ describe('OfficeScreenView', () => {
         'Fixture Candidate Lee. Filed Mar 2 · created from public filings. Filed. Party not known yet',
         'Fixture Candidate Ortiz. Filed Feb 20 · created from public filings. Qualified. Party not known yet',
         'Fixture Candidate Park. Registered a campaign committee. Committee registered. Party not known yet',
-        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. Withdrew. Party not known yet',
+        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. No longer running. Party not known yet',
       ]);
       const [first] = rows;
       if (first === undefined) throw new Error('four rows');
@@ -2769,6 +2769,41 @@ describe('the office in depth', () => {
         .map((link) => link.getAttribute('href')),
     ).toEqual([newest.sourceUrl]);
   });
+
+  it(
+    'two seats of one day are told apart in the list and in the sheet',
+    { timeout: 60_000 },
+    () => {
+      const [first] = dataOf(fixtures.officeResultSeats).office.results;
+      for (const theme of ['light', 'dark'] as const) {
+        for (const viewport of [
+          [360, 740],
+          [430, 932],
+          [820, 1180],
+          [1440, 900],
+        ] as const) {
+          cleanup();
+          setViewport(viewport[0], viewport[1]);
+          draw(fixtures.officeResultSeats, { theme });
+          const table = screen.getByTestId('office.results');
+          expect(
+            within(table)
+              .getAllByTestId('office.result-seat')
+              .map((seat) => seat.textContent),
+          ).toEqual(['Ward 1', 'Ward 2', 'Position 3, short term']);
+          expect(table.textContent).not.toMatch(/ward-|chancellor/iu);
+          fireEvent.click(screen.getByTestId(`office.results-${first?.id ?? ''}`));
+          const sheet = screen.getByTestId('office.proof-sheet');
+          expect(within(sheet).getByTestId('office.result-sheet-seat').textContent).toBe('Ward 1');
+          expect(within(sheet).getAllByTestId('office.result-people-row')).toHaveLength(2);
+        }
+      }
+      // An office whose results name no seat has no such line.
+      cleanup();
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('office.result-seat')).toBeNull();
+    },
+  );
 
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);

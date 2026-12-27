@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
 import {
@@ -139,6 +140,39 @@ describe('the .gov registry', () => {
       );
       expect(fetcher.requests).toEqual([]);
     }
+  });
+
+  it('reads the newest intact edition within the age limit when a newer one cannot be read', async () => {
+    const good = await fixture();
+    const text = Buffer.from(good).toString('utf8');
+    const store = async (bucket: MemoryBucket, edition: string, bytes: Uint8Array) => {
+      await storeEdition(bucket, edition, bytes);
+      const key = bucketKeys.dataset(DOTGOV_DATASET, edition, EDITION_RECORD_FILE);
+      const record = await bucket.getJson(key, EditionRecordSchema);
+      if (!record?.files[0]) throw new Error('fixture');
+      record.files[0].sha256 = createHash('sha256').update(bytes).digest('hex');
+      record.files[0].bytes = bytes.byteLength;
+      await bucket.putJson(key, record, EditionRecordSchema);
+      return key;
+    };
+    const unreadable: Record<string, Uint8Array> = {
+      'another header': Buffer.from(text.replace('Organization name', 'Organization')),
+      'no row': Buffer.from(`${DOTGOV_HEADER.join(',')}\n`),
+      'no table': Buffer.from('"'),
+    };
+    for (const [what, bytes] of Object.entries(unreadable)) {
+      const { bucket, ctx } = scriptedRun(() => undefined);
+      await store(bucket, '2026-09-01', good);
+      await store(bucket, '2026-11-20', bytes);
+      expect((await storedUnitDomains(ctx, 366))?.edition, what).toBe('2026-09-01');
+      // Never one that is too old for the reader.
+      expect(await storedUnitDomains(ctx), what).toBeNull();
+    }
+    const { bucket, ctx } = scriptedRun(() => undefined);
+    await store(bucket, '2026-09-01', good);
+    const record = await store(bucket, '2026-11-20', good);
+    await bucket.putBytes(record, Buffer.from('{'), 'application/json');
+    expect((await storedUnitDomains(ctx, 366))?.edition).toBe('2026-09-01');
   });
 
   it('a header change fails', async () => {

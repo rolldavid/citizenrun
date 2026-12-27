@@ -12938,6 +12938,52 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "earlier": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "names": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    },
+                    "takesOfficeOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "electionDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "names",
+                    "takesOfficeOn",
+                    "electionDate",
+                    "sourceUrl",
+                    "checkedAt"
+                  ]
+                }
               }
             },
             "required": [
@@ -12945,7 +12991,8 @@
               "takesOfficeOn",
               "electionDate",
               "sourceUrl",
-              "checkedAt"
+              "checkedAt",
+              "earlier"
             ]
           },
           "lastBallot": {
@@ -19140,6 +19187,12 @@
               "null"
             ]
           },
+          "seat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "turnoutClass": {
             "$ref": "#/components/schemas/TurnoutClass"
           },
@@ -19265,6 +19318,7 @@
           "electionDate",
           "kind",
           "party",
+          "seat",
           "turnoutClass",
           "totalVotes",
           "turnoutPct",

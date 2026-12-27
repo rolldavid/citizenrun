@@ -727,9 +727,26 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 37 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(37);
-    expect(LOADER_SCHEMA_REVISION).toBe(37);
+  it('the schema revision is 38 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(38);
+    expect(LOADER_SCHEMA_REVISION).toBe(38);
+  });
+
+  it('a county_gov_site is a bare .gov address or nothing', () => {
+    const row = ROW_FIXTURES.jurisdictions;
+    const parse = (site?: string | null) =>
+      BJurisdictionSchema.safeParse(site === undefined ? row : { ...row, county_gov_site: site })
+        .success;
+    expect([undefined, null, 'https://fixture-county.gov/'].map(parse)).toEqual([true, true, true]);
+    for (const site of [
+      'https://fixture-county.gov',
+      'https://www.fixture-county.gov/',
+      'https://fixture-county.gov/page',
+      'https://fixture-county.org/',
+      'http://fixture-county.gov/',
+    ]) {
+      expect(parse(site), site).toBe(false);
+    }
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {

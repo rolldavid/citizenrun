@@ -476,6 +476,7 @@ export * from './officeDetailImpactInputsIssuesItem.ts';
 export * from './officeDetailImpactInputsIssuesItemRelevance.ts';
 export * from './officeDetailImpactMode.ts';
 export * from './officeDetailIncomingWinners.ts';
+export * from './officeDetailIncomingWinnersEarlierItem.ts';
 export * from './officeDetailIssueRelevanceItem.ts';
 export * from './officeDetailIssueRelevanceItemRelevance.ts';
 export * from './officeDetailIssuesItem.ts';

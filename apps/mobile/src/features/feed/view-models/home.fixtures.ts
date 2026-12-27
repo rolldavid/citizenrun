@@ -318,6 +318,7 @@ function result(number: number, overrides: Partial<ResultView> = {}): ResultView
     electionDate: '2024-11-05',
     kind: 'general',
     party: null,
+    seat: null,
     turnoutClass: 'presidential_general',
     totalVotes: 4150,
     turnoutPct: null,

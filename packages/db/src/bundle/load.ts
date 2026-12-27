@@ -6,6 +6,7 @@ import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { addOfficeWords } from '../sql/office-search.ts';
 import type { MediaAssetWriter } from './assets.ts';
+import { SCORE_LIST_KEY, queueChangedOffices } from './changed-offices.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   beforeObject,
@@ -32,6 +33,7 @@ import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
+import { dropStagedSeatless } from './result-changeover.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
@@ -228,8 +230,13 @@ async function writeStats(
   const checked = BundleStatsSchema.parse(stats);
   const loaded =
     loadedAt === null ? sql`` : sql`, loaded_at = ${loadedAt.toISOString()}::timestamptz`;
+  // What the edition said of its lists stays through its own reload, which an approval starts.
   await db.execute(
-    sql`update data_bundles set status = ${status}, stats = ${JSON.stringify(checked)}::jsonb${loaded}
+    sql`update data_bundles
+        set status = ${status},
+            stats = ${JSON.stringify(checked)}::jsonb || jsonb_strip_nulls(
+              jsonb_build_object('lists_lacking', stats -> 'lists_lacking',
+                                 'lists_incomplete', stats -> 'lists_incomplete'))${loaded}
         where id = ${bundleId}::uuid`,
   );
 }
@@ -314,9 +321,9 @@ async function countChanges(
 }
 
 /**
- * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices
- * job, the filings.match job of a bundle with a filings or results file, the stats and status, the
- * staged rows dropped but those J-filings.match reads (steps 9 to 11).
+ * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's
+ * score.offices job, the filings.match job of a bundle with a filings or results file, the stats and
+ * status, the staged rows dropped but those J-filings.match reads (steps 9 to 11).
  */
 async function record(
   db: Db,
@@ -344,11 +351,13 @@ async function record(
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
     }
     if (prepared.manifest.kind === 'full') {
-      // Every full load rescores every office (PIPE-loader).
+      // The offices wait in a table since the merge, so this load loses nothing when the queue drops
+      // the send because one is waiting (PIPE-loader). Sent for no office too: the map is pre-warmed
+      // after it.
       await opts.enqueue(
         'score.offices',
-        { scope: 'all', reason: 'bundle' },
-        { tx, singletonKey: 'score-all' },
+        { scope: 'offices', reason: 'bundle' },
+        { tx, singletonKey: SCORE_LIST_KEY },
       );
     }
     // The upsert transaction wrote the deadline notices' count; an attempt that found nothing
@@ -425,6 +434,8 @@ export async function loadBundle(
   // staging fall back to nested loops that scan the staged file once per row.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
 
+  await dropStagedSeatless(db, bundleId);
+
   // Before anything is written: the live rows are still the old ones (PIPE-loader-change-events).
   const notices = await detectDeadlineChanges(db, bundleId, prepared.manifest, opts.now, opts.log);
   const ends = await detectGovernmentEnds(db, bundleId, prepared.manifest, opts.log);
@@ -435,6 +446,7 @@ export async function loadBundle(
       db,
       bundleId,
       today,
+      localDateTimeIn('UTC', opts.now).date,
       contactPointCounts(prepared),
       officesLeftOut,
     );
@@ -518,6 +530,11 @@ export async function loadBundle(
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
     // After the last write of an office: a title correction locks its office first, then its words.
     await addOfficeWords(tx, upserted.searched);
+    if (prepared.manifest.kind === 'full') {
+      // With the rows, so a load that ends before its record leaves no changed office unscored.
+      const offices = await queueChangedOffices(tx, bundleId);
+      opts.log?.info('bundle.offices_to_score', { bundleId, offices });
+    }
     // Written with the rows, so it tells that they are in place however the load ends (D-1115).
     await tx.execute(
       sql`update data_bundles set loaded_at = ${opts.now.toISOString()}::timestamptz

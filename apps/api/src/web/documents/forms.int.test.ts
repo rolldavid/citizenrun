@@ -501,6 +501,8 @@ describe('the public forms', () => {
 
   it('the sixth submission in an hour is refused', async () => {
     const testApp = await createTestApp();
+    // Each form moves the clock on: start in the middle of the day, so that no hour ends in between.
+    testApp.fakes.clock.set(`${testApp.fakes.clock.now().toISOString().slice(0, 10)}T12:00:00Z`);
     const ip = '203.0.113.77';
     for (let n = 0; n < 5; n += 1) {
       const path = n % 2 === 0 ? '/support' : '/report-intimate-image';
@@ -556,6 +558,8 @@ describe('the public forms', () => {
 
   it('one IPv6 network sends at most twenty requests an hour, whatever its addresses', async () => {
     const testApp = await createTestApp();
+    // Each form moves the clock on: start in the middle of the day, so that no hour ends in between.
+    testApp.fakes.clock.set(`${testApp.fakes.clock.now().toISOString().slice(0, 10)}T12:00:00Z`);
     const from = async (ip: string, n: number) => {
       const token = await openForm(testApp, '/report-intimate-image');
       const contact = `requester${String(n)}@example.test`;

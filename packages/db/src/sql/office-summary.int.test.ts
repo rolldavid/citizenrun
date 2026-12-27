@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { offices } from '../schema/civic.ts';
@@ -755,6 +755,48 @@ describe('officeSummaryRows', () => {
       certified: true,
     });
     expect((await rowFor(db, split.id)).lastResultId).toBe(certified.id);
+  });
+
+  it('two seats of one day: the closest contest speaks, with its own votes, and never a sum', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, {
+      districtId: (await insertDistrict(db, { population18: 5000 })).id,
+      seats: 5,
+    });
+    const day = { officeId: office.id, electionDate: '2025-11-04', certified: true };
+    await insertResult(db, { ...day, seat: 'ward-1', totalVotes: 700, contested: false });
+    await insertResult(db, {
+      ...day,
+      seat: 'ward-3',
+      totalVotes: 900,
+      winnerVotes: 600,
+      marginVotes: 300,
+      contested: true,
+    });
+    const closest = await insertResult(db, {
+      ...day,
+      seat: 'ward-2',
+      totalVotes: 800,
+      winnerVotes: 410,
+      marginVotes: 20,
+      contested: true,
+    });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultId: closest.id,
+      lastResultTotalVotes: 800,
+      lastResultWinnerVotes: 410,
+      lastResultMarginVotes: 20,
+      lastResultContested: true,
+      // The voters of one ward are not on file.
+      lastResultTurnoutBasis: null,
+      lastResultTurnoutDenominator: null,
+    });
+    // A seat that the whole office votes on has the office's voters.
+    await db.execute(sql`update results set seat = 'seat-2' where id = ${closest.id}::uuid`);
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultTurnoutBasis: 'adults',
+      lastResultTurnoutDenominator: 5000,
+    });
   });
 
   it('unopposed', async () => {
