@@ -14,7 +14,7 @@ import { renderWithProviders } from '@/test/render';
 import { space } from '@/ui/tokens';
 import { districtMapStyle } from '@/lib/view-models/district-map';
 import { FIXTURE_MAP_META } from './__fixtures__/office-map.fixtures';
-import { DistrictMap, districtOverlay } from './district-map';
+import { DistrictMap, districtOverlay, roomAround } from './district-map';
 import { DistrictMapCredit, DistrictMapCreditRoom } from './district-map-credit';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
@@ -56,47 +56,25 @@ describe('District preview', () => {
     map.Surface = FakeSurface;
   });
   it.each(['light', 'dark'] as const)(
-    'uses the theme, a cutout, and a contrasting boundary in %s',
+    'fills the district with a light tint inside a clear edge, and covers nothing round it, in %s',
     (theme) => {
       const tokens = mapThemeTokens(theme);
-      const layers = buildDistrictMapLayers(tokens);
+      const layers = buildDistrictMapLayers(tokens, 'the brand');
       expect(layers.map((layer) => layer.id)).toEqual([
         'cr-mask',
         'cr-mask-edge',
-        'cr-dmap-veil',
-        'cr-dmap-casing',
-        'cr-dmap-line',
-      ]);
-      expect(layers.slice(-3).map((l) => l.paint)).toEqual([
-        { 'fill-color': tokens.mask, 'fill-opacity': 0.6 },
-        { 'line-color': tokens.lineCasing, 'line-width': 7 },
-        { 'line-color': tokens.selection, 'line-width': 3 },
-      ]);
-      const features = districtOverlay(outline)?.features;
-      const veil = features?.[0]?.geometry;
-      const border = features?.[1]?.geometry;
-      expect(veil?.type).toBe('Polygon');
-      expect(border?.type).toBe('MultiLineString');
-      expect(veil?.coordinates.slice(1)).toEqual(border?.coordinates);
-    },
-  );
-  it.each(['light', 'dark'] as const)(
-    "fills and lines the district in its level's color in %s",
-    (theme) => {
-      const tokens = mapThemeTokens(theme);
-      const layers = buildDistrictMapLayers(tokens, { fill: 'level fill', line: 'level line' });
-      expect(layers.slice(-4).map((layer) => layer.id)).toEqual([
-        'cr-dmap-veil',
         'cr-dmap-fill',
         'cr-dmap-casing',
         'cr-dmap-line',
       ]);
-      const paint = (id: string): unknown => layers.find((layer) => layer.id === id)?.paint;
-      expect(paint('cr-dmap-fill')).toEqual({
-        'fill-color': 'level fill',
-        'fill-opacity': tokens.dim,
-      });
-      expect(paint('cr-dmap-line')).toEqual({ 'line-color': 'level line', 'line-width': 3 });
+      expect(layers.slice(-3).map((l) => l.paint)).toEqual([
+        { 'fill-color': 'the brand', 'fill-opacity': 0.18 },
+        { 'line-color': tokens.lineCasing, 'line-width': 7 },
+        { 'line-color': 'the brand', 'line-width': 3 },
+      ]);
+      const features = districtOverlay(outline)?.features;
+      expect(features).toHaveLength(1);
+      expect(features?.[0]?.geometry.type).toBe('MultiLineString');
     },
   );
   it('fits once with no controls, interactions or district tile requests', () => {
@@ -122,7 +100,9 @@ describe('District preview', () => {
       />,
     );
     layOut(view.container, [360, 180]);
-    const padding = { top: space.x4, left: space.x4, right: space.x4, bottom: space.x4 };
+    // The district takes 58 percent of the picture at most, in its middle: the rest is its surroundings.
+    const padding = { top: 38, left: 76, right: 76, bottom: 38 };
+    expect(roomAround({ width: 360, height: 180 })).toEqual(padding);
     const props = rendered.at(-1);
     expect(props).toMatchObject({
       focusable: false,
@@ -168,24 +148,11 @@ describe('District preview', () => {
     const props = rendered.at(-1);
     if (props === undefined) throw new Error('no map');
     expect(props.initialBounds).toEqual(mercatorBoundsToLngLat(nation.bbox));
-    // The zoom the box needs to stand inside the card's padding, on 512-point tiles.
-    const share = (metres: number): number => metres / WEB_MERCATOR_WORLD_M;
-    const needed = Math.log2(
-      Math.min(
-        (card.width - 2 * space.x4) / (512 * share(east - west)),
-        (card.height - 2 * space.x4) / (512 * share(north - south)),
-      ),
-    );
-    expect(needed).toBeLessThan(1);
-    expect(props.minZoom).toBeLessThanOrEqual(needed);
-
-    // The map repeats the world beside itself: a veil of more than one turn would cover the nation.
-    const [veil] = districtOverlay(nation)?.features ?? [];
-    if (veil?.geometry.type !== 'Polygon') throw new Error('no veil');
-    const across = veil.geometry.coordinates[0]?.map(([lng]) => lng) ?? [];
-    expect(Math.max(...across) - Math.min(...across)).toBeCloseTo(360, 6);
-    expect(Math.min(...across)).toBeLessThan(-187.55);
-    expect(Math.max(...across)).toBeGreaterThan(-66.95);
+    // At the least zoom the map goes to, on 512-point tiles, the whole of it is inside the card.
+    const wide = (metres: number): number =>
+      (512 * 2 ** props.minZoom * metres) / WEB_MERCATOR_WORLD_M;
+    expect(wide(east - west)).toBeLessThan(card.width);
+    expect(wide(north - south)).toBeLessThan(card.height);
   });
   it('reports unusable geometry without mounting', () => {
     const change = vi.fn();

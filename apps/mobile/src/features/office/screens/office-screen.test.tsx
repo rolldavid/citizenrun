@@ -145,6 +145,16 @@ const english = createI18n().getFixedT('en') as unknown as TFunction;
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: OfficeViewModel, options: RenderWithProvidersOptions = {}): void {
+  drawUnplaced(vm, options);
+  // The hero says how high it is, as a browser does: a wide page stands its card beside it then.
+  const hero = screen.queryByTestId('office.hero')?.parentElement ?? null;
+  if (hero !== null && typeof Reflect.get(hero, '__reactLayoutHandler') === 'function') {
+    tell(hero, 840, 320);
+  }
+}
+
+/** Draws a view-model as it is before anything has been laid out. */
+function drawUnplaced(vm: OfficeViewModel, options: RenderWithProvidersOptions = {}): void {
   cleanup();
   renderWithProviders(
     <NowOverrideContext.Provider value={NOW}>
@@ -380,6 +390,15 @@ describe('OfficeScreenView', () => {
     expect(run.textContent).toBe('Run for this office');
     fireEvent.click(run);
     expect(onRun).toHaveBeenCalledTimes(1);
+    setViewport(...COMPACT);
+  });
+
+  it('the action card takes no focus before it has its place', () => {
+    setViewport(...EXPANDED);
+    drawUnplaced(fixtures.officeReady);
+    expect(screen.queryByRole('button', { name: 'Run for this office' })).toBeNull();
+    draw(fixtures.officeReady);
+    expect(screen.getByRole('button', { name: 'Run for this office' })).toBeTruthy();
     setViewport(...COMPACT);
   });
 
@@ -1352,8 +1371,8 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
     // The sections of this page, in their order: what a person decides with, then the rest.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
-      'What you could change',
       'Who holds it',
+      'What you could change',
       'Who is running',
       'Pay and time',
       'Filing',
@@ -1437,7 +1456,7 @@ describe('OfficeScreenView', () => {
     );
   });
 
-  it('the row of the place opens it on the map', () => {
+  it('the map card opens the place on the map', () => {
     setViewport(...COMPACT);
     const onOpen = vi.fn<() => void>();
     const data = dataOf(fixtures.officeReady);
@@ -1446,23 +1465,44 @@ describe('OfficeScreenView', () => {
     // One target: the place and its level, then what pressing it does.
     expect(map.getAttribute('role')).toBe('button');
     expect(nameOf(map)).toBe('Fixture Wren County. County. Show Fixture Wren County on the map');
-    // Its shape alone says nothing of where it is, so none is drawn.
-    expect(screen.queryByTestId('office.mini-map-frame')).toBeNull();
+    expect(screen.getByTestId('office.mini-map-frame').style.height).toBe(
+      `${String(size.mapCard)}px`,
+    );
     fireEvent.click(map);
     expect(onOpen).toHaveBeenCalledTimes(1);
 
-    // A place with no shape to show on the map is said, and is no target.
+    // A place with no map to open is a picture, not a target.
     draw(readyWith({ where: { ...data.where, onOpen: null } }));
     const still = screen.getByTestId('office.mini-map');
     expect(still.getAttribute('role')).not.toBe('button');
     expect(still.closest('a')).toBeNull();
   });
 
-  it('who may vote is said under the place of an office only members vote for', () => {
+  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+    const { where } = dataOf(fixtures.officeReady);
+    expect(where.outline).not.toBeNull();
+    draw(readyWith({ where }));
+    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+    // With no shape there is no map to come, and nothing to hold a place for.
+    draw(readyWith({ where: { ...where, outline: null } }));
+    expect(screen.queryByText('Map data')).toBeNull();
+  });
+
+  it("the members line leaves the last line of the credits its target's room", () => {
     setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeMembersOnly);
     draw(fixtures.officeMembersOnly);
-    const said = screen.getByText(english('office:electorate.members'));
-    expect(follows(screen.getByTestId('office.mini-map'), said)).toBe(true);
+    const said = english('office:electorate.members');
+    const roomOver = (): string | undefined =>
+      screen.getByText(said).parentElement?.style.marginTop;
+    // A credit's target ends 20 under its words (the map's own test holds it).
+    expect(roomOver()).toBe('20px');
+    // With no shape there is no map to come and no credit to press.
+    draw({
+      ...fixtures.officeMembersOnly,
+      data: { ...dataOf(fixtures.officeMembersOnly), where: { ...where, outline: null } },
+    } as OfficeViewModel);
+    expect(roomOver()).toBe('8px');
   });
 
   it('a figure opens the panel its score is worked out in', () => {
@@ -2958,7 +2998,7 @@ describe('the office in depth', () => {
     expect(figure.getAttribute('role')).toBe('button');
     expect(figure.textContent).toContain('up to');
     expect(figure.textContent).toContain('$12,000');
-    expect(figure.textContent).toContain('a year');
+    expect(figure.textContent).toContain('a year, the most the law allows');
     // The maximum is never drawn as the pay, and no second tile repeats it.
     expect(screen.queryByTestId('office.field-payMaxCents')).toBeNull();
     expect(screen.getByTestId('office.first-facts').contains(figure)).toBe(true);

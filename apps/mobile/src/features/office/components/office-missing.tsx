@@ -33,6 +33,9 @@ const FOOT: ViewStyle = {
   gap: space.x3,
 };
 
+/** The small button is drawn lower than a target: the free room over and under it is its own. */
+const ROOM = { top: space.x1, bottom: space.x1 };
+
 /** The tag the sentence wraps its list of sections in. */
 const NAMED = { n: <Text role="bodyStrong">{null}</Text> };
 
@@ -102,6 +105,7 @@ export function StillCollecting({ data, t, ctx }: OfficeBlockProps): JSX.Element
                   size="sm"
                   label={t('office:missing.tell')}
                   onPress={tellSource}
+                  room={ROOM}
                   testID={OFFICE_TEST_IDS.tellSource}
                 />
               )}

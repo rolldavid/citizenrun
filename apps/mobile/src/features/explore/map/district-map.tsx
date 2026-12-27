@@ -13,10 +13,8 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { map } from '@/platform/map';
-import type { MapFeatureCollection, MapHandle, MapVectorSource } from '@/platform/map';
+import type { MapFeatureCollection, MapHandle, MapPadding, MapVectorSource } from '@/platform/map';
 import { useTheme } from '@/ui/theme';
-import { level as levelColors, space } from '@/ui/tokens';
-import type { LevelId } from '@/ui/tokens';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
 import { AUTO_MAX_ZOOM, DISTRICT_MIN_ZOOM, MAX_ZOOM } from './map-constants';
@@ -26,49 +24,29 @@ export type DistrictMapProps = {
   styleUrl: string;
   sources: readonly MapVectorSource[];
   outline: OutlineInput;
-  /** Draws the district in this level's color; without it, in the line of a selection. */
-  level?: LevelId;
   testID: string;
   accessibilityLabel: string;
   onStateChange: (status: Status) => void;
 };
 
-const padding = { top: space.x4, right: space.x4, bottom: space.x4, left: space.x4 };
 const noLayers: readonly string[] = [];
-const FULL_TURN = 360;
+/** The share of the picture the district may take each way: the rest is what lies round it. */
+const DISTRICT_SHARE = 0.58;
 
-// The same outline supplies both the cutout and its stroke. No district tile request.
+/** The room round the district, equal on opposite sides, so that it stands in the middle. */
+export function roomAround({ width, height }: { width: number; height: number }): MapPadding {
+  const beside = Math.round((width * (1 - DISTRICT_SHARE)) / 2);
+  const over = Math.round((height * (1 - DISTRICT_SHARE)) / 2);
+  return { top: over, right: beside, bottom: over, left: beside };
+}
+
+/** The district's own rings, for its fill and its edge alike. No district tile is asked for. */
 export function districtOverlay(outline: OutlineInput): MapFeatureCollection | null {
   const geometry = outlineToGeoJson(outline);
   if (!geometry || !geometry.coordinates.length) return null;
-  const [west, south, rawEast, north] = mercatorBoundsToLngLat(outline.bbox);
-  const east = rawEast < west ? rawEast + FULL_TURN : rawEast;
-  const margin = 4 * Math.max(east - west, north - south);
-  // Never more than one turn across: the map draws the world again on both sides of itself, and a
-  // wider veil would lie over the district a second time.
-  const beside = Math.min(margin, (FULL_TURN - (east - west)) / 2);
-  const left = west - beside,
-    right = east + beside,
-    bottom = Math.max(-85, south - margin),
-    top = Math.min(85, north + margin);
-  const outside = [
-    [left, bottom],
-    [right, bottom],
-    [right, top],
-    [left, top],
-    [left, bottom],
-  ] as const;
   return {
     type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        id: null,
-        properties: { kind: 'veil' },
-        geometry: { type: 'Polygon', coordinates: [outside, ...geometry.coordinates] },
-      },
-      { type: 'Feature', id: null, properties: { kind: 'district' }, geometry },
-    ],
+    features: [{ type: 'Feature', id: null, properties: { kind: 'district' }, geometry }],
   };
 }
 
@@ -76,7 +54,6 @@ export function DistrictMap({
   outline,
   styleUrl,
   sources,
-  level,
   testID,
   accessibilityLabel,
   onStateChange,
@@ -87,19 +64,11 @@ export function DistrictMap({
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const data = useMemo(() => districtOverlay(outline), [outline]);
   const geojsonSources = useMemo(() => (data ? [{ id: OVERLAY_SOURCE_ID, data }] : []), [data]);
-  const layers = useMemo(() => {
-    const light = theme.name === 'light';
-    const colors = level === undefined ? null : levelColors[level];
-    return buildDistrictMapLayers(
-      mapThemeTokens(theme.name),
-      colors === null
-        ? null
-        : {
-            fill: light ? colors.fillLight : colors.fillDark,
-            line: light ? colors.light : colors.dark,
-          },
-    );
-  }, [level, theme.name]);
+  const layers = useMemo(
+    () => buildDistrictMapLayers(mapThemeTokens(theme.name), theme.color.brand),
+    [theme.name, theme.color.brand],
+  );
+  const padding = size === null ? null : roomAround(size);
   const attributionShort = t('explore:map.attributionShort');
   const webStyle = useMemo(
     () => ({
@@ -121,13 +90,13 @@ export function DistrictMap({
           layout: { width, height },
         },
       }) => {
-        if (width > 2 * space.x4 && height > 2 * space.x4)
+        if (width > 0 && height > 0)
           setSize((prev) =>
             prev?.width === width && prev.height === height ? prev : { width, height },
           );
       }}
     >
-      {size && (
+      {size !== null && padding !== null && (
         <map.Surface
           key={styleUrl}
           styleUrl={styleUrl}

@@ -1,18 +1,15 @@
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
-import { View } from 'react-native';
 
-import { miniMapText } from '@/ui/components/mini-map-still';
-import { PlaceRow } from '@/ui/components/place-row';
-import { Skeleton } from '@/ui/components/skeleton';
+import { PlaceMapCard, PlaceMapCardLoading } from '@/features/explore/map-entry';
 
 import type { PersonReadyData } from '../view-models/person.types';
 
 const TEST_ID = 'person.mini-map';
 
 /**
- * Where the office the page is about is, as one row: its district by its name and its level, which
- * opens it on the map. A row that waits stands while the office is on its way.
+ * Where the office the page is about is: its district on the map, on one card that opens it in
+ * Explore. A block of the card's own height stands while the office is on its way.
  */
 export function PersonWhere({
   where,
@@ -22,23 +19,6 @@ export function PersonWhere({
   t: TFunction;
 }): JSX.Element | null {
   if (where === null) return null;
-  if (where.status === 'loading') {
-    return (
-      <View testID={`${TEST_ID}-loading`}>
-        <Skeleton shape="row" />
-      </View>
-    );
-  }
-  const { district, onOpen } = where.map;
-  const { levelLabel, approximateText, openLabel } = miniMapText(district, t);
-  return (
-    <PlaceRow
-      placeName={district.name}
-      levelLabel={levelLabel}
-      approximateText={approximateText}
-      openLabel={openLabel}
-      onPress={onOpen}
-      testID={TEST_ID}
-    />
-  );
+  if (where.status === 'loading') return <PlaceMapCardLoading testID={`${TEST_ID}-loading`} />;
+  return <PlaceMapCard map={where.map} t={t} testID={TEST_ID} />;
 }

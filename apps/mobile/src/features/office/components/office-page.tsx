@@ -396,20 +396,20 @@ export function OfficePage({
             <Block id="notices" enter={2} onPlace={place}>
               <OfficeNotices {...block} />
             </Block>
-            {hasDeal(data, t) ? (
-              <Block id="deal" enter={3} style={SECTION} onPlace={place}>
-                <OfficeDeal {...block} onOpenPanel={openPanel} onOpenVotes={onOpenVotes} />
-              </Block>
-            ) : null}
             {data.officeholders.length === 0 &&
             sentOrNull(office.incomingWinners) === null &&
             (ended ||
               ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
                 !seatsNotKnown(office))) ? null : (
-              <Block id="holders" enter={4} style={SECTION} onPlace={place}>
+              <Block id="holders" enter={3} style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>
             )}
+            {hasDeal(data, t) ? (
+              <Block id="deal" enter={4} style={SECTION} onPlace={place}>
+                <OfficeDeal {...block} onOpenPanel={openPanel} onOpenVotes={onOpenVotes} />
+              </Block>
+            ) : null}
             {hasRunning ? (
               <Block id="running" enter={5} style={SECTION} onPlace={place}>
                 <OfficeRunning {...block} stale={stale} />

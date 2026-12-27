@@ -1,4 +1,4 @@
-import type { OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
+import type { MapMeta, OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
@@ -17,6 +17,7 @@ export type BuildPersonInput = {
   /** The office whose district the page maps, once it has loaded; left out where there is none. */
   seatMap?: {
     office: Pick<OfficeDetail, 'title' | 'slug' | 'outline' | 'district'> | null;
+    meta: MapMeta | null;
     open: (slug: string) => void;
   };
 
@@ -148,7 +149,7 @@ export function buildPerson({
         : {
             status: 'ready',
             officeTitle: seatMap.office.title,
-            map: districtMapModel(seatMap.office, null, seatMap.open),
+            map: districtMapModel(seatMap.office, seatMap.meta, seatMap.open),
           },
     showParty: person.party !== null && seatPartisan === true,
     onToggleFollow: null,

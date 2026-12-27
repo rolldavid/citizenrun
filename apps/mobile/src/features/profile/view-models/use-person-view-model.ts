@@ -1,3 +1,4 @@
+import { useMapStyle } from '../data/use-map-style';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
@@ -99,6 +100,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const mapSlug = detail === undefined ? null : mapOfficeSlug(detail, now);
   const mapOffice = useSeatOffice(mapSlug);
   const online = useIsOnline();
+  const mapStyle = useMapStyle(online && mapOffice.data?.outline != null);
   const me = useMe().me;
   const signedIn = me !== null;
   // The page's data names the person before the API has: the posts are on their way with it.
@@ -351,6 +353,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                 ? {
                     seatMap: {
                       office: mapOffice.data ?? null,
+                      meta: mapStyle.data,
                       open: openExploreOnOffice,
                     },
                   }

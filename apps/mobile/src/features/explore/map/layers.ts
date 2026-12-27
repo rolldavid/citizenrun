@@ -270,29 +270,18 @@ export function buildRevealLayers(
 }
 
 /**
- * One district on its own map. Without `colors` it is cut out of a veil by the line of a selection;
- * with them it is filled and lined in the color of its level.
+ * One district on its own map: a light tint of the brand inside a clear edge of it. What lies round it
+ * stays as the map draws it, so that the towns and roads beside it can be read.
  */
-export function buildDistrictMapLayers(
-  tokens: MapThemeTokens,
-  colors: { fill: string; line: string } | null = null,
-): MapLayerSpec[] {
+export function buildDistrictMapLayers(tokens: MapThemeTokens, brand: string): MapLayerSpec[] {
   const filter: StyleExpression = ['==', ['get', 'kind'], 'district'];
   const layout = { 'line-join': 'miter' } as const;
   return [
     ...buildMaskLayers(tokens),
-    layer('cr-dmap-veil', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-      filter: ['==', ['get', 'kind'], 'veil'],
-      paint: { 'fill-color': tokens.mask, 'fill-opacity': tokens.veil },
+    layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
+      filter,
+      paint: { 'fill-color': brand, 'fill-opacity': tokens.tint },
     }),
-    ...(colors === null
-      ? []
-      : [
-          layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-            filter,
-            paint: { 'fill-color': colors.fill, 'fill-opacity': tokens.dim },
-          }),
-        ]),
     layer('cr-dmap-casing', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
       filter,
       layout,
@@ -302,7 +291,7 @@ export function buildDistrictMapLayers(
       filter,
       layout,
       paint: {
-        'line-color': colors?.line ?? tokens.selection,
+        'line-color': brand,
         'line-width': tokens.dims.selectionLine,
       },
     }),

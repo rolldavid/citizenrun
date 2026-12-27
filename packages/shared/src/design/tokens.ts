@@ -451,8 +451,7 @@ export const blur = {
 
 /** Named opacities. Outside these and the gradient, glow and shadow tokens, nothing is drawn at partial opacity. */
 export const opacity = {
-  // Outside the selected district on an embedded map.
-  mapVeil: 0.6,
+  mapTint: 0.18, // the fill of the one district on a page's map
   mapDim: 0.4, // districts other than the selected one
   skeletonLow: 0.55, // the low point of the loading pulse
   pulseLow: 0.25, // the low point of the map deadline pulse
@@ -602,7 +601,9 @@ export const size = {
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
-  mapCard: 168, // the height of the map in a page's district card
+  mapCard: 180, // the height of the map in a page's district card on a phone
+  mapCardWide: 220, // the same from medium up
+  mapInset: 64, // the small picture in the corner of that map
   heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page
   qrCode: 160,

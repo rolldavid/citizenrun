@@ -27,6 +27,15 @@ import type { PersonFacts, PresentCtx, PresentedSeat, SeatSource } from './prese
 const SECTION: ViewStyle = { paddingTop: space.x6 };
 const MISSING: ViewStyle = { marginTop: space.x3 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
+// A lone tile and the lines beside it; on a narrow column the lines go under it.
+const BESIDE: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x4,
+  rowGap: space.x2,
+};
+const MISSING_BESIDE: ViewStyle = { flexShrink: 1 };
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
 
@@ -45,39 +54,43 @@ function PersonFactsGroup({
   onOpen: (proof: FieldProofProps) => void;
 }): JSX.Element | null {
   const { known, missing } = facts;
+  // One tile with the quiet lines beside it is as wide as its words; else tiles share the row.
+  const lone = known.length === 1 && missing.length > 0;
   if (known.length === 0 && missing.length === 0) {
     return null;
   }
   return (
     <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
       <SectionHeader label={label} />
-      {known.length === 0 ? null : (
-        <FactTiles>
-          {known.map(({ id, proof, ...tile }) => (
-            <FactTile
-              key={id}
-              {...tile}
-              proof={proof}
-              {...(proof === null
-                ? {}
-                : {
-                    onPress: () => {
-                      onOpen(proof);
-                    },
-                  })}
-            />
-          ))}
-        </FactTiles>
-      )}
-      {missing.length === 0 ? null : (
-        <View style={known.length === 0 ? null : MISSING}>
-          {missing.map(({ id, text, testID }) => (
-            <Text key={id} role="caption" tone="secondary" testID={testID}>
-              {text}
-            </Text>
-          ))}
-        </View>
-      )}
+      <View style={lone ? BESIDE : null}>
+        {known.length === 0 ? null : (
+          <FactTiles>
+            {known.map(({ id, proof, ...tile }) => (
+              <FactTile
+                key={id}
+                {...tile}
+                proof={proof}
+                {...(proof === null
+                  ? {}
+                  : {
+                      onPress: () => {
+                        onOpen(proof);
+                      },
+                    })}
+              />
+            ))}
+          </FactTiles>
+        )}
+        {missing.length === 0 ? null : (
+          <View style={known.length === 0 ? null : lone ? MISSING_BESIDE : MISSING}>
+            {missing.map(({ id, text, testID }) => (
+              <Text key={id} role="caption" tone="secondary" testID={testID}>
+                {text}
+              </Text>
+            ))}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -150,6 +163,8 @@ function SeatRow({
 export type PersonFilingsProps = {
   data: PersonReadyData;
   facts: PersonFacts;
+  /** The column beside the tabs shows where the office is. */
+  placeBeside: boolean;
   /** What the footings of the seats bind their actions to. */
   bind: FieldProofBind;
   /** Opens the footing of a fact. */
@@ -166,6 +181,7 @@ export type PersonFilingsProps = {
 export function PersonFilings({
   data,
   facts,
+  placeBeside,
   bind,
   onOpenProof,
   t,
@@ -213,7 +229,7 @@ export function PersonFilings({
           </View>
         )}
       </View>
-      {data.where === null ? null : (
+      {data.where === null || placeBeside ? null : (
         <View style={SECTION}>
           <SectionHeader label={t('office:section.whereOffice')} />
           <PersonWhere where={data.where} t={t} />

@@ -29,7 +29,7 @@ import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
-import { color } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
 
@@ -1470,32 +1470,31 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the filings hold the office and its place, and beside the posts the two stand together', () => {
-    // The campaign's links give the page a column beside it.
-    const linked = withData(fixtures.personSeatMap, { support: SUPPORT });
+  it('the map of the place stands beside every tab on a wide window, and among the filings elsewhere', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      draw(linked);
+      draw(fixtures.personSeatMap);
       openTab('filings');
       const panel = screen.getByRole('tabpanel');
-      const place = within(panel).getByTestId('person.mini-map');
+      const place = screen.getByTestId('person.mini-map');
       expect(screen.getAllByTestId('person.mini-map')).toHaveLength(1);
-      expect(within(panel).getByText('Where the office is')).toBeTruthy();
+      expect(panel.contains(place)).toBe(viewport !== EXPANDED);
       const last = screen.getAllByTestId(/^person\.seat-/u).at(-1);
       if (last === undefined) throw new Error('the fixture holds no office');
       expect(last.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-      // The filings hold the same row, so it is not drawn a second time beside or under them.
-      expect(screen.queryByTestId('person.office-row')).toBeNull();
       expect(
         screen.getByTestId('person.header').contains(screen.getByTestId('person.unclaimed-note')),
       ).toBe(true);
+      // The filings name the office themselves.
+      expect(screen.queryByTestId('person.office-row')).toBeNull();
+
       openTab('posts');
-      gridAt(viewport[0]);
       const row = screen.getByTestId('person.office-row');
-      expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
       const map = screen.queryByTestId('person.mini-map');
       expect(map !== null).toBe(viewport === EXPANDED);
       if (map !== null) {
+        // The same card as beside the filings: a live map in it does not start again.
+        expect(map).toBe(place);
         expect(screen.getByTestId('person.aside').contains(map)).toBe(true);
         expect(row.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       }
@@ -1503,19 +1502,7 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('with nothing but the office to stand beside it the page is one column', () => {
-    setViewport(...EXPANDED);
-    draw(fixtures.personOfficeholder);
-    openTab('filings');
-    expect(screen.queryByTestId('person.aside')).toBeNull();
-    openTab('posts');
-    // The office stands under the tabs, as it does on a phone.
-    const row = screen.getByTestId('person.office-row');
-    const tabs = screen.getByTestId('person.tab-posts');
-    expect(tabs.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(screen.queryByTestId('person.aside')).toBeNull();
-    setViewport(...COMPACT);
-    // A claim is one quiet button: it stands under the tabs too, and makes no column.
+  it('with nothing to stand beside it the page is one column, and a claim alone makes none', () => {
     setViewport(...EXPANDED);
     draw(fixtures.personUnclaimed);
     openTab('filings');
@@ -1532,20 +1519,36 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the row of the place says where it is, opens it on the map, and has its room from the first draw', () => {
+  it('the map card says where the office is, opens it, and has its room from the first draw', () => {
     const ready = dataOf(fixtures.personSeatMap).where;
     if (ready?.status !== 'ready') throw new Error('the fixture holds no place');
-    draw(withData(fixtures.personSeatMap, { where: { status: 'loading' } }));
-    openTab('filings');
-    expect(screen.getByTestId('person.mini-map-loading')).toBeTruthy();
-    const onOpen = vi.fn<() => void>();
-    draw(withData(fixtures.personSeatMap, { where: { ...ready, map: { ...ready.map, onOpen } } }));
-    openTab('filings');
-    const row = screen.getByTestId('person.mini-map');
-    expect(row.textContent).toContain(ready.map.district.name);
-    expect(nameOf(row)).toMatch(/ on the map$/u);
-    fireEvent.click(row);
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    for (const [viewport, height] of [
+      [COMPACT, size.mapCard],
+      [EXPANDED, size.mapCardWide],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      draw(withData(fixtures.personSeatMap, { where: { status: 'loading' } }));
+      openTab('filings');
+      const waiting = screen.getByTestId('person.mini-map-loading');
+      const block = [...waiting.querySelectorAll<HTMLElement>('*')].find(
+        (part) => part.style.height !== '',
+      );
+      // As tall as the card, with the credit's place under it.
+      expect(block?.style.height).toBe(`${String(height + size.target)}px`);
+      expect(within(waiting).getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+      const onOpen = vi.fn<() => void>();
+      draw(
+        withData(fixtures.personSeatMap, { where: { ...ready, map: { ...ready.map, onOpen } } }),
+      );
+      openTab('filings');
+      const card = screen.getByTestId('person.mini-map');
+      expect(screen.getByTestId('person.mini-map-frame').style.height).toBe(`${String(height)}px`);
+      expect(card.textContent).toContain(ready.map.district.name);
+      expect(nameOf(card)).toMatch(/ on the map$/u);
+      fireEvent.click(card);
+      expect(onOpen).toHaveBeenCalledTimes(1);
+    }
+    setViewport(...COMPACT);
   });
 
   it('the name as its source prints it stands with the filings, where the page writes it another way', () => {

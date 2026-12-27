@@ -186,10 +186,9 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
  * the first that has something to read. Posts are the ones that tag the person, as every profile's
  * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings, the offices held and where the office is. At expanded the campaign's
- * links or the viewer's issues make a column beside the tabs, which holds the office and its place
- * too, but for the filings; elsewhere the office stands under the tabs, above what they show. One
- * sheet shows the footing of whichever fact was pressed (D-943 item 5). The screen loads this module
+ * facts with their footings, the offices held and the map of where the office is. At expanded that map
+ * stands in a column beside every tab, under the office, which the filings name themselves; elsewhere
+ * the office stands under the tabs, above what they show. One sheet shows the footing of whichever fact was pressed (D-943 item 5). The screen loads this module
  * on demand (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
@@ -270,7 +269,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   };
 
   const column = expanded && hasPersonColumn(data, support);
-  const aside = hasPersonAside(data, support, besideMoney) ? (
+  const aside = hasPersonAside(data, support, besideMoney, column) ? (
     <PersonAside
       data={data}
       support={support}
@@ -378,6 +377,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           <PersonFilings
             data={data}
             facts={presentPersonFacts(data, t, ctx, bind, compact)}
+            placeBeside={column}
             bind={bind}
             onOpenProof={setProof}
             t={t}

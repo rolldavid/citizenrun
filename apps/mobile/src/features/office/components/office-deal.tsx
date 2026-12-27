@@ -121,11 +121,12 @@ export function OfficeDeal({
           {chips.length === 0 ? null : (
             <View style={parts.length === 0 ? CHIPS : CHIPS_UNDER}>
               {visible.map((chip) => (
-                <IssueChip key={chip.issueId} {...chip} />
+                <IssueChip key={chip.issueId} {...chip} onSurface={true} />
               ))}
               {canFold ? (
                 <Chip
                   size="sm"
+                  onSurface={true}
                   expanded={expanded}
                   label={
                     expanded

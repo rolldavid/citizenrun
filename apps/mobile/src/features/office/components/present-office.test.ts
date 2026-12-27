@@ -45,7 +45,7 @@ import {
   presentRun,
   presentRunning,
   presentTracks,
-  presentWhere,
+  presentMembersLine,
   reportFieldLabel,
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
@@ -171,23 +171,11 @@ describe('the deal', () => {
 });
 
 describe('where it is', () => {
-  it('the map row, and the line for an office only members vote for', () => {
-    const onOpen = vi.fn();
-    const where = presentWhere(OFFICE, { ...dataOf(fixtures.officeReady).where, onOpen }, t);
-    expect(where.place).toMatchObject({
-      placeName: OFFICE.district.name,
-      levelLabel: 'the level',
-      onPress: onOpen,
-      testID: 'office.mini-map',
-    });
-    expect(where.membersLine).toBeNull();
-    expect(
-      presentWhere(
-        dataOf(fixtures.officeMembersOnly).office,
-        { ...dataOf(fixtures.officeMembersOnly).where, onOpen: null },
-        t,
-      ).membersLine,
-    ).toBe('Only members vote in this election.');
+  it('the line for an office only members vote for', () => {
+    expect(presentMembersLine(OFFICE, t)).toBeNull();
+    expect(presentMembersLine(dataOf(fixtures.officeMembersOnly).office, t)).toBe(
+      'Only members vote in this election.',
+    );
   });
 });
 

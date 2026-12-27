@@ -47,27 +47,37 @@ function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): 
 }
 
 /**
- * Whether the page has a column beside it at expanded. The office alone, or the one quiet button of
- * a claim, makes none: the page is then one column, laid out as on a phone.
+ * Whether the page has a column beside it at expanded: the map of the office's place makes one, and so
+ * do the campaign's links and the viewer's issues. The one quiet button of a claim makes none: the
+ * page is then one column, laid out as on a phone.
  */
 export function hasPersonColumn(data: PersonReadyData, support: PersonSupport | null): boolean {
-  return support !== null || (data.positions !== null && data.person.retiredAt === null);
+  return (
+    data.where !== null ||
+    support !== null ||
+    (data.positions !== null && data.person.retiredAt === null)
+  );
 }
 
-/** Whether anything stands beside the tabs, or under them. */
+/** Whether anything stands in the column, or under the tabs, where the place of the office does not. */
 export function hasPersonAside(
   data: PersonReadyData,
   support: PersonSupport | null,
   besideMoney: boolean,
+  column: boolean,
 ): boolean {
-  return hasPersonColumn(data, support) || offersClaim(data, besideMoney);
+  return column
+    ? hasPersonColumn(data, support)
+    : support !== null ||
+        offersClaim(data, besideMoney) ||
+        (data.positions !== null && data.person.retiredAt === null);
 }
 
 /**
  * What stands beside a person's tabs in a column, and under them elsewhere: in the column the office
- * as a row with the source of who holds it and, under it, where it is; the campaign's links with their
- * source, "Claim this profile" as one quiet button, and where the person stands on the viewer's
- * issues. The filings name the office and its place themselves, so beside them neither is said again.
+ * as a row with the source of who holds it and, on every tab, the map of where it is; the campaign's
+ * links with their source, "Claim this profile" as one quiet button, and where the person stands on
+ * the viewer's issues. The filings name the office themselves, so beside them it is not said again.
  */
 export function PersonAside({
   data,
@@ -85,13 +95,11 @@ export function PersonAside({
   const claims = offersClaim(data, besideMoney);
   return (
     <View style={column ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
-      {/* Elsewhere the office stands above what the tab shows, and its place in the filings. */}
+      {/* Elsewhere the office stands above what the tab shows, and the map of it in the filings. */}
       {column && !besideFilings ? (
-        <>
-          <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
-          <PersonWhere where={data.where} t={t} />
-        </>
+        <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
       ) : null}
+      {column ? <PersonWhere where={data.where} t={t} /> : null}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {claims && claim !== null ? (
         <View style={CLAIM}>

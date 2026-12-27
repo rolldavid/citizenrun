@@ -64,8 +64,6 @@ import type { FactRowProps } from '@/ui/components/fact-row';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
-import { miniMapText } from '@/ui/components/mini-map-still';
-import type { PlaceRowProps } from '@/ui/components/place-row';
 import type { NoticeProps } from '@/ui/components/notice';
 import type { PersonRowProps } from '@/ui/components/person-row';
 import type { PillProps } from '@/ui/components/pill';
@@ -425,9 +423,15 @@ function combinedSource(
   const least = entries.reduce((weak, entry) =>
     CONFIDENCE_ORDER[entry.confidence] < CONFIDENCE_ORDER[weak.confidence] ? entry : weak,
   );
+  const view = t('office:sources.view', { count: entries.length });
   return {
     confidence: least.confidence,
-    text: entries.length === 1 ? first.line : t('office:sources.view', { count: entries.length }),
+    text:
+      entries.length === 1
+        ? first.line
+        : entries.some((entry) => entry.stale === true)
+          ? t('common:source.withNote', { note: t('common:proof.someStale'), line: view })
+          : view,
     onPress: () => {
       page.openSources(t('office:sources.title'), entries);
     },
@@ -692,7 +696,7 @@ export function presentSignUpSubject(
 }
 
 /**
- * The pay tile: the amount with its period under it, or the word for an unpaid office. Where only
+ * The pay tile, and its label where a mark takes the caption's place (`marked`): the amount with its period under it, or the word for an unpaid office. Where only
  * the most the law allows is known, that figure with "up to" before it: never as the pay (D-317).
  */
 function payTile(
@@ -700,51 +704,64 @@ function payTile(
   depth: OfficeDepth,
   t: TFunction,
   ctx: CardContext,
-): HeroTile {
+): { tile: HeroTile; marked: string } {
   const tile = { key: 'pay', label: t('cards:fact.pay'), icon: 'coins', form: 'lead' } as const;
   if (office.payKind === 'none') {
-    return { ...tile, value: words(t('office:pay.unpaid')), valueRole: 'heading', line: null };
+    return {
+      tile: { ...tile, value: words(t('office:pay.unpaid')), valueRole: 'heading', line: null },
+      marked: tile.label,
+    };
   }
   const pay = payOf(office);
   const max = payMaxOf(depth);
   if (pay.cents === null && max !== null) {
+    const line = payMaxCaption(max.period, t);
     return {
-      ...tile,
-      value: { text: formatPayFigure(max.cents, t, ctx), about: false },
-      valueRole: 'numeral',
-      qualifier: 'upTo',
-      line: max.period === null ? null : payPeriodLabel(max.period, t),
+      tile: {
+        ...tile,
+        value: { text: formatPayFigure(max.cents, t, ctx), about: false },
+        valueRole: 'numeral',
+        qualifier: 'upTo',
+        line,
+      },
+      marked: max.period === null ? line : t('office:lead.payPeriod', { period: line }),
     };
   }
   const value = toDisplayValue({ value: pay.cents, meta: pay.proof }, (cents) =>
     formatPayFigure(cents, t, ctx),
   );
+  const line = payCaption(office, pay.period, t);
   return {
-    ...tile,
-    value,
-    valueRole: 'numeral',
-    line: payCaption(office, pay.period, t),
+    tile: { ...tile, value, valueRole: 'numeral', line },
+    marked: line === null ? tile.label : t('office:lead.payPeriod', { period: line }),
   };
 }
 
 /**
  * The pay tile with the footing of the pay: it opens it, and where the footing has a caption that
- * takes the place of the period, the period is over the figure with the word for it.
+ * takes the place of the tile's own, what that said is over the figure.
  */
-function withPayFooting(tile: HeroTile, figure: PayFigure | null, t: TFunction): HeroTile {
+function withPayFooting(
+  { tile, marked }: { tile: HeroTile; marked: string },
+  figure: PayFigure | null,
+): HeroTile {
   const footing = figure === null ? null : figure.kind === 'limit' ? figure.tile : figure;
   const mark = footing?.mark ?? null;
   return {
     ...tile,
-    label:
-      mark === null || tile.line === null
-        ? tile.label
-        : t('office:lead.payPeriod', { period: tile.line }),
+    label: mark === null ? tile.label : marked,
     mark,
     proof: footing?.proof ?? null,
     ...(footing?.onPress === undefined ? {} : { onPress: footing.onPress }),
     testID: `${OFFICE_TEST_IDS.field}-payAmountCents`,
   };
+}
+
+/** What stands under the most the law allows: that it is no more than that, and its period. */
+function payMaxCaption(period: PayPeriod | null, t: TFunction): string {
+  return period === null
+    ? t('office:pay.upToCaptionNoPeriod')
+    : t('office:pay.upToCaption', { period: payPeriodLabel(period, t) });
 }
 
 /** What stands under the pay: its period, and that benefits come with it. */
@@ -877,7 +894,6 @@ function leadTile(
       return withPayFooting(
         payTile(office, depth, t, ctx),
         presentPay(office, t, ctx, page, depth).figure,
-        t,
       );
     case 'votes':
       return votesTile(office, depth, t, ctx, onOpenVotes);
@@ -1253,22 +1269,12 @@ export function presentIssueChips(
 // ---------------------------------------------------------------------------------------------------
 // Block 4: where it is
 
-export type WhereProps = { place: PlaceRowProps; membersLine: string | null };
-
-export function presentWhere(
-  office: OfficeDetail,
-  where: OfficeReadyData['where'],
+/** The line of an office only the members of a body vote for; null for every other. */
+export function presentMembersLine(
+  office: Pick<OfficeDetail, 'electorate'>,
   t: TFunction,
-): WhereProps {
-  return {
-    place: {
-      placeName: where.district.name,
-      ...miniMapText(where.district, t),
-      onPress: where.onOpen,
-      testID: OFFICE_TEST_IDS.miniMap,
-    },
-    membersLine: office.electorate === 'members' ? t('office:electorate.members') : null,
-  };
+): string | null {
+  return office.electorate === 'members' ? t('office:electorate.members') : null;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1547,10 +1553,7 @@ export function presentPay(
         valueRole: 'numeral',
         form: 'wash',
         qualifier: 'upTo',
-        line:
-          max.period === null
-            ? t('office:pay.upToCaptionNoPeriod')
-            : t('office:pay.upToCaption', { period: payPeriodLabel(max.period, t) }),
+        line: payMaxCaption(max.period, t),
         mark,
         proof: footing?.proof ?? null,
         ...(footing === null ? {} : { onPress: footing.onPress }),

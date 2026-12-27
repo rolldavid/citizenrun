@@ -9,8 +9,8 @@ export const PAGE_TOP = space.x6;
 
 /** The rail takes no height, so the card on it lies beside the page; it takes no press itself. */
 const RAIL: ViewStyle = { height: 0, pointerEvents: 'box-none' };
-// The card waits unseen until the hero's height says where the rail starts.
-const UNPLACED: ViewStyle = { opacity: 0 };
+// The card waits until the hero's height says where the rail starts, out of the keyboard's way too.
+const UNPLACED: ViewStyle = { display: 'none' };
 
 export type OfficeFrame = {
   /** True where the action card stands beside the page. */

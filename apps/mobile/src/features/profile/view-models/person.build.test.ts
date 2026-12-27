@@ -248,7 +248,7 @@ describe('seat district', () => {
     });
     const open = vi.fn();
     const input = { person: CAROL, seatPartisan: null, openExternal: noop, onRefresh: noop };
-    const seatMap = { office, open };
+    const seatMap = { office, meta: null, open };
     expect(buildPerson(input).where).toBeNull();
     // Someone who holds no seat and runs for one has a place too.
     expect(buildPerson({ ...input, person: { ...CAROL, seats: [] }, seatMap }).where?.status).toBe(
