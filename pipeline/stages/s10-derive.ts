@@ -59,6 +59,11 @@ import type { Counts, DerivedFact } from './derive/output.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
+import {
+  buildJurisdictionMatchMap,
+  loadUncontestedWinnersForState,
+} from './derive/unopposed-holders.ts';
+import type { UncontestedLoaderContext } from './derive/unopposed-holders.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { resolveTermStarts } from './shared/term-starts.ts';
@@ -86,10 +91,11 @@ export type S10Deps = {
   readonly filingAdapters: readonly DeriveFilingAdapter[];
   /** `data/office-types.yaml`: each office type's level. */
   readonly officeLevels: () => Promise<ReadonlyMap<string, string>>;
-  /** Optional verified off-ballot / uncontested winners (for example NY § 6-160 party winners) merged before `deriveHolders`. */
+  /** Optional verified off-ballot / uncontested winners (for example NY § 6-160 party winners or AZ cancellation resolutions) merged before `deriveHolders`. */
   readonly uncontestedWinners?: (
     ctx: RunContext,
     state: string,
+    context?: UncontestedLoaderContext,
   ) => Promise<readonly UnifiedWinnerInput[]>;
   /** Optional verified person-level winner holds (`data/winner-holds.yaml`) filtered out before `deriveHolders`. */
   readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
@@ -329,14 +335,40 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const results = await rows('s07-results', 'results', BResultSchema);
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
       const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
+      const officialPartyRows =
+        (await loadStageRows(
+          ctx,
+          's09-local',
+          state,
+          'official_party_table',
+          OfficialPartyRowSchema,
+        )) ?? [];
+      const jurisdictions =
+        deps.uncontestedWinners !== undefined || officialPartyRows.length > 0
+          ? ((await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ??
+            [])
+          : [];
+      const jurisdictionMatchMap = buildJurisdictionMatchMap(jurisdictions, officeRefs);
+      const jurisdictionNames = new Map<string, string>();
+      const jurisdictionCounties = new Map<string, string>();
+      for (const [key, info] of jurisdictionMatchMap) {
+        jurisdictionNames.set(key, info.name);
+        if (info.county !== undefined && info.county !== null && info.county !== '') {
+          jurisdictionCounties.set(key, info.county);
+        }
+      }
       const uncontestedInputs =
-        deps.uncontestedWinners === undefined ? [] : await deps.uncontestedWinners(ctx, state);
+        deps.uncontestedWinners === undefined
+          ? []
+          : await deps.uncontestedWinners(ctx, state, { offices, officeRefs, jurisdictions });
       const mergedWinners = mergeUnifiedWinnersIntoResults({
         state,
         offices,
         results,
         winners: uncontestedInputs,
         checkedAt: ctx.now.toISOString(),
+        ...(jurisdictionNames.size > 0 ? { jurisdictionNames } : {}),
+        ...(jurisdictionCounties.size > 0 ? { jurisdictionCounties } : {}),
       });
       if (mergedWinners.added.length > 0) {
         bump(counts, 'uncontested_winners_merged', mergedWinners.added.length);
@@ -357,21 +389,11 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         knownDatasets: knownMeta?.datasets ?? null,
         knownChecks: knownMeta?.checks ?? null,
       });
-      const officialPartyRows =
-        (await loadStageRows(
-          ctx,
-          's09-local',
-          state,
-          'official_party_table',
-          OfficialPartyRowSchema,
-        )) ?? [];
       const jurisdictionInfo = new Map<
         string,
         { readonly county: string | null; readonly place: string | null }
       >();
       if (officialPartyRows.length > 0) {
-        const jurisdictions =
-          (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
         const byKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
         for (const j of jurisdictions) {
           if (j.kind === 'county') {
@@ -554,9 +576,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
   };
 }
 
-/** Stage 10a with the registered filings adapters and the repository's office types. */
+/** Stage 10a with the registered filings adapters, office types, winner holds, and uncontested winners supplier. */
 export const s10Derive: StageModule = makeS10Derive({
   filingAdapters: FILING_ADAPTERS,
   officeLevels: loadOfficeLevels,
+  uncontestedWinners: loadUncontestedWinnersForState,
   winnerHolds: loadWinnerHolds,
 });
