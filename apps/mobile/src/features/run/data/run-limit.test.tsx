@@ -757,6 +757,56 @@ describe('answers that come late or not at all', () => {
     expect(onRan).toHaveBeenCalledOnce();
   });
 
+  /** The detail as the server gives it `minutes` after the run began, by its own clock. */
+  function readAfter(minutes: number): StubReply {
+    const generatedAt = new Date(Date.parse(here.createdAt) + minutes * 60_000).toISOString();
+    return json(200, { ...detail, plan: { ...detail.plan, generatedAt } });
+  }
+
+  it.each([
+    ['just begun', (): StubReply => readAfter(1), true],
+    ['an old one', (): StubReply => readAfter(60), false],
+    ['of an age nobody can tell', (): StubReply => ({ kind: 'network_error' }), false],
+  ])(
+    'a run found after a lost answer, the runs not known before, is %s',
+    async (_name, reply, isNew) => {
+      mineReply = () => ({ kind: 'network_error' });
+      more = [{ method: 'GET', path: `/v1/declarations/${here.id}`, reply }];
+      useRoutes();
+      mount();
+      await pressRun();
+      runReply = () => {
+        mine = [here];
+        mineReply = readMine;
+        return { kind: 'network_error' };
+      };
+      await press('run.question-yes');
+      expect(celebration() !== null).toBe(isNew);
+      expect(onRan).toHaveBeenCalledTimes(isNew ? 1 : 0);
+      await pass(motion.duration.celebrationHold);
+      expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    },
+  );
+
+  it.each([
+    [1, true],
+    [60, false],
+  ])(
+    'the same press again finds a run that began %s minutes ago, new: %s',
+    async (minutes, isNew) => {
+      mineReply = () => ({ kind: 'network_error' });
+      mount();
+      await pressRun();
+      runReply = () => ({ kind: 'network_error' });
+      await press('run.question-yes');
+      expect(failureText()).toContain("We don't know yet if your run started");
+      runReply = () => readAfter(minutes);
+      await press('run.question-yes');
+      expect(celebration() !== null).toBe(isNew);
+      expect(onRan).toHaveBeenCalledTimes(isNew ? 1 : 0);
+    },
+  );
+
   it.each([
     ['the server says it was open', (): StubReply => json(200, detail)],
     ['no answer comes', (): StubReply => ({ kind: 'network_error' })],
@@ -847,6 +897,42 @@ describe('answers that come late or not at all', () => {
     await queryClient.get().invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
     await pressRun();
     expect(calendarFake.calls).toEqual([{ op: 'removeDeclarationEvents', declarationId: gone.id }]);
+  });
+
+  it('leaves an office alone that the person runs for again, and clears the old run only', async () => {
+    mine = THREE;
+    const lose = (): StubReply => {
+      mineReply = () => ({ kind: 'network_error' });
+      return { kind: 'network_error' };
+    };
+    runReply = lose;
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    await press('run.question-no');
+
+    // Dropped as asked, and run for again on another device.
+    const again: DeclarationView = { ...LATER, id: idOf(90) };
+    const client = queryClient.get();
+    const officeKey = getGetOfficeQueryKey(LATER.office.slug);
+    const running = { ...LATER.office.viewer, running: true, declarationId: again.id };
+    client.setQueryData(officeKey, { office: { ...LATER.office, viewer: running } });
+    mine = [UNKNOWN, OVER, again];
+    mineReply = readMine;
+    await client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+    await pressRun();
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: LATER.id },
+    ]);
+    expect(client.getQueryData(officeKey)).toMatchObject({ office: { viewer: running } });
+    expect(client.getQueryState(officeKey)?.isInvalidated).toBe(false);
+
+    // Told once: a later read clears nothing more.
+    await press('run.question-no');
+    await client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+    await pressRun();
+    expect(calendarFake.calls).toHaveLength(1);
   });
 
   it('reports one run once, though it was closed and asked for again', async () => {

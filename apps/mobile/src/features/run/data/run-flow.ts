@@ -1,6 +1,7 @@
 import { LIMITS, apiResponseStatus } from '@citizenrun/shared';
 import type { DeclarationView } from '@citizenrun/shared';
 import {
+  getDeclaration,
   getGetDeclarationQueryKey,
   getGetMeQueryKey,
   getGetOfficeQueryKey,
@@ -24,7 +25,7 @@ import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
 
-import { forgetDeclaration } from './forget-declaration';
+import { forgetDeclaration, forgetRunEvents } from './forget-declaration';
 
 // What happens between a yes and the plan. The one place in the app that sends E-RUN-01.
 
@@ -34,6 +35,9 @@ const OPEN_RUNS = { status: 'open', limit: 50 } as const;
 const RUNS_FRESH_MS = 30_000;
 /** The longest a press waits for them. Past it the question opens, and the server's answer decides. */
 const RUNS_WAIT_MS = 600;
+
+/** A run no older than this, found after a lost answer, is the one that was asked for. */
+const NEW_RUN_MS = 3 * 60_000;
 
 /** Codes after which the office is read again, so its Run slot shows why. */
 const REFRESHING_CODES: ReadonlySet<string> = new Set([
@@ -92,7 +96,13 @@ function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient)
     if (person !== personOf(client)) {
       unanswered.delete(run.id);
     } else if (!left.some((other) => other.id === run.id)) {
-      void forgetRun(run, client);
+      if (left.some((other) => other.office.id === run.office.id)) {
+        // The person runs for the office again, so it stays as it is.
+        unanswered.delete(run.id);
+        void forgetRunEvents(run.id);
+      } else {
+        void forgetRun(run, client);
+      }
     }
   }
 }
@@ -150,6 +160,22 @@ function runOfAsk(
   runs: readonly DeclarationView[] | null,
 ): DeclarationView | undefined {
   return runs?.find((run) => run.office.id === ask.office.id);
+}
+
+/** True where the run had just begun when the server described it: both times are the server's. */
+function hadJustBegun(run: { createdAt: string }, plan: { generatedAt: string }): boolean {
+  return Date.parse(plan.generatedAt) - Date.parse(run.createdAt) <= NEW_RUN_MS;
+}
+
+/** Whether a run found after a lost answer is new, asked of the server. False where it cannot be told. */
+async function isNewRun(run: DeclarationView, client: QueryClient): Promise<boolean> {
+  const read = await attempt(() => getDeclaration(run.id));
+  if (!read.ok) {
+    return false;
+  }
+  // The plan opens next, with this.
+  client.setQueryData(getGetDeclarationQueryKey(run.id), read.value);
+  return hadJustBegun(read.value.declaration, read.value.plan);
 }
 
 /** Every place the office is cached in reads Running, and the lists of the person's runs are read again. */
@@ -372,7 +398,10 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
     const { declaration } = sent.value;
     client.setQueryData(getGetDeclarationQueryKey(declaration.id), sent.value);
     const isNew = apiResponseStatus(sent.value) === 201;
-    if (isNew || (unsureAsks.has(ask) && newAsks.has(ask))) {
+    if (
+      isNew ||
+      (unsureAsks.has(ask) && (newAsks.has(ask) || hadJustBegun(declaration, sent.value.plan)))
+    ) {
       started(ask, declaration.id, client);
     } else {
       requestNudge('after_run', planHref(ask));
@@ -401,7 +430,12 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   }
   const own = runOfAsk(ask, left);
   if (own !== undefined) {
-    if (unsure && newAsks.has(ask)) {
+    const isNew = unsure && (newAsks.has(ask) || (await isNewRun(own, client)));
+    if (!stillThem()) {
+      endRun(ask);
+      return;
+    }
+    if (isNew) {
       started(ask, own.id, client);
     } else {
       if (unsure) {

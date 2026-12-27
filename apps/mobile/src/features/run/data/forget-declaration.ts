@@ -12,14 +12,19 @@ import { patchOfficeViewerEverywhere } from '@/features/office';
 import { applyFeedPatch } from '@/lib/optimistic-feed';
 import { calendar } from '@/platform/calendar';
 
+/** Takes the phone's events of an ended run away. */
+export async function forgetRunEvents(declarationId: string): Promise<void> {
+  // D-172: Android deletes the app's events of this declaration; iOS and the web do nothing.
+  await calendar.removeDeclarationEvents(declarationId);
+}
+
 /** After the server has ended a run: the phone's events of it go, and its office reads Run again. */
 export async function forgetDeclaration(
   client: QueryClient,
   run: { declarationId: string; officeId: string; officeSlug: string },
 ): Promise<void> {
   const { declarationId, officeId, officeSlug } = run;
-  // D-172: Android deletes the app's events of this declaration; iOS and the web do nothing.
-  await calendar.removeDeclarationEvents(declarationId);
+  await forgetRunEvents(declarationId);
   patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
   applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
   void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });
