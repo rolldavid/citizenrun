@@ -35,9 +35,13 @@ describe('a track record', () => {
     expect(present(TRACK_KNOWN)?.money).toEqual({
       label: 'Raised',
       figure: '$4,123,456',
-      lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
+      lines: [
+        'Federal, 2025-26',
+        'Reports through Sep 30, 2026',
+        '9,480 itemized gifts, $194.32 on average',
+      ],
     });
-    expect(present(TRACK_KNOWN, 'card')?.money?.lines[2]).toBe(
+    expect(present(TRACK_KNOWN, 'card')?.money?.lines[3]).toBe(
       'Of the money from individuals, 25% came from donors who gave $200 or less',
     );
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');

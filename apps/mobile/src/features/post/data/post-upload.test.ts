@@ -1013,3 +1013,115 @@ describe('a discarded post that may have been made', () => {
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe('the files sent while the caption is written', () => {
+  const videoJob = (): PostUploadJob => ({
+    postId: newId(),
+    caption: null,
+    tags: [],
+    media: { kind: 'video', item: VIDEO },
+    picked: [VIDEO],
+    making: MAKING,
+  });
+
+  function filesOf(job: PostUploadJob): readonly PreparedFile[] {
+    if (job.media.kind !== 'photos') throw new Error('expected photos');
+    return job.media.files;
+  }
+
+  function keysOf(index = 0): unknown {
+    const body = requests('/v1/posts')[index]?.body as { media: { uploadKey: string }[] };
+    return body.media.map((item) => item.uploadKey);
+  }
+
+  it('are not sent again at "Post", and nothing of them shows before it', async () => {
+    const job = photoJob([100, 200, 300]);
+    postUpload.sendAhead(filesOf(job));
+    await vi.waitFor(() => {
+      expect(sends()).toHaveLength(3);
+    });
+    expect(postUpload.getState()).toBeNull();
+    expect(requests('/v1/posts')).toHaveLength(0);
+
+    postUpload.start(job, client);
+    await untilPosted();
+    expect(requests('/v1/uploads')).toHaveLength(3);
+    expect(sends()).toHaveLength(3);
+    expect(keysOf()).toEqual(['incoming/fixture-0', 'incoming/fixture-1', 'incoming/fixture-2']);
+  });
+
+  it('at "Post" what is still on its way is waited for, not started anew', async () => {
+    let answer: () => void = () => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    routes({ tickets: () => ({ kind: 'held', ready, reply: json(201, ticket(7)) }) });
+    const job = photoJob([100]);
+    postUpload.sendAhead(filesOf(job));
+    postUpload.start(job, client);
+    expect(postUpload.getState()).toMatchObject({ status: 'uploading', current: 1, total: 1 });
+    answer();
+    await untilPosted();
+    expect(requests('/v1/uploads')).toHaveLength(1);
+    expect(keysOf()).toEqual(['incoming/fixture-7']);
+  });
+
+  it('one that did not arrive is sent by the post, which says nothing of it', async () => {
+    uploadFake.scriptSend({ kind: 'failed', code: 'upload.network' });
+    const job = photoJob([100]);
+    postUpload.sendAhead(filesOf(job));
+    await vi.waitFor(() => {
+      expect(sends()).toHaveLength(1);
+    });
+    postUpload.start(job, client);
+    await untilPosted();
+    expect(sends()).toHaveLength(2);
+    expect(keysOf()).toEqual(['incoming/fixture-1']);
+  });
+
+  it('a video is prepared once', async () => {
+    const job = videoJob();
+    postUpload.sendAhead([VIDEO]);
+    await vi.waitFor(() => {
+      expect(sends()).toHaveLength(1);
+    });
+    postUpload.start(job, client);
+    await untilPosted();
+    expect(uploadFake.calls.filter((call) => call.op === 'prepareVideo')).toHaveLength(1);
+    expect(sends()).toHaveLength(1);
+  });
+
+  it('a video the device refuses is told at "Post"', async () => {
+    uploadFake.scriptVideoRejection('video_too_large');
+    postUpload.sendAhead([VIDEO]);
+    postUpload.start(videoJob(), client);
+    expect((await untilFailed()).failure).toBe('video_too_large');
+    expect(requests('/v1/uploads')).toHaveLength(0);
+  });
+
+  it('a person who changes their mind once more spends no second video of the day', async () => {
+    postUpload.sendAhead([VIDEO]);
+    await vi.waitFor(() => {
+      expect(sends()).toHaveLength(1);
+    });
+    postUpload.stopAhead([VIDEO]);
+    const other: PickedVideo = { ...VIDEO, previewUri: 'blob:fixture-other-clip' };
+    postUpload.sendAhead([other]);
+    postUpload.start({ ...videoJob(), media: { kind: 'video', item: other } }, client);
+    await untilPosted();
+    // The second one was sent, once, by its post.
+    expect(requests('/v1/uploads')).toHaveLength(2);
+  });
+
+  it('a sign-out stops them, and the next post sends its own', async () => {
+    stub.use([{ method: 'POST', path: '/v1/uploads', reply: { kind: 'hang' } }]);
+    const job = photoJob([100]);
+    postUpload.sendAhead(filesOf(job));
+    setSessionPresence('absent');
+    setSessionPresence('present');
+    routes({});
+    postUpload.start(job, client);
+    await untilPosted();
+    expect(sends()).toHaveLength(1);
+  });
+});

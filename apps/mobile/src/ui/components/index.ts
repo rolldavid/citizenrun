@@ -177,6 +177,7 @@ export * from './receipt-links';
 export * from './funding-footer';
 export * from './funding-pointer';
 export * from './gift-figures';
+export * from './campaign-money';
 export * from './outside-totals';
 export * from './money-history';
 export * from './track-record';
