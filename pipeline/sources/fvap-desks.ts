@@ -26,15 +26,22 @@ export function onlyRegistersVoters(name: string): boolean {
 const DESK_OF_RULE: Readonly<Record<string, RegExp>> = {
   // Code of Ala. 17-9-3(a)(3): the judge of probate, not the clerk of the circuit court.
   AL: /\bprobate\b/i,
-  // Elec. Code 320(b): the elections official is the county clerk or the registrar of voters.
+  // Elec. Code 320(b): the elections official is "a county clerk, city clerk, registrar of voters, or
+  // elections supervisor having jurisdiction over elections within any county". The text as the
+  // Secretary of State prints it:
+  // https://elections.cdn.sos.ca.gov/elections-officers-digest/elections-officers-digest-2026.pdf
   CA: /\bregistrar of voters\b|\bclerk\b|\belections?\b/i,
   // R.S. 18:462: the clerk of court, not the registrar of voters.
   LA: /\bclerk of court\b/i,
-  // Miss. Code 37-7-225, 23-15-223: the county registrar, who is the circuit clerk.
+  // Miss. Code 23-15-299(2) and 23-15-359(4): county candidates file with the circuit clerk, and
+  // 23-15-223(1): "The county registrar shall be the clerk of the circuit court".
+  // https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm
+  // https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
   MS: /\bregistrar\b|\bcircuit clerk\b/i,
   // N.J.S.A. 19:13-3, 19:60-7: the county clerk, not the board of elections.
   NJ: /\bcounty clerk\b/i,
   // NRS 244.164(2): the registrar of voters has the powers of the county clerk over elections.
+  // https://www.leg.state.nv.us/nrs/nrs-244.html
   NV: /\bregistrar of voters\b|\bclerk\b/i,
   // S.C. Code 7-11-15(A)(3): the county board of voter registration and elections.
   SC: /\bboard of voter registration\b/i,
