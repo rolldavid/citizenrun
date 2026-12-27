@@ -38,12 +38,12 @@ import {
   ledgerMonth,
   readDonorsStopped,
   readLedgerObjects,
-  readStopped,
   writeDonorsStopped,
   writeLedgerObject,
   writeMonthTotal,
   writeStopped,
 } from '../../extract/ledger.ts';
+import { PipelinePoolContext } from '../../extract/pool-state.ts';
 import { BatchIdSchema, DonorManifestSchema } from '../../extract/manifest.ts';
 import type { DonorManifest } from '../../extract/manifest.ts';
 import { groupBatches } from '../../extract/submit.ts';
@@ -232,10 +232,22 @@ export async function runDonorSubmit(
 ): Promise<DonorSubmitReport> {
   const { bucket, log } = ctx;
   const month = ledgerMonth(ctx.now);
-  const pipelineStopped = await readStopped(bucket, month);
+  const runId = donorRunId(ctx.runId);
+  const objects = await readLedgerObjects(bucket, month);
+  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  const poolCtx = await PipelinePoolContext.open({
+    ctx,
+    ai: deps.ai,
+    month,
+    totalCapMicroUsd: capMicroUsd,
+    ledgerObjects: objects,
+    workflow: deps.workflow,
+    runIdPrefix: runId,
+  });
+  const pipelineStopped = await poolCtx.checkStoppedOnStart();
   if (pipelineStopped !== null) {
-    log.info('donor_submit.stopped', { reason: pipelineStopped.reason });
-    return { requests: 0, batches: [], dropped: 0, stopped: pipelineStopped.reason, exitCode: 0 };
+    log.info('donor_submit.stopped', { reason: pipelineStopped });
+    return { requests: 0, batches: [], dropped: 0, stopped: pipelineStopped, exitCode: 0 };
   }
   const donorsStopped = await readDonorsStopped(bucket, month);
   if (donorsStopped !== null) {
@@ -255,14 +267,12 @@ export async function runDonorSubmit(
     .filter((entry) => entry.batch_id === null)
     .sort(compareCategoryQueue);
 
-  const runId = donorRunId(ctx.runId);
-  const objects = await readLedgerObjects(bucket, month);
   const donorsCap = shareMicroUsd(deps.donorsBudgetUsd);
   const session = new LedgerSession({
     runId,
     workflow: deps.workflow,
     now: ctx.now,
-    capMicroUsd: shareMicroUsd(deps.budgetUsd),
+    capMicroUsd,
     state: monthState(objects),
     labelsCapMicroUsd: null,
     labelsState: monthState(objects, 'labels'),
@@ -298,18 +308,36 @@ export async function runDonorSubmit(
       reservationId: reservation.reservationId,
     });
   }
-  const groups = groupBatches(reserved);
+  const rawGroups = groupBatches(reserved);
+  let groups = rawGroups;
+  let unplacedMinMicroUsd = 1;
+  if (poolCtx.isTwoKeyMode) {
+    groups = [];
+    for (const rawGroup of rawGroups) {
+      const split = poolCtx.splitGroupForKeys(rawGroup);
+      groups.push(...split.groups);
+      if (split.exhausted) {
+        const placed = split.groups.reduce((n, g) => n + g.length, 0);
+        const unplaced = rawGroup[placed];
+        if (unplaced !== undefined)
+          unplacedMinMicroUsd = Math.max(unplacedMinMicroUsd, unplaced.microUsd);
+        stopped = poolCtx.exhaustedReason();
+        break;
+      }
+    }
+  }
 
   if (bucket.dryRun) {
+    const dryReserved = groups.flat();
     log.info('donor_submit.dry_run', {
       texts: waiting.length,
-      requests: reserved.length,
+      requests: dryReserved.length,
       batches: groups.length,
-      reservedMicroUsd: sum(reserved),
+      reservedMicroUsd: sum(dryReserved),
       stale: stale.length,
       stopped,
     });
-    return { requests: reserved.length, batches: [], dropped: 0, stopped, exitCode: 0 };
+    return { requests: dryReserved.length, batches: [], dropped: 0, stopped, exitCode: 0 };
   }
 
   if (stale.length > 0) await writeCategoryQueue(bucket, queue.values());
@@ -347,6 +375,63 @@ export async function runDonorSubmit(
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(runId, index + 1);
+    if (poolCtx.isTwoKeyMode) {
+      const result = await poolCtx.submitBatch({
+        items: batchItems,
+        entries: group.map((item) => ({
+          customId: item.customId,
+          microUsd: item.microUsd,
+          line: 'donors',
+        })),
+        writePending: () => bucket.putJson(pendingKey, manifest, DonorManifestSchema),
+        deletePending: () => bucket.delete([pendingKey]),
+      });
+      if (!result.ok) {
+        if (result.kind === 'exhausted') {
+          stopped = result.reason;
+          if (result.reason === 'workspace_limit') {
+            log.warn('donor_submit.workspace_limit', { scope: 'all_keys' });
+          }
+          break;
+        }
+        if (result.kind === 'rejected') {
+          log.error('donor_submit.batch_rejected', {
+            status: result.error.status,
+            errorType: result.error.errorType,
+            key: result.key,
+          });
+          exitCode = 1;
+          break;
+        }
+        log.error('donor_submit.batch_unknown', {
+          status: result.error.status,
+          errorType: result.error.errorType,
+          key: result.key,
+        });
+        exitCode = 1;
+        break;
+      }
+      const { batchId } = result;
+      await bucket.putJson(
+        bucketKeys.aiBatchManifest(batchId),
+        { ...manifest, batch_id: batchId },
+        DonorManifestSchema,
+      );
+      await writeOpenMarker(bucket, {
+        batch_id: batchId,
+        created_at: ctx.now.toISOString(),
+        purpose: 'donors',
+        items: group.length,
+      });
+      await bucket.delete([pendingKey]);
+      for (const item of group) {
+        for (const { entry } of item.texts) queue.set(entry.hash, { ...entry, batch_id: batchId });
+      }
+      await writeCategoryQueue(bucket, queue.values());
+      batches.push(batchId);
+      kept.push(...group);
+      continue;
+    }
     // D-284: the manifest exists before the batch does.
     await bucket.putJson(pendingKey, manifest, DonorManifestSchema);
     let batchId: string;
@@ -413,14 +498,18 @@ export async function runDonorSubmit(
     stopped = null;
   }
   if (stopped === 'share_exhausted') {
-    await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    if (poolCtx.isTwoKeyMode) {
+      await poolCtx.recordStoppedIfNoRoom('share_exhausted', unplacedMinMicroUsd);
+    } else {
+      await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    }
   } else if (stopped === 'donors_exhausted') {
     // D-946: donor submissions stop for the month; pages and labels go on.
     await writeDonorsStopped(bucket, month, ctx.now);
   }
-  const object = session.toObject();
+  const object = poolCtx.isTwoKeyMode ? null : session.toObject();
   if (object !== null) await writeLedgerObject(bucket, month, object);
-  if (object !== null || stopped !== null) {
+  if (object !== null || batches.length > 0 || stopped !== null) {
     await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, donorsCapOf(ctx.env));
   }
   log.info('donor_submit.done', {

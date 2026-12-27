@@ -9,7 +9,8 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
-import { createRunContext } from '../../lib/runner.ts';
+import { StageMetaSchema, createRunContext } from '../../lib/runner.ts';
+import { encodeNdjsonGz } from '../../lib/ndjson.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
@@ -417,6 +418,68 @@ describe('a refused host', () => {
     expect(singleRow?.winner_votes).toBe(1454);
     expect(singleRow?.margin_votes).toBe(1454 - 259);
     expect(singleRow?.candidates?.filter((c) => c.winner).length).toBe(1);
+  });
+
+  it('uses the contest year stagger group from stage 4 office_refs for past elections instead of seats_up_next', async () => {
+    const { ctx } = runAt('2026-12-15T18:00:00Z');
+    const officesKey = bucketKeys.stageOut('s04-expand', 'WA', 'offices.ndjson.gz');
+    const refsKey = bucketKeys.stageOut('s04-expand', 'WA', 'office_refs.ndjson.gz');
+    const writtenOffices = await ctx.bucket.putBytes(
+      officesKey,
+      encodeNdjsonGz([{ slug: SHERIFF, seats_up_next: 1 }]),
+      'application/gzip',
+    );
+    const writtenRefs = await ctx.bucket.putBytes(
+      refsKey,
+      encodeNdjsonGz([
+        {
+          slug: SHERIFF,
+          stagger: [
+            { seats: 2, every: 4, first: 2022 },
+            { seats: 1, every: 4, first: 2024 },
+          ],
+        },
+      ]),
+      'application/gzip',
+    );
+    await ctx.bucket.putJson(
+      bucketKeys.stageMeta('s04-expand', 'WA'),
+      {
+        stage: 's04-expand',
+        state: 'WA',
+        run_id: 'fixture',
+        started_at: '2026-12-15T18:00:00.000Z',
+        finished_at: '2026-12-15T18:00:00.000Z',
+        git_sha: null,
+        datasets: {},
+        files: [
+          { name: 'offices', rows: 1, sha256: writtenOffices.sha256 },
+          { name: 'office_refs', rows: 1, sha256: writtenRefs.sha256 },
+        ],
+        checks: [],
+      },
+      StageMetaSchema,
+    );
+
+    const staggeredSource: HistorySource = {
+      ...waResults,
+      async parse(raw, date) {
+        const tallies = await waResults.parse(raw, date);
+        return tallies.map((t) => ({ ...t, magnitude: null }));
+      },
+    };
+    const staggeredParse: ParseContext = {
+      ...context(),
+      offices: waResultsParseContext.offices.map((o) =>
+        o.slug === SHERIFF ? { ...o, seats: 3 } : o,
+      ),
+    };
+    const outcome = await runHistory(ctx, staggeredSource, DATE, staggeredParse, new Map(), {
+      zone: 'America/Los_Angeles',
+    });
+    const row = outcome.rows.find((r) => r.office_key === SHERIFF);
+    // DATE is 2022-11-08 -> matches the 2022 stagger group (2 seats), not seats_up_next (1).
+    expect(row?.candidates?.filter((c) => c.winner).length).toBe(2);
   });
 
   it('a past election on a refused host is no failure and makes no row', async () => {

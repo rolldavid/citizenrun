@@ -1,8 +1,11 @@
-// Parser for Delaware Department of Elections municipal Candidate Solicitation Notices
-// (https://elections.delaware.gov/municipality/, posted under 15 Del. C. § 7555(a)).
-// Extracts the municipality name, election date, filing closing date and time, seats up for
-// election, term lengths, eligibility ("who may run"), and filing location while stripping any
-// personal phone numbers or email addresses.
+// Parser for Delaware Department of Elections municipal election notices
+// (https://elections.delaware.gov/municipality/, posted under 15 Del. C. § 7555(a)):
+//   1. Candidate Solicitation Notices: extracts municipality name, election date, filing closing
+//      date and time, seats up for election, term lengths, eligibility, and filing location.
+//   2. Election Cancellation Notices: discovers notices for canceled unopposed municipal elections
+//      and extracts the declared winners, offices, term lengths, and oath / term-start dates or
+//      months (never defaulting Delaware town term starts to January).
+// All personal phone numbers and email addresses are stripped.
 import { load } from 'cheerio';
 import type {
   DeSolicitationNoticeInput,
@@ -18,6 +21,38 @@ export type DeNoticeLink = {
   readonly year: number | null;
   readonly title: string;
   readonly url: string;
+};
+
+export type DeCancellationLink = {
+  readonly municipality: string;
+  readonly slug: string;
+  readonly year: number | null;
+  readonly title: string;
+  readonly url: string;
+};
+
+export type DeUnopposedWinner = {
+  readonly name: string;
+  readonly officeTitle: string;
+  readonly termYears: number | null;
+  /** Exact oath or term-start date (`YYYY-MM-DD`) when stated by the notice, else null. */
+  readonly termStartsOn: string | null;
+  /** Term-start month (`YYYY-MM`, e.g. `2027-02`) when stated by the notice, else null. */
+  readonly termStartsMonth: string | null;
+  readonly incumbent: boolean | null;
+};
+
+export type DeCancellationNotice = {
+  readonly municipality: string;
+  readonly slug: string;
+  readonly sourceUrl: string;
+  readonly canceled: boolean;
+  readonly scheduledElectionDate: string | null;
+  /** Exact oath / swearing-in date (`YYYY-MM-DD`) when stated by the notice, else null. */
+  readonly oathDate: string | null;
+  /** Term-start month (`YYYY-MM`, e.g. `2027-02`) when stated or derived from `oathDate`, else null. */
+  readonly termStartsMonth: string | null;
+  readonly winners: readonly DeUnopposedWinner[];
 };
 
 const MONTHS: Readonly<Record<string, number>> = {
@@ -172,11 +207,16 @@ export function parseDeMunicipalityIndex(
   return out;
 }
 
+function titleCaseIfAllCaps(text: string): string {
+  if (text !== text.toUpperCase() || !/[A-Z]/u.test(text)) return text;
+  return text.toLowerCase().replace(/\b([a-z])/gu, (_, ch: string) => ch.toUpperCase());
+}
+
 function extractMunicipality(text: string, sourceUrl: string): string {
   const heading =
-    /\b(?:Town|City|Village)\s+of\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){0,2})\b/u.exec(text);
+    /\b(?:Town|City|Village)[ \t]+of[ \t]+([A-Za-z.'-]+(?:[ \t]+[A-Za-z.'-]+){0,2})\b/iu.exec(text);
   if (heading !== null && heading[1] !== undefined) {
-    return squash(heading[1]);
+    return titleCaseIfAllCaps(squash(heading[1]));
   }
   const pathMatch = /\/municipality\/([a-z0-9_-]+)\//iu.exec(sourceUrl);
   if (pathMatch !== null && pathMatch[1] !== undefined) {
@@ -339,5 +379,388 @@ export function parseDeSolicitationNotice(
     seats: extractSeats(text),
     eligibility: extractEligibility(text),
     whereToFile,
+  };
+}
+
+// --- Election Cancellation Notices (unopposed winners) ----------------------------------------------
+
+const CANCELLATION_LINK_PATTERN = /\bcancell?(?:ed|ation)\b/iu;
+
+function parseMonthYearFromText(text: string): string | null {
+  const exact = parseDateFromText(text);
+  if (exact !== null) return exact.slice(0, 7);
+  const named = /\b([A-Za-z]{3,9})\.?\s*,?\s*(20\d{2})\b/iu.exec(text);
+  if (named !== null) {
+    const month = MONTHS[(named[1] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      return `${named[2] ?? ''}-${String(month).padStart(2, '0')}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Discovers municipal Election Cancellation Notice links (naming unopposed winners) from the
+ * Delaware Department of Elections municipality portal.
+ */
+export function parseDeCancellationIndex(
+  html: string,
+  baseUrl: string = DE_MUNICIPALITY_INDEX_URL,
+): DeCancellationLink[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const out: DeCancellationLink[] = [];
+
+  $('a[href]').each((_, el) => {
+    const href = ($(el).attr('href') ?? '').trim();
+    if (href === '' || href.startsWith('#') || href.startsWith('mailto:')) return;
+    let url: string;
+    try {
+      url = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    const title = squash($(el).text());
+    const combined = `${url} ${title}`;
+    if (!CANCELLATION_LINK_PATTERN.test(combined)) return;
+    if (seen.has(url)) return;
+    seen.add(url);
+
+    const yearMatch = /\b(20\d{2})\b/u.exec(combined);
+    const year = yearMatch === null ? null : Number(yearMatch[1]);
+    let municipality = '';
+    const pathMatch = /\/municipality\/([a-z0-9_-]+)\//iu.exec(url);
+    if (pathMatch !== null && (pathMatch[1] ?? '').toLowerCase() !== 'pdfs') {
+      municipality = pathMatch[1] ?? '';
+    } else {
+      const titleMatch =
+        /\b(?:Town|City|Village)\s+of\s+([A-Z][A-Za-z\s.'-]+?)(?:\s+[-–—,:]|\s+20\d{2}|\s+Election|\s+Notice|\s+Cancel|$)/u.exec(
+          title,
+        );
+      municipality =
+        titleMatch?.[1] ?? title.replace(/\b(?:20\d{2}|Election|Notice|Cancel\w*)\b.*$/iu, '');
+    }
+    municipality = squash(municipality);
+    const slug = deMunicipalitySlug(municipality);
+    if (slug === '') return;
+
+    out.push({ municipality, slug, year, title, url });
+  });
+
+  return out;
+}
+
+const CANCELLATION_OFFICE_PATTERN =
+  /\b(Mayor|Alderman|Aldermen|Town\s+Council(?:\s+(?:Member|Seat)s?)?|City\s+Council(?:\s+(?:Member|Seat)s?)?|Council(?:\s+(?:Member|Person|Man|Seat)s?)?|Town\s+Commissioner(?:s)?|Commissioner(?:s)?)\b/iu;
+
+const TERM_YEARS_IN_LINE =
+  /\b(one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+terms?\b/iu;
+
+const NON_CANDIDATE_LINE =
+  /\b(?:board\s+of\s+elections|town\s+clerk|city\s+clerk|town\s+hall|city\s+hall|for\s+more\s+information|contact\s+the|posted\s+on|pursuant\s+to|del\.\s*c\.|notice\s+of\s+cancellation|election\s+cancell?ed|no\s+election\s+(?:will|shall)\s+be\s+held|annual\s+municipal\s+election)\b/iu;
+
+const PERSON_TOKEN = /^[A-Z][A-Za-z'.-]+$/u;
+const PERSON_SUFFIX = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/u;
+
+function cleanWinnerName(raw: string): {
+  readonly name: string;
+  readonly incumbent: boolean | null;
+} {
+  const hasIncumbent = /\b(?:incumbent|sitting\s+member|re-?elected)\b/iu.test(raw);
+  const cleaned = squash(
+    stripContactPii(raw)
+      .replace(/^[-•*\d.)\s]+/u, '')
+      .replace(/\((?:incumbent|re-?elected|unopposed|sitting)\)/giu, '')
+      .replace(/\b(?:incumbent|sitting\s+member)\b\s*[:-]?\s*/giu, '')
+      .replace(/\b(?:Mr\.|Mrs\.|Ms\.|Dr\.|Hon\.)\s+/gu, '')
+      .replace(/[,;:\s]+$/u, ''),
+  );
+  return { name: cleaned, incumbent: hasIncumbent ? true : null };
+}
+
+function looksLikeWinnerName(text: string): boolean {
+  const cleaned = text.replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/iu, ' $1').trim();
+  if (cleaned === '' || /\d/u.test(cleaned)) return false;
+  if (NON_CANDIDATE_LINE.test(cleaned) || CANCELLATION_OFFICE_PATTERN.test(cleaned)) return false;
+  const tokens = cleaned.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 2 || tokens.length > 5) return false;
+  return tokens.every((token, index) =>
+    index === tokens.length - 1
+      ? PERSON_TOKEN.test(token) || PERSON_SUFFIX.test(token)
+      : PERSON_TOKEN.test(token),
+  );
+}
+
+function splitNameList(raw: string): string[] {
+  return raw
+    .split(/\s*(?:,\s*and\s+|,\s*|\s+and\s+|;\s*)/u)
+    .map((part) => squash(part))
+    .filter(Boolean);
+}
+
+/**
+ * Parses a Delaware municipal Election Cancellation Notice (PDF text or HTML text) that names
+ * unopposed winners and their term start date or month. Never assumes a January start date:
+ * Delaware town terms start when stated by the notice (commonly February), or null when unstated.
+ */
+export function parseDeCancellationNotice(text: string, sourceUrl: string): DeCancellationNotice {
+  const sanitizedLines = text
+    .split(/\r?\n/u)
+    .map((line) => stripContactPii(line))
+    .filter(Boolean);
+  const fullText = sanitizedLines.join('\n');
+
+  const municipality = extractMunicipality(fullText, sourceUrl);
+  const slug = deMunicipalitySlug(municipality);
+  const canceled =
+    CANCELLATION_LINK_PATTERN.test(fullText) ||
+    /\bno\s+election\s+(?:will|shall)\s+be\s+held\b/iu.test(fullText) ||
+    /\bdeclared\s+(?:duly\s+)?(?:re-?)?elected\b/iu.test(fullText);
+
+  let scheduledElectionDate: string | null = null;
+  let oathDate: string | null = null;
+  let termStartsMonth: string | null = null;
+  let defaultOffice: string | null = null;
+  let defaultTermYears: number | null = null;
+
+  for (let i = 0; i < sanitizedLines.length; i += 1) {
+    const line = sanitizedLines[i] ?? '';
+    const pair = `${line} ${sanitizedLines[i + 1] ?? ''}`;
+
+    if (defaultOffice === null) {
+      const officeMatch = CANCELLATION_OFFICE_PATTERN.exec(line);
+      if (officeMatch?.[1] !== undefined) defaultOffice = squash(officeMatch[1]);
+    }
+    if (defaultTermYears === null) {
+      const termMatch = TERM_YEARS_IN_LINE.exec(line);
+      if (termMatch?.[1] !== undefined) defaultTermYears = parseSmallCount(termMatch[1]);
+    }
+
+    if (
+      scheduledElectionDate === null &&
+      /\b(?:scheduled\s+for|election\s+(?:date|of|set\s+for)|annual\s+(?:municipal\s+)?election|no\s+election\s+(?:will|shall)\s+be\s+held)\b/iu.test(
+        line,
+      )
+    ) {
+      scheduledElectionDate = parseDateFromText(line) ?? parseDateFromText(pair);
+    }
+
+    if (
+      /\b(?:oath\s+of\s+office|take\s+the\s+oath|sworn\s+in|swearing[- ]in|installed|reorganization\s+meeting|organizational\s+meeting|terms?\s+(?:shall\s+|will\s+)?(?:begin|commence|start)|beginning\s+in|starting\s+in|effective\s+in|take\s+office)\b/iu.test(
+        line,
+      )
+    ) {
+      const exact = parseDateFromText(line) ?? parseDateFromText(pair);
+      if (exact !== null && oathDate === null) {
+        oathDate = exact;
+      }
+      const monthYear =
+        exact !== null
+          ? exact.slice(0, 7)
+          : (parseMonthYearFromText(line) ?? parseMonthYearFromText(pair));
+      if (monthYear !== null && termStartsMonth === null) {
+        termStartsMonth = monthYear;
+      }
+    }
+  }
+
+  if (termStartsMonth === null && oathDate !== null) {
+    termStartsMonth = oathDate.slice(0, 7);
+  }
+
+  const winners: DeUnopposedWinner[] = [];
+  const seenWinners = new Set<string>();
+  const addWinner = (entry: {
+    readonly rawName: string;
+    readonly officeTitle: string;
+    readonly termYears: number | null;
+    readonly termStartsOn: string | null;
+    readonly termStartsMonth: string | null;
+    readonly forceIncumbent?: boolean;
+  }) => {
+    const { name, incumbent } = cleanWinnerName(entry.rawName);
+    if (!looksLikeWinnerName(name)) return;
+    const officeTitle = squash(entry.officeTitle).replace(/\s+seats?$/iu, '');
+    const key = `${name.toLowerCase()}|${officeTitle.toLowerCase()}`;
+    if (seenWinners.has(key)) return;
+    seenWinners.add(key);
+    winners.push({
+      name,
+      officeTitle,
+      termYears: entry.termYears,
+      termStartsOn: entry.termStartsOn,
+      termStartsMonth: entry.termStartsMonth ?? entry.termStartsOn?.slice(0, 7) ?? null,
+      incumbent: entry.forceIncumbent === true ? true : incumbent,
+    });
+  };
+
+  let inWinnerSection = false;
+  let sectionOffice = defaultOffice;
+  let sectionTermYears = defaultTermYears;
+
+  for (const line of sanitizedLines) {
+    const lineTerm = TERM_YEARS_IN_LINE.exec(line);
+    const termYears =
+      lineTerm?.[1] !== undefined
+        ? (parseSmallCount(lineTerm[1]) ?? sectionTermYears)
+        : sectionTermYears;
+    const lineExactOath = /\b(?:oath|sworn|begin|commence|start)\b/iu.test(line)
+      ? parseDateFromText(line)
+      : null;
+    const lineStartMonth =
+      lineExactOath?.slice(0, 7) ??
+      (/\b(?:oath|sworn|begin|commence|start|office)\b/iu.test(line)
+        ? parseMonthYearFromText(line)
+        : null);
+
+    // Heading that opens a list of unopposed / elected candidates.
+    if (
+      /\b(?:candidates?\s+(?:declared\s+)?(?:re-?)?elected|unopposed\s+candidates?|declared\s+(?:duly\s+)?(?:re-?)?elected|elected\s+unopposed|following\s+(?:unopposed\s+)?(?:candidates?|incumbents?|members?))\b/iu.test(
+        line,
+      )
+    ) {
+      inWinnerSection = true;
+      const officeInLine = CANCELLATION_OFFICE_PATTERN.exec(line)?.[1];
+      if (officeInLine !== undefined) sectionOffice = squash(officeInLine);
+      if (lineTerm?.[1] !== undefined) sectionTermYears = parseSmallCount(lineTerm[1]);
+
+      // Inline colon list on the same line: "... declared elected to Town Council: Jane Doe and John Smith."
+      const colonIdx = line.indexOf(':');
+      if (colonIdx !== -1) {
+        const after = line
+          .slice(colonIdx + 1)
+          .replace(/\.$/u, '')
+          .trim();
+        const isInc = /\b(?:incumbents?|sitting\s+members?|re-?elected)\b/iu.test(line);
+        for (const candidate of splitNameList(after)) {
+          addWinner({
+            rawName: candidate,
+            officeTitle: sectionOffice ?? defaultOffice ?? 'Council',
+            termYears,
+            termStartsOn: lineExactOath ?? oathDate,
+            termStartsMonth: lineStartMonth ?? termStartsMonth,
+            forceIncumbent: isInc,
+          });
+        }
+      }
+      // Prose lead: "Incumbents Jane Doe and John Smith filed unopposed for..." or "... are declared elected..."
+      const leadMatch =
+        /^(?:Incumbents?|Sitting\s+members?|Candidates?)?\s*([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3}(?:(?:\s*,\s*|\s+and\s+)[A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3})*)\s+(?:filed\s+unopposed|were\s+the\s+only|are\s+declared|have\s+been\s+declared|will\s+(?:take|serve|begin))/u.exec(
+          line,
+        );
+      if (leadMatch?.[1] !== undefined) {
+        const isInc = /\b(?:incumbents?|sitting\s+members?|re-?elected)\b/iu.test(line);
+        for (const candidate of splitNameList(leadMatch[1])) {
+          addWinner({
+            rawName: candidate,
+            officeTitle: sectionOffice ?? defaultOffice ?? 'Council',
+            termYears,
+            termStartsOn: lineExactOath ?? oathDate,
+            termStartsMonth: lineStartMonth ?? termStartsMonth,
+            forceIncumbent: isInc,
+          });
+        }
+      }
+      continue;
+    }
+
+    // Prose sentence naming unopposed filers outside an explicit section heading.
+    const proseMatch =
+      /^(?:Incumbents?|Sitting\s+members?|Candidates?)?\s*([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3}(?:(?:\s*,\s*|\s+and\s+)[A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3})*)\s+(?:filed\s+unopposed|are\s+unopposed|will\s+take\s+(?:the\s+oath|new\s+\w+\s+terms?|office)|take\s+new)/u.exec(
+        line,
+      );
+    if (proseMatch?.[1] !== undefined) {
+      const office = squash(
+        CANCELLATION_OFFICE_PATTERN.exec(line)?.[1] ?? sectionOffice ?? defaultOffice ?? 'Council',
+      );
+      const isInc = /\b(?:incumbents?|sitting\s+members?|re-?elected)\b/iu.test(line);
+      for (const candidate of splitNameList(proseMatch[1])) {
+        addWinner({
+          rawName: candidate,
+          officeTitle: office,
+          termYears,
+          termStartsOn: lineExactOath ?? oathDate,
+          termStartsMonth: lineStartMonth ?? termStartsMonth,
+          forceIncumbent: isInc,
+        });
+      }
+      continue;
+    }
+
+    if (NON_CANDIDATE_LINE.test(line)) {
+      if (/^(?:for\s+more\s+information|posted\s+on|town\s+clerk|city\s+clerk)/iu.test(line)) {
+        inWinnerSection = false;
+      }
+      continue;
+    }
+
+    // Structured bullet / table row: "Jane Doe - Town Council (2-year term)" or "Mayor: Bob Jones (2-year term)"
+    const officeColon =
+      /^[-•*\s]*(Mayor|Town\s+Council(?:\s+Member)?|City\s+Council(?:\s+Member)?|Council(?:\s+Member)?|Town\s+Commissioner|Commissioner|Alderman)(?:\s*\([^)]*\))?\s*[-–—:]\s*(.+)$/iu.exec(
+        line,
+      );
+    if (officeColon?.[1] !== undefined && officeColon[2] !== undefined) {
+      const office = squash(officeColon[1]);
+      const rest = officeColon[2]
+        .replace(/\([^)]*year[^)]*\)/giu, '')
+        .replace(
+          /[-–—,]\s*(?:one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+terms?.*$/iu,
+          '',
+        )
+        .trim();
+      for (const candidate of splitNameList(rest)) {
+        addWinner({
+          rawName: candidate,
+          officeTitle: office,
+          termYears,
+          termStartsOn: lineExactOath ?? oathDate,
+          termStartsMonth: lineStartMonth ?? termStartsMonth,
+        });
+      }
+      continue;
+    }
+
+    const nameDashOffice =
+      /^[-•*\d.)\s]*(.+?)\s*(?:[-–—]|,)\s*(Mayor|Town\s+Council(?:\s+(?:Member|Seat))?|City\s+Council(?:\s+(?:Member|Seat))?|Council(?:\s+(?:Member|Seat))?|Town\s+Commissioner|Commissioner|Alderman)\b/iu.exec(
+        line,
+      );
+    if (nameDashOffice?.[1] !== undefined && nameDashOffice[2] !== undefined) {
+      addWinner({
+        rawName: nameDashOffice[1],
+        officeTitle: squash(nameDashOffice[2]),
+        termYears,
+        termStartsOn: lineExactOath ?? oathDate,
+        termStartsMonth: lineStartMonth ?? termStartsMonth,
+      });
+      continue;
+    }
+
+    if (inWinnerSection) {
+      const bare = line
+        .replace(/\([^)]*year[^)]*\)/giu, '')
+        .replace(
+          /[-–—,]\s*(?:one|two|three|four|five|six|\d+)\s*(?:\(\d+\)\s*)?[- ]?year\s+terms?.*$/iu,
+          '',
+        )
+        .trim();
+      addWinner({
+        rawName: bare,
+        officeTitle: sectionOffice ?? defaultOffice ?? 'Council',
+        termYears,
+        termStartsOn: lineExactOath ?? oathDate,
+        termStartsMonth: lineStartMonth ?? termStartsMonth,
+      });
+    }
+  }
+
+  return {
+    municipality,
+    slug,
+    sourceUrl,
+    canceled,
+    scheduledElectionDate,
+    oathDate,
+    termStartsMonth,
+    winners,
   };
 }

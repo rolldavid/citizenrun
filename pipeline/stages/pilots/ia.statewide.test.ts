@@ -560,12 +560,18 @@ describe('Iowa statute pass, statewide', () => {
       });
     }
     expect(entry('governor').roster_url).toBe('https://governor.iowa.gov/');
-    for (const key of [
-      'attorney-general',
-      'secretary-of-agriculture',
-      'pors-active-member-trustee',
-      'pors-retired-member-trustee',
-    ]) {
+    // Iowa Code 39.8: January 1 rolled past Sunday or legal holiday (January 2, 2027).
+    const jan1Roll = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday',
+      year_offset: 1,
+    };
+    for (const key of ['attorney-general', 'secretary-of-agriculture']) {
+      expect(entry(key).term_start?.value, key).toEqual(jan1Roll);
+    }
+    for (const key of ['pors-active-member-trustee', 'pors-retired-member-trustee']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

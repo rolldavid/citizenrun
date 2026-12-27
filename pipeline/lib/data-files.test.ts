@@ -81,8 +81,12 @@ import {
   loadFinanceCalendars,
   BUNDLE_WITHHOLDS_FILE,
   BundleWithholdsFileSchema,
+  COUNTY_COMBINED_OFFICES_FILE,
   activeBundleWithholds,
+  buildCountyCombinedOfficeIndex,
   loadBundleWithholds,
+  loadCountyCombinedOffices,
+  parseCountyCombinedOfficesCsv,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
   UNOPPOSED_RULES_FILE,
@@ -363,6 +367,8 @@ describe('the register files', () => {
       'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'county-archive-official',
+      'ct-ctems-results',
       'ct-sots-results',
       'dc-boe-certified-results',
       'de-sos-results',
@@ -389,10 +395,14 @@ describe('the register files', () => {
       'md-sbe-results-np',
       'md-sbe-results-rep',
       'me-sos-results',
+      'mi-county-pdfs',
+      'mi-county-pdfs-south',
+      'mi-marquette-archive',
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
       'mp-cec',
+      'ms-sos-results',
       'mt-county-results',
       'mt-results',
       'nc-enrs',
@@ -409,8 +419,11 @@ describe('the register files', () => {
       'ny-otsego-results',
       'ny-sboe-results',
       'oh-boe-county-pdfs',
+      'oh-county-results',
       'oh-sos-results',
       'ok-sos-results',
+      'openelections-county-officers',
+      'or-county-results',
       'or-sos-results',
       'pa-dos-results',
       'ri-boe-results',
@@ -420,11 +433,13 @@ describe('the register files', () => {
       'smartresults',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-sos-unopposed',
       'tx-tlc-results',
       'ut-ltgov-results',
       'va-results',
       'vt-sos-results',
       'wa-results',
+      'wi-county-canvass',
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
@@ -808,22 +823,35 @@ describe('sourceHostRules', () => {
       'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'alconacountymi.com',
       'api.danecounty.gov',
+      'api.github.com',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'boe.clermontcountyohio.gov',
+      'boe.guernseycounty.gov',
+      'boe.ottawa.oh.gov',
       'bondcountyil.gov',
+      'candidate.texas-election.com',
       'clintonco.illinois.gov',
+      'columbiana.boe.ohio.gov',
       'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
+      'ctemspublic.tgstg.net',
       'data.capitol.texas.gov',
+      'data.delaware.gov',
+      'detroitmi.gov',
       'elect.ky.gov',
+      'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
+      'electionarchive.washtenaw.org',
       'electionhistory.ct.gov',
       'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
+      'electionresults.iowa.gov',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
       'electionresults.ri.gov',
@@ -831,6 +859,7 @@ describe('sourceHostRules', () => {
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
       'electionresults.utah.gov',
+      'elections.calhouncountymi.gov',
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
       'elections.delaware.gov',
@@ -841,18 +870,26 @@ describe('sourceHostRules', () => {
       'electionstats.hancockcounty-il.gov',
       'electionstats.sos.nm.gov',
       'electionstats.state.ma.us',
+      'enr-results-api.totalresults.com',
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
+      'hillsdalecounty.gov',
       'historical.elections.virginia.gov',
+      'iroquoiscountyil.gov',
       'jaspercountyillinois.gov',
+      'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
       'montgomerycountyil.gov',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'oceana.mi.us',
       'platinumelectionresults.com',
+      'pollresults.net',
+      'presqueislecounty.org',
+      'raw.githubusercontent.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
@@ -862,6 +899,7 @@ describe('sourceHostRules', () => {
       'results.saccounty.gov',
       'results.sos.ga.gov',
       'results.sos.nd.gov',
+      'results.tally-enr.com',
       'results.texas-election.com',
       'results.vote.wa.gov',
       'results.voteidaho.gov',
@@ -882,18 +920,30 @@ describe('sourceHostRules', () => {
       'sos.tn.gov',
       'sos.wyo.gov',
       'va2.elstats.civera.com',
+      'vote.delawarecountyohio.gov',
+      'vote.franklincountyohio.gov',
       'vote.nyc',
+      'vote.utah.gov',
       'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
       'waynecountyil.gov',
+      'wexfordcounty.org',
+      'www.alpenacounty.org',
+      'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
+      'www.cheboygancounty.net',
+      'www.co.marion.or.us',
+      'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.gogebic.gov',
       'www.livevoterturnout.com',
+      'www.mackinaccounty.net',
       'www.maine.gov',
+      'www.menomineecountymi.gov',
       'www.michigan.gov',
       'www.nj.gov',
       'www.nvsos.gov',
@@ -906,9 +956,12 @@ describe('sourceHostRules', () => {
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
       'www.sos.mo.gov',
+      'www.sos.ms.gov',
       'www.sos.nd.gov',
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
+      'www.tuscolacounty.org',
+      'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
     ]);
   });
@@ -1182,6 +1235,64 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+
+  it('accepts fips_state reassignments and added units while refusing malformed combinations', () => {
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '185785',
+        fips_state: '23',
+        reason: 'Unit is in Maine.',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        fips_county: '027',
+        reason: 'Consolidated school district.',
+      }).success,
+    ).toBe(true);
+    // Added units require name, fips_state, and tab; cannot combine add and exclude.
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        reason: 'Missing required fields.',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        exclude: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        reason: 'Contradictory flags.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('closes the five dissolved SC school units, keeps Barnwell (182724) open, moves 185785 to Maine, and adds Clarendon', async () => {
+    const overrides = await loadUnitOverrides();
+    const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+    for (const closedPid6 of ['182731', '187473', '118586', '112947', '182725']) {
+      expect(byPid6.get(closedPid6)?.exclude, closedPid6).toBe(true);
+    }
+    // Barnwell County School District (census:182724) MUST remain open.
+    expect(byPid6.get('182724')?.exclude).toBeUndefined();
+    expect(byPid6.get('185785')?.fips_state).toBe('23');
+    expect(byPid6.get('994527')).toMatchObject({
+      add: true,
+      tab: 'School District',
+      name: 'Clarendon County School District',
+      fips_state: '45',
+      fips_county: '027',
+    });
   });
 });
 
@@ -3784,6 +3895,121 @@ describe('data/county-local-directories.yaml', () => {
     try {
       await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
       expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-combined-offices.csv', () => {
+  it('validates the committed California county ballot-title table and exact coverage counts', async () => {
+    const rows = await loadCountyCombinedOffices();
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(Object.isFrozen(rows[0])).toBe(true);
+    expect(Object.isFrozen(rows[0]?.offices)).toBe(true);
+
+    const active = rows.filter(
+      (row) =>
+        row.state === 'CA' &&
+        row.from <= '2026-12-26' &&
+        (row.to === null || '2026-12-26' <= row.to),
+    );
+    const counties = new Set(active.map((row) => row.county));
+    expect(counties.size).toBe(57);
+
+    const sheriffCoroner = new Set(
+      active
+        .filter((row) => row.offices.includes('sheriff') && row.offices.includes('coroner'))
+        .map((row) => row.county),
+    );
+    expect(sheriffCoroner.size).toBe(43);
+
+    const withTreasurer = new Set(
+      active.filter((row) => row.offices.includes('treasurer')).map((row) => row.county),
+    );
+    expect(withTreasurer.size).toBe(47);
+    for (const appointed of [
+      'Alpine',
+      'Glenn',
+      'Kings',
+      'Los Angeles',
+      'Marin',
+      'Mono',
+      'Sacramento',
+      'Santa Clara',
+      'Tulare',
+      'Yolo',
+    ]) {
+      expect(withTreasurer.has(appointed), appointed).toBe(false);
+    }
+
+    const withRecorder = new Set(
+      active.filter((row) => row.offices.includes('register_of_deeds')).map((row) => row.county),
+    );
+    const withClerk = new Set(
+      active.filter((row) => row.offices.includes('county_clerk')).map((row) => row.county),
+    );
+    expect(withRecorder.size).toBe(52);
+    expect(withClerk.size).toBe(51);
+
+    // Mendocino split Auditor-Controller from Treasurer-Tax Collector on 2026-07-05.
+    const index = buildCountyCombinedOfficeIndex(rows);
+    const mendocino = index.byStateCounty.get('CA|mendocino') ?? [];
+    expect(
+      mendocino.find(
+        (row) =>
+          row.from === '2023-01-02' && row.to === '2026-07-04' && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['auditor', 'treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('auditor'),
+      )?.offices,
+    ).toEqual(['auditor']);
+  });
+
+  it('rejects bad headers, unknown families, reversed dates, http urls, duplicates, and overlapping office ranges', () => {
+    const header = 'state,county,title,offices,from,to,source';
+    const valid = `${header}\nCA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`;
+    expect(parseCountyCombinedOfficesCsv(valid)).toHaveLength(1);
+
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('state,county', 'st,county'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|wizard')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|sheriff')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('2023-01-02,,', '2026-07-05,2026-07-04,')),
+    ).toThrow(DataFileError);
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('https://', 'http://'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Coroner,coroner,2024-01-01,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('returns an empty list when county-combined-offices.csv is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-combined-offices-'));
+    try {
+      await expect(loadCountyCombinedOffices(dir)).resolves.toEqual([]);
+      expect(COUNTY_COMBINED_OFFICES_FILE).toBe('county-combined-offices.csv');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

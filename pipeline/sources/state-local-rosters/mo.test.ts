@@ -364,4 +364,29 @@ describe('Missouri private manual intake', () => {
     expect((await readMissouriManual(expired.ctx)).kind).toBe('not_found');
     expect(expired.fetcher.requests).toHaveLength(0);
   });
+  it('accepts a live PDF served one byte longer when form and counts pass', async () => {
+    const run = async (body: Uint8Array) => {
+      const bucket = createMemoryBucket();
+      const fetcher = fakeFetcher(bucket, {
+        [MO_MANUAL.url]: { body, contentType: 'application/pdf' },
+      });
+      const ctx = fixtureContext({ bucket, fetcher, now });
+      return readMissouriManual(ctx, () => Promise.resolve(pages()));
+    };
+    const base = await run(new TextEncoder().encode('%PDF-1.7-mo'));
+    const longer = await run(new TextEncoder().encode('%PDF-1.7-mo\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(4);
+      expect(longer.rows).toEqual(base.rows);
+    }
+    const bucket = createMemoryBucket();
+    const badFetcher = fakeFetcher(bucket, {
+      [MO_MANUAL.url]: { body: unreviewed, contentType: 'application/pdf' },
+    });
+    expect(
+      (await readMissouriManual(fixtureContext({ bucket, fetcher: badFetcher, now }))).kind,
+    ).toBe('format');
+  });
 });

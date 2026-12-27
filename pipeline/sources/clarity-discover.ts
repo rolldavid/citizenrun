@@ -34,6 +34,7 @@ import {
   readEnhancedVotingElection,
 } from './enhanced-voting.ts';
 import {
+  CLARITY_CUSTOM_HOSTS,
   CLARITY_ELECTIONS_FILE,
   CLARITY_HOST,
   DETAIL_XML,
@@ -60,10 +61,11 @@ const CONTEXT_MAX = 400;
 export type ArchiveHost = 'clarity' | 'enhanced_voting';
 
 /** `/<ST>/<election id>/` for a statewide Clarity site, `/<ST>/<County>/<election id>/` for a county's. */
-const CLARITY_SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z][A-Za-z0-9_.-]{0,60})\/)?(\d{1,9})\/$/u;
+const CLARITY_SITE_PATH =
+  /^\/([A-Z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})\/$/u;
 /** A Clarity link's path: an empty first segment is tolerated (`//GA/...`); anything may follow the id. */
 const CLARITY_LINK_PATH =
-  /^\/+([A-Za-z]{2})\/(?:([A-Za-z][A-Za-z0-9_.-]{0,60})\/)?(\d{1,9})(?:\/|$)/u;
+  /^\/+([A-Za-z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})(?:\/|$)/u;
 
 /** One archived election site, as data/clarity-elections.yaml lists it. */
 export const ArchiveElectionSchema = z.strictObject({
@@ -89,7 +91,7 @@ export function archiveHostOf(siteUrl: string): ArchiveHost | null {
   } catch {
     return null;
   }
-  if (host === CLARITY_HOST) return 'clarity';
+  if (host === CLARITY_HOST || CLARITY_CUSTOM_HOSTS.has(host)) return 'clarity';
   return enhancedVotingSite(siteUrl) === null ? null : 'enhanced_voting';
 }
 

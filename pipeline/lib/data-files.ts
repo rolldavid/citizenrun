@@ -39,6 +39,19 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
+import {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+} from './county-combined-offices.ts';
+import type {
+  CountyCombinedOfficeFamily,
+  CountyCombinedOfficeIndex,
+  CountyCombinedOfficeRow,
+} from './county-combined-offices.ts';
 import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
 import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
 import type { StateDonorsFile } from './data-files-funding.ts';
@@ -909,11 +922,27 @@ export const UnitOverrideSchema = z
     pid6: z.string().regex(/^\d{6}$/, 'not a six-digit PID6'),
     website: SafeUrlSchema.optional(),
     name: text(200).optional(),
+    // Two-digit FIPS state code when the listing assigns a unit to the wrong state.
+    fips_state: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit FIPS state code')
+      .optional(),
+    // Three-digit FIPS county code for an added unit or county correction.
+    fips_county: z
+      .string()
+      .regex(/^\d{3}$/, 'not a three-digit FIPS county code')
+      .optional(),
     // The unit's place code in the TIGER vintage in use, where the listing has an older one (D-887).
     fips_place: z
       .string()
       .regex(/^\d{5}$/, 'not a five-digit FIPS place code')
       .optional(),
+    tab: z
+      .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
+      .optional(),
+    county_area_name: text(200).optional(),
+    school_level_description: text(200).optional(),
+    add: z.literal(true).optional(),
     exclude: z.literal(true).optional(),
     reason: text(500),
   })
@@ -921,9 +950,21 @@ export const UnitOverrideSchema = z
     (row) =>
       row.website !== undefined ||
       row.name !== undefined ||
+      row.fips_state !== undefined ||
       row.fips_place !== undefined ||
+      row.add !== undefined ||
       row.exclude !== undefined,
-    'an override sets website, name, fips_place or exclude',
+    'an override sets website, name, fips_state, fips_place, add or exclude',
+  )
+  .refine(
+    (row) => !(row.add === true && row.exclude === true),
+    'an override cannot set both add and exclude',
+  )
+  .refine(
+    (row) =>
+      row.add !== true ||
+      (row.name !== undefined && row.fips_state !== undefined && row.tab !== undefined),
+    'an added unit override requires name, fips_state and tab',
   );
 export type UnitOverride = z.infer<typeof UnitOverrideSchema>;
 
@@ -2883,6 +2924,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
     bundleWithholds: loadBundleWithholds,
+    countyCombinedOffices: loadCountyCombinedOffices,
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
@@ -2890,6 +2932,16 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     termLimits: validateTermLimitsDir,
     countyLocalDirectories: loadCountyLocalDirectories,
   });
+
+export {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+};
+export type { CountyCombinedOfficeFamily, CountyCombinedOfficeIndex, CountyCombinedOfficeRow };
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
 export async function validateDataFiles(dir: string = dataDir()): Promise<void> {

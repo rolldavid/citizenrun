@@ -181,6 +181,13 @@ describe('Idaho courts family', () => {
     // The government type's entries come first.
     expect(entries.map((e) => e.key)).toEqual([
       'magistrate-judge',
+      'magistrate-judge-2',
+      'magistrate-judge-3',
+      'magistrate-judge-4',
+      'magistrate-judge-5',
+      'magistrate-judge-9',
+      'magistrate-judge-11',
+      'magistrate-judge-21',
       'supreme-court-justice',
       'court-of-appeals-judge',
       ...DISTRICTS.map((_, i) => `district-judge-${String(i + 1)}`),
@@ -269,15 +276,18 @@ describe('Idaho courts family', () => {
     const magistrate = county?.offices.find((o) => o.key === 'magistrate-judge');
     expect(magistrate).toMatchObject({
       office_type: 'trial-judge',
-      applies_to: null,
       title: '{jurisdiction} Magistrate Judge',
-      seats: { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
-      body_size: null,
+      seats: { arrangement: 'at_large', district_count: null, label_pattern: null },
       stagger: [],
       schedule: 'id_court_magistrate',
       track_set: 'id_court_magistrate',
-      placeholder: true,
     });
+    expect(magistrate?.seats.count?.value).toBe(1);
+    expect(magistrate?.body_size?.value).toBe(1);
+    expect(magistrate?.placeholder).toBeUndefined();
+    const adaMagistrate = county?.offices.find((o) => o.key === 'magistrate-judge-21');
+    expect(adaMagistrate?.seats.count?.value).toBe(21);
+    expect(adaMagistrate?.placeholder).toBeUndefined();
     expect(magistrate?.term_years?.value).toBe(4);
     expect(magistrate?.term_start?.value).toEqual({
       month: 1,
@@ -292,8 +302,8 @@ describe('Idaho courts family', () => {
 
   it('each saved unit expands to its offices', () => {
     // The appellate courts on the state's district; the district courts of the captured counties on
-    // their unions (the 4th narrowed to Ada, the 7th to Clark); one magistrate placeholder on each
-    // county.
+    // their unions (the 4th narrowed to Ada, the 7th to Clark); verified magistrate seat counts on
+    // each county (Ada 21, Clark 1).
     expect(courtOffices('state:ID')).toEqual([
       [
         'Idaho District Judge, Fourth Judicial District',
@@ -313,10 +323,10 @@ describe('Idaho courts family', () => {
       ['Justice of the Idaho Supreme Court', 'state-appellate-judge', 5, false, 'tiger:state:16'],
     ]);
     expect(courtOffices('census:162014')).toEqual([
-      ['Ada County Magistrate Judge', 'trial-judge', 1, true, 'tiger:county:16001'],
+      ['Ada County Magistrate Judge', 'trial-judge', 21, false, 'tiger:county:16001'],
     ]);
     expect(courtOffices('census:102366')).toEqual([
-      ['Clark County Magistrate Judge', 'trial-judge', 1, true, 'tiger:county:16033'],
+      ['Clark County Magistrate Judge', 'trial-judge', 1, false, 'tiger:county:16033'],
     ]);
   });
 
@@ -483,8 +493,14 @@ describe('Idaho statute pass, court', () => {
       'Idaho Code § 1-2208(3)(d)',
       'Idaho Code § 1-2208(1)(b)',
     ]);
-    expect(powersOf(ADA, 'Ada County Magistrate Judge')).toEqual([]);
-    expect(powersOf(CLARK, 'Clark County Magistrate Judge')).toEqual([]);
+    expect(powersOf(ADA, 'Ada County Magistrate Judge')).toEqual([
+      MAGISTRATE_BAIL,
+      MAGISTRATE_EVICTIONS,
+    ]);
+    expect(powersOf(CLARK, 'Clark County Magistrate Judge')).toEqual([
+      MAGISTRATE_BAIL,
+      MAGISTRATE_EVICTIONS,
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -547,7 +563,7 @@ describe('Idaho statute pass, court', () => {
       const magistrate = office(unit, title);
       expect([magistrate.office_type_id, magistrate.placeholder, magistrate.district_key]).toEqual([
         'trial-judge',
-        true,
+        false,
         district,
       ]);
     }

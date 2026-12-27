@@ -48,6 +48,13 @@ export type AnthropicClientOptions = {
   readonly apiKey: string;
   readonly fetch?: typeof globalThis.fetch;
   readonly sleep?: (ms: number) => Promise<void>;
+  /**
+   * When false, `createMessage` and `createBatch` make a single attempt without retrying
+   * retryable errors (timeouts, 429, 5xx) so a lost send is never blindly sent twice.
+   * Read-only calls (`retrieveBatch`, `batchResults`, `listBatches`, `countTokens`) still retry.
+   * Defaults to true to preserve single-client behavior.
+   */
+  readonly retryCreates?: boolean;
 };
 
 /** The provider's one host (CTL-37); set here so no environment variable can move it. */
@@ -127,6 +134,7 @@ function assertBatchItems(items: readonly AiBatchItem[]): void {
 export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
   const sdk = buildSdkClient({ apiKey: opts.apiKey, fetch: opts.fetch });
   const sleep = opts.sleep ?? realSleep;
+  const retryCreates = opts.retryCreates !== false;
 
   // Retries a retryable provider error twice; a usage limit is a normal state and is thrown at
   // once (D-283); anything else is thrown after classification.
@@ -146,10 +154,21 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
     }
   }
 
+  /** One attempt only: never blindly retries a write whose outcome is unknown. */
+  async function singleCall<T>(send: () => Promise<T>): Promise<T> {
+    try {
+      return await send();
+    } catch (err) {
+      throw classifyProviderError(err);
+    }
+  }
+
+  const sendCreate = retryCreates ? call : singleCall;
+
   return {
     async createMessage(request) {
       const params = toMessageParams(request.model ?? AI_MODEL, request);
-      const message = await call(() => sdk.messages.create(params));
+      const message = await sendCreate(() => sdk.messages.create(params));
       return toOutcome(message);
     },
 
@@ -159,7 +178,7 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
         custom_id: item.customId,
         params: toMessageParams(item.model ?? item.request.model ?? AI_MODEL, item.request),
       }));
-      const batch = await call(() => sdk.messages.batches.create({ requests }));
+      const batch = await sendCreate(() => sdk.messages.batches.create({ requests }));
       return { batchId: batch.id };
     },
 

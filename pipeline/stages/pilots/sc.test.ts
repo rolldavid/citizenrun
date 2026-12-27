@@ -240,7 +240,7 @@ describe('South Carolina, the merged template', () => {
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
       ['county', 'county', 17],
       ['municipality', 'city', 29],
-      ['school-district', 'school_district', 3],
+      ['school-district', 'school_district', 4],
     ]);
     // The Senate every four years from 2024 (art. III, § 6), the House every second year (§ 2).
     expect(

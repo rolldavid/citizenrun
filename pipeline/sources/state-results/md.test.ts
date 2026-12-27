@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
+  MD_CERTIFIED_LABEL,
   MD_LAYOUTS,
   MD_SOURCES,
   SOURCE,
@@ -12,8 +13,10 @@ import {
   mdPartDate,
   mdPartLink,
   mdPrimaryDate,
+  mdResultsPageUrl,
   parseMdText,
 } from './md.ts';
+import { certifiedPageSeen, readDateTallies } from './store.ts';
 import { mdLocalParseContext } from '../../filings/adapters/md-sbe-local/__fixtures__/zz-parse-context.fixtures.ts';
 import { mdStatewideParseContext } from '../../filings/adapters/md-sbe-statewide/__fixtures__/zz-parse-context.fixtures.ts';
 import { filingParty } from '../../filings/status-map.ts';
@@ -79,9 +82,14 @@ describe('md-sbe-results parse', () => {
     const board = find(list, 'Board of Education');
     expect(board).toMatchObject({
       jurisdictionText: 'Allegany County',
-      magnitude: null,
+      magnitude: 3,
       writeInTotal: 123,
     });
+    expect(board.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Bob Farrell',
+      'David A. Bohn',
+      'Lori D. Lepley',
+    ]);
     expect(votes(board)).toEqual([
       ['Bob Farrell', 9230, false],
       ['David A. Bohn', 9678, false],
@@ -90,10 +98,16 @@ describe('md-sbe-results parse', () => {
       ['Lori D. Lepley', 8569, false],
       ['Meggin Miller', 4874, false],
     ]);
+    expect(governor.magnitude).toBe(1);
+    expect(governor.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Wes Moore and Aruna Miller',
+    ]);
+    expect(find(list, 'County Commissioner').magnitude).toBe(3);
+    expect(find(list, 'Mayor of Cumberland').magnitude).toBe(1);
     expect(votes(find(list, 'Mayor of Cumberland'))).toEqual([['Raymond M. Morriss', 4250, false]]);
     expect(
       find(list, 'County Commissioner').candidates.find((c) => c.name === 'Dave Caporale'),
-    ).toMatchObject({ votes: 15325, partyText: 'REP' });
+    ).toMatchObject({ votes: 15325, partyText: 'REP', isWinner: true });
   });
 
   it('a retention vote, with votes against, is no candidate contest', async () => {
@@ -264,9 +278,109 @@ describe('md-sbe-results data pages', () => {
         state: 'MD',
         status: 'export',
         resolver: 'inventory',
-        certifiedLabel: null,
+        certifiedLabel: MD_CERTIFIED_LABEL,
+        parserVersion: 2,
       });
     }
+    expect(
+      mdResultsPageUrl(
+        'https://elections.maryland.gov/elections/2026/election_data/GG26_AllPrecincts.csv',
+        'general',
+      ),
+    ).toBe('https://elections.maryland.gov/elections/2026/general_results/index.html');
+    expect(
+      mdResultsPageUrl(
+        'https://elections.maryland.gov/elections/archive/2022/election_data/GP22_AllPrecinctsDemocratic.csv',
+        'democratic',
+      ),
+    ).toBe('https://elections.maryland.gov/elections/archive/2022/primary_results/index.html');
+  });
+
+  it('caches tallies with isWinner and verifies Official status from the results summary page', async () => {
+    const general = await sample('GG22_AllPrecincts.csv');
+    const summaryUrl = mdResultsPageUrl(general.url, 'general');
+    if (summaryUrl === null) throw new Error('expected results summary URL');
+
+    const officialRun = scriptedRun((url) => {
+      if (url === summaryUrl) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: '<html><body><h1>Official 2022 Gubernatorial General Election Results</h1></body></html>',
+        };
+      }
+      return undefined;
+    });
+    const objectKey = 'datasets/md-sbe-results-20221108/2022-12-01/GG22_AllPrecincts.csv';
+    const written = await officialRun.bucket.putBytes(objectKey, general.bytes, 'text/csv');
+    const stored = {
+      date: '2022-11-08',
+      objectKey,
+      url: general.url,
+      sha256: written.sha256,
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2022-12-01T12:00:00.000Z',
+    };
+
+    expect(await certifiedPageSeen(officialRun.ctx, GENERAL, stored)).toBe(true);
+    const { read, failed } = await readDateTallies(
+      officialRun.ctx,
+      GENERAL,
+      '2022-11-08',
+      [stored],
+      true,
+      true,
+    );
+    expect(failed).toEqual([]);
+    expect(read).toHaveLength(1);
+    expect(read[0]?.certifiedStated).toBe(true);
+    expect(read[0]?.tallies.find((t) => t.contestName === 'Board of Education')?.magnitude).toBe(3);
+
+    const unofficialRun = scriptedRun((url) => {
+      if (url === summaryUrl) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: '<html><body><h1>Unofficial 2022 Gubernatorial General Election Results</h1></body></html>',
+        };
+      }
+      return undefined;
+    });
+    expect(await certifiedPageSeen(unofficialRun.ctx, GENERAL, stored)).toBe(false);
+  });
+
+  it('preserves county jurisdiction on write-in-only contests where no candidate ran and keeps empty contests separate by county', () => {
+    const csv = [
+      '"County","County Name","Election District - Precinct","Congressional","Legislative","Office Name","Office District","Candidate Name","Party","Winner","Write-In?","Early Votes","Early Votes Against","Election Night Votes","Election Night Votes Against","Mail-In Ballot 1 Votes","Mail-In Ballot 1 Votes Against","Provisional Votes","Provisional Votes Against","Mail-In Ballot 2 Votes","Mail-In Ballot 2 Votes Against" ',
+      '"12","Garrett County","001-000","06","01A","Board of Education","003","Other Write-Ins","","","Y","2","","14","","3","","1","","0","" ',
+      '"12","Garrett County","002-000","06","01A","Board of Education","003","Other Write-Ins","","","Y","1","","9","","0","","0","","0","" ',
+      '"06","Caroline County","001-000","01","36","Board of Education","003","Other Write-Ins","","","Y","0","","5","","1","","0","","0","" ',
+    ].join('\n');
+
+    const tallies = parseMdText(csv, 'general');
+    expect(tallies).toEqual([
+      {
+        contestName: 'Board of Education',
+        jurisdictionText: 'Caroline County',
+        districtText: '003',
+        partyText: null,
+        electionLabel: null,
+        magnitude: null,
+        candidates: [],
+        writeInTotal: 6,
+      },
+      {
+        contestName: 'Board of Education',
+        jurisdictionText: 'Garrett County',
+        districtText: '003',
+        partyText: null,
+        electionLabel: null,
+        magnitude: null,
+        candidates: [],
+        writeInTotal: 30,
+      },
+    ]);
   });
 });
 
@@ -293,25 +407,40 @@ describe("md-sbe-results over the results repair's cut of the 2022 general", () 
     const sheriff = one(list, 'Sheriff', null);
     expect(sheriff).toMatchObject({
       jurisdictionText: 'Kent County',
-      magnitude: null,
+      magnitude: 1,
       writeInTotal: 143,
     });
-    expect(sheriff.candidates.map((c) => [c.name, c.partyText, c.votes, c.writeIn])).toEqual([
-      ['Dennis W. Hickman, Jr.', 'REP', 6131, false],
-    ]);
+    expect(
+      sheriff.candidates.map((c) => [c.name, c.partyText, c.votes, c.writeIn, c.isWinner]),
+    ).toEqual([['Dennis W. Hickman, Jr.', 'REP', 6131, false, true]]);
     const delegates = one(list, 'House of Delegates', '36');
     expect(delegates.jurisdictionText).toBeNull();
+    expect(delegates.magnitude).toBe(3);
     expect(delegates.writeInTotal).toBe(522 + 141);
-    expect(delegates.candidates.map((c) => [c.name, c.votes])).toEqual([
-      ['Jay A. Jacobs', 5939 + 3032],
-      ['Jeff Ghrist', 5167 + 3200],
-      ['Steve Arentz', 5017 + 3024],
+    expect(delegates.candidates.map((c) => [c.name, c.votes, c.isWinner])).toEqual([
+      ['Jay A. Jacobs', 5939 + 3032, true],
+      ['Jeff Ghrist', 5167 + 3200, true],
+      ['Steve Arentz', 5017 + 3024, true],
+    ]);
+    const delegates37b = one(list, 'House of Delegates', '37B');
+    expect(delegates37b.magnitude).toBe(2);
+    expect(delegates37b.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Christopher T. Adams',
+      'Tom Hutchinson',
     ]);
     const board = one(list, 'Board of Education', '003');
     expect(board.jurisdictionText).toBe('Caroline County');
-    expect(board.candidates.map((c) => [c.name, c.votes])).toEqual([
-      ['Patrick Troy Plutschak', 2688],
+    expect(board.magnitude).toBe(1);
+    expect(board.candidates.map((c) => [c.name, c.votes, c.isWinner])).toEqual([
+      ['Patrick Troy Plutschak', 2688, true],
     ]);
+    // Every contest in the fixture carrying a Winner=Y mark gets a matching positive magnitude.
+    for (const tally of list) {
+      const winners = tally.candidates.filter((c) => c.isWinner === true).length;
+      expect(tally.magnitude, `${tally.contestName} ${tally.districtText ?? ''}`).toBe(
+        winners > 0 ? winners : null,
+      );
+    }
     // A retention question is no contest, and the other write-ins line is no candidate.
     expect(list.some((t) => t.contestName === 'Judge Spec Appeal at Lg')).toBe(false);
     expect(list.some((t) => t.candidates.some((c) => /write-in/iu.test(c.name)))).toBe(false);

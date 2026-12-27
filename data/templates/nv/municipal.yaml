@@ -36,6 +36,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
         schedule: nv_muni_unanchored
         track_set: nv_muni_nonpartisan
         partisan:
@@ -97,6 +111,20 @@ government_types:
           quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
           citation: 'NRS 293C.145(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
         schedule: nv_muni_unanchored
         track_set: nv_muni_nonpartisan
         partisan:
@@ -158,6 +186,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -209,6 +251,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -260,6 +316,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -311,6 +381,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -362,6 +446,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -413,6 +511,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -464,6 +576,20 @@ government_types:
           quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
           citation: 'Las Vegas City Charter § 1.140(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'The officers who have been elected shall qualify and enter upon the discharge of their respective duties on the day of the first regular meeting of the City Council next succeeding the meeting at which the canvass of the returns is made.'
+          citation: 'Las Vegas Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1155,6 +1281,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1206,6 +1346,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1257,6 +1411,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1308,6 +1476,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1359,6 +1541,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1410,6 +1606,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1461,6 +1671,20 @@ government_types:
           quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
           citation: 'Reno City Charter § 2.010(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1512,6 +1736,20 @@ government_types:
           quote: 'Once elected, he or she shall hold office for a term of 4 years and until his or her successor is duly elected and qualified.'
           citation: 'Reno City Charter § 3.060(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 1
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 15
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'The officers elected shall qualify and enter upon the discharge of their respective duties at the first regular City Council meeting following their election.'
+          citation: 'Reno Charter 5.080'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1563,6 +1801,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1614,6 +1866,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1665,6 +1931,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1716,6 +1996,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1767,6 +2061,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1818,6 +2126,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1869,6 +2191,20 @@ government_types:
           quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
           citation: 'Sparks City Charter § 5.010(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'at the first regular City Council meeting next succeeding the meeting at which the canvass of the returns of the election is made'
+          citation: 'Sparks Charter 5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1925,6 +2261,20 @@ government_types:
           quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, a Mayor and two Council Members who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
           citation: 'Boulder City Charter § 96(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -1976,6 +2326,20 @@ government_types:
           quote: 'All full terms of office in the City Council are 4 years, and Council Members must be elected at large without regard to precinct residency.'
           citation: 'Boulder City Charter § 96(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:

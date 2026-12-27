@@ -73,6 +73,7 @@ import {
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
 import { coDolaInactiveUnits } from './expand/co-dola-inactive.ts';
+import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
@@ -111,11 +112,15 @@ import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
-import type { OfficeRefRow } from './shared/office-ref.ts';
+import type { DerivedCycleRow, OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import {
+  njElecDerivedCycles,
+  readStoredNjElecCycles,
+} from '../sources/state-local-rosters/nj-elec-cycles.ts';
 import { readRosterState } from './local/state.ts';
 import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
@@ -442,6 +447,7 @@ async function applyInventory(
       placeholder: office.placeholder,
       fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
       slug: office.slug,
+      title: office.title,
       ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
@@ -726,10 +732,28 @@ async function applyDerivedCycles(
     rows: localRows,
     checks: localRows.length === 0 ? null : await readLocalCycleChecks(ctx, state),
   });
+  let pageOrRegisterCycles: ReadonlyMap<string, DerivedCycleRow> = pages.cycles;
+  if (state === 'NJ') {
+    const njRegister = await readStoredNjElecCycles(ctx);
+    if (njRegister !== null) {
+      const registerCycles = njElecDerivedCycles({
+        refs: allRefs,
+        units: output.jurisdictions,
+        register: njRegister,
+      });
+      if (registerCycles.size > 0) {
+        const combined = new Map(registerCycles);
+        for (const [slug, cycle] of pages.cycles) {
+          combined.set(slug, cycle);
+        }
+        pageOrRegisterCycles = combined;
+      }
+    }
+  }
   const merged = mergeCycles({
     refs: allRefs,
     results: resultCycles,
-    pages: pages.cycles,
+    pages: pageOrRegisterCycles,
     held,
     now: ctx.now,
   });
@@ -737,7 +761,7 @@ async function applyDerivedCycles(
   // Where the results and a cited page disagree the office has no years, and no held vote either.
   const heldCycles = new Map(
     [...held].filter(
-      ([slug]) => cycles.has(slug) || !resultCycles.has(slug) || !pages.cycles.has(slug),
+      ([slug]) => cycles.has(slug) || !resultCycles.has(slug) || !pageOrRegisterCycles.has(slug),
     ),
   );
   const sourceCounts: Record<string, number> = {
@@ -884,11 +908,12 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       );
       const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
       const coInactive = state === 'CO' ? await coDolaInactiveUnits(ctx, planned) : null;
+      const waEnded = state === 'WA' ? await waSaoEndedUnits(ctx, planned) : null;
       const units =
-        water?.size || coInactive?.size
+        water?.size || coInactive?.size || waEnded?.size
           ? planned.map((u) => {
               const match = water?.get(u.key);
-              const inactive = coInactive?.has(u.key) === true;
+              const inactive = coInactive?.has(u.key) === true || waEnded?.has(u.key) === true;
               if (match) return { ...u, txWater: match };
               if (inactive) return { ...u, censusActive: false };
               return u;

@@ -9,6 +9,77 @@ import { termStartDate } from '../../templates/term-start.ts';
 /** Default grace window (days) to retain an unconfirmed incumbent after term turnover. */
 export const UNCONFIRMED_HOLDOVER_DAYS = 90;
 
+/**
+ * Indiana local and county office types covered by statutory and constitutional holdover
+ * until a successor is elected and qualified (Ind. Const. art. 15, § 3; IC 3-13-9-5.6;
+ * IC 3-13-10-6.5). Excludes General Assembly members (explicitly excluded by art. 15, § 3),
+ * federal offices, and party committee offices.
+ */
+export const IN_STATUTORY_HOLDOVER_CITATIONS: Readonly<Record<string, string>> = {
+  'township-officer': 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-4-2',
+  'township-board': 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-6-3',
+  'city-council': 'Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-2-3',
+  'city-officer': 'Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-6-3(b)',
+  mayor: 'Ind. Const. art. 15, § 3; IC 36-4-5-2(e)',
+  'school-board': 'Ind. Const. art. 15, § 3; IC 20-23-4-30',
+  'county-commission': 'Ind. Const. art. 15, § 3; IC 36-2-3-3',
+  'county-executive': 'Ind. Const. art. 15, § 3; IC 36-2-2-3',
+  'county-clerk': 'Ind. Const. art. 15, § 3',
+  'county-treasurer': 'Ind. Const. art. 15, § 3',
+  'county-assessor': 'Ind. Const. art. 15, § 3',
+  sheriff: 'Ind. Const. art. 15, § 3',
+  'county-row-other': 'Ind. Const. art. 15, § 3',
+  'trial-judge': 'Ind. Const. art. 15, § 3; IC 33-35-1-3(b)',
+  'district-attorney': 'Ind. Const. art. 15, § 3',
+};
+
+export const IN_STATUTORY_HOLDOVER_OFFICE_TYPES: ReadonlySet<string> = new Set(
+  Object.keys(IN_STATUTORY_HOLDOVER_CITATIONS),
+);
+
+/** States and office types where statute explicitly prohibits holdover past term end. */
+const NO_HOLDOVER_CITATIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  MI: {
+    'township-board': 'MCL 168.362',
+    'township-officer': 'MCL 168.362',
+  },
+  NJ: {
+    'township-board': 'N.J.S.A. 40A:63',
+    'township-officer': 'N.J.S.A. 40A:63',
+  },
+};
+
+export type StatutoryHoldoverPolicy =
+  | { readonly mode: 'hold_until_successor'; readonly citation: string }
+  | { readonly mode: 'no_holdover'; readonly citation: string }
+  | { readonly mode: 'default' };
+
+/**
+ * Returns the statutory holdover policy for a state and canonical `office_type_id`.
+ *
+ * Scoped to verified statutory rules: Indiana local/county offices hold over until a successor
+ * is elected and qualified when no replacement wins; Michigan and New Jersey townships have no
+ * holdover stay past term end.
+ */
+export function statutoryHoldoverPolicy(
+  state: string,
+  officeTypeId: string,
+): StatutoryHoldoverPolicy {
+  const code = state.trim().toUpperCase();
+  if (code === 'IN') {
+    const citation = IN_STATUTORY_HOLDOVER_CITATIONS[officeTypeId];
+    if (citation !== undefined) {
+      return { mode: 'hold_until_successor', citation };
+    }
+    return { mode: 'default' };
+  }
+  const noHoldoverCitation = NO_HOLDOVER_CITATIONS[code]?.[officeTypeId];
+  if (noHoldoverCitation !== undefined) {
+    return { mode: 'no_holdover', citation: noHoldoverCitation };
+  }
+  return { mode: 'default' };
+}
+
 export type EvidenceDateInput = {
   /** Explicit date printed on the official roster or document (ISO YYYY-MM-DD). */
   readonly printedDate?: string | null;
@@ -46,6 +117,14 @@ export type TurnoverInput = {
   readonly reviewDate?: string | null;
   /** Maximum days after `termStartedOn` to hold an unconfirmed prior holder when no winner exists. */
   readonly graceDays?: number;
+  /** Optional statutory holdover policy for this state and office type. */
+  readonly holdoverPolicy?: StatutoryHoldoverPolicy;
+  /**
+   * True only when certified results for the successor election are loaded and produced no
+   * winning replacement for the seat (nobody ran, nobody won, or office absent from the loaded
+   * certified statewide file). Must be false or omitted when results are simply not loaded yet.
+   */
+  readonly noSuccessorCertified?: boolean;
 };
 
 export type TurnoverDecision =
@@ -56,11 +135,19 @@ export type TurnoverDecision =
   | { readonly status: 'superseded_by_winner'; readonly reason: 'stale_unchanged_page' }
   | { readonly status: 'conflict_uncompared'; readonly reason: 'missing_baseline_snapshot' }
   | {
+      readonly status: 'hold_statutory';
+      readonly reason: 'statutory_holdover_no_successor';
+      readonly citation: string;
+    }
+  | {
       readonly status: 'hold_unconfirmed';
       readonly reason: 'term_ended_successor_not_confirmed';
       readonly holdUntil: string;
     }
-  | { readonly status: 'expired'; readonly reason: 'hold_window_elapsed' | 'review_date_passed' };
+  | {
+      readonly status: 'expired';
+      readonly reason: 'hold_window_elapsed' | 'review_date_passed' | 'statutory_no_holdover';
+    };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -154,6 +241,8 @@ export function evaluateTurnoverFreshness(input: TurnoverInput): TurnoverDecisio
     hasCertifiedWinner,
     reviewDate = null,
     graceDays = UNCONFIRMED_HOLDOVER_DAYS,
+    holdoverPolicy,
+    noSuccessorCertified = false,
   } = input;
 
   // When the office has no cited cycle/term-start rule, keep review-date protection.
@@ -180,6 +269,21 @@ export function evaluateTurnoverFreshness(input: TurnoverInput): TurnoverDecisio
       return { status: 'conflict_uncompared', reason: 'missing_baseline_snapshot' };
     }
     return { status: 'superseded_by_winner', reason: 'stale_unchanged_page' };
+  }
+
+  // Statutory holdover applies only when law continues the incumbent until a successor qualifies
+  // AND certified results confirm no replacement won (never when results are simply unloaded).
+  if (holdoverPolicy?.mode === 'hold_until_successor' && noSuccessorCertified) {
+    return {
+      status: 'hold_statutory',
+      reason: 'statutory_holdover_no_successor',
+      citation: holdoverPolicy.citation,
+    };
+  }
+
+  // States whose statute explicitly bars holdover past term end (e.g., MI and NJ townships).
+  if (holdoverPolicy?.mode === 'no_holdover') {
+    return { status: 'expired', reason: 'statutory_no_holdover' };
   }
 
   const holdUntil = addCalendarDays(termStartedOn, graceDays);

@@ -610,6 +610,17 @@ government_types:
           quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
           citation: 'Md. Const. art. XVII, § 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+          quote: 'The terms of the Commissioners begin on the first Tuesday of December following the General Election'
+          citation: 'Maryland Manual, Charles County; Local Gov. Art. 9-401 to 9-406'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -690,6 +701,17 @@ government_types:
           quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
           citation: 'Md. Const. art. XVII, § 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+          quote: 'The terms of the Commissioners begin on the first Tuesday of December following the General Election'
+          citation: 'Maryland Manual, Charles County; Local Gov. Art. 9-401 to 9-406'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3404,6 +3426,20 @@ government_types:
           quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
           citation: 'Md. Const. art. IV, § 44'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3511,6 +3547,20 @@ government_types:
           quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
           citation: 'Md. Const. art. IV, § 25'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3554,6 +3604,20 @@ government_types:
           quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
           citation: 'Md. Const. art. IV, § 41'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3602,6 +3666,20 @@ government_types:
           quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
           citation: 'Md. Const. art. IV, § 44'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3715,6 +3793,20 @@ government_types:
           quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
           citation: 'Md. Const. art. IV, § 25'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -3761,6 +3853,20 @@ government_types:
           quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
           citation: 'Md. Const. art. IV, § 41'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:

@@ -37,12 +37,12 @@ import {
   ledgerMonth,
   readLedgerObjects,
   readMinutesStopped,
-  readStopped,
   writeLedgerObject,
   writeMinutesStopped,
   writeMonthTotal,
   writeStopped,
 } from './ledger.ts';
+import { PipelinePoolContext } from './pool-state.ts';
 import type { MinutesManifest } from './manifest.ts';
 import { groupBatches } from './submit.ts';
 
@@ -112,10 +112,22 @@ export async function runMinutesSubmit(
 ): Promise<MinutesSubmitReport> {
   const { bucket, log } = ctx;
   const month = ledgerMonth(ctx.now);
-  const pipelineStopped = await readStopped(bucket, month);
+  const runId = minutesRunId(ctx.runId);
+  const objects = await readLedgerObjects(bucket, month);
+  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  const poolCtx = await PipelinePoolContext.open({
+    ctx,
+    ai: deps.ai,
+    month,
+    totalCapMicroUsd: capMicroUsd,
+    ledgerObjects: objects,
+    workflow: 'ai-submit',
+    runIdPrefix: runId,
+  });
+  const pipelineStopped = await poolCtx.checkStoppedOnStart();
   if (pipelineStopped !== null) {
-    log.info('minutes_submit.stopped', { reason: pipelineStopped.reason });
-    return { reserved: 0, batches: [], dropped: 0, stopped: pipelineStopped.reason, exitCode: 0 };
+    log.info('minutes_submit.stopped', { reason: pipelineStopped });
+    return { reserved: 0, batches: [], dropped: 0, stopped: pipelineStopped, exitCode: 0 };
   }
   const minutesStopped = await readMinutesStopped(bucket, month);
   if (minutesStopped !== null) {
@@ -124,14 +136,12 @@ export async function runMinutesSubmit(
   }
 
   const queueEntries = await readLabelQueue(bucket);
-  const runId = minutesRunId(ctx.runId);
-  const objects = await readLedgerObjects(bucket, month);
   const minutesCap = shareMicroUsd(deps.minutesBudgetUsd);
   const session = new LedgerSession({
     runId,
     workflow: 'ai-submit',
     now: ctx.now,
-    capMicroUsd: shareMicroUsd(deps.budgetUsd),
+    capMicroUsd,
     state: monthState(objects),
     labelsCapMicroUsd: null,
     labelsState: monthState(objects, 'labels'),
@@ -192,20 +202,38 @@ export async function runMinutesSubmit(
       reservationId: reservation.reservationId,
     });
   }
-  const groups = groupBatches(reserved);
+  const rawGroups = groupBatches(reserved);
+  let groups = rawGroups;
+  let unplacedMinMicroUsd = 1;
+  if (poolCtx.isTwoKeyMode) {
+    groups = [];
+    for (const rawGroup of rawGroups) {
+      const split = poolCtx.splitGroupForKeys(rawGroup);
+      appendAll(groups, split.groups);
+      if (split.exhausted) {
+        const placed = split.groups.reduce((n, g) => n + g.length, 0);
+        const unplaced = rawGroup[placed];
+        if (unplaced !== undefined)
+          unplacedMinMicroUsd = Math.max(unplacedMinMicroUsd, unplaced.microUsd);
+        stopped = poolCtx.exhaustedReason();
+        break;
+      }
+    }
+  }
   const dropped = tooLarge + textMissing;
 
   if (bucket.dryRun) {
+    const dryReserved = groups.flat();
     log.info('minutes_submit.dry_run', {
       entries: candidates.length,
-      reserved: reserved.length,
+      reserved: dryReserved.length,
       batches: groups.length,
-      reservedMicroUsd: sum(reserved),
+      reservedMicroUsd: sum(dryReserved),
       tooLarge,
       textMissing,
       stopped,
     });
-    return { reserved: reserved.length, batches: [], dropped, stopped, exitCode: 0 };
+    return { reserved: dryReserved.length, batches: [], dropped, stopped, exitCode: 0 };
   }
 
   if (removed.length > 0) {
@@ -243,6 +271,60 @@ export async function runMinutesSubmit(
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(runId, index + 1);
+    if (poolCtx.isTwoKeyMode) {
+      const result = await poolCtx.submitBatch({
+        items,
+        entries: group.map((item) => ({
+          customId: item.customId,
+          microUsd: item.microUsd,
+          line: 'minutes',
+        })),
+        writePending: () => writeManifest(bucket, pendingKey, manifest),
+        deletePending: () => bucket.delete([pendingKey]),
+      });
+      if (!result.ok) {
+        if (result.kind === 'exhausted') {
+          stopped = result.reason;
+          if (result.reason === 'workspace_limit') {
+            log.warn('minutes_submit.workspace_limit', { scope: 'all_keys' });
+          }
+          break;
+        }
+        if (result.kind === 'rejected') {
+          log.error('minutes_submit.batch_rejected', {
+            status: result.error.status,
+            errorType: result.error.errorType,
+            key: result.key,
+          });
+          exitCode = 1;
+          break;
+        }
+        log.error('minutes_submit.batch_unknown', {
+          status: result.error.status,
+          errorType: result.error.errorType,
+          key: result.key,
+        });
+        exitCode = 1;
+        break;
+      }
+      const { batchId } = result;
+      await writeManifest(bucket, bucketKeys.aiBatchManifest(batchId), {
+        ...manifest,
+        batch_id: batchId,
+      });
+      await writeOpenMarker(bucket, {
+        batch_id: batchId,
+        created_at: ctx.now.toISOString(),
+        purpose: 'minutes',
+        items: group.length,
+      });
+      await bucket.delete([pendingKey]);
+      for (const item of group) queue.delete(labelQueueKey(item.entry));
+      await writeLabelQueue(bucket, [...queue.values()]);
+      batches.push(batchId);
+      appendAll(kept, group);
+      continue;
+    }
     // D-284: the manifest exists before the batch does.
     await writeManifest(bucket, pendingKey, manifest);
     let batchId: string;
@@ -306,16 +388,20 @@ export async function runMinutesSubmit(
     stopped = null;
   }
   if (stopped === 'share_exhausted') {
-    await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    if (poolCtx.isTwoKeyMode) {
+      await poolCtx.recordStoppedIfNoRoom('share_exhausted', unplacedMinMicroUsd);
+    } else {
+      await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    }
   } else if (stopped === 'minutes_exhausted') {
     // Minutes submissions stop for the month; labels and pages go on.
     await writeMinutesStopped(bucket, month, ctx.now);
   }
-  const object = session.toObject();
+  const object = poolCtx.isTwoKeyMode ? null : session.toObject();
   if (object !== null) {
     await writeLedgerObject(bucket, month, object);
   }
-  if (object !== null || stopped !== null) {
+  if (object !== null || batches.length > 0 || stopped !== null) {
     await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, null, minutesCap);
   }
   log.info('minutes_submit.done', {

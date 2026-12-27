@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  JAN_2027_SESSION_SOURCES,
   buildIncomingRoster,
   createNameIndexWithIncoming,
+  foldVtDistrictName,
+  loadIncomingSessionMembers,
+  parseMoHouseIncomingMembers,
+  parseMtIncomingMembers,
   parseNhIncomingLegislators,
+  parseSdIncomingMembers,
   parseVaIncomingMembers,
+  parseVtIncomingMembers,
+  parseWaIncomingSponsors,
+  parseWyIncomingLegislators,
+  selectIncomingSeatHolders,
 } from './incoming-members.ts';
 import type { RosterMember } from './common.ts';
 
@@ -193,5 +203,245 @@ describe('incoming legislative members for NameIndex', () => {
       chamberOrgIds: { upper: 'org-nh-senate' },
     });
     expect(onEmpty.roster).toEqual(existing);
+  });
+
+  it('parses SD, MT (legislature 70 only), MO House, VT, WA, and WY session lists while stripping all PII', () => {
+    const sdJson = JSON.stringify([
+      {
+        PersonId: 9001,
+        MemberType: 'H',
+        MemberTypeLong: 'Representative',
+        Name: 'Fixture, Jordan',
+        FirstName: 'Jordan',
+        LastName: 'Fixture',
+        District: '05',
+        HomeAddress1: '100 Private Rd',
+        HomePhone: '605-555-0100',
+        CellPhone: '605-555-0101',
+        BusinessPhone: '605-555-0102',
+        EmailState: 'j@example.test',
+        Politics: 'R',
+        PartyName: 'Republican',
+        InactiveDate: null,
+      },
+      {
+        PersonId: 9002,
+        MemberType: 'S',
+        MemberTypeLong: 'Senator',
+        FirstName: 'Inactive',
+        LastName: 'Member',
+        District: '12',
+        Politics: 'D',
+        InactiveDate: '2026-12-01',
+      },
+    ]);
+    const sd = parseSdIncomingMembers(sdJson);
+    expect(sd).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: '9001',
+        name: 'Jordan Fixture',
+        givenName: 'Jordan',
+        familyName: 'Fixture',
+        district: '5',
+        party: 'Republican',
+        start: '2027-01-12',
+        end: null,
+      },
+    ]);
+    expect(JSON.stringify(sd)).not.toContain('Private Rd');
+    expect(JSON.stringify(sd)).not.toContain('605-555');
+
+    const mtJson = JSON.stringify([
+      {
+        id: 101,
+        firstName: 'Morgan',
+        middleName: null,
+        lastName: 'Reyes',
+        displayName: null,
+        emailAddress: 'private@example.test',
+        phoneNumber: '406-555-0100',
+        legislativeTerms: [
+          {
+            chamber: 'SENATE',
+            district: { number: 26 },
+            endDate: '2028-12-31',
+            legislature: { ordinals: '70', startDate: '2027-01-04' },
+            politicalParty: { code: 'R', name: 'Republican' },
+          },
+        ],
+      },
+      {
+        id: 102,
+        firstName: 'Prior',
+        lastName: 'Session',
+        legislativeTerms: [
+          {
+            chamber: 'HOUSE',
+            district: { number: 10 },
+            endDate: null,
+            legislature: { ordinals: '69', startDate: '2025-01-06' },
+            politicalParty: { code: 'D', name: 'Democratic' },
+          },
+        ],
+      },
+    ]);
+    const mt = parseMtIncomingMembers(mtJson);
+    expect(mt).toHaveLength(1);
+    expect(mt[0]).toMatchObject({
+      chamber: 'upper',
+      sourceId: '101',
+      name: 'Morgan Reyes',
+      district: '26',
+      party: 'Republican',
+      start: '2027-01-04',
+      end: '2028-12-31',
+    });
+
+    const moHtml = `
+      <table id="theTable">
+        <thead><tr><th></th><th>Last Name</th><th>First Name</th><th>District</th><th>Party</th><th>Home Town</th><th>Phone</th></tr></thead>
+        <tr><td></td><td>Vargas</td><td>Casey</td><td>076</td><td>D</td><td>St. Louis</td><td>573-555-0199</td></tr>
+        <tr><td></td><td>Vacant</td><td></td><td>077</td><td></td><td></td><td></td></tr>
+      </table>
+    `;
+    const mo = parseMoHouseIncomingMembers(moHtml);
+    expect(mo).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: 'mo-h-76',
+        name: 'Casey Vargas',
+        givenName: 'Casey',
+        familyName: 'Vargas',
+        district: '76',
+        party: 'Democratic',
+        start: '2027-01-06',
+        end: null,
+      },
+    ]);
+
+    const vtJson = JSON.stringify({
+      data: [
+        {
+          PersonID: '40390',
+          Title: 'Senator',
+          PersonTypeID: 'S',
+          FirstName: 'Avery',
+          MI: 'L',
+          LastName: 'Nguyen',
+          NameSuffix: '',
+          Party: 'Republican',
+          District: 'Chittenden-Southeast District',
+          HomeAddress1: '99 Private Ln',
+          HomePhone: '802-555-0199',
+          TerminationReason: '',
+        },
+        {
+          PersonID: '40391',
+          Title: 'Representative',
+          FirstName: 'Resigned',
+          LastName: 'Member',
+          District: 'Addison-1',
+          Party: 'Democratic',
+          TerminationReason: 'Resigned',
+        },
+      ],
+    });
+    const vt = parseVtIncomingMembers(vtJson);
+    expect(vt).toEqual([
+      {
+        chamber: 'upper',
+        sourceId: '40390',
+        name: 'Avery L Nguyen',
+        givenName: 'Avery',
+        familyName: 'Nguyen',
+        district: 'Chittenden-Southeast',
+        party: 'Republican',
+        start: '2027-01-06',
+        end: null,
+      },
+    ]);
+    expect(foldVtDistrictName('Chittenden-Southeast District')).toBe(
+      foldVtDistrictName('Chittenden South East'),
+    );
+
+    const waXml = `<?xml version="1.0" encoding="utf-8"?>
+      <ArrayOfMember xmlns="http://WSLWebServices.leg.wa.gov/">
+        <Member><Id>11</Id><Name>Devon Patel</Name><Agency>House</Agency><Party>D</Party><District>05</District><Phone>360-555-0100</Phone><Email>p@example.test</Email><FirstName>Devon</FirstName><LastName>Patel</LastName></Member>
+        <Member><Id>12</Id><Name>Robin Cho</Name><Agency>Senate</Agency><Party>R</Party><District>15</District><FirstName>Robin</FirstName><LastName>Cho</LastName></Member>
+        <Member><Id>13</Id><Name>Extra Member</Name><Agency>Senate</Agency><Party>R</Party><District>15</District><FirstName>Extra</FirstName><LastName>Member</LastName></Member>
+        <Member><Id>14</Id><Name>Taylor Kim</Name><Agency>Senate</Agency><Party>D</Party><District>20</District><FirstName>Taylor</FirstName><LastName>Kim</LastName></Member>
+      </ArrayOfMember>
+    `;
+    const wa = parseWaIncomingSponsors(waXml);
+    expect(wa).toHaveLength(4);
+    expect(JSON.stringify(wa)).not.toContain('360-555');
+
+    // Seat placement guard refuses WA House (position unknown) and over-full WA Senate 15, while keeping clean WA Senate 20.
+    const waGuarded = selectIncomingSeatHolders(
+      'WA',
+      wa,
+      new Map([
+        ['upper\u000015', 1],
+        ['upper\u000020', 1],
+      ]),
+    );
+    expect(waGuarded.skippedPositionUnknown).toBe(1);
+    expect(waGuarded.skippedOverfullDistrict).toBe(2);
+    expect(waGuarded.placeable.map((r) => r.name)).toEqual(['Taylor Kim']);
+
+    const wyJson = JSON.stringify([
+      {
+        legID: 1980,
+        name: 'Quinn Brooks',
+        firstName: 'Quinn',
+        lastName: 'Brooks',
+        party: 'R',
+        district: 'H07',
+        legStatus: 'C',
+        address: '10 Private Ave',
+        phone: '307-555-0100',
+        dob: '1970-01-01',
+      },
+    ]);
+    const wy = parseWyIncomingLegislators(wyJson, 'lower');
+    expect(wy).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: '1980',
+        name: 'Quinn Brooks',
+        givenName: 'Quinn',
+        familyName: 'Brooks',
+        district: '7',
+        party: 'Republican',
+        start: '2027-01-12',
+        end: null,
+      },
+    ]);
+    expect(JSON.stringify(wy)).not.toContain('Private Ave');
+  });
+
+  it('registers all six January 2027 session states and fails closed when a fetch fails', async () => {
+    expect(Object.keys(JAN_2027_SESSION_SOURCES).sort()).toEqual([
+      'MO',
+      'MT',
+      'SD',
+      'VT',
+      'WA',
+      'WY',
+    ]);
+    const failed = await loadIncomingSessionMembers(
+      {
+        fetcher: {
+          fetch: () => Promise.resolve({ kind: 'failed' as const, error: new Error('network') }),
+        } as never,
+        bucket: {
+          getBytes: () => Promise.resolve(null),
+        } as never,
+        log: { warn: () => undefined } as never,
+      },
+      'SD',
+    );
+    expect(failed).toBeNull();
   });
 });

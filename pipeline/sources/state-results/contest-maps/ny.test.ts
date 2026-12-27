@@ -279,6 +279,8 @@ describe('NY results contest map', () => {
     for (const label of [
       'President and Vice President',
       'Proposal 1: Equal Rights Amendment',
+      'Proposal One, Town of Ancram',
+      'Orleans Proposition',
       'Delegate to Judicial Convention',
       '27th Congressional District',
       'State Senator District 64',
@@ -288,6 +290,531 @@ describe('NY results contest map', () => {
       expect(resolveOffice(row(label), PARSE), label).toBeNull();
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NJ' })).toBeNull();
+  });
+
+  it('resolves New York Enhanced Voting town, village, city, and county title forms', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360009', kind: 'county', name: 'Cattaraugus County', parentKey: null },
+        { key: 'census:360019', kind: 'county', name: 'Clinton County', parentKey: null },
+        { key: 'census:360021', kind: 'county', name: 'Columbia County', parentKey: null },
+        { key: 'census:360045', kind: 'county', name: 'Jefferson County', parentKey: null },
+        { key: 'census:360053', kind: 'county', name: 'Madison County', parentKey: null },
+        { key: 'census:360079', kind: 'county', name: 'Putnam County', parentKey: null },
+        { key: 'census:360105', kind: 'county', name: 'Sullivan County', parentKey: null },
+        { key: 'census:361001', kind: 'township', name: 'Ancram town', parentKey: 'census:360021' },
+        {
+          key: 'census:361002',
+          kind: 'township',
+          name: 'Allegany town',
+          parentKey: 'census:360009',
+        },
+        { key: 'census:361003', kind: 'township', name: 'Carmel town', parentKey: 'census:360079' },
+        {
+          key: 'census:361004',
+          kind: 'township',
+          name: 'De Ruyter town',
+          parentKey: 'census:360053',
+        },
+        { key: 'census:361005', kind: 'township', name: 'Le Ray town', parentKey: 'census:360045' },
+        {
+          key: 'census:361006',
+          kind: 'township',
+          name: 'Au Sable town',
+          parentKey: 'census:360019',
+        },
+        {
+          key: 'census:361007',
+          kind: 'township',
+          name: 'Forestburgh town',
+          parentKey: 'census:360105',
+        },
+        {
+          key: 'census:361008',
+          kind: 'township',
+          name: 'Callicoon town',
+          parentKey: 'census:360105',
+        },
+        {
+          key: 'census:361009',
+          kind: 'township',
+          name: 'Putnam Valley town',
+          parentKey: 'census:360079',
+        },
+        {
+          key: 'census:361010',
+          kind: 'city',
+          name: 'Salamanca city',
+          parentKey: 'census:360009',
+        },
+        {
+          key: 'census:361011',
+          kind: 'city',
+          name: 'Woodridge village',
+          parentKey: 'census:360105',
+        },
+        {
+          key: 'census:361012',
+          kind: 'city',
+          name: 'Cold Spring village',
+          parentKey: 'census:360079',
+        },
+        {
+          key: 'census:361013',
+          kind: 'city',
+          name: 'Canastota village',
+          parentKey: 'census:360053',
+        },
+        { key: 'census:361014', kind: 'city', name: 'Hudson city', parentKey: 'census:360021' },
+        {
+          key: 'census:361015',
+          kind: 'township',
+          name: 'Bloomingburg town',
+          parentKey: 'census:360105',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ny-catt-judge',
+          title: 'Cattaraugus County Court Judge',
+          jurisdictionKey: 'census:360009',
+          districtKey: 'tiger:county:36009',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-clinton-surr',
+          title: 'Clinton County Surrogate',
+          jurisdictionKey: 'census:360019',
+          districtKey: 'tiger:county:36019',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-columbia-sheriff',
+          title: 'Columbia County Sheriff',
+          jurisdictionKey: 'census:360021',
+          districtKey: 'tiger:county:36021',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-ancram-sup',
+          title: 'Ancram town Supervisor',
+          jurisdictionKey: 'census:361001',
+          districtKey: 'census:361001',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-ancram-council',
+          title: 'Ancram town Council',
+          jurisdictionKey: 'census:361001',
+          districtKey: 'census:361001',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-ancram-just',
+          title: 'Town Justice of Ancram town',
+          jurisdictionKey: 'census:361001',
+          districtKey: 'census:361001',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-allegany-sup',
+          title: 'Allegany town Supervisor',
+          jurisdictionKey: 'census:361002',
+          districtKey: 'census:361002',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-carmel-sup',
+          title: 'Carmel town Supervisor',
+          jurisdictionKey: 'census:361003',
+          districtKey: 'census:361003',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-deruyter-sup',
+          title: 'De Ruyter town Supervisor',
+          jurisdictionKey: 'census:361004',
+          districtKey: 'census:361004',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-leray-sup',
+          title: 'Le Ray town Supervisor',
+          jurisdictionKey: 'census:361005',
+          districtKey: 'census:361005',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-ausable-just',
+          title: 'Town Justice of Au Sable town',
+          jurisdictionKey: 'census:361006',
+          districtKey: 'census:361006',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-forestburgh-clk',
+          title: 'Forestburgh town Clerk',
+          jurisdictionKey: 'census:361007',
+          districtKey: 'census:361007',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-callicoon-hwy',
+          title: 'Callicoon town Superintendent of Highways',
+          jurisdictionKey: 'census:361008',
+          districtKey: 'census:361008',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-pv-hwy',
+          title: 'Putnam Valley town Superintendent of Highways',
+          jurisdictionKey: 'census:361009',
+          districtKey: 'census:361009',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-pv-just',
+          title: 'Town Justice of Putnam Valley town',
+          jurisdictionKey: 'census:361009',
+          districtKey: 'census:361009',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-salamanca-mayor',
+          title: 'Salamanca city Mayor',
+          jurisdictionKey: 'census:361010',
+          districtKey: 'census:361010',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-woodridge-mayor',
+          title: 'Woodridge village Mayor',
+          jurisdictionKey: 'census:361011',
+          districtKey: 'census:361011',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-woodridge-trustee',
+          title: 'Woodridge village Trustee',
+          jurisdictionKey: 'census:361011',
+          districtKey: 'census:361011',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-cold-spring-trustee',
+          title: 'Cold Spring village Trustee',
+          jurisdictionKey: 'census:361012',
+          districtKey: 'census:361012',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-canastota-trustee',
+          title: 'Canastota village Trustee',
+          jurisdictionKey: 'census:361013',
+          districtKey: 'census:361013',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bloomingburg-town-just',
+          title: 'Town Justice of Bloomingburg town',
+          jurisdictionKey: 'census:361015',
+          districtKey: 'census:361015',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('Town Supervisor for Ancram', { jurisdiction_text: 'Columbia County' }),
+        localParse,
+      ),
+    ).toBe('ny-ancram-sup');
+    expect(
+      resolveOffice(
+        row('Town Supervisor for Ancram, Columbia County', {
+          jurisdiction_text: 'Columbia County',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-ancram-sup');
+    expect(
+      resolveOffice(
+        row('Town Council Unexpired Term for Ancram', { jurisdiction_text: 'Columbia County' }),
+        localParse,
+      ),
+    ).toBe('ny-ancram-council');
+    expect(
+      resolveOffice(
+        row('Town Justice for Ancram', { jurisdiction_text: 'Columbia County' }),
+        localParse,
+      ),
+    ).toBe('ny-ancram-just');
+    expect(
+      resolveOffice(
+        row('Supervisor for Town of Allegany', { jurisdiction_text: 'Cattaraugus County' }),
+        localParse,
+      ),
+    ).toBe('ny-allegany-sup');
+    expect(
+      resolveOffice(
+        row('Supervisor - Town of Carmel', { jurisdiction_text: 'Putnam County' }),
+        localParse,
+      ),
+    ).toBe('ny-carmel-sup');
+    expect(
+      resolveOffice(
+        row('Supervisor (Unexpired Term) - Town of Carmel', { jurisdiction_text: 'Putnam County' }),
+        localParse,
+      ),
+    ).toBe('ny-carmel-sup');
+    expect(
+      resolveOffice(
+        row('DeRuyter Supervisor', { jurisdiction_text: 'Madison County' }),
+        localParse,
+      ),
+    ).toBe('ny-deruyter-sup');
+    expect(
+      resolveOffice(
+        row('Town of LeRay Supervisor', { jurisdiction_text: 'Jefferson County' }),
+        localParse,
+      ),
+    ).toBe('ny-leray-sup');
+    expect(
+      resolveOffice(
+        row('Town Justice - Town of AuSable', { jurisdiction_text: 'Clinton County' }),
+        localParse,
+      ),
+    ).toBe('ny-ausable-just');
+    expect(
+      resolveOffice(
+        row('Town of Forestburg Clerk/Tax Collector', { jurisdiction_text: 'Sullivan County' }),
+        localParse,
+      ),
+    ).toBe('ny-forestburgh-clk');
+    expect(
+      resolveOffice(
+        row('Town of Callicoon Superintedent of Highways', {
+          jurisdiction_text: 'Sullivan County',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-callicoon-hwy');
+    expect(
+      resolveOffice(
+        row('Highway Superintendent - Town of Putnam Valley', {
+          jurisdiction_text: 'Putnam County',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-pv-hwy');
+    expect(
+      resolveOffice(
+        row('Town Justice - Town of Putnam Valley', { jurisdiction_text: 'Putnam County' }),
+        localParse,
+      ),
+    ).toBe('ny-pv-just');
+    expect(
+      resolveOffice(
+        row('Mayor for City of Salamanca', { jurisdiction_text: 'Cattaraugus County' }),
+        localParse,
+      ),
+    ).toBe('ny-salamanca-mayor');
+    expect(
+      resolveOffice(
+        row('Village of Woodridge Mayor', { jurisdiction_text: 'Sullivan County' }),
+        localParse,
+      ),
+    ).toBe('ny-woodridge-mayor');
+    expect(
+      resolveOffice(
+        row('Village of Woodridge Trustee', { jurisdiction_text: 'Sullivan County' }),
+        localParse,
+      ),
+    ).toBe('ny-woodridge-trustee');
+    expect(
+      resolveOffice(
+        row('Village Trustee - Village Cold Spring', { jurisdiction_text: 'Putnam County' }),
+        localParse,
+      ),
+    ).toBe('ny-cold-spring-trustee');
+    expect(
+      resolveOffice(
+        row('Canastota Village Trustee', { jurisdiction_text: 'Madison County' }),
+        localParse,
+      ),
+    ).toBe('ny-canastota-trustee');
+    expect(
+      resolveOffice(row('County Judge', { jurisdiction_text: 'Cattaraugus County' }), localParse),
+    ).toBe('ny-catt-judge');
+    expect(
+      resolveOffice(
+        row('Surrogate Court Judge', { jurisdiction_text: 'Clinton County' }),
+        localParse,
+      ),
+    ).toBe('ny-clinton-surr');
+    expect(
+      resolveOffice(
+        row('County Sheriff for Columbia County', { jurisdiction_text: 'Columbia County' }),
+        localParse,
+      ),
+    ).toBe('ny-columbia-sheriff');
+
+    // Ward supervisors, standalone tax collectors, and village justices never map onto town offices.
+    expect(
+      resolveOffice(
+        row('Supervisor for 1st Ward for Hudson', { jurisdiction_text: 'Columbia County' }),
+        localParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Tax Collector for Town of Allegany', { jurisdiction_text: 'Cattaraugus County' }),
+        localParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Village of Bloomingburg Justice', { jurisdiction_text: 'Sullivan County' }),
+        localParse,
+      ),
+    ).toBeNull();
+  });
+
+  it('resolves county legislators by district and holds when the requested district is not found', () => {
+    const legParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360045', kind: 'county', name: 'Jefferson County', parentKey: null },
+        { key: 'census:360079', kind: 'county', name: 'Putnam County', parentKey: null },
+        { key: 'census:360009', kind: 'county', name: 'Cattaraugus County', parentKey: null },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ny-jefferson-county-legislature-district-9',
+          title: 'Jefferson County Legislature, District 9',
+          jurisdictionKey: 'census:360045',
+          districtKey: 'parent_fallback:census:360045:district-9',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-putnam-county-legislature-district-2',
+          title: 'Putnam County Legislature, District 2',
+          jurisdictionKey: 'census:360079',
+          districtKey: 'parent_fallback:census:360079:district-2',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        // Cattaraugus only has an at-large county-legislature office (no district 2 seat yet).
+        {
+          slug: 'ny-cattaraugus-county-legislature',
+          title: 'Cattaraugus County Legislature',
+          jurisdictionKey: 'census:360009',
+          districtKey: 'tiger:county:36009',
+          officeTypeId: 'county-commission',
+          seats: 15,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('County Legislator D9', {
+          jurisdiction_text: 'Jefferson County',
+          election_date: '2026-11-03',
+        }),
+        legParse,
+      ),
+    ).toBe('ny-jefferson-county-legislature-district-9');
+    expect(
+      resolveOffice(
+        row('County Legislator 2nd District', {
+          jurisdiction_text: 'Putnam County',
+          election_date: '2026-11-03',
+        }),
+        legParse,
+      ),
+    ).toBe('ny-putnam-county-legislature-district-2');
+    expect(
+      resolveOffice(
+        row('County Legislator (2nd District)', {
+          jurisdiction_text: 'Putnam County',
+          election_date: '2025-11-04',
+        }),
+        legParse,
+      ),
+    ).toBe('ny-putnam-county-legislature-district-2');
+
+    // Hold when the requested district number is absent rather than falling back to another seat.
+    expect(
+      resolveOffice(
+        row('County Legislator D14', {
+          jurisdiction_text: 'Jefferson County',
+          election_date: '2026-11-03',
+        }),
+        legParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Legislator District 2 (To fill one-year vacancy)', {
+          jurisdiction_text: 'Cattaraugus County',
+          election_date: '2026-11-03',
+        }),
+        legParse,
+      ),
+    ).toBeNull();
   });
 
   it('resolves Chemung and Otsego county legislators by district, executive, and treasurer', () => {

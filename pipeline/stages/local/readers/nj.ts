@@ -79,7 +79,7 @@ import {
 export const READERS: readonly DirectoryReader[] = [
   [NJ_DCA, readNjMayors],
   [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
-  [SUSSEX_COMMITTEE.key, readSussex],
+  [SUSSEX_COMMITTEE.key, (ctx) => readSussex(ctx)],
   [NJ_DEMOCRATIC_COUNTY_CHAIRS.key, readNjDemocraticCountyChairs],
   [NJ_DEMOCRATIC_STATE_COMMITTEE.key, readNjDemocraticStateCommittee],
   [NJ_REPUBLICAN_COUNTY_CHAIRS.key, readNjRepublicanCountyChairs],

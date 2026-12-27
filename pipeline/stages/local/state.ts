@@ -510,6 +510,7 @@ export const DirectoryHolderSchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
+  first_seen_on: IsoDateSchema.optional(),
   saved_at: IsoInstantSchema.optional(),
   as_of: z.iso.date().optional(),
 });

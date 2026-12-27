@@ -25,7 +25,7 @@ export type IaResultsContestRule = {
 /** Optional trailing party marker in Clarity primary exports (` - Democratic`, ` - Democratic Party`, ` (REP)`). */
 const PARTY_TAIL = String.raw`(?: (?:- )?(?:(?:democratic|republican|libertarian)(?: party)?|dem|rep|lib)| \((?:dem|rep|lib|democratic|republican|libertarian)\))?`;
 /** Optional vacancy marker on single-seat county or legislative contests (`To Fill a Vacancy`). */
-const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a )?vacancy)?`;
+const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a |the )?vacancy)?`;
 /** Separator between an office title and a district/ward label (` `, `, `, ` - `). */
 const SEP = String.raw`(?:, | - | )`;
 
@@ -330,10 +330,22 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'county-hospital-trustees',
     test: rx(
-      `(?:(?<county>(?!county\\b).+?) )?county (?:public )?hospital trustees?${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?:(?:(?<county>(?!county\\b).+?) )?county (?:(?:public )?hospital|health center) (?:board of )?tru(?:e)?stees?|(?<broadlawns>broadlawns)(?: (?:medical center|hospital))? trustees?|(?<sunnycrest>sunnycrest manor)(?: hospital)? trustees?)${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const county = iaCounty(group(m, 'county'), row, parse);
+      let countyName = group(m, 'county');
+      if (group(m, 'broadlawns') !== '') {
+        if (row.jurisdiction_text !== null && countyBase(row.jurisdiction_text) !== 'polk') {
+          return null;
+        }
+        countyName = 'polk';
+      } else if (group(m, 'sunnycrest') !== '') {
+        if (row.jurisdiction_text !== null && countyBase(row.jurisdiction_text) !== 'dubuque') {
+          return null;
+        }
+        countyName = 'dubuque';
+      }
+      const county = iaCounty(countyName, row, parse);
       if (county === null) return null;
       const expectedTitle = `${normaliseOfficeText(county.name)} hospital trustees`;
       return pickOne(

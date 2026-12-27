@@ -107,6 +107,10 @@ import {
   readPaPccdConstables,
 } from '../../../sources/state-local-rosters/pa-pccd-constables.ts';
 import {
+  PA_ERIE_COURT_CONSTABLES,
+  readPaErieCourtConstables,
+} from '../../../sources/state-local-rosters/pa-constables-2021.ts';
+import {
   PA_APPELLATE_JUDGES,
   readPaAppellateJudges,
 } from '../../../sources/state-local-rosters/pa-appellate-judges.ts';
@@ -218,6 +222,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
   [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
   [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
+  [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
   [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
 ];

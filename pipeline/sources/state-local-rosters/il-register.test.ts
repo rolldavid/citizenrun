@@ -254,5 +254,43 @@ describe('Illinois elected official registers', () => {
       (await readIllinoisRegister(ctx, { ...rockIsland, url: 'https://example.org/' })).kind,
     ).toBe('not_found');
     expect(calls).toEqual([rockIsland.url]);
+
+    // Serving a valid 49-page register PDF one byte longer (changed sha256) passes with identical rows.
+    const validPages = Array.from({ length: 49 }, (_, idx) =>
+      idx === 0 ? [...frame, ...panel(), ...panel(true)] : [...frame],
+    );
+    const runWith = async (payload: Buffer) => {
+      const b = createMemoryBucket();
+      const f: Fetcher = {
+        ...fakeFetcher(b, {}),
+        async stream(req, consume) {
+          const done = await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: done === 'abort',
+          };
+        },
+      };
+      const c = fixtureContext({ bucket: b, fetcher: f, now: new Date(today + 'T09:00:00.000Z') });
+      return readIllinoisRegister(c, rockIsland, () => Promise.resolve(validPages));
+    };
+    const base = await runWith(Buffer.from('%PDF-il-reg'));
+    const longer = await runWith(Buffer.from('%PDF-il-reg\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(10);
+      expect(longer.rows).toEqual(base.rows);
+    }
   });
 });

@@ -169,12 +169,35 @@ describe('South Dakota Blue Book', () => {
     );
     const ctx = {
       today: day,
+      log: { info: () => undefined, warn: () => undefined },
       fetcher: {
         fetch: () => Promise.resolve({ kind: 'ok', finalUrl: SD_MANUAL.url, cacheKey: 'fixture' }),
       },
       bucket: { getBytes: () => Promise.resolve(new Uint8Array([1])) },
     } as unknown as RunContext;
     expect((await readSouthDakotaManual(ctx)).kind).toBe('format');
+    // Serving a valid PDF one byte longer (changed sha256) passes when form and counts hold.
+    const run = (bytes: Uint8Array) =>
+      readSouthDakotaManual(
+        {
+          today: day,
+          log: { info: () => undefined, warn: () => undefined },
+          fetcher: {
+            fetch: () =>
+              Promise.resolve({ kind: 'ok', finalUrl: SD_MANUAL.url, cacheKey: 'fixture' }),
+          },
+          bucket: { getBytes: () => Promise.resolve(bytes) },
+        } as unknown as RunContext,
+        () => Promise.resolve(pages()),
+      );
+    const base = await run(new TextEncoder().encode('%PDF-1.7-sd'));
+    const longer = await run(new TextEncoder().encode('%PDF-1.7-sd\n'));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(66);
+      expect(longer.rows).toEqual(base.rows);
+    }
   });
 });
 

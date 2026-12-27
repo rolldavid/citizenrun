@@ -711,11 +711,13 @@ describe('Oklahoma statute pass, statewide', () => {
     // The Governor's term start of art. VI, sec. 4(A) is the wave's, unchanged.
     const governor = mergedEntry('governor').term_start?.value;
     expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-11');
-    // A legislator's term runs from the fifteenth day after the general election (14 O.S. secs.
-    // 80.35.14 and 145), a day no month-and-weekday rule names in every year (18 November 2026,
-    // 22 November 2028), so the chambers carry none. The retirement boards' members serve
-    // three-year terms whose election dates each board sets, so no start is written.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Oklahoma legislators' terms run from the fifteenth day after the general election
+    // (18 November 2026). The retirement boards' members remain unset.
+    const day15 = { kind: 'days_after_election', days: 15, nth_weekday: null };
+    expect(merged.template.template.legislature.map((c) => c.term_start?.value)).toEqual([
+      day15,
+      day15,
+    ]);
     for (const key of TRUSTEE_KEYS) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }

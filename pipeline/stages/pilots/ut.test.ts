@@ -214,7 +214,7 @@ describe('Utah, the merged template', () => {
       ['state-house', 'ut_legislature', 'ut_qpp', 2, [['A', 2, 2022]]],
     ]);
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 12],
+      ['county', 'county', 56],
       ['municipality', 'city', 6],
       ['school-district', 'school_district', 1],
     ]);
@@ -298,25 +298,37 @@ describe('Utah, the merged template', () => {
         ] as Row[]
       ).sort(byTitle),
     );
-    // Salt Lake County: the executive-council form (17-62-203), its council sized by its optional
-    // plan (the placeholder entry), and the district attorney of a county of the first class.
+    // Salt Lake County: the executive-council form (17-62-203), nine council seats (At-Large A-C
+    // and Districts 1-6), and the district attorney of a county of the first class.
     expect(rows(r, SALT_LAKE_COUNTY)).toEqual(
       (
         [
           ...officers('Salt Lake'),
+          ['Salt Lake County Council, At-Large A', 'county-commission', 1, false],
+          ['Salt Lake County Council, At-Large B', 'county-commission', 1, false],
+          ['Salt Lake County Council, At-Large C', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 1', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 2', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 3', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 4', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 5', 'county-commission', 1, false],
+          ['Salt Lake County Council, District 6', 'county-commission', 1, false],
           ['Salt Lake County District Attorney', 'district-attorney', 1, false],
           ['Salt Lake County Executive', 'county-executive', 1, false],
-          ['Salt Lake County Legislative Body', 'county-commission', 1, true],
         ] as Row[]
       ).sort(byTitle),
     );
-    // Morgan County: its own body, no executive.
+    // Morgan County: five commission seats (At-Large A/B and Districts 1-3), no executive.
     expect(rows(r, MORGAN_COUNTY)).toEqual(
       (
         [
           ...officers('Morgan'),
           ['Morgan County Attorney', 'district-attorney', 1, false],
-          ['Morgan County Legislative Body', 'county-commission', 1, true],
+          ['Morgan County Commission, At-Large A', 'county-commission', 1, false],
+          ['Morgan County Commission, At-Large B', 'county-commission', 1, false],
+          ['Morgan County Commission, District 1', 'county-commission', 1, false],
+          ['Morgan County Commission, District 2', 'county-commission', 1, false],
+          ['Morgan County Commission, District 3', 'county-commission', 1, false],
         ] as Row[]
       ).sort(byTitle),
     );
@@ -472,10 +484,11 @@ describe('Utah, the merged template', () => {
         elected(COUNTY_PARTIES, '2028-06-27', '2028-11-07'),
       );
     }
-    for (const title of ['Piute County Commission', 'Salt Lake County Executive']) {
-      const key = title.startsWith('Piute') ? PIUTE_COUNTY : SALT_LAKE_COUNTY;
-      expect(datesOf(counties, key, title), title).toEqual([]);
-    }
+    expect(datesOf(counties, PIUTE_COUNTY, 'Piute County Commission')).toEqual([
+      ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
+      ...elected(COUNTY_PARTIES, '2028-06-27', '2028-11-07'),
+    ]);
+    expect(datesOf(counties, SALT_LAKE_COUNTY, 'Salt Lake County Executive')).toEqual([]);
     // 2026 general: unaffiliated by 15 June, Utah's Juneteenth, so 16 June (20A-1-104(4)).
     expect(
       tracksByElection(counties, PIUTE_COUNTY, 'Piute County Sheriff').find(

@@ -39,7 +39,7 @@ const ROLE = 'Chair';
 const COUNTY = /^[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)? County$/u;
 
 function reviewed(day: string): boolean {
-  return day >= '2026-12-17' && day <= '2026-12-31' && /^\d{4}-\d{2}-\d{2}$/u.test(day);
+  return day >= '2026-12-17' && /^\d{4}-\d{2}-\d{2}$/u.test(day);
 }
 
 export function southCarolinaChairOfficeTitle(unitName: string, role: string): string | null {

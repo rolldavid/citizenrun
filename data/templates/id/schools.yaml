@@ -226,6 +226,20 @@ government_types:
           quote: 'Thereafter, the successors of persons so elected shall be elected for terms of four (4) years.'
           citation: 'Idaho Code § 33-2106(1)(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+          quote: 'The expiration of any term shall be at the regular meeting of the trustees next following the election for the successor terms.'
+          citation: 'Idaho Code 33-2106(1)(d)'
         schedule: 'id_school_college'
         track_set: 'id_school_trustee'
         partisan:

@@ -1,6 +1,7 @@
 import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import {
   comments,
+  earlyMedia,
   postMedia,
   posts,
   recordSystemAdminAction,
@@ -9,7 +10,7 @@ import {
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import type { JobPayload, SuspendedReason } from '@citizenrun/shared';
-import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
@@ -530,6 +531,17 @@ export function createReconcileStore(deps: {
           }
         }
         return true;
+      });
+    },
+
+    leaveEarlyMedia(apply: boolean): Promise<number> {
+      return inTransaction(apply, async (tx) => {
+        const left = await tx
+          .update(earlyMedia)
+          .set({ status: 'left' })
+          .where(ne(earlyMedia.status, 'left'))
+          .returning({ uploadId: earlyMedia.uploadId });
+        return left.length;
       });
     },
   };

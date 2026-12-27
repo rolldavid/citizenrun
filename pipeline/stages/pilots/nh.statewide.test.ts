@@ -620,11 +620,11 @@ describe('New Hampshire statute pass, statewide', () => {
     expect(govStart?.value).toEqual({
       kind: 'on_or_after',
       month: 1,
-      from_day: 2,
-      weekday: 'wed',
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     });
-    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-06');
+    expect(govStart === null ? null : termStartDate(govStart.value, 2026)).toBe('2027-01-07');
     expect(mergedEntry('governor').roster_url).toBe('https://www.governor.nh.gov/');
   });
 });

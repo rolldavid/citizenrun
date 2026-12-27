@@ -53,7 +53,6 @@ import {
   labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
-  readStopped,
   readSummariesStopped,
   summariesCapOf,
   writeLedgerObject,
@@ -61,6 +60,7 @@ import {
   writeStopped,
   writeSummariesStopped,
 } from '../extract/ledger.ts';
+import { PipelinePoolContext } from '../extract/pool-state.ts';
 import type { ParsedArgs } from '../lib/args.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -576,7 +576,10 @@ export async function runSummaryMeasure(
     throw new RangeError('--per-tier takes 1 to 40');
   }
   if (!bucket.dryRun) {
-    if (ctx.env.ANTHROPIC_API_KEY === null || deps.ai === null) {
+    if (
+      (ctx.env.ANTHROPIC_API_KEY === null && (ctx.env.ANTHROPIC_API_KEY_2 ?? null) === null) ||
+      deps.ai === null
+    ) {
       log.warn('ai.skipped', { command: 'summary-measure', reason: 'no_key' });
       return { exitCode: 0, lines: ['summary-measure: skipped, no key'] };
     }
@@ -610,16 +613,27 @@ export async function runSummaryMeasure(
   if (ai === null || summariesCap === null) return { exitCode: 0, lines };
 
   const month = ledgerMonth(ctx.now);
-  const pipelineStopped = await readStopped(bucket, month);
+  const runId = `summary-measure-${ctx.runId}`.slice(0, 48);
+  const objects = await readLedgerObjects(bucket, month);
+  const capMicroUsd = shareMicroUsd(budgetUsd);
+  const poolCtx = await PipelinePoolContext.open({
+    ctx,
+    ai,
+    month,
+    totalCapMicroUsd: capMicroUsd,
+    ledgerObjects: objects,
+    workflow: 'summary-measure',
+    runIdPrefix: runId,
+  });
+  const pipelineStopped = await poolCtx.checkStoppedOnStart();
   const summariesStopped = await readSummariesStopped(bucket, month);
   if (pipelineStopped !== null || summariesStopped !== null) {
     log.info('summary_measure.stopped', {
-      reason: pipelineStopped?.reason ?? summariesStopped?.reason ?? null,
+      reason: pipelineStopped ?? summariesStopped?.reason ?? null,
     });
     return { exitCode: 0, lines: [...lines, 'summary-measure: stopped for the month'] };
   }
 
-  const runId = `summary-measure-${ctx.runId}`.slice(0, 48);
   const hashes: PairHashes = {
     created_at: ctx.now.toISOString(),
     pairs: Object.fromEntries(
@@ -629,12 +643,11 @@ export async function runSummaryMeasure(
   const previous = await previousHashes(bucket, runId);
   const change = changeShares(hashes.pairs, previous?.pairs ?? null);
 
-  const objects = await readLedgerObjects(bucket, month);
   const session = new LedgerSession({
     runId,
     workflow: 'summary-measure',
     now: ctx.now,
-    capMicroUsd: shareMicroUsd(budgetUsd),
+    capMicroUsd,
     state: monthState(objects),
     labelsCapMicroUsd: labelsCapOf(ctx.env),
     labelsState: monthState(objects, 'labels'),
@@ -692,45 +705,90 @@ export async function runSummaryMeasure(
   await bucket.putJson(summaryReportKey(runId, 'hashes.json'), hashes, PairHashesSchema);
   let exitCode: 0 | 1 = 0;
   if (batchItems.length > 0) {
-    // D-284: the plan exists before the batch does.
-    await bucket.putJson(summaryReportKey(runId, 'plan.json'), plan, MeasurePlanSchema);
-    try {
-      const { batchId } = await ai.createBatch(batchItems);
-      session.assignBatch(
-        planItems.map((item) => item.reservation_id),
-        batchId,
-      );
-      await bucket.putJson(
-        summaryReportKey(runId, 'plan.json'),
-        { ...plan, batch_id: batchId },
-        MeasurePlanSchema,
-      );
-      lines.push(
-        `summary-measure run ${runId}: ${String(batchItems.length)} requests in one batch`,
-      );
-    } catch (error) {
-      session.drop(planItems.map((item) => item.reservation_id));
-      if (error instanceof UsageLimitError) {
-        await writeStopped(bucket, month, 'workspace_limit', ctx.now);
-        log.warn('summary_measure.workspace_limit', { scope: error.scope });
-      } else if (error instanceof ProviderError) {
+    if (poolCtx.isTwoKeyMode) {
+      const result = await poolCtx.submitBatch({
+        items: batchItems,
+        entries: planItems.map((item) => ({
+          customId: item.custom_id,
+          microUsd: item.reserved_micro_usd,
+          line: 'summaries',
+        })),
+        writePending: () =>
+          bucket.putJson(summaryReportKey(runId, 'plan.json'), plan, MeasurePlanSchema),
+        deletePending: () => Promise.resolve(),
+      });
+      if (result.ok) {
+        const committedItems = planItems.map((item, idx) => ({
+          ...item,
+          reservation_id: result.committedReservationIds[idx] ?? item.reservation_id,
+        }));
+        await bucket.putJson(
+          summaryReportKey(runId, 'plan.json'),
+          { ...plan, batch_id: result.batchId, items: committedItems },
+          MeasurePlanSchema,
+        );
+        lines.push(
+          `summary-measure run ${runId}: ${String(batchItems.length)} requests in one batch`,
+        );
+      } else if (result.kind === 'exhausted') {
+        if (result.reason === 'workspace_limit') {
+          log.warn('summary_measure.workspace_limit', { scope: 'all_keys' });
+        }
+        refusal = null;
+      } else {
         log.error('summary_measure.batch_failed', {
-          status: error.status,
-          errorType: error.errorType,
+          status: result.error.status,
+          errorType: result.error.errorType,
+          key: result.key,
         });
         exitCode = 1;
-      } else {
-        throw error;
+        refusal = null;
       }
-      refusal = null;
+    } else {
+      // D-284: the plan exists before the batch does.
+      await bucket.putJson(summaryReportKey(runId, 'plan.json'), plan, MeasurePlanSchema);
+      try {
+        const { batchId } = await ai.createBatch(batchItems);
+        session.assignBatch(
+          planItems.map((item) => item.reservation_id),
+          batchId,
+        );
+        await bucket.putJson(
+          summaryReportKey(runId, 'plan.json'),
+          { ...plan, batch_id: batchId },
+          MeasurePlanSchema,
+        );
+        lines.push(
+          `summary-measure run ${runId}: ${String(batchItems.length)} requests in one batch`,
+        );
+      } catch (error) {
+        session.drop(planItems.map((item) => item.reservation_id));
+        if (error instanceof UsageLimitError) {
+          await writeStopped(bucket, month, 'workspace_limit', ctx.now);
+          log.warn('summary_measure.workspace_limit', { scope: error.scope });
+        } else if (error instanceof ProviderError) {
+          log.error('summary_measure.batch_failed', {
+            status: error.status,
+            errorType: error.errorType,
+          });
+          exitCode = 1;
+        } else {
+          throw error;
+        }
+        refusal = null;
+      }
     }
   }
   if (refusal === 'summaries_exhausted') {
     await writeSummariesStopped(bucket, month, ctx.now);
   } else if (refusal === 'share_exhausted') {
-    await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    if (poolCtx.isTwoKeyMode) {
+      await poolCtx.recordStoppedIfNoRoom('share_exhausted');
+    } else {
+      await writeStopped(bucket, month, 'share_exhausted', ctx.now);
+    }
   }
-  const object = session.toObject();
+  const object = poolCtx.isTwoKeyMode ? null : session.toObject();
   if (object !== null) await writeLedgerObject(bucket, month, object);
   await writeMonthTotal(
     bucket,
@@ -787,7 +845,10 @@ export async function runSummaryMeasureReport(
   },
 ): Promise<MeasureResult> {
   const { bucket, log } = ctx;
-  if (ctx.env.ANTHROPIC_API_KEY === null || deps.ai === null) {
+  if (
+    (ctx.env.ANTHROPIC_API_KEY === null && (ctx.env.ANTHROPIC_API_KEY_2 ?? null) === null) ||
+    deps.ai === null
+  ) {
     log.warn('ai.skipped', { command: 'summary-measure', reason: 'no_key' });
     return { exitCode: 0, lines: ['summary-measure report: pending (no key); nothing changed'] };
   }
@@ -1176,7 +1237,9 @@ export function summaryMeasureCommand(deps: {
               runId: parsed.runId,
               repoRoot: deps.repoRoot ?? repoRoot(),
               bannedTerms:
-                ctx.env.ANTHROPIC_API_KEY === null ? [] : summaryBannedTerms(await loadParties()),
+                ctx.env.ANTHROPIC_API_KEY === null && (ctx.env.ANTHROPIC_API_KEY_2 ?? null) === null
+                  ? []
+                  : summaryBannedTerms(await loadParties()),
             });
       for (const line of result.lines) print(line);
       return result.exitCode;

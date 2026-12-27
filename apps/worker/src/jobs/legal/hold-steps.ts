@@ -5,8 +5,9 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  AUTOMATIC_ADMIN_ID,
+  applyRepostCounter,
   authIdentities,
+  AUTOMATIC_ADMIN_ID,
   comments,
   legalHolds,
   plainIdentity,
@@ -15,6 +16,7 @@ import {
   readMessageForLegalHold,
   recordSystemAdminAction,
   removeMessage,
+  slidesOf,
   uploads,
   users,
 } from '@citizenrun/db';
@@ -26,8 +28,6 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { headObject, listKeys, putObject } from '../../lib/bucket-ops.ts';
 import { deleteMediaObjects } from '../../lib/media-delete.ts';
-import { applyRepostCounter } from '../../lib/media/decide-post.ts';
-import { slidesOf } from '../../lib/media/post-words.ts';
 import { downloadToFile } from '../../lib/media/video-io.ts';
 import type { Bucket } from '../../lib/storage.ts';
 import { emitMessageRemoved } from './message-frames.ts';

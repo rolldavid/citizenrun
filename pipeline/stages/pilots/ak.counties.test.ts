@@ -562,22 +562,26 @@ describe('Alaska statute pass, county', () => {
   });
 
   it('terms start as the law says', () => {
-    // AS 29.20.150(c) and 29.20.230(a) begin a member's and a borough mayor's term "on the first
-    // Monday following certification of the election", a day each canvass fixes and no rule of
-    // month and weekday states, and Anchorage's mayor takes office "on or around July 1" (AMC
-    // 3.20.030A, as the 2027 declaration form puts it): no entry of this family has a term start.
+    // AS 29.20.150(c) and 29.20.230(a) begin a member's and a borough mayor's term on the first
+    // Monday following certification of the election (expressed as a 7-to-45-day post-election
+    // window); the generic borough-assembly fallback entry remains unset here.
+    const akWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 7 },
+      not_after: { kind: 'days_after_election', days: 45 },
+    };
     for (const key of [
       'matanuska-susitna-borough-assembly',
       'matanuska-susitna-borough-mayor',
       'fairbanks-north-star-borough-assembly',
       'borough-mayor',
-      'borough-assembly',
       'anchorage-assembly',
       'anchorage-mayor',
       'juneau-assembly',
       'juneau-mayor',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(akWindow);
     }
+    expect(mergedEntry('borough-assembly').term_start).toBeNull();
   });
 });
