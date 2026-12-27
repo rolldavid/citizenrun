@@ -19,6 +19,7 @@ import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
 
 import * as mapLoader from '../components/explore-map-loader';
+import { sheetHeight } from '../components/explore-map-pane';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { resetWideMap } from '../components/wide-map-session';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
@@ -369,13 +370,30 @@ afterEach(() => {
 });
 
 describe('ExploreScreenView', () => {
-  it('announces a cleared selection without announcing an initial selection', () => {
+  it('announces the chosen place with its number, and a cleared selection', () => {
     draw(fixtures.exploreMapOpenedOnOffice);
-    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('');
+    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('Fixture County, 6 offices');
     draw(fixtures.exploreMapClearedFromOffice);
     const region = screen.getByTestId('explore.map-cleared');
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('Showing the whole map.');
+  });
+
+  it('says a place once its number is known, and its name alone where it cannot be', () => {
+    const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    const said = (change: Partial<typeof sheet>): string => {
+      const vm = withMap(ready, { sheet: { ...sheet, ...change } });
+      draw(vm);
+      return screen.getByTestId('explore.map-cleared').textContent;
+    };
+    const { offices } = sheet;
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: null })).toBe('');
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: 7281 })).toBe(
+      'Fixture County, 7,281 offices',
+    );
+    expect(said({ errorCode: 'internal', listCount: 7281 })).toBe('Fixture County');
   });
 
   it('has a fixture for every state', () => {
@@ -698,6 +716,16 @@ describe('ExploreScreenView', () => {
     expect(mapAt(COMPACT[0])).toBeTruthy();
   });
 
+  it('lets the sheet of a place rise so far that the map keeps its share of the window', () => {
+    // A phone of 740: 45 of 100 stay the map's, under the level bar.
+    expect(740 - 158 - 62 - sheetHeight(740 - 158, 740)).toBe(0.45 * 740);
+    // A high window: half of the box, and a very low one: enough for the place's name.
+    expect(sheetHeight(1000, 1100)).toBe(443);
+    expect(sheetHeight(700, 700)).toBe(323);
+    expect(sheetHeight(2000, 1100)).toBe(1000);
+    expect(sheetHeight(260, 430)).toBe(78);
+  });
+
   it('puts the offices of the selected place in the results column on a desktop', () => {
     const onClose = vi.fn<() => void>();
     const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
@@ -717,6 +745,33 @@ describe('ExploreScreenView', () => {
     expect(wholeMap).toBe(screen.getByTestId('explore.map-sheet-close'));
     fireEvent.click(wholeMap);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says once that a place has no office, with no count of none and nothing to confirm', () => {
+    draw(fixtures.exploreMapSheetEmpty, EXPANDED);
+    const { textContent } = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+    expect(textContent).toContain('No offices here match your filters.');
+    expect(textContent).not.toContain('0 offices');
+    expect(textContent).not.toContain('Confirm with your election office.');
+  });
+
+  it('gives the map a phone’s whole screen, with the controls on it', () => {
+    draw(fixtures.exploreMap);
+    // The heading is there to be read out, and takes no room.
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.closest('[style*="width: 1px"]')).not.toBeNull();
+    const map = screen.getByTestId(EXPLORE_TEST_IDS.mapStatus);
+    const chips = screen.getByTestId('explore.mode-map');
+    expect(chips.getAttribute('aria-label')).toBe('Map');
+    let floating: HTMLElement | null = chips;
+    while (floating !== null && floating.style.position !== 'absolute') {
+      floating = floating.parentElement;
+    }
+    expect(floating?.contains(map)).toBe(false);
+    // A chosen place needs the room more than the issues do.
+    draw(fixtures.exploreMapSelected);
+    expect(screen.queryByTestId('explore.mode-map')).toBeNull();
+    expect(screen.getByTestId('explore.level')).toBeTruthy();
   });
 
   it('asks for a closer look where the area holds too many offices', () => {
@@ -1589,7 +1644,7 @@ describe('ExploreScreenView', () => {
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
       expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
-      expect(panel.style.width).toBe('360px');
+      expect(panel.parentElement?.style.width).toBe('360px');
       expect(panel.style.boxShadow).not.toBe('');
 
       escape();

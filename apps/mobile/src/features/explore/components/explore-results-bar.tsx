@@ -2,8 +2,10 @@ import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
+import { Icon } from '@/ui/components/icon';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Text } from '@/ui/components/text';
+import type { TextTone } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
 import type { ExploreReadyData } from '../view-models/explore.types';
@@ -53,33 +55,52 @@ export function ExploreResultsHeading({
   );
 }
 
+/**
+ * A phone's switch between the grid and the map; nothing where this device cannot draw the map.
+ * `short` draws the icons alone: their words are then the names a screen reader says.
+ */
+export function ExploreModeSwitch({
+  data,
+  short = false,
+}: {
+  data: ExploreReadyData;
+  short?: boolean;
+}): JSX.Element | null {
+  const { t } = useExploreT();
+  if (data.map.status === 'unsupported') return null;
+  const pick = (mode: string): void => {
+    if (mode === 'grid' || mode === 'map') data.onModeChange(mode);
+  };
+  const face = (icon: 'grid' | 'map') =>
+    short
+      ? { glyph: (tone: TextTone) => <Icon name={icon} size="medium" tone={tone} /> }
+      : { icon };
+  return (
+    <SegmentedControl
+      label={t('explore:mode.label')}
+      value={data.mode}
+      options={[
+        { value: 'grid', label: t('explore:mode.grid'), ...face('grid') },
+        { value: 'map', label: t('explore:mode.map'), ...face('map') },
+      ]}
+      onChange={pick}
+      testID={EXPLORE_TEST_IDS.mode}
+    />
+  );
+}
+
 /** The line above the grid: the heading, and on a phone the switch between the grid and the map. */
 export function ExploreResultsBar({
   data,
   headingRef,
   switches = false,
 }: ExploreResultsBarProps): JSX.Element {
-  const { t } = useExploreT();
-  const pick = (mode: string): void => {
-    if (mode === 'grid' || mode === 'map') data.onModeChange(mode);
-  };
   return (
     <View style={switches ? BAR_WITH_SWITCH : BAR}>
       <View style={SENTENCE}>
         <ExploreResultsHeading data={data} headingRef={headingRef} />
       </View>
-      {!switches || data.map.status === 'unsupported' ? null : (
-        <SegmentedControl
-          label={t('explore:mode.label')}
-          value={data.mode}
-          options={[
-            { value: 'grid', label: t('explore:mode.grid'), icon: 'grid' },
-            { value: 'map', label: t('explore:mode.map'), icon: 'map' },
-          ]}
-          onChange={pick}
-          testID={EXPLORE_TEST_IDS.mode}
-        />
-      )}
+      {switches ? <ExploreModeSwitch data={data} /> : null}
     </View>
   );
 }

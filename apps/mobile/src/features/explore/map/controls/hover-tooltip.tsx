@@ -15,8 +15,10 @@ import type { HoverTarget } from '../use-map-controller';
 
 export type HoverTooltipProps = {
   target: HoverTarget;
-  /** The pointer, from the map's top-left corner. */
+  /** The pointer, or the middle of the number under it, from the map's top-left corner. */
   point: ScreenPoint;
+  /** How far the tooltip keeps from the point: the radius of the number it is about. */
+  clear: number;
   /** The map's width, so the bubble opens toward the middle of it. */
   mapWidth: number;
   /** The map's height, so the bubble stands over a pointer near the map's foot. */
@@ -35,6 +37,7 @@ const BUBBLE: ViewStyle = {
 export function HoverTooltip({
   target,
   point,
+  clear,
   mapWidth,
   mapHeight,
 }: HoverTooltipProps): JSX.Element | null {
@@ -76,14 +79,11 @@ export function HoverTooltip({
   })();
   if (text === null) return null;
 
+  const away = clear + space.x2;
   const side: ViewStyle =
-    point.x > mapWidth / 2
-      ? { right: mapWidth - point.x + space.x2 }
-      : { left: point.x + space.x2 };
+    point.x > mapWidth / 2 ? { right: mapWidth - point.x + away } : { left: point.x + away };
   const rise: ViewStyle =
-    point.y > mapHeight / 2
-      ? { bottom: mapHeight - point.y + space.x2 }
-      : { top: point.y + space.x2 };
+    point.y > mapHeight / 2 ? { bottom: mapHeight - point.y + away } : { top: point.y + away };
 
   return (
     <View

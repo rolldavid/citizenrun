@@ -9,6 +9,7 @@ import {
 import type { TileWorld } from '@citizenrun/db/testing';
 import { OfficeListPageSchema, tileOf } from '@citizenrun/shared';
 import type { LngLat, TileXY } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EMPTY_TILE_STATUS } from '../../services/tiles/send-tile.ts';
 import { tileServerFor } from '../../services/tiles/serve-tile.ts';
@@ -24,13 +25,13 @@ import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth } from '../../testing/request.ts';
 import { TILE_ROUTE_PATHS } from './index.ts';
 
-// E-TILE-01 on the tile world (TEST-tiles: office tile properties, clusters, empty tiles, the
+// E-TILE-01 on the tile world (TEST-tiles: office tile properties, numbers, empty tiles, the
 // same bytes for everyone, and no coordinate in a log line).
 
 const VERSION = 't0abcdef0001';
 const CITY_DAY = 20882;
 const COUNTY_DAY = 20909;
-const CLUSTER_ID_FLOOR = 2 ** 50;
+const NUMBER_ID_FLOOR = 2 ** 50;
 const OCEAN: LngLat = [-40.0, 30.0];
 const CONTENT_TYPE = 'application/vnd.mapbox-vector-tile';
 const IMMUTABLE = 'public, max-age=31536000, s-maxage=31536000, immutable';
@@ -44,6 +45,11 @@ beforeEach(async () => {
   await resetStorage();
   testApp = await createTestApp();
   world = await insertTileWorld(testApp.deps.db);
+  // The county and the city under the keys the loaders give them, so that each has its number.
+  await testApp.deps.db.execute(
+    sql`update districts set source_key = case id when ${world.districts.county.id}::uuid then 'tiger:county:99001' else 'tiger:place:9900001' end
+        where id in (${world.districts.county.id}::uuid, ${world.districts.city.id}::uuid)`,
+  );
   await insertTileVersion(testApp.deps.db, {
     version: VERSION,
     status: 'current',
@@ -90,11 +96,8 @@ function children(parent: TileXY): TileXY[] {
   ];
 }
 
-function countSum(features: readonly DecodedFeature[]): number {
-  return features.reduce((total, feature) => {
-    const count = feature.properties['count'];
-    return total + (typeof count === 'number' ? count : 0);
-  }, 0);
+function isCity(feature: DecodedFeature): boolean {
+  return feature.properties['district_id'] === world.districts.city.id;
 }
 
 async function bearerFor(app: TestApp): Promise<TestAuth> {
@@ -189,28 +192,36 @@ describe('GET /tiles/:version/offices/:z/:x/:y.mvt', () => {
     });
   });
 
-  it('clusters below zoom 13', async () => {
+  it('numbers below zoom 13', async () => {
     const parent = tileOf(world.labelPoints.county, 8);
-    const clusters = await officeFeatures(pathOf(parent));
-    expect(clusters.length).toBeGreaterThan(0);
-    for (const feature of clusters) {
+    const numbers = await officeFeatures(pathOf(parent));
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const feature of numbers) {
       expect(feature.properties['cluster']).toBe(true);
       expect(typeof feature.properties['count']).toBe('number');
       expect(typeof feature.properties['places']).toBe('number');
       expect(typeof feature.properties['expand_zoom']).toBe('number');
-      expect(feature.id ?? 0).toBeGreaterThanOrEqual(CLUSTER_ID_FLOOR);
+      expect(feature.id ?? 0).toBeGreaterThanOrEqual(NUMBER_ID_FLOOR);
       expect(feature.type).toBe(1);
     }
-    let childTotal = 0;
+    const city = numbers.filter(isCity);
+    expect(city).toHaveLength(1);
+    expect(city[0]?.properties).toMatchObject({
+      district_id: world.districts.city.id,
+      name: 'Fixture City District',
+      level: 'local',
+      kind: 'city',
+      count: 1,
+      places: 1,
+    });
+    // One zoom closer it is in one tile, with the same number under an id of its own.
+    const closer: DecodedFeature[] = [];
     for (const child of children(parent)) {
-      const features = await officeFeatures(pathOf(child));
-      for (const feature of features) {
-        expect(feature.properties['cluster']).toBe(true);
-      }
-      childTotal += countSum(features);
+      closer.push(...(await officeFeatures(pathOf(child))).filter(isCity));
     }
-    expect(countSum(clusters)).toBeGreaterThan(0);
-    expect(childTotal).toBe(countSum(clusters));
+    expect(closer).toHaveLength(1);
+    expect(closer[0]?.properties).toEqual(city[0]?.properties);
+    expect(closer[0]?.id).not.toBe(city[0]?.id);
   });
 
   it("a special district counts at the county's place", async () => {
