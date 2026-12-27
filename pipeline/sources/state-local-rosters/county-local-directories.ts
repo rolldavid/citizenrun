@@ -42,6 +42,7 @@ import {
   isHeldByIlMunicipalTurnover,
   readIlCountyBook,
 } from './il-county-books.ts';
+import { readMiWiCountyBook } from './mi-wi-county-books.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import {
   directoryRow,
@@ -267,6 +268,25 @@ export const SOURCE_IDS = [
   'mn-grant-townships-directory',
   'mn-todd-townships-directory',
   'mn-stearns-townships-directory',
+  'wi-price-local-directory',
+  'wi-trempealeau-local-directory',
+  'wi-eau-claire-local-directory',
+  'wi-iowa-local-directory',
+  'wi-oconto-local-directory',
+  'wi-adams-local-directory',
+  'wi-barron-local-directory',
+  'mi-antrim-local-directory',
+  'mi-chippewa-local-directory',
+  'mi-emmet-local-directory',
+  'mi-isabella-local-directory',
+  'mi-mackinac-local-directory',
+  'mi-luce-local-directory',
+  'mi-houghton-local-directory',
+  'mi-mecosta-local-directory',
+  'mi-presque-isle-local-directory',
+  'mi-muskegon-local-directory',
+  'mi-wayne-school-boards',
+  'mi-maresa-school-boards',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -4580,6 +4600,10 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'il_county_book') {
     return readIlCountyBook(ctx, entry);
+  }
+
+  if (entry.shape === 'mi_wi_county_book') {
+    return readMiWiCountyBook(ctx, entry);
   }
 
   let targetUrl = entry.edition_link.direct_url;

@@ -67899,3 +67899,383 @@
   notes: 'Bi-State Regional Commission Public Officials Directory PDF (April 2026) scoped strictly to Rock Island and Mercer counties in Illinois; excludes Henry County and Iowa and holds May 2027 expiring rows on 2027-05-01.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-price-local-directory
+  kind: crawl_host
+  name: 'Price County Directory (County Board, Cities, Villages, Towns, and School Boards)'
+  publisher: 'Price County Clerk'
+  url: https://pricecounty.wi.gov/DocumentCenter/View/891/Price-County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk public directory PDF; public record facts only (Wis. Stat. §§ 59.23, 60.30, 61.19, 62.09) with personal contact details dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Price County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55099'
+  hosts: [pricecounty.wi.gov]
+  fetch_class: adapter
+  notes: 'Price County 2026-2027 Directory PDF covering 13 county board districts, all 17 towns, 3 villages, 2 cities, and 6 school districts; holds pre-handover municipal rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-trempealeau-local-directory
+  kind: crawl_host
+  name: 'Trempealeau County Official Directory (County Board, Towns, Villages, Cities, and School Boards)'
+  publisher: 'Trempealeau County Clerk'
+  url: https://cms9files.revize.com/trempealeaucounty/Department/County%20Clerk/County%20Directory/2026%20Directory.pdf?t=202606261708210
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk public directory PDF; public record facts only (Wis. Stat. §§ 59.23, 60.30, 61.19, 62.09) with personal contact details dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Trempealeau County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55121'
+  hosts: [cms9files.revize.com]
+  fetch_class: adapter
+  notes: 'Trempealeau County 2026 Official Directory PDF covering 17 county board districts, all 15 towns, 5 villages, 6 cities, and 8 school districts; holds pre-handover municipal rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-eau-claire-local-directory
+  kind: crawl_host
+  name: 'Eau Claire County Municipal Directory (Towns, Villages, and Cities)'
+  publisher: 'Eau Claire County Clerk and Treasurer'
+  url: https://eauclairecounty.gov/government/municipalities.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk and treasurer public municipal directory pages and clerks PDF; public record facts only (Wis. Stat. §§ 60.30, 61.19, 62.09) with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Eau Claire County Clerk and Treasurer'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55035'
+  hosts: [eauclairecounty.gov]
+  fetch_class: adapter
+  notes: 'Eau Claire County municipal directory combining municipalities.php, municipal_treasurers_and_assessors.php, and the County Clerk municipal clerks PDF across all 13 towns, 3 villages, and 3 cities; holds pre-handover rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-iowa-local-directory
+  kind: crawl_host
+  name: 'Iowa County Directory (County Board, Towns, Villages, and Cities)'
+  publisher: 'Iowa County Clerk'
+  url: https://www.iowacountywi.gov/media/Departments/County%20Clerk/iowacountydirectory2026202705192026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk public directory PDF; public record facts only (Wis. Stat. §§ 59.23, 60.30, 61.19, 62.09) with personal contact details dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Iowa County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55049'
+  hosts: [www.iowacountywi.gov]
+  fetch_class: adapter
+  notes: 'Iowa County 2026-2027 Directory PDF covering 21 county board districts, 14 towns, 13 villages, and 2 cities with printed 25-27 and 26-28 terms; holds expiring 25-27 rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-oconto-local-directory
+  kind: crawl_host
+  name: 'Oconto County Official Directory (County Board, Villages, Cities, and School Boards)'
+  publisher: 'Oconto County Clerk'
+  url: https://www.ocontocountywi.gov/DocumentCenter/View/278/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk public directory PDF; public record facts only (Wis. Stat. §§ 59.23, 61.19, 62.09, 120.06) with personal contact details dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Oconto County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55083'
+  hosts: [www.ocontocountywi.gov]
+  fetch_class: adapter
+  notes: 'Oconto County 2026-2027 Official Directory PDF covering 31 county board districts, 3 villages, 3 cities, and 10 school boards (distinct from wi-55083-town-boards); holds pre-handover rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-adams-local-directory
+  kind: crawl_host
+  name: 'Adams County Public Directory (County Board, Towns, Village, and Cities)'
+  publisher: 'Adams County Clerk'
+  url: https://www.co.adams.wi.us/departments/county-clerk
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk public directory PDF discovered from the county clerk page; public record facts only (Wis. Stat. §§ 59.23, 60.30, 61.19, 62.09) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Adams County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55001'
+  hosts: [www.co.adams.wi.us, drive.google.com, drive.usercontent.google.com]
+  fetch_class: adapter
+  notes: 'Adams County 2026 Public Directory PDF covering 20 county board districts, all 17 towns, Village of Friendship, City of Adams, and City of Wisconsin Dells; drops appointed clerks/treasurers and holds pre-handover rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: wi-barron-local-directory
+  kind: crawl_host
+  name: 'Barron County Municipal Officers Directory'
+  publisher: 'Barron County Clerk'
+  url: https://www.co.barron.wi.us/municipal.cfm
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin county clerk municipal officers HTML directory; public record facts only (Wis. Stat. §§ 60.30, 61.19, 62.09) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Barron County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  county_geoid: '55005'
+  hosts: [www.co.barron.wi.us]
+  fetch_class: adapter
+  notes: 'Barron County Municipal Officers HTML directory covering all 25 towns, 6 villages, and 4 cities with Last, First names normalized; holds pre-handover rows on 2027-04-20.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-antrim-local-directory
+  kind: crawl_host
+  name: 'Antrim County Directory (Commissioners, Townships, Villages, and School Boards)'
+  publisher: 'Antrim County Clerk'
+  url: https://cms5.revize.com/revize/antrim/Antrim%20County%202026%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county clerk directory PDF; public record facts only (MCL §§ 41.70, 65.1, 168.341, 380.11a) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Antrim County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26009'
+  hosts: [cms5.revize.com]
+  fetch_class: adapter
+  notes: 'Antrim County 2026 Directory PDF covering County Commissioners, 15 townships, 5 villages, and 6 school boards with explicit printed term expirations.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-chippewa-local-directory
+  kind: crawl_host
+  name: 'Chippewa County Local Officials via Eastern Upper Peninsula Regional Directory'
+  publisher: 'Eastern Upper Peninsula Regional Planning and Development Commission'
+  url: https://www.eup-planning.org/wp-content/uploads/2026/02/2026-EUP-Directory_Final.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official regional planning commission public officials directory PDF; public record facts only (MCL §§ 41.70, 65.1, 168.341), strictly scoped to Chippewa County with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Eastern Upper Peninsula Regional Planning and Development Commission'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26033'
+  hosts: [www.eup-planning.org]
+  fetch_class: adapter
+  notes: 'Eastern Upper Peninsula 2026 Regional Directory PDF scoped to Chippewa County (16 townships, Village of DeTour, City of Sault Ste. Marie), excluding tribal councils and Luce/Mackinac counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-emmet-local-directory
+  kind: crawl_host
+  name: 'Emmet County Directory (Commissioners and Local Unit Officials)'
+  publisher: 'Emmet County Clerk'
+  url: https://www.emmetcounty.org/services/county_directory/index.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county HTML directory; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Emmet County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26047'
+  hosts: [www.emmetcounty.org]
+  fetch_class: adapter
+  notes: 'Emmet County HTML Directory covering 7 County Commissioners and local unit Clerks, Supervisors, and Treasurers while skipping Assessors, Land Division Officers, and appointed managers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-isabella-local-directory
+  kind: crawl_host
+  name: 'Isabella County Townships Directory'
+  publisher: 'Isabella County Equalization and Clerk'
+  url: https://www.isabellacounty.org/townships/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county townships HTML page; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Isabella County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26073'
+  hosts: [www.isabellacounty.org]
+  fetch_class: adapter
+  notes: 'Isabella County Townships HTML page covering all 16 townships (Supervisor, Clerk, Treasurer, Trustees) while skipping site menus, Assessors, and Zoning Administrators.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-mackinac-local-directory
+  kind: crawl_host
+  name: 'Mackinac County Townships Directory'
+  publisher: 'Mackinac County Clerk'
+  url: https://www.mackinaccounty.net/local-government/townships/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county townships HTML directory; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Mackinac County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26097'
+  hosts: [www.mackinaccounty.net]
+  fetch_class: adapter
+  notes: 'Mackinac County Townships HTML tables covering all 11 townships (Supervisor, Clerk, Treasurer, and 2 Trustees) while dropping Assessors, Building Inspectors, and Fire Chiefs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-luce-local-directory
+  kind: crawl_host
+  name: 'Luce County Township Contact List'
+  publisher: 'Luce County Equalization'
+  url: https://www.lucecountymi.com/township-contact-list
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county townships HTML contact list; public record facts only (MCL §§ 41.70, 65.1, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Luce County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26095'
+  hosts: [www.lucecountymi.com]
+  fetch_class: adapter
+  notes: 'Luce County Township Contact List HTML page covering all 4 townships (Supervisor, Clerk, Treasurer, 2 Trustees) and Village of Newberry (Clerk, Treasurer) while skipping Assessors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-houghton-local-directory
+  kind: crawl_host
+  name: 'Houghton County Township and City Contact Information'
+  publisher: 'Houghton County Equalization'
+  url: https://www.houghtoncounty.net/docs/assessor_township_list.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county PDF listing township and city officers; public record facts only (MCL §§ 41.70, 168.341) with Assessors, Managers, and contact details dropped.'
+  licence_spdx: null
+  attribution: 'Houghton County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26061'
+  hosts: [www.houghtoncounty.net]
+  fetch_class: adapter
+  notes: 'Houghton County Township and City Contact Information PDF (updated 12/10/2026) extracting elected Supervisors, Clerks, and Treasurers across all 14 townships and 2 cities.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-mecosta-local-directory
+  kind: crawl_host
+  name: 'Mecosta County Townships Directory'
+  publisher: 'Mecosta County Clerk'
+  url: https://www.mecostacounty.org/visitors/townships.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county townships HTML directory; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Mecosta County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26107'
+  hosts: [www.mecostacounty.org]
+  fetch_class: adapter
+  notes: 'Mecosta County Townships HTML page extracting full township boards (Supervisor, Clerk, Treasurer, 2 Trustees) for Colfax, Grant, Hinton, and Millbrook townships.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-presque-isle-local-directory
+  kind: crawl_host
+  name: 'Presque Isle County Township and City Treasurers'
+  publisher: 'Presque Isle County Treasurer'
+  url: https://presqueislecounty.org/township-treasurer/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county treasurer HTML table; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Presque Isle County Treasurer'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26141'
+  hosts: [presqueislecounty.org]
+  fetch_class: adapter
+  notes: 'Presque Isle County Township Treasurer HTML table covering elected Treasurers across all 14 townships and 2 cities.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-muskegon-local-directory
+  kind: crawl_host
+  name: 'Muskegon County Municipal Directory'
+  publisher: 'Muskegon County'
+  url: https://co.muskegon.mi.us/directory.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan county CivicEngage directory; public record facts only (MCL §§ 41.70, 168.341) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Muskegon County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26121'
+  hosts: [co.muskegon.mi.us]
+  fetch_class: adapter
+  notes: 'Muskegon County CivicEngage directory reading all 27 municipal department pages (16 townships, 7 cities, 4 villages) for sitting local officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-wayne-school-boards
+  kind: crawl_host
+  name: 'Wayne RESA County Schools Directory (Boards of Education)'
+  publisher: 'Wayne Regional Educational Service Agency (Wayne RESA)'
+  url: https://wayneresa-cdn.fxbrt.com/downloads/resa/wayne-county-schools-directory-print.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan intermediate school district public directory PDF; public record facts only (MCL § 380.11a) with staff and contact details dropped.'
+  licence_spdx: null
+  attribution: 'Wayne Regional Educational Service Agency'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26163'
+  hosts: [wayneresa-cdn.fxbrt.com]
+  fetch_class: adapter
+  notes: 'Wayne RESA 2026-2027 Schools Directory PDF covering Board of Education members across all 33 Wayne County public school districts; holds pre-2027 rows on 2027-01-01.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+
+- id: mi-maresa-school-boards
+  kind: crawl_host
+  name: 'Marquette-Alger RESA Regional Directory (Boards of Education)'
+  publisher: 'Marquette-Alger Regional Educational Service Agency (MARESA)'
+  url: https://www.maresa.org/r/regional-directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Michigan intermediate school district public directory PDF; public record facts only (MCL § 380.11a) with personal contact details dropped.'
+  licence_spdx: null
+  attribution: 'Marquette-Alger Regional Educational Service Agency'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  county_geoid: '26103'
+  hosts: [www.maresa.org]
+  fetch_class: adapter
+  notes: 'MARESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts; holds pre-2027 rows on 2027-01-01.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }

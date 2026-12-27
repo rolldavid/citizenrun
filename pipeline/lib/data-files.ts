@@ -2469,6 +2469,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'staff_cards',
   'town_pages',
   'il_county_book',
+  'mi_wi_county_book',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 

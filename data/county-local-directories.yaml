@@ -8650,3 +8650,654 @@
   column_split: false
   name_order: first_last
   notes: Stearns County sitemap-discovered township pages (reads only pages modified since 2025 for March-election towns, explicitly skipping the 21 stale 2023 pages; strips contact details and holds on 2027-03-09).
+
+- directory: wi-price-local-directory
+  state: WI
+  county: Price
+  county_geoid: '55099'
+  publisher: Price County Clerk
+  landing_url: https://pricecounty.wi.gov/DocumentCenter/View/891/Price-County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://pricecounty.wi.gov/DocumentCenter/View/891/Price-County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - zoning
+    - deputy
+    - appointed
+    - technical college
+    - advisory
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-10-30'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+    - school_district
+  county_board:
+    expected_districts: 13
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Price County 2026-2027 Directory PDF covering 13 county supervisory districts, all 17 towns, 3 villages, 2 cities, and 6 school districts; holds pre-handover municipal and school rows on 2027-04-20.
+
+- directory: wi-trempealeau-local-directory
+  state: WI
+  county: Trempealeau
+  county_geoid: '55121'
+  publisher: Trempealeau County Clerk
+  landing_url: https://cms9files.revize.com/trempealeaucounty/Department/County%20Clerk/County%20Directory/2026%20Directory.pdf?t=202606261708210
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms9files.revize.com/trempealeaucounty/Department/County%20Clerk/County%20Directory/2026%20Directory.pdf?t=202606261708210
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - deputy
+    - police
+    - administrator
+    - sanitary district
+    - appointed
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-06-26'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+    - school_district
+  county_board:
+    expected_districts: 17
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Trempealeau County 2026 Official Directory PDF covering 17 county supervisory districts, all 15 towns (including 5-member boards), 5 villages, 6 cities, and 8 school districts; holds pre-handover local rows on 2027-04-20.
+
+- directory: wi-eau-claire-local-directory
+  state: WI
+  county: Eau Claire
+  county_geoid: '55035'
+  publisher: Eau Claire County Clerk and Treasurer
+  landing_url: https://eauclairecounty.gov/government/municipalities.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://eauclairecounty.gov/government/municipalities.php
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - maintenance
+    - patrol
+    - finance dir
+    - appointed
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-10-12'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Eau Claire County official municipal directory combining the inline town boards on municipalities.php with the county treasurer municipal directory and county clerk municipal clerks PDF across all 13 towns, 3 villages, and 3 cities; holds pre-handover rows on 2027-04-20.
+
+- directory: wi-iowa-local-directory
+  state: WI
+  county: Iowa
+  county_geoid: '55049'
+  publisher: Iowa County Clerk
+  landing_url: https://www.iowacountywi.gov/media/Departments/County%20Clerk/iowacountydirectory2026202705192026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.iowacountywi.gov/media/Departments/County%20Clerk/iowacountydirectory2026202705192026.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: before_name
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - police
+    - public works
+    - deputy
+    - attorney
+    - administrator
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-19'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04-18'
+  column_split: true
+  name_order: first_last
+  notes: Iowa County 2026-2027 Directory PDF covering 21 county supervisory districts, 14 towns, 13 villages, and 2 cities with printed 25-27 and 26-28 terms; holds expiring 25-27 rows on 2027-04-20 while preserving 26-28 terms.
+
+- directory: wi-oconto-local-directory
+  state: WI
+  county: Oconto
+  county_geoid: '55083'
+  publisher: Oconto County Clerk
+  landing_url: https://www.ocontocountywi.gov/DocumentCenter/View/278/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.ocontocountywi.gov/DocumentCenter/View/278/
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - deputy
+    - administrator
+    - police
+    - fire chief
+    - attorney
+    - superintendent
+    - sanitary district
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-11-23'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+    - school_district
+  county_board:
+    expected_districts: 31
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Oconto County 2026-2027 Official Directory PDF covering 31 county supervisory districts, 3 villages, 3 cities, and 10 school boards (town boards remain in wi-55083-town-boards); holds pre-handover municipal and school rows on 2027-04-20.
+
+- directory: wi-adams-local-directory
+  state: WI
+  county: Adams
+  county_geoid: '55001'
+  publisher: Adams County Clerk
+  landing_url: https://www.co.adams.wi.us/departments/county-clerk
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://drive.google.com/uc?export=download&id=1kkYIPrUGd-ykkc4EgfVNPQIDvGrb1XoC
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - appointed
+    - administrator
+    - finance director
+    - police chief
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 20
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Adams County 2026 Public Directory PDF discovered via the County Clerk page covering 20 county supervisory districts, all 17 towns (including Rome's 5-member board and dropping appointed clerks/treasurers), Village of Friendship, City of Adams, and City of Wisconsin Dells; holds pre-handover local rows on 2027-04-20.
+
+- directory: wi-barron-local-directory
+  state: WI
+  county: Barron
+  county_geoid: '55005'
+  publisher: Barron County Clerk
+  landing_url: https://www.co.barron.wi.us/municipal.cfm
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.barron.wi.us/municipal.cfm
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - attorney
+    - administrator
+    - fire chief
+    - police chief
+    - sanitary district
+    - appointed
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  column_split: false
+  name_order: last_first
+  notes: Barron County Municipal Officers HTML directory covering all 25 towns, 6 villages, and 4 cities with Last, First names flipped to First Last; holds pre-handover rows on 2027-04-20.
+
+- directory: mi-antrim-local-directory
+  state: MI
+  county: Antrim
+  county_geoid: '26009'
+  publisher: Antrim County Clerk
+  landing_url: https://cms5.revize.com/revize/antrim/Antrim%20County%202026%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms5.revize.com/revize/antrim/Antrim%20County%202026%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - deputy
+    - zoning
+    - planning commission
+    - fire chief
+    - police chief
+    - superintendent
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-01'
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: Antrim County 2026 Directory PDF covering County Board of Commissioners, 15 townships, 5 villages, and 6 public school boards with explicit printed term expirations.
+
+- directory: mi-chippewa-local-directory
+  state: MI
+  county: Chippewa
+  county_geoid: '26033'
+  publisher: Eastern Upper Peninsula Regional Planning and Development Commission
+  landing_url: https://www.eup-planning.org/wp-content/uploads/2026/02/2026-EUP-Directory_Final.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.eup-planning.org/wp-content/uploads/2026/02/2026-EUP-Directory_Final.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - fire chief
+    - planning commission
+    - zoning
+    - manager
+    - superintendent
+    - tribal
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: '2026-02'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 40000000
+  notes: Eastern Upper Peninsula 2026 Regional Directory PDF scoped strictly to Chippewa County (16 townships, Village of DeTour, City of Sault Ste. Marie), excluding tribal councils and excluding Luce and Mackinac counties which have dedicated county pages.
+
+- directory: mi-emmet-local-directory
+  state: MI
+  county: Emmet
+  county_geoid: '26047'
+  publisher: Emmet County Clerk
+  landing_url: https://www.emmetcounty.org/services/county_directory/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.emmetcounty.org/services/county_directory/index.php
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - assessor
+    - land division
+    - manager
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Emmet County HTML Directory covering 7 County Commissioners and township, city, and village Clerks, Supervisors, and Treasurers while skipping Assessors, Land Division Officers, and appointed city/village Managers.
+
+- directory: mi-isabella-local-directory
+  state: MI
+  county: Isabella
+  county_geoid: '26073'
+  publisher: Isabella County Equalization and Clerk
+  landing_url: https://www.isabellacounty.org/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.isabellacounty.org/townships/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - assistant assessor
+    - zoning administrator
+    - emergency management
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Isabella County Townships HTML page covering all 16 townships (Supervisor, Clerk, Treasurer, and listed Trustees) while ignoring site navigation menus and skipping Assessors and Zoning Administrators.
+
+- directory: mi-mackinac-local-directory
+  state: MI
+  county: Mackinac
+  county_geoid: '26097'
+  publisher: Mackinac County Clerk
+  landing_url: https://www.mackinaccounty.net/local-government/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mackinaccounty.net/local-government/townships/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - building inspector
+    - fire chief
+    - zoning admin
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Mackinac County Townships HTML tables covering all 11 townships (Supervisor, Clerk, Treasurer, and 2 Trustees per township) while dropping Assessors, Building Inspectors, and Fire Chiefs.
+
+- directory: mi-luce-local-directory
+  state: MI
+  county: Luce
+  county_geoid: '26095'
+  publisher: Luce County Equalization
+  landing_url: https://www.lucecountymi.com/township-contact-list
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lucecountymi.com/township-contact-list
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Luce County Township Contact List HTML page covering all 4 townships (Supervisor, Clerk, Treasurer, 2 Trustees) and Village of Newberry (Clerk, Treasurer) while skipping Assessors.
+
+- directory: mi-houghton-local-directory
+  state: MI
+  county: Houghton
+  county_geoid: '26061'
+  publisher: Houghton County Equalization
+  landing_url: https://www.houghtoncounty.net/docs/assessor_township_list.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.houghtoncounty.net/docs/assessor_township_list.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - manager
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: '2026-12-10'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Houghton County Township and City Contact Information PDF (updated 12/10/2026) extracting elected Supervisors, Clerks, and Treasurers across all 14 townships and 2 cities while dropping Assessors and City Managers.
+
+- directory: mi-mecosta-local-directory
+  state: MI
+  county: Mecosta
+  county_geoid: '26107'
+  publisher: Mecosta County Clerk
+  landing_url: https://www.mecostacounty.org/visitors/townships.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mecostacounty.org/visitors/townships.php
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - sexton
+    - hall rentals
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Mecosta County Townships HTML page extracting full township boards (Supervisor, Clerk, Treasurer, 2 Trustees) for the inline townships without external websites (Colfax, Grant, Hinton, Millbrook).
+
+- directory: mi-presque-isle-local-directory
+  state: MI
+  county: Presque Isle
+  county_geoid: '26141'
+  publisher: Presque Isle County Treasurer
+  landing_url: https://presqueislecounty.org/township-treasurer/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://presqueislecounty.org/township-treasurer/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Presque Isle County Township Treasurer HTML table covering elected Treasurers across all 14 townships and 2 cities (Onaway and Rogers City).
+
+- directory: mi-muskegon-local-directory
+  state: MI
+  county: Muskegon
+  county_geoid: '26121'
+  publisher: Muskegon County
+  landing_url: https://co.muskegon.mi.us/directory.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.muskegon.mi.us/directory.aspx
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Muskegon County CivicEngage directory traversing all 27 municipal department pages (16 townships, 7 cities, 4 villages) to extract sitting local unit Treasurers and officers.
+
+- directory: mi-wayne-school-boards
+  state: MI
+  county: Wayne
+  county_geoid: '26163'
+  publisher: Wayne Regional Educational Service Agency (Wayne RESA)
+  landing_url: https://wayneresa-cdn.fxbrt.com/downloads/resa/wayne-county-schools-directory-print.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://wayneresa-cdn.fxbrt.com/downloads/resa/wayne-county-schools-directory-print.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - superintendent
+    - principal
+    - public school academies
+    - administrative personnel
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-01'
+  edition_date: '2026-09-01'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: Wayne RESA 2026-2027 Wayne County Schools Directory PDF covering Board of Education members across all 33 constituent public school districts (excluding RESA ISD and charter academies); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+
+- directory: mi-maresa-school-boards
+  state: MI
+  county: Marquette
+  county_geoid: '26103'
+  publisher: Marquette-Alger Regional Educational Service Agency (MARESA)
+  landing_url: https://www.maresa.org/r/regional-directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.maresa.org/r/regional-directory.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - superintendent
+    - principal
+    - administrative staff
+    - teaching staff
+    - appointed
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-01'
+  edition_date: '2025-10-02'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.

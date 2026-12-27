@@ -3577,7 +3577,7 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 207 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 226 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -3588,11 +3588,11 @@ describe('data/county-local-directories.yaml', () => {
     const mi = byState('MI');
     const il = byState('IL');
     const mn = byState('MN');
-    expect(entries).toHaveLength(207);
+    expect(entries).toHaveLength(226);
     expect(ca).toHaveLength(10);
-    expect(wi).toHaveLength(32);
+    expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(16);
+    expect(mi).toHaveLength(28);
     expect(il).toHaveLength(43);
     expect(mn).toHaveLength(47);
     expect(wa).toHaveLength(6);
@@ -3605,8 +3605,20 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(207);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(226);
     expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-price-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-trempealeau-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-eau-claire-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-iowa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-oconto-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-adams-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-barron-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-antrim-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-chippewa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(19);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
@@ -3672,6 +3684,7 @@ describe('data/county-local-directories.yaml', () => {
       'Lenawee',
       'Oakland',
       'Shiawassee',
+      'Wayne',
     ]);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
@@ -3692,7 +3705,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(27);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);
