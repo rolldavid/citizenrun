@@ -27,7 +27,7 @@ export type PinOfficeTypes = readonly { id: string; illustration: string; level:
 /** An id no feature carries: the filter of an empty id set. */
 const NO_ID = -1;
 /** The sprite image of an office type with no glyph (MAP-sprite). */
-const DOT_IMAGE = 'map-dot';
+export const DOT_IMAGE = 'map-dot';
 /** The sprite image of a level's own glyph (MAP-sprite). */
 export function levelImage(level: MapLevel): string {
   return `level-${level}`;
@@ -67,11 +67,14 @@ function matchClause(match: MatchCount): StyleExpression[] {
   return match.active ? [['>', match.office, 0]] : [];
 }
 
-/** MAP-clusters: the bubbles of one cohort with a matching office; a null cohort is the hit layer's filter. */
-export function bubbleFilter(match: MatchCount, cohort: number | null): StyleExpression {
-  const clauses: StyleExpression[] = [['==', ['get', 'cluster'], true]];
-  if (cohort !== null) clauses.push(cohortClause(cohort));
-  return ['all', ...clauses, ...matchClause(match)];
+/** MAP-clusters: the numbers with a matching office, but the chosen place's own: its list says it. */
+export function numberFilter(match: MatchCount, chosenDistrictId: string | null): StyleExpression {
+  return [
+    'all',
+    ['==', ['get', 'cluster'], true],
+    ...(chosenDistrictId === null ? [] : [['!=', ['get', 'district_id'], chosenDistrictId]]),
+    ...matchClause(match),
+  ];
 }
 
 /** MAP-pins: the pins of one cohort with a matching office, but the selected place; a null cohort is the hit layer's filter (no cohort and no selection clause). */
@@ -242,20 +245,34 @@ export function ringFilter(
   ];
 }
 
-/** MAP-clusters: the bubble's radius by the number it shows (PC7B-02). */
-export function bubbleRadiusExpression(
+/** The radius of the dot in the sprite's own image, at icon size 1. */
+const DOT_RADIUS = 12;
+
+/** MAP-clusters: the size of the sprite's dot under a number, by the number it shows (PC7B-02). */
+export function numberDiscSizeExpression(
   n: StyleExpression,
   dims: MapThemeTokens['dims'],
 ): StyleExpression {
   return [
     'step',
     n,
-    dims.bubbleRadius,
+    dims.bubbleRadius / DOT_RADIUS,
     BUBBLE_THREE_DIGITS,
-    dims.bubbleRadius3,
+    dims.bubbleRadius3 / DOT_RADIUS,
     BUBBLE_FOUR_DIGITS,
-    dims.bubbleRadius4,
+    dims.bubbleRadius4 / DOT_RADIUS,
   ];
+}
+
+/** TypeScript mirror of the disc's radius with its keyline, for the tooltip. */
+export function numberRadiusOf(count: number, dims: MapThemeTokens['dims']): number {
+  const radius =
+    count >= BUBBLE_FOUR_DIGITS
+      ? dims.bubbleRadius4
+      : count >= BUBBLE_THREE_DIGITS
+        ? dims.bubbleRadius3
+        : dims.bubbleRadius;
+  return radius + dims.bubbleKeyline;
 }
 
 /** MAP-clusters: the number in a bubble, in thousands with the suffix from BUBBLE_FOUR_DIGITS. */

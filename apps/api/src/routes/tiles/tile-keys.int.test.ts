@@ -59,7 +59,16 @@ describe('tile keys', () => {
     });
     const local = tileOf(world.labelPoints.city, 8);
     const city = tileOf(world.labelPoints.city, 13);
-    const wide = tileOf(world.labelPoints.county, 5);
+    const wide = tileOf(world.labelPoints.county, 8);
+    const numbers = await propertyNames(
+      app,
+      `/tiles/${VERSION}/offices/8/${String(wide.x)}/${String(wide.y)}.mvt`,
+      'offices',
+    );
+    // A number says which place it stands for.
+    for (const name of ['cluster', 'count', 'district_id', 'name', 'level', 'kind']) {
+      expect(numbers, name).toContain(name);
+    }
     const names = new Set([
       ...(await propertyNames(
         app,
@@ -71,11 +80,7 @@ describe('tile keys', () => {
         `/tiles/${VERSION}/offices/13/${String(city.x)}/${String(city.y)}.mvt`,
         'offices',
       )),
-      ...(await propertyNames(
-        app,
-        `/tiles/${VERSION}/offices/5/${String(wide.x)}/${String(wide.y)}.mvt`,
-        'offices',
-      )),
+      ...numbers,
       ...(await propertyNames(
         app,
         `/tiles/${VERSION}/labels/13/${String(city.x)}/${String(city.y)}.mvt`,

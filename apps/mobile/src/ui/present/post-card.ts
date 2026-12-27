@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import type { PostEntry } from '@/lib/view-models/common.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { MediaCarouselProps } from '@/ui/components/media-carousel';
+import { photosRatio } from '@/ui/components/photo-shape';
 import type { PostCardProps } from '@/ui/components/post-card';
 import type { VideoPlayerProps } from '@/ui/components/video-player';
 
@@ -135,8 +136,8 @@ export function presentPostActions(entry: PostEntry): PostActions | null {
 /**
  * C-PostCard's props for a post, in the feed and at the top of its own page. In the feed the
  * caption is cut at two lines and a line under it opens the comments; on the page the whole
- * caption is drawn and the card links nowhere. The first office a post tags is its tagged-office
- * row, and the tags after it are counted beside it.
+ * caption is drawn and the card links nowhere. In the feed the first office a post tags is its
+ * tagged-office row, and the tags after it are counted beside it; the page lists every tag itself.
  */
 export function presentPostCard(
   entry: PostEntry,
@@ -153,9 +154,12 @@ export function presentPostCard(
   const { place } = input;
   const inFeed = place === 'feed';
   const avatar = post.author.avatar;
-  const office = post.tags.find((tag) => tag.targetType === 'office' && tag.slug !== null);
+  const office = inFeed
+    ? post.tags.find((tag) => tag.targetType === 'office' && tag.slug !== null)
+    : undefined;
   const others = office === undefined ? 0 : post.tags.length - 1;
   const comments = post.counts.comments;
+  const photos = post.status === 'live' && post.media[0]?.kind !== 'video' ? post.media : [];
   return {
     author: {
       image: avatar === null ? null : { key: avatar.key, url: avatar.url },
@@ -166,7 +170,9 @@ export function presentPostCard(
     // A post carries no running entry of its author.
     context: null,
     media: input.media,
-    pages: post.status === 'live' && post.media[0]?.kind !== 'video' ? post.media.length : 1,
+    // On its own page the box keeps the shape of the one that stood there while the post loaded.
+    ...(inFeed ? { mediaRatio: photosRatio(photos.map(({ display }) => display)) } : {}),
+    pages: Math.max(1, photos.length),
     href: inFeed ? entry.href : null,
     actions: actionsOf(entry, place),
     caption: post.caption,

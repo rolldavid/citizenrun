@@ -29,6 +29,11 @@ export type IssueChipProps = {
   label?: string;
   /** Default 'checkbox'. A chip of a C-ChipRow is a 'radio'; a 'button' says no checked state. */
   role?: 'button' | 'checkbox' | 'radio';
+  /**
+   * Default false: a raised chip on the page's ground. True: the chip stands on a card, where it is
+   * filled with the well until it is chosen.
+   */
+  onSurface?: boolean;
   /** Default true. A C-ChipRow leaves only its current chip in the Tab order. */
   focusable?: boolean;
   /** Reaches the chip's own press target, not the star's, so a group can move focus to it. */
@@ -92,6 +97,7 @@ function Chip({
   star,
   label,
   role = 'checkbox',
+  onSurface = false,
   focusable = true,
   ref,
   testID,
@@ -114,8 +120,8 @@ function Chip({
     flexDirection: 'row',
     minHeight: least,
     borderRadius: corner,
-    backgroundColor: theme.color.surface,
-    ...elevationStyle(theme.name, selected ? 'brand' : 'raised'),
+    backgroundColor: onSurface ? theme.color.well : theme.color.surface,
+    ...(onSurface && !selected ? {} : elevationStyle(theme.name, selected ? 'brand' : 'raised')),
     // In a row the chip is as wide as its name; in a cell of the grid it fills the cell.
     ...(fills ? { flexGrow: 1, flexShrink: 1 } : { maxWidth: '100%' }),
   };

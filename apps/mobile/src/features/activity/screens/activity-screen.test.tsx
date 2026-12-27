@@ -1,6 +1,6 @@
 import { createI18n, relativeAge } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -281,6 +281,36 @@ function expectNamedControls(said: string): void {
 beforeAll(async () => {
   await loadActivityList();
 }, 60_000);
+
+describe('the focus of the page', () => {
+  const page = (vm: ActivityViewModel): ReactElement => (
+    <NowOverrideContext.Provider value={NOW}>
+      <ActivityScreenView vm={vm} />
+    </NowOverrideContext.Provider>
+  );
+  const title = (): HTMLElement => screen.getByRole('heading', { level: 1 });
+
+  it('goes to the title that is drawn first, and is not taken back as the rows arrive', () => {
+    cleanup();
+    setViewport(EXPANDED[0], EXPANDED[1]);
+    const drawn = renderWithProviders(page(fixtures.activityLoading));
+    expect(document.activeElement).toBe(title());
+    const elsewhere = document.body.appendChild(document.createElement('button'));
+    act(() => {
+      elsewhere.focus();
+    });
+    drawn.rerender(page(fixtures.activityMixed));
+    expect(rows().length).toBeGreaterThan(0);
+    expect(title()).toBeTruthy();
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
+  it('goes to the title over the rows where they are there at once', () => {
+    draw(fixtures.activityMixed, EXPANDED);
+    expect(document.activeElement).toBe(title());
+  });
+});
 
 describe('ActivityScreenView', () => {
   it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
@@ -1018,7 +1048,7 @@ describe('ActivityScreenView', () => {
     }
   });
 
-  it('keeps its app bar title at every width', () => {
+  it('has its title once at every width, over its rows', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       draw(fixtures.activityMixed, viewport);
       const headings = screen.getAllByRole('heading', { level: 1 });
@@ -1028,13 +1058,22 @@ describe('ActivityScreenView', () => {
       ).toEqual([t('activity:title')]);
       // A tab's root has no way back, at any width.
       expect(screen.queryByTestId('shell.app-bar-back'), String(viewport[0])).toBeNull();
+      // From medium up it stands at the head of the list and scrolls away with it.
+      expect(
+        screen.getByTestId('activity.list').contains(headings[0] ?? null),
+        String(viewport[0]),
+      ).toBe(viewport !== COMPACT);
+    }
+    for (const vm of [fixtures.activityLoading, fixtures.activityEmpty, fixtures.activityError]) {
+      draw(vm, EXPANDED);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('activity:title'));
     }
   });
 
   it('one column at every width', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(fixtures.activityPinned, viewport);
-      // The same page: the bar's title, the list, the notices and the days.
+      // The same page: the title, the list, the notices and the days.
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
       expect(screen.getByTestId('activity.list')).toBeDefined();
       expect(rows()).toHaveLength(9);

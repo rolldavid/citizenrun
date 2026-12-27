@@ -47,12 +47,11 @@ export type ProfileHeaderProps = {
 /** A handle as it is written. */
 const AT = '@';
 
-// The header keeps a step more at its sides than the grid under it.
+// The photo starts on the edge the tabs and the list under it start on.
 const WIDE: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'flex-start',
   paddingTop: space.x2,
-  paddingHorizontal: space.x4,
   paddingBottom: space.x6,
 };
 const INFO: ViewStyle = { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: space.x3 };
@@ -91,8 +90,8 @@ const BUTTON_COLUMN: ViewStyle = { gap: space.x2 };
 /**
  * C-ProfileHeader: the top of an account's page. The large round photo or the initials, the name
  * with its buttons on the same line, the handle, the figures, the bio with the link, and what the
- * account runs for. On a phone the figures stand beside the photo, the words under both, and the
- * buttons share one row at full width. A notice stands in for everything but who it is and the
+ * account runs for. On a phone the bar over the page holds the handle, the figures stand beside the
+ * photo, the words under both, and the buttons share one row at full width. A notice stands in for everything but who it is and the
  * buttons. Every account gets the same header: no issues, no location, no square photo.
  */
 export function ProfileHeader({
@@ -122,21 +121,15 @@ export function ProfileHeader({
   const photo = (
     <Avatar size="profile" image={image} name={name} handle={handle} decorative={true} />
   );
+  // On a phone the bar over the page holds the handle.
   const who = (
-    <View style={NAME_WITH_HANDLE}>
-      <View style={TAGGED}>
-        <View style={NAME}>
-          <Text role="heading" heading={1} {...nameCut}>
-            {name ?? handle}
-          </Text>
-        </View>
-        {tag === null ? null : <View>{tag}</View>}
-      </View>
-      {name === null ? null : (
-        <Text role="meta" tone="secondary">
-          {AT + handle}
+    <View style={TAGGED}>
+      <View style={NAME}>
+        <Text role="heading" heading={1} {...nameCut}>
+          {name ?? handle}
         </Text>
-      )}
+      </View>
+      {tag === null ? null : <View>{tag}</View>}
     </View>
   );
   const figures =

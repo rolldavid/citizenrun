@@ -40,6 +40,12 @@ const SAID_BY_ELECTORAL: readonly OfficeSectionId[] = ['results', 'win'];
 const LEAD_ORDER: readonly OfficeLeadFact[] = ['pay', 'votes', 'term', 'hours'];
 const LEAD_COUNT = 2;
 
+/**
+ * What the deal says. The pay and the votes are the page's first tiles and the hours stand in
+ * "Pay and time", so the deal says what the office can change, which nothing above it does.
+ */
+const DEAL: readonly OfficeDealPart[] = ['impact'];
+
 /** One fact or gap of a section; `null` where it is neither held nor named as missing. */
 type Entry = {
   known: OfficeFactKey | null;
@@ -104,7 +110,7 @@ function paySection(office: OfficeDetail): OfficeSection {
     // Worked out from the hours and the meeting times, which are named themselves.
     entry(office.fitsDayJob !== null, 'fitsDayJob', null),
     entry((office.meetingTimes?.length ?? 0) > 0, 'meetingTimes', 'meetingTimes'),
-    entry(office.termPayCents !== null, 'termPayCents', null),
+    entry(office.payKind !== 'none' && office.termPayCents !== null, 'termPayCents', null),
     entry(office.effectiveHourlyCents !== null, 'effectiveHourlyCents', null),
     // Most offices have no pending change, so its absence is not a gap.
     entry(office.payChangeNote !== null, 'payChangeNote', null),
@@ -142,7 +148,6 @@ function filingSection(office: OfficeDetail, run: RunDepth, now: Date): OfficeSe
       'electionDate',
       office.filingStatus === 'no_election' ? null : 'electionDay',
     ),
-    entry((office.effort?.costCents ?? null) !== null, 'costToRunCents', null),
     entry((run.steps?.length ?? 0) > 0, 'runSteps', null),
   ]);
 }
@@ -232,23 +237,6 @@ function leadFactsOf(office: OfficeDetail, depth: OfficeDepth): OfficeLeadFact[]
   return LEAD_ORDER.filter((fact) => held[fact]).slice(0, LEAD_COUNT);
 }
 
-/** The sentences of the deal that can be written (L-deal-line); an amount needs its period. */
-function dealPartsOf(office: OfficeDetail, depth: OfficeDepth): OfficeDealPart[] {
-  const amount = office.payAmountCents !== null || office.payAnnualCents !== null;
-  const pay =
-    office.payKind === 'none' ||
-    office.payAnnualCents !== null ||
-    (office.payAmountCents !== null && office.payPeriod !== null) ||
-    (!amount && depth.pay.max.value !== null && depth.pay.maxPeriod !== null);
-  const parts: readonly [OfficeDealPart, boolean][] = [
-    ['pay', pay],
-    ['hours', hoursHeld(office)],
-    ['impact', true], // its sentence is written only where the office has an impact to state
-    ['votes', office.votesToWin !== null || depth.electoral !== null],
-  ];
-  return parts.flatMap(([part, held]) => (held ? [part] : []));
-}
-
 /**
  * An office whose government has ended keeps what is on record of it: who held it, its results, its
  * pay, its powers and its budget. What speaks of running for it is not on the page, and nothing is
@@ -303,7 +291,7 @@ export function officeSectionsOf(input: {
   };
   return {
     lead: leadFactsOf(office, depth),
-    deal: dealPartsOf(office, depth),
+    deal: DEAL,
     byId,
     empty: OFFICE_SECTION_ORDER.filter(
       (id) =>

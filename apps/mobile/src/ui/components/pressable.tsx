@@ -19,7 +19,7 @@ import { playHaptic } from '@/ui/haptic';
 import type { HapticName } from '@/ui/haptic';
 import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { gesture, radius, size } from '@/ui/tokens';
+import { gesture, radius, rule, size } from '@/ui/tokens';
 
 /** The free room over and under a drawing, up to the next target. A side left out has enough. */
 export type TargetRoom = { top?: number; bottom?: number };
@@ -60,6 +60,8 @@ export type PressableProps = {
   haptic?: HapticName;
   /** Default radius.control: the corner radius of the control's box; the focus ring and the fills follow it. */
   radius?: number;
+  /** The control touches the window's edge, which would cut a ring round it: the ring is drawn inside its box. */
+  ringInside?: boolean;
   /** The active item of a navigation list (C-TabBar, C-Rail). */
   current?: boolean;
   /**
@@ -261,6 +263,7 @@ export function Pressable({
   room,
   haptic,
   radius: corner = radius.control,
+  ringInside = false,
   current = false,
   focusable = true,
   onFocusChange,
@@ -384,9 +387,11 @@ export function Pressable({
   const painted: ViewStyle | undefined =
     fill === null ? undefined : { backgroundColor: fill, borderRadius: corner };
   // On a gradient surface the ring is drawn in the color that shows there.
-  const ring: ViewStyle = onGradient
-    ? { ...focusRingStyle(theme, corner), outlineColor: theme.color.focusRingOnHero }
-    : focusRingStyle(theme, corner);
+  const ring: ViewStyle = {
+    ...focusRingStyle(theme, corner),
+    ...(onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
+    ...(ringInside ? { outlineOffset: -rule.focus } : {}),
+  };
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,

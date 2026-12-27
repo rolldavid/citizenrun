@@ -33,6 +33,7 @@ export type MeterProps = {
 
 // One target, at least as high as the smallest one: a tile of the page's ground inside a card.
 const FEED: ViewStyle = {
+  flexGrow: 1,
   minHeight: size.target,
   borderRadius: radius.row,
   padding: space.x3,
@@ -100,6 +101,8 @@ export function Meter({
         label={label}
         feedback="move"
         hover="none"
+        // As tall as the tile beside it, whatever its phrase takes.
+        stretch={true}
         radius={radius.row}
         testID={testID}
         onPress={onPress}

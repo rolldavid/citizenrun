@@ -522,6 +522,8 @@ describe('PostScreenView', () => {
   it('a post with no comments says so in one line', () => {
     draw(fixtures.postNoComments);
     expect(screen.getByTestId('post.no-comments').textContent).toBe('No comments yet.');
+    // The line says it; a zero beside the heading would say it again.
+    expect(screen.queryByTestId('post.comment-count')).toBeNull();
     expect(screen.queryAllByTestId('post.comment-row')).toHaveLength(0);
     draw(fixtures.postComments);
     expect(screen.queryByTestId('post.no-comments')).toBeNull();

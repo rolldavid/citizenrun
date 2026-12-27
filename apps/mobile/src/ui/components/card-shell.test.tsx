@@ -1,3 +1,4 @@
+import { CANVAS } from '@citizenrun/cards';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useContext, useEffect } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
@@ -830,10 +831,13 @@ describe('CardShell', () => {
     expect(bare.children).toHaveLength(3);
   });
 
-  it('the card stands the feed gap inside a phone and keeps its own padding at every width', () => {
+  it("the card stands the feed gap inside a phone and keeps the canvas's edge at every width", () => {
     // Compact: the card is the window less the feed gap at each side, and the box is as wide.
     const phone = draw(STATES.canvas, {}, PHONE);
-    const inside = `${String(space.cardPadding)}px`;
+    // The header and the lines stand on the canvas's own margin, and never nearer than the padding.
+    const insideOf = (width: number): string =>
+      `${String(Math.max(space.cardPadding, Math.round((width * CANVAS.margin) / CANVAS.width)))}px`;
+    const inside = insideOf(366);
     expect(headerOf(phone).style.paddingLeft).toBe(inside);
     expect(headerOf(phone).style.paddingRight).toBe(inside);
     expect(metaOf(phone).style.paddingLeft).toBe(inside);
@@ -846,26 +850,36 @@ describe('CardShell', () => {
     // The worked widths of the smallest and the largest phone.
     const small = draw(STATES.canvas, {}, { width: 360, height: 740 });
     expect(small.style.width).toBe('336px');
-    expect(headerOf(small).style.paddingLeft).toBe(inside);
-    expect(metaOf(small).style.paddingLeft).toBe(inside);
+    expect(headerOf(small).style.paddingLeft).toBe(insideOf(336));
+    expect(metaOf(small).style.paddingLeft).toBe(insideOf(336));
     expect(draw(STATES.canvas, {}, { width: 430, height: 932 }).style.width).toBe('406px');
 
-    // Expanded: the same padding, no margin, and the box is as wide as the feed column, whatever
+    // Expanded: the wider canvas's margin, no margin of the card, and the box is as wide as the feed column, whatever
     // the window's height.
     const desktop = draw(STATES.canvas, {}, DESKTOP);
     const canvasWidth = size.feedColumnWide;
     expect(draw(STATES.canvas, {}, { width: 1440, height: 720 }).style.width).toBe(
       `${String(canvasWidth)}px`,
     );
-    expect(headerOf(desktop).style.paddingLeft).toBe(inside);
-    expect(headerOf(desktop).style.paddingRight).toBe(inside);
-    expect(metaOf(desktop).style.paddingLeft).toBe(inside);
-    expect(metaOf(desktop).style.paddingRight).toBe(inside);
+    expect(headerOf(desktop).style.paddingLeft).toBe(insideOf(canvasWidth));
+    expect(headerOf(desktop).style.paddingRight).toBe(insideOf(canvasWidth));
+    expect(metaOf(desktop).style.paddingLeft).toBe(insideOf(canvasWidth));
+    expect(metaOf(desktop).style.paddingRight).toBe(insideOf(canvasWidth));
+    // The buttons too: their row's own side room and what the shell adds come to the same edge.
+    const row = screen.getByTestId('gallery.card-shell-canvas-actions');
+    expect(row.parentElement?.style.paddingLeft).toBe(
+      `${String(parseFloat(insideOf(canvasWidth)) - space.cardPadding)}px`,
+    );
     expect(desktop.style.marginLeft).toBe('0px');
     const ground = groundOf(desktop);
     expect(parseFloat(ground.style.width)).toBeCloseTo(canvasWidth);
     expect(parseFloat(ground.style.width)).toBeLessThan(DESKTOP.width);
     expect(parseFloat(desktop.style.width)).toBeCloseTo(canvasWidth);
+  });
+
+  it("a post's lines keep the card's own padding, beside its photo's", () => {
+    const card = draw(STATES.mediaBox, {}, DESKTOP);
+    expect(headerOf(card).style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
   });
 
   it('the skeleton has the shape of the card', () => {
@@ -918,7 +932,13 @@ describe('CardShell', () => {
           expect(ground.style.backgroundColor, name).toBe(written(color[theme].well));
           expect(ground.style.borderWidth, name).toBe('');
           expect(ground.style.borderRadius, name).toBe(`${String(radius.row)}px`);
+          // The same step inside the card's edges at every width and height of the window.
           expect(ground.style.marginLeft, name).toBe(`${String(space.x2)}px`);
+          expect(ground.style.marginRight, name).toBe(`${String(space.x2)}px`);
+          expect(
+            Number.parseFloat(card.style.width) - Number.parseFloat(ground.style.width),
+            name,
+          ).toBe(2 * space.x2);
           expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
           // No canvas, and no link of the box's own.
           expect(screen.queryByTestId(`${STATES[state].testID}-box`), name).toBeNull();
@@ -963,11 +983,12 @@ describe('CardShell', () => {
       testID: `${MEDIA_CARD}-media`,
       // The media cut themselves to the box, so a pager can stand outside it.
       corner: radius.row,
+      ratio: 4 / 5,
     });
   });
 
   it('the media box is no press target', () => {
-    for (const at of [PHONE, DESKTOP]) {
+    for (const at of [PHONE, DESKTOP, { ...DESKTOP, height: 600 }]) {
       const card = drawMedia({ href: POST_PAGE, onDoubleTap: vi.fn() }, {}, at);
       // The box itself is a plain view: the one target inside it is the layer its media draw.
       expect(screen.queryByTestId(`${MEDIA_CARD}-box`)).toBeNull();
@@ -980,6 +1001,7 @@ describe('CardShell', () => {
         screen.getByTestId(`${MEDIA_CARD}-media`),
       ]);
       // Inside the card's edges, 4:5, on the well, and not cut: a pager stands outside its edges.
+      // It is as wide in a low window as in a high one.
       expect(Number.parseFloat(ground.style.width)).toBe(
         Number.parseFloat(card.style.width) - 2 * space.x2,
       );

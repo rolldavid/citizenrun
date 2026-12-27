@@ -243,7 +243,7 @@ function boxOf(target: HTMLElement): HTMLElement {
 
 /** The menu the bar's action opens, opened. */
 function openMenu(): HTMLElement {
-  fireEvent.click(screen.getByTestId('profile.more'));
+  fireEvent.click(screen.getByTestId('profile.more-bar'));
   return screen.getByRole('menu');
 }
 
@@ -319,13 +319,15 @@ describe('UserProfileScreenView', () => {
   it('the app bar shows the handle and the way back', () => {
     draw(fixtures.userDefault);
     const header = screen.getByTestId('profile.header');
-    // The handle stands in the bar and is no heading; the header draws it once more under the name.
-    const outside = screen.getAllByText('@test_bell').filter((each) => !header.contains(each));
+    // The handle stands once, in the bar, and is no heading.
+    const outside = screen.getAllByText('@test_bell');
     expect(outside).toHaveLength(1);
     expect(outside[0]?.getAttribute('role')).not.toBe('heading');
     expect(before(outside[0] as HTMLElement, header)).toBe(true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bell Fixture');
+    // So does the menu, once.
     expect(nameOf(screen.getByTestId('profile.more-bar'))).toBe('More actions');
+    expect(screen.queryByTestId('profile.more')).toBeNull();
     // From medium up the header alone says whose page it is, and holds the menu.
     for (const viewport of [MEDIUM, EXPANDED]) {
       draw(fixtures.userDefault, viewport);
@@ -437,13 +439,14 @@ describe('UserProfileScreenView', () => {
     const follow = screen.getByTestId('profile.follow');
     const message = screen.getByTestId('profile.message-button');
     expect(before(follow, message)).toBe(true);
-    // On a phone the two stand under everything else the header says, with the menu after them.
+    // On a phone the two stand under everything else the header says; the bar holds the menu.
     expect(before(screen.getByTestId('profile.header-stats'), follow)).toBe(true);
     expect(
       [...header.querySelectorAll('[role="button"], [role="link"]')]
         .map((each) => each.getAttribute('data-testid'))
-        .slice(-3),
-    ).toEqual(['profile.follow', 'profile.message-button', 'profile.more']);
+        .slice(-2),
+    ).toEqual(['profile.follow', 'profile.message-button']);
+    expect(header.contains(screen.getByTestId('profile.more-bar'))).toBe(false);
     // Following already: Message keeps its place after the same button.
     const base = fixtures.userCanMessage.data.profile;
     draw(
@@ -528,13 +531,11 @@ describe('UserProfileScreenView', () => {
     expect(screen.queryByTestId(GRID)).toBeNull();
     expect(screen.queryByText('Running for')).toBeNull();
     expect(screen.queryByTestId('profile.follow')).toBeNull();
-    // One action, and the menu.
+    // One action in the header; the menu is the bar's.
     const unblock = screen.getByTestId('profile.unblock');
     expect(nameOf(unblock)).toBe('Unblock');
-    expect(within(header).getAllByRole('button')).toEqual([
-      unblock,
-      screen.getByTestId('profile.more'),
-    ]);
+    expect(within(header).getAllByRole('button')).toEqual([unblock]);
+    expect(screen.getByTestId('profile.more-bar')).toBeTruthy();
     fireEvent.click(unblock);
     expect(onUnblock).toHaveBeenCalledTimes(1);
   });

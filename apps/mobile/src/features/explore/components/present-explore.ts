@@ -8,7 +8,7 @@ import {
   orderValueText,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
+import type { CanvasColors, CardContext, RunAgainstData, ThumbModel } from '@citizenrun/cards';
 import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
 import type { Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -281,9 +281,30 @@ function rowFacts(
 ): string[] {
   return [
     byVote ? nextVoteText(office, t, ctx) : null,
-    openSeatText(office, t),
+    office.openSeat === 'not_running' ? t('explore:tile.openNotRunning') : openSeatText(office, t),
     rowOrderValue(office, sort, t, ctx),
   ].filter((part) => part !== null);
+}
+
+/**
+ * The office's tile as the grid draws it. A foot with no figure says that the pay is not known, so no
+ * tile stands with an empty foot beside the others. The pill of a seat whose holder is not among the
+ * candidates says what that means; the tile's name and its row give the reason.
+ */
+function gridThumb(
+  data: RunAgainstData,
+  t: TFunction,
+  ctx: CardContext,
+  sort: ExploreSort,
+  byVote: boolean,
+): Extract<ThumbModel, { kind: 'office' }> {
+  const model = buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing');
+  return {
+    ...model,
+    missing:
+      model.figure === null && model.missing === null ? t('cards:thumb.payUnknown') : model.missing,
+    open: data.office.openSeat === 'not_running' ? t('explore:tile.likelyOpen') : model.open,
+  };
 }
 
 /**
@@ -318,7 +339,7 @@ export function presentExploreCell(
     id: office.id,
     // The grid gives the thumbnail its cell's width.
     canvas: createElement(ThumbnailCanvas, {
-      model: buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing'),
+      model: gridThumb(data, t, ctx, sort, byVote),
       colors,
       width: 0,
     }),

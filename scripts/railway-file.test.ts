@@ -138,7 +138,7 @@ describe('.railway/railway.ts', () => {
     const postgres = serviceNode(list, 'postgres');
     expect(postgres.volumeAttachments?.pgdata?.volumeConfig).toEqual({
       region: REGION,
-      sizeMB: 50000,
+      sizeMB: 100000,
     });
     const buckets = list.filter((item) => item.type === 'bucket');
     expect(buckets.map((item) => item.name)).toEqual(['media', 'data', 'backups', 'legal']);
@@ -352,6 +352,8 @@ describe('.railway/railway.ts', () => {
         ...(env === 'staging' ? ['GEO_DAILY_CAP', 'GEO_MONTHLY_CAP'] : []),
         'EXPO_ACCESS_TOKEN',
         'ANTHROPIC_API_KEY',
+        'ANTHROPIC_API_KEY_2',
+        'AI_KEY_ORDER',
         'AI_BUDGET_USD',
         ...LEGAL,
       ]);
@@ -445,7 +447,7 @@ describe('.railway/railway.ts', () => {
     }
   });
 
-  it('the worker holds the legal bucket, the screening key and its budget', async () => {
+  it('the worker holds the legal bucket, the screening keys, their order and the budget', async () => {
     for (const env of ENVIRONMENTS) {
       const worker = await envOf('worker', env);
       for (const key of LEGAL) {
@@ -463,7 +465,10 @@ describe('.railway/railway.ts', () => {
         'SECRET_ACCESS_KEY',
       ]);
       expect(worker.ANTHROPIC_API_KEY, env).toEqual(PRESERVE);
-      expect(worker.AI_BUDGET_USD, env).toEqual(literal(env === 'staging' ? '1' : '8'));
+      expect(worker.ANTHROPIC_API_KEY_2, env).toEqual(PRESERVE);
+      expect(worker.AI_KEY_ORDER, env).toEqual(PRESERVE);
+      // Railway holds the budget, so a value changed there stays.
+      expect(worker.AI_BUDGET_USD, env).toEqual(PRESERVE);
       // Not set on Railway: the binaries take their defaults.
       expect(worker, env).not.toHaveProperty('FFMPEG_PATH');
       expect(worker, env).not.toHaveProperty('FFPROBE_PATH');
@@ -480,6 +485,8 @@ describe('.railway/railway.ts', () => {
           `${env} ${name}`,
         ).toEqual([]);
         expect(keys, `${env} ${name}`).not.toContain('ANTHROPIC_API_KEY');
+        expect(keys, `${env} ${name}`).not.toContain('ANTHROPIC_API_KEY_2');
+        expect(keys, `${env} ${name}`).not.toContain('AI_KEY_ORDER');
         expect(keys, `${env} ${name}`).not.toContain('AI_BUDGET_USD');
         // No other service references the legal bucket under any name (D-025).
         const legalRefs = Object.entries(serviceNode(list, name).variables ?? {}).filter(
@@ -566,16 +573,14 @@ describe('.railway/railway.ts', () => {
     // The worker's projection uses the caps its own api enforces.
     expect(worker.GEO_DAILY_CAP).toEqual(literal('200'));
     expect(worker.GEO_MONTHLY_CAP).toEqual(literal('5000'));
-    expect(worker.AI_BUDGET_USD).toEqual(literal('1'));
   });
 
-  it('production has no staging cap and keeps the screening budget', async () => {
+  it('production has no staging cap', async () => {
     for (const service of ['api', 'worker']) {
       const variables = await envOf(service, 'production');
       expect('GEO_DAILY_CAP' in variables, service).toBe(false);
       expect('GEO_MONTHLY_CAP' in variables, service).toBe(false);
     }
-    expect((await envOf('worker', 'production')).AI_BUDGET_USD).toEqual(literal('8'));
   });
 
   it('each environment deploys from its own branch with Wait for CI', async () => {
@@ -775,6 +780,7 @@ describe('.railway/railway.ts', () => {
         'APP_SECRET_PREVIOUS',
         'EXPO_ACCESS_TOKEN',
         'ANTHROPIC_API_KEY',
+        'ANTHROPIC_API_KEY_2',
       ],
       admin: ['APP_SECRET', 'RESEND_API_KEY', 'APP_SECRET_PREVIOUS'],
     };
@@ -840,7 +846,7 @@ describe('.railway/railway.ts', () => {
       expect(
         serviceNode(list, 'postgres').volumeAttachments?.pgdata?.volumeConfig?.sizeMB,
         env,
-      ).toBe(50000);
+      ).toBe(100000);
       // An apply turns off the backups of the volume that the file does not name.
       expect(serviceNode(list, 'postgres').volumeAttachments?.pgdata?.backupSchedules, env).toEqual(
         ['DAILY', 'WEEKLY'],
@@ -962,6 +968,8 @@ describe('.railway/railway.ts', () => {
       'DATA_SECRET_ACCESS_KEY',
       'EXPO_ACCESS_TOKEN',
       'ANTHROPIC_API_KEY',
+      'ANTHROPIC_API_KEY_2',
+      'AI_KEY_ORDER',
       'AI_BUDGET_USD',
       'LEGAL_BUCKET',
       'LEGAL_ENDPOINT',

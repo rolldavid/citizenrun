@@ -134,6 +134,7 @@ const GEO_KEY = 'fixture-geo-key';
 const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString('base64')}`;
 const EXPO_TOKEN = 'fixture-expo-token-0001';
 const SCREENING_KEY = 'fixture-screening-key-0000000000';
+const SECOND_SCREENING_KEY = 'fixture-screening-key-20000000000';
 const DATAGOV_KEY = 'fixture-datagov-key';
 // Two fixture certificate fingerprints in lower case, and fixture store URLs.
 const FINGERPRINT_ONE = Array.from({ length: 32 }, () => 'a1').join(':');
@@ -436,7 +437,7 @@ function usageStatus(options: UsageStatusOptions = {}): string {
       currentUsageDollars: 3.5,
       usageLimit:
         options.usageLimit === undefined
-          ? { softLimit: 80, hardLimit: 110, isOverLimit: false }
+          ? { softLimit: 80, hardLimit: 150, isOverLimit: false }
           : options.usageLimit,
     },
     agentUsage: {
@@ -533,7 +534,7 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       },
       // The rule above answers a staging run's own read; this one a production run's.
       { args: HOME_READ, stdout: JSON.stringify(HOME_CREDENTIALS) },
-      { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'] },
+      { args: ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '150'] },
       { args: ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'] },
       { args: ['usage', 'limit', 'status', '--json'], stdout: usageStatus() },
     ],
@@ -570,7 +571,7 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
         stdout: options.variableList ?? namesJson(HOME_VARIABLES),
       },
       {
-        args: ['secret', 'set', /^(ANTHROPIC_API_KEY|PERF_REVIEW_CODE)$/, '--env', env],
+        args: ['secret', 'set', /^(ANTHROPIC_API_KEY(_2)?|PERF_REVIEW_CODE)$/, '--env', env],
         captureStdin: true,
       },
       {
@@ -1301,7 +1302,7 @@ describe('a full run', { timeout: 60_000 }, () => {
     // A dry run runs only the reads that return no value; every other read is printed.
     for (const call of result.calls) {
       expect(joined(call)).toMatch(
-        /^(railway (--version|whoami|link --project \S+( --environment staging)?|environment list --json)|gh auth status)$/,
+        /^(railway (--version|whoami|link --project \S+( --environment staging)?|environment list --json)|gh auth status|gh variable list --env staging --json name)$/,
       );
     }
     for (const step of [
@@ -1606,7 +1607,7 @@ describe('seal, owner values and database', { timeout: 30_000 }, () => {
     );
     for (const entry of placed) {
       expect(entry).toMatch(
-        /^((RESEND_API_KEY|EMAIL_FROM|ADMIN_EMAILS) (api|worker|admin)|BACKUP_PUBLIC_KEY backup)$/,
+        /^((RESEND_API_KEY|EMAIL_FROM|ADMIN_EMAILS) (api|worker|admin)|BACKUP_PUBLIC_KEY backup|AI_BUDGET_USD worker)$/,
       );
     }
     expect(placed).toContain('BACKUP_PUBLIC_KEY backup');
@@ -2064,12 +2065,23 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
     expect(result.lines).toContain('report environment staging');
   });
 
+  it('the usage limits are set to 80, 150 and the agent limit 0, and read back', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'usage-limits']);
+    expect(result.code).toBe(0);
+    const calls = result.calls.map(joined);
+    expect(calls).toContain('railway usage limit set --target workspace --soft 80 --hard 150');
+    expect(calls).toContain('railway usage limit set --target agent --hard 0');
+    expect(result.lines).toContain('usage-limits ok workspace soft 80 and hard 150, agent hard 0');
+  });
+
   it('usage limits that do not show the three values fail', async () => {
     const differing: UsageStatusOptions[] = [
       { hardLimitCents: null },
       { hardLimitCents: 500 },
       { usageLimit: null },
       { usageLimit: { softLimit: 80, hardLimit: null, isOverLimit: false } },
+      // The limit before it was raised.
+      { usageLimit: { softLimit: 80, hardLimit: 110, isOverLimit: false } },
     ];
     for (const options of differing) {
       const stdout = usageStatus(options);
@@ -2078,7 +2090,7 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
       });
       expect(result.code).toBe(1);
       expect(result.lines).toContain(
-        'usage-limits fail usage limit status does not show 80, 110 and the agent limit 0',
+        'usage-limits fail usage limit status does not show 80, 150 and the agent limit 0',
       );
       expect(result.output).not.toContain(stdout);
     }
@@ -2086,7 +2098,7 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
 
   it('usage limit status that is not the expected JSON is unexpected output', async () => {
     const text =
-      'Usage limits\nWorkspace: fixture\n\nWorkspace\n  Soft limit:  $80.00\n  Hard limit:  $110.00\n' +
+      'Usage limits\nWorkspace: fixture\n\nWorkspace\n  Soft limit:  $80.00\n  Hard limit:  $150.00\n' +
       '\nAgent\n  Soft limit:  not set\n  Hard limit:  $0.00 (blocked)\n';
     const answers: FakeRule[] = [
       { args: ['usage', 'limit', 'status', '--json'], stdout: text },
@@ -2606,6 +2618,14 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         ownerInputs: ['OI-anthropic-workspaces'],
       },
       {
+        variable: 'ANTHROPIC_API_KEY_2',
+        services: ['worker'],
+        source: 'ANTHROPIC_SCREENING_API_KEY_2',
+        from: 'value',
+        sealed: true,
+        ownerInputs: ['OI-anthropic-workspaces'],
+      },
+      {
         variable: 'ANDROID_CERT_FINGERPRINTS',
         services: ['api'],
         source: 'ANDROID_CERT_FINGERPRINTS',
@@ -2880,6 +2900,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'api/RESEND_WEBHOOK_SECRET',
       'worker/EXPO_ACCESS_TOKEN',
       'worker/ANTHROPIC_API_KEY',
+      'worker/ANTHROPIC_API_KEY_2',
     ];
     expect(SEALED.map((row) => `${row.service}/${row.key}`)).toEqual(expected);
 
@@ -2894,6 +2915,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET,
         EXPO_ACCESS_TOKEN: EXPO_TOKEN,
         ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
+        ANTHROPIC_SCREENING_API_KEY_2: SECOND_SCREENING_KEY,
       },
     });
     expect(set.code).toBe(0);
@@ -2921,6 +2943,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       WEBHOOK_SECRET,
       EXPO_TOKEN,
       SCREENING_KEY,
+      SECOND_SCREENING_KEY,
     ]) {
       expect(set.output).not.toContain(value);
       for (const call of set.calls) {
@@ -2947,6 +2970,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         APP_SECRET_PREVIOUS: null,
         EXPO_ACCESS_TOKEN: null,
         ANTHROPIC_API_KEY: null,
+        ANTHROPIC_API_KEY_2: null,
       },
       admin: { APP_SECRET: null, RESEND_API_KEY: null, APP_SECRET_PREVIOUS: null },
     };
@@ -3828,7 +3852,9 @@ describe('the screening key', { timeout: 60_000 }, () => {
     expect(result.output).not.toContain(
       'ANTHROPIC_SCREENING_API_KEY (OI-anthropic-workspaces): not set by this version',
     );
-    expect(result.output).not.toContain('absent ANTHROPIC_SCREENING_API_KEY');
+    expect(result.lines).not.toContain(
+      'report absent ANTHROPIC_SCREENING_API_KEY (OI-anthropic-workspaces)',
+    );
   });
 
   it('skips a missing screening key by its id', async () => {
@@ -3922,6 +3948,155 @@ describe('the screening key', { timeout: 60_000 }, () => {
         expect(call.stdin, joined(call)).not.toBe(value);
       }
     }
+  });
+});
+
+describe('two keys and the budgets', { timeout: 60_000 }, () => {
+  const PIPELINE_KEY = 'fixture-pipeline-key-00000000000';
+  const SECOND_PIPELINE_KEY = 'fixture-pipeline-key-20000000000';
+  const ghSets = (calls: readonly FakeCall[], name: string): FakeCall[] =>
+    calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set' && call.args[2] === name);
+
+  it('each second key goes to its own place', async () => {
+    const inputs = {
+      ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
+      ANTHROPIC_SCREENING_API_KEY_2: SECOND_SCREENING_KEY,
+      ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY,
+      ANTHROPIC_PIPELINE_API_KEY_2: SECOND_PIPELINE_KEY,
+    };
+    const result = await runCase(['--env', 'staging'], { inputs, lists: ALL_KEYS_LISTED });
+    expect(result.code).toBe(0);
+    const railway = variableSets(result.calls, 'ANTHROPIC_API_KEY_2');
+    expect(railway.map(serviceOf)).toEqual(['worker']);
+    expect(railway[0]?.stdin).toBe(SECOND_SCREENING_KEY);
+    expect(variableSets(result.calls, 'AI_KEY_ORDER').map((call) => call.stdin)).toEqual(['2,1']);
+    expect(result.lines).toContain('owner-values owner-check seal worker/ANTHROPIC_API_KEY_2');
+    const github = ghSets(result.calls, 'ANTHROPIC_API_KEY_2');
+    expect(github.map(joined)).toEqual(['gh secret set ANTHROPIC_API_KEY_2 --env staging']);
+    expect(github[0]?.stdin).toBe(SECOND_PIPELINE_KEY);
+    expect(result.lines).toContain('report github ANTHROPIC_API_KEY_2 set');
+    for (const call of result.calls) {
+      const other = call.tool === 'gh' ? SECOND_SCREENING_KEY : SECOND_PIPELINE_KEY;
+      expect(call.stdin, joined(call)).not.toBe(other);
+    }
+    for (const value of Object.values(inputs)) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' '), joined(call)).not.toContain(value);
+      }
+    }
+  });
+
+  it('without a second key neither it nor an order is set', async () => {
+    const result = await runCase(['--env', 'staging'], {
+      inputs: { ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY },
+      lists: ALL_KEYS_LISTED,
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain(
+      'owner-values skip ANTHROPIC_API_KEY_2 (OI-anthropic-workspaces)',
+    );
+    expect(variableSets(result.calls, 'ANTHROPIC_API_KEY_2')).toEqual([]);
+    expect(variableSets(result.calls, 'AI_KEY_ORDER')).toEqual([]);
+    expect(ghSets(result.calls, 'ANTHROPIC_API_KEY_2')).toEqual([]);
+  });
+
+  it('a second key that is there is replaced only by its rotation', async () => {
+    const lists = {
+      worker: { ANTHROPIC_API_KEY: null, ANTHROPIC_API_KEY_2: null, AI_KEY_ORDER: '1,2' },
+    };
+    const inputs = { ANTHROPIC_SCREENING_API_KEY_2: SECOND_SCREENING_KEY };
+    const argv = ['--env', 'staging', '--only', 'owner-values'];
+    const kept = await runCase(argv, { inputs, lists });
+    expect(kept.code).toBe(0);
+    expect(kept.lines).toContain(
+      'owner-values skip ANTHROPIC_API_KEY_2 on worker is kept; pass --rotate ANTHROPIC_API_KEY_2 to replace it',
+    );
+    // An order a person chose stays.
+    expect(kept.lines).toContain('owner-values skip AI_KEY_ORDER on worker is kept');
+    expect(variableSets(kept.calls, 'ANTHROPIC_API_KEY_2')).toEqual([]);
+    expect(variableSets(kept.calls, 'AI_KEY_ORDER')).toEqual([]);
+    const rotated = await runCase([...argv, '--rotate', 'ANTHROPIC_API_KEY_2'], { inputs, lists });
+    expect(rotated.code).toBe(0);
+    expect(variableSets(rotated.calls, 'ANTHROPIC_API_KEY_2').map((call) => call.stdin)).toEqual([
+      SECOND_SCREENING_KEY,
+    ]);
+    expect(variableSets(rotated.calls, 'ANTHROPIC_API_KEY')).toEqual([]);
+  });
+
+  it('the inputs file checks the second screening key', () => {
+    const bad = `fixture-screening ${'0'.repeat(20)}`;
+    expect(() => parseInputsFile(`ANTHROPIC_SCREENING_API_KEY_2=${bad}`)).toThrow(
+      'ANTHROPIC_SCREENING_API_KEY_2',
+    );
+  });
+
+  it('the budget of the worker is set where it is absent and never overwritten', async () => {
+    for (const [env, usd] of [
+      ['staging', '1'],
+      ['production', '8'],
+    ] as const) {
+      const argv = ['--env', env, '--only', 'owner-values'];
+      const absent = await runCase(argv);
+      expect(absent.code, env).toBe(0);
+      const sets = variableSets(absent.calls, 'AI_BUDGET_USD');
+      expect(sets.map(serviceOf), env).toEqual(['worker']);
+      expect(sets[0]?.stdin, env).toBe(usd);
+      expect(absent.lines, env).toContain('owner-values ok set AI_BUDGET_USD on worker');
+
+      const kept = await runCase(argv, { lists: { worker: { AI_BUDGET_USD: '12.50' } } });
+      expect(kept.code, env).toBe(0);
+      expect(variableSets(kept.calls, 'AI_BUDGET_USD'), env).toEqual([]);
+      expect(kept.lines, env).toContain('owner-values skip AI_BUDGET_USD on worker is kept');
+    }
+  });
+
+  it('the budgets in GitHub are never overwritten', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      githubVariables: JSON.stringify([
+        { name: 'AI_BUDGET_USD', value: '350' },
+        { name: 'AI_LABELS_BUDGET_USD', value: '60' },
+      ]),
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('tokens skip AI_BUDGET_USD is kept');
+    expect(result.lines).toContain('tokens skip AI_LABELS_BUDGET_USD is kept');
+    expect(ghSets(result.calls, 'AI_BUDGET_USD')).toEqual([]);
+    expect(ghSets(result.calls, 'AI_LABELS_BUDGET_USD')).toEqual([]);
+  });
+
+  it('a dry run shows that a budget that is set is left alone', async () => {
+    const argv = ['--env', 'staging', '--dry-run'];
+    const kept = await runCase(argv, {
+      variableList: '[{"name":"AI_BUDGET_USD"},{"name":"AI_LABELS_BUDGET_USD"}]',
+    });
+    expect(kept.code).toBe(0);
+    expect(kept.lines).toContain('tokens skip AI_BUDGET_USD is kept');
+    expect(kept.lines).toContain('tokens skip AI_LABELS_BUDGET_USD is kept');
+    expect(kept.output).not.toMatch(/dry-run gh variable set AI_(LABELS_)?BUDGET_USD/);
+    // Railway's variables hold secrets, so a dry run does not read them and says what the rule is.
+    expect(kept.output).not.toContain('variable set AI_BUDGET_USD');
+    expect(kept.lines).toContain(
+      'owner-values skip dry-run: AI_BUDGET_USD on worker is set only where it is absent',
+    );
+    // The inputs file holds no second key here; Railway may.
+    expect(kept.lines).toContain(
+      'owner-values skip dry-run: AI_KEY_ORDER on worker is set only where it is absent and a second key is there',
+    );
+    // It asked GitHub for names, never for a value.
+    const reads = kept.calls.map(joined).filter((call) => call.startsWith('gh variable '));
+    expect(reads).toEqual(['gh variable list --env staging --json name']);
+
+    const absent = await runCase(argv, { variableList: '[]' });
+    expect(absent.lines).toContain('dry-run gh variable set AI_BUDGET_USD --env staging --body 42');
+
+    const unreadable = await runCase(argv, {
+      gh: [{ args: ['variable', 'list', '--env', 'staging', '--json', 'name'], exitCode: 1 }],
+    });
+    expect(unreadable.code).toBe(0);
+    expect(unreadable.lines).toContain(
+      'tokens skip dry-run: gh variable list --env staging: exit 1; every variable is taken as unset',
+    );
   });
 });
 
@@ -4199,7 +4374,8 @@ describe('a production dry run', { timeout: 60_000 }, () => {
       'RAILWAY_TOKEN_STAGING',
       'gh secret set FEC_API_KEY',
       'gh secret set ANTHROPIC_API_KEY',
-      'AI_BUDGET_USD',
+      'gh variable set AI_BUDGET_USD',
+      'github AI_BUDGET_USD',
       'AI_LABELS_BUDGET_USD',
       'PERF_REVIEW_CODE',
       'PERF_BASE_URL',

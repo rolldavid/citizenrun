@@ -10,6 +10,7 @@ import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { FactRow } from '@/ui/components/fact-row';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
+import { RowsCard } from '@/ui/components/rows-card';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -109,18 +110,20 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
 
         <View style={BLOCK} testID={COMMITTEE_TEST_IDS.kind}>
           <SectionHeader label={page.kind.title} />
-          {page.kind.rows.map((row) => (
-            <View key={row.label}>
-              <FactRow label={row.label} value={row.value} />
-              {row.caption === null ? null : (
-                <View style={UNDER_ROW}>
-                  <Text role="caption" tone="secondary">
-                    {row.caption}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ))}
+          <RowsCard>
+            {page.kind.rows.map((row) => (
+              <View key={row.label}>
+                <FactRow label={row.label} value={row.value} />
+                {row.caption === null ? null : (
+                  <View style={UNDER_ROW}>
+                    <Text role="caption" tone="secondary">
+                      {row.caption}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            ))}
+          </RowsCard>
         </View>
 
         {topics === null ? null : (
@@ -182,58 +185,69 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
 
         <View style={BLOCK} testID={COMMITTEE_TEST_IDS.status}>
           <SectionHeader label={status.title} />
-          <View role="list">
-            {status.entries.map((entry, index) => (
-              <View key={entry.period} role="listitem">
-                {index === 0 ? null : <Rule variant="soft" />}
-                <View style={ENTRY}>
-                  <Text role="label">{entry.period}</Text>
-                  {entry.lines.map((line) => (
-                    <View key={line} style={ENTRY_LINE}>
-                      <Text role="body">{line}</Text>
-                    </View>
-                  ))}
-                  {entry.filerAsOf === null ? null : (
-                    <View style={ENTRY_LINE}>
-                      <Text role="caption" tone="secondary">
-                        {entry.filerAsOf}
-                      </Text>
-                    </View>
-                  )}
-                  {entry.notShown === null ? null : (
-                    <View style={ENTRY_LINE}>
-                      <Text role="body">{entry.notShown}</Text>
-                    </View>
-                  )}
+          <RowsCard>
+            <View role="list">
+              {status.entries.map((entry, index) => (
+                <View key={entry.period} role="listitem">
+                  {index === 0 ? null : <Rule variant="soft" />}
+                  <View style={ENTRY}>
+                    <Text role="label">{entry.period}</Text>
+                    {entry.lines.map((line) => (
+                      <View key={line} style={ENTRY_LINE}>
+                        <Text role="body">{line}</Text>
+                      </View>
+                    ))}
+                    {entry.filerAsOf === null ? null : (
+                      <View style={ENTRY_LINE}>
+                        <Text role="caption" tone="secondary">
+                          {entry.filerAsOf}
+                        </Text>
+                      </View>
+                    )}
+                    {entry.notShown === null ? null : (
+                      <View style={ENTRY_LINE}>
+                        <Text role="body">{entry.notShown}</Text>
+                      </View>
+                    )}
+                  </View>
                 </View>
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          </RowsCard>
         </View>
 
         {registrant === null ? null : (
           <View style={BLOCK} testID={registrant.testID}>
             <SectionHeader label={registrant.title} />
-            {registrant.rows.map((row) => (
-              <FactRow key={row.testID} {...row} />
-            ))}
+            <RowsCard>
+              {registrant.rows.map((row) => (
+                <FactRow key={row.testID} {...row} />
+              ))}
+            </RowsCard>
           </View>
         )}
 
         {page.links.links.length === 0 ? null : (
           <View style={BLOCK} testID={COMMITTEE_TEST_IDS.links}>
-            <ReceiptLinks {...page.links} testID={COMMITTEE_TEST_IDS.links} />
+            <RowsCard>
+              <ReceiptLinks {...page.links} testID={COMMITTEE_TEST_IDS.links} />
+            </RowsCard>
           </View>
         )}
 
         <View style={BLOCK} testID={COMMITTEE_TEST_IDS.changes}>
           <SectionHeader label={changes.title} />
-          {changes.rows.map((row, index) => (
-            <View key={index}>
-              {index === 0 ? null : <Rule variant="soft" />}
-              <LabelChangeRow {...row} testID={`${COMMITTEE_TEST_IDS.change}-${String(index)}`} />
-            </View>
-          ))}
+          {changes.rows.length === 0 ? null : (
+            <RowsCard>
+              {changes.rows.map((row, index) => (
+                <LabelChangeRow
+                  key={index}
+                  {...row}
+                  testID={`${COMMITTEE_TEST_IDS.change}-${String(index)}`}
+                />
+              ))}
+            </RowsCard>
+          )}
           {changes.empty === null ? null : (
             <Text role="caption" tone="secondary">
               {changes.empty}

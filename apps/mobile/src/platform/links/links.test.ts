@@ -425,6 +425,27 @@ describe('links', () => {
     expect(fakeLinks.keysSupported).toBe(true);
   });
 
+  it('a mouse or a trackpad is told from a touch screen, whatever its size', () => {
+    const asked: string[] = [];
+    const screen = { fine: true };
+    vi.stubGlobal('window', {
+      matchMedia: (query: string) => {
+        asked.push(query);
+        return { matches: screen.fine };
+      },
+    });
+    expect(web.hasFinePointer()).toBe(true);
+    screen.fine = false;
+    expect(web.hasFinePointer()).toBe(false);
+    expect(asked.at(-1)).toBe('(hover: hover) and (pointer: fine)');
+    expect(phone.hasFinePointer()).toBe(false);
+    expect(fakeLinks.hasFinePointer()).toBe(true);
+    linksFake.setFinePointer(false);
+    expect(fakeLinks.hasFinePointer()).toBe(false);
+    linksFake.reset();
+    expect(fakeLinks.hasFinePointer()).toBe(true);
+  });
+
   it('a route that is a sheet is the system sheet on a phone, and leaves the page in place on the web', () => {
     expect(phone.routeSheet).toEqual({ presentation: 'formSheet' });
     expect(web.routeSheet).toEqual({ presentation: 'transparentModal' });

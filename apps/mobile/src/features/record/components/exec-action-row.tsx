@@ -21,7 +21,7 @@ const LINK_LINE = { role: 'caption' } as const;
 // Over it the row leaves 3 points, up to the target of the row before.
 const LINK_ROOM = { top: space.x1 - rule.hairline };
 // The small button keeps its own width, under the links.
-const CONTROL: ViewStyle = { alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginLeft: -space.x2, alignItems: 'flex-start' };
 
 /**
  * C-ExecActionRow: one executive act of an office. The act as the sentence that was sent, its date,

@@ -70,6 +70,11 @@ export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
   focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
   status: 'idle' | 'loading' | 'ready' | 'error';
+  /**
+   * The text, without the space round it, that the status and every row below belong to; null while
+   * a part of the answer is still that of an earlier text, or is on its way.
+   */
+  answeredText: string | null;
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
   people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
@@ -122,6 +127,10 @@ export type ExplorePlace = {
 
 export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** What the place's number on the map said its list holds; shown until the list answers. */
+  listCount?: number | null;
+  /** The larger place one step back; null where that step is the whole map. */
+  back?: string | null;
   /** The place's offices by level; null where the sheet lists one district's offices. */
   byLevel: ExplorePlace | null;
   /** Whether a filter besides the level narrows what the sheet lists. */
@@ -139,7 +148,8 @@ export type ExploreMapSheet = {
   onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;
   onHoverOffice: (officeId: string | null) => void;
-  onClose: () => void;
+  onClose: () => void; // one step back
+  onDismiss?: () => void; // the sheet was dragged away: nothing is chosen and the camera stays
 };
 
 export type ExploreMap = {

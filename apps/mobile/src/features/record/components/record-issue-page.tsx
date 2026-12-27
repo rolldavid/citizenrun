@@ -6,13 +6,13 @@ import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { FamilyLines } from '@/ui/components/family-lines';
+import { FigureCard } from '@/ui/components/figure-head';
 import { LargerBills } from '@/ui/components/larger-bills';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { OwnWords } from '@/ui/components/own-words';
 import { RecordFooters } from '@/ui/components/record-footers';
 import { ReplyBlock } from '@/ui/components/reply-block';
-import { Rule } from '@/ui/components/rule';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { Tabs } from '@/ui/components/tabs';
@@ -52,8 +52,7 @@ const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 /** The body control stays a segmented control up to this many bodies with short names. */
 const SEGMENTED_MAX_BODIES = 4;
 const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
-// A vote's receipt row reaches a step past the column at each side, and a list clips at its own
-// edge. So the list stands that step wider than the column, and each of its parts keeps the
+// A card's shadow reaches past its edge, and a list clips at its own. So the list stands that step wider than the column, and each of its parts keeps the
 // column's edge with the same step inside.
 const REACH = space.x2;
 const LIST_REACH: ViewStyle = { flex: 1, marginHorizontal: -REACH };
@@ -72,9 +71,8 @@ const PERSON_LINK: ViewStyle = {
   justifyContent: 'center',
 };
 const PERSON_LINE = { role: 'caption', tone: 'secondary' } as const;
-// The rule between two rows: the list leaves its row gap above it, and it keeps as much below.
-const ROW_RULE: ViewStyle = { marginBottom: space.x2 };
-const MONEY_RULE: ViewStyle = { marginBottom: space.x4 };
+// Each vote stands on a card of its own: space keeps two apart.
+const ROW: ViewStyle = { ...IN_LIST, paddingBottom: space.x3 };
 const CONTROL_ROW: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
 const TABS_ROW: ViewStyle = { marginTop: space.x4 };
 const EMPTY_GROUP: ViewStyle = { marginTop: space.x4 };
@@ -277,7 +275,9 @@ export function RecordIssuePage({
             style={focused ? [PART, LANDING_STYLE] : PART}
             {...(focused ? LANDING : {})}
           >
-            <FamilyLines {...props} />
+            <FigureCard>
+              <FamilyLines {...props} />
+            </FigureCard>
           </View>
         ),
       )}
@@ -295,7 +295,9 @@ export function RecordIssuePage({
           style={landsOnQuote ? [PART, LANDING_STYLE] : PART}
           {...(landsOnQuote ? LANDING : {})}
         >
-          <OwnWords {...ownWords.props} />
+          <FigureCard>
+            <OwnWords {...ownWords.props} />
+          </FigureCard>
         </View>
       )}
 
@@ -333,10 +335,9 @@ export function RecordIssuePage({
           style={landsOnMoneyLine ? [PART, LANDING_STYLE] : PART}
           {...(landsOnMoneyLine ? LANDING : {})}
         >
-          <View style={MONEY_RULE}>
-            <Rule variant="soft" />
-          </View>
-          <TopicMoneyLine {...moneyLine.props} />
+          <FigureCard>
+            <TopicMoneyLine {...moneyLine.props} />
+          </FigureCard>
         </View>
       ) : null}
 
@@ -363,17 +364,20 @@ export function RecordIssuePage({
         </View>
       ) : null}
 
-      <View style={TABS_ROW}>
-        <Tabs
-          label={topic.topicName}
-          tabs={tabs}
-          active={group}
-          onChange={(id) => {
-            onSelectGroup(id === 'larger' ? 'larger' : 'votes');
-          }}
-          testID={ISSUE_TEST_IDS.tabs}
-        />
-      </View>
+      {/* One group needs no choice of groups. */}
+      {tabs.length < 2 && group === 'votes' ? null : (
+        <View style={TABS_ROW}>
+          <Tabs
+            label={topic.topicName}
+            tabs={tabs}
+            active={group}
+            onChange={(id) => {
+              onSelectGroup(id === 'larger' ? 'larger' : 'votes');
+            }}
+            testID={ISSUE_TEST_IDS.tabs}
+          />
+        </View>
+      )}
 
       {votes.items.length === 0 && votes.status === 'end' ? (
         <View style={EMPTY_GROUP}>
@@ -463,20 +467,14 @@ export function RecordIssuePage({
             return props === undefined ? (
               <View />
             ) : (
-              <View style={IN_LIST} {...(props.focused ? voteTarget : {})}>
-                {index === 0 ? null : (
-                  <View style={ROW_RULE}>
-                    <Rule variant="soft" />
-                  </View>
-                )}
-                <VoteRow {...props} />
+              <View style={ROW} {...(props.focused ? voteTarget : {})}>
+                <VoteRow {...props} card={true} />
               </View>
             );
           }}
           keyOf={(row) => row.rollCallKey}
           typeOf={(row) => row.group}
           header={header}
-          separator="soft"
           // The topic is already visible. Load rows below it so the control keeps focus.
           status={votes.status === 'loading' ? 'loadingMore' : votes.status}
           loadingShape="plainRow"

@@ -393,7 +393,7 @@ describe('PostCard', () => {
     const handle = caption.firstElementChild;
     expect(handle?.textContent).toBe('@dana.okafor');
     expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
-      typography.meta.style.fontSize,
+      typography.bodyStrong.style.fontSize,
     );
     // The words in `body`, in the text color.
     expect(parseFloat(caption.style.fontSize)).toBe(typography.body.style.fontSize);
@@ -567,13 +567,13 @@ describe('PostCard', () => {
     const line = screen.getByRole('link', { name: REPOSTED_ONE });
     expect(line.getAttribute('href')).toBe(`/u/${REPOSTER}`);
     expect(card.firstElementChild?.contains(line)).toBe(true);
-    // The note reads as a caption does: the reposter's handle in `meta`, then the words in `body`.
+    // The note reads as a caption does: the reposter's handle in `bodyStrong`, then the words in `body`.
     const note = screen.getByTestId(`${id}-note`);
     expect(note.textContent).toBe(`@${REPOSTER} ${STATES.repostedWithNote.note?.text ?? ''}`);
     const handle = note.firstElementChild;
     expect(handle?.textContent).toBe(`@${REPOSTER}`);
     expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
-      typography.meta.style.fontSize,
+      typography.bodyStrong.style.fontSize,
     );
     expect(parseFloat(note.style.fontSize)).toBe(typography.body.style.fontSize);
     // It comes first in the meta block, before the original's own caption.

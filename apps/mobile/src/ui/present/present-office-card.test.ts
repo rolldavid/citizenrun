@@ -558,6 +558,45 @@ describe('presentOfficeCard', () => {
     );
   });
 
+  it('a date the canvas states is not said again under it', () => {
+    const due = { date: '2026-11-27', time: null, timezone: null };
+    const timed = { ...due, time: '17:00' };
+    const rows = (
+      over: Partial<OfficeSummary>,
+      canvasCloses: NonNullable<OfficeCardContext['canvasCloses']> | null,
+    ) => {
+      const { closingLine, costLine } = present(
+        { filingStatus: 'open', filingFeeCents: 5000, costToRunCents: null, ...over },
+        {},
+        { canvasCloses },
+      );
+      return { closingLine, costLine };
+    };
+    expect(rows({ filingDeadline: due }, 'date')).toEqual({
+      closingLine: null,
+      costLine: '$50 to file. Confirm with your election office.',
+    });
+    // The hour is kept where the canvas does not have it.
+    expect(rows({ filingDeadline: timed }, 'date').costLine).toBe(
+      '$50 to file. Filing closes at 5:00 pm Eastern. Confirm with your election office.',
+    );
+    expect(rows({ filingDeadline: timed }, 'dateAndTime').costLine).toBe(
+      '$50 to file. Confirm with your election office.',
+    );
+    // With no cost known the caution still stands.
+    expect(rows({ filingDeadline: due, filingFeeCents: null }, 'date').costLine).toBe(
+      'Confirm with your election office.',
+    );
+    // A canvas that states no date leaves the whole sentence to the line.
+    expect(rows({ filingDeadline: due }, null)).toEqual({
+      closingLine: 'Filing closes Fri, Nov 27. Confirm with your election office.',
+      costLine: '$50 to file.',
+    });
+    expect(rows({ filingDeadline: null }, 'date').closingLine).toBe(
+      'Filing deadline not known yet. Confirm with your election office.',
+    );
+  });
+
   it('source row confidence', () => {
     const onOpenSources = vi.fn();
     const sourceOf = (fieldMeta: OfficeSummary['fieldMeta']) =>

@@ -143,6 +143,8 @@ export function SuggestedFollows({
                         node: (
                           <FollowButton
                             size="sm"
+                            // In the narrow column the check's room goes to the name.
+                            checked={placement === 'feed'}
                             following={item.following}
                             onToggle={() => {
                               onToggleFollow(item.kind, item.id);

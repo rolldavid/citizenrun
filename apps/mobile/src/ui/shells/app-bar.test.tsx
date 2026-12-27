@@ -537,6 +537,24 @@ describe('AppBar', () => {
     }
   });
 
+  it('beside a pane its controls stand on the line of that pane', () => {
+    const bar = barOf(
+      draw(
+        <AppBar
+          variant="screen"
+          title={null}
+          onBack={null}
+          center={<Text role="label">Dana Okafor</Text>}
+          besidePane={true}
+        />,
+      ),
+    );
+    // The middle of a target as far under the edge as the pane's head keeps its own.
+    const above = parseFloat(bar.style.paddingTop);
+    expect(above + size.appBar / 2).toBe(space.x6 + size.target / 2);
+    expect(parseFloat(bar.style.minHeight)).toBe(above + size.appBar);
+  });
+
   it('on a hero the glass discs stand on the gutter, 8 under the status bar', () => {
     const onHero = (props: AppBarProps): ReactElement => (
       <OnGradientSurface>

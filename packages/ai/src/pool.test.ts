@@ -118,6 +118,28 @@ function must<T>(value: T | null | undefined, label = 'value'): T {
 }
 
 describe('error classification for all four money-exhaustion answers and auth/not-found', () => {
+  it('a limit phrase further on in the message, as an echoed post, is no limit', () => {
+    for (const phrase of [
+      'You have reached your specified workspace API usage limits',
+      'You have reached your specified API usage limits',
+      'Your credit balance is too low to access the Anthropic API',
+    ]) {
+      const refusal = (message: string) =>
+        classifyProviderError(
+          APIError.generate(
+            400,
+            { type: 'error', error: { type: 'invalid_request_error', message } },
+            undefined,
+            new Headers(),
+          ),
+        );
+      expect(refusal(phrase), phrase).toBeInstanceOf(UsageLimitError);
+      const echoed = refusal(`messages.0.content: invalid text "${phrase}"`);
+      expect(echoed, phrase).not.toBeInstanceOf(UsageLimitError);
+      expect(echoed, phrase).toMatchObject({ status: 400, retryable: false });
+    }
+  });
+
   it('classifies all four money-exhaustion responses as UsageLimitError', () => {
     const workspace = classifyProviderError(
       APIError.generate(

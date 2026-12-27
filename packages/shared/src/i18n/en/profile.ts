@@ -222,6 +222,7 @@ export const profile = {
     credit: 'Photo: {{credit}}, {{license}}.',
     creditNoLicense: 'Photo: {{credit}}.',
     creditUnknown: 'Photo credit not known yet.',
+    publicDomain: 'Public domain',
     source: 'Source: {{domain}}',
   },
   publicPage: {

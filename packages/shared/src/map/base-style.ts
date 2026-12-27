@@ -11,7 +11,8 @@ export type MapThemeTokens = {
   theme: ThemeName;
   land: string;
   mask: string;
-  veil: number;
+  place: string;
+  tint: number;
   water: string;
   park: string;
   road: string;
@@ -52,7 +53,8 @@ export function mapThemeTokens(theme: ThemeName): MapThemeTokens {
     theme,
     land: c.mapLand,
     mask: c.mapMask,
-    veil: opacity.mapVeil,
+    place: c.brand,
+    tint: opacity.mapTint,
     water: c.mapWater,
     park: c.mapPark,
     road: c.mapRoad,

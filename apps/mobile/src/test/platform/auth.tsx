@@ -21,9 +21,11 @@ const DEFAULT_AVAILABILITY: ProviderAvailability = { apple: true, google: true }
 const calls: AuthFakeCall[] = [];
 const state: {
   availability: ProviderAvailability;
+  /** When prepare() answers; at once by default. */
+  answered: Promise<void>;
   apple: AppleSignInButtonProps | null;
   google: GoogleSignInButtonProps | null;
-} = { availability: DEFAULT_AVAILABILITY, apple: null, google: null };
+} = { availability: DEFAULT_AVAILABILITY, answered: Promise.resolve(), apple: null, google: null };
 
 function AppleSignInButton(props: AppleSignInButtonProps): ReactElement {
   const { nonceHash, state: appleState, testID, accessibilityLabel, disabled } = props;
@@ -73,7 +75,11 @@ function GoogleSignInButton(props: GoogleSignInButtonProps): ReactElement {
 }
 
 export const auth: Auth = {
-  prepare: () => Promise.resolve(state.availability),
+  prepare: () => state.answered.then(() => state.availability),
+  room: (height) => ({
+    apple: state.availability.apple ? height : 0,
+    google: state.availability.google ? height : 0,
+  }),
   AppleSignInButton,
   GoogleSignInButton,
   clearProviderState: () => {
@@ -86,6 +92,10 @@ export const authFake = {
   calls: calls as readonly AuthFakeCall[],
   scriptAvailability: (availability: ProviderAvailability): void => {
     state.availability = availability;
+  },
+  /** Holds prepare()'s answer until `answered` settles. */
+  scriptAnswer: (answered: Promise<void>): void => {
+    state.answered = answered;
   },
   /** Calls the mounted Apple button's onStart, then its onResult; nothing when none is mounted. */
   emitApple: (result: AppleSignInResult): void => {
@@ -106,6 +116,7 @@ export const authFake = {
   reset: (): void => {
     calls.length = 0;
     state.availability = DEFAULT_AVAILABILITY;
+    state.answered = Promise.resolve();
     state.apple = null;
     state.google = null;
   },

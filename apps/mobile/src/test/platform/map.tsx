@@ -107,6 +107,7 @@ const state: {
   keyboard: boolean;
   ownAttribution: boolean;
   emptyViews: boolean;
+  bareGround: readonly LngLatBounds[];
   lastProps: MapFakeProps | null;
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
@@ -118,6 +119,7 @@ const state: {
   keyboard: true,
   ownAttribution: false,
   emptyViews: true,
+  bareGround: [],
   lastProps: null,
   lastSurfaceProps: null,
   mounted: null,
@@ -140,6 +142,7 @@ const handle: MapHandle = {
     });
     return Promise.resolve(state.features);
   },
+  bareGround: () => state.bareGround,
   flyTo: (target, opts) => {
     calls.push({ op: 'flyTo', target, opts });
   },
@@ -305,6 +308,10 @@ export const mapFake = {
   scriptFeatures: (features: readonly MapFeature[] | null): void => {
     state.features = features;
   },
+  /** The answer of every bareGround call: the tiles of the base map that failed in the view. */
+  scriptBareGround: (bounds: readonly LngLatBounds[]): void => {
+    state.bareGround = bounds;
+  },
   /** The answer of every getCamera call. */
   scriptCamera: (camera: MapCamera): void => {
     state.camera = camera;
@@ -332,6 +339,7 @@ export const mapFake = {
     state.keyboard = true;
     state.ownAttribution = false;
     state.emptyViews = true;
+    state.bareGround = [];
     state.lastProps = null;
     state.lastSurfaceProps = null;
     state.mounted = null;
