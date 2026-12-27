@@ -12935,7 +12935,10 @@
                   "type": "boolean"
                 },
                 "quote": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "confidence": {
                   "type": "string",

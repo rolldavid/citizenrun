@@ -59,7 +59,10 @@ describe('unnamedSeats', () => {
     const office = await insertOffice(db, {
       seats: 3,
       bodySize: 3,
-      unnamedSeats: [answer(beside), answer({ since: '2026-11', seat_label: 'Ward 2' })],
+      unnamedSeats: [
+        answer(beside),
+        answer({ since: '2026-11', seat_label: 'Ward 2', quote: null }),
+      ],
     });
     const detail = await read(office.id);
     expect(detail.unnamedSeats).toEqual([
@@ -76,7 +79,12 @@ describe('unnamedSeats', () => {
         confidence: 'high',
         checkedAt: CHECKED,
       },
-      expect.objectContaining({ reason: 'vacant', seatLabel: 'Ward 2', since: '2026-11' }),
+      expect.objectContaining({
+        reason: 'vacant',
+        seatLabel: 'Ward 2',
+        since: '2026-11',
+        quote: null,
+      }),
     ]);
     expect(detail.holdersNotKnown).toBe(1);
 

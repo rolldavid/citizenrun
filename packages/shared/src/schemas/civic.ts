@@ -1609,7 +1609,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         sourceUrl: nullableText,
         /** The source has an address that is not sent, as it holds personal data (D-084). */
         sourceWithheld: z.boolean(),
-        quote: z.string(),
+        /** The words of the source; null where they hold a person's name. */
+        quote: nullableText,
         confidence: ConfidenceSchema,
         checkedAt: InstantSchema,
       }),

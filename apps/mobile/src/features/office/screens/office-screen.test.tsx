@@ -1115,6 +1115,18 @@ describe('OfficeScreenView', () => {
     }
   });
 
+  it('an answer whose quote is withheld shows the page and the days, and no quotation marks', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeVacantNoQuote);
+    fireEvent.click(screen.getByTestId('office.unnamed-seats-1'));
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(sheet.textContent).toContain('Vacant since Sep 30, 2026');
+    expect(sheet.textContent).toContain('wrencounty.example');
+    expect(sheet.textContent).toContain('As of Nov 10, 2026');
+    expect(sheet.textContent).toContain('Checked today');
+    expect(sheet.textContent).not.toMatch(/["“”]|null/u);
+  });
+
   it('a council says which seats have no name and why, and counts the ones nobody has an answer for', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeCouncilListed);

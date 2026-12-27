@@ -1816,6 +1816,18 @@ export const officeVacant: OfficeViewModel = ready({
   officeholders: [],
 });
 
+/** The same, where the words of the source name somebody and are withheld. */
+export const officeVacantNoQuote: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    unnamedSeats: [{ ...VACANT, quote: null }],
+    entrenched: null,
+  }),
+  officeholders: [],
+});
+
 /**
  * A council of eight whose names stand on a list of last year, checked today: one seat of it is
  * vacant, for one nobody filed, and one has no name and no answer.

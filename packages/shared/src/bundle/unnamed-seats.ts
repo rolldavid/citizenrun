@@ -34,7 +34,8 @@ export const BUnnamedSeatSchema = z
     since: PartDaySchema.nullable(),
     other_office_key: SlugSchema.nullable(),
     source_url: SafeUrlSchema,
-    quote: text(2000),
+    // Null where the words of the source hold a person's name: the page stands without them.
+    quote: text(2000).nullable(),
     confidence: ConfidenceSchema,
     checked_at: IsoInstantSchema,
   })

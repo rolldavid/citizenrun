@@ -7,7 +7,10 @@ import type { BUnnamedSeat } from './unnamed-seats.ts';
 // the day of a holder's list are judged before the row's strict schema, and what fails is left out and
 // counted. The row it stands on is taken. The bundle writer can run the same function.
 
-/** Why an item was left out; the last two are found by the loader's `unnamed_seats_fit`. */
+/**
+ * Why an item was left out; the last three are found by the loader's `unnamed_seats_fit`. Of
+ * `quote_withheld` only the quote was: the answer stands.
+ */
 export type LeftOutReason =
   | 'not_valid'
   | 'unknown_reason'
@@ -15,7 +18,8 @@ export type LeftOutReason =
   | 'repeated'
   | 'list_day'
   | 'names_a_person'
-  | 'no_room';
+  | 'no_room'
+  | 'quote_withheld';
 
 export type LeftOut = Partial<Record<LeftOutReason, number>>;
 

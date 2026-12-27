@@ -42,6 +42,7 @@ describe('BUnnamedSeatSchema', () => {
     expect(BUnnamedSeatSchema.safeParse(SEAT).success).toBe(true);
     const law = { ...SEAT, reason: 'chosen_by_landowners', as_of: null, seats: 5 };
     expect(BUnnamedSeatSchema.safeParse(law).success).toBe(true);
+    expect(BUnnamedSeatSchema.safeParse({ ...SEAT, quote: null }).success).toBe(true);
   });
 
   it.each([
@@ -68,7 +69,7 @@ describe('withoutWrongItems', () => {
     expect(
       seats([
         SEAT,
-        { ...SEAT, quote: null },
+        { ...SEAT, quote: '' },
         { ...SEAT, reason: 'on_leave' },
         { ...SEAT, quote: 'Write to clerk@wrencounty.example about the seat.' },
         second,

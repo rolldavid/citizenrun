@@ -1144,7 +1144,7 @@
     "OfficeDetail.unnamedSeats~[].confidence enum holder.unnamed-seats",
     "OfficeDetail.unnamedSeats~[].otherOffice~.slug string holder.unnamed-seats",
     "OfficeDetail.unnamedSeats~[].otherOffice~.title string holder.unnamed-seats",
-    "OfficeDetail.unnamedSeats~[].quote string holder.unnamed-seats",
+    "OfficeDetail.unnamedSeats~[].quote~ string holder.unnamed-seats",
     "OfficeDetail.unnamedSeats~[].reason enum holder.unnamed-seats",
     "OfficeDetail.unnamedSeats~[].seatLabel~ string holder.unnamed-seats",
     "OfficeDetail.unnamedSeats~[].seats number holder.unnamed-seats",

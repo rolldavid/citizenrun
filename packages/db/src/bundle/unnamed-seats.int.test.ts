@@ -86,7 +86,7 @@ describe('unnamed_seats_fit', () => {
       last,
       answer({ quote: 'One too many.' }),
     ];
-    other.unnamed_seats = [answer({ quote: null })];
+    other.unnamed_seats = [answer({ quote: '' })];
     const logs = captureLogs();
     logs.clear();
     const { result } = await loadFixture(db, input(0, files, UNNAMED_SEATS_REVISION), {
@@ -108,6 +108,38 @@ describe('unnamed_seats_fit', () => {
     ).toHaveLength(1);
     expect(await stored(office.slug)).toEqual([fits, last]);
     expect(await stored(other.slug)).toBeNull();
+  });
+
+  it('withholds a quote that names somebody, and keeps the answer, its page and its days', async () => {
+    const db = getTestDb();
+    const { files, office } = world();
+    const holders = (files.officeholders ?? []).filter(
+      (row) => row.office_key === office.slug && (row.until ?? null) === null,
+    ).length;
+    const place = (files.jurisdictions ?? []).find(
+      (row) => row.source_key === office.jurisdiction_key,
+    );
+    if (place === undefined) {
+      throw new Error('The office has a government.');
+    }
+    place.name = 'Rose Dell Township';
+    office.seats = holders + 3;
+    office.seats_known = true;
+    const [named, own, none] = [
+      answer({ quote: 'Dale Whitcomb resigned from the seat.', since: '2026-12' }),
+      answer({ quote: 'Town Supervisor (Rose Dell): no candidate filed.' }),
+      answer(),
+    ];
+    office.unnamed_seats = [named, own, none];
+    const { result } = await loadFixture(db, input(0, files, UNNAMED_SEATS_REVISION), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.gates).toContainEqual({
+      name: 'unnamed_seats_fit',
+      passed: true,
+      detail: 'warning: left out quote_withheld 1',
+    });
+    expect(result.stats.left_out_items).toEqual({ offices: { quote_withheld: 1 } });
+    expect(await stored(office.slug)).toEqual([{ ...named, quote: null }, own, none]);
   });
 
   it('an edition without the field loads as before, and a revert takes the answer away', async () => {
@@ -169,7 +201,14 @@ describe('unnamed_seats_fit', () => {
 });
 
 describe('fittingAnswers', () => {
-  const OFFICE = { seats: 3, seats_known: true, holders: 2, labels: ['Ward 1'], names: [] };
+  const OFFICE = {
+    seats: 3,
+    seats_known: true,
+    holders: 2,
+    labels: ['Ward 1'],
+    names: [],
+    places: [],
+  };
   const fit = (change: Partial<Parameters<typeof fittingAnswers>[0]>) =>
     fittingAnswers({
       ...OFFICE,
@@ -188,6 +227,18 @@ describe('fittingAnswers', () => {
       typeof fittingAnswers
     >[0]['answers'];
     expect(fit({ answers })).toEqual({ kept: [], leftOut: { no_room: 1 } });
+  });
+
+  it('withholds a quote only of an answer that stands, and takes an answer without a quote', () => {
+    const quote = 'Mr. Hargrove has moved away.';
+    const answers = [answer({ quote }), answer({ quote }), answer({ quote: null })] as Parameters<
+      typeof fittingAnswers
+    >[0]['answers'];
+    expect(fit({ answers, holders: 2 })).toEqual({
+      kept: [answer({ quote: null })],
+      leftOut: { no_room: 2, quote_withheld: 1 },
+    });
+    expect(fit({ answers: answers.slice(2) }).leftOut).toEqual({});
   });
 
   it('finds a person as they are written, and no word inside another', () => {

@@ -1,4 +1,5 @@
 import type { BUnnamedSeat, LeftOut } from '@citizenrun/shared';
+import { holdsPersonName } from '@citizenrun/shared/person-names';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { recordLeftOut } from './stage.ts';
@@ -7,7 +8,8 @@ import type { GateResult } from './stats.ts';
 
 // The check `unnamed_seats_fit` (PIPE-loader-gates): the answers for an office's seats without a name
 // fit beside its open holders, and no quote names one of its people. An answer that does not is left
-// out of the staged office and counted. The check warns and never fails an edition.
+// out of the staged office and counted. A quote that names anybody else is withheld: its answer stands
+// with the page and the days. The check warns and never fails an edition.
 
 const PAGE_ROWS = 5000;
 const DETAIL_MAX_CHARS = 2000; // T-data_bundles
@@ -22,6 +24,8 @@ type OfficeAnswers = {
   labels: string[];
   /** Everyone the bundle names for the office, or for the other office an answer names. */
   names: string[];
+  /** The names of the office's government and of its district. */
+  places: string[];
 };
 
 /** A page of the staged offices with answers, with who holds them; from the live rows where the file of the holders was left out. */
@@ -45,7 +49,8 @@ async function page(
           left join people p on p.source_key = h.data ->> 'person_key'
           where h.bundle_id = ${b} and h.file = 'officeholders'`;
   // index: bundle_rows pkey (bundle_id, file, line); bundle_rows_key; people_source_key_key;
-  // offices_source_key_key; officeholders_office
+  // offices_source_key_key; officeholders_office; jurisdictions_source_key_key;
+  // districts_source_key_key
   return db.execute<OfficeAnswers>(
     sql`with asked as materialized (
           select o.line, o.source_key, o.data
@@ -75,8 +80,17 @@ async function page(
                coalesce((a.data ->> 'seats_known')::boolean, true) as seats_known,
                a.data -> 'unnamed_seats' as answers,
                coalesce(l.holders, 0) as holders, coalesce(l.labels, '{}') as labels,
-               coalesce(l.names, '{}') as names
-        from asked a left join by_line l on l.line = a.line
+               coalesce(l.names, '{}') as names,
+               array_remove(array[coalesce(sj.data ->> 'name', j.name),
+                                  coalesce(sd.data ->> 'name', d.name)], null) as places
+        from asked a
+        left join by_line l on l.line = a.line
+        left join staging.bundle_rows sj on sj.bundle_id = ${b} and sj.file = 'jurisdictions'
+          and sj.source_key = a.data ->> 'jurisdiction_key'
+        left join jurisdictions j on j.source_key = a.data ->> 'jurisdiction_key'
+        left join staging.bundle_rows sd on sd.bundle_id = ${b} and sd.file = 'districts'
+          and sd.source_key = a.data ->> 'district_key'
+        left join districts d on d.source_key = a.data ->> 'district_key'
         order by a.line`,
     'objects',
   );
@@ -105,7 +119,7 @@ function namesOneOf(text: string, names: readonly string[]): boolean {
   });
 }
 
-/** The answers of an office that stand, in their order, and what was left out. */
+/** The answers of an office that stand, in their order, without a quote that names a person, and what was left out. */
 export function fittingAnswers(office: Omit<OfficeAnswers, 'line'>): {
   kept: BUnnamedSeat[];
   leftOut: LeftOut;
@@ -113,18 +127,23 @@ export function fittingAnswers(office: Omit<OfficeAnswers, 'line'>): {
   // Of an office whose number of seats is not known nothing can be counted.
   let room = office.seats_known ? office.seats - office.holders : Number.POSITIVE_INFINITY;
   const leftOut: LeftOut = {};
-  const kept = office.answers.filter((answer) => {
-    if (namesOneOf(answer.quote, office.names)) {
+  const kept = office.answers.flatMap((answer) => {
+    const { quote } = answer;
+    if (quote !== null && namesOneOf(quote, office.names)) {
       leftOut.names_a_person = (leftOut.names_a_person ?? 0) + 1;
-      return false;
+      return [];
     }
     const taken = answer.seat_label !== null && office.labels.includes(answer.seat_label);
     if (taken || answer.seats > room) {
       leftOut.no_room = (leftOut.no_room ?? 0) + 1;
-      return false;
+      return [];
     }
     room -= answer.seats;
-    return true;
+    if (quote !== null && holdsPersonName(quote, office.places)) {
+      leftOut.quote_withheld = (leftOut.quote_withheld ?? 0) + 1;
+      return [{ ...answer, quote: null }];
+    }
+    return [answer];
   });
   return { kept, leftOut };
 }
@@ -142,7 +161,7 @@ export async function fitUnnamedSeats(
     const changed = offices.flatMap((office) => {
       const { kept, leftOut } = fittingAnswers(office);
       recordLeftOut(report, 'offices', leftOut);
-      return kept.length === office.answers.length
+      return Object.keys(leftOut).length === 0
         ? []
         : [{ line: office.line, answers: kept.length === 0 ? null : kept }];
     });
@@ -163,7 +182,7 @@ export async function fitUnnamedSeats(
 }
 
 /**
- * What of the rows' items was left out, as a warning that passes: one entry for the answers of
+ * What of the rows' items was left out or withheld, as a warning that passes: one entry for the answers of
  * `offices` and one for the list days of `officeholders`. None where nothing was.
  */
 export function leftOutWarnings(report: StageReport): GateResult[] {

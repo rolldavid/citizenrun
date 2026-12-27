@@ -67,6 +67,7 @@ describe('the office fixtures', () => {
         'officeBoardDays',
         'officeCouncilMixed',
         'officeVacant',
+        'officeVacantNoQuote',
         'officeCouncilListed',
         'officeIncoming',
         'officeIncomingBegan',
