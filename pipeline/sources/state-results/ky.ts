@@ -18,7 +18,13 @@ import {
 } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
-import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+import type {
+  ContestTally,
+  CountyVotes,
+  Disagreement,
+  StateResultsSource,
+  StoredExport,
+} from './types.ts';
 
 const SOURCE_ID = 'ky-sbe-results' as const;
 const UNOFFICIAL_SOURCE_ID = 'ky-wkyt-results' as const;
@@ -399,6 +405,22 @@ function buildColumnHeaders(
   });
 }
 
+type ActiveTable = {
+  office: string;
+  district: string | null;
+  primaryParty: string | null;
+  headers: readonly ColumnHeader[];
+  counties: Map<string, number[]>;
+  colSums: number[];
+  totals: number[] | null;
+};
+
+/** The open table when one of these counties stands in it already. */
+const tableWithCounties = (
+  open: ActiveTable | null,
+  labels: readonly string[],
+): ActiveTable | null => (open && labels.some((label) => open.counties.has(label)) ? open : null);
+
 export type KyParsedPdf = {
   readonly official: boolean;
   readonly tallies: readonly ContestTally[];
@@ -555,9 +577,29 @@ const RECAP_WRITE_IN_SUFFIX = /^(.+?)\s*\(\s*(?:W|Write-?In)\s*\)$/iu;
 const RECAP_PCT = /^\d{1,3}(?:\.\d+)?%$/u;
 /** The pages of an Electionware precinct sheet print the precinct under the day and the county. */
 const RECAP_PRECINCT_PAGE = /^precinct\s+summary\b/iu;
-const RECAP_DAY_AND_COUNTY = /^[a-z]+\s+\d{1,2},?\s+\d{4}\s+.+\s+county$/iu;
+const RECAP_DAY_AND_COUNTY =
+  /^[a-z.' -]*\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\s+[a-z.' -]+\s+county(?:,\s*(?:kentucky|ky))?$/iu;
+const RECAP_DAY_LINE =
+  /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}(?:\s+[a-z][a-z.,' -]*)?$/iu;
+/** Words of the offices on a ballot; a precinct has none, or the race's title under it has one too. */
+const RECAP_OFFICE_WORD =
+  /\b(?:president|senat(?:or|e)|representative|congress|governor|attorney|auditor|treasurer|commissioner|secretary|clerk|sheriff|jailer|coroner|judge|justice|magistrate|constable|surveyor|administrator|mayor|council(?:\s?member|man)?|alderman|board|education|supervisor|member|court|party|amendment|question|option)\b/iu;
 const RECAP_PRECINCT_CODE = /^[A-Z]{1,2}-?\d{2,4}$/u;
-const RECAP_NAME_END = /^\p{L}[\p{L}.,'’" -]{0,59}$/u;
+/** A precinct's code with its name, as `A101 Upper Ward`. */
+const RECAP_NAMED_PRECINCT = /^[A-Z]{1,2}-?\d{2,4}\s+\S/u;
+/** How the title of a race starts on a sheet that prints the titles in capitals. */
+const RECAP_RACE_TITLE =
+  /^(?:UNITED STATES|U\.? ?S\.?|PRESIDENT|GOVERNOR|STATE|COMMONWEALTH|CIRCUIT|DISTRICT|COUNTY|PROPERTY|SHERIFF|JAILER|CORONER|SURVEYOR|MAGISTRATE|JUSTICE|JUDGE|CONSTABLE|MAYOR|CITY (?:OF|COUNCIL|COMMISSION\w*)|URBAN|METRO|COUNCIL\w*|BOARD OF|MEMBER|SCHOOL|SOIL)\b/u;
+/** The race for the rest of a term, never the same as the race for the full one. */
+const RECAP_OTHER_TERM = /\b(?:unexpired|special\s+(?:election|term))\b/iu;
+/** A word written in capitals, such as those of a title; a precinct's name has small letters. */
+const CAPITAL_WORD = /^\P{Ll}*\p{Lu}\P{Ll}*\p{Lu}\P{Ll}*$/u;
+/** A row that answers a question on the ballot: no candidate, and no title of a race. */
+const RECAP_ANSWER_ROW = /^(?=.*\d)[^\p{L}]*\b(?:yes|no|for|against)\b(?!\.)[^\p{L}]*$/iu;
+/** The words of a table's heading in several lines ("Excused Unexcuse Day" over "Day d 3 Day 2"). */
+const RECAP_COLUMN_WORD =
+  /^(?:election|days?|d|ed|al|(?:un|no-?)?excused?|mail(?:-?in)?|early|voting|absentee|walk(?:-?in)?|in(?:-?person)?|person|provision(?:al)?|machine|paper|votes?|\d)$/iu;
+const RECAP_NAME_END = /^\p{L}[\p{L}.,'’" -]{0,59}(?:\s*\(\s*(?:W|Write-?In)\s*\))?$/iu;
 /** The printed sum of a contest's votes; `Contest Totals` also counts the ballots without one. */
 const RECAP_VOTES_CAST = /^(?:total\s+votes(?:\s+cast)?|cast\s+votes)\b/iu;
 
@@ -581,12 +623,54 @@ function detectRecapTotalPosition(line: string): 'first' | 'last' | null {
   return null;
 }
 
-/** The rest of a candidate's name on the line below, in a sheet that prints a percentage per mode. */
-function wrappedNameEnd(lines: readonly string[], at: number): string | null {
-  const [row = '', rest = '', after = ''] = lines.slice(at, at + 3);
-  if (row.split(' ').filter((t) => RECAP_PCT.test(t)).length < 3) return null;
+/** Whether a line belongs to the votes of the race above it. */
+function goesOnWithVotes(line: string): boolean {
+  return (
+    trailingNumbers(line).length >= 3 ||
+    RECAP_AGGREGATE_WRITEIN_LINE.test(line) ||
+    RECAP_CLOSE_CONTEST_LINE.test(line)
+  );
+}
+
+/**
+ * The rest of a candidate's name on the line below, in a sheet that prints a percentage per mode;
+ * in the other sheets only the rest of a write-in candidate's name. `sure` only when the votes go
+ * on after it or it has the mark of a write-in: else the line can be the title of the next race.
+ * `end` is null when the line looks like a title though votes follow it.
+ */
+function wrappedNameEnd(
+  lines: readonly string[],
+  at: number,
+  writeIn: boolean,
+): { readonly end: string | null; readonly sure: boolean } | null {
+  const [row = '', rest = '', after = '', next = ''] = lines.slice(at, at + 4);
+  if (row.split(' ').filter((t) => RECAP_PCT.test(t)).length < 3) {
+    if (!writeIn && !RECAP_WRITE_IN_SUFFIX.test(rest)) return null;
+    if (trailingNumbers(row).length < 3) return null;
+  }
   if (!RECAP_NAME_END.test(rest) || RECAP_VOTE_FOR_LINE.test(after)) return null;
-  return RECAP_SKIP_LINE.test(rest) || RECAP_AGGREGATE_WRITEIN_LINE.test(rest) ? null : rest;
+  if (RECAP_SKIP_LINE.test(rest) || RECAP_AGGREGATE_WRITEIN_LINE.test(rest)) return null;
+  const votesFollow = goesOnWithVotes(after);
+  if (
+    RECAP_RACE_TITLE.test(rest) ||
+    /^(?:city\s+of|county|vote\s+for|elect)\b/iu.test(rest) ||
+    RECAP_OTHER_TERM.test(rest) ||
+    (RECAP_OFFICE_WORD.test(rest) && RECAP_VOTE_FOR_LINE.test(next))
+  ) {
+    return votesFollow ? { end: null, sure: false } : null;
+  }
+  return { end: rest, sure: votesFollow || RECAP_WRITE_IN_SUFFIX.test(rest) };
+}
+
+/**
+ * True when the line under the day of a precinct page is no precinct: the title of the page's first
+ * race, or a row of the race that goes on from the page before.
+ */
+function startsRace(line: string, next: string): boolean {
+  if (/\b(?:vote\s+for|elect)\b/iu.test(line) || RECAP_OTHER_TERM.test(line)) return true;
+  if (trailingNumbers(line).length >= 3) return true;
+  if (RECAP_VOTE_FOR_LINE.test(next)) return true;
+  return RECAP_OFFICE_WORD.test(line) && !RECAP_OFFICE_WORD.test(next);
 }
 
 /** The whole numbers a row ends with; percentages between them are left out. */
@@ -599,12 +683,79 @@ function trailingNumbers(line: string): number[] {
     .map((t) => Number(t.replaceAll(',', '')));
 }
 
-/** False when a row prints its votes by mode and no total at either end is their sum. */
-function modesAddUp(line: string): boolean {
+/** Null unless a row prints its votes by mode and no total at either end is their sum. */
+function modesApart(line: string, totalFirst: boolean): Disagreement | null {
   const nums = trailingNumbers(line);
-  if (nums.length < 3) return true;
+  if (nums.length < 3) return null;
   const sum = nums.reduce((total, n) => total + n, 0);
-  return 2 * (nums[0] ?? 0) === sum || 2 * (nums.at(-1) ?? 0) === sum;
+  if (2 * (nums[0] ?? 0) === sum || 2 * (nums.at(-1) ?? 0) === sum) return null;
+  const printed = (totalFirst ? nums[0] : nums.at(-1)) ?? 0;
+  const row = line.replace(/[\s\d.,%]+$/u, '').slice(0, 300);
+  return { row: row === '' ? '?' : row, column: 'modes', printed, added: sum - printed };
+}
+
+/** A title that is whole without a word in front of it, such as the name of a city. */
+const WHOLE_TITLE =
+  /^(?:STRAIGHT PARTY|UNITED STATES|U\.? ?S\.?|PRESIDENT|GOVERNOR|STATE|COMMONWEALTH|PROPERTY|SHERIFF|JAILER|CORONER|COUNTY (?:CLERK|ATTORNEY|JUDGE|SURVEYOR))\b/u;
+
+/** Whether a line is only a precinct's code and name: a word in capitals at its end can start a title. */
+function isNamedPrecinct(line: string, next: string): boolean {
+  if (!RECAP_NAMED_PRECINCT.test(line) || startsRace(line, next)) return false;
+  const last = line.split(' ').findLast((word) => /\p{L}/u.test(word)) ?? '';
+  if (CAPITAL_WORD.test(last)) {
+    return !/\p{Ll}|\bSPECIAL\b/u.test(line) && WHOLE_TITLE.test(next);
+  }
+  // A title in small letters can start in the precinct's line.
+  return (
+    next === '' ||
+    !/\p{Ll}/u.test(next.split(' ')[0] ?? '') ||
+    goesOnWithVotes(next) ||
+    RECAP_SKIP_LINE.test(next)
+  );
+}
+
+/**
+ * The part of a one-line heading after the precinct in front of the race's title. The heading stays
+ * as it is when a word in capitals stands between the two: it can be a part of the title. A known
+ * title in small letters is not taken either: the words before it can belong to it.
+ */
+function withoutPrecinct(title: string, known: ReadonlyMap<string, unknown>): string {
+  if (!RECAP_NAMED_PRECINCT.test(title)) return title;
+  const words = title.split(' ');
+  const rests: string[] = [];
+  for (let at = 1; at < words.length; at += 1) {
+    rests.push(words.slice(at).join(' '));
+    const word = words[at] ?? '';
+    if (CAPITAL_WORD.test(word) || /^(?:unexpired|special)$/iu.test(word)) break;
+  }
+  return (
+    rests.find((rest) => known.has(rest) && CAPITAL_WORD.test(rest.split(' ')[0] ?? '')) ??
+    rests.find((rest) => RECAP_RACE_TITLE.test(rest)) ??
+    title
+  );
+}
+
+const isColumnWords = (line: string): boolean =>
+  line !== '' &&
+  line.split(' ').every((word) => RECAP_COLUMN_WORD.test(word)) &&
+  /\p{L}/u.test(line);
+
+/**
+ * What a line of nothing but column words is: a line of the table's heading, or the row of a
+ * candidate with such a name ("Ed DAY 5 3 2"). Its place decides, null when that is not enough.
+ */
+function columnLine(before: string, line: string, after: string): 'heading' | 'row' | null {
+  const numbers = trailingNumbers(line).length;
+  if (numbers === 0 || /\d.*\p{L}/u.test(line)) return 'heading';
+  const sameAsNext = trailingNumbers(after).length === numbers;
+  if (trailingNumbers(before).length === numbers || (sameAsNext && numbers >= 3)) return 'row';
+  const underHeading =
+    RECAP_VOTE_FOR_LINE.test(before) ||
+    RECAP_COLUMN_HEADER.test(before) ||
+    isColumnWords(before) ||
+    (!/\d/u.test(before) && detectRecapTotalPosition(before) !== null);
+  if (!underHeading || sameAsNext) return null;
+  return trailingNumbers(after).length > 0 || isColumnWords(after) ? 'heading' : null;
 }
 
 function pickTotalFromStats(
@@ -797,10 +948,65 @@ function cleanRecapContestTitle(title: string): string {
     .trim();
 }
 
+const RECAP_NO_PERSON = /^(?:yes|no|for|against|(?:no|none)\b.*(?:candidate|filed).*)$/iu;
+
+/**
+ * Pairs of titles that have a candidate in common and are the same race: one is the other with
+ * something in front of it, or both have something in front of the title of an office. What stands
+ * in front is no part of the title, such as a precinct's name.
+ */
+function splitTitles(
+  contests: ReadonlyMap<string, ContestAccumulator>,
+): readonly (readonly [string, string])[] {
+  const pairs: (readonly [string, string])[] = [];
+  const byCandidate = new Map<string, string[]>();
+  for (const [title, contest] of contests) {
+    for (const [name, { writeIn }] of contest.candidates) {
+      if (writeIn || RECAP_NO_PERSON.test(name)) continue;
+      const known = byCandidate.get(name) ?? [];
+      for (const other of known) {
+        const [a, b] = [title.split(' '), other.split(' ')];
+        let same = 0;
+        while (same < Math.min(a.length, b.length) && a.at(-1 - same) === b.at(-1 - same)) {
+          same += 1;
+        }
+        const [frontA, frontB] = [a, b].map((words) =>
+          words.slice(0, words.length - same).join(' '),
+        );
+        const fronts = `${frontA ?? ''} ${frontB ?? ''}`;
+        const tail = a.slice(a.length - same).join(' ');
+        if (same === 0 || /\b(?:unexpired|special)\b/iu.test(fronts)) continue;
+        if (
+          frontA === '' ||
+          frontB === '' ||
+          // The mayor and the council of one city are two races.
+          (RECAP_OFFICE_WORD.test(tail) && !RECAP_OFFICE_WORD.test(fronts))
+        ) {
+          pairs.push([title, other]);
+        }
+      }
+      byCandidate.set(name, [...known, title]);
+    }
+  }
+  return pairs;
+}
+
 export type KyRecapParseOptions = {
   readonly date?: string | null;
   readonly county?: string | null;
 };
+
+type JoinedName = { readonly sure: boolean; readonly votes: number };
+
+/** Whether a line above a row of votes is the title of a race, and no heading of the page. */
+function isTitleLine(line: string): boolean {
+  if (/\b(?:elections?|kentucky)\b/iu.test(line)) return false;
+  return (
+    RECAP_OTHER_TERM.test(line) ||
+    /^CITY OF\b/u.test(line) ||
+    (RECAP_RACE_TITLE.test(line) && RECAP_OFFICE_WORD.test(line))
+  );
+}
 
 function createKyRecapParser(
   sampleText: string,
@@ -850,6 +1056,12 @@ function createKyRecapParser(
     openWriteInTotal: number;
     ballotVotesInBlock: number;
     writeInVotesInBlock: number;
+    page: number;
+    /** The precinct the page or the votes belong to, as written; null when none is printed. */
+    precinct: string | null;
+    /** The page and precinct of the current contest's heading. */
+    headingPage: number;
+    headingPrecinct: string | null;
   } = {
     currentContest: null,
     currentMagnitude: null,
@@ -860,9 +1072,22 @@ function createKyRecapParser(
     openWriteInTotal: 0,
     ballotVotesInBlock: 0,
     writeInVotesInBlock: 0,
+    page: 0,
+    precinct: null,
+    headingPage: 0,
+    headingPrecinct: null,
   };
   /** Contests whose printed numbers contradict each other. */
-  const disagreeing = new Set<string>();
+  const disagreeing = new Map<string, Disagreement | null>();
+  const disagree = (title: string, where: Disagreement | null = null): void => {
+    disagreeing.set(title, disagreeing.get(title) ?? where);
+  };
+  /** Candidates with a row that stands under no title, and its votes. */
+  const untitled = new Map<string, number>();
+  /** Names with their end from the next line, by contest: true when that line was surely a name's end. */
+  const joinedNames = new Map<string, Map<string, JoinedName>>();
+  /** A line taken for a name's end that can also be the start of the next title. */
+  let doubtfulLine: string | null = null;
 
   const resetBlockWriteIns = (): void => {
     state.namedWriteInInBlock = 0;
@@ -872,9 +1097,35 @@ function createKyRecapParser(
     state.writeInVotesInBlock = 0;
   };
 
+  const checkModes = (title: string, line: string): void => {
+    const where = modesApart(line, state.totalPosition === 'first');
+    if (where !== null) disagree(title, where);
+  };
+
+  /** The contest of the heading lines since the last votes; of more than three only the last count. */
+  const openPending = (after: string, magnitude: number | null): void => {
+    const all = state.pendingHeadingLines;
+    const used = all.slice(all.length - (((all.length - 1) % 3) + 1));
+    const dropped = all.slice(0, all.length - used.length);
+    const doubtful =
+      (doubtfulLine !== null && all.includes(doubtfulLine)) ||
+      dropped.some((line) => RECAP_OTHER_TERM.test(line) || /^CITY OF\b/u.test(line));
+    ensureContest([...used, after].join(' ').trim(), magnitude);
+    if (doubtful && state.currentContest !== null) disagree(state.currentContest);
+    doubtfulLine = null;
+    state.pendingHeadingLines = [];
+  };
+
   const ensureContest = (rawTitle: string, magnitude: number | null): void => {
-    const cleaned = cleanRecapContestTitle(rawTitle);
-    resetBlockWriteIns();
+    const cleaned = withoutPrecinct(cleanRecapContestTitle(rawTitle), accumulators);
+    // A race that goes on over the page break prints its heading again, and one sum for both parts.
+    const goesOn =
+      cleaned === state.currentContest &&
+      state.page === state.headingPage + 1 &&
+      state.precinct === state.headingPrecinct;
+    if (!goesOn) resetBlockWriteIns();
+    state.headingPage = state.page;
+    state.headingPrecinct = state.precinct;
     if (cleaned === '' || BALLOT_MEASURE_OFFICE.test(cleaned)) {
       state.currentContest = null;
       state.currentMagnitude = null;
@@ -900,12 +1151,17 @@ function createKyRecapParser(
   };
 
   const processPage = (lines: readonly string[]): void => {
+    state.page += 1;
     // The precinct is no part of the heading of the page's first contest.
-    const precinctAt = lines.some((line) => RECAP_PRECINCT_PAGE.test(line))
-      ? lines.findIndex((line) => RECAP_DAY_AND_COUNTY.test(line)) + 1
+    const underDay = lines.some((line) => RECAP_PRECINCT_PAGE.test(line))
+      ? lines.findIndex((line) => RECAP_DAY_LINE.test(line) || RECAP_DAY_AND_COUNTY.test(line)) + 1
       : 0;
+    const precinctAt =
+      underDay > 0 && !startsRace(lines[underDay] ?? '', lines[underDay + 1] ?? '') ? underDay : 0;
+    let nameEndAt = 0;
     for (const [at, line] of lines.entries()) {
-      if (line === '' || (at > 0 && at === precinctAt)) {
+      if (at > 0 && at === precinctAt) state.precinct = line;
+      if (line === '' || (at > 0 && (at === precinctAt || at === nameEndAt))) {
         state.pendingHeadingLines = [];
         continue;
       }
@@ -923,7 +1179,12 @@ function createKyRecapParser(
             printed !== ballot &&
             printed !== ballot + state.writeInVotesInBlock
           ) {
-            disagreeing.add(state.currentContest);
+            disagree(state.currentContest, {
+              row: 'votes cast',
+              column: 'total',
+              printed,
+              added: ballot,
+            });
           }
         }
         state.currentContest = null;
@@ -947,6 +1208,32 @@ function createKyRecapParser(
         /\b(?:total|vote\s*%|absentee|election\s+day|early)\b/iu.test(line)
       ) {
         state.totalPosition = detectedPos;
+        continue;
+      }
+
+      if (isColumnWords(line)) {
+        const kind = columnLine(lines[at - 1] ?? '', line, lines[at + 1] ?? '');
+        if (kind === null) {
+          const above = state.pendingHeadingLines.at(-1);
+          if (above !== undefined) doubtfulLine = above;
+          else if (state.currentContest !== null) disagree(state.currentContest);
+        }
+        if (kind !== 'row') continue;
+      }
+      if (isNamedPrecinct(line, lines[at + 1] ?? '')) {
+        state.precinct = line;
+        state.pendingHeadingLines = [];
+        continue;
+      }
+      if (RECAP_ANSWER_ROW.test(line)) {
+        // The question under a race whose sum is not printed ends that race.
+        const open = accumulators.get(state.currentContest ?? '');
+        if (open !== undefined && open.candidates.size > 0) {
+          state.currentContest = null;
+          state.currentMagnitude = null;
+          resetBlockWriteIns();
+        }
+        state.pendingHeadingLines = [];
         continue;
       }
 
@@ -977,7 +1264,7 @@ function createKyRecapParser(
               state.unresolvedWriteInInBlock = true;
             }
             state.writeInVotesInBlock += acc.writeInTotal - before;
-            if (!modesAddUp(line)) disagreeing.add(state.currentContest);
+            checkModes(state.currentContest, line);
           }
         }
         state.pendingHeadingLines = [];
@@ -989,8 +1276,10 @@ function createKyRecapParser(
           line,
         ) ||
         RECAP_SKIP_LINE.test(line) ||
+        RECAP_DAY_AND_COUNTY.test(line) ||
         RECAP_COUNTY_ONLY_LINE.test(line)
       ) {
+        if (/ ballots cast$/u.test(line)) state.precinct = line;
         state.pendingHeadingLines = [];
         continue;
       }
@@ -999,8 +1288,7 @@ function createKyRecapParser(
       if (RECAP_VOTE_FOR_LINE.test(line)) {
         const mag = parseVoteForInstruction(line) ?? parseSeatCountFromTitle(line);
         if (state.pendingHeadingLines.length > 0) {
-          ensureContest(state.pendingHeadingLines.join(' '), mag);
-          state.pendingHeadingLines = [];
+          openPending('', mag);
         } else if (state.currentContest !== null && mag !== null) {
           state.currentMagnitude = mag;
         }
@@ -1015,52 +1303,72 @@ function createKyRecapParser(
         hasVoteForClause &&
         parseRecapCandidateLine(line, state.totalPosition) === null
       ) {
-        const title =
-          state.pendingHeadingLines.length > 0
-            ? `${state.pendingHeadingLines.join(' ')} ${line}`
-            : line;
-        ensureContest(title, inlineMag);
-        state.pendingHeadingLines = [];
+        if (state.pendingHeadingLines.length > 0) openPending(line, inlineMag);
+        else ensureContest(line, inlineMag);
         continue;
       }
 
       // Candidate vote row under an active contest (or opening a pending contest heading when a
       // county summary sheet omits an explicit `Vote For` line).
-      const candidate = parseRecapCandidateLine(line, state.totalPosition);
+      // A heading's last line can end with a number too ("DISTRICT 3").
+      const candidate = RECAP_VOTE_FOR_LINE.test(lines[at + 1] ?? '')
+        ? null
+        : parseRecapCandidateLine(line, state.totalPosition);
       if (candidate !== null) {
         if (state.currentContest === null && state.pendingHeadingLines.length > 0) {
-          ensureContest(state.pendingHeadingLines.join(' '), null);
-          state.pendingHeadingLines = [];
+          openPending('', null);
         }
         if (state.currentContest !== null) {
+          // The title of another race stands above the row, without its number of seats.
+          if (state.pendingHeadingLines.some(isTitleLine)) {
+            disagree(state.currentContest);
+            if (!candidate.writeIn) untitled.set(candidate.name, candidate.votes);
+          }
           const acc = accumulators.get(state.currentContest);
           if (acc !== undefined) {
             const isAggregateWriteIn = candidate.writeIn && /^write-?ins?$/iu.test(candidate.name);
-            const nameEnd = candidate.writeIn ? null : wrappedNameEnd(lines, at);
+            const wrapped = isAggregateWriteIn
+              ? null
+              : wrappedNameEnd(lines, at, candidate.writeIn);
+            const nameEnd = wrapped?.end ?? null;
+            if (wrapped?.sure === true) nameEndAt = at + 1;
+            else if (nameEnd !== null) doubtfulLine = nameEnd;
+            else if (wrapped !== null) disagree(state.currentContest);
+            const written = nameEnd === null ? candidate.name : `${candidate.name} ${nameEnd}`;
+            // The mark of a write-in can stand after the end of the name.
+            const marked = RECAP_WRITE_IN_SUFFIX.exec(written)?.[1]?.trim();
+            const name = marked ?? written;
+            const writeIn = candidate.writeIn || marked !== undefined;
+            if (nameEnd !== null) {
+              const joined = joinedNames.get(state.currentContest) ?? new Map<string, JoinedName>();
+              const sure = wrapped?.sure === true || joined.get(name)?.sure === true;
+              joined.set(name, { sure, votes: candidate.votes });
+              joinedNames.set(state.currentContest, joined);
+            }
             acc.add({
-              choice: isAggregateWriteIn
-                ? 'Write-In'
-                : nameEnd === null
-                  ? candidate.name
-                  : `${candidate.name} ${nameEnd}`,
-              namedWriteIn: candidate.writeIn && !isAggregateWriteIn ? candidate.name : null,
+              choice: isAggregateWriteIn ? 'Write-In' : name,
+              namedWriteIn: writeIn && !isAggregateWriteIn ? name : null,
               partyText: candidate.party,
               votes: candidate.votes,
               place: county,
               magnitude: state.currentMagnitude,
             });
-            if (candidate.writeIn) state.writeInVotesInBlock += candidate.votes;
+            if (writeIn) state.writeInVotesInBlock += candidate.votes;
             else state.ballotVotesInBlock += candidate.votes;
-            if (candidate.writeIn && !isAggregateWriteIn) {
+            if (writeIn && !isAggregateWriteIn) {
               state.namedWriteInInBlock += candidate.votes;
               const counted = Math.min(state.openWriteInTotal, candidate.votes);
               acc.writeInTotal -= counted;
               state.openWriteInTotal -= counted;
               state.writeInVotesInBlock -= counted;
             }
-            if (!modesAddUp(line)) disagreeing.add(state.currentContest);
+            checkModes(state.currentContest, line);
           }
           state.pendingHeadingLines = [];
+          continue;
+        }
+        if (trailingNumbers(line).length >= 3) {
+          if (!candidate.writeIn) untitled.set(candidate.name, candidate.votes);
           continue;
         }
       }
@@ -1071,11 +1379,7 @@ function createKyRecapParser(
         !/^(?:total|county\s+total|grand\s+total|totals)\b/iu.test(line) &&
         !/^\d/.test(line)
       ) {
-        if (state.pendingHeadingLines.length >= 3) {
-          state.pendingHeadingLines = [line];
-        } else {
-          state.pendingHeadingLines.push(line);
-        }
+        state.pendingHeadingLines.push(line);
       } else {
         state.pendingHeadingLines = [];
       }
@@ -1084,19 +1388,57 @@ function createKyRecapParser(
 
   const finish = (): KyParsedPdf => {
     // A precinct that stayed in a heading took its votes from the contest without it.
-    for (const title of accumulators.keys()) {
+    for (const [title, acc] of accumulators) {
       const words = title.split(' ');
       if (!RECAP_PRECINCT_CODE.test(words[0] ?? '')) continue;
+      disagree(title);
+      for (const [name, { votes, writeIn }] of acc.candidates) {
+        if (!writeIn) untitled.set(name, votes);
+      }
       const contest = words
         .map((_, i) => words.slice(i + 1).join(' '))
         .find((rest) => accumulators.has(rest));
-      if (contest !== undefined) disagreeing.add(title).add(contest);
+      if (
+        contest !== undefined &&
+        !/\b(?:unexpired|special)\b/iu.test(title.slice(0, -contest.length))
+      ) {
+        disagree(contest);
+      }
+    }
+    for (const [title, names] of joinedNames) {
+      for (const [name, { sure, votes }] of names) {
+        if (!sure) disagree(title, { row: name, column: 'name', printed: votes, added: 0 });
+      }
+    }
+    for (const [title, acc] of accumulators) {
+      for (const [name, votes] of untitled) {
+        if (RECAP_NO_PERSON.test(name) || acc.candidates.get(name)?.writeIn !== false) continue;
+        disagree(title, { row: name, column: 'no title', printed: votes, added: 0 });
+      }
+      const [one, other] = acc.magnitudes;
+      if (one !== undefined && other !== undefined) {
+        disagree(title, { row: 'Vote For', column: 'seats', printed: other, added: one });
+        acc.magnitudes.clear();
+      }
+    }
+    for (const [title, other] of splitTitles(accumulators)) {
+      disagree(title);
+      disagree(other);
     }
     const tallies: ContestTally[] = [];
     for (const [title, acc] of accumulators) {
       const built = acc.tally(SOURCE_ID, county);
       if (built.candidates.length > 0 || built.writeInTotal > 0) {
-        tallies.push(disagreeing.has(title) ? { ...built, totalsDisagree: true } : built);
+        const where = disagreeing.get(title);
+        tallies.push(
+          where === undefined
+            ? built
+            : {
+                ...built,
+                totalsDisagree: true,
+                ...(where === null ? {} : { disagreement: where }),
+              },
+        );
       }
     }
     return {
@@ -1382,8 +1724,192 @@ function applyKyCityWinnerSelection(tallies: readonly ContestTally[]): readonly 
   });
 }
 
+/** The statewide and congressional races, whose county votes the state's certification also prints. */
+const COMPARED_RACES: readonly (readonly [string, RegExp])[] = [
+  ['president', /^president\b(?=$|.*\b(?:vice|united\s+states|electors?)\b)/u],
+  ['senate', /^(?:united\s+states|u\.?\s?s\.?)\s+senat(?:or|e)\b/u],
+  [
+    'house',
+    /^(?:united\s+states|u\.?\s?s\.?)\s+(?:house|representative|congress)|^(?:representative\s+in\s+congress|congress(?:ional|man)?)\b/u,
+  ],
+  ['governor', /^governor\b/u],
+  ['secretary', /^secretary\s+of\s+state\b/u],
+  ['attorney', /^attorney\s+general\b/u],
+  ['auditor', /^auditor\s+of\s+public\s+accounts\b/u],
+  ['treasurer', /^state\s+treasurer\b/u],
+  ['agriculture', /^commissioner\s+of\s+agriculture\b/u],
+];
+
+function comparedRace(title: string): string | null {
+  const plain = title.toLowerCase().replace(/\s+/gu, ' ').trim();
+  return COMPARED_RACES.find(([, written]) => written.test(plain))?.[0] ?? null;
+}
+
+/** Whether a sheet over the tolerance below is left out; while false the comparison is only logged. */
+export const KY_LEAVES_OUT_DISAGREEING_SHEETS: boolean = false;
+/** A race is far off by more than both of these; two such races, or one by more than the third, are too many. */
+const FAR_OFF_SHARE = 0.01;
+const FAR_OFF_VOTES = 25;
+const TOO_FAR_OFF_SHARE = 0.1;
+
+type NamedVotes = { readonly name: string; readonly votes: number };
+type ComparedVotes = {
+  readonly certified: number;
+  readonly sheet: number;
+  /** The differences of the candidates added up, so that votes moved between two of them count. */
+  readonly difference: number;
+};
+
+const nameWords = (name: string): string[] =>
+  name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}|[.'’]/gu, '')
+    .split(/[^a-z]+/u)
+    .filter((word) => word !== '' && !/^(?:jr|sr|ii|iii|iv|ky|ken)$/u.test(word));
+
+/** How many words two names share; 0 when neither has the surname of the other. */
+function sharedWords(a: readonly string[], b: readonly string[]): number {
+  if (!b.includes(a.at(-1) ?? '') && !a.includes(b.at(-1) ?? '')) return 0;
+  return a.filter((word) => b.includes(word)).length;
+}
+
+/**
+ * The votes of the candidates read both in a county's sheet and in the certification; null when
+ * there is none, or no votes on one of the sides. A candidate with 0 on one side is not compared.
+ */
+function comparedVotes(
+  tally: ContestTally,
+  certified: readonly NamedVotes[],
+): ComparedVotes | null {
+  const named = certified.map((row) => ({ ...row, words: nameWords(row.name) }));
+  const sheet = tally.candidates
+    .filter((c) => !c.writeIn)
+    .map((c) => ({ votes: c.votes, words: nameWords(c.name) }));
+  const sums = { certified: 0, sheet: 0, difference: 0 };
+  for (const candidate of sheet) {
+    const best = Math.max(0, ...named.map((row) => sharedWords(candidate.words, row.words)));
+    if (best === 0) continue;
+    const same = named.filter((row) => sharedWords(candidate.words, row.words) === best);
+    // Another candidate of the sheet has more of this name, or two people have as much of it.
+    if (
+      same.some((row) =>
+        sheet.some((c) => c !== candidate && sharedWords(c.words, row.words) >= best),
+      ) ||
+      new Set(same.map((row) => row.words.join(' '))).size > 1
+    ) {
+      continue;
+    }
+    // Two editions of the certification can be stored: the one nearer to the sheet counts.
+    const votes = same
+      .map((row) => row.votes)
+      .sort((a, b) => Math.abs(a - candidate.votes) - Math.abs(b - candidate.votes))[0];
+    if (votes === undefined || votes === 0 || candidate.votes === 0) continue;
+    sums.certified += votes;
+    sums.sheet += candidate.votes;
+    sums.difference += Math.abs(votes - candidate.votes);
+  }
+  // Only votes above 0 are added.
+  return sums.sheet === 0 ? null : sums;
+}
+
+function overTolerance(races: readonly ComparedVotes[]): boolean {
+  const farOff = races.filter(
+    ({ certified, difference }) =>
+      difference > FAR_OFF_VOTES && difference > certified * FAR_OFF_SHARE,
+  );
+  return (
+    farOff.length >= 2 ||
+    farOff.some(({ certified, difference }) => difference > certified * TOO_FAR_OFF_SHARE)
+  );
+}
+
+/**
+ * Compares the statewide and congressional races of each county sheet with the votes the state
+ * certified for the county, and logs every difference and what could be compared. With `leavesOut`
+ * a sheet over the tolerance was not read as it is printed: none of its races is used.
+ */
+function agreeingWithCertification(
+  recaps: readonly KyDateExport[],
+  statewide: readonly KyDateExport[],
+  leavesOut: boolean,
+  log: Pick<RunContext['log'], 'info' | 'warn'> | undefined,
+): readonly KyDateExport[] {
+  const certified = new Map<string, NamedVotes[]>();
+  const keyOf = (race: string, county: string): string =>
+    `${race}|${normalizeKyCounty(county).replace(/[^a-z]/gu, '')}`;
+  let splitTables = 0;
+  for (const { tallies, certifiedStated } of statewide) {
+    if (!certifiedStated) continue;
+    const tables = new Map<string, number>();
+    for (const tally of tallies) {
+      const race = comparedRace(tally.contestName);
+      if (race === null || tally.countyVotes === undefined) continue;
+      const title = `${tally.contestName}|${tally.districtText ?? ''}`;
+      tables.set(title, (tables.get(title) ?? 0) + 1);
+      for (const { county, candidates } of tally.countyVotes) {
+        const key = keyOf(race, county);
+        certified.set(key, [...(certified.get(key) ?? []), ...candidates]);
+      }
+    }
+    splitTables += [...tables.values()].filter((parts) => parts > 1).length;
+  }
+  const date = recaps[0]?.stored.date;
+  if (splitTables > 0) {
+    log?.info('results_export.certification_split', {
+      source: SOURCE_ID,
+      date,
+      tables: splitTables,
+    });
+  }
+  const unchecked: string[] = [];
+  const kept = recaps.filter((item) => {
+    const county = countyFromStoredExport(item.stored);
+    if (county === null || item.tallies.length === 0) return true;
+    const compared: ComparedVotes[] = [];
+    for (const tally of item.tallies) {
+      const race = comparedRace(tally.contestName);
+      const rows = race === null ? undefined : certified.get(keyOf(race, county));
+      const votes = rows === undefined ? null : comparedVotes(tally, rows);
+      if (votes === null) continue;
+      compared.push(votes);
+      if (votes.difference === 0) continue;
+      log?.warn('results_export.county_disagrees', {
+        source: SOURCE_ID,
+        date,
+        county,
+        contest: tally.contestName,
+        ...votes,
+      });
+    }
+    if (compared.length === 0) unchecked.push(county);
+    const over = overTolerance(compared);
+    log?.info('results_export.county_compared', {
+      source: SOURCE_ID,
+      date,
+      county,
+      compared: compared.length,
+      not_compared: item.tallies.length - compared.length,
+      over_tolerance: over,
+      left_out: over && leavesOut,
+    });
+    return !(over && leavesOut);
+  });
+  if (unchecked.length > 0) {
+    log?.info('results_export.county_unchecked', {
+      source: SOURCE_ID,
+      date,
+      certification: certified.size > 0,
+      sheets: unchecked.length,
+      counties: unchecked.slice(0, 20),
+    });
+  }
+  return kept;
+}
+
 /**
  * Day-level aggregation over all Kentucky exports for one election date:
+ * - Compares the county recap sheets with the state's certification (`agreeingWithCertification`).
  * - Passes statewide certification PDFs and non-city county recap contests through unchanged.
  * - Uses the Census unit inventory's multi-county city list (`expectedCountiesByCity`) to decide
  *   which cities span multiple counties.
@@ -1397,15 +1923,23 @@ export function aggregateKyDateExports(
   exports: readonly KyDateExport[],
   context?: {
     readonly expectedCountiesByCity?: ReadonlyMap<string, readonly string[]>;
+    readonly log?: Pick<RunContext['log'], 'info' | 'warn'>;
+    readonly leavesOut?: boolean;
   },
 ): readonly KyDateExport[] {
   const statewide: KyDateExport[] = [];
-  const recaps: KyDateExport[] = [];
+  const sheets: KyDateExport[] = [];
   for (const item of exports) {
-    if (isKyRecapExport(item.stored)) recaps.push(item);
+    if (isKyRecapExport(item.stored)) sheets.push(item);
     else statewide.push(item);
   }
-  if (recaps.length === 0) return exports;
+  if (sheets.length === 0) return exports;
+  const recaps = agreeingWithCertification(
+    sheets,
+    statewide,
+    context?.leavesOut ?? KY_LEAVES_OUT_DISAGREEING_SHEETS,
+    context?.log,
+  );
 
   const expectedByCity = new Map<string, readonly string[]>();
   if (context?.expectedCountiesByCity !== undefined) {
@@ -1557,15 +2091,7 @@ export async function parseKyPdf(
   let currentOffice: string | null = null;
 
   // Active contest state spanning page breaks until its `Total Votes` row closes it.
-  let active: {
-    office: string;
-    district: string | null;
-    primaryParty: string | null;
-    headers: readonly ColumnHeader[];
-    counties: Set<string>;
-    colSums: number[];
-    totals: number[] | null;
-  } | null = null;
+  let active: ActiveTable | null = null;
 
   const tallies: ContestTally[] = [];
 
@@ -1581,7 +2107,8 @@ export async function parseKyPdf(
       partyText: active.primaryParty,
       electionLabel,
     });
-    const singleCounty = active.counties.size === 1 ? ([...active.counties][0] ?? null) : null;
+    const singleCounty =
+      active.counties.size === 1 ? ([...active.counties.keys()][0] ?? null) : null;
     for (let i = 0; i < active.headers.length; i += 1) {
       const hdr = active.headers[i];
       if (hdr === undefined) continue;
@@ -1599,7 +2126,19 @@ export async function parseKyPdf(
     }
     const built = acc.tally(SOURCE_ID, singleCounty);
     if (built.candidates.length > 0 || built.writeInTotal > 0) {
-      tallies.push(built);
+      const { headers, counties } = active;
+      const countyVotes: CountyVotes[] = [...counties].map(([county, votes]) => ({
+        county,
+        candidates: headers.flatMap(({ name, writeIn }, i) => {
+          const written = cleanCell(name);
+          return writeIn || written === '' || written.length > MAX_CANDIDATE_NAME_CHARS
+            ? []
+            : [{ name: written, votes: votes[i] ?? 0 }];
+        }),
+      }));
+      tallies.push(
+        isPrimary || comparedRace(active.office) === null ? built : { ...built, countyVotes },
+      );
     }
     active = null;
   };
@@ -1738,8 +2277,14 @@ export async function parseKyPdf(
         headerCandidateGlyphs.push(...l);
       }
 
+      // The next columns of a table too wide for one page: its counties stand there again.
+      const columnsBefore = tableWithCounties(
+        active,
+        seg.rows.filter(({ row }) => !row.isTotal).map(({ row }) => row.label),
+      );
       const startsNew =
         active === null ||
+        columnsBefore !== null ||
         titleDistrict !== null ||
         titlePrimaryParty !== null ||
         titleOffice !== null ||
@@ -1747,7 +2292,12 @@ export async function parseKyPdf(
 
       if (startsNew) {
         flushActive();
-        const office = titleOffice ?? currentOffice ?? 'Unknown Office';
+        if (columnsBefore !== null) {
+          titleDistrict ??= columnsBefore.district;
+          titlePrimaryParty ??= columnsBefore.primaryParty;
+        }
+        const office: string =
+          titleOffice ?? columnsBefore?.office ?? currentOffice ?? 'Unknown Office';
         // For single-candidate contests where preLines had [Office, District, Party, First, Last],
         // keep any leading office text before PARTY_LABEL cleanly out of candidate name.
         let filteredGlyphs = headerCandidateGlyphs;
@@ -1766,7 +2316,7 @@ export async function parseKyPdf(
           }
         }
         const headers = buildColumnHeaders(filteredGlyphs, colXs, titlePrimaryParty);
-        const primaryParty = isPrimary
+        const primaryParty: string | null = isPrimary
           ? (titlePrimaryParty ??
             (headers.length > 0 &&
             headers.every((h) => h.party !== null && h.party === headers[0]?.party)
@@ -1778,7 +2328,7 @@ export async function parseKyPdf(
           district: titleDistrict,
           primaryParty,
           headers,
-          counties: new Set(),
+          counties: new Map<string, number[]>(),
           colSums: Array.from({ length: colXs.length }, () => 0),
           totals: null,
         };
@@ -1790,7 +2340,10 @@ export async function parseKyPdf(
           active.totals = row.values.map((v) => v.votes);
           flushActive();
         } else {
-          active.counties.add(row.label);
+          active.counties.set(
+            row.label,
+            row.values.map(({ votes }) => votes),
+          );
           for (let i = 0; i < row.values.length; i += 1) {
             active.colSums[i] = (active.colSums[i] ?? 0) + (row.values[i]?.votes ?? 0);
           }
@@ -1842,7 +2395,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: 'Official',
   severalPerDate: true,
-  parserVersion: 4,
+  parserVersion: 6,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>();

@@ -10,6 +10,19 @@ export type StatewideResultsState =
 /** A state with a results source: a statewide one, or county Clarity exports in any state. */
 export type ResultsState = StatewideResultsState | StateCode;
 
+/** The first number of a contest that contradicts the others: `printed` stands in the export, `added` is their sum. */
+export type Disagreement = {
+  readonly row: string;
+  readonly column: string;
+  readonly printed: number;
+  readonly added: number;
+};
+
+export type CountyVotes = {
+  readonly county: string; // as written in the table
+  readonly candidates: readonly { readonly name: string; readonly votes: number }[]; // no write-ins
+};
+
 export type ContestTally = {
   readonly contestName: string; // as written in the export
   readonly jurisdictionText: string | null; // the county, parish or locality when the contest occurs in exactly one
@@ -27,6 +40,9 @@ export type ContestTally = {
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** True when the numbers the export prints for the contest contradict each other: it is left out. */
   readonly totalsDisagree?: boolean | undefined;
+  readonly disagreement?: Disagreement | undefined;
+  /** The votes each county gave the columns of a statewide table, against which its own sheet is checked. */
+  readonly countyVotes?: readonly CountyVotes[] | undefined;
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
   /** True when the contest is a verified unopposed winner with no published vote total. */
@@ -199,6 +215,7 @@ export interface StateResultsSource {
     }[],
     context?: {
       readonly expectedCountiesByCity?: ReadonlyMap<string, readonly string[]>;
+      readonly log?: Pick<RunContext['log'], 'info' | 'warn'>;
     },
   ): readonly {
     readonly stored: StoredExport;
