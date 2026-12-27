@@ -320,17 +320,14 @@ describe('ca-cfmr009-unopposed directory reader', () => {
       officeRef('ca-sj-county-ref', {
         jurisdiction_key: 'census:067700',
         county_geoid: '06077',
-        district_key: null,
       }),
       officeRef('ca-lockeford-csd-director', {
         jurisdiction_key: 'census:067701',
         county_geoid: '06077',
-        district_key: null,
       }),
       officeRef('ca-slo-county-board-of-education-member', {
         jurisdiction_key: 'census:067901',
         county_geoid: '06079',
-        district_key: null,
       }),
     ];
     const offices: BodyOffice[] = [

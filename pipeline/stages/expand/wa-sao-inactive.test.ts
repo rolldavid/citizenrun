@@ -19,7 +19,11 @@ function sampleUnit(key: string, name: string, countyGeoid: string | null = '530
     placeGeoid: null,
     countyGeoid,
     population: null,
+    timezone: null,
     censusActive: true,
+    unitTypeCode: null,
+    functionName: null,
+    schoolLevel: null,
   };
 }
 

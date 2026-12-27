@@ -416,32 +416,26 @@ describe('ca-ceda-2024-winners directory reader', () => {
       officeRef('ca-alameda-county-supervisor-1', {
         jurisdiction_key: 'census:060001',
         county_geoid: '06001',
-        district_key: null,
       }),
       officeRef('ca-kern-county-ref', {
         jurisdiction_key: 'census:060029',
         county_geoid: '06029',
-        district_key: null,
       }),
       officeRef('ca-solano-county-ref', {
         jurisdiction_key: 'census:060095',
         county_geoid: '06095',
-        district_key: null,
       }),
       officeRef('ca-fixture-unified-school-district-board', {
         jurisdiction_key: 'census:060002',
         county_geoid: '06001',
-        district_key: null,
       }),
       officeRef('ca-arvin-csd-director', {
         jurisdiction_key: 'census:060003',
         county_geoid: '06029',
-        district_key: null,
       }),
       officeRef('ca-dixon-city-city-council-1', {
         jurisdiction_key: 'census:060004',
         county_geoid: '06095',
-        district_key: null,
       }),
     ];
 
