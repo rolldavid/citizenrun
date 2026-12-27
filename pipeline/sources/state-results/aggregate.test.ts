@@ -669,6 +669,122 @@ describe('resolveContestMagnitude', () => {
       }),
     ).toBeNull();
   });
+
+  it('uses office-size fallback when enabled and never exceeds officeSeats in magnitude or winner selection', () => {
+    // When a file prints no vote-for count (e.g., 0 or null) and office-size fallback is enabled,
+    // take the count from officeSeats.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ball Township Trustees', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 4,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(4);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ball Township Trustees', magnitude: 0 },
+        seatsUpNext: null,
+        officeSeats: 4,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(4);
+
+    // Unexpired / vacancy short-term contest without vote-for resolves to 1 seat even on a 7-seat board.
+    expect(
+      resolveContestMagnitude({
+        tally: {
+          contestName: 'Athens CUSD 213 Board Member - 2Yr Unexpired Term',
+          magnitude: null,
+        },
+        seatsUpNext: null,
+        officeSeats: 7,
+        allowOfficeSizeFallback: true,
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Village Trustee (Unexpired 2-Year Term)', magnitude: null },
+        seatsUpNext: 3,
+        officeSeats: 6,
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Trustees - To Fill a Vacancy', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 5,
+      }),
+    ).toBe(1);
+
+    // Hard cap: NEVER return more seats than the office has, even if file/title/schedule says more!
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Township Trustees', magnitude: 6 },
+        seatsUpNext: null,
+        officeSeats: 4,
+      }),
+    ).toBe(4);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Village Trustees (Vote For 5)', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 3,
+      }),
+    ).toBe(3);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Park Commissioners', magnitude: null },
+        seatsUpNext: 7,
+        officeSeats: 5,
+      }),
+    ).toBe(5);
+
+    // Direct tallyToResult guard: even when magnitude > officeSeats, never mark more winners than officeSeats.
+    const capped = row(
+      build(
+        tally([
+          ['Alice', 500],
+          ['Bob', 450],
+          ['Carol', 400],
+          ['Dan', 350],
+          ['Eve', 300],
+        ]),
+        6,
+        { officeSeats: 3 },
+      ),
+    );
+    expect(capped.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice',
+      'Bob',
+      'Carol',
+    ]);
+    expect(capped.winner_votes).toBe(400);
+    expect(capped.margin_votes).toBe(50);
+
+    // Office-size fallback for a 4-seat office with 6 candidates seats exactly 4, never more.
+    const fallbackMag = resolveContestMagnitude({
+      tally: { contestName: 'Township Trustees', magnitude: null },
+      seatsUpNext: null,
+      officeSeats: 4,
+      allowOfficeSizeFallback: true,
+    });
+    const fallbackResult = row(
+      build(
+        tally([
+          ['C1', 600],
+          ['C2', 550],
+          ['C3', 500],
+          ['C4', 450],
+          ['C5', 400],
+          ['C6', 350],
+        ]),
+        fallbackMag,
+        { officeSeats: 4 },
+      ),
+    );
+    expect(fallbackResult.candidates?.filter((c) => c.winner)).toHaveLength(4);
+  });
 });
 
 describe('choiceRole', () => {

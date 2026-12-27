@@ -464,6 +464,12 @@ const ndContext: ParseContext = {
       name: 'Southwest Water Authority',
       parentKey: null,
     },
+    {
+      key: 'census:fixture-garrison',
+      kind: 'special_district',
+      name: 'Garrison Diversion Conservancy District',
+      parentKey: null,
+    },
   ],
   districts: [],
   offices: [
@@ -692,6 +698,13 @@ const ndContext: ParseContext = {
       'census:fixture-swa',
       'census:fixture-swa',
     ),
+    office(
+      'nd-fixture-garrison-adams',
+      'Garrison Diversion Conservancy District Director, Adams County',
+      'special-district-other',
+      'census:fixture-garrison',
+      'census:fixture-garrison',
+    ),
   ],
   elections: [],
   tracks: [],
@@ -865,6 +878,12 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
     name: 'Southwest Water Authority Director',
     area: 'Adams',
     slug: 'nd-fixture-swa-adams',
+  },
+  {
+    rule: 'garrison-diversion-conservancy',
+    name: 'Director, Garrison Diversion Conservancy',
+    area: 'Adams',
+    slug: 'nd-fixture-garrison-adams',
   },
 ];
 

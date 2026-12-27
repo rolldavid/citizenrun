@@ -2,17 +2,24 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { tallyToResult } from './aggregate.ts';
 import {
   RI_CERTIFIED_LABEL,
   RI_INDEX_URL,
+  RI_JURISDICTION_URL,
   SOURCE,
   SOURCE_IDS,
+  normalizeRiContestTitle,
+  parseRiEnhancedData,
+  parseRiJurisdiction,
   parseRiText,
+  riElectionDataUrl,
   riElectionDate,
   riElectionPageUrl,
   riElectionPaths,
   riLongZip,
   riResults,
+  selectRiEnhancedElection,
 } from './ri.ts';
 import { carriesCertifiedLabel, certifiedPageSeen } from './store.ts';
 import { decodeText, withZip } from './read.ts';
@@ -157,7 +164,7 @@ describe('ri-boe-results index and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: RI_CERTIFIED_LABEL,
-      parserVersion: 3,
+      parserVersion: 4,
     });
   });
 
@@ -298,5 +305,453 @@ describe('ri-boe-results index and downloads', () => {
         : undefined,
     );
     expect(await certifiedPageSeen(unofficialRun.ctx, riResults, stored)).toBe(false);
+  });
+});
+
+function enText(text: string): { languageId: string; text: string }[] {
+  return [{ languageId: 'en', text }];
+}
+
+function makeEnhancedPayload(input: {
+  readonly electionName?: string;
+  readonly electionDate?: string;
+  readonly isOfficialResults?: boolean;
+  readonly isPrimary?: boolean;
+  readonly ballotItems: readonly Record<string, unknown>[];
+}): Uint8Array {
+  return new TextEncoder().encode(
+    JSON.stringify({
+      jurisdiction: { name: enText('Rhode Island') },
+      election: {
+        name: enText(input.electionName ?? 'Statewide General Election'),
+        electionDate: input.electionDate ?? '2026-11-03',
+        isOfficialResults: input.isOfficialResults ?? true,
+        isPrimary: input.isPrimary ?? false,
+      },
+      ballotItems: input.ballotItems,
+    }),
+  );
+}
+
+function makeCandidateOption(
+  name: string,
+  voteCount: number,
+  partyAbbr: string | null = null,
+  extra?: { isWriteIn?: boolean; isQualifiedWriteIn?: boolean },
+): Record<string, unknown> {
+  return {
+    name: enText(name),
+    voteCount,
+    party: partyAbbr === null ? null : { abbreviation: partyAbbr },
+    isWriteIn: extra?.isWriteIn ?? false,
+    isQualifiedWriteIn: extra?.isQualifiedWriteIn ?? false,
+  };
+}
+
+describe('ri-boe-results Enhanced Voting portal', () => {
+  it('parses the jurisdiction listing, selects elections deterministically, and builds data URLs', () => {
+    const raw = new TextEncoder().encode(
+      JSON.stringify({
+        elections: [
+          {
+            publicElectionId: '2026StatewideGeneralElection',
+            electionDate: '2026-11-03',
+            name: enText('Statewide General Election'),
+          },
+          {
+            publicElectionId: 'RI2026StatewidePrimary',
+            electionDate: '2026-09-09',
+            name: enText('2026 Statewide Primary'),
+          },
+          {
+            publicElectionId: 'febspec26',
+            electionDate: '2026-02-03',
+            name: enText(
+              'Special Election Coventry Town Council Districts 4 and 5 <br>Special Referendum Warwick',
+            ),
+          },
+          {
+            publicElectionId: '2026Recount',
+            electionDate: '2026-11-03',
+            name: enText('2026 Statewide General Recount'),
+          },
+        ],
+      }),
+    );
+    const elections = parseRiJurisdiction(raw);
+    expect(elections).toEqual([
+      {
+        id: '2026StatewideGeneralElection',
+        date: '2026-11-03',
+        name: 'Statewide General Election',
+      },
+      { id: 'RI2026StatewidePrimary', date: '2026-09-09', name: '2026 Statewide Primary' },
+      {
+        id: 'febspec26',
+        date: '2026-02-03',
+        name: 'Special Election Coventry Town Council Districts 4 and 5 Special Referendum Warwick',
+      },
+      { id: '2026Recount', date: '2026-11-03', name: '2026 Statewide General Recount' },
+    ]);
+    expect(selectRiEnhancedElection(elections, '2026-11-03')?.id).toBe(
+      '2026StatewideGeneralElection',
+    );
+    expect(selectRiEnhancedElection(elections, '2026-09-09')?.id).toBe('RI2026StatewidePrimary');
+    expect(selectRiEnhancedElection(elections, '2026-01-01')).toBeNull();
+    expect(riElectionDataUrl('2026StatewideGeneralElection')).toBe(
+      'https://electionresults.ri.gov/results/public/api/elections/RhodeIsland/2026StatewideGeneralElection/data',
+    );
+    expect(() => parseRiJurisdiction(new TextEncoder().encode('{bad'))).toThrow(ResultsFormatError);
+    expect(() => parseRiJurisdiction(new TextEncoder().encode('{}'))).toThrow(ResultsFormatError);
+  });
+
+  it('splits Town: Office titles into jurisdictionText and strips Non-Partisan and party prefixes', () => {
+    expect(normalizeRiContestTitle('Barrington: Town Council')).toEqual({
+      contestName: 'Town Council',
+      jurisdictionText: 'Barrington',
+      partyPrefix: null,
+    });
+    expect(normalizeRiContestTitle('Central Falls: Non-Partisan City Council At-Large')).toEqual({
+      contestName: 'City Council At-Large',
+      jurisdictionText: 'Central Falls',
+      partyPrefix: null,
+    });
+    expect(normalizeRiContestTitle('Cranston: City Council - City Wide')).toEqual({
+      contestName: 'City Council - City Wide',
+      jurisdictionText: 'Cranston',
+      partyPrefix: null,
+    });
+    expect(normalizeRiContestTitle('Tiverton: Non-Partisan Town Council')).toEqual({
+      contestName: 'Town Council',
+      jurisdictionText: 'Tiverton',
+      partyPrefix: null,
+    });
+    expect(normalizeRiContestTitle('DEM Cranston: City Council Ward 1')).toEqual({
+      contestName: 'City Council Ward 1',
+      jurisdictionText: 'Cranston',
+      partyPrefix: 'DEM',
+    });
+    expect(normalizeRiContestTitle('Senator in General Assembly District 7')).toEqual({
+      contestName: 'Senator in General Assembly District 7',
+      jurisdictionText: null,
+      partyPrefix: null,
+    });
+    expect(normalizeRiContestTitle('Governor')).toEqual({
+      contestName: 'Governor',
+      jurisdictionText: null,
+      partyPrefix: null,
+    });
+  });
+
+  it('parses Nov 3 2026 general election JSON: state offices, town councils, multi-winner seats, write-ins, ties, and drops ballot measures', async () => {
+    const payload = makeEnhancedPayload({
+      ballotItems: [
+        {
+          name: enText('Governor'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 1'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Helena Buonanno Foulkes (DEM)', 180000, 'DEM'),
+              makeCandidateOption('Kenneth Block (Ind)', 99835, 'Ind'),
+              makeCandidateOption('Aaron C. Guckian (REP)', 47402, 'REP'),
+              makeCandidateOption('Write-in', 1148, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('Representative in General Assembly District 39'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 1'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Megan L. Cotter (Dem)', 4210, 'DEM'),
+              makeCandidateOption('Justin K. Price (REP)', 3890, 'REP'),
+              makeCandidateOption('Write-in', 14, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('Barrington: Town Council'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 2'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Kate Berard (DEM)', 5120, 'DEM'),
+              makeCandidateOption('Carl P. Kustell (DEM)', 4875, 'DEM'),
+              makeCandidateOption('Robert Humm (Ind)', 3100, 'Ind'),
+              makeCandidateOption('Write-in', 45, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('Central Falls: Non-Partisan City Council At-Large'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 2'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Jessica Vega', 2105, 'NON'),
+              makeCandidateOption('Jonathan Acosta', 1940, 'NON'),
+              makeCandidateOption('Maria Silva', 1120, 'NON'),
+              makeCandidateOption('Write-in', 32, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('Glocester: Non-Partisan School Committee'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 3'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Heidi Marie Andrews', 2057, 'NON'),
+              makeCandidateOption('Brian J. Kelly', 1406, 'NON'),
+              makeCandidateOption('Sheri Lynn Chandler', 1293, 'NON'),
+              makeCandidateOption('Gary A. King', 1293, 'NON'),
+              makeCandidateOption('Write-in', 77, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('Foster: Town Council'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 5'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Denise L. DiFranco (REP)', 1800, 'REP'),
+              makeCandidateOption('Chris Stone (REP)', 1700, 'REP'),
+              makeCandidateOption('Write-in', 2953, null, { isWriteIn: true }),
+            ],
+          },
+        },
+        {
+          name: enText('1. HIGHER EDUCATION FACILITIES - $275,000,000'),
+          contestType: 'BallotMeasure',
+          voteFor: enText('Vote for 1'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Approve', 220000, null),
+              makeCandidateOption('Reject', 130000, null),
+            ],
+          },
+        },
+      ],
+    });
+
+    const tallies = await riResults.parse(payload, '2026-11-03');
+    // 6 candidate contests; the BallotMeasure is excluded.
+    expect(tallies).toHaveLength(6);
+    expect(
+      tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+    ).toEqual([
+      ['City Council At-Large', 'Central Falls', null, 2],
+      ['Governor', null, null, 1],
+      ['Representative in General Assembly District 39', null, 'District 39', 1],
+      ['School Committee', 'Glocester', null, 3],
+      ['Town Council', 'Barrington', null, 2],
+      ['Town Council', 'Foster', null, 5],
+    ]);
+
+    const gov = find(tallies, 'Governor');
+    expect(gov).toMatchObject({
+      partyText: null,
+      electionLabel: 'Statewide General Election',
+      magnitude: 1,
+      writeInTotal: 1148,
+    });
+    expect(votes(gov)).toEqual([
+      ['Aaron C. Guckian', 'REP', 47402],
+      ['Helena Buonanno Foulkes', 'DEM', 180000],
+      ['Kenneth Block', 'Ind', 99835],
+    ]);
+
+    // Case-insensitive trailing party suffix `(Dem)` with party abbreviation `DEM`.
+    const house39 = find(tallies, 'Representative in General Assembly District 39');
+    expect(votes(house39)).toEqual([
+      ['Justin K. Price', 'REP', 3890],
+      ['Megan L. Cotter', 'DEM', 4210],
+    ]);
+
+    // Non-partisan contest drops `Non-Partisan` prefix and clears `NON` candidate party.
+    const cf = find(tallies, 'City Council At-Large');
+    expect(cf).toMatchObject({
+      jurisdictionText: 'Central Falls',
+      partyText: null,
+      magnitude: 2,
+      writeInTotal: 32,
+    });
+    expect(votes(cf)).toEqual([
+      ['Jessica Vega', null, 2105],
+      ['Jonathan Acosta', null, 1940],
+      ['Maria Silva', null, 1120],
+    ]);
+
+    // Multi-winner Barrington Town Council produces 2 winners via tallyToResult.
+    const barrington = tallies.find(
+      (t) => t.contestName === 'Town Council' && t.jurisdictionText === 'Barrington',
+    );
+    if (barrington === undefined) throw new Error('missing Barrington Town Council tally');
+    const barringtonResult = tallyToResult({
+      tally: barrington,
+      officeSlug: 'ri-barrington-council',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: barrington.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: riElectionDataUrl('2026StatewideGeneralElection'),
+      checkedAt: '2026-12-26T00:00:00.000Z',
+    });
+    expect('skipped' in barringtonResult).toBe(false);
+    if (!('skipped' in barringtonResult)) {
+      expect(barringtonResult.candidates).not.toBeNull();
+      if (barringtonResult.candidates !== null) {
+        expect(barringtonResult.candidates.filter((c) => c.winner).map((c) => c.name)).toEqual([
+          'Kate Berard',
+          'Carl P. Kustell',
+        ]);
+      }
+    }
+
+    // Glocester tie at the 3rd seat cutoff is skipped cleanly as a tie.
+    const glocester = find(tallies, 'School Committee');
+    const glocesterResult = tallyToResult({
+      tally: glocester,
+      officeSlug: 'ri-glocester-school',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: glocester.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: riElectionDataUrl('2026StatewideGeneralElection'),
+      checkedAt: '2026-12-26T00:00:00.000Z',
+    });
+    expect(glocesterResult).toEqual({ skipped: 'tie' });
+
+    // Foster Town Council: aggregate write-in leads, never emitted as a named candidate.
+    const foster = tallies.find(
+      (t) => t.contestName === 'Town Council' && t.jurisdictionText === 'Foster',
+    );
+    expect(foster).toMatchObject({ writeInTotal: 2953, magnitude: 5 });
+    expect(foster?.candidates.map((c) => c.name)).toEqual(['Chris Stone', 'Denise L. DiFranco']);
+  });
+
+  it('parses primary Enhanced Voting JSON with leading party codes and non-partisan locals', () => {
+    const payload = makeEnhancedPayload({
+      electionName: '2026 Statewide Primary',
+      electionDate: '2026-09-09',
+      isPrimary: true,
+      ballotItems: [
+        {
+          name: enText('DEM Cranston: City Council Ward 1'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 1'),
+          partyName: 'DEMOCRAT',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Lammis J. Vargas', 1420, 'DEM'),
+              makeCandidateOption('Challenger One', 810, 'DEM'),
+            ],
+          },
+        },
+        {
+          name: enText('East Providence: Non-Partisan City Council Ward 1'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 1'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Frank Rego', 980, 'NON'),
+              makeCandidateOption('Challenger Two', 510, 'NON'),
+            ],
+          },
+        },
+      ],
+    });
+    const tallies = parseRiEnhancedData(payload);
+    expect(tallies).toHaveLength(2);
+    expect(tallies[0]).toMatchObject({
+      contestName: 'City Council Ward 1',
+      jurisdictionText: 'Cranston',
+      partyText: 'DEM',
+      electionLabel: '2026 Statewide Primary',
+    });
+    expect(tallies[1]).toMatchObject({
+      contestName: 'City Council Ward 1',
+      jurisdictionText: 'East Providence',
+      partyText: null,
+      electionLabel: '2026 Statewide Primary',
+    });
+  });
+
+  it('merges dates across both portals, downloads Enhanced Voting JSON, and reads isOfficialResults', async () => {
+    const index = await sample('index.html');
+    const general2024 = await sample('statewide-2024-general_election.json');
+    const jurisdictionJson = new TextEncoder().encode(
+      JSON.stringify({
+        elections: [
+          {
+            publicElectionId: '2026StatewideGeneralElection',
+            electionDate: '2026-11-03',
+            name: enText('Statewide General Election'),
+          },
+        ],
+      }),
+    );
+    const officialPayload = makeEnhancedPayload({
+      isOfficialResults: true,
+      ballotItems: [
+        {
+          name: enText('Barrington: Town Council'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 2'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [makeCandidateOption('Kate Berard (DEM)', 5120, 'DEM')],
+          },
+        },
+      ],
+    });
+    const unofficialPayload = makeEnhancedPayload({
+      isOfficialResults: false,
+      ballotItems: [],
+    });
+    const dataUrl2026 = riElectionDataUrl('2026StatewideGeneralElection');
+
+    const { ctx } = scriptedRun((url) => {
+      if (url === RI_INDEX_URL)
+        return { kind: 'body', contentType: 'text/html', body: index.bytes };
+      if (url === general2024.url)
+        return { kind: 'body', contentType: 'application/json', body: general2024.bytes };
+      if (url === RI_JURISDICTION_URL)
+        return { kind: 'body', contentType: 'application/json', body: jurisdictionJson };
+      if (url === dataUrl2026)
+        return { kind: 'body', contentType: 'application/json', body: officialPayload };
+      return undefined;
+    });
+
+    expect(await riResults.listDates(ctx)).toEqual([GENERAL, '2026-11-03']);
+    const stored = await riResults.fetchDate(ctx, '2026-11-03', null);
+    if (stored === null) throw new Error('missing stored 2026-11-03 export');
+    expect(stored).toMatchObject({
+      date: '2026-11-03',
+      url: dataUrl2026,
+    });
+    expect(riResults.certifiedLabelUrl?.(stored)).toBeNull();
+    expect(await riResults.certifiedStored?.(stored, officialPayload)).toBe(true);
+    expect(await riResults.certifiedStored?.(stored, unofficialPayload)).toBe(false);
+    // Legacy zip bytes return false from certifiedStored so certifiedLabelUrl handles them.
+    const zip = await sample('rigen2024l.zip');
+    expect(await riResults.certifiedStored?.(stored, zip.bytes)).toBe(false);
   });
 });

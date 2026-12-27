@@ -46,6 +46,12 @@ export const NE_DISTRICT_ANNUAL_MEETING = 'ne_district_annual_meeting';
 export const NE_DISTRICT_PARENT_ELECTION = 'ne_district_parent_election';
 /** A road improvement district's September election in odd-numbered years (39-1606). */
 export const NE_DISTRICT_ROAD_IMPROVEMENT = 'ne_district_road_improvement';
+/**
+ * A sanitary and improvement district's biennial September election, first held at least fifteen
+ * months after creation and every two years thereafter (31-735(1)): each district's year parity
+ * follows its founding judgment, so no single statewide election year applies.
+ */
+export const NE_DISTRICT_SID = 'ne_district_sid';
 
 /** Candidate filing forms of 32-606(1), with the write-in affidavit of 32-615. */
 export const NE_DISTRICT_NONPARTISAN = 'ne_district_nonpartisan';
@@ -53,6 +59,8 @@ export const NE_DISTRICT_NONPARTISAN = 'ne_district_nonpartisan';
 export const NE_DISTRICT_NO_PAPERS = 'ne_district_no_papers';
 /** The road improvement district's trustee filing of 39-1606(1). */
 export const NE_DISTRICT_ROAD_TRUSTEE = 'ne_district_road_trustee';
+/** The sanitary and improvement district's trustee filing of 31-735(1). */
+export const NE_DISTRICT_SID_TRUSTEE = 'ne_district_sid_trustee';
 
 /**
  * The earliest contest the fixtures reproduce under the cited text: the sections' pages carry no
@@ -146,6 +154,12 @@ const ROAD_FILING = cite(
   'Neb. Rev. Stat. 39-1606(1)',
   '(1) Any resident property owner desiring to file for the office of trustee of a road improvement district may file for such office with the county clerk or election commissioner of the county in which the greater proportion in area of the district is located, not later than forty-five days before the election, by paying a filing fee of five dollars.',
 );
+const SID_FILING = cite(
+  '31-735',
+  'Neb. Rev. Stat. 31-735(1)',
+  'Any person desiring to file for the office of trustee may file for such office with the election commissioner, or county clerk in counties having no election commissioner, of the county in which the greater proportion in area of the district is located not later than fifty days before the election.',
+);
+const SID_NO_FEE = cite('31-735', 'Neb. Rev. Stat. 31-735(1)', 'No filing fee shall be required.');
 
 /** Where an office of the nonpartisan track set files, and its fee, by template key. */
 type Filing = {
@@ -229,6 +243,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         : [];
     case NE_DISTRICT_ANNUAL_MEETING:
     case NE_DISTRICT_PARENT_ELECTION:
+    case NE_DISTRICT_SID:
       return [];
     default:
       throw new RangeError(`ne special districts: unknown schedule ${office.schedule}`);
@@ -327,6 +342,23 @@ function roadImprovementTracks(
         ),
       },
     ),
+  ];
+}
+
+/** 31-735(1): no later than fifty days before the election, with the county, with no filing fee. */
+function sidTrusteeTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  if (contestRef.kind !== 'general') {
+    return [];
+  }
+  return [
+    track('nonpartisan', computed(lastDay(daysBefore(contestRef.date, 50), holidays), SID_FILING), {
+      fee: computed<FeeRule>({ kind: 'none' }, SID_NO_FEE),
+      signatures: computed({ kind: 'none' }, SID_FILING),
+      whereToFile: computed(
+        'the election commissioner or county clerk of the county in which the greater proportion in area of the district is located',
+        SID_FILING,
+      ),
+    }),
   ];
 }
 
@@ -431,8 +463,14 @@ export const neSpecialDistrictsPart: StateRulesPart = {
     NE_DISTRICT_ANNUAL_MEETING,
     NE_DISTRICT_PARENT_ELECTION,
     NE_DISTRICT_ROAD_IMPROVEMENT,
+    NE_DISTRICT_SID,
   ],
-  trackSets: [NE_DISTRICT_NONPARTISAN, NE_DISTRICT_NO_PAPERS, NE_DISTRICT_ROAD_TRUSTEE],
+  trackSets: [
+    NE_DISTRICT_NONPARTISAN,
+    NE_DISTRICT_NO_PAPERS,
+    NE_DISTRICT_ROAD_TRUSTEE,
+    NE_DISTRICT_SID_TRUSTEE,
+  ],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) => {
@@ -441,6 +479,8 @@ export const neSpecialDistrictsPart: StateRulesPart = {
         return nonpartisanTracks(office, contestRef, holidays);
       case NE_DISTRICT_ROAD_TRUSTEE:
         return roadImprovementTracks(contestRef, holidays);
+      case NE_DISTRICT_SID_TRUSTEE:
+        return sidTrusteeTracks(contestRef, holidays);
       case NE_DISTRICT_NO_PAPERS:
         return [];
       default:

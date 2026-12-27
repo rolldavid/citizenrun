@@ -43,6 +43,8 @@ import {
   loadRegistries,
   loadSnapshotSources,
   loadSources,
+  GovernorTermsFileSchema,
+  loadGovernorTerms,
   loadStatewideWikidata,
   loadTimezones,
   loadTraining,
@@ -174,11 +176,88 @@ describe('the register files', () => {
       loadWaveDates(),
       loadTraining(),
       loadStatewideWikidata(),
+      loadGovernorTerms(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
-    const [sources, , , , , , , nicknames, snapshots, timezones, parties, , , statewideWikidata] =
-      loaded;
+    const [
+      sources,
+      ,
+      ,
+      ,
+      ,
+      ,
+      ,
+      nicknames,
+      snapshots,
+      timezones,
+      parties,
+      ,
+      ,
+      statewideWikidata,
+      governorTerms,
+    ] = loaded;
     expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
+    expect(governorTerms.entries).toHaveLength(114);
+    expect(new Set(governorTerms.entries.map((entry) => entry.state)).size).toBe(50);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-01')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['MI', 'NM']);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-04')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['CA', 'MN', 'NV', 'WI', 'WY']);
+    // No incoming future term has an open-ended until.
+    expect(
+      governorTerms.entries.filter((entry) => entry.until === null && entry.since >= '2027-01-01'),
+    ).toEqual([]);
+    // Reject overlapping terms and multiple open-ended governors in one state.
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q887111'",
+          "    since: '2011-01-01'",
+          "    until: '2019-01-02'",
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          "    until: '2027-01-01'",
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*since.*governor terms in one state must not overlap/u);
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q9999999'",
+          "    since: '2027-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*until.*a state may have at most one open-ended governor term/u);
     expect(sources.length).toBeGreaterThan(30);
     expect(Object.isFrozen(sources)).toBe(true);
     expect(Object.isFrozen(sources[0])).toBe(true);
@@ -292,7 +371,10 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-county-results',
+      'il-electionstats-results',
       'il-liberty-txt',
+      'il-platinum-results',
       'il-regional-enr',
       'il-sbe-results',
       'in-results',
@@ -731,6 +813,8 @@ describe('sourceHostRules', () => {
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'bondcountyil.gov',
+      'clintonco.illinois.gov',
       'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
@@ -738,9 +822,11 @@ describe('sourceHostRules', () => {
       'elect.ky.gov',
       'electionarchive.vermont.gov',
       'electionhistory.ct.gov',
+      'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
+      'electionresults.ri.gov',
       'electionresults.sd.gov',
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
@@ -752,13 +838,18 @@ describe('sourceHostRules', () => {
       'elections.il.gov',
       'elections.maryland.gov',
       'elections.ny.gov',
+      'electionstats.hancockcounty-il.gov',
       'electionstats.sos.nm.gov',
       'electionstats.state.ma.us',
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
+      'fultoncountyilelections.gov',
       'historical.elections.virginia.gov',
+      'jaspercountyillinois.gov',
       'livevoterturnout.com',
+      'menardcountyil.gov',
       'miboecfr.nictusa.com',
+      'montgomerycountyil.gov',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
       'platinumelectionresults.com',
@@ -797,6 +888,7 @@ describe('sourceHostRules', () => {
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'waynecountyil.gov',
       'www.boe.ohio.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
@@ -818,6 +910,7 @@ describe('sourceHostRules', () => {
       'www.sos.mo.gov',
       'www.sos.nd.gov',
       'www.sos.nh.gov',
+      'www.stclaircountyil.gov',
       'www.votecnmi.gov.mp',
     ]);
   });

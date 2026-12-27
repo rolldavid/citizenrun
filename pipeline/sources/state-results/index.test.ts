@@ -525,6 +525,9 @@ describe('the registered sources', () => {
     ]);
     expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
       'il-sbe-results',
+      'il-electionstats-results',
+      'il-county-results',
+      'il-platinum-results',
       'clarity-enr',
       'enhanced-voting',
     ]);
@@ -557,6 +560,8 @@ describe('the registered sources', () => {
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
         const multiple =
+          s.id === 'il-electionstats-results' ||
+          s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
           s.id === 'mn-sos-results' ||

@@ -15,6 +15,7 @@ import type { FormBrowserSession } from '../../lib/fetch/browser.ts';
 import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { choiceRole } from './aggregate.ts';
 import type { HistorySource } from './history.ts';
 import { ndArea, ndElectionLabel } from './nd.ts';
 import { ContestAccumulator, decodeText, sortTallies } from './read.ts';
@@ -60,7 +61,12 @@ export function ndEnrPageUrl(date: string): string | null {
   return `https://${SITE_HOST}/#election=${ND_ENR_ELECTIONS[date] ?? ''}`;
 }
 
-type JsonChoice = { readonly name: string; readonly partyId: string; readonly votes: number };
+type JsonChoice = {
+  readonly name: string;
+  readonly partyId: string;
+  readonly votes: number;
+  readonly isWinner?: boolean;
+};
 type JsonContest = {
   readonly id: string;
   readonly name: string;
@@ -89,9 +95,10 @@ function votesOf(value: unknown): number {
   return value;
 }
 
-/** The election id and the contests of an export; a body of another shape is a ResultsFormatError. */
+/** The election id, official flag, and contests of an export; a body of another shape is a ResultsFormatError. */
 export function readNdEnrJson(raw: Uint8Array): {
   readonly electionId: string;
+  readonly isOfficial: boolean;
   readonly contests: readonly JsonContest[];
 } {
   let body: unknown;
@@ -104,6 +111,7 @@ export function readNdEnrJson(raw: Uint8Array): {
     throw new ResultsFormatError(SOURCE_ID, 'the export has a shape the reader does not know');
   }
   const election = body['ElectionData'];
+  const isOfficial = election['IsOfficial'] === true;
   const contests = body['ContestData'].map((entry: unknown): JsonContest => {
     if (!isRecord(entry) || !Array.isArray(entry['Choices']) || !isRecord(entry['Locations'])) {
       throw new ResultsFormatError(SOURCE_ID, 'a contest has a shape the reader does not know');
@@ -112,10 +120,12 @@ export function readNdEnrJson(raw: Uint8Array): {
       if (!isRecord(choice)) {
         throw new ResultsFormatError(SOURCE_ID, 'a choice has a shape the reader does not know');
       }
+      const rawWinner = choice['IsWinner'];
       return {
         name: text(choice['Name'], 'a choice name'),
         partyId: text(choice['PartyID'] ?? '', 'a party code'),
         votes: votesOf(choice['TotalVotes']),
+        ...(typeof rawWinner === 'boolean' ? { isWinner: rawWinner } : {}),
       };
     });
     const counties = Object.values(entry['Locations']).map((location: unknown) =>
@@ -131,6 +141,7 @@ export function readNdEnrJson(raw: Uint8Array): {
   });
   return {
     electionId: text(election['ElectionID'], 'the election id'),
+    isOfficial,
     contests,
   };
 }
@@ -196,26 +207,37 @@ function withoutPartyName(name: string, party: string | null): string {
  */
 export function parseNdEnrJson(raw: Uint8Array, date: string): readonly ContestTally[] {
   const label = ndElectionLabel(date);
-  const { contests } = readNdEnrJson(raw);
-  const byKey = new Map<string, { contest: ContestAccumulator; jurisdiction: string | null }[]>();
+  const { isOfficial, contests } = readNdEnrJson(raw);
+  const byKey = new Map<
+    string,
+    { contest: ContestAccumulator; jurisdiction: string | null; writeInWon: boolean }[]
+  >();
   for (const entry of contests) {
     const party = ndEnrContestParty(entry.id);
     const { contestName, area } = ndEnrNameAndArea(
       withoutPartyName(entry.name, party),
       entry.districtId,
     );
-    const parsed = ndArea(area);
+    const atLargeArea = /^at[- ]large$/iu.test(area.trim());
+    const parsed = atLargeArea ? { districtText: null, jurisdictionText: null } : ndArea(area);
     const [county] = entry.counties;
     const countyDistrict = /^district \d/iu.test(entry.districtId);
+    const singleCountyFallback =
+      entry.counties.length === 1 &&
+      (countyDistrict ||
+        (parsed.districtText === null && (entry.districtId === '' || atLargeArea)));
     const jurisdiction =
-      parsed.jurisdictionText ??
-      (countyDistrict && entry.counties.length === 1 ? (county ?? null) : null);
+      parsed.jurisdictionText ?? (singleCountyFallback ? (county ?? null) : null);
     const contest = new ContestAccumulator(contestName, {
       districtText: parsed.districtText,
       partyText: label === 'Primary' ? party : null,
       electionLabel: label,
     });
+    let writeInWon = false;
     for (const choice of entry.choices) {
+      if (choice.isWinner === true && choiceRole(choice.name) === 'aggregate_writein') {
+        writeInWon = true;
+      }
       contest.add({
         choice: choice.name,
         namedWriteIn: null,
@@ -223,19 +245,28 @@ export function parseNdEnrJson(raw: Uint8Array, date: string): readonly ContestT
         votes: choice.votes,
         place: null,
         magnitude: null,
+        ...(choice.isWinner !== undefined ? { isWinner: choice.isWinner } : {}),
       });
     }
     const key = [contestName, area, jurisdiction ?? '', party ?? ''].join('\u0000');
     const parts = byKey.get(key) ?? [];
     const same = parts.find((part) => part.contest.signature() === contest.signature());
-    if (same === undefined) parts.push({ contest, jurisdiction });
-    else same.contest.absorb(contest);
+    if (same === undefined) parts.push({ contest, jurisdiction, writeInWon });
+    else {
+      same.contest.absorb(contest);
+      same.writeInWon = same.writeInWon || writeInWon;
+    }
     byKey.set(key, parts);
   }
   return sortTallies(
-    [...byKey.values()]
-      .flat()
-      .map(({ contest, jurisdiction }) => contest.tally(SOURCE_ID, jurisdiction)),
+    [...byKey.values()].flat().map(({ contest, jurisdiction, writeInWon }) => {
+      const tally = contest.tally(SOURCE_ID, jurisdiction);
+      if (!isOfficial || writeInWon || tally.magnitude !== null) return tally;
+      const officialWinners = tally.candidates.filter(
+        (candidate) => !candidate.writeIn && candidate.isWinner === true,
+      ).length;
+      return officialWinners >= 1 ? { ...tally, magnitude: officialWinners } : tally;
+    }),
   );
 }
 
@@ -315,7 +346,8 @@ export function createNdEnrResults(deps: NdEnrDeps): HistorySource {
     state: 'ND',
     status: 'export',
     certifiedLabel: ND_ENR_CERTIFIED_LABEL,
-    parserVersion: 1,
+    // 2: propagate official IsWinner flags/magnitude and single-county At-Large/Garrison areas.
+    parserVersion: 2,
 
     listDates(): Promise<readonly string[] | null> {
       // The elections recorded from the site's election list: no request.

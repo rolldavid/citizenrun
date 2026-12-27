@@ -6,7 +6,12 @@ const ALPHA = 'openstates:ocd-person/00000000-0000-4000-8000-000000000001';
 const BRAVO = 'openstates:ocd-person/00000000-0000-4000-8000-000000000002';
 const OTHER_ALPHA = 'openstates:ocd-person/00000000-0000-4000-8000-000000000003';
 
-function holder(person: string, name: string, since: string | null = '2024-01-02'): MinutesHolder {
+function holder(
+  person: string,
+  name: string,
+  since: string | null = '2024-01-02',
+  until: string | null = null,
+): MinutesHolder {
   const last = name.split(' ').at(-1) ?? null;
   return {
     person,
@@ -14,6 +19,7 @@ function holder(person: string, name: string, since: string | null = '2024-01-02
     name,
     lastName: last,
     since,
+    until,
   };
 }
 
@@ -91,5 +97,108 @@ describe('rule P1', () => {
         holders: [holder(ALPHA, 'Fixture Alpha')],
       }),
     ).toEqual({ kind: 'queued', reason: 'alias_not_in_body' });
+  });
+
+  it('a departed holder links before and on until, and does not link after until', () => {
+    const holders = [holder(ALPHA, 'Fixture Alpha', '2023-01-01', '2026-12-31')];
+    const run = { today: '2027-01-15', aliases: null, holders, name: 'Fixture Alpha' };
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-01' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-31' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-01' })).toEqual({
+      kind: 'queued',
+      reason: 'no_holder',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2022-12-31' })).toEqual({
+      kind: 'queued',
+      reason: 'no_holder',
+    });
+  });
+
+  it('a departed holder with unknown start links within a year of until and never after until', () => {
+    const holders = [holder(ALPHA, 'Fixture Alpha', null, '2026-12-31')];
+    const run = { today: '2027-10-01', aliases: null, holders, name: 'Fixture Alpha' };
+    expect(linkMinutesName({ ...run, meetingDate: '2026-06-01' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-31' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-01' })).toEqual({
+      kind: 'queued',
+      reason: 'no_holder',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2025-12-30' })).toEqual({
+      kind: 'queued',
+      reason: 'no_holder',
+    });
+  });
+
+  it('handover boundary separates outgoing and incoming members sharing a family name', () => {
+    const outgoing = holder(ALPHA, 'Fixture Alpha', '2023-01-01', '2026-12-31');
+    const incoming = holder(OTHER_ALPHA, 'Second Alpha', '2027-01-01', null);
+    const run = { today: '2027-02-01', aliases: null, holders: [outgoing, incoming] };
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-01', name: 'Member Alpha' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-31', name: 'Member Alpha' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-01', name: 'Member Alpha' })).toEqual({
+      kind: 'linked',
+      person: OTHER_ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+  });
+
+  it('same-day handover queues an ambiguous shared family name instead of guessing', () => {
+    const outgoing = holder(ALPHA, 'Fixture Alpha', '2023-01-01', '2027-01-01');
+    const incoming = holder(OTHER_ALPHA, 'Second Alpha', '2027-01-01', null);
+    const run = { today: '2027-02-01', aliases: null, holders: [outgoing, incoming] };
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-31', name: 'Member Alpha' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-01', name: 'Member Alpha' })).toEqual({
+      kind: 'queued',
+      reason: 'shared_family_name',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-02', name: 'Member Alpha' })).toEqual({
+      kind: 'linked',
+      person: OTHER_ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+  });
+
+  it('multiple holding windows for one person link across both terms without ambiguity', () => {
+    const prior = holder(ALPHA, 'Fixture Alpha', '2023-01-01', '2026-12-31');
+    const current = holder(ALPHA, 'Fixture Alpha', '2027-01-01', null);
+    const run = { today: '2027-02-01', aliases: null, holders: [prior, current] };
+    expect(linkMinutesName({ ...run, meetingDate: '2026-12-01', name: 'Fixture Alpha' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
+    expect(linkMinutesName({ ...run, meetingDate: '2027-01-15', name: 'Fixture Alpha' })).toEqual({
+      kind: 'linked',
+      person: ALPHA,
+      basis: 'minutes_unique_surname',
+    });
   });
 });
