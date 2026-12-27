@@ -4135,6 +4135,7 @@ export function placeDirectoryRows(input: {
         readOn: row.read_on,
         today: input.today,
         termEnd: row.term_end,
+        hasCertifiedElectionResult: row.directory === 'ny-fire-district-winners-2026',
       })
     ) {
       noteDrop(row, 'not_current');
