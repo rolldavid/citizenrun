@@ -40,11 +40,6 @@ export function sharedAlt(
   return sharedCardAlt(shared, t, ctx);
 }
 
-/** A line whose last number, a district's or a year's, never stands alone on a line of its own. */
-function withItsNumber(line: string): string {
-  return line.replace(/ (?=\d+$)/u, '\u00a0');
-}
-
 /** A shared thing in a message: its large words, the lines that make them true, and its picture. */
 export type SharedRow = { title: string; lines: readonly string[]; leading: ReactElement };
 
@@ -53,8 +48,7 @@ export function sharedRow(
   t: TFunction,
   ctx: { locale: string; now: Date },
 ): SharedRow {
-  const { title, picture, ...row } = buildSharedRow(shared, t, ctx);
-  const lines = row.lines.map(withItsNumber);
+  const { title, picture, lines } = buildSharedRow(shared, t, ctx);
   if (picture === null) {
     // What is checked or gone has no picture: whose it is stands as initials, or as a plain tile.
     const [name] = lines;
