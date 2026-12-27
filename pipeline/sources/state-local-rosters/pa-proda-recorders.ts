@@ -2,11 +2,12 @@
 // sixth-, seventh-, and eighth-class counties) and official office websites from the Pennsylvania
 // Recorders of Deeds Association (PRODA) directory (`https://padeeds.com/county-officials`).
 //
-// Under 16 Pa.C.S. § 12301 and county-class statutes, 59 Pennsylvania counties elect a Recorder
-// of Deeds either standalone (25 counties), combined with Register of Wills and Clerk of Orphans'
-// Court (28 counties), or combined with Prothonotary, Clerk of Courts, Clerk of Orphans' Court,
-// and Register of Wills (6 eighth-class counties). Home-rule / charter counties whose recording
-// official is appointed or structured outside those offices are excluded.
+// Under 16 Pa.C.S. §§ 12301, 14102 (including preserved local-law exceptions under § 14102(g), (h)),
+// 59 Pennsylvania counties elect a Recorder of Deeds either standalone (28 counties, including
+// Carbon, McKean, and Somerset), combined with Register of Wills and Clerk of Orphans' Court
+// (27 counties, including Montour and Potter), or combined with Prothonotary, Clerk of Courts,
+// Clerk of Orphans' Court, and Register of Wills (4 eighth-class counties). Home-rule / charter
+// counties whose recording official is appointed or structured outside those offices are excluded.
 //
 // Reads only the card's `.name`, `.county`, and validated official county website link; courthouse
 // street addresses, phone numbers, and emails inside the detail modal are never parsed or retained.
@@ -54,7 +55,7 @@ export const PA_PRODA_RECORDERS: DirectorySource = {
 const MAX_HTML_BYTES = 1_500_000;
 const IsoDateSchema = z.iso.date();
 
-/** 25 PA counties with a standalone elected Recorder of Deeds office. */
+/** 28 PA counties with a standalone elected Recorder of Deeds office. */
 const STANDALONE_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'adams county',
   'beaver county',
@@ -63,6 +64,7 @@ const STANDALONE_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'bucks county',
   'butler county',
   'cambria county',
+  'carbon county',
   'centre county',
   'chester county',
   'cumberland county',
@@ -73,22 +75,23 @@ const STANDALONE_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'lawrence county',
   'lebanon county',
   'lycoming county',
+  'mckean county',
   'mercer county',
   'monroe county',
   'montgomery county',
   'northumberland county',
   'schuylkill county',
+  'somerset county',
   'washington county',
   'westmoreland county',
   'york county',
 ]);
 
-/** 28 sixth- and seventh-class PA counties with combined Register of Wills, Recorder of Deeds and Clerk of Orphans' Court. */
+/** 27 PA counties with combined Register of Wills, Recorder of Deeds and Clerk of Orphans' Court. */
 const REGISTER_AND_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'armstrong county',
   'bedford county',
   'bradford county',
-  'carbon county',
   'clarion county',
   'clearfield county',
   'clinton county',
@@ -100,12 +103,12 @@ const REGISTER_AND_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'indiana county',
   'jefferson county',
   'juniata county',
-  'mckean county',
   'mifflin county',
+  'montour county',
   'perry county',
   'pike county',
+  'potter county',
   'snyder county',
-  'somerset county',
   'susquehanna county',
   'tioga county',
   'union county',
@@ -115,13 +118,11 @@ const REGISTER_AND_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'wyoming county',
 ]);
 
-/** 6 eighth-class PA counties with combined five-office Prothonotary/Clerk/Register/Recorder row office. */
+/** 4 eighth-class PA counties with combined five-office Prothonotary/Clerk/Register/Recorder row office. */
 const EIGHTH_CLASS_COMBINED_COUNTIES: ReadonlySet<string> = new Set([
   'cameron county',
   'forest county',
   'fulton county',
-  'montour county',
-  'potter county',
   'sullivan county',
 ]);
 

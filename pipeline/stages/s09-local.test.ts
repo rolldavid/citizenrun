@@ -8303,4 +8303,194 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
   });
+
+  it('reports two-names-on-one-office and one-name-on-two-offices alarms in stage run checks', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const crawford = rowJurisdiction('census:187190', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Crawford County',
+    });
+    const adams = rowJurisdiction('census:173713', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Adams County',
+    });
+    const crawfordJoined = rowOffice(
+      'pa-crawford-county-register-of-wills-recorder-of-deeds-and-clerk-of-orphans-court',
+      {
+        jurisdiction_key: crawford.source_key,
+        office_type_id: 'county-row-other',
+        title: "Crawford County Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        seats: 1,
+        placeholder: false,
+      },
+    );
+    const adamsReg = rowOffice('pa-adams-county-register-of-wills-and-clerk-of-orphans-court', {
+      jurisdiction_key: adams.source_key,
+      office_type_id: 'county-row-other',
+      title: "Adams County Register of Wills and Clerk of Orphans' Court",
+      seats: 1,
+      placeholder: false,
+    });
+    const adamsRec = rowOffice('pa-adams-county-recorder-of-deeds', {
+      jurisdiction_key: adams.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Adams County Recorder of Deeds',
+      seats: 1,
+      placeholder: false,
+    });
+    await writeStageOutput(bucket, 's01-base', 'PA', {
+      jurisdictions: [crawford, adams],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'PA', {
+      offices: [crawfordJoined, adamsReg, adamsRec],
+      [OFFICE_REFS_FILE]: [
+        officeRef(crawfordJoined.slug, {
+          jurisdiction_key: crawford.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        officeRef(adamsReg.slug, {
+          jurisdiction_key: adams.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        officeRef(adamsRec.slug, {
+          jurisdiction_key: adams.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+    });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () =>
+          Promise.resolve([
+            {
+              kind: 'ok',
+              directory: 'pa-pacourts-clerks',
+              rows: [
+                makeDirectoryRow({
+                  directory: 'pa-pacourts-clerks',
+                  unit: { state: 'PA', kind: 'county', name: 'Crawford County', county: null },
+                  officeTitle: "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Beth M. Forbes',
+                    first: 'Beth',
+                    middle: 'M.',
+                    last: 'Forbes',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl:
+                    'https://www.pacourts.us/courts/courts-of-common-pleas/registers-of-wills',
+                  quote:
+                    "Crawford County | Register of Wills, Recorder of Deeds and Clerk of Orphans' Court | Beth M. Forbes",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+                makeDirectoryRow({
+                  directory: 'pa-pacourts-clerks',
+                  unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                  officeTitle: "Register of Wills and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Karen Heflin',
+                    first: 'Karen',
+                    middle: null,
+                    last: 'Heflin',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl:
+                    'https://www.pacourts.us/courts/courts-of-common-pleas/registers-of-wills',
+                  quote:
+                    "Adams County | Register of Wills and Clerk of Orphans' Court | Karen Heflin",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { rows: 2, holders: 2, pages: 1, dropped_contact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: 'pa-proda-recorders',
+              rows: [
+                makeDirectoryRow({
+                  directory: 'pa-proda-recorders',
+                  unit: { state: 'PA', kind: 'county', name: 'Crawford County', county: null },
+                  officeTitle: "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+                  holder: {
+                    full: 'Marlo B. Urey',
+                    first: 'Marlo',
+                    middle: 'B.',
+                    last: 'Urey',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl: 'https://padeeds.com/county-officials',
+                  quote:
+                    "Crawford County | Register of Wills, Recorder of Deeds and Clerk of Orphans' Court | Marlo B. Urey",
+                  readOn: DAY_1.slice(0, 10),
+                }),
+                makeDirectoryRow({
+                  directory: 'pa-proda-recorders',
+                  unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                  officeTitle: 'Recorder of Deeds',
+                  holder: {
+                    full: 'Heflin, Karen',
+                    first: 'Karen',
+                    middle: null,
+                    last: 'Heflin',
+                    suffix: null,
+                    nickname: null,
+                  },
+                  selection: 'elected',
+                  sourceUrl: 'https://padeeds.com/county-officials',
+                  quote: 'Adams County | Recorder of Deeds | Karen Heflin',
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { rows: 2, holders: 2, pages: 1, dropped_contact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, ['PA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', 'PA');
+    const alarmCheck = meta?.checks.find((check) => check.name === 'roster_alarms');
+    expect(alarmCheck?.passed).toBe(true);
+    expect(alarmCheck?.detail).toContain('state=PA');
+    expect(alarmCheck?.detail).toContain('two_names_one_office=1');
+    expect(alarmCheck?.detail).toContain('joined_two_names=1');
+    expect(alarmCheck?.detail).toContain('one_name_two_offices=1');
+    expect(alarmCheck?.detail).toContain(
+      `${crawfordJoined.slug}[joined:pa-pacourts-clerks+pa-proda-recorders]`,
+    );
+    expect(alarmCheck?.detail).toContain(`${adamsRec.slug}+${adamsReg.slug}`);
+    expect(alarmCheck?.detail).not.toContain('Forbes');
+    expect(alarmCheck?.detail).not.toContain('Urey');
+    expect(alarmCheck?.detail).not.toContain('Heflin');
+    const rostersDetail = meta?.checks.find((check) => check.name === 'rosters')?.detail ?? '';
+    expect(rostersDetail).toContain('alarm_two_names_one_office=1');
+    expect(rostersDetail).toContain('alarm_two_names_one_office_joined=1');
+    expect(rostersDetail).toContain('alarm_one_name_two_offices=1');
+  });
 });
