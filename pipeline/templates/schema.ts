@@ -312,6 +312,8 @@ export const OfficeEntrySchema = z.strictObject({
   // Statutory date on which all sitting terms of this office expire (e.g., abolition or board
   // reorganization taking effect on a fixed future calendar date).
   terms_expire_on: cited(IsoDateSchema).optional(),
+  // Statutory or voter-approved date on which a new or changed office rule takes effect.
+  effective_from: cited(IsoDateSchema).optional(),
   // Statutory elected seat count taking effect after a scheduled future transition or expansion.
   successor_seats: cited(z.int().min(1)).optional(),
   // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout

@@ -129,9 +129,7 @@ describe('Iowa municipal family', () => {
     );
   });
 
-  it('writes the city type and no township type', () => {
-    // The listing counts no Iowa township as a government: the township trustees and clerk
-    // (Iowa Code 39.22) have no unit to attach to.
+  it('writes the city and civil township types', () => {
     expect(
       fragment.template.government_types
         .filter((type) => type.kind === 'city' || type.kind === 'township')
@@ -149,7 +147,81 @@ describe('Iowa municipal family', () => {
           'city-council',
         ],
       ],
+      ['township', 'township', null, ['township-trustees', 'township-clerk']],
     ]);
+  });
+
+  it('expands elected civil townships to three trustees and one clerk, and excludes appointed townships and counties', async () => {
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const makeTownship = (geoid: string, name: string) => ({
+      jurisdiction: {
+        source_key: `tiger:cousub:${geoid}`,
+        kind: 'township' as const,
+        name,
+        state: 'IA' as const,
+        census_id: null,
+        parent_key: null,
+        population: 500,
+        website: null,
+        timezone: 'America/Chicago',
+        budget_cents: null,
+        budget_year: null,
+        census_active: null,
+        label_lng: -93.6,
+        label_lat: 41.6,
+        field_meta: {},
+      },
+      district: {
+        source_key: `tiger:cousub:${geoid}`,
+        jurisdiction_key: `tiger:cousub:${geoid}`,
+        name,
+        level: 'local' as const,
+        state: 'IA' as const,
+        geometry_quality: 'exact' as const,
+        population: 500,
+        field_meta: {},
+      },
+    });
+    const elected = makeTownship('1901594600', 'Washington township'); // Boone County (elected)
+    const adairAppointed = makeTownship('1900191254', 'Eureka township'); // Adair County (appointed)
+    const osceolaAppointed = makeTownship('1914390150', 'Baker township'); // Osceola County (countywide appointed)
+    const montgomeryAppointed = makeTownship('1913793550', 'Red Oak township'); // Montgomery County (countywide appointed)
+    const townshipRun = await runPilotExpansion({
+      templatePath: join(dir, 'ia.yaml'),
+      rules,
+      units: {
+        ...baseUnits,
+        jurisdictions: [
+          ...baseUnits.jurisdictions,
+          elected.jurisdiction,
+          adairAppointed.jurisdiction,
+          osceolaAppointed.jurisdiction,
+          montgomeryAppointed.jurisdiction,
+        ],
+        districts: [
+          ...baseUnits.districts,
+          elected.district,
+          adairAppointed.district,
+          osceolaAppointed.district,
+          montgomeryAppointed.district,
+        ],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    expect(
+      officesOf(townshipRun, elected.jurisdiction.source_key)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.placeholder, o.term_years, o.partisan])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    ).toEqual([
+      ['Washington township Board of Trustees', 'township-board', 3, false, 4, false],
+      ['Washington township Clerk', 'township-officer', 1, false, 4, false],
+    ]);
+    // Appointed townships and countywide-appointed Osceola and Montgomery produce zero offices.
+    expect(officesOf(townshipRun, adairAppointed.jurisdiction.source_key)).toEqual([]);
+    expect(officesOf(townshipRun, osceolaAppointed.jurisdiction.source_key)).toEqual([]);
+    expect(officesOf(townshipRun, montgomeryAppointed.jurisdiction.source_key)).toEqual([]);
   });
 
   it('a city on the default form gets its mayor and five council members', () => {
@@ -258,6 +330,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'des-moines-council-wards': DES_MOINES_BODY,
   mayor: MAYOR_POWERS,
   'city-council': [...COUNCIL_COMMON, ['police-jail-budget', 2, code('372.4')]],
+  'township-trustees': [['property-tax-levy', 3, code('359.43')]],
+  'township-clerk': [['property-tax-levy', 2, code('359.49')]],
 };
 
 describe('Iowa statute pass, municipal', () => {
@@ -409,7 +483,9 @@ describe('Iowa statute pass, municipal', () => {
     };
     for (const key of Object.keys(STATUTE_POWERS)) {
       expect(entry(key).term_start?.value, key).toEqual(rollJan1);
-      expect(entry(key).term_start?.citation, key).toBe('Iowa Code 376.2');
+      expect(entry(key).term_start?.citation, key).toBe(
+        key.startsWith('township-') ? 'Iowa Code 39.8' : 'Iowa Code 376.2',
+      );
     }
     expect(mergedOffice(ALTOONA, 'Altoona city Mayor').term_years).toBe(2);
   });

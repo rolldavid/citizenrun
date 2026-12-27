@@ -139,6 +139,38 @@ describe('verified board sizes', () => {
       );
       expect(entry?.seats, unitKey).toBe(expectedSeats);
     }
+    // Ballot-proven Michigan city council sizes from data/board-size-rules/mi-ia-ballot-offices.yaml
+    // (summed across two elections or explicit full-board / staggered-term ballot rules; never doubled).
+    for (const [unitKey, expectedSeats] of [
+      ['census:194783', 6], // Muskegon
+      ['census:166754', 6], // Muskegon Heights
+      ['census:166756', 8], // Norton Shores
+      ['census:166755', 5], // Roosevelt Park
+      ['census:106378', 6], // Whitehall
+      ['census:211742', 5], // Bloomfield Hills
+      ['census:208314', 7], // Clawson
+      ['census:194784', 5], // Farmington
+      ['census:208316', 5], // Lathrup Village
+      ['census:106385', 7], // Rochester
+      ['census:166773', 7], // Southfield
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MI' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+    }
+    // Single-election-only cities (e.g. Berkley, Ferndale, Royal Oak) must not be guessed by doubling.
+    for (const singleBallotKey of ['census:166758', 'census:204665', 'census:166767']) {
+      expect(
+        file.sizes.some(
+          (r) =>
+            r.state === 'MI' &&
+            r.unit_key === singleBallotKey &&
+            r.office_type_id === 'city-council',
+        ),
+        singleBallotKey,
+      ).toBe(false);
+    }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
       expect(

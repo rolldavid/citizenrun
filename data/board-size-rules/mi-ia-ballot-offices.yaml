@@ -1,0 +1,110 @@
+# Ballot-proven Michigan city council sizes derived from two consecutive odd-year elections
+# (November 2023 + November 2025) or explicit full-board / staggered-term ballot formulas.
+# Single-election counts are never doubled.
+schema_version: 1
+sources:
+  - url: https://www.michigan.gov/sos/elections/election-results-and-data/candidate-listings-and-election-results-by-county
+    quote: 'Muskegon County official election results of November 7, 2023 and November 4, 2025 printing each city council or commission contest with Vote for not more than N.'
+  - url: https://results.enr.clarityelections.com/MI/Oakland/124349/
+    quote: 'Oakland County official November 4, 2025 election results and candidate listing printing full-board two-year seats and staggered highest-vote-total seat rules.'
+sizes:
+  - state: MI
+    unit_key: census:194783
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Muskegon city: 2025 Commissioner at Large x 2 + 2023 Commissioner by ward (4 wards) x 4 = 6 non-mayor commission seats beside directly elected Mayor.'
+    arrangement: mixed
+    grade: A
+  - state: MI
+    unit_key: census:166754
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Muskegon Heights city: 2025 Council Member x 3 + 2023 Council Member x 3 = 6 council seats beside directly elected Mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166756
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Norton Shores city: 2025 Council Member at Large x 4 + 2023 Council Member by ward (2 wards) x 4 = 8 council seats beside directly elected Mayor.'
+    arrangement: mixed
+    grade: A
+  - state: MI
+    unit_key: census:166755
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Roosevelt Park city: 2025 Council Member x 2 + 2023 Council Member x 3 = 5 council seats summed across both odd-year elections.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106378
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Whitehall city: 2025 Council Member x 3 + 2023 Council Member x 3 = 6 council seats beside directly elected Mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:211742
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Bloomfield Hills city: 2025 ballot elects all 5 Commissioners for 2-year terms (Vote for not more than 5).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208314
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Clawson city: 2025 ballot elects 4 Council Members (Three Highest Vote Totals 4-Year Term / Fourth Highest 2-Year Term) plus 3 carrying over from 2023 = 7 seats (partial term dropped).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:194784
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Farmington city: 2025 ballot elects 3 Council Members (Two Highest Vote Totals 4-Year Term / Third Highest 2-Year Term) plus 2 carrying over from 2023 = 5 seats.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208316
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Lathrup Village city: 2025 ballot elects 3 Council Members (Two Highest Vote Totals 4-Year Term / Third Highest 2-Year Term) plus 2 carrying over from 2023 = 5 seats.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106385
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Rochester city: 2025 ballot elects 4 Council Members (Three Highest Vote Totals 4-Year Term / Fourth Highest 2-Year Term) plus 3 carrying over from 2023 = 7 seats (partial term dropped).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166773
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Southfield city: 2025 ballot elects 4 Council Members (Three Highest Vote Totals 4-Year Term / Fourth Highest 2-Year Term) plus 3 carrying over from 2023 = 7 seats beside directly elected Mayor.'
+    arrangement: at_large
+    grade: A
+removals: []

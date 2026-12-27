@@ -19,7 +19,7 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of County Commissioners'
@@ -149,7 +149,7 @@ government_types:
       - key: 'county-attorney'
         office_type: 'district-attorney'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} County Attorney'
@@ -214,7 +214,7 @@ government_types:
       - key: 'clerk-of-district-court'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk of the District Court'
@@ -279,7 +279,7 @@ government_types:
       - key: 'clerk-and-recorder'
         office_type: 'county-clerk'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk and Recorder'
@@ -344,7 +344,7 @@ government_types:
       - key: 'sheriff'
         office_type: 'sheriff'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Sheriff'
@@ -409,7 +409,7 @@ government_types:
       - key: 'treasurer'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -474,7 +474,7 @@ government_types:
       - key: 'county-auditor'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: 15001
           population_max: null
         title: '{jurisdiction} Auditor'
@@ -539,7 +539,7 @@ government_types:
       - key: 'county-surveyor'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Surveyor'
@@ -604,7 +604,7 @@ government_types:
       - key: 'assessor'
         office_type: 'county-assessor'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Assessor'
@@ -669,7 +669,7 @@ government_types:
       - key: 'coroner'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Coroner'
@@ -734,7 +734,7 @@ government_types:
       - key: 'public-administrator'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Public Administrator'
@@ -796,6 +796,144 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Granite County voters approved the Local Government Study Commission's plan on November 3,
+      # 2026: Commission form (868 to 830), 4-year commissioner terms (1,246 to 456), and
+      # nonpartisan county elections (912 to 765), effective July 1, 2027 under MCA 7-3-156.
+      - key: 'granite-county-commissioners-nonpartisan'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Granite County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+            quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+            citation: 'MCA 7-4-2101; Granite County Local Government Study Commission Plan (Nov. 3, 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+          quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+          citation: 'MCA 7-4-2101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=20&map=CTY'
+          quote: 'Granite County Local Government Study Commission sub-option changing county commissioner terms from six years to four years (passed Nov. 3, 2026, 1,246 to 456).'
+          citation: 'Granite County General Election Results (Nov. 3, 2026); MCA 7-3-156'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0050/0070-0040-0210-0050.html'
+          quote: 'A county commissioner takes office at 12:01 a.m. on January 1 succeeding the date of the election at which the county commissioner was elected.'
+          citation: 'MCA 7-4-2105(1)'
+        retention: null
+        schedule: 'mt_county_commission'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=20&map=CTY'
+          quote: 'Granite County Local Government Study Commission sub-option making county elections nonpartisan (passed Nov. 3, 2026, 912 to 765).'
+          citation: 'Granite County General Election Results (Nov. 3, 2026); MCA 7-3-103(4)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0020/part_0020/section_0010/0760-0020-0020-0010.html'
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a board of county commissioners that has adopted a growth policy pursuant to chapter 1 is authorized to adopt zoning regulations for all or parts of the jurisdictional area in accordance with the provisions of this part.'
+            citation: 'MCA 76-2-201(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html'
+            quote: 'The local legislative body of a county, city, or town may adopt a building code to apply to the county, city, or town by an ordinance or resolution, as appropriate:'
+            citation: 'MCA 50-60-301(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The governing body of the affected county or the incorporated city or town must have approved by separate resolution for each project, following due notice as provided in 7-1-2121 if a county or 7-1-4127 if an incorporated city or town and a public hearing, the use of the schedule provided for in subsection (1) for its respective jurisdiction.'
+            citation: 'MCA 15-24-1402(2)(a)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The tax benefit described in subsection (1) applies only to the number of mills levied and assessed for local high school district and elementary school district purposes and to the number of mills levied and assessed by the governing body approving the benefit over which the governing body has sole discretion.'
+            citation: 'MCA 15-24-1402(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0220/section_0010/0070-0320-0220-0010.html'
+            quote: 'The board of county commissioners has jurisdiction and power, under limitations and restrictions that are prescribed by law, to cause a detention center to be erected, furnished, maintained, and operated. The costs must be paid for out of the county treasury.'
+            citation: 'MCA 7-32-2201(4)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0020/part_0010/section_0040/0500-0020-0010-0040.html'
+            quote: 'There is a county board of health in each county consisting of: (a) the county commissioners and two members who are appointed by the county commissioners and serve at their pleasure; or'
+            citation: 'MCA 50-2-104(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0140/part_0210/section_0010/0070-0140-0210-0010.html'
+            quote: 'The board of county commissioners, under the limitations and restrictions that are prescribed by law, may: (a) (i) lay out, maintain, control, and manage county roads and bridges within the county;'
+            citation: 'MCA 7-14-2101(1)(a)(i)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html'
+            quote: 'The governing body shall fix the tax levy for each taxing jurisdiction within the county or municipality:'
+            citation: 'MCA 7-6-4036(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0050/0070-0040-0250-0050.html'
+            quote: 'Subject to subsection (2), the boards of county commissioners in the several counties in the state shall fix the compensation allowed any deputy or assistant of the following officers:'
+            citation: 'MCA 7-4-2505(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0020/0070-0060-0020-0020.html'
+            quote: 'A local governing body may invest public money not necessary for immediate use by the county, city, or town in the following eligible securities:'
+            citation: 'MCA 7-6-202(2)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0150/part_0010/section_0010/0150-0150-0010-0010.html'
+            quote: 'The board of county commissioners of each county shall appoint a county tax appeal board, with a minimum of three members and with the members to serve staggered terms of 3 years each.'
+            citation: 'MCA 15-15-101(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html'
+            quote: 'The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.'
+            citation: 'MCA 13-15-401(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
+            quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
+            citation: 'MCA 13-4-101'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+          - kind: 'residency'
+            value: 'resided in the county and the commissioner district for at least 2 years before the general election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0040/0070-0040-0210-0040.html'
+            quote: 'A person may not be elected as a member of a board of county commissioners unless the person has resided in the county and the district for at least 2 years immediately preceding the general election.'
+            citation: 'MCA 7-4-2104(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        effective_from:
+          value: '2027-07-01'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0030/part_0010/section_0560/0070-0030-0010-0560.html'
+          quote: "An amendment to the plan of an existing form of government becomes effective at the beginning of the local government's fiscal year commencing after the election results are officially declared unless the plan provides for an increase in the number or type of elective officers, in which case the amendment takes effect when the new officers take office."
+          citation: 'MCA 7-3-156(3); Granite County General Election Results (Nov. 3, 2026)'
       - key: 'county-commissioners-nonpartisan'
         office_type: 'county-commission'
         applies_to:
@@ -929,7 +1067,7 @@ government_types:
       - key: 'county-attorney-nonpartisan'
         office_type: 'district-attorney'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} County Attorney'
@@ -994,7 +1132,7 @@ government_types:
       - key: 'clerk-of-district-court-nonpartisan'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk of the District Court'
@@ -1059,7 +1197,7 @@ government_types:
       - key: 'clerk-and-recorder-nonpartisan'
         office_type: 'county-clerk'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk and Recorder'
@@ -1124,7 +1262,7 @@ government_types:
       - key: 'sheriff-nonpartisan'
         office_type: 'sheriff'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Sheriff'
@@ -1189,7 +1327,7 @@ government_types:
       - key: 'treasurer-nonpartisan'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -1254,7 +1392,7 @@ government_types:
       - key: 'county-auditor-nonpartisan'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: 15001
           population_max: null
         title: '{jurisdiction} Auditor'
@@ -1319,7 +1457,7 @@ government_types:
       - key: 'county-surveyor-nonpartisan'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Surveyor'
@@ -1384,7 +1522,7 @@ government_types:
       - key: 'assessor-nonpartisan'
         office_type: 'county-assessor'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Assessor'
@@ -1449,7 +1587,7 @@ government_types:
       - key: 'coroner-nonpartisan'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Coroner'
@@ -1514,7 +1652,7 @@ government_types:
       - key: 'public-administrator-nonpartisan'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Granite|Jefferson|Madison|Park|Roosevelt|Valley) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Public Administrator'

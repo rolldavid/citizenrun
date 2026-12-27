@@ -355,11 +355,17 @@ describe('Missouri counties fragment', () => {
         ...[1, 2, 3].map((n) =>
           row(c, `Legislator, At-Large District ${String(n)}`, 'county-commission'),
         ),
+        row(c, 'Assessor', 'county-assessor'),
         row(c, 'Prosecuting Attorney', 'district-attorney'),
         row(c, 'Sheriff', 'sheriff'),
         row(c, 'Public Administrator', 'county-row-other'),
       ]),
     );
+    const assessorEntry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'jackson-county-assessor');
+    expect(assessorEntry?.effective_from?.value).toBe('2029-01-01');
+    expect(assessorEntry?.effective_from?.quote).toContain('Amendment 2');
     const legislator = officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Legislator, District 4`);
     expect([legislator.body_size, legislator.term_years, legislator.partisan]).toEqual([
       9,
