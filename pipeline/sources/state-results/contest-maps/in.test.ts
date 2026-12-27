@@ -641,5 +641,14 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('County Coroner', { jurisdiction_text: 'Allen County' }), PARSE)).toBe(
       'in-allen-coroner',
     );
+
+    // Duplicate Indiana township names across counties always require county disambiguation.
+    expect(resolveOffice(row('Allen County Jackson Township Trustee'), PARSE)).toBe(
+      'in-jackson-allen-trustee',
+    );
+    expect(resolveOffice(row('Wayne County Jackson Township Board'), PARSE)).toBe(
+      'in-jackson-wayne-board',
+    );
+    expect(resolveOffice(row('Jackson Township Trustee'), PARSE)).toBeNull();
   });
 });

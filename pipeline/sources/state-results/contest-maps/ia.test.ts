@@ -481,7 +481,135 @@ describe('ia results contest map', () => {
     expect(resolveOffice(row('United States Representative District 5'), PARSE)).toBeNull();
     expect(resolveOffice(row('State Senator District 51'), PARSE)).toBeNull();
     expect(resolveOffice(row('State Representative District 101'), PARSE)).toBeNull();
+    // School ballot measures must never resolve to a school board office.
+    expect(resolveOffice(row('Des Moines School Director Public Measure FC'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Ar-We-Va School Director Public Measure FI'), PARSE)).toBeNull();
     // Wrong state.
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'TX' })).toBeNull();
+  });
+
+  it('places City of X - Mayor, City Council At-Large, vacancy variants, and guards ward cities', () => {
+    const ST_ANSGAR = 'census:193318';
+    const ACKLEY = 'census:190010';
+    const WARD_ONLY = 'census:199999';
+    const extended: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: ST_ANSGAR, name: 'St. Ansgar city', kind: 'city', parentKey: 'state:IA' },
+        { key: ACKLEY, name: 'Ackley city', kind: 'city', parentKey: 'state:IA' },
+        { key: WARD_ONLY, name: 'Wardville city', kind: 'city', parentKey: 'state:IA' },
+      ],
+      offices: [
+        ...PARSE.offices,
+        office(
+          'ia-st-ansgar-mayor',
+          'mayor',
+          'St. Ansgar city Mayor',
+          'tiger:place:1969735',
+          ST_ANSGAR,
+        ),
+        office('ia-ackley-mayor', 'mayor', 'Ackley city Mayor', 'tiger:place:1900190', ACKLEY),
+        office(
+          'ia-ackley-council',
+          'city-council',
+          'Ackley city Council',
+          'tiger:place:1900190',
+          ACKLEY,
+        ),
+        office(
+          'ia-wardville-ward-1',
+          'city-council',
+          'Wardville city Council, Ward 1',
+          `parent_fallback:${WARD_ONLY}:ward-1`,
+          WARD_ONLY,
+        ),
+      ],
+    };
+
+    expect(resolveOffice(row('City of St. Ansgar - Mayor', { date: '2021-11-02' }), extended)).toBe(
+      'ia-st-ansgar-mayor',
+    );
+    expect(resolveOffice(row('City of St Ansgar - Mayor', { date: '2021-11-02' }), extended)).toBe(
+      'ia-st-ansgar-mayor',
+    );
+    expect(
+      resolveOffice(
+        row('City of Ackley - Mayor To Fill A Vacancy', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-mayor');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large To Fill A Vacancy', { date: '2021-11-02' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council To Fill A Vacancy At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council To Fill A Vacancy-At-Large', { date: '2021-11-02' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large 2-year', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large- To Fill Vacancy', { date: '2025-11-04' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Des Moines - City Council At-Large', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-des-moines-council-at-large');
+    expect(
+      resolveOffice(
+        row('City of Des Moines - City Council Ward 3', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-des-moines-council-ward-3');
+    // Ward contest for an undivided city must NOT fall back to the whole council.
+    expect(
+      resolveOffice(row('City of Ackley - City Council Ward 1', { date: '2023-11-07' }), extended),
+    ).toBeNull();
+    // At-large contest for a ward city lacking an at-large office must NOT land on a ward seat.
+    expect(
+      resolveOffice(
+        row('City of Wardville - City Council At-Large', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBeNull();
+    // School director with vacancy clause before At-Large / term suffix.
+    expect(
+      resolveOffice(
+        row('Des Moines School Director To Fill A Vacancy At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-dm-school-board');
+    expect(
+      resolveOffice(
+        row('Des Moines School Director At-Large 2-year Term', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-dm-school-board');
   });
 });
