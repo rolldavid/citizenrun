@@ -1,3 +1,4 @@
+import { closestContestSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
@@ -5,7 +6,7 @@ import { sql } from 'drizzle-orm';
 // run-against card's last result both read. When offices.decided_in is 'primary', the newest
 // primary result of the district's dominant party (L-decided-in: lean above 0 Democratic, else
 // Republican); otherwise the newest general result. Newest by election_date, then certified
-// first, then id.
+// first, then the closest contest of the day's seats, then id.
 
 export type StageResult = {
   officeId: string;
@@ -42,7 +43,8 @@ export async function newestStageResults(
             (o.decided_in = 'primary' and r.kind = 'primary'
               and r.party = case when d.lean > 0 then 'democratic' else 'republican' end)
             or (o.decided_in is distinct from 'primary' and r.kind = 'general'))
-        order by r.office_id, r.election_date desc, r.certified desc, r.id`,
+        order by r.office_id, r.election_date desc, r.certified desc,
+                 ${closestContestSql(sql`r`)}`,
     'objects',
   );
   for (const row of rows) {

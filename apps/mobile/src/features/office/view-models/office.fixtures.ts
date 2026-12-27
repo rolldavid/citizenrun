@@ -217,6 +217,7 @@ function pastResults(contested: boolean): ResultView[] {
       electionDate: '2024-11-05',
       kind: 'general',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 34505,
       turnoutPct: null,
@@ -239,6 +240,7 @@ function pastResults(contested: boolean): ResultView[] {
       electionDate: '2020-11-03',
       kind: 'general',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 30112,
       turnoutPct: null,
@@ -1775,6 +1777,7 @@ export const officeCouncilMixed: OfficeViewModel = heldBy(
       electionDate: '2026-11-03',
       sourceUrl: 'https://results.example.test/fixture-wren-2026',
       checkedAt: CHECKED_AT,
+      earlier: [],
     },
   },
 );
@@ -1786,6 +1789,7 @@ const ELECTED = {
   electionDate: '2026-11-03',
   sourceUrl: RESULT_PAGE,
   checkedAt: CHECKED_AT,
+  earlier: [],
 };
 
 /** Someone else than the holder was elected, and the first day is still ahead. */
@@ -1814,6 +1818,66 @@ export const officeIncomingBoard: OfficeViewModel = ready({
     entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
   })),
 });
+
+/** One seat of the board was won in the general and another in the runoff after it, on another page. */
+export const officeIncomingRunoff: OfficeViewModel = ready({
+  ...withOffice({
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    officeholders: BOARD_HOLDERS,
+    incomingWinners: {
+      names: ['Teodoro Reyes Jr.'],
+      takesOfficeOn: null,
+      electionDate: '2026-12-01',
+      sourceUrl: 'https://runoff.example.test/fixture-wren-2026',
+      checkedAt: CHECKED_AT,
+      earlier: [
+        {
+          names: ['Fern Okafor'],
+          takesOfficeOn: '2027-01-05',
+          electionDate: '2026-11-03',
+          sourceUrl: RESULT_PAGE,
+          checkedAt: CHECKED_AT,
+        },
+      ],
+    },
+  }),
+  officeholders: BOARD_HOLDERS.map((each) => ({
+    holder: each,
+    entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+  })),
+});
+
+/** A board that filled several seats on one day, each in a contest of its own. */
+export const officeResultSeats: OfficeViewModel = ready(
+  withOffice({
+    seats: 7,
+    bodySize: 7,
+    seatsUpNext: 3,
+    partisan: false,
+    results: [
+      { seat: 'ward-1', name: 'Fern Okafor' },
+      { seat: 'ward-2', name: 'Maximiliana Featherstonehaugh-Villanueva', certified: false },
+      { seat: 'position-3-short-term', name: 'Teodoro Reyes Jr.' },
+      // A name of a seat that the page has no words for.
+      { seat: 'chancellor', name: 'Ada Lund' },
+      { seat: null, name: 'Gus Marrow', electionDate: '2022-11-08' },
+    ].flatMap(({ name, ...own }, index) =>
+      pastResults(true)
+        .slice(0, 1)
+        .map((result) => ({
+          ...result,
+          ...own,
+          id: `01890000-0000-7000-8000-00000000019${String(index)}`,
+          candidates: [
+            { name, party: null, votes: 18204, winner: true },
+            { name: 'Fixture Challenger', party: null, votes: 16301, winner: false },
+          ],
+        })),
+    ),
+  }),
+);
 
 /** Nobody is on file as the holder, and the winner is known. */
 export const officeIncomingAlone: OfficeViewModel = ready({
@@ -2844,6 +2908,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       electionDate: '2020-11-03',
       kind: 'retention',
       party: null,
+      seat: null,
       turnoutClass: 'presidential_general',
       totalVotes: 100000,
       turnoutPct: null,

@@ -1139,6 +1139,7 @@ export const resultRetention: ResultView = {
   electionDate: '2026-11-03',
   kind: 'retention',
   party: null,
+  seat: null,
   turnoutClass: 'midterm_general',
   totalVotes: 100000,
   turnoutPct: null,

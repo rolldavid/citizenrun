@@ -133,13 +133,20 @@ function compareResults(a: ScoringResult, b: ScoringResult): number {
   if (a.certified !== b.certified) {
     return a.certified ? -1 : 1;
   }
+  // Two seats of one day, each with a contest of its own: the closest speaks for the day.
+  if ((a.contested === false) !== (b.contested === false)) {
+    return a.contested === false ? 1 : -1;
+  }
+  if (a.marginVotes !== b.marginVotes) {
+    return (a.marginVotes ?? Infinity) < (b.marginVotes ?? Infinity) ? -1 : 1;
+  }
   if (a.id !== b.id) {
     return a.id < b.id ? -1 : 1;
   }
   return 0;
 }
 
-/** The results of the target's stage, newest first, certified first on a date, then by id; a new array, empty when none match. */
+/** The results of the target's stage, newest first, certified first on a date, then the closest contest of its seats, then by id; a new array, empty when none match. */
 export function stageResults(
   results: readonly ScoringResult[],
   target: ScoringElection,

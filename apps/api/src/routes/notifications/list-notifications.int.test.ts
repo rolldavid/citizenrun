@@ -626,6 +626,16 @@ describe('GET /v1/notifications', () => {
       .set({ since: '2020-01-01' })
       .where(eq(officeholders.id, held.id));
     expect((await shown()).map((view) => view.type)).toEqual(['result_certified']);
+    // Two seats of the day: the notice stands, once, while either result does.
+    const second = await insertResult(db(), {
+      officeId: seat.id,
+      electionDate: '2027-01-12',
+      seat: 'ward-2',
+      certified: true,
+    });
+    expect((await shown()).map((view) => view.type)).toEqual(['result_certified']);
+    await db().update(resultsTable).set({ certified: false }).where(eq(resultsTable.id, second.id));
+    expect((await shown()).map((view) => view.type)).toEqual(['result_certified']);
     // The result taken back.
     await db().update(resultsTable).set({ certified: false }).where(eq(resultsTable.id, result.id));
     expect(await shown()).toEqual([]);

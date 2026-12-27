@@ -28,6 +28,7 @@ import {
   insertResult,
   insertUser,
 } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -318,6 +319,61 @@ describe('office_news: certified results', () => {
     await certified(officeId, {}, again);
     await run('2026-12-10T15:00:00.000Z', again);
     expect(await told()).toEqual(['result_certified']);
+  });
+
+  it('two seats of one day are one notice, also when the second is certified later', async () => {
+    const { officeId } = await resultScene();
+    await certified(officeId, { seat: 'ward-1' });
+    await certified(officeId, { seat: 'ward-2' });
+    await run();
+    expect(await told()).toEqual(['result_certified']);
+    const later = await nextLoad();
+    await certified(officeId, { seat: 'ward-3' }, later.id);
+    await run(later.at, later.id);
+    expect(await told()).toEqual(['result_certified']);
+  });
+
+  it('a certified result that comes back by seat is no news, and one that was not certified is', async () => {
+    const db = getTestDb();
+    for (const [certifiedBefore, news] of [
+      [true, 0],
+      [false, 1],
+    ] as const) {
+      const { officeId, fan } = await resultScene();
+      await insertBundleChange(db, {
+        bundleId,
+        tableName: 'results',
+        rowKey: { id: newId() },
+        op: 'delete',
+        before: {
+          office_id: officeId,
+          election_date: ELECTION_DAY,
+          kind: 'general',
+          party: null,
+          seat: null,
+          certified: certifiedBefore,
+        },
+      });
+      await certified(officeId, { seat: 'ward-1' });
+      await certified(officeId, { seat: 'ward-2' });
+      await run();
+      expect((await rows()).filter((row) => row.userId === fan)).toHaveLength(news);
+    }
+  });
+
+  it('another seat voted on nearby is news, and the same one under another day is not', async () => {
+    const near = { electionDate: '2026-11-17' };
+    for (const [before, seat, news] of [
+      ['ward-1', 'ward-2', 1],
+      ['ward-1', 'ward-1', 0],
+      [null, 'ward-1', 0],
+    ] as const) {
+      const { officeId, fan } = await resultScene();
+      await certified(officeId, { ...near, seat: before }, null);
+      await certified(officeId, { seat });
+      await run();
+      expect((await rows()).filter((row) => row.userId === fan)).toHaveLength(news);
+    }
   });
 
   it('a load that was undone before the notice went out tells nothing', async () => {

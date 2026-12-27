@@ -624,6 +624,28 @@ describe('officeCards', () => {
     expect(stages.has(noStage.id)).toBe(false);
   });
 
+  it('the stage result of two seats of one day is that of the closest contest', async () => {
+    const office = await insertOffice(db);
+    const day = { officeId: office.id, electionDate: '2025-11-04', certified: true };
+    await insertResult(db, { ...day, seat: 'ward-1', contested: false, totalVotes: 700 });
+    await insertResult(db, { ...day, seat: 'ward-3', contested: true, marginVotes: 300 });
+    const { id } = await insertResult(db, {
+      ...day,
+      seat: 'ward-2',
+      contested: true,
+      marginVotes: 20,
+      totalVotes: 800,
+    });
+    const stages = await db.transaction((tx) => newestStageResults(tx, [office.id]));
+    expect(stages.get(office.id)).toEqual({
+      officeId: office.id,
+      resultId: id,
+      contested: true,
+      marginVotes: 20,
+      totalVotes: 800,
+    });
+  });
+
   it('run-against cards carry the featured person', async () => {
     const viewer = await viewerIn('ZZ', []);
     const held = await insertOffice(db, { districtId: viewer.home.districtId, seats: 1 });

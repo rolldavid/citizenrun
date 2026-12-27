@@ -99,6 +99,7 @@ const RESULT: ResultView = {
   electionDate: '2026-11-03',
   kind: 'general',
   party: null,
+  seat: null,
   turnoutClass: 'midterm_general',
   totalVotes: 3900,
   turnoutPct: null,
