@@ -1,5 +1,11 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
-import { candidacyTimeline, formatDate, personPageMeta, personStanding } from '@citizenrun/shared';
+import {
+  candidacyTimeline,
+  formatDate,
+  licenseInCredit,
+  personPageMeta,
+  personStanding,
+} from '@citizenrun/shared';
 import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -63,12 +69,13 @@ function photoFigure(detail: PersonDetail, t: TFunction): { html: string; src: s
   }
   let caption = '';
   if (detail.photoCredit !== null) {
+    const license = licenseInCredit(detail.photoCredit, detail.photoLicense);
     const credit =
-      detail.photoLicense === null
+      license.kind === 'none'
         ? t('profile:publicPage.photoCreditNoLicense', { credit: detail.photoCredit })
         : t('profile:publicPage.photoCredit', {
             credit: detail.photoCredit,
-            license: detail.photoLicense,
+            license: license.kind === 'id' ? license.id : t('profile:photo.publicDomain'),
           });
     caption = `<figcaption class="os-hero__credit">${escapeHtml(credit)}</figcaption>`;
   }

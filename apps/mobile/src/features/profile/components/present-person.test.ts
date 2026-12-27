@@ -389,6 +389,19 @@ describe('presentPersonHeader', () => {
     expect(headerOf(withPerson(credited, { photoLicense: null })).photoCredit).toBe(
       'Photo: Fixture Photographer.',
     );
+    // A code of the data is no words: the public domain is said once, whoever says it.
+    for (const photoLicense of ['LicenseRef-PD', 'LicenseRef-PD-USGov']) {
+      expect(headerOf(withPerson(credited, { photoLicense })).photoCredit).toBe(
+        'Photo: Fixture Photographer, Public domain.',
+      );
+      const photoCredit = 'Fixture Photographer · Public domain';
+      expect(headerOf(withPerson(credited, { photoCredit, photoLicense })).photoCredit).toBe(
+        'Photo: Fixture Photographer · Public domain.',
+      );
+    }
+    expect(
+      headerOf(withPerson(credited, { photoLicense: 'LicenseRef-Released' })).photoCredit,
+    ).toBe('Photo: Fixture Photographer.');
     expect(
       headerOf(withPerson(credited, { photoCredit: null, photoLicense: null })).photoCredit,
     ).toBe('Photo credit not known yet.');

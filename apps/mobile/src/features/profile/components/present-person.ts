@@ -2,6 +2,7 @@ import {
   SOURCE_URL_MAX,
   candidacyTimeline,
   formatDate,
+  licenseInCredit,
   parseSafeUrl,
   termEndOf,
   termHasRun,
@@ -123,10 +124,15 @@ function photoCreditText(person: PersonDetail, t: TFunction): string {
   if (person.photoCredit === null) {
     return t('profile:photo.creditUnknown');
   }
-  if (person.photoLicense === null) {
-    return t('profile:photo.creditNoLicense', { credit: person.photoCredit });
+  const credit = person.photoCredit;
+  const license = licenseInCredit(credit, person.photoLicense);
+  if (license.kind === 'none') {
+    return t('profile:photo.creditNoLicense', { credit });
   }
-  return t('profile:photo.credit', { credit: person.photoCredit, license: person.photoLicense });
+  return t('profile:photo.credit', {
+    credit,
+    license: license.kind === 'id' ? license.id : t('profile:photo.publicDomain'),
+  });
 }
 
 /**
