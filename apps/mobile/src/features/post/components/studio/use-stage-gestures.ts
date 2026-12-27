@@ -1,23 +1,14 @@
-import {
-  oneTurn,
-  SLIDE,
-  snapSized,
-  snapTurn,
-  STUDIO_FIT,
-  STUDIO_SCALE,
-} from '@citizenrun/cards/slide';
+import { SLIDE, snapSized, STUDIO_FIT, STUDIO_SCALE } from '@citizenrun/cards/slide';
 import { SLIDE_WRAP } from '@citizenrun/shared/slide';
 import type { SlideBox } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PointerType,
   usePanGesture,
-  usePinchGesture,
-  useRotationGesture,
   useSimultaneousGestures,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import type { ComposedGesture } from 'react-native-gesture-handler';
+import type { ComposedGesture, TouchData } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
@@ -27,13 +18,15 @@ import { playHaptic } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
 import { size } from '@/ui/tokens';
 
-import { awayFrom, hitAt, pullCorner, turned } from './box-geometry';
+import { awayFrom, hitAt, onBox, pullCorner, turned } from './box-geometry';
 import type { BoxPlace, CornerName, Hit } from './box-geometry';
 import type { HeldBox, LivePhoto } from './live-box';
+import { carried, fingersOf, spreadOf, turnedBy, turnOf } from './two-fingers';
+import type { Fingers } from './two-fingers';
 
-// What a hand does on the stage of the post studio: one surface takes every press, drag, pinch and
-// twist, and asks the geometry what stands under it. A gesture moves shared values; the view-model
-// hears of a box or of a crop once, when the last finger leaves.
+// What a hand does on the stage of the post studio: one surface takes every press and drag, by one
+// finger or by two, and asks the geometry what stands under it. A gesture moves shared values; the
+// view-model hears of a box or of a crop once, when the last finger leaves.
 
 /** How far a finger or the pointer goes before a press is a drag. */
 const DRAG_FROM = 4;
@@ -104,6 +97,22 @@ type Grab = {
   /** The direction from the box's centre to that point, in degrees. */
   angle: number;
   touch: boolean;
+  view: CropView;
+};
+
+/** Two fingers that hold one thing, and what had been done to it when the second came down. */
+type Pair = {
+  ids: readonly [number, number];
+  from: Fingers;
+  last: Fingers;
+  held: Grab;
+  /** They are on the box, which scales and turns round them. */
+  pivots: boolean;
+  begun: boolean;
+  grown: number;
+  twisted: number;
+  x: number;
+  y: number;
   view: CropView;
 };
 
@@ -185,10 +194,18 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
   // where the hand has gone while the gesture was not one yet.
   const fromX = useSharedValue(0);
   const fromY = useSharedValue(0);
-  const fromScale = useSharedValue(1);
-  const fromTurn = useSharedValue(0);
+  /** Two fingers that hold something. */
+  const pair = useSharedValue<Pair | null>(null);
+  /** Two fingers took something, and one of them may be on it still. */
+  const lasts = useSharedValue(false);
+  /** There were two fingers since the first came down: what they did is no press. */
+  const spreads = useSharedValue(false);
+  /** Two fingers moved what one finger goes on with: its way is counted from here. */
+  const rebased = useSharedValue(false);
   const wrap = useSharedValue<number>(SLIDE_WRAP.default);
   const overBin = useSharedValue(false);
+  /** The box was turned far enough to be meant. */
+  const swung = useSharedValue(false);
   /** What the box is held by, so that a finger feels each line once as the box comes to it. */
   const felt = useSharedValue('');
   // What the other thread was last told, so that it hears of a change and not of every frame.
@@ -322,7 +339,12 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
   };
 
   /** Draws the box where the hand has it: its place, its size and its turn are worked out as one. */
-  const drawBox = (held: Grab, moved: { x: number; y: number }): void => {
+  const drawBox = (
+    held: Grab,
+    moved: { x: number; y: number },
+    /** Where the hand is, which is what the bin asks. */
+    hand: { x: number; y: number },
+  ): void => {
     'worklet';
     const { box, kind, touch } = held;
     if (box === null) return;
@@ -362,9 +384,8 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     const nextScale = within(box.scale * grown.get(), range.min, range.max);
     sizeTo(box, nextScale);
     const turns = twisted.get() !== 0;
-    const turn = turns
-      ? snapTurn(oneTurn(place.turn + twisted.get()))
-      : { rotation: place.turn, snapped: false };
+    const turn = turnOf(place.turn, twisted.get(), swung.get());
+    swung.set(turn.swung);
     live.turn.set(turn.rotation);
     if (kind === 'turn') {
       show({
@@ -377,8 +398,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     }
     const x = place.x + moved.x;
     const y = place.y + moved.y;
-    const over =
-      touch && Math.hypot(held.x + moved.x - bin.x, held.y + moved.y - bin.y) < size.target;
+    const over = touch && Math.hypot(hand.x - bin.x, hand.y - bin.y) < size.target;
     const at = snapSized(
       {
         width: box.units.width * nextScale,
@@ -424,6 +444,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     grown.set(1);
     twisted.set(0);
     overBin.set(false);
+    swung.set(false);
     felt.set('');
     told.set('');
     const { box } = held;
@@ -480,18 +501,177 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     }
   };
 
+  /**
+   * Two fingers act on the box they are on, else on the one that was last in the hand, though they
+   * land beside it; over a photo they must land near it, or the photo is what they enlarge.
+   */
+  const takeTwo = (one: TouchData, other: TouchData): { held: Grab; pivots: boolean } => {
+    'worklet';
+    const { x, y } = fingersOf(one, other);
+    const held = grab.get();
+    if (hands.get() > 0 && held !== null && held.kind !== 'none') {
+      const { box } = held;
+      return { held, pivots: box !== null && onBox(x, y, box.place) };
+    }
+    const between = take(x, y, true);
+    if (between.kind === 'move') return { held: between, pivots: true };
+    const under = [take(one.x, one.y, true), take(other.x, other.y, true)].find(
+      (each) => each.kind === 'move',
+    );
+    if (under !== undefined)
+      return { held: { ...between, kind: 'move', box: under.box }, pivots: true };
+    const last = boxes.find((box) => box.place.id === live.last.get());
+    if (last === undefined) return { held: between, pivots: false };
+    if (between.kind === 'photo' && awayFrom(x, y, last.place) > BESIDE) {
+      return { held: between, pivots: false };
+    }
+    return { held: { ...between, kind: 'move', box: last }, pivots: false };
+  };
+  /** The second finger came down: everything is measured from here. */
+  const join = (one: TouchData, other: TouchData): void => {
+    'worklet';
+    const { held, pivots } = takeTwo(one, other);
+    if (held.kind !== 'move' && held.kind !== 'photo') return;
+    if (hands.get() === 0) grab.set(held);
+    const now = fingersOf(one, other);
+    pair.set({
+      ids: [one.id, other.id],
+      from: now,
+      last: now,
+      held,
+      pivots,
+      begun: false,
+      grown: 1,
+      twisted: 0,
+      x: 0,
+      y: 0,
+      view: held.view,
+    });
+  };
+  /** The fingers moved: what they hold follows them, one to one. */
+  const spread = (touches: readonly TouchData[]): void => {
+    'worklet';
+    const before = pair.get();
+    if (before === null) return;
+    const one = touches.find((touch) => touch.id === before.ids[0]);
+    const other = touches.find((touch) => touch.id === before.ids[1]);
+    if (one === undefined || other === undefined) return;
+    let at = before;
+    if (!at.begun) {
+      if (!lasts.get()) {
+        start(at.held);
+        lasts.set(true);
+      }
+      // What a first finger had done by now stays done.
+      at = {
+        ...at,
+        begun: true,
+        grown: grown.get(),
+        twisted: twisted.get(),
+        x: movedX.get(),
+        y: movedY.get(),
+        view:
+          photo === null
+            ? at.view
+            : {
+                zoom: photo.live.zoom.get(),
+                offsetX: photo.live.x.get(),
+                offsetY: photo.live.y.get(),
+              },
+      };
+      spreads.set(true);
+    }
+    const now = fingersOf(one, other);
+    const by = spreadOf(at.from, now);
+    const { box, kind } = at.held;
+    if (kind === 'photo' && photo !== null) {
+      const zoomed = zoomView(at.view, at.view.zoom * by.scale, photo.image, photo.frame);
+      const k = zoomed.zoom / at.view.zoom;
+      const middle = { x: canvas.left + canvas.width / 2, y: canvas.top + canvas.height / 2 };
+      const next = moveView(
+        zoomed,
+        by.to.x - middle.x - (by.from.x - middle.x) * k,
+        by.to.y - middle.y - (by.from.y - middle.y) * k,
+        photo.image,
+        photo.frame,
+      );
+      photo.live.zoom.set(next.zoom);
+      photo.live.x.set(next.offsetX);
+      photo.live.y.set(next.offsetY);
+      show({ ...NOTHING_SHOWN, phase: 'placing' });
+    } else if (box !== null) {
+      const range = rangeOf(box);
+      const least = range.min / box.scale;
+      const most = range.max / box.scale;
+      // Past its largest and its smallest the box waits, and turns back with the fingers.
+      const scale = within(at.grown * by.scale, least, most);
+      const turn = twisted.get() + turnedBy(at.last, now);
+      const centre = carried(
+        { x: box.place.x + at.x, y: box.place.y + at.y },
+        by,
+        scale / within(at.grown, least, most),
+        turn - at.twisted,
+        at.pivots,
+      );
+      grown.set(scale);
+      twisted.set(turn);
+      movedX.set(centre.x - box.place.x);
+      movedY.set(centre.y - box.place.y);
+      drawBox(at.held, { x: movedX.get(), y: movedY.get() }, now);
+    }
+    pair.set({ ...at, last: now });
+  };
+  /** All fingers are gone. */
+  const leave = (): void => {
+    'worklet';
+    pair.set(null);
+    if (!lasts.get()) return;
+    lasts.set(false);
+    stop();
+  };
+
   const pan = usePanGesture({
     enabled,
     minDistance: DRAG_FROM,
+    // The fingers themselves: a pinch of the system's own begins only once they have gone some way,
+    // and leaves that way out of what it counts.
+    onTouchesDown: (event) => {
+      'worklet';
+      const touches = event.allTouches;
+      if (event.pointerType === PointerType.MOUSE) return;
+      if (touches.length === 1) spreads.set(false);
+      const [one, other] = touches;
+      if (pair.get() === null && one !== undefined && other !== undefined) join(one, other);
+    },
+    onTouchesMove: (event) => {
+      'worklet';
+      spread(event.allTouches);
+    },
+    onTouchesUp: (event) => {
+      'worklet';
+      const now = pair.get();
+      if (now !== null && event.changedTouches.some((touch) => now.ids.includes(touch.id))) {
+        pair.set(null);
+      }
+      // One finger may go on with what the two had, and the other may come back to it.
+      if (event.numberOfTouches === 0) leave();
+    },
+    onTouchesCancel: () => {
+      'worklet';
+      leave();
+    },
     onBegin: (event) => {
       'worklet';
-      if (hands.get() === 0)
+      if (event.pointerType === PointerType.KEY) grab.set(null);
+      else if (hands.get() === 0) {
         grab.set(take(event.x, event.y, event.pointerType !== PointerType.MOUSE));
+      }
     },
     onActivate: (event) => {
       'worklet';
       const held = grab.get();
       if (held !== null) start(held);
+      rebased.set(pair.get() !== null);
       fromX.set(event.translationX - movedX.get());
       fromY.set(event.translationY - movedY.get());
     },
@@ -499,6 +679,16 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
       'worklet';
       const held = grab.get();
       if (held === null) return;
+      if (pair.get() !== null) {
+        rebased.set(true);
+        return;
+      }
+      if (rebased.get()) {
+        rebased.set(false);
+        fromX.set(event.translationX - movedX.get());
+        fromY.set(event.translationY - movedY.get());
+        return;
+      }
       const moved = {
         x: event.translationX - fromX.get(),
         y: event.translationY - fromY.get(),
@@ -531,97 +721,39 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
             (Math.atan2(held.y + moved.y - place.y, held.x + moved.x - place.x) * HALF_TURN) /
             Math.PI;
           twisted.set(now - held.angle);
-          drawBox(held, moved);
+          drawBox(held, moved, event);
           return;
         }
         case 'move':
           movedX.set(moved.x);
           movedY.set(moved.y);
-          drawBox(held, moved);
+          drawBox(held, moved, event);
           return;
         case 'corner':
         case 'side':
-          drawBox(held, moved);
+          drawBox(held, moved, event);
       }
     },
     onDeactivate: () => {
       'worklet';
       stop();
+    },
+    onFinalize: () => {
+      'worklet';
+      leave();
     },
   });
 
-  /**
-   * Two fingers act on the box one of them is on, else on the one that was last in the hand, though
-   * they land beside it; over a photo they must land near it, or the photo is what they enlarge.
-   */
-  const takeTwo = (x: number, y: number): Grab => {
-    'worklet';
-    const held = grab.get();
-    if (hands.get() > 0 && held !== null && held.kind !== 'none') return held;
-    const under = take(x, y, true);
-    if (under.kind === 'move') return under;
-    const last = boxes.find((box) => box.place.id === live.last.get());
-    if (last === undefined) return under;
-    if (under.kind === 'photo' && awayFrom(x, y, last.place) > BESIDE) return under;
-    return { ...under, kind: 'move', box: last };
-  };
-  const pinch = usePinchGesture({
-    enabled,
-    onActivate: (event) => {
-      'worklet';
-      start(takeTwo(event.focalX, event.focalY));
-      fromScale.set(event.scale / grown.get());
-    },
-    onUpdate: (event) => {
-      'worklet';
-      const held = grab.get();
-      if (held === null) return;
-      if (held.kind === 'photo' && photo !== null) {
-        const next = zoomView(
-          { zoom: photo.live.zoom.get(), offsetX: photo.live.x.get(), offsetY: photo.live.y.get() },
-          photo.live.zoom.get() * event.scaleChange,
-          photo.image,
-          photo.frame,
-        );
-        photo.live.zoom.set(next.zoom);
-        photo.live.x.set(next.offsetX);
-        photo.live.y.set(next.offsetY);
-        show({ ...NOTHING_SHOWN, phase: 'placing' });
-        return;
-      }
-      if (held.kind !== 'move') return;
-      grown.set(event.scale / fromScale.get());
-      drawBox(held, { x: movedX.get(), y: movedY.get() });
-    },
-    onDeactivate: () => {
-      'worklet';
-      stop();
-    },
-  });
-  const twist = useRotationGesture({
-    enabled,
-    onActivate: (event) => {
-      'worklet';
-      start(takeTwo(event.anchorX, event.anchorY));
-      fromTurn.set((event.rotation * HALF_TURN) / Math.PI - twisted.get());
-    },
-    onUpdate: (event) => {
-      'worklet';
-      const held = grab.get();
-      if (held?.kind !== 'move') return;
-      twisted.set((event.rotation * HALF_TURN) / Math.PI - fromTurn.get());
-      drawBox(held, { x: movedX.get(), y: movedY.get() });
-    },
-    onDeactivate: () => {
-      'worklet';
-      stop();
-    },
-  });
   const tap = useTapGesture({
     enabled: pressable,
     maxDistance: DRAG_FROM,
     onBegin: (event) => {
       'worklet';
+      // Enter and Space on a box are its own keys, and the gesture hears them as a press.
+      if (event.pointerType === PointerType.KEY) {
+        pressed.set(null);
+        return;
+      }
       // Read as the hand comes down: the press itself gives a box the focus, which selects it.
       const touch = event.pointerType !== PointerType.MOUSE;
       const { box, kind } = take(event.x, event.y, touch);
@@ -633,10 +765,11 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     onActivate: (event) => {
       'worklet';
       const at = pressed.get();
-      if (at !== null) scheduleOnRN(onPress, { ...at, x: event.x, y: event.y, at: Date.now() });
+      if (at !== null && !spreads.get())
+        scheduleOnRN(onPress, { ...at, x: event.x, y: event.y, at: Date.now() });
     },
   });
-  const gesture = useSimultaneousGestures(pan, pinch, twist, tap);
+  const gesture = useSimultaneousGestures(pan, tap);
 
   // A wheel says no end: what it did is kept once it rests, and is drawn as a hand draws it till then.
   const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
