@@ -9,38 +9,55 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { wvPages } from './wv-courts.ts';
 import {
+  isEmptyWvRegister,
   readWvOfficers,
   registerUrl,
   wvOffices,
   wvEdition,
+  wvEditionYears,
   wvProsecutor,
   wvProsecutorLinks,
   prosecutorUrl,
   wvRegister,
+  wvRegisterRows,
   wvCommissionerRegister,
   reconcileWvCommissioners,
   wvSheriffRows,
   wvTaxRows,
+  WV_2026_UNEXPIRED_CIRCUIT_CLERK_COUNTIES,
+  WV_OFFICER_TERM_END,
   WV_REGISTER,
   wvMatch,
 } from './wv-officers.ts';
 
 const day = '2026-12-21',
   at = day + 'T11:00:00.000Z',
-  [assessor, sheriff, prosecutor] = wvOffices;
+  [assessor, sheriff, prosecutor, circuitClerk, surveyor] = wvOffices;
 const edition =
   '<table><tr><td><a href="/elections/Officials/?Year=2025">2025</a></td></tr></table>';
+const editionWith2026 = edition.replace(
+  '</table>',
+  '<tr><td><a href="/elections/Officials/?Year=2026">2026</a></td></tr></table>',
+);
 const name = (i: number) => (i ? 'Vacant' : 'Riley B. Example');
-const table = (title: string) =>
-  '<h3>Index &gt; 2025 &gt; ' +
+const table = (
+  title: string,
+  year = '2025',
+  rowName: (county: string, i: number) => string = (_county, i) => name(i),
+) =>
+  '<h3>Index &gt; ' +
+  year +
+  ' &gt; ' +
   title +
   '</h3><table><tr><th>Name</th><th>County</th><th>Title</th></tr>' +
   wvPages
     .map(
       (p, i) =>
         '<tr><td><a>' +
-        name(i) +
-        '</a></td><td><a href="/elections/Officials/?Year=2025&amp;County=' +
+        rowName(p.county, i) +
+        '</a></td><td><a href="/elections/Officials/?Year=' +
+        year +
+        '&amp;County=' +
         p.county +
         '">' +
         p.county +
@@ -50,6 +67,14 @@ const table = (title: string) =>
     )
     .join('') +
   '</table>';
+const emptyTable = (title: string, year = '2026') =>
+  '<h3><a href="/elections/Officials/">Index</a> &gt; <a href="/elections/Officials/?Year=' +
+  year +
+  '">' +
+  year +
+  '</a> &gt; ' +
+  title +
+  '</h3><table><tr><th>Name</th><th>County</th><th>Title</th></tr></table>';
 const tax =
   '<h1>County Assessors</h1>' +
   wvPages
@@ -75,18 +100,24 @@ const index =
 const county =
   '<h1>Barbour County Prosecutor Offices</h1><h2>ELECTED PROSECUTOR:</h2><p>Riley Example</p><hr><h2>ASSISTANT PROSECUTOR(S):</h2><p>Different Example</p>';
 
-it('uses only the exact dated office register and checks county and role links', () => {
+it('accepts register editions listing 2025 or later and validates county and role links', () => {
   expect(wvEdition(edition)).toBe(true);
+  expect(wvEditionYears(edition)).toEqual(['2025']);
+  expect(wvEdition(editionWith2026)).toBe(true);
+  expect(wvEditionYears(editionWith2026)).toEqual(['2026', '2025']);
   expect(
     wvEdition(
-      edition.replace(
-        '</table>',
-        '<tr><td><a href="/elections/Officials/?Year=2026">2026</a></td></tr></table>',
-      ),
+      '<table><tr><td><a href="/elections/Officials/?Year=2024">2024</a></td></tr></table>',
     ),
   ).toBe(false);
+  expect(wvEdition(edition.replace('?Year=2025', '?Year=2024'))).toBe(false);
+  expect(isEmptyWvRegister(emptyTable(sheriff.register, '2026'), sheriff.register, '2026')).toBe(
+    true,
+  );
+  expect(wvRegister(emptyTable(sheriff.register, '2026'), sheriff.register, '2026')).toBeNull();
   const html = table(sheriff.register);
   expect(wvRegister(html, sheriff.register)?.size).toBe(55);
+  expect(wvRegister(table(sheriff.register, '2026'), sheriff.register, '2026')?.size).toBe(55);
   for (const changed of [
     html.replace('2025', '2024'),
     html.replace('County Sheriff', 'Sheriff'),
@@ -137,7 +168,8 @@ it('withholds unsupported names, middle and suffix conflicts, partial identities
   const dupe = new Map(registry).set('Boone', 'Riley Example');
   expect(wvMatch(sheriff, dupe, registry, day)).toEqual([]);
   expect(wvMatch(sheriff, registry, dupe, day)).toEqual([]);
-  expect(wvMatch(sheriff, registry, registry, '2027-02-01')).toEqual([]);
+  expect(wvMatch(sheriff, registry, registry, '2026-12-20')).toEqual([]);
+  expect(wvMatch(sheriff, registry, registry, '2027-02-02')).toHaveLength(1);
   const mrsTax = wvMatch(
     assessor,
     new Map([['Barbour', 'Riley B. Example, V']]),
@@ -147,17 +179,23 @@ it('withholds unsupported names, middle and suffix conflicts, partial identities
   expect(mrsTax).toHaveLength(1);
   expect(mrsTax[0]?.holder).toMatchObject({ full: 'Riley B. Example, V', suffix: 'v' });
 });
-it('joins all three roles to exact single-seat offices without date, contact or party inference', () => {
+it('joins all five roles to exact single-seat offices without date, contact or party inference', () => {
   for (const s of wvOffices) {
     const register = wvRegister(table(s.register), s.register);
-    const live =
-      s === sheriff
-        ? wvSheriffRows(sheriffs)
-        : s === assessor
-          ? wvTaxRows(tax)
-          : new Map([['Barbour', 'Riley Example']]);
-    if (!register || !live) throw Error('bad fixture');
-    const matches = wvMatch(s, register, live, day);
+    if (!register) throw Error('bad register fixture');
+    const matches =
+      s === circuitClerk || s === surveyor
+        ? wvRegisterRows(s, register, '2025', day)
+        : (() => {
+            const live =
+              s === sheriff
+                ? wvSheriffRows(sheriffs)
+                : s === assessor
+                  ? wvTaxRows(tax)
+                  : new Map([['Barbour', 'Riley Example']]);
+            if (!live) throw Error('bad fixture');
+            return wvMatch(s, register, live, day);
+          })();
     expect(matches).toHaveLength(1);
     const row = matches[0] && directoryHolderOf(matches[0]);
     if (!row) throw Error('no observation');
@@ -204,6 +242,12 @@ it('joins all three roles to exact single-seat offices without date, contact or 
     expect(result.holdings[0]?.rosterParty).toBeUndefined();
     expect(JSON.stringify([result, row])).not.toContain('@');
     expect(placeDirectoryRows({ ...input, today: '2026-12-29' }).holdings).toHaveLength(1);
+    expect(placeDirectoryRows({ ...input, today: '2027-02-02' }).holdings).toHaveLength(1);
+    expect(
+      placeDirectoryRows({ ...input, today: '2027-02-02' }).holdings[0]?.termEndedOn,
+    ).toBeUndefined();
+    const wrongSourceUrl =
+      s === circuitClerk || s === surveyor ? WV_REGISTER : registerUrl(s.register);
     for (const change of [
       { outcomes: {} },
       { units: [u, u] },
@@ -217,7 +261,7 @@ it('joins all three roles to exact single-seat offices without date, contact or 
         { name: 'Someone Else' },
         { quote: 'Other' },
         { term_end: '2028' },
-        { source_url: registerUrl(s.register) },
+        { source_url: wrongSourceUrl },
         { unit_name: 'Boone County' },
         { office_title: 'Clerk' },
       ].map((r) => ({ rows: [{ ...row, ...r }] })),
@@ -225,7 +269,106 @@ it('joins all three roles to exact single-seat offices without date, contact or 
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
   }
 });
-it('uses only registered public pages in memory and stops a shared host after a refusal', async () => {
+it('reads 50 circuit clerks and 27 surveyors from the 2025 register and holds post-2028 terms without a fixed stop day', () => {
+  const clerkHtml = table(circuitClerk.register, '2025', (countyName) => `Morgan ${countyName}`);
+  const clerkReg = wvRegister(clerkHtml, circuitClerk.register, '2025');
+  if (!clerkReg) throw Error('bad clerk register');
+  const clerkRows = wvRegisterRows(circuitClerk, clerkReg, '2025', '2027-02-02');
+  expect(clerkRows).toHaveLength(50);
+  for (const excluded of WV_2026_UNEXPIRED_CIRCUIT_CLERK_COUNTIES) {
+    expect(clerkRows.some((r) => r.unit.name === excluded + ' County')).toBe(false);
+  }
+  const clerk2026Html = table(
+    circuitClerk.register,
+    '2026',
+    (countyName) => `Morgan ${countyName}`,
+  );
+  const clerk2026Reg = wvRegister(clerk2026Html, circuitClerk.register, '2026');
+  if (!clerk2026Reg) throw Error('bad 2026 clerk register');
+  expect(wvRegisterRows(circuitClerk, clerk2026Reg, '2026', '2027-02-02')).toHaveLength(55);
+
+  const surveyorHtml = table(surveyor.register, '2025', (countyName, i) =>
+    i < 27 ? `Jordan ${countyName}` : 'Vacant',
+  );
+  const surveyorReg = wvRegister(surveyorHtml, surveyor.register, '2025');
+  if (!surveyorReg) throw Error('bad surveyor register');
+  const surveyorRows = wvRegisterRows(surveyor, surveyorReg, '2025', '2027-02-02');
+  expect(surveyorRows).toHaveLength(27);
+  expect(surveyorRows.every((r) => r.holder?.full !== 'Vacant')).toBe(true);
+
+  const u = jurisdiction('census:990109', {
+    state: 'WV',
+    kind: 'county',
+    name: 'Barbour County',
+    census_active: true,
+  });
+  const o = office('wv-cc-example', {
+    title: 'Barbour County Circuit Clerk',
+    jurisdiction_key: u.source_key,
+    district_key: 'tiger:county:54001',
+    office_type_id: circuitClerk.type,
+    seats: 1,
+  });
+  const ref = officeRef(o.slug, {
+    county_geoid: '54001',
+    jurisdiction_key: u.source_key,
+    jurisdiction_kind: 'county',
+    office_type_id: circuitClerk.type,
+    template_key: circuitClerk.template,
+    district_key: o.district_key,
+    seats: 1,
+  });
+  const barbour2025 = clerkRows.find((r) => r.unit.name === 'Barbour County');
+  const barbourHolder = barbour2025 && directoryHolderOf(barbour2025);
+  if (!barbourHolder) throw Error('missing barbour clerk');
+  const baseInput = {
+    today: '2027-02-02',
+    checkedAt: '2027-02-02T11:00:00.000Z',
+    rows: [barbourHolder],
+    records: new Map([[o.slug, o]]),
+    offices: [bodyOfficeOf(o)],
+    refs: [ref],
+    units: [u],
+    outcomes: { [circuitClerk.key]: 'ok' },
+  };
+  expect(placeDirectoryRows(baseInput).holdings[0]?.termEndedOn).toBeUndefined();
+  expect(
+    placeDirectoryRows({
+      ...baseInput,
+      today: '2029-01-05',
+      rows: [{ ...barbourHolder, first_seen_on: '2027-02-02' }],
+    }).holdings[0]?.termEndedOn,
+  ).toBe(WV_OFFICER_TERM_END);
+  expect(
+    placeDirectoryRows({
+      ...baseInput,
+      today: '2029-03-02',
+      rows: [{ ...barbourHolder, first_seen_on: '2027-02-02' }],
+    }).holdings,
+  ).toEqual([]);
+
+  const clerk2029Html = table(
+    circuitClerk.register,
+    '2029',
+    (countyName) => `Morgan ${countyName}`,
+  );
+  const clerk2029Reg = wvRegister(clerk2029Html, circuitClerk.register, '2029');
+  if (!clerk2029Reg) throw Error('bad 2029 clerk register');
+  const barbour2029 = wvRegisterRows(circuitClerk, clerk2029Reg, '2029', '2029-03-10').find(
+    (r) => r.unit.name === 'Barbour County',
+  );
+  const holder2029 = barbour2029 && directoryHolderOf(barbour2029);
+  if (!holder2029) throw Error('missing 2029 barbour clerk');
+  const seated2029 = placeDirectoryRows({
+    ...baseInput,
+    today: '2029-03-10',
+    checkedAt: '2029-03-10T11:00:00.000Z',
+    rows: [holder2029],
+  }).holdings;
+  expect(seated2029).toHaveLength(1);
+  expect(seated2029[0]?.termEndedOn).toBeUndefined();
+});
+it('uses only registered public pages in memory, falls back when 2026 is empty, and stops after a refusal', async () => {
   const sources = await loadSources();
   for (const s of [...wvOffices, { key: 'wv-sos-county-register', url: WV_REGISTER }])
     expect(sources.find((r) => r.id === s.key)).toMatchObject({
@@ -237,6 +380,7 @@ it('uses only registered public pages in memory and stops a shared host after a 
     calls: string[] = [];
   let block = false;
   let broken = false;
+  let indexHtml = edition;
   const fetcher: Fetcher = {
     ...fakeFetcher(bucket, {}),
     async stream(req, consume) {
@@ -245,13 +389,25 @@ it('uses only registered public pages in memory and stops a shared host after a 
       calls.push(req.url);
       if (broken) throw Error('network');
       if (block) return { kind: 'challenge', status: 403 };
-      const bytes = Buffer.from(
+      const body =
         req.url === WV_REGISTER
-          ? edition
+          ? indexHtml
           : req.url === sheriff.url
             ? sheriffs
-            : table(sheriff.register),
-      );
+            : req.url === registerUrl(sheriff.register, '2026')
+              ? emptyTable(sheriff.register, '2026')
+              : req.url === registerUrl(circuitClerk.register, '2026')
+                ? emptyTable(circuitClerk.register, '2026')
+                : req.url === registerUrl(surveyor.register, '2026')
+                  ? emptyTable(surveyor.register, '2026')
+                  : req.url === registerUrl(circuitClerk.register, '2025')
+                    ? table(circuitClerk.register, '2025', (countyName) => `Morgan ${countyName}`)
+                    : req.url === registerUrl(surveyor.register, '2025')
+                      ? table(surveyor.register, '2025', (countyName, i) =>
+                          i < 27 ? `Jordan ${countyName}` : 'Vacant',
+                        )
+                      : table(sheriff.register, '2025');
+      const bytes = Buffer.from(body);
       await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'text/html',
@@ -271,12 +427,51 @@ it('uses only registered public pages in memory and stops a shared host after a 
   };
   const ctx = fixtureContext({ bucket, fetcher, now: new Date(at) });
   expect(
-    (await readWvOfficers(ctx, new Set([assessor.key, prosecutor.key]))).map((r) => r.kind),
+    (
+      await readWvOfficers(
+        ctx,
+        new Set([assessor.key, prosecutor.key, circuitClerk.key, surveyor.key]),
+      )
+    ).map((r) => r.kind),
   ).toEqual(['ok']);
-  expect(calls).toEqual([WV_REGISTER, registerUrl(sheriff.register), sheriff.url]);
+  expect(calls).toEqual([WV_REGISTER, registerUrl(sheriff.register, '2025'), sheriff.url]);
+
+  // Index listing an empty 2026 edition falls back cleanly to 2025 on 2027-02-02 (no fixed stop day).
   calls.length = 0;
+  indexHtml = editionWith2026;
+  const febCtx = fixtureContext({ bucket, fetcher, now: new Date('2027-02-02T11:00:00.000Z') });
+  const febReads = await readWvOfficers(febCtx, new Set([assessor.key, prosecutor.key]));
+  expect(febReads.map((r) => r.kind)).toEqual(['ok', 'ok', 'ok']);
+  const [sheriffRead, clerkRead, surveyorRead] = febReads;
+  expect(sheriffRead?.kind === 'ok' ? sheriffRead.rows : []).toHaveLength(1);
+  expect(clerkRead?.kind === 'ok' ? clerkRead.rows : []).toHaveLength(50);
+  expect(surveyorRead?.kind === 'ok' ? surveyorRead.rows : []).toHaveLength(27);
+  expect(calls).toEqual([
+    WV_REGISTER,
+    registerUrl(sheriff.register, '2026'),
+    registerUrl(sheriff.register, '2025'),
+    sheriff.url,
+    registerUrl(circuitClerk.register, '2026'),
+    registerUrl(circuitClerk.register, '2025'),
+    registerUrl(surveyor.register, '2026'),
+    registerUrl(surveyor.register, '2025'),
+  ]);
+
+  // An index whose only eligible year (2026) is empty fails closed as format (never ok with 0 officers).
+  calls.length = 0;
+  indexHtml = '<table><tr><td><a href="/elections/Officials/?Year=2026">2026</a></td></tr></table>';
+  const emptyOnly = await readWvOfficers(
+    febCtx,
+    new Set([assessor.key, prosecutor.key, sheriff.key, surveyor.key]),
+  );
+  expect(emptyOnly.map((r) => r.kind)).toEqual(['format']);
+
+  calls.length = 0;
+  indexHtml = edition;
   block = true;
   expect((await readWvOfficers(ctx, new Set())).map((r) => r.kind)).toEqual([
+    'refused',
+    'refused',
     'refused',
     'refused',
     'refused',
@@ -284,10 +479,11 @@ it('uses only registered public pages in memory and stops a shared host after a 
   expect(calls).toEqual([WV_REGISTER]);
   calls.length = 0;
   broken = true;
-  expect((await readWvOfficers(ctx, new Set([assessor.key]))).map((r) => r.kind)).toEqual([
-    'fetch_error',
-    'fetch_error',
-  ]);
+  expect(
+    (await readWvOfficers(ctx, new Set([assessor.key, circuitClerk.key, surveyor.key]))).map(
+      (r) => r.kind,
+    ),
+  ).toEqual(['fetch_error', 'fetch_error']);
   expect(calls).toEqual([WV_REGISTER]);
 });
 

@@ -8,6 +8,9 @@ import {
 import {
   wvOffices,
   wvOfficeDay,
+  wvOfficeHoldPeriod,
+  wvOfficePostTerm,
+  wvOfficeTermPeriod,
   wvOfficerFact,
 } from '../../sources/state-local-rosters/wv-officers.ts';
 import { GA_TAX, gaTaxFact, gaTaxPeriod } from '../../sources/state-local-rosters/ga-tax.ts';
@@ -29,7 +32,10 @@ import {
 import {
   VA_SHERIFFS,
   vaSheriffFact,
+  vaSheriffHoldPeriod,
   vaSheriffPeriod,
+  vaSheriffTermEnd,
+  vaSheriffTermPeriod,
 } from '../../sources/state-local-rosters/va-sheriffs.ts';
 import { SC_DIRECTORY, scRule } from '../../sources/state-local-rosters/sc-county.ts';
 import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
@@ -42,7 +48,10 @@ import type { DirectoryHolder } from './state.ts';
 const rules = [
   ...wvOffices.map((s) => ({
     ...s,
-    period: wvOfficeDay,
+    period: (day: string) => wvOfficeTermPeriod(s, day),
+    holdPeriod: (day: string) => wvOfficeHoldPeriod(s, day),
+    allowHeldRead: true,
+    termEnd: s.termEnd,
     fact: (parts: readonly string[], day: string) => wvOfficerFact(s, parts, day),
   })),
   {
@@ -89,6 +98,7 @@ const rules = [
     fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
   })),
 ];
+const wvOfficeByKey = new Map(wvOffices.map((s) => [s.key, s]));
 const caCountyByKey = new Map<string, CaCountySource>(caCountySources.map((s) => [s.key, s]));
 const known = new Map(rules.map((s) => [s.key, s]));
 export const singleCountySource = (key: string) => key === SC_DIRECTORY.key || known.has(key);
@@ -149,36 +159,58 @@ export function singleCountySeats(input: {
     const countyName = row.unit_name.replace(/ County$/u, '');
     const caTermEnd =
       caSource !== undefined ? caCountyTermWindow(caSource, countyName, row.as_of).termEnd : null;
+    const wvOffice = wvOfficeByKey.get(row.directory);
+    const isVaSheriff = row.directory === VA_SHERIFFS.key;
+    const vaSheriffKind: 'county' | 'city' = row.unit_kind === 'city' ? 'city' : 'county';
+    const datedTurnover =
+      caSource !== undefined && caTermEnd !== null
+        ? { termEnd: caTermEnd, readPeriod: (day: string) => caCountyPeriod(caSource, day) }
+        : isVaSheriff
+          ? { termEnd: vaSheriffTermEnd(vaSheriffKind), readPeriod: vaSheriffPeriod }
+          : undefined;
     const turnover =
-      caTermEnd !== null
+      datedTurnover !== undefined
         ? evaluateRosterTurnover({
-            termEnd: caTermEnd,
+            termEnd: datedTurnover.termEnd,
             today: input.today,
             asOf: row.as_of ?? null,
           })
         : null;
     const postTermDated =
-      turnover !== null &&
-      turnover.status === 'current' &&
-      turnover.reason === 'dated_after_term_end';
+      (turnover !== null &&
+        turnover.status === 'current' &&
+        turnover.reason === 'dated_after_term_end') ||
+      (wvOffice !== undefined &&
+        wvOfficeDay(input.today) &&
+        wvOfficePostTerm(wvOffice, row.quote, row.first_seen_on ?? null));
     const inPeriod = (day: string): boolean =>
       caSource !== undefined
         ? caCountyTermPeriod(caSource, day, countyName, row.as_of)
-        : rule !== undefined && rule !== null && rule.period(day);
+        : isVaSheriff
+          ? vaSheriffTermPeriod(vaSheriffKind, day)
+          : rule !== undefined && rule !== null && rule.period(day);
     const inHold = (day: string): boolean =>
       caSource !== undefined
         ? caCountyHoldPeriod(caSource, day, 60, countyName, row.as_of)
-        : rule !== undefined && rule !== null && 'holdPeriod' in rule && rule.holdPeriod(day);
+        : isVaSheriff
+          ? vaSheriffHoldPeriod(vaSheriffKind, day)
+          : rule !== undefined && rule !== null && 'holdPeriod' in rule && rule.holdPeriod(day);
     const activeOrHeld =
-      rule !== undefined && rule !== null && (postTermDated || inPeriod(input.today) || inHold(input.today));
+      rule !== undefined &&
+      rule !== null &&
+      (postTermDated || inPeriod(input.today) || inHold(input.today));
     if (!rule || !activeOrHeld) continue;
     const fact = rule.fact(row.quote.split(' … '), row.read_on);
     const validReadOn =
-      postTermDated && caSource !== undefined
-        ? caCountyPeriod(caSource, row.read_on)
-        : 'allowHeldRead' in rule && rule.allowHeldRead
-          ? inHold(row.read_on)
-          : inPeriod(row.read_on);
+      postTermDated && datedTurnover !== undefined
+        ? datedTurnover.readPeriod(row.read_on)
+        : postTermDated && wvOffice !== undefined
+          ? wvOfficeDay(row.read_on)
+          : isVaSheriff
+            ? vaSheriffHoldPeriod(vaSheriffKind, row.read_on)
+            : 'allowHeldRead' in rule && rule.allowHeldRead
+              ? inHold(row.read_on)
+              : inPeriod(row.read_on);
     if (
       !fact ||
       row.unit_kind !== fact.row.unit.kind ||
@@ -249,12 +281,15 @@ export function singleCountySeats(input: {
       office.district_key === boundary
     ) {
       const party = office.partisan === true ? row.roster_party : null;
-      const termEnd =
-        !postTermDated && caTermEnd !== null
+      const ruleTermEnd =
+        caTermEnd !== null
           ? caTermEnd
-          : !postTermDated && 'termEnd' in rule
-            ? rule.termEnd
-            : undefined;
+          : isVaSheriff
+            ? vaSheriffTermEnd(vaSheriffKind)
+            : 'termEnd' in rule
+              ? rule.termEnd
+              : undefined;
+      const termEnd = !postTermDated ? ruleTermEnd : undefined;
       result.set(row, {
         unit,
         slug: ref.slug,
