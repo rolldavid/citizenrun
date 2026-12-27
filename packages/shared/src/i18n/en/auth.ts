@@ -1,6 +1,6 @@
 export const auth = {
   welcome: {
-    body: 'See what each one pays, what it decides and how many votes it takes to win.',
+    body: 'See what each one pays, what it decides and how many votes it\u00a0takes\u00a0to\u00a0win.',
   },
   // The words beside each step of sign-up on a wide window.
   hero: {
@@ -18,7 +18,7 @@ export const auth = {
     },
     location: {
       title: 'Your address sits in many districts.',
-      line: 'City, county, school and state lines can all cross it. Each one elects someone.',
+      line: 'City, county, school and state districts can all\u00a0cover\u00a0it.',
     },
     offices: {
       schoolBoard: 'School board',

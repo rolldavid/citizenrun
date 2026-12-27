@@ -3,6 +3,7 @@ import {
   ThumbnailCanvas,
   buildOfficeThumb,
   canvasColorsFrom,
+  illustrationFor,
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { RunAgainstData } from '@citizenrun/cards';
@@ -107,6 +108,14 @@ export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }):
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
     [theme],
   );
+  // No kind of office is there twice: a drawing of one that a real tile shows gives its place up.
+  const drawings = useMemo(() => {
+    const shown = new Set(offices.map((office) => illustrationFor(office.officeTypeId)));
+    return DRAWINGS.filter((id) => !shown.has(id)).slice(
+      0,
+      Math.max(0, HERO_PICTURES - offices.length),
+    );
+  }, [offices]);
   const width = heroPictureWidth(layout.width / 2);
   const locale = i18n.language;
   const tiles = useMemo(
@@ -136,11 +145,7 @@ export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }):
           </View>
         </View>
       ))}
-      {ready
-        ? DRAWINGS.slice(tiles.length, HERO_PICTURES).map((id) => (
-            <DrawnOffice key={id} id={id} width={width} />
-          ))
-        : null}
+      {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} width={width} />) : null}
     </Animated.View>
   );
 }

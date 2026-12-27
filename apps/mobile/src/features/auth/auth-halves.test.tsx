@@ -216,16 +216,37 @@ describe('AuthHalves', () => {
     const half = screen.getByTestId('auth.hero-half');
     expect(half.textContent).toContain('See the offices you could run for.');
     await waitFor(() => {
-      expect(half.textContent).toContain('Sheriff');
+      expect(
+        within(half).queryAllByRole('img', { name: (name) => name.includes(OFFICE.title) }),
+      ).toHaveLength(1);
     });
-    // One real office stands in the place of the first drawing.
+    // One real office, and a drawing in each of the two places left.
+    expect(half.textContent).toContain('School board');
     expect(half.textContent).toContain('City council');
-    expect(half.textContent).not.toContain('School board');
+    expect(half.textContent).not.toContain('Sheriff');
     act(() => {
       setRoute('/onboarding/location');
     });
     expect(screen.getByTestId('auth.hero-half')).toBe(half);
     expect(half.textContent).toContain('Your address sits in many districts.');
+  });
+
+  it('no drawing shows a kind of office that a real tile shows', async () => {
+    setViewport(1440, 900);
+    const board = fixtureOfficeSummary({ officeTypeId: 'school-board', title: 'Fixture Trustee' });
+    stub.use([
+      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [board], strip: [] }) },
+    ]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    await waitFor(() => {
+      expect(
+        within(half).queryAllByRole('img', { name: (name) => name.includes(board.title) }),
+      ).toHaveLength(1);
+    });
+    expect(half.textContent).not.toContain('School board');
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).toContain('Sheriff');
   });
 
   it('a narrow window has no half and asks for no offices', () => {
