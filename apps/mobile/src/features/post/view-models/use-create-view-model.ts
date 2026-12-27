@@ -23,16 +23,9 @@ import type {
 
 import { nextPostDraft, postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
-import { hasStudioStart, takeStudioStart } from '../data/studio-start';
 import { useTagSearch } from '../data/tag-search';
 
-import {
-  createReducer,
-  initialCreateState,
-  isTextSlide,
-  losesNothing,
-  textSlideSize,
-} from './create.machine';
+import { createReducer, initialCreateState, isTextSlide, losesNothing } from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
 import type {
   ChosenTag,
@@ -698,7 +691,7 @@ export function useCreateViewModel(input: {
     setState(initialCreateState);
     showUi(initialStudioUi);
     // A refused post that waits for the place opens in it: the person stays here.
-    if (!postUpload.isWantedBack() && !hasStudioStart()) leave();
+    if (!postUpload.isWantedBack()) leave();
     onEnded.current?.();
   }, [leave, releasePicked, releasePrepared, showUi]);
 
@@ -776,36 +769,14 @@ export function useCreateViewModel(input: {
     if (making.caption !== '') writeDraft(making.caption);
   }, [choose, showUi, writeDraft]);
 
-  /** Opens the slide something else of the app made for this post. */
-  const takeStart = useCallback(() => {
-    const start = takeStudioStart();
-    if (start === null) return;
-    const item: CreateMediaItem = {
-      id: nextId('media'),
-      kind: 'photo',
-      previewUri: '',
-      ...textSlideSize(live.current.ratio),
-      durationMs: null,
-      crop: null,
-      slide: {
-        background: start.background,
-        boxes: start.layers.map((layer) => ({ ...layer, id: nextId('box') })),
-      },
-    };
-    send({ type: 'textAdded', item });
-    if (start.tag !== null) choose([start.tag]);
-  }, [choose, nextId, send]);
-
   // Before the first paint, so the start is not seen on the way to the details.
   useLayoutEffect(() => {
-    const refused = postUpload.isWantedBack();
-    if (!inFront || (!refused && !hasStudioStart())) return;
+    if (!inFront || !postUpload.isWantedBack()) return;
     if (live.current.stage !== 'pick') send({ type: 'askDiscard' });
     // Something was made on this screen and taken away again: a caption may be left of it.
     else if (serial.current > 0) onEnded.current?.();
-    else if (refused) takeBack();
-    else takeStart();
-  }, [inFront, send, takeBack, takeStart]);
+    else takeBack();
+  }, [inFront, send, takeBack]);
 
   /** Takes a tag off, and off the slides every sticker that brought it. */
   const untag = useCallback(
@@ -870,7 +841,6 @@ export function useCreateViewModel(input: {
   );
   const onKeepEditing = useCallback(() => {
     postUpload.leaveIt();
-    takeStudioStart();
     send({ type: 'keepEditing' });
   }, [send]);
   const onOpenSettings = useCallback(() => {

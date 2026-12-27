@@ -3,8 +3,6 @@ export { usePostLikeToggle } from './data/post-like';
 export { postUpload, usePostUpload } from './data/post-upload';
 export { buildPostEntry, postShareRequest } from './view-models/post-entry';
 export { postMenu } from './view-models/item-menus';
-export { startStudioWith } from './data/studio-start';
-export type { StudioStart } from './data/studio-start';
 export type { CreateFailure, PostUploadViewModel } from './view-models/create.types';
 export { CreateScreen, CreateScreenView } from './screens/create-screen';
 export { CreateDialog } from './screens/create-dialog';
