@@ -3,6 +3,8 @@
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
+import { alSeatTermYearsForOffice } from '../../sources/state-results/al-seats-and-cycles.ts';
+import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -1049,17 +1051,34 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
-        const effectiveTermYears = mnCharterTermYears(
+        const mnTermYears = mnCityTermYearsForOffice(
           {
             state: officeState,
-            jurisdictionKey: office.jurisdiction_key,
+            slug: office.slug,
             districtKey: office.district_key,
+            officeTypeId: office.office_type_id,
+          },
+          mnCharterTermYears(
+            {
+              state: officeState,
+              jurisdictionKey: office.jurisdiction_key,
+              districtKey: office.district_key,
+              officeTypeId: office.office_type_id,
+              title: office.title,
+              slug: office.slug,
+            },
+            cycleYearOf(candidateResult, electing),
+            office.term_years,
+          ),
+        );
+        const effectiveTermYears = alSeatTermYearsForOffice(
+          {
+            state: officeState,
             officeTypeId: office.office_type_id,
             title: office.title,
             slug: office.slug,
           },
-          cycleYearOf(candidateResult, electing),
-          office.term_years,
+          mnTermYears,
         );
         const claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
           nextRegularElectionDate,
@@ -1122,7 +1141,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             candidateResult,
             electing,
             rule,
-            office.term_years,
+            effectiveTermYears,
             nextRegularElectionDate,
           );
           if (expired !== null && input.today >= expired.end) {

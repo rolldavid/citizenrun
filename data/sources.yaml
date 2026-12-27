@@ -64073,3 +64073,41 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: mn-pension-boards
+  kind: crawl_host
+  name: 'Minnesota Public Pension Boards Member-Elected Trustees'
+  publisher: 'Minnesota PERA, MSRS, and TRA'
+  url: https://www.mnpera.org/board-trustees/board-members
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public board-member and trustee-election pages of the Minnesota Public Employees Retirement Association, Minnesota State Retirement System, and Teachers Retirement Association published under Minn. Stat. Ch. 352, 353, and 354.'
+  licence_spdx: null
+  attribution: 'Minnesota PERA, MSRS, and TRA'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [www.mnpera.org, www.mnretire.gov, minnesotatra.org]
+  fetch_class: adapter
+  notes: 'Reads the 17 member-elected trustees of PERA (5), MSRS (7), and TRA (5), excluding governor-appointed and ex-officio members, noting member-only voting, and enforcing Minn. Stat. 353.03 post-January-31 PERA vacancy rules.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dos-elected
+  kind: crawl_host
+  name: 'Florida Division of Elections Elected Candidate Reference List'
+  publisher: 'Florida Division of Elections'
+  url: https://dos.elections.myflorida.com/candidates/extractCanList.asp
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-26
+  basis: 'Official public Florida Division of Elections Candidate Tracking System TSV extract; civic reference use dropping all personal contact columns strictly in memory.'
+  licence_spdx: null
+  attribution: 'Florida Division of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: FL
+  hosts: [dos.elections.myflorida.com]
+  fetch_class: adapter
+  notes: 'Posts extractCanList.asp (office=All, status=ELE, cantype=ALL) for 2022, 2024, and 2026 general elections. Marks every record explicitly as elected per the state list (not certified), strips address, phone, email, and voter ID columns in memory, emits local rows only when a jurisdiction county code is populated, and extracts circuit judges by circuit and group.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

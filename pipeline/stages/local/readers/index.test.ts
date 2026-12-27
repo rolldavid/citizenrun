@@ -257,6 +257,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-fac-counties',
     'fl-special-district-notices',
     'fl-ethics-special-districts',
+    'fl-dos-elected',
   ],
   GA: [
     'ga-gsa-sheriffs',
@@ -647,6 +648,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-meeker-townships',
     'mn-beltrami-townships',
     'mn-cfb-officials',
+    'mn-pension-boards',
     'mn-sos-school-boards',
   ],
   MO: [

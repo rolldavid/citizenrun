@@ -47,6 +47,10 @@ import {
   MN_MASWCD_SWCD_WEBSITES,
   readMnMaswcdSwcdWebsites,
 } from '../../../sources/state-local-rosters/mn-maswcd-swcd-websites.ts';
+import {
+  MN_PENSION_BOARDS,
+  readMnPensionBoards,
+} from '../../../sources/state-local-rosters/mn-pension-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -65,6 +69,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
   ...MN_BATCH23_READERS,
   [MN_CFB_OFFICIALS.key, (ctx) => readMnCfbOfficials(ctx)],
+  [MN_PENSION_BOARDS.key, (ctx) => readMnPensionBoards(ctx)],
   [
     MN_SOS_SCHOOL_BOARDS.key,
     (ctx, _browser, units) =>

@@ -462,7 +462,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'district-court-judge',
     test: rx(
-      String.raw`judge(?: (?:- )?(?:of the )?)?(?:(?<ord>\d{1,2})(?:st|nd|rd|th) |(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:judicial )?district court(?: (?<word2>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) judicial district| (?<ord2>\d{1,2})(?:st|nd|rd|th) judicial district| district (?<num>\d{1,2}))?(?: (?:seat )?\d{1,2})?`,
+      String.raw`judge(?: (?:- )?(?:of the )?)?(?:(?<ord>\d{1,2})(?:st|nd|rd|th) |(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) )?(?:judicial )?district court(?: (?<word2>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) judicial district| (?<ord2>\d{1,2})(?:st|nd|rd|th) judicial district| district (?<num>\d{1,2}))?(?: (?:seat )?(?<seat>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const wordRaw = m.groups?.['word'] || m.groups?.['word2'] || '';
@@ -477,6 +477,27 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
       const word = JUDICIAL_DISTRICTS[n];
       if (word === undefined) return null;
       const wanted = `judge of the district court, ${word} judicial district`;
+      const seatRaw = m.groups?.['seat'] ?? '';
+      if (seatRaw !== '') {
+        const seatNum = Number(seatRaw);
+        if (Number.isSafeInteger(seatNum) && seatNum >= 1) {
+          const bySeat = pickOne(
+            parse.offices.filter(
+              (office) =>
+                !office.placeholder &&
+                office.jurisdictionKey === STATE_KEY &&
+                office.officeTypeId === 'trial-judge' &&
+                office.seats === 1 &&
+                normaliseOfficeText(office.title).startsWith(wanted) &&
+                (normaliseOfficeText(office.title).endsWith(`seat ${String(seatNum)}`) ||
+                  office.districtKey.endsWith(`:seat-${String(seatNum)}`)),
+            ),
+            row,
+            parse,
+          );
+          if (bySeat !== null) return bySeat;
+        }
+      }
       return pickOne(
         parse.offices.filter(
           (office) =>

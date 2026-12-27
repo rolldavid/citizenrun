@@ -113,7 +113,7 @@ const SAMPLE_GRID_JSON = {
 };
 
 describe('Minnesota CFB Agencies with Their Officials reader', () => {
-  it('retains elected SWCD supervisors and districted commissioners while excluding districtless commissioners, unmatched judges, appointees, staff, PII, and over-capacity rosters', () => {
+  it('retains elected SWCD supervisors, districted commissioners, and Minnesota judges while excluding districtless commissioners, appointees, staff, PII, and over-capacity rosters', () => {
     const parsed = parseMnCfbOfficialsJson(SAMPLE_GRID_JSON, {
       sourceUrl: MN_CFB_VIEWER_URL,
       readOn: '2026-12-24',
@@ -125,6 +125,14 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
     ).toEqual([
       ['county', 'Aitkin', 'County Commissioner', 'District 3', 'Travis Leiviska'],
+      [
+        null,
+        'Minnesota',
+        'Judge of the District Court, Eighth Judicial District',
+        null,
+        'Thomas Van Hon',
+      ],
+      [null, 'Minnesota', 'Chief Justice of the Minnesota Supreme Court', null, 'Natalie Hudson'],
       [
         'special_district',
         'Dakota County Soil and Water Conservation District',
@@ -142,8 +150,8 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     ]);
 
     const serialized = JSON.stringify(parsed.rows);
-    expect(serialized).not.toContain('Natalie Hudson');
-    expect(serialized).not.toContain('Thomas Van Hon');
+    expect(serialized).toContain('Natalie Hudson');
+    expect(serialized).toContain('Thomas Van Hon');
     expect(serialized).not.toContain('Retired Person');
     expect(serialized).not.toContain('Appointed Referee');
     expect(serialized).not.toContain('Appointed Manager');
@@ -156,7 +164,7 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(parsed.unread.some((line) => line.includes('Overfull'))).toBe(true);
   });
 
-  it('parses the live cols/data keyed-array grid format, strips SWCD area suffixes, and cleanly drops districtless commissioners and judges', () => {
+  it('parses the live cols/data keyed-array grid format, strips SWCD area suffixes, allows Olmsted 7 commissioners, keeps judges, and drops districtless commissioners', () => {
     const livePayload = {
       cols: ['AgencyName', 'Position', 'OfficialName'],
       data: {
@@ -194,6 +202,14 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
     ).toEqual([
+      [
+        null,
+        'Minnesota',
+        'Judge of the District Court, Fourth Judicial District',
+        null,
+        'Thomas Van Hon',
+      ],
+      [null, 'Minnesota', 'Chief Justice of the Minnesota Supreme Court', null, 'Natalie Hudson'],
       [
         'special_district',
         'Beltrami Soil and Water Conservation District',
@@ -236,7 +252,7 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     if (result.kind !== 'ok') return;
 
     expect(result.directory).toBe(MN_CFB_OFFICIALS.key);
-    expect(result.rows).toHaveLength(3);
+    expect(result.rows).toHaveLength(5);
     expect(result.counts.documents).toBe(1);
     expect(fetcher.streamRequests).toHaveLength(1);
     expect(fetcher.streamRequests[0]?.url).toBe(MN_CFB_GRID_URL);
