@@ -128,6 +128,13 @@ describe('verified board sizes', () => {
       expect(council?.seats, unitKey).toBe(6);
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
+    // Vacaville Unified School District elects 7 trustees across Trustee Areas 1-7 (replaces default 5).
+    const vacavilleBoard = file.sizes.find(
+      (r) =>
+        r.state === 'CA' && r.unit_key === 'census:115970' && r.office_type_id === 'school-board',
+    );
+    expect(vacavilleBoard?.seats).toBe(7);
+    expect(vacavilleBoard?.replaces_default).toBe(true);
     // Private municipal association rows from mma.org must never appear in verified board sizes.
     expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
     expect(

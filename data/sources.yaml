@@ -72824,3 +72824,81 @@
   notes: 'Verified 2026-12-27: electionsapps.kerncounty.com/robots.txt returns HTTP 403 (treated as absent without challenge); results page returns 200 Official Final Results. Reads Democratic Central Committee contests only so Kern Republicans come exclusively from the current party roster.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-san-diego-elections
+  kind: crawl_host
+  name: 'San Diego County Registrar of Voters — Official Candidate List & Winners PDF'
+  publisher: 'San Diego County Registrar of Voters'
+  url: https://www.sdvote.com/content/dam/rov/en/election/nov-3-2026-gubernatorial-general-election/candidate-list.pdf
+  terms_url: https://www.sandiegocounty.gov/security-and-privacy-policies/
+  terms_read_on: 2026-12-05
+  basis: 'Official San Diego County Registrar of Voters R740.03 Candidate List PDF with Election = YES|NO and Winner columns. San Diego County security and privacy policies place no restriction on reading or reusing public election records; optional candidate phone numbers and email addresses are stripped at parse time.'
+  licence_spdx: null
+  attribution: 'San Diego County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06073'
+  hosts: [www.sdvote.com]
+  robots_decisions:
+    - {
+        url: 'https://www.sdvote.com/content/dam/rov/en/election/nov-3-2026-gubernatorial-general-election/candidate-list.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Robots, www.sdvote.com: /robots.txt answered 200 OK on 2026-12-27 disallowing only /voters/. Reads positioned columns from the official R740.03 Candidate List PDF covering both unopposed (Election = NO) and contested (Election = YES) school, community college, special district, and advisory community planning group winners, preserving every division/trustee area/zone/seat label and never emitting false vacancies when no candidate filed (Cal. Elec. Code § 10515(b)).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-solano-disclosure-boards
+  kind: crawl_host
+  name: 'Solano County Registrar of Voters — Form 700 DisclosureDocs Filer Register'
+  publisher: 'Solano County Registrar of Voters'
+  url: https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public Form 700 Statement of Economic Interests filer index published by the Solano County Registrar of Voters under the California Political Reform Act (Cal. Gov. Code §§ 81000-91014). No restrictive terms of use published on portal pages; /robots.txt answered 404 on 2026-12-27.'
+  licence_spdx: null
+  attribution: 'Solano County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06095'
+  hosts: [solanocounty.southtechhosting.com]
+  robots_decisions:
+    - {
+        url: 'https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Queries elected local school and special district agencies with Show Only Currently Held Positions checked, paginating DevExpress GridView pages of 10 rows. Strictly skips staff, managers, superintendents, candidate rows, and appointed/ex-officio/JPA/landowner agencies.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-humboldt-disclosure-boards
+  kind: crawl_host
+  name: 'Humboldt County — Form 700 DisclosureDocs School & Special District Filer Register'
+  publisher: 'Humboldt County Clerk-Recorder / Registrar of Voters'
+  url: https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public Form 700 Statement of Economic Interests filer index published by Humboldt County under the California Political Reform Act (Cal. Gov. Code §§ 81000-91014). No restrictive terms of use published on portal pages; /robots.txt answered 404 on 2026-12-27.'
+  licence_spdx: null
+  attribution: 'Humboldt County Clerk-Recorder / Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06023'
+  hosts: [humboldtcounty.southtechhosting.com]
+  robots_decisions:
+    - {
+        url: 'https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Queries School Districts and Special Districts entities with Show Only Currently Held Positions checked, paginating DevExpress GridView pages of 10 rows. Strictly skips staff, managers, and rows marked Candidate, and strips personal contact data at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
