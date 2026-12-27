@@ -18,17 +18,30 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const TARGET: ShareTarget = { type: 'person', key: 'one' };
+const flags = vi.hoisted(() => ({ sharesOpen: true }));
+vi.mock('@/features/system', () => ({
+  useMe: () => ({ me: { flags: { sharesOpen: { enabled: flags.sharesOpen } } } }),
+}));
 const held: { longPress: () => void } = { longPress: () => undefined };
 
-afterEach(resetShareStore);
+afterEach(() => {
+  resetShareStore();
+  flags.sharesOpen = true;
+});
 
 function drawRow(): HTMLElement {
   renderWithProviders(
     <ShareRow target={TARGET} name="Fixture Holder" testID="row.share">
-      {({ onLongPress }) => {
+      {({ onLongPress, onFocusChange }) => {
         held.longPress = onLongPress;
         return (
-          <Pressable role="button" label="Fixture Holder" onLongPress={onLongPress} testID="row">
+          <Pressable
+            role="button"
+            label="Fixture Holder"
+            onLongPress={onLongPress}
+            onFocusChange={onFocusChange}
+            testID="row"
+          >
             {null}
           </Pressable>
         );
@@ -66,6 +79,37 @@ describe('ShareRow', () => {
       button.focus();
     });
     expect(place()).toBe('1');
+  });
+
+  it('shows its icon while the row itself has the focus', () => {
+    drawRow();
+    act(() => {
+      screen.getByTestId('row').focus();
+    });
+    expect(place()).toBe('1');
+    act(() => {
+      screen.getByTestId('row').blur();
+    });
+    expect(place()).toBe('0');
+  });
+
+  it('while sharing is off no control stands and a long press opens nothing', () => {
+    flags.sharesOpen = false;
+    renderWithProviders(<ShareButton target={TARGET} testID="share" />);
+    expect(screen.queryByTestId('share')).toBeNull();
+    renderWithProviders(
+      <ShareRow target={TARGET} name="Fixture Holder" testID="row.share">
+        {({ onLongPress }) => {
+          held.longPress = onLongPress;
+          return null;
+        }}
+      </ShareRow>,
+    );
+    expect(screen.queryByTestId('row.share')).toBeNull();
+    act(() => {
+      held.longPress();
+    });
+    expect(shareWindow().open).toBe(false);
   });
 
   it('a long press opens the window', () => {

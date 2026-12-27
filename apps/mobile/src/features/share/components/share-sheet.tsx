@@ -1,4 +1,5 @@
-import { LIMITS } from '@citizenrun/shared';
+import { SHARED_LEAST_WORDS } from '@citizenrun/cards/shared';
+import { LIMITS, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -7,11 +8,11 @@ import type { ViewStyle } from 'react-native';
 import { useNow } from '@/lib/now';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
+import { NoteField } from '@/ui/components/note-field';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { SheetScroll } from '@/ui/components/sheet-scroll';
 import { Text } from '@/ui/components/text';
-import { TextField } from '@/ui/components/text-field';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
@@ -30,6 +31,9 @@ const CARD: ViewStyle = { alignItems: 'center' };
 const FAILED: ViewStyle = { alignItems: 'center', gap: space.x3, paddingVertical: space.x12 };
 const FOOTER: ViewStyle = { gap: space.x4 };
 const ACTIONS: ViewStyle = { flexDirection: 'row', justifyContent: 'center', gap: space.x2 };
+const EARLIER: ViewStyle = { gap: space.x1 };
+/** The most lines the words of an earlier share take. */
+const QUOTE_LINES = 2;
 const ACCOUNT: ViewStyle = { gap: space.x1 };
 const ACCOUNT_BUTTONS: ViewStyle = { gap: space.x2 };
 // The window's own bar on a wide screen; a phone's sheet has its grabber.
@@ -40,16 +44,14 @@ const BAR: ViewStyle = {
   marginBottom: space.x3,
 };
 
-/** The count of the words shows for the last ones that fit. */
-const COUNT_WITHIN = 40;
 /** The most of the window's height the card takes, so the words and the main button stand under it. */
 const CARD_SHARE = 0.46;
 /** The most of it with larger text, whose words need the room. */
 const CARD_SHARE_LARGE = 0.4;
 /** A window lower than this, as a phone's on its side, scrolls as one: what stands still leaves no room. */
 const LOW_WINDOW = 420;
-/** The least the card is drawn wide, for a low window. */
-const CARD_MIN = size.personPhoto;
+/** The least the card is drawn wide: its smallest words are then the size of the app's own smallest. */
+const CARD_MIN = Math.ceil(typeRoles.caption.size / SHARED_LEAST_WORDS);
 /** The card is four wide by five high. */
 const BOX_RATIO = 4 / 5;
 
@@ -77,11 +79,30 @@ function Said({ vm, t, locale }: Words): JSX.Element | null {
   if (refusal !== null) {
     return <Notice kind="info" text={refusalWords(refusal, t)} testID={SHARE_TEST_IDS.notice} />;
   }
-  return earlier === null ? null : (
+  if (earlier === null) return null;
+  const words = vm.note.trim();
+  const kept = !earlier.replaceable && words !== '' && words !== earlier.note;
+  return (
     <Notice
-      kind="info"
+      kind={earlier.replaceable ? 'warning' : 'info'}
       icon={earlier.replaceable ? 'repost' : 'check'}
       text={earlierWords(earlier, t, { locale, now })}
+      below={
+        earlier.note === null && !kept ? null : (
+          <View style={EARLIER}>
+            {earlier.note === null ? null : (
+              <Text role="body" tone="secondary" numberOfLines={QUOTE_LINES}>
+                {t('share:earlier.quote', { note: earlier.note })}
+              </Text>
+            )}
+            {kept ? (
+              <Text role="body" tone="secondary">
+                {t('share:earlier.wordsKept')}
+              </Text>
+            ) : null}
+          </View>
+        )
+      }
       testID={SHARE_TEST_IDS.notice}
     />
   );
@@ -109,7 +130,7 @@ function Main({ vm, t }: Omit<Words, 'locale'>): JSX.Element | null {
       variant="primary"
       size="lg"
       fullWidth={true}
-      label={t('share:sheet.main')}
+      label={vm.earlier === null ? t('share:sheet.main') : t('share:earlier.again')}
       busy={vm.sending}
       disabled={vm.card.status === 'loading'}
       onPress={vm.onShare}
@@ -200,6 +221,15 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
       <Account vm={vm} t={t} />
     ) : (
       <View style={FOOTER}>
+        {canWrite ? (
+          <NoteField
+            value={vm.note}
+            onChange={vm.onNote}
+            label={t('share:sheet.note')}
+            maxLength={LIMITS.repostNoteChars}
+            testID={SHARE_TEST_IDS.note}
+          />
+        ) : null}
         <Main vm={vm} t={t} />
         {ways.length === 0 ? null : (
           <View style={ACTIONS}>
@@ -258,19 +288,6 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
               />
             </View>
           )}
-          {canWrite ? (
-            <TextField
-              label={t('share:sheet.note')}
-              labelHidden={true}
-              placeholder={t('share:sheet.note')}
-              value={vm.note}
-              onChangeText={vm.onNote}
-              maxLength={LIMITS.repostNoteChars}
-              showCount={LIMITS.repostNoteChars - vm.note.length <= COUNT_WITHIN}
-              submitLabel="done"
-              testID={SHARE_TEST_IDS.note}
-            />
-          ) : null}
           {vm.step === 'share' ? <Said vm={vm} t={t} locale={locale} /> : null}
           {low ? footer : null}
         </View>

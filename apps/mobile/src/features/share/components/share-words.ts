@@ -1,7 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
-import type { ErrorCode, TFunction } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 
-import type { ShareRefusal } from '../view-models/share-sheet.types';
+import type { ShareProblem, ShareRefusal } from '../view-models/share-sheet.types';
 
 const DAY_MS = 86_400_000;
 
@@ -23,7 +23,7 @@ function dayWords(at: Date, now: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, options).format(at);
 }
 
-/** "You shared this on Tuesday." */
+/** "You shared this on Tuesday.", or what a new share does to the older one. */
 export function earlierWords(
   earlier: { createdAt: string; replaceable: boolean },
   t: TFunction,
@@ -48,13 +48,16 @@ export function refusalWords(refusal: ShareRefusal, t: TFunction): string {
       return t('share:refused.notShareable');
     case 'paused':
       return t('share:refused.paused');
+    case 'not_found':
+      return t('share:refused.notFound');
     default:
       return assertNever(refusal);
   }
 }
 
 /** What went wrong with a try. The one code whose sentence holds a date reads the general one. */
-export function problemWords(problem: 'offline' | ErrorCode, t: TFunction): string {
+export function problemWords(problem: ShareProblem, t: TFunction): string {
   if (problem === 'offline') return t('share:offline');
+  if (problem === 'unknown') return t('share:unknown');
   return problem === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${problem}`);
 }

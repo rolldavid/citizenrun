@@ -52,6 +52,16 @@ describe('shareSheetReducer', () => {
     expect(shareSheetReducer(sent, { type: 'preview', answer: ANSWER }).earlier).toBe(EARLIER);
   });
 
+  it('a thing that is not found has one reason and no card', () => {
+    const start = shareSheetReducer(initialShareSheetState(sharedOffice), { type: 'send' });
+    expect(shareSheetReducer(start, { type: 'notFound' })).toMatchObject({
+      shared: null,
+      preview: 'ready',
+      refusal: 'not_found',
+      sending: false,
+    });
+  });
+
   it('an edit takes the last problem away', () => {
     const failed = shareSheetReducer(initialShareSheetState(sharedOffice), {
       type: 'failed',

@@ -40,7 +40,7 @@ export function SharePreviewScreenView({ vm }: { vm: ShareSheetViewModel }): JSX
             name={name}
             testID="dev.share-row"
           >
-            {({ onLongPress }) => (
+            {({ onLongPress, onFocusChange }) => (
               <Pressable
                 role="link"
                 label={name}
@@ -48,6 +48,7 @@ export function SharePreviewScreenView({ vm }: { vm: ShareSheetViewModel }): JSX
                 feedback="fill"
                 radius={radius.card}
                 onLongPress={onLongPress}
+                onFocusChange={onFocusChange}
                 testID="dev.share-row-link"
               >
                 <View style={[ROW, { backgroundColor: theme.color.surface }]}>

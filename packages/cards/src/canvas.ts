@@ -270,3 +270,6 @@ export function glowClear(x: number, y: number): boolean {
 export function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
+
+/** The smallest words on the card of a shared thing, as a share of the card's width. */
+export const SHARED_LEAST_WORDS = CANVAS.type.shared.quiet / CANVAS.width;

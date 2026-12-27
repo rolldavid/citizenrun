@@ -31,7 +31,7 @@ export function useWaitingShare(): void {
         return;
       case 'present': {
         if (!landed) return;
-        const waiting = takeWaiting(Date.now());
+        const waiting = takeWaiting();
         if (waiting !== null) openShare(waiting);
         return;
       }

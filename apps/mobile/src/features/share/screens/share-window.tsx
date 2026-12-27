@@ -36,6 +36,10 @@ export function ShareWindow({ opening, open }: ShareWindowProps): JSX.Element {
         });
         return;
       }
+      if (news.kind === 'posting') {
+        showToast({ kind: 'info', text: t('share:posting'), testID: SHARE_TEST_IDS.done });
+        return;
+      }
       showToast(
         news.kind === 'copied'
           ? { kind: 'success', text: t('common:device.share.copied') }

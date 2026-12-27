@@ -15,8 +15,15 @@ export const share = {
   earlier: {
     today: 'You shared this today.',
     on: 'You shared this on {{day}}.',
-    replaces: 'You shared this on {{date}}. A new share takes its place.',
+    // Said before a new share takes the place of an old one.
+    replaces:
+      'You shared this on {{date}}. Sharing it again takes that share away, with its likes and comments.',
+    // The words of the earlier share, under the sentence.
+    quote: '“{{note}}”',
+    // Words written now, where the earlier share stands with others or with none.
+    wordsKept: 'What you wrote now is not in it. It stays here.',
     see: 'See your share',
+    again: 'Share again',
   },
   // Why a thing cannot go to followers now. Its link can always be copied.
   refused: {
@@ -25,6 +32,8 @@ export const share = {
       'This vote is worked out from the result, so it cannot go to followers. The link still works.',
     notShareable: 'This cannot go to followers. The link still works.',
     paused: 'Sharing to followers is paused now. The link still works.',
+    // Also said of what a block hides, so nobody can tell the two apart.
+    notFound: 'This is not here. It may have been removed.',
   },
   // Asked of a visitor at the main button, in the same window.
   account: {
@@ -35,8 +44,11 @@ export const share = {
     back: 'Not now',
   },
   offline: 'You are offline. Nothing is lost.',
+  // No answer came in time.
+  unknown: "We don't know yet if it was shared. Try again to find out. It is never shared twice.",
   // In a thread, for something shared that this version of the app does not know.
   unknownItem: 'This version of the app cannot show this yet.',
   done: 'Shared with your followers',
+  posting: 'Posting. Your followers see it in a moment.',
   see: 'See it',
 };

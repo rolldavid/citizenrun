@@ -1,7 +1,12 @@
 import { assertNever } from '@citizenrun/shared';
 import type { SharedThing, SharePreview } from '@citizenrun/shared';
 
-import type { EarlierShare, ShareRefusal, ShareSheetViewModel } from './share-sheet.types';
+import type {
+  EarlierShare,
+  ShareProblem,
+  ShareRefusal,
+  ShareSheetViewModel,
+} from './share-sheet.types';
 
 export type ShareSheetState = {
   shared: SharedThing | null;
@@ -11,18 +16,20 @@ export type ShareSheetState = {
   refusal: ShareRefusal | null;
   earlier: EarlierShare | null;
   sending: boolean;
-  problem: ShareSheetViewModel['problem'];
+  problem: ShareProblem | null;
 };
 
 export type ShareSheetAction =
   | { type: 'preview'; answer: SharePreview }
   | { type: 'previewFailed' }
+  | { type: 'notFound' }
   | { type: 'retryPreview' }
   | { type: 'askAccount' }
   | { type: 'leaveAccount' }
   | { type: 'send' }
   | { type: 'existing'; earlier: EarlierShare }
-  | { type: 'failed'; problem: NonNullable<ShareSheetViewModel['problem']> }
+  | { type: 'refused' }
+  | { type: 'failed'; problem: ShareProblem }
   | { type: 'edited' };
 
 export function initialShareSheetState(known: SharedThing | null): ShareSheetState {
@@ -56,6 +63,17 @@ export function shareSheetReducer(
     }
     case 'previewFailed':
       return { ...state, preview: 'failed' };
+    case 'notFound':
+      // The one reason there is, and nothing left to show under it.
+      return {
+        ...state,
+        preview: 'ready',
+        shared: null,
+        refusal: 'not_found',
+        earlier: null,
+        sending: false,
+        problem: null,
+      };
     case 'retryPreview':
       return { ...state, preview: 'loading' };
     case 'askAccount':
@@ -66,6 +84,9 @@ export function shareSheetReducer(
       return { ...state, sending: true, problem: null };
     case 'existing':
       return { ...state, sending: false, earlier: action.earlier };
+    case 'refused':
+      // The preview, asked for again, says which reason it is.
+      return { ...state, sending: false, refusal: 'not_shareable', earlier: null };
     case 'failed':
       return { ...state, sending: false, problem: action.problem };
     case 'edited':

@@ -5,6 +5,7 @@ import { IconButton } from '@/ui/components/icon-button';
 import type { IconButtonProps } from '@/ui/components/icon-button';
 
 import { openShare } from '../view-models/share-store';
+import { useSharesOpen } from '../view-models/use-shares-open';
 import type { ShareTarget } from '../view-models/share-sheet.types';
 
 export type ShareButtonProps = Pick<IconButtonProps, 'variant' | 'size' | 'onFocusChange'> & {
@@ -14,10 +15,10 @@ export type ShareButtonProps = Pick<IconButtonProps, 'variant' | 'size' | 'onFoc
   testID: string;
 };
 
-/** The share icon of a page, a card or a row: opens the share window on its thing. */
-export function ShareButton({ target, name, ...button }: ShareButtonProps): JSX.Element {
+/** The share icon of a page, a card or a row: opens the share window on its thing. None while sharing is off. */
+export function ShareButton({ target, name, ...button }: ShareButtonProps): JSX.Element | null {
   const { t } = useTranslation('share');
-  return (
+  return useSharesOpen() ? (
     <IconButton
       {...button}
       icon="share"
@@ -26,5 +27,5 @@ export function ShareButton({ target, name, ...button }: ShareButtonProps): JSX.
         openShare(target);
       }}
     />
-  );
+  ) : null;
 }

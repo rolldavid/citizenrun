@@ -1,3 +1,4 @@
+import { LIMITS } from '@citizenrun/shared';
 import type { SharedThing, SharePerson } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
@@ -120,7 +121,7 @@ export const sharedVote = {
         identifier: 'SB 12',
         title: 'Fixture bridge repair fund',
       },
-      issueId: null,
+      issueId: 'transit',
       motion: 'Third reading and final passage',
       yesMeant: null,
       result: 'Passed',
@@ -218,10 +219,24 @@ export const shareSheetFixtures = {
     earlier: {
       postId: EARLIER_ID,
       createdAt: '2026-10-21T18:00:00Z',
-      note: null,
+      note: 'The deadline is close.',
       replaceable: true,
     },
   },
+  /** Shared already, with other words than the ones written now. */
+  otherWords: {
+    ...BASE,
+    card: { status: 'ready', shared: sharedPerson },
+    note: NOTE,
+    earlier: {
+      postId: EARLIER_ID,
+      createdAt: '2026-11-10T18:00:00Z',
+      note: 'She answers every letter.',
+      replaceable: false,
+    },
+  },
+  /** Every letter a note may have: the field scrolls. */
+  longWords: { ...BASE, note: `${NOTE} `.repeat(5).slice(0, LIMITS.repostNoteChars) },
   underReview: {
     ...BASE,
     card: { status: 'ready', shared: sharedHeld },
@@ -235,8 +250,18 @@ export const shareSheetFixtures = {
     refusal: 'not_shareable',
     onMessage: null,
   },
+  notFound: {
+    ...BASE,
+    card: { status: 'none' },
+    refusal: 'not_found',
+    onMessage: null,
+    onCopy: null,
+    onMore: null,
+  },
   paused: { ...BASE, refusal: 'paused' },
   offline: { ...BASE, note: NOTE, problem: 'offline' },
+  /** No answer came in time. */
+  unknown: { ...BASE, note: NOTE, problem: 'unknown' },
   failed: { ...BASE, note: NOTE, problem: 'rate_limited' },
   loading: { ...BASE, card: { status: 'loading' }, onMessage: null },
   cardFailed: { ...BASE, card: { status: 'failed', onRetry: noop }, onMessage: null },

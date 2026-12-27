@@ -25,7 +25,10 @@ export type ShareTarget = {
 export type EarlierShare = NonNullable<SharePreview['earlier']>;
 
 /** Why the main button is not offered. */
-export type ShareRefusal = NonNullable<SharePreview['refusal']> | 'paused';
+export type ShareRefusal = NonNullable<SharePreview['refusal']> | 'paused' | 'not_found';
+
+/** What went wrong with a try. `unknown`: no answer came, so the share may stand or not. */
+export type ShareProblem = 'offline' | 'unknown' | ErrorCode;
 
 export type ShareCardState =
   | { status: 'loading' }
@@ -47,7 +50,7 @@ export type ShareSheetViewModel = {
   earlier: EarlierShare | null;
   sending: boolean;
   /** What went wrong with the last try; the words stay. */
-  problem: 'offline' | ErrorCode | null;
+  problem: ShareProblem | null;
   onShare: () => void;
   onSeeEarlier: () => void;
   onMessage: (() => void) | null;

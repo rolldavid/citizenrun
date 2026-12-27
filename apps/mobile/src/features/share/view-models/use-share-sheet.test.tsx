@@ -11,6 +11,8 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import { ANSWER_WAIT_MS } from '../data/share-requests';
+
 import { sharedOffice, sharedPerson } from './share-sheet.fixtures';
 import type { ShareTarget } from './share-sheet.types';
 import {
@@ -37,6 +39,7 @@ const POST = fixturePost();
 let stub: ApiStub;
 let previewReply: StubReply;
 let sendReply: StubReply;
+let stubSend: (() => StubReply) | null = null;
 const news: ShareNews[] = [];
 const onNews = (each: ShareNews): void => {
   news.push(each);
@@ -47,15 +50,16 @@ beforeEach(() => {
   setSessionPresence('present');
   shareFake.setCapabilities({ nativeSheetSupported: true, copySupported: true });
   previewReply = json(200, PREVIEW);
-  sendReply = json(200, { outcome: 'created', post: POST });
+  sendReply = json(200, { outcome: 'created', post: POST, replaceable: false });
   stub = installApiStub([
     { method: 'GET', path: '/v1/shares/preview', reply: () => previewReply },
-    { method: 'POST', path: '/v1/shares', reply: () => sendReply },
+    { method: 'POST', path: '/v1/shares', reply: () => stubSend?.() ?? sendReply },
   ]);
 });
 
 afterEach(() => {
   news.length = 0;
+  stubSend = null;
   resetShareStore();
   resetShareHandoff();
   resetNavigationState();
@@ -139,7 +143,7 @@ describe('useShareSheet', () => {
   });
 
   it('a line of spaces is no words, and a share that takes the place of an older one ends the same way', async () => {
-    sendReply = json(200, { outcome: 'replaced', post: POST });
+    sendReply = json(200, { outcome: 'replaced', post: POST, replaceable: false });
     const hook = mount();
     act(() => {
       vm(hook).onNote('   ');
@@ -150,7 +154,7 @@ describe('useShareSheet', () => {
   });
 
   it('an earlier share stays open, keeps the words and leads to it', async () => {
-    sendReply = json(200, { outcome: 'existing', post: POST });
+    sendReply = json(200, { outcome: 'existing', post: POST, replaceable: false });
     const hook = mount();
     act(() => {
       vm(hook).onNote('Again.');
@@ -184,12 +188,131 @@ describe('useShareSheet', () => {
       vm(hook).onNote('Worth a look now.');
     });
     expect(vm(hook).problem).toBeNull();
-    sendReply = json(200, { outcome: 'created', post: POST });
+    sendReply = json(200, { outcome: 'created', post: POST, replaceable: false });
     await send(hook);
     const ids = posts().map((request) => (request.body as { id: string }).id); // the bodies this hook wrote
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(1);
     expect(news).toHaveLength(1);
+  });
+
+  it('names the earlier share it replaces only after it was shown', async () => {
+    sendReply = json(200, { outcome: 'existing', post: POST, replaceable: true });
+    const hook = mount();
+    // Pressed before the preview answered.
+    await send(hook);
+    expect(posts()[0]?.body).toMatchObject({ replaces: null });
+    expect(news).toEqual([]);
+    expect(vm(hook).earlier).toMatchObject({ postId: POST.id, replaceable: true });
+    sendReply = json(200, { outcome: 'replaced', post: POST, replaceable: false });
+    await send(hook);
+    expect(posts()[1]?.body).toMatchObject({ replaces: POST.id });
+    expect(news).toEqual([{ kind: 'shared', postId: POST.id }]);
+  });
+
+  it('shares all the same where the earlier share is gone by then', async () => {
+    const earlier = { postId: POST.id, createdAt: POST.createdAt, note: null, replaceable: true };
+    previewReply = json(200, { ...PREVIEW, earlier });
+    const hook = mount();
+    await waitFor(() => {
+      expect(vm(hook).earlier).toEqual(earlier);
+    });
+    const taken = sendReply;
+    let first = true;
+    sendReply = apiError(400, 'invalid_request', { fields: { replaces: 'not_allowed' } });
+    stubSend = () => {
+      const reply = first ? sendReply : taken;
+      first = false;
+      return reply;
+    };
+    await send(hook);
+    expect(posts().map(({ body }) => (body as { replaces: string | null }).replaces)).toEqual([
+      POST.id,
+      null,
+    ]);
+    expect(news).toHaveLength(1);
+  });
+
+  it('a share whose first answer was lost ends as shared, and keeps words that are not in it', async () => {
+    sendReply = { kind: 'network_error' };
+    const hook = mount();
+    act(() => {
+      vm(hook).onNote('Worth a look.');
+    });
+    await send(hook);
+    const { id } = posts()[0]?.body as { id: string }; // the body this hook wrote
+    const stands = { ...POST, id, caption: 'Worth a look.' };
+    sendReply = json(200, { outcome: 'existing', post: stands, replaceable: false });
+    act(() => {
+      vm(hook).onNote('Worth a second look.');
+    });
+    await send(hook);
+    expect(news).toEqual([]);
+    expect(vm(hook)).toMatchObject({
+      note: 'Worth a second look.',
+      earlier: { postId: id, note: 'Worth a look.' },
+    });
+    expect(keptWords(OFFICE)).toBe('Worth a second look.');
+    act(() => {
+      vm(hook).onNote('Worth a look.');
+    });
+    await send(hook);
+    expect(news).toEqual([{ kind: 'shared', postId: id }]);
+  });
+
+  it('says that followers see it in a moment while its words are looked at', async () => {
+    sendReply = json(200, {
+      outcome: 'created',
+      post: { ...POST, status: 'processing' },
+      replaceable: false,
+    });
+    await send(mount());
+    expect(news).toEqual([{ kind: 'posting' }]);
+  });
+
+  it('after half a minute without an answer it says so, and the window can go', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sendReply = { kind: 'hang' };
+    const hook = mount();
+    act(() => {
+      vm(hook).onNote('Worth a look.');
+    });
+    act(() => {
+      vm(hook).onShare();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ANSWER_WAIT_MS);
+    });
+    vi.useRealTimers();
+    expect(vm(hook)).toMatchObject({ problem: 'unknown', sending: false, note: 'Worth a look.' });
+    act(() => {
+      vm(hook).onClose();
+    });
+    expect(shareWindow().open).toBe(false);
+    expect(keptWords(OFFICE)).toBe('Worth a look.');
+  });
+
+  it('says one thing of what is not here, with no link and no second try', async () => {
+    previewReply = apiError(404, 'not_found');
+    const hook = mount({ ...OFFICE, path: '/office/fixture' });
+    await waitFor(() => {
+      expect(vm(hook).refusal).toBe('not_found');
+    });
+    expect(vm(hook)).toMatchObject({ card: { status: 'none' }, onCopy: null, onMore: null });
+  });
+
+  it('a refusal of the send asks for the reason', async () => {
+    const hook = mount();
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    previewReply = json(200, { ...PREVIEW, refusal: 'under_review' });
+    sendReply = apiError(422, 'shared_item_unavailable');
+    await send(hook);
+    await waitFor(() => {
+      expect(vm(hook).refusal).toBe('under_review');
+    });
+    expect(vm(hook).problem).toBeNull();
   });
 
   it('two presses send one share, and the window stays while it is on its way', async () => {
@@ -329,7 +452,7 @@ describe('useShareSheet', () => {
       });
       expect(vi.mocked(navigateTo).mock.calls[0]?.[0]).toMatch(/^\/sign-in/u);
       expect(shareWindow().open).toBe(false);
-      expect(takeWaiting(Date.now())).toBe(OFFICE);
+      expect(takeWaiting()).toBe(OFFICE);
       expect(keptWords(OFFICE)).toBe('Worth a look.');
     });
 

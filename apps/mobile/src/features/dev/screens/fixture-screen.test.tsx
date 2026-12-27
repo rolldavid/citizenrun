@@ -34,6 +34,7 @@ import {
 } from '@/features/record/fixtures';
 import { runPlanFixtures } from '@/features/run/fixtures';
 import { safetyFixtures } from '@/features/safety/fixtures';
+import { shareSheetFixtures } from '@/features/share/fixtures';
 import {
   handleFixtures,
   issuesFixtures,
@@ -310,6 +311,7 @@ describe('the registry', () => {
     );
     // The store art's view-models are no state of their screens, so only the gallery holds them.
     expect(listed).toEqual({
+      'dev-share': Object.keys(shareSheetFixtures).sort(),
       home: Object.keys(homeFixtures).sort(),
       explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),

@@ -1,6 +1,7 @@
 // The `@citizenrun/cards/shared` entry: the card of a thing somebody shared, its tile in a grid, its
 // row in a message, and its words. It stands apart from the root entry because Metro does not
 // tree-shake: a page that shows no share loads none of it.
+export { SHARED_LEAST_WORDS } from './canvas.ts';
 export {
   APP_PICTURES,
   buildSharedCard,

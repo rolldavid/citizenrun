@@ -7,17 +7,20 @@ import type {
 } from '@citizenrun/shared';
 
 import { attempt } from '@/lib/view-models/query';
-import type { Outcome } from '@/lib/view-models/query';
+import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 
 // The two requests of a share. They go through the client's own fetch with the wire's types.
 
 /** How long a request waits for its answer: a browser may wait for ever. */
 export const ANSWER_WAIT_MS = 30_000;
 
+/** An answer, or a failure: `late` where none came in time, so nobody knows what became of it. */
+export type Answer<T> = Outcome<T> | { ok: false; failure: ApiFailure | { kind: 'late' } };
+
 async function answered<T>(
   call: (signal: AbortSignal) => Promise<T>,
   given?: AbortSignal,
-): Promise<Outcome<T>> {
+): Promise<Answer<T>> {
   const waiting = new AbortController();
   const stop = (): void => {
     waiting.abort();
@@ -27,9 +30,8 @@ async function answered<T>(
   const outcome = await attempt(() => call(waiting.signal));
   clearTimeout(timer);
   given?.removeEventListener('abort', stop);
-  // Given up for its time, and not by the caller: as one lost on the network.
   return !outcome.ok && waiting.signal.aborted && given?.aborted !== true
-    ? { ok: false, failure: { kind: 'network' } }
+    ? { ok: false, failure: { kind: 'late' } }
     : outcome;
 }
 
@@ -37,7 +39,7 @@ async function answered<T>(
 export function readSharePreview(
   { type, key }: SharePreviewQuery,
   signal: AbortSignal,
-): Promise<Outcome<SharePreview>> {
+): Promise<Answer<SharePreview>> {
   const query = new URLSearchParams({ type, key }).toString();
   return answered(
     (wait) =>
@@ -47,7 +49,7 @@ export function readSharePreview(
 }
 
 /** Shares to followers. The body's id stays the same for every retry, so a retry never shares twice. */
-export function createShare(body: CreateShareBody): Promise<Outcome<CreateShareResponse>> {
+export function createShare(body: CreateShareBody): Promise<Answer<CreateShareResponse>> {
   return answered((signal) =>
     apiFetch<CreateShareResponse>('/v1/shares', {
       method: 'POST',

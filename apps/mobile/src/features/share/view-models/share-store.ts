@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
+import { storage } from '@/platform/storage';
+
 import type { ShareTarget } from './share-sheet.types';
 
-// What the share window is open on, and the words written in it. Memory only: the words reach no
-// device storage, no log and no address, and a reload forgets them.
+// What the share window is open on, and the words written in it. The words reach no log and no
+// address. They are in memory alone, but for a visitor's on the way to an account: the visit's store
+// holds those until they are read back, for an hour at the most.
 
 export type ShareOpening = {
   /** A new number for each opening, so one never shows what another left. */
@@ -49,51 +52,72 @@ export function closeShare(): void {
   if (shown.open) publish({ ...shown, open: false });
 }
 
-// The words written about the last thing, so closing the window by accident loses none of them.
-let words: { of: string; text: string } | null = null;
+// The words written about each thing, so neither closing the window nor sharing something else in
+// between loses any of them.
+const words = new Map<string, string>();
 
-function nameOf(target: ShareTarget): string {
+function nameOf(target: Pick<ShareTarget, 'type' | 'key'>): string {
   return `${target.type}|${target.key}`;
 }
 
 export function keepWords(target: ShareTarget, text: string): void {
-  words = text === '' ? null : { of: nameOf(target), text };
+  if (text === '') words.delete(nameOf(target));
+  else words.set(nameOf(target), text);
 }
 
 export function keptWords(target: ShareTarget): string {
-  return words?.of === nameOf(target) ? words.text : '';
+  return words.get(nameOf(target)) ?? '';
 }
 
-/** How long a visitor's share waits for them to come back with an account. */
-export const WAITING_MS = 3_600_000;
+const WAITING = 'share.waiting';
+// What the page knew of the waiting thing. A reload forgets it, and the window asks for the card.
+let waiting: ShareTarget | null = null;
+let atSignIn = false;
 
-type Waiting = { target: ShareTarget; since: number; atSignIn: boolean };
-let waiting: Waiting | null = null;
+/** Keeps a visitor's share, with its words, while they sign up or log in; a reload keeps it too. */
+export function waitForAccount(target: ShareTarget): void {
+  waiting = target;
+  atSignIn = false;
+  storage.set(WAITING, {
+    type: target.type,
+    key: target.key,
+    path: target.path ?? null,
+    note: keptWords(target),
+    savedAt: new Date().toISOString(),
+  });
+}
 
-/** Keeps a visitor's share while they sign up or log in. */
-export function waitForAccount(target: ShareTarget, now: number): void {
-  waiting = { target, since: now, atSignIn: false };
+function forgetWaiting(): void {
+  waiting = null;
+  atSignIn = false;
+  storage.remove(WAITING);
 }
 
 /** Follows a visitor: one who leaves sign-in without an account has given the share up. */
 export function followWaiting(inSignIn: boolean): void {
-  if (waiting === null) return;
-  if (inSignIn) waiting = { ...waiting, atSignIn: true };
-  else if (waiting.atSignIn) waiting = null;
+  if (inSignIn) atSignIn = true;
+  else if (atSignIn) forgetWaiting();
 }
 
 /** The waiting share, once: it is forgotten as it is read, and one that waited too long is dropped. */
-export function takeWaiting(now: number): ShareTarget | null {
-  const held = waiting;
-  waiting = null;
-  if (held === null || now - held.since > WAITING_MS || now < held.since) return null;
-  return held.target;
+export function takeWaiting(): ShareTarget | null {
+  const held = storage.get(WAITING);
+  const known = waiting;
+  forgetWaiting();
+  if (held === null) return null;
+  const { type, key, path, note } = held;
+  const target =
+    known !== null && nameOf(known) === nameOf(held)
+      ? known
+      : { type, key, ...(path === null ? {} : { path }) };
+  if (note !== '') keepWords(target, note);
+  return target;
 }
 
 /** Forgets everything: after signing out, and between tests. */
 export function resetShareStore(): void {
-  words = null;
-  waiting = null;
+  words.clear();
+  forgetWaiting();
   publish({ opening: null, open: false });
 }
 

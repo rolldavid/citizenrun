@@ -42,7 +42,7 @@ beforeEach(() => {
     {
       method: 'POST',
       path: '/v1/shares',
-      reply: json(200, { outcome: 'created', post: POST }),
+      reply: json(200, { outcome: 'created', post: POST, replaceable: false }),
     },
   ]);
   renderWithProviders(

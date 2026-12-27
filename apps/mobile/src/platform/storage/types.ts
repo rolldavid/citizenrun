@@ -1,4 +1,4 @@
-import type { NudgeId } from '@citizenrun/shared';
+import type { NudgeId, ShareType } from '@citizenrun/shared';
 
 export type { Unsubscribe } from '../shared';
 
@@ -26,6 +26,15 @@ export type PendingActionRecord = {
   savedAt: string; // ISO 8601 UTC instant of the press
 };
 
+/** What a visitor was sharing as they went to sign in: the thing, the page that names it and their words. */
+export type WaitingShare = {
+  type: ShareType;
+  key: string;
+  path: string | null; // the page of the app a link leads to
+  note: string; // at most the note limit; cut to that on write
+  savedAt: string; // ISO 8601 UTC instant of the press
+};
+
 /** Every key the device may hold, with its value (INV-12). */
 export type StorageEntries = {
   theme: ThemeChoice;
@@ -33,6 +42,7 @@ export type StorageEntries = {
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
+  'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
 } & {

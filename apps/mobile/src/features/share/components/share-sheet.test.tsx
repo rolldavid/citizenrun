@@ -1,3 +1,5 @@
+import { SHARED_LEAST_WORDS } from '@citizenrun/cards/shared';
+import { typeRoles } from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -99,10 +101,33 @@ describe('ShareSheet', () => {
     );
   });
 
+  it('says that the words written now are not in the share that stands', () => {
+    draw(shareSheetFixtures.otherWords);
+    expect(screen.getByText('“She answers every letter.”')).toBeTruthy();
+    expect(screen.getByText('What you wrote now is not in it. It stays here.')).toBeTruthy();
+  });
+
+  it('draws no card under the size at which its smallest words can be read', () => {
+    for (const at of [
+      [320, 568],
+      [360, 740],
+      [740, 360],
+    ] as const) {
+      setViewport(at[0], at[1]);
+      const { unmount } = renderWithProviders(<ShareSheet vm={shareSheetFixtures.vote} />);
+      const drawn = screen.getByTestId(SHARE_TEST_IDS.card).querySelector('svg');
+      const least = Math.min(at[0] - 2 * 16, typeRoles.caption.size / SHARED_LEAST_WORDS);
+      expect(Number(drawn?.getAttribute('width')), at.join('x')).toBeGreaterThanOrEqual(least);
+      unmount();
+    }
+  });
+
   it('offers the main button where a new share replaces an old one, and says so first', () => {
     draw(shareSheetFixtures.replaces);
     expect(has(SHARE_TEST_IDS.main)).toBe(true);
-    expect(screen.getByText(/A new share takes its place\./u)).toBeTruthy();
+    expect(screen.getByText(/takes that share away, with its likes and comments\./u)).toBeTruthy();
+    expect(screen.getByText('“The deadline is close.”')).toBeTruthy();
+    expect(screen.getByTestId(SHARE_TEST_IDS.main).textContent).toBe('Share again');
   });
 
   it.each(['underReview', 'notShareable', 'paused'] as const)(

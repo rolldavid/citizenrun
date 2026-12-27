@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
 import {
@@ -11,7 +13,6 @@ import {
   shareWindow,
   takeWaiting,
   waitForAccount,
-  WAITING_MS,
 } from './share-store';
 
 const OFFICE: ShareTarget = { type: 'office', key: 'one' };
@@ -41,6 +42,8 @@ describe('the words', () => {
     keepWords(OFFICE, 'Worth a look.');
     expect(keptWords({ ...OFFICE })).toBe('Worth a look.');
     expect(keptWords(OTHER)).toBe('');
+    keepWords(OTHER, 'Another thing.');
+    expect(keptWords(OFFICE)).toBe('Worth a look.');
     keepWords(OFFICE, '');
     expect(keptWords(OFFICE)).toBe('');
   });
@@ -48,23 +51,44 @@ describe('the words', () => {
 
 describe('a visitor who goes to sign in', () => {
   it('finds the share again, once', () => {
-    waitForAccount(OFFICE, 0);
+    waitForAccount(OFFICE);
     followWaiting(true);
-    expect(takeWaiting(1000)).toBe(OFFICE);
-    expect(takeWaiting(1000)).toBeNull();
+    expect(takeWaiting()).toBe(OFFICE);
+    expect(takeWaiting()).toBeNull();
   });
 
   it('has given it up on leaving sign-in without an account', () => {
-    waitForAccount(OFFICE, 0);
+    waitForAccount(OFFICE);
     // The page it was made on is still in view as the way to sign-in opens.
     followWaiting(false);
     followWaiting(true);
     followWaiting(false);
-    expect(takeWaiting(1000)).toBeNull();
+    expect(takeWaiting()).toBeNull();
   });
 
   it('does not find one that waited too long', () => {
-    waitForAccount(OFFICE, 0);
-    expect(takeWaiting(WAITING_MS + 1)).toBeNull();
+    vi.useFakeTimers({ now: 0 });
+    waitForAccount(OFFICE);
+    vi.setSystemTime(3_600_001);
+    expect(takeWaiting()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('finds it with its words after a reload, once, and the store holds nothing afterwards', async () => {
+    keepWords(OFFICE, 'Worth a look.');
+    waitForAccount({ ...OFFICE, path: '/office/fixture' });
+    vi.resetModules();
+    // The page loaded anew: nothing in memory, and what the visit's store holds.
+    const held = storage.get('share.waiting');
+    const fresh = await import('./share-store');
+    const { storage: freshStorage } = await import('@/platform/storage');
+    if (held === null) throw new Error('nothing was kept');
+    freshStorage.set('share.waiting', held);
+    expect(fresh.keptWords(OFFICE)).toBe('');
+    fresh.followWaiting(true);
+    expect(fresh.takeWaiting()).toEqual({ ...OFFICE, path: '/office/fixture' });
+    expect(fresh.keptWords(OFFICE)).toBe('Worth a look.');
+    expect(freshStorage.get('share.waiting')).toBeNull();
+    expect(fresh.takeWaiting()).toBeNull();
   });
 });

@@ -50,7 +50,7 @@ describe('useWaitingShare', () => {
   it('opens the share again once the person has landed with an account', () => {
     const page = mount();
     keepWords(OFFICE, 'Worth a look.');
-    waitForAccount(OFFICE, Date.now());
+    waitForAccount(OFFICE);
     page.go('/sign-in');
     page.go('/onboarding', 'location');
     expect(shareWindow().open).toBe(false);
@@ -64,7 +64,7 @@ describe('useWaitingShare', () => {
 
   it('forgets it when sign-in is left without an account', () => {
     const page = mount();
-    waitForAccount(OFFICE, Date.now());
+    waitForAccount(OFFICE);
     page.go('/sign-in');
     page.go('/office/fixture');
     page.go('/office/fixture', 'done');

@@ -28,10 +28,10 @@ describe('earlierWords', () => {
 
   it('says first that a new share takes the place of an older one', () => {
     expect(said(at(2026, 10, 21, 12), true)).toBe(
-      'You shared this on October 21. A new share takes its place.',
+      'You shared this on October 21. Sharing it again takes that share away, with its likes and comments.',
     );
     expect(said(at(2025, 10, 21, 12), true)).toBe(
-      'You shared this on October 21, 2025. A new share takes its place.',
+      'You shared this on October 21, 2025. Sharing it again takes that share away, with its likes and comments.',
     );
   });
 });
@@ -43,11 +43,16 @@ describe('the sentences', () => {
     }
   });
 
+  it('what is not here is said alike for every reason, with no word of a link', () => {
+    expect(refusalWords('not_found', t)).toBe('This is not here. It may have been removed.');
+  });
+
   it('every code has a sentence with no open value', () => {
     const codes = Object.keys(ERROR_CODES) as ErrorCode[]; // the table's own keys
     for (const code of codes) {
       expect(problemWords(code, t), code).not.toMatch(/\{\{|^errors:/u);
     }
     expect(problemWords('offline', t)).toBe('You are offline. Nothing is lost.');
+    expect(problemWords('unknown', t)).toMatch(/^We don't know yet if it was shared\./u);
   });
 });

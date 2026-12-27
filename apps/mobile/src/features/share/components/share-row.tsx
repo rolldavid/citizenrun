@@ -9,6 +9,7 @@ import { space } from '@/ui/tokens';
 
 import { openShare } from '../view-models/share-store';
 import type { ShareTarget } from '../view-models/share-sheet.types';
+import { useSharesOpen } from '../view-models/use-shares-open';
 
 import { ShareButton } from './share-button';
 
@@ -27,8 +28,11 @@ export type ShareRowProps = {
   /** What the row says, for the control's name: "Share Dana Okafor". */
   name: string;
   testID: string;
-  /** The row. Its press target takes `onLongPress`. */
-  children: (row: { onLongPress: () => void }) => ReactNode;
+  /** The row. Its press target takes both, so the icon stands while the keyboard is on the row too. */
+  children: (row: {
+    onLongPress: () => void;
+    onFocusChange: (focused: boolean) => void;
+  }) => ReactNode;
 };
 
 /**
@@ -65,12 +69,14 @@ function useStandsForReader(): readonly [boolean, (host: ViewInstance | null) =>
 export function ShareRow({ target, name, testID, children }: ShareRowProps): JSX.Element {
   const within = useHoverOrFocusWithin(`${target.type}|${target.key}`);
   const [stands, hold] = useStandsForReader();
+  const sharesOpen = useSharesOpen();
   return (
     <View ref={hold} {...within.rootProps}>
       {children({
         onLongPress: () => {
-          openShare(target);
+          if (sharesOpen) openShare(target);
         },
+        onFocusChange: within.onFocusChange,
       })}
       <View style={[PLACE, within.visible || stands ? SHOWN : HIDDEN]} testID={`${testID}-place`}>
         <ShareButton
