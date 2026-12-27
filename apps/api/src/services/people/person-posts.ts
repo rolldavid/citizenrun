@@ -7,9 +7,8 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
 import { TaggedPostCursorSchema } from '../offices/office-posts.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import { resolvePerson } from './resolve-person.ts';
 
 // E-PPL-02: the posts that tag the person (`tagged`, from established authors only), the claimed
@@ -111,7 +110,7 @@ export async function listPersonPosts(
     merged.length > query.limit && last !== undefined
       ? encodeCursor(TaggedPostCursorSchema, { id: last })
       : null;
-  const views = await loadPostViews(db, viewerId, ids, { ...civicReadContextOf(deps), now });
+  const views = await loadPostViews(db, viewerId, ids, await postViewContextOf(deps, now));
   const items = ids.flatMap((id) => {
     const view = views.get(id);
     return view === undefined ? [] : [view];

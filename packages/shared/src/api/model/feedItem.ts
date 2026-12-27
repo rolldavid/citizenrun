@@ -87,6 +87,24 @@ export type FeedItem =
       snapshotId: string;
       reason: FeedReasonView;
       explore: boolean;
+      type: 'share';
+      post: PostView;
+    }
+  | {
+      id: string;
+      /**
+       * @maxLength 128
+       * @pattern ^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$
+       */
+      key: string;
+      /**
+       * @minimum 0
+       * @maximum 299
+       */
+      position: number;
+      snapshotId: string;
+      reason: FeedReasonView;
+      explore: boolean;
       type: 'run_against';
       office: OfficeSummary;
       featuredPerson: PersonSummary | null;

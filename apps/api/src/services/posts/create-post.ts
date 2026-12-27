@@ -16,14 +16,13 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
 import { requireSwitch } from '../moderation/switches.ts';
 import { gateText } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
 import { checkClientId } from './client-id.ts';
-import { loadPostViews } from './post-view.ts';
+import { loadPostViews, postViewContextOf } from './post-view.ts';
 import { checkTags } from './tags.ts';
 import type { TagInput } from './tags.ts';
 
@@ -62,10 +61,7 @@ function uuidArray(ids: readonly string[]) {
 
 /** The author's view of a post that exists. */
 async function authorView(deps: Deps, viewerId: string, id: string, now: Date): Promise<PostView> {
-  const views = await loadPostViews(deps.db, viewerId, [id], {
-    ...civicReadContextOf(deps),
-    now,
-  });
+  const views = await loadPostViews(deps.db, viewerId, [id], await postViewContextOf(deps, now));
   const view = views.get(id);
   if (view === undefined) {
     throw new Error('A stored post has no view.');

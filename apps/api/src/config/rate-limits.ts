@@ -253,6 +253,7 @@ export const RATE_LIMIT_POLICIES = {
     VISITOR_HOUR,
     VISITOR_NETWORK_HOUR,
   ],
+  // E-SHR-02 reads here too
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
     {
@@ -284,7 +285,7 @@ export const RATE_LIMIT_POLICIES = {
   'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }], // E-USR-07, E-USR-08
   // E-HELP-01, E-HELP-02; the daily offer limit is counted from help_offers
   'help.write': [{ subject: 'user', action: 'help', limit: 20, window: '1m', store: 'db' }],
-  'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }], // E-POST-01, E-POST-07, E-POST-09
+  'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }], // E-POST-01, E-POST-07, E-POST-09, E-SHR-01
   'post.delete': [{ subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' }], // E-POST-03, E-POST-06, E-POST-08
   'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }], // E-POST-04, E-POST-05
   'comment.create': [{ subject: 'user', action: 'comment', limit: 20, window: '1m', store: 'db' }], // E-CMT-02

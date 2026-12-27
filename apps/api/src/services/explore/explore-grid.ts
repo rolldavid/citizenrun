@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
 import { NO_HOME } from './home-districts.ts';
 import type { HomeDistricts } from './home-districts.ts';
@@ -462,7 +462,7 @@ async function gridPage(
   const ctx = civicReadContextOf(deps);
   const summaries = await loadOfficeSummaries(deps.db, { ids: officeIds, viewerId, now, ctx });
   const candidacies = await loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx });
-  const views = await loadPostViews(deps.db, viewerId, postIds, { ...ctx, now });
+  const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
   const items = page.flatMap(({ item }): ExploreItem[] => {
     switch (item.kind) {
       case 'office': {

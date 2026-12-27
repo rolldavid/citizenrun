@@ -4,8 +4,7 @@ import type { PostView } from '@citizenrun/shared';
 import { and, eq, or } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
-import { loadPostViews } from './post-view.ts';
+import { loadPostViews, postViewContextOf } from './post-view.ts';
 
 // E-POST-02 (PC3C-20): one post, logged out or signed in. Anyone but the author sees it only when
 // visiblePost holds; the author also sees their processing, held and failed posts, and a removed
@@ -19,7 +18,7 @@ export async function getPost(
 ): Promise<PostView> {
   const viewerId = viewer?.userId ?? null;
   const now = deps.clock.now();
-  const ctx = { ...civicReadContextOf(deps), now };
+  const ctx = await postViewContextOf(deps, now);
   // index: posts primary key
   const [admitted] = await deps.db
     .select({ id: posts.id })

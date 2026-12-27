@@ -10,21 +10,26 @@ import {
   visibleUser,
 } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { displayPersonName } from '@citizenrun/shared';
+import { displayPersonName, ShareTypeSchema } from '@citizenrun/shared';
 import type {
   Logger,
-  OfficeSummary,
   PostMedia,
   PostView,
+  SharedThing,
   TagRef,
   UserSummary,
 } from '@citizenrun/shared';
 import { slideWords } from '@citizenrun/shared/slide';
 import { and, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import type { Deps } from '../../deps.ts';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
-import { loadOfficeSummaries } from '../civic/loaders.ts';
+import { civicReadContextOf } from '../civic/loaders.ts';
+import { resolveRecordContext } from '../records/context.ts';
+import type { ShareRecordContext } from '../records/share-facts.ts';
+import { loadShared } from '../shares/load-shared.ts';
+import type { ShareRef } from '../shares/load-shared.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 
 // L-post-view: the one builder of PostView. It never decides whether a post may be shown: the
@@ -34,14 +39,30 @@ import { loadUserSummaries } from '../users/user-summary.ts';
 /** The bucket and clock that sign the media URLs, and the request's logger (CivicReadContext). */
 export type ViewCtx = { media: MediaBucket; now: Date; log: Logger };
 
+/**
+ * ViewCtx with the switches and scope rules under which a share may show a vote or an amount
+ * (D-1160). A caller inside a transaction resolves it before the transaction opens.
+ */
+export type PostViewCtx = ViewCtx & { record: ShareRecordContext };
+
+/** The context of a request's post views. */
+export async function postViewContextOf(deps: Deps, now: Date): Promise<PostViewCtx> {
+  return { ...civicReadContextOf(deps), now, record: await resolveRecordContext(deps, now) };
+}
+
 type PostOriginal = NonNullable<PostView['repostOf']>;
 type PostBase = Omit<PostView, 'repostOf'>;
 
 type PostDbRow = {
   id: string;
   authorId: string;
+  kind: string;
   repostOf: string | null;
   sharedOfficeId: string | null;
+  shareType: string | null;
+  shareKey: string | null;
+  sharePersonId: string | null;
+  shareDigest: string | null;
   caption: string | null;
   status: string;
   likeCount: number;
@@ -70,7 +91,27 @@ function viewKind(row: PostDbRow): PostView['kind'] {
   if (row.sharedOfficeId !== null) {
     return 'office_share';
   }
+  if (row.kind === 'share') {
+    return 'share';
+  }
   return row.repostOf === null ? 'post' : 'repost';
+}
+
+/** What a share or an office share names; null for any other post. */
+function shareRefOf(row: PostDbRow): ShareRef | null {
+  if (row.sharedOfficeId !== null) {
+    return { id: row.id, type: 'office', key: row.sharedOfficeId, personId: null, digest: null };
+  }
+  if (row.kind !== 'share' || row.shareKey === null) {
+    return null;
+  }
+  return {
+    id: row.id,
+    type: ShareTypeSchema.parse(row.shareType),
+    key: row.shareKey,
+    personId: row.sharePersonId,
+    digest: row.shareDigest,
+  };
 }
 
 function uuidArray(ids: readonly string[]) {
@@ -87,8 +128,13 @@ async function loadPostRows(tx: Db | Tx, postIds: readonly string[]): Promise<Po
     .select({
       id: posts.id,
       authorId: posts.authorId,
+      kind: posts.kind,
       repostOf: posts.repostOf,
       sharedOfficeId: posts.sharedOfficeId,
+      shareType: posts.shareType,
+      shareKey: posts.shareKey,
+      sharePersonId: posts.sharePersonId,
+      shareDigest: posts.shareDigest,
       caption: posts.caption,
       status: posts.status,
       likeCount: posts.likeCount,
@@ -261,12 +307,15 @@ async function loadViewerFlags(
   return { liked, reposted };
 }
 
-/** PostView for each id the caller already admitted with visiblePost or ownPost; an id with no row is left out. */
+/**
+ * PostView for each id the caller already admitted with visiblePost or ownPost; an id with no row is
+ * left out, and so is, for everyone but its author, a share whose thing is no longer in the record.
+ */
 export async function loadPostViews(
   tx: Db | Tx,
   viewerId: string | null,
   postIds: readonly string[],
-  ctx: ViewCtx,
+  ctx: PostViewCtx,
 ): Promise<Map<string, PostView>> {
   const requested = [...new Set(postIds)];
   if (requested.length === 0) {
@@ -285,19 +334,14 @@ export async function loadPostViews(
   // 3. Media and 4. tags.
   const { media, counts } = await loadMedia(tx, rows, ctx);
   const tags = await loadTags(tx, viewerId, rows);
-  // 5. The offices of office shares.
-  const officeIds = [
-    ...new Set(rows.flatMap((row) => (row.sharedOfficeId === null ? [] : [row.sharedOfficeId]))),
-  ];
-  const officeCards: Map<string, OfficeSummary> =
-    officeIds.length === 0
-      ? new Map<string, OfficeSummary>()
-      : await loadOfficeSummaries(tx, {
-          ids: officeIds,
-          viewerId,
-          now: ctx.now,
-          ctx: { media: ctx.media, log: ctx.log },
-        });
+  // 5. What the shares are about.
+  const shared = await loadShared(tx, {
+    refs: rows.flatMap((row) => shareRefOf(row) ?? []),
+    viewerId,
+    now: ctx.now,
+    ctx: { media: ctx.media, log: ctx.log },
+    record: ctx.record,
+  });
   // 6. The viewer's likes and reposts of the effective posts.
   const requestedRows = requested.flatMap((id) => {
     const row = byId.get(id);
@@ -314,13 +358,9 @@ export async function loadPostViews(
       throw new Error('A posts row has an unknown status');
     }
     const kind = viewKind(row);
-    let sharedOffice: OfficeSummary | null = null;
-    if (row.sharedOfficeId !== null) {
-      const office = officeCards.get(row.sharedOfficeId);
-      if (office === undefined) {
-        return null;
-      }
-      sharedOffice = office;
+    const thing: SharedThing | null = shared.get(row.id)?.thing ?? null;
+    if (thing?.state === 'gone' && row.authorId !== viewerId) {
+      return null;
     }
     return {
       id: row.id,
@@ -338,7 +378,11 @@ export async function loadPostViews(
         reposts: effective.repostCount,
       },
       createdAt: row.createdAt.toISOString(),
-      sharedOffice,
+      sharedOffice:
+        kind === 'office_share' && thing?.type === 'office'
+          ? (thing.details?.office ?? null)
+          : null,
+      shared: thing,
       viewer: {
         liked: flags.liked.has(effective.id),
         reposted: flags.reposted.has(effective.id),

@@ -52,6 +52,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
+import { resolveRecordContext } from '../records/context.ts';
 import { loadSnapshot } from './build-snapshot.ts';
 import type { FeedSnapshotRow } from './build-snapshot.ts';
 import { filedCounts } from './read-page-facts.ts';
@@ -165,6 +166,7 @@ async function readPage(
   featuresOn = true,
   now = new Date(),
 ): Promise<FeedPage> {
+  const record = await resolveRecordContext(app.deps, now);
   const page = await db.transaction((tx) =>
     readFeedPage(
       tx,
@@ -174,7 +176,7 @@ async function readPage(
       limit,
       now,
       { modelCache: app.deps.modelCache, isFlagOn: () => Promise.resolve(featuresOn) },
-      civicReadContextOf(app.deps),
+      { ...civicReadContextOf(app.deps), record },
     ),
   );
   // Exactly the declared keys: parsing strips any other, so the two would differ.

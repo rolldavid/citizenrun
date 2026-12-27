@@ -11,7 +11,7 @@ import type { LastGood } from '../../lib/last-good.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
 import { isDatabaseBusy } from '../../lib/sql-state.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import { degradedReadsOf } from '../usage/degraded-reads.ts';
 import { mixedCandidatePage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
@@ -332,7 +332,7 @@ async function stripItems(deps: Deps, strip: StripIds, now: Date): Promise<Landi
   const viewerId = null;
   const publicPosts = await stillPublicPosts(deps.db, strip.posts);
   const postIds = strip.posts.filter((id) => publicPosts.has(id));
-  const views = await loadPostViews(deps.db, viewerId, postIds, { ...ctx, now });
+  const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
   const shownPosts = postIds.flatMap((id): LandingStripItem[] => {
     const post = views.get(id);
     return post === undefined ? [] : [{ kind: 'post', post }];

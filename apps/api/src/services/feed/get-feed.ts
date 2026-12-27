@@ -6,10 +6,11 @@ import type { Deps } from '../../deps.ts';
 import { flagsOf } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { feedReadContextOf } from '../civic/loaders.ts';
-import type { CivicReadContext } from '../civic/loaders.ts';
+import { resolveRecordContext } from '../records/context.ts';
 import { buildSnapshot, loadSnapshot, newestSnapshot } from './build-snapshot.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
 import { readFeedPage } from './read-page.ts';
+import type { FeedReadContext } from './read-page.ts';
 
 // E-FEED-01: reuse, refresh, the one build per 30 seconds, continuations and the
 // end of the feed, over the snapshot store and the page reader. Snapshot ages are compared in code
@@ -28,7 +29,7 @@ type Run = {
   now: Date;
   platform: Platform;
   feedDeps: FeedDeps;
-  civic: CivicReadContext;
+  civic: FeedReadContext;
   deps: Deps;
 };
 
@@ -129,13 +130,14 @@ export async function getFeed(
   // Read before any transaction opens: a read inside one takes a second pool connection, and enough
   // feeds at once then wait on each other for ever.
   const featuresOn = await flagsOf(deps).isOn('feed_features_on');
+  const record = await resolveRecordContext(deps, now);
   const run: Run = {
     viewer: { id: viewer.userId },
     limit: query.limit,
     now,
     platform,
     feedDeps: { modelCache: deps.modelCache, isFlagOn: () => Promise.resolve(featuresOn) },
-    civic: feedReadContextOf(deps),
+    civic: { ...feedReadContextOf(deps), record },
     deps,
   };
 

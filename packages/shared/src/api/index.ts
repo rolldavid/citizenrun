@@ -19,6 +19,7 @@ export * from './records/records.ts';
 export * from './reference/reference.ts';
 export * from './run/run.ts';
 export * from './safety/safety.ts';
+export * from './shares/shares.ts';
 export * from './uploads/uploads.ts';
 export * from './users/users.ts';
 export * from './web/web.ts';

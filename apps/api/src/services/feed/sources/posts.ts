@@ -331,7 +331,9 @@ async function postCandidates(
         ...common,
         postId: fact.id,
       });
-    } else if (fact.kind === 'post') {
+    } else if (fact.kind === 'post' || fact.kind === 'share') {
+      // A share is stored as a post, so a server that does not know shares still reads the snapshot;
+      // the page reader names it (D-1160).
       candidates.push({
         ...emptyCandidate(postItemKey(fact.id), 'post', source, row.r),
         ...common,

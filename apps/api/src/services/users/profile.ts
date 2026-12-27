@@ -47,7 +47,7 @@ async function profileCounts(
   const [row] = await db.execute<Counts>(
     sql`select
           (select count(*)::int from posts p
-            where p.author_id = ${userId}::uuid and p.kind = 'post' and p.status = 'live') as posts,
+            where p.author_id = ${userId}::uuid and p.repost_of is null and p.status = 'live') as posts,
           (select count(distinct f.follower_id)::int from follows f
             where (f.target_type = 'user' and f.target_id = ${userId}::uuid)
                or (${personId}::uuid is not null and f.target_type = 'person'

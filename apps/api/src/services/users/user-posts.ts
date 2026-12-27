@@ -1,17 +1,16 @@
 import { ownPost, posts, users, visiblePost } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ListUserPostsQuery, Page, PostView } from '@citizenrun/shared';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, lt, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import { resolveVisibleUser } from './resolve-user.ts';
 
-// E-USR-02: a user's grid. Originals only: reposts and office shares appear in feeds (PC3C-17).
+// E-USR-02: a user's grid: their posts and what they shared. A repost appears in feeds only (PC3C-17).
 // The author also sees their own processing, held and failed posts (ownPost).
 
 /** The cursor of E-USR-02: the last post's id. */
@@ -43,7 +42,8 @@ export async function listUserPosts(
     .where(
       and(
         eq(p.authorId, user.id),
-        eq(p.kind, 'post'),
+        // A repost is someone else's post; a share is the user's own (D-1160).
+        or(eq(p.kind, 'post'), eq(p.kind, 'share'), isNotNull(p.sharedOfficeId)),
         or(visiblePost(viewerId, p, au), ownPost(viewerId, p)),
         cursor === null ? undefined : lt(p.id, cursor.id),
       ),
@@ -60,7 +60,7 @@ export async function listUserPosts(
     deps.db,
     viewerId,
     page.map((row) => row.id),
-    { ...civicReadContextOf(deps), now },
+    await postViewContextOf(deps, now),
   );
   const items = page.flatMap((row) => {
     const view = views.get(row.id);

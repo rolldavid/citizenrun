@@ -2400,6 +2400,55 @@
           "credential"
         ]
       },
+      "CreateShareBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ShareType"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1120
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "key"
+        ]
+      },
+      "CreateShareResponse": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "created",
+              "replaced",
+              "existing"
+            ]
+          },
+          "post": {
+            "$ref": "#/components/schemas/PostView"
+          }
+        },
+        "required": [
+          "outcome",
+          "post"
+        ]
+      },
       "CreateUploadBody": {
         "type": "object",
         "properties": {
@@ -4181,6 +4230,53 @@
                 "type": "string",
                 "enum": [
                   "office_share"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/PostView"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "share"
                 ]
               },
               "post": {
@@ -20987,6 +21083,66 @@
           "electionDate"
         ]
       },
+      "SharePreview": {
+        "type": "object",
+        "properties": {
+          "shared": {
+            "$ref": "#/components/schemas/SharedThing"
+          },
+          "refusal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "under_review",
+              "not_recorded",
+              "not_shareable",
+              null
+            ]
+          },
+          "earlier": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "postId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "replaceable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "postId",
+              "createdAt",
+              "note",
+              "replaceable"
+            ]
+          },
+          "open": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shared",
+          "refusal",
+          "earlier",
+          "open"
+        ]
+      },
       "ShareSource": {
         "type": [
           "object",
@@ -21716,6 +21872,16 @@
           {
             "type": "null"
           }
+        ]
+      },
+      "ShareType": {
+        "type": "string",
+        "enum": [
+          "office",
+          "person",
+          "vote",
+          "money",
+          "result"
         ]
       },
       "SharedItem": {
@@ -39288,6 +39454,233 @@
           },
           "426": {
             "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/shares": {
+      "post": {
+        "operationId": "createShare",
+        "tags": [
+          "shares"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "post.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "not_found",
+          "id_conflict",
+          "id_out_of_window",
+          "shared_item_unavailable",
+          "links_not_allowed",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The viewer's share of the same thing from the last 7 days, or the answer to a repeat of this request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateShareResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The share, live, or processing while its note is screened; it may have replaced an earlier one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateShareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or sharing is paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The key names nothing the app shows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The id is already in use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The thing is under review or may not be shared, the id's time is outside the window, or a new account's note holds a link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily post limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/shares/preview": {
+      "get": {
+        "operationId": "previewShare",
+        "tags": [
+          "shares"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "record.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "not_found",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ShareType"
+            },
+            "required": true,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "required": true,
+            "name": "key",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The card as followers would see it, why it cannot be shared if it cannot, and the viewer's earlier share of it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The key names nothing the app shows.",
             "content": {
               "application/json": {
                 "schema": {

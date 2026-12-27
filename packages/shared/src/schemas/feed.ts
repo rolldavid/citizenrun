@@ -158,6 +158,8 @@ export const FeedItemSchema = z
       repostCount: z.number().int().min(0),
     }),
     z.object({ ...FEED_ITEM_COMMON, type: z.literal('office_share'), post: PostViewSchema }),
+    // Any other shared thing (D-1160); a client that does not know it drops the item.
+    z.object({ ...FEED_ITEM_COMMON, type: z.literal('share'), post: PostViewSchema }),
     z.object({
       ...FEED_ITEM_COMMON,
       type: z.literal('run_against'),

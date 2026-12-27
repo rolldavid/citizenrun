@@ -35,6 +35,7 @@ import {
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
+import type { PostViewCtx } from '../posts/post-view.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
 import { loadFeaturedOffices } from './featured-person.ts';
@@ -55,6 +56,9 @@ const WINDOW_FACTOR = 3; // at most 3 * limit items consumed per call
 const AT = '@';
 
 type ReasonParams = FeedReasonView['params'];
+
+/** What a page is read with; `record` is resolved before the transaction opens. */
+export type FeedReadContext = CivicReadContext & Pick<PostViewCtx, 'record'>;
 
 /** Everything the window needs, read before the walk. */
 type Hydrated = {
@@ -360,7 +364,7 @@ async function hydrate(
   viewerId: string,
   ids: WindowIds,
   now: Date,
-  civic: CivicReadContext,
+  civic: FeedReadContext,
 ): Promise<Hydrated> {
   const hidden = await hiddenKeys(tx, viewerId, ids.keys);
   const visibleIds = await visiblePostIds(tx, viewerId, ids.postIds);
@@ -368,6 +372,7 @@ async function hydrate(
     media: civic.media,
     now,
     log: civic.log,
+    record: civic.record,
   });
   const officeViews =
     ids.officeIds.size === 0
@@ -518,7 +523,11 @@ function toFeedItem(item: FeedSnapshotItem, common: Common, facts: Hydrated): Fe
     case 'post':
     case 'office_share': {
       const post = facts.posts.get(item.ref.post_id);
-      return post === undefined ? null : { ...common, type: item.type, post };
+      // A share whose thing left the record leaves the feeds, its author's too.
+      if (post === undefined || post.shared?.state === 'gone') {
+        return null;
+      }
+      return { ...common, type: post.kind === 'share' ? 'share' : item.type, post };
     }
     case 'repost': {
       const original = facts.posts.get(item.ref.post_id);
@@ -677,7 +686,7 @@ export async function readFeedPage(
   limit: number,
   now: Date,
   deps: FeedDeps,
-  civic: CivicReadContext,
+  civic: FeedReadContext,
 ): Promise<FeedPage> {
   // 1. Window.
   const window = snapshot.items.slice(offset, offset + WINDOW_FACTOR * limit);

@@ -33,7 +33,7 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { toMessageMedia } from '../../lib/media.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { helpGateOf, helpThreadFacts, inboxPage, requestCounts, requestsPage } from './queries.ts';
 
@@ -378,7 +378,7 @@ async function loadSharedPosts(
   deps: Deps,
   viewerId: string,
   ids: readonly string[],
-  ctx: { media: Parameters<typeof loadPostViews>[3]['media']; now: Date; log: Deps['logger'] },
+  now: Date,
 ): Promise<Map<string, PostView>> {
   if (ids.length === 0) {
     return new Map();
@@ -393,7 +393,7 @@ async function loadSharedPosts(
     deps.db,
     viewerId,
     visible.map((row) => row.id),
-    ctx,
+    await postViewContextOf(deps, now),
   );
 }
 
@@ -472,11 +472,7 @@ export async function buildMessageViews(
   const officeIds = sharedIdsOf(rows, 'office');
   const personIds = sharedIdsOf(rows, 'person');
   const maps: SharedMaps = {
-    posts: await loadSharedPosts(deps, viewerId, sharedIdsOf(rows, 'post'), {
-      media: civic.media,
-      now,
-      log: civic.log,
-    }),
+    posts: await loadSharedPosts(deps, viewerId, sharedIdsOf(rows, 'post'), now),
     offices:
       officeIds.length === 0
         ? new Map<string, OfficeSummary>()

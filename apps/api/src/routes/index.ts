@@ -42,6 +42,7 @@ import { registerReferenceRoutes } from './reference/index.ts';
 import { registerRunRoutes } from './run/index.ts';
 import { registerSafetyRoutes } from './safety/index.ts';
 import { registerSearchRoutes } from './search/index.ts';
+import { registerShareRoutes } from './shares/index.ts';
 import { registerTileAndMapFallback } from './tiles/fallback.ts';
 import { registerTileRoutes } from './tiles/index.ts';
 import { registerUploadRoutes } from './uploads/index.ts';
@@ -110,6 +111,7 @@ export function registerRoutes(
   registerNotificationRoutes(v1, deps, ctx);
   registerUserRoutes(v1, deps, ctx);
   registerPostRoutes(v1, deps, ctx);
+  registerShareRoutes(v1, deps, ctx);
   registerCommentRoutes(v1, deps, ctx);
   registerFeedRoutes(v1, deps, ctx);
   registerHelpRoutes(v1, deps, ctx);

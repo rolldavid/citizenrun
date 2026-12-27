@@ -1,19 +1,19 @@
 import { activeOffices, moderationFlags, offices, posts, users, visiblePost } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
-import type { PostView } from '@citizenrun/shared';
+import type { PostView, ShareType } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
 import { requireSwitch } from '../moderation/switches.ts';
 import { gateText } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
+import { earlierShare } from '../shares/earlier-share.ts';
 import { RELEASE_AFTER_SECONDS } from './create-post.ts';
-import { loadPostViews } from './post-view.ts';
+import { loadPostViews, postViewContextOf } from './post-view.ts';
 import { moveRepostCounters } from './repost-counters.ts';
 
 // E-POST-07 to E-POST-09: reposts and office shares. A repost is one row per user and original
@@ -26,11 +26,26 @@ export type RepostResult = { created: boolean; post: PostView };
 
 /** What one insert of a repost or a share writes. */
 export type RepostWrite =
-  { kind: 'repost'; originalId: string } | { kind: 'share'; officeId: string };
+  | { kind: 'repost'; originalId: string }
+  | { kind: 'share'; officeId: string }
+  // Every shared thing but an office (posts_one_shared_thing, D-1160).
+  | {
+      kind: 'thing';
+      type: Exclude<ShareType, 'office'>;
+      key: string;
+      personId: string | null;
+      officeId: string | null;
+      digest: string;
+    };
 
 /** The viewer's view of a row they own. */
-async function ownView(deps: Deps, viewerId: string, id: string, now: Date): Promise<PostView> {
-  const views = await loadPostViews(deps.db, viewerId, [id], { ...civicReadContextOf(deps), now });
+export async function ownView(
+  deps: Deps,
+  viewerId: string,
+  id: string,
+  now: Date,
+): Promise<PostView> {
+  const views = await loadPostViews(deps.db, viewerId, [id], await postViewContextOf(deps, now));
   const view = views.get(id);
   if (view === undefined) {
     throw new Error('A stored repost has no view.');
@@ -52,30 +67,21 @@ async function existingRepost(
   return row?.id ?? null;
 }
 
-/** The viewer's share of `officeId`, or null (posts_one_share). */
-async function existingShare(
-  deps: Deps,
-  viewerId: string,
-  officeId: string,
-): Promise<string | null> {
-  // index: posts_one_share
-  const [row] = await deps.db
-    .select({ id: posts.id })
-    .from(posts)
-    .where(and(eq(posts.authorId, viewerId), eq(posts.sharedOfficeId, officeId)));
-  return row?.id ?? null;
-}
+/** What a share's row takes beside its write: the client's id, and the earlier share it stands for. */
+export type ShareRow = { id?: string; replacesId?: string | null };
 
 /**
  * E-POST-07 step 4 and step 5 for a repost or a share: the switch, the text gate, the daily limit,
- * then one transaction. Returns the new row's id, or null when a concurrent repeat inserted first.
+ * then one transaction, which first deletes the share the new one replaces. Returns the new row's id,
+ * or null when a concurrent repeat inserted first.
  */
-async function insertRepostRow(
+export async function insertRepostRow(
   deps: Deps,
   viewer: Viewer,
   write: RepostWrite,
   rawNote: string | null,
   now: Date,
+  share: ShareRow = {},
 ): Promise<string | null> {
   await requireSwitch(deps, 'posting_open', 'posting_paused');
   const note = normalizeSocialText(rawNote);
@@ -94,20 +100,31 @@ async function insertRepostRow(
   if (!allowed.ok) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
   }
-  return db.transaction((tx) =>
-    insertRepostInTx(tx, deps, {
+  return db.transaction(async (tx) => {
+    if (share.replacesId !== undefined && share.replacesId !== null) {
+      // As the author deletes a post (E-POST-03): its likes and comments go with it, and a share has no
+      // file and no original whose counter it moved.
+      // index: posts primary key
+      await tx
+        .delete(posts)
+        .where(and(eq(posts.id, share.replacesId), eq(posts.authorId, viewer.userId)));
+    }
+    return insertRepostInTx(tx, deps, {
+      id: share.id ?? newId(),
       viewerId: viewer.userId,
       write,
       note,
       keywordList: gate.keywordList,
       needsScreen: gate.needsScreen,
       now,
-    }),
-  );
+    });
+  });
 }
 
 /** Step 5's insert of a repost or a share. */
 export type RepostInsert = {
+  /** The row's id; a new one when left out. */
+  id?: string;
   viewerId: string;
   write: RepostWrite;
   note: string | null;
@@ -115,6 +132,57 @@ export type RepostInsert = {
   needsScreen: boolean;
   now: Date;
 };
+
+type RowValues = {
+  id: string;
+  authorId: string;
+  kind: string;
+  caption: string | null;
+  status: string;
+  createdAt: Date;
+};
+
+/** The insert itself; no row when the viewer's own already exists. */
+async function insertRow(tx: Tx, values: RowValues, write: RepostWrite): Promise<{ id: string }[]> {
+  // The conflict targets name the partial unique indexes with their predicates.
+  switch (write.kind) {
+    case 'repost':
+      return tx
+        .insert(posts)
+        .values({ ...values, repostOf: write.originalId })
+        .onConflictDoNothing({
+          target: [posts.authorId, posts.repostOf],
+          where: sql`${posts.repostOf} is not null`,
+        })
+        .returning({ id: posts.id });
+    case 'share':
+      return tx
+        .insert(posts)
+        .values({ ...values, sharedOfficeId: write.officeId })
+        .onConflictDoNothing({
+          target: [posts.authorId, posts.sharedOfficeId],
+          where: sql`${posts.sharedOfficeId} is not null`,
+        })
+        .returning({ id: posts.id });
+    case 'thing':
+      return tx
+        .insert(posts)
+        .values({
+          ...values,
+          kind: 'share',
+          shareType: write.type,
+          shareKey: write.key,
+          sharePersonId: write.personId,
+          shareOfficeId: write.officeId,
+          shareDigest: write.digest,
+        })
+        .onConflictDoNothing({
+          target: [posts.authorId, posts.shareType, posts.shareKey],
+          where: sql`${posts.shareType} is not null`,
+        })
+        .returning({ id: posts.id });
+  }
+}
 
 /**
  * E-POST-07 step 5 inside the caller's transaction: the row, a keyword flag, the screening jobs, or
@@ -128,7 +196,7 @@ export async function insertRepostInTx(
 ): Promise<string | null> {
   const { viewerId, write, note, keywordList, needsScreen, now } = input;
   const enqueue = enqueueOf(deps);
-  const id = newId();
+  const id = input.id ?? newId();
   const status = needsScreen ? 'processing' : 'live';
   const values = {
     id,
@@ -138,25 +206,7 @@ export async function insertRepostInTx(
     status,
     createdAt: now,
   };
-  // The conflict targets name the partial unique indexes with their predicates.
-  const inserted =
-    write.kind === 'repost'
-      ? await tx
-          .insert(posts)
-          .values({ ...values, repostOf: write.originalId })
-          .onConflictDoNothing({
-            target: [posts.authorId, posts.repostOf],
-            where: sql`${posts.repostOf} is not null`,
-          })
-          .returning({ id: posts.id })
-      : await tx
-          .insert(posts)
-          .values({ ...values, sharedOfficeId: write.officeId })
-          .onConflictDoNothing({
-            target: [posts.authorId, posts.sharedOfficeId],
-            where: sql`${posts.sharedOfficeId} is not null`,
-          })
-          .returning({ id: posts.id });
+  const inserted = await insertRow(tx, values, write);
   if (inserted.length === 0) {
     return null;
   }
@@ -206,16 +256,21 @@ export async function repostPost(
   //    repost and the viewer's own processing post all answer as missing.
   // index: posts primary key; users primary key
   const [post] = await deps.db
-    .select({ id: posts.id, repostOf: posts.repostOf, sharedOfficeId: posts.sharedOfficeId })
+    .select({
+      id: posts.id,
+      kind: posts.kind,
+      repostOf: posts.repostOf,
+      sharedOfficeId: posts.sharedOfficeId,
+    })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
     .where(and(eq(posts.id, postId), visiblePost(viewerId, posts, users)));
   if (post === undefined) {
     throw new ApiError('not_found');
   }
-  // 2. An office share is shared again with E-POST-09 (PC3C-21); one's own post and an original
+  // 2. A share is shared again as the thing it names (PC3C-21, D-1160); one's own post and an original
   //    that is not live are refused.
-  if (post.sharedOfficeId !== null) {
+  if (post.sharedOfficeId !== null || post.kind === 'share') {
     throw new ApiError('repost_not_allowed');
   }
   const originalId = post.repostOf ?? post.id;
@@ -308,19 +363,22 @@ export async function shareOffice(
   if (office === undefined) {
     throw new ApiError('not_found');
   }
-  // 2. One share per user and office.
-  const existing = await existingShare(deps, viewerId, officeId);
-  if (existing !== null) {
-    return { created: false, post: await ownView(deps, viewerId, existing, now) };
+  // 2. One share per user and office: the earlier one for 7 days, then a new one in its place.
+  const thing = { type: 'office', key: officeId } as const;
+  const earlier = await earlierShare(deps, viewerId, thing, now);
+  if (earlier !== null && !earlier.replaceable) {
+    return { created: false, post: await ownView(deps, viewerId, earlier.postId, now) };
   }
   // 3. E-POST-07 steps 4 and 5 with the office instead of an original.
-  const id = await insertRepostRow(deps, viewer, { kind: 'share', officeId }, note, now);
+  const id = await insertRepostRow(deps, viewer, { kind: 'share', officeId }, note, now, {
+    replacesId: earlier?.postId ?? null,
+  });
   if (id === null) {
-    const raced = await existingShare(deps, viewerId, officeId);
+    const raced = await earlierShare(deps, viewerId, thing, now);
     if (raced === null) {
       throw new Error('A share that conflicted on insert is gone.');
     }
-    return { created: false, post: await ownView(deps, viewerId, raced, now) };
+    return { created: false, post: await ownView(deps, viewerId, raced.postId, now) };
   }
   return { created: true, post: await ownView(deps, viewerId, id, now) };
 }

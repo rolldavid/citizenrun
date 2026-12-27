@@ -13,24 +13,21 @@ import { PostViewSchema } from '@citizenrun/shared';
 import type { PostView } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { civicReadContextOf } from '../civic/loaders.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { loadPostViews } from './post-view.ts';
-import type { ViewCtx } from './post-view.ts';
+import { loadPostViews, postViewContextOf } from './post-view.ts';
 
 let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  // The switches and scope rules are kept for 30 seconds, so no count below holds their reads.
+  await postViewContextOf(testApp.deps, testApp.deps.clock.now());
 });
 
-function ctx(): ViewCtx {
-  return { ...civicReadContextOf(testApp.deps), now: testApp.deps.clock.now() };
-}
-
 async function views(viewerId: string | null, ids: readonly string[]) {
-  return loadPostViews(testApp.deps.db, viewerId, ids, ctx());
+  const { deps } = testApp;
+  return loadPostViews(deps.db, viewerId, ids, await postViewContextOf(deps, deps.clock.now()));
 }
 
 async function viewOf(viewerId: string | null, id: string): Promise<PostView> {

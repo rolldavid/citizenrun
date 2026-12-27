@@ -8,8 +8,7 @@ import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { civicReadContextOf } from '../civic/loaders.ts';
-import { loadPostViews } from '../posts/post-view.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 
 // Posts that tag a civic target (E-OFF-03, E-PPL-02's tagged part): newest first by post id, under
 // the block rule and "author active, content live" (visiblePost) and only from accounts at least
@@ -56,10 +55,12 @@ export async function listTaggedPosts(
       ? encodeCursor(TaggedPostCursorSchema, { id: last.id })
       : null;
   const ids = page.map((row) => row.id);
-  const views = await loadPostViews(db, input.viewerId, ids, {
-    ...civicReadContextOf(deps),
-    now: input.now,
-  });
+  const views = await loadPostViews(
+    db,
+    input.viewerId,
+    ids,
+    await postViewContextOf(deps, input.now),
+  );
   const items = ids.flatMap((id) => {
     const view = views.get(id);
     return view === undefined ? [] : [view];
