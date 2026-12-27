@@ -1,10 +1,12 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  categoryBreakdownsFor,
   personCycles,
   personLinks,
   receiptsThroughLinks,
   stateReceiptsThroughLinks,
 } from '@citizenrun/db/records';
+import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import { ApiError, MoneyChannelSchema, RecipientKindSchema } from '@citizenrun/shared';
 import type { MoneyChannel, MoneyRow, MoneyRowPage, RecipientKind } from '@citizenrun/shared';
 import {
@@ -19,11 +21,20 @@ import type { RowOrderKey } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
-import { loadChangesFor, reachOf, resolveMoneyPerson, stateReachOf } from './person-money.ts';
+import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
+import { shownPassedOn } from './passed-on.ts';
+import {
+  loadChangesFor,
+  platformEntities,
+  platformTotalsOf,
+  reachOf,
+  resolveMoneyPerson,
+  stateReachOf,
+} from './person-money.ts';
 import { coverageOf, spendingSpanOf } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
-import type { FundingReadContext, PeriodReceipt, PeriodRow } from './rows.ts';
+import type { FundingReadContext, PeriodPerson, PeriodReceipt, PeriodRow } from './rows.ts';
 import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from './scopes.ts';
 
 // E-FND-02: every listed row of a person in one period, channel list and recipient kind, in the
@@ -99,6 +110,34 @@ function keptKind(channel: string, stored: string | null, wanted: RecipientKind)
   }
 }
 
+/** The rows as the period's own answer gives them: gifts passed on without an amount where it has none. */
+async function rowsAsShown(
+  tx: Db | Tx,
+  ctx: FundingReadContext,
+  person: PeriodPerson,
+  stored: MoneyPersonCycleRow,
+  rows: PeriodRow[],
+): Promise<PeriodRow[]> {
+  if (!rows.some(({ row }) => row.channel === 'earmarked_through' && row.amountCents !== null)) {
+    return rows;
+  }
+  const { scope, cycle } = stored;
+  const [disputed, sources, platforms] = await Promise.all([
+    loadDisputedPeriods(tx, { personIds: [person.id], scopes: [scope] }),
+    categoryBreakdownsFor(tx, { personId: person.id, scope, cycle }),
+    platformEntities(tx, [stored]),
+  ]);
+  const [pc] = withShownFigures([stored], disputed);
+  if (pc === undefined || disputed.figures(stored)) {
+    return rows; // none of the period's own sums is given
+  }
+  return shownPassedOn(pc, disputed.fewGivers(stored), {
+    rows,
+    platforms: platformTotalsOf(ctx, person.key, pc, platforms),
+    sources,
+  }).rows;
+}
+
 /** E-FND-02: one page of a person's rows; `not_found` as E-FND-01, and for a period that is not the person's. */
 export async function buildMoneyRowPage(
   tx: Db | Tx,
@@ -164,9 +203,8 @@ export async function buildMoneyRowPage(
     stateWindow: spendingSpanOf(pc, facts),
   });
   const committees = query.committees === null ? null : new Set(query.committees);
-  const eligible = built.rows.filter(
-    (r) => committees === null || committees.has(r.row.committee.key),
-  );
+  const shown = await rowsAsShown(tx, ctx, person, pc, built.rows);
+  const eligible = shown.filter((r) => committees === null || committees.has(r.row.committee.key));
   const start = after === null ? null : orderKeyOf(after, eligible);
   const listed = eligible
     .sort((a, b) => compareRows(a.order, b.order))

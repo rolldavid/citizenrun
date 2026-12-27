@@ -1,89 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import type { JSX, RefObject } from 'react';
+import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewInstance, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
-import { Button } from '@/ui/components/button';
 import { Link } from '@/ui/components/link';
+import { MoreRows, QUIET_FOCUS, useFirstRows } from '@/ui/components/more-rows';
+import type { WebFocusProps } from '@/ui/components/more-rows';
 import { Text } from '@/ui/components/text';
-import { focusTarget } from '@/ui/focus';
 import type { LinkedFact } from '@/ui/present/present-method-money';
 import { size, space } from '@/ui/tokens';
 
-import { FIRST_ROWS } from '../view-models/constants';
-
 import type { MethodWords } from './method-words';
-
-/** What only the web reads of a holder that takes focus from code and is no stop for the Tab key. */
-export type WebFocusProps = { tabIndex?: -1 };
 
 const ROW: ViewStyle = { paddingBottom: space.x3 };
 // A name that opens a page keeps a target's height to itself.
 const NAME_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const NAME: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x1 };
 const NAME_LINE = { role: 'label' } as const;
-const MORE: ViewStyle = { flexDirection: 'row', marginTop: space.x2 };
-// The holder takes focus from code and is no control, so it draws no ring.
-export const QUIET_FOCUS: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
-
-/**
- * The first rows of a long list, and the next ones each time the reader asks. The first row that
- * arrives takes the focus, because the control that brought it can leave.
- */
-export function useFirstRows(total: number): {
-  shown: number;
-  /** The place of the row that takes the focus; null before the reader has asked for more. */
-  landing: number | null;
-  landingRef: RefObject<ViewInstance | null>;
-  onMore: (() => void) | null;
-} {
-  const [shown, setShown] = useState(FIRST_ROWS);
-  const [landing, setLanding] = useState<number | null>(null);
-  const landingRef = useRef<ViewInstance>(null);
-  useEffect(() => {
-    if (landing !== null && landingRef.current !== null) focusTarget(landingRef.current);
-  }, [landing]);
-  return {
-    shown: Math.min(shown, total),
-    landing,
-    landingRef,
-    onMore:
-      shown >= total
-        ? null
-        : () => {
-            setLanding(shown);
-            setShown(shown + FIRST_ROWS);
-          },
-  };
-}
-
-/** The control under a list that has more rows. */
-export function MoreRows({
-  list,
-  onMore,
-  words,
-  testID,
-}: {
-  /** Names the list, so that one page's controls are told apart by their names. */
-  list: string;
-  onMore: (() => void) | null;
-  words: MethodWords;
-  testID: string;
-}): JSX.Element | null {
-  return onMore === null ? null : (
-    <View style={MORE}>
-      <Button
-        variant="secondary"
-        size="sm"
-        label={words.t('funding:ui.showMore')}
-        accessibilityLabel={words.t('funding:ui.showMoreOf', { list })}
-        onPress={onMore}
-        testID={testID}
-      />
-    </View>
-  );
-}
-
 /**
  * A list of names, each opening its official page, with what is known of it in a line under it. It
  * stands in the order given, the first rows and then more when asked for.
@@ -135,7 +67,12 @@ export function LinkedRows({
           </View>
         ))}
       </View>
-      <MoreRows list={label} onMore={onMore} words={words} testID={`${testID}-more`} />
+      <MoreRows
+        label={words.t('funding:ui.showMore')}
+        accessibilityLabel={words.t('funding:ui.showMoreOf', { list: label })}
+        onMore={onMore}
+        testID={`${testID}-more`}
+      />
     </View>
   );
 }

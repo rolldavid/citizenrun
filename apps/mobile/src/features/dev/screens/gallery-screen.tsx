@@ -103,6 +103,7 @@ import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MiniMapStill } from '@/ui/components/mini-map-still';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
+import { CampaignMoney } from '@/ui/components/campaign-money';
 import { GiftFigures } from '@/ui/components/gift-figures';
 import { MoneyHistory } from '@/ui/components/money-history';
 import { OutsideTotals } from '@/ui/components/outside-totals';
@@ -358,6 +359,7 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
@@ -3065,6 +3067,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('C-ReceiptLinks', 'receipt-links', 'wide', ReceiptLinks, receiptLinksFixtures),
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
+  section('C-CampaignMoney', 'campaign-money', 'wide', CampaignMoney, campaignMoneyFixtures),
   section('C-GiftFigures', 'gift-figures', 'wide', GiftFigures, giftFiguresFixtures),
   section('C-MoneyHistory', 'money-history', 'wide', MoneyHistory, moneyHistoryFixtures),
   section('C-OutsideTotals', 'outside-totals', 'wide', OutsideTotals, outsideTotalsFixtures),

@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber } from '@citizenrun/shared';
+import { formatMoney, formatNumber, sentOrNull } from '@citizenrun/shared';
 import type { CommitteeDetail, TopicMoneyList } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS, cycleLabel } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
@@ -10,11 +10,13 @@ import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
 import type { LabelChangeRowProps } from '@/ui/components/label-change-row';
 import type { MethodTableProps } from '@/ui/components/method-table';
 import type { ReceiptLinksProps } from '@/ui/components/receipt-links';
+import type { SourceLineProps } from '@/ui/components/source-line';
 import type { DisplayValue } from '@/ui/display-value';
 
 import { formatList } from './list';
 import { presentCorrection } from './present-corrections';
-import type { FundingT, PresentCtx, ReportControl } from './present-funding';
+import { checkedLine, presentPeriodSources, stateNamed } from './present-funding';
+import type { FundingT, PeriodSourcesView, PresentCtx, ReportControl } from './present-funding';
 import { presentLine } from './present-line';
 
 /** A committee's page, block by block, as its components take it. */
@@ -28,6 +30,29 @@ export type CommitteePresentation = {
   /** Null when the committee has no fact to show. */
   facts: Omit<CommitteeFactsProps, 'itemTestID' | 'testID'> | null;
   totals: Omit<CommitteeTotalsProps, 'partTestIDs' | 'testID'>;
+  /** Where its money comes from, a block for each period, newest first; null when none is sent. */
+  /** Whose campaign committee it is, where that is why no source of its money is shown. */
+  campaign: { title: string; line: string; link: { text: string; href: string } } | null;
+  sources: {
+    /** The accessible name of the period control. */
+    label: string;
+    periods: readonly { value: string; label: string; view: PeriodSourcesView }[];
+  } | null;
+  /** What its organization reported to states about its lobbying; null when nothing is sent. */
+  lobbying: {
+    title: string;
+    columns: { year: string; pay: string; expenses: string };
+    /** One organization in one state each, with its years, newest first. */
+    employers: readonly {
+      caption: string;
+      rows: readonly {
+        id: string;
+        cells: { year: DisplayValue; pay: DisplayValue; expenses: DisplayValue };
+      }[];
+      notes: readonly string[];
+      sources: readonly SourceLineProps[];
+    }[];
+  } | null;
   /** Null when the committee reported no transfer. */
   transfers: {
     title: string;
@@ -40,6 +65,8 @@ export type CommitteePresentation = {
       to: { label: string; href: string | null };
       amount: string;
     }[];
+    /** The control for more rows, and its name for a screen reader. */
+    more: { label: string; said: string };
   } | null;
   status: {
     title: string;
@@ -75,6 +102,10 @@ const TOTALS_IDS = {
   reach: 'committee.reach',
 } as const;
 
+/** The ids of the block that says where the money comes from, and of the state reports. */
+const SOURCES_ID = 'committee.sources';
+const LOBBYING_ID = 'committee.lobbying';
+
 /** A value no catalog holds: what `t` answers for a key it does not have. */
 const MISSING = '\u0000missing';
 
@@ -90,11 +121,87 @@ function lookup(t: FundingT, key: string): string | null {
   return typeof text === 'string' && text !== MISSING ? text : null;
 }
 
+type LobbyingYear = CommitteeDetail['stateLobbying'][number];
+
+/**
+ * The years an organization reported to a state about its lobbying, one table for each organization
+ * and state, in the order sent. Pay and expenses keep columns of their own and are never added:
+ * where another list of the state gives a different sum of the two, a line says so.
+ */
+function presentCommitteeLobbying(
+  sent: CommitteeDetail['stateLobbying'],
+  t: FundingT,
+  ctx: PresentCtx,
+): CommitteePresentation['lobbying'] {
+  const money = (cents: number | null): DisplayValue =>
+    // In words of its own: the outlined tag has no room in a column this narrow at large text.
+    known(
+      cents === null ? t('funding:ui.committee.lobbyingNotKnown') : formatMoney(cents, ctx.locale),
+    );
+  const byEmployer = new Map<string, { first: LobbyingYear; rows: LobbyingYear[] }>();
+  for (const row of sent) {
+    const key = `${row.scope}|${row.employerName}`;
+    const group = byEmployer.get(key);
+    if (group === undefined) byEmployer.set(key, { first: row, rows: [row] });
+    else group.rows.push(row);
+  }
+  const employers = [...byEmployer.values()].map(({ first, rows }, at) => {
+    const links = new Map(rows.map((row) => [row.sourceUrl, row]));
+    return {
+      caption: t('funding:ui.committee.lobbyingBy', {
+        employer: first.employerName,
+        state: stateNamed(first.scope, t),
+      }),
+      rows: rows.map((row, place) => ({
+        id: String(place),
+        cells: {
+          year: known(String(row.year)),
+          pay: money(row.compensationCents),
+          expenses: money(row.expensesCents),
+        },
+      })),
+      notes: rows.flatMap((row) =>
+        row.crossCheck === 'conflict' && row.crossCheckCents !== null
+          ? [
+              t('funding:ui.committee.lobbyingConflict', {
+                year: row.year,
+                amount: formatMoney(row.crossCheckCents, ctx.locale),
+              }),
+            ]
+          : [],
+      ),
+      sources: [...links.values()].flatMap((row, place): SourceLineProps[] => {
+        const receipt = checkedLine(row.sourceUrl, row.checkedAt, t, ctx);
+        return receipt === null
+          ? []
+          : [
+              {
+                text: receipt.text,
+                url: row.sourceUrl,
+                testID: `${LOBBYING_ID}-${String(at)}-source-${String(place)}`,
+              },
+            ];
+      }),
+    };
+  });
+  return employers.length === 0
+    ? null
+    : {
+        title: t('funding:ui.committee.lobbying'),
+        columns: {
+          year: t('funding:ui.committee.lobbyingYear'),
+          pay: t('funding:ui.committee.lobbyingPay'),
+          expenses: t('funding:ui.committee.lobbyingExpenses'),
+        },
+        employers,
+      };
+}
+
 /**
  * A committee's page from the API's shape: what it is in the FEC's terms, its reported facts, its
  * totals, its transfers, its filing status, its links and its change log. Everything stands in the
- * order sent. Nothing is sorted, added up or compared, no row is made that was not sent, and no
- * person is named, because the shape holds none.
+ * order sent. Nothing is sorted, added up or compared, and no row is made that was not sent. The only
+ * person named is the one whose own campaign committee it is.
  */
 export function presentCommittee(
   detail: CommitteeDetail,
@@ -102,6 +209,8 @@ export function presentCommittee(
   ctx: PresentCtx,
   bind: {
     onOpenLink: (url: string) => void;
+    /** Where the page says how donors are grouped. */
+    sourcesMethodHref: string;
     factReport: (fact: CommitteeDetail['facts'][number]) => ReportControl;
   },
 ): CommitteePresentation {
@@ -252,6 +361,29 @@ export function presentCommittee(
     testID: TOTALS_IDS.reach,
   };
 
+  const sources = (sentOrNull(detail.sourceLines) ?? []).flatMap((entry) => {
+    const view = presentPeriodSources(entry, t, ctx, {
+      methodHref: bind.sourcesMethodHref,
+      receipt: detail.sources.find((each) => each.cycle === entry.cycle) ?? null,
+      testID: SOURCES_ID,
+    });
+    dropped += view.dropped;
+    return view.props === null
+      ? []
+      : [
+          {
+            value: String(entry.cycle),
+            label: cycleLabel(entry.cycle),
+            // A section of this page, with a heading as short as the others.
+            view: { ...view.props, title: t('funding:ui.committee.sources') },
+          },
+        ];
+  });
+
+  // Said in the place of the periods that are left out: the campaign's money is given together on its
+  // candidate's page.
+  const campaign = sources.length === 0 ? sentOrNull(detail.campaignOf) : null;
+
   const transfersTitle = t('funding:ui.committee.transfers');
   const transfers: CommitteePresentation['transfers'] =
     detail.transfers.length === 0
@@ -260,7 +392,6 @@ export function presentCommittee(
           title: transfersTitle,
           caption: transfersTitle,
           columns: [
-            { id: 'period', header: period },
             { id: 'to', header: t('funding:ui.column.to') },
             { id: 'amount', header: t('funding:ui.column.amount'), numeric: true },
           ],
@@ -276,6 +407,10 @@ export function presentCommittee(
             },
             amount: formatMoney(transfer.amountCents, ctx.locale),
           })),
+          more: {
+            label: t('funding:ui.showMore'),
+            said: t('funding:ui.showMoreOf', { list: transfersTitle }),
+          },
         };
 
   const entries = detail.filers.map((filer) => {
@@ -363,6 +498,19 @@ export function presentCommittee(
     kind: { title: t('funding:ui.committee.kind'), rows: kindRows },
     facts: facts.length === 0 ? null : { title: t('funding:ui.committee.facts'), facts },
     totals: { title: t('funding:ui.committee.totals'), reported, shown, reach },
+    sources: sources.length === 0 ? null : { label: period, periods: sources },
+    campaign:
+      campaign === null
+        ? null
+        : {
+            title: t('funding:ui.committee.sources'),
+            line: t('funding:ui.committee.campaignOf', { name: campaign.name }),
+            link: {
+              text: t('funding:ui.committee.campaignLink', { name: campaign.name }),
+              href: `/c/${campaign.slug}/funding`,
+            },
+          },
+    lobbying: presentCommitteeLobbying(detail.stateLobbying, t, ctx),
     transfers,
     status: { title: t('funding:ui.committee.status'), entries },
     registrant,

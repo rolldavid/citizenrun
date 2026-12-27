@@ -1,6 +1,7 @@
 import type { CategoryBreakdownRead, DonorCategoryRead } from '@citizenrun/db/records';
 import { MoneySourceLineSchema } from '@citizenrun/shared';
 import type {
+  CommitteeDetail,
   Logger,
   MoneyMethod,
   MoneySourceBreakdown,
@@ -10,6 +11,7 @@ import type {
 } from '@citizenrun/shared';
 import { shareBp } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
+import type { RenderedLine } from '@citizenrun/shared/record';
 
 // Where the money comes from (D-946): the stored category breakdowns of a person's period or a
 // committee's cycle as `MoneySources`, and the published scheme for the method page. Lines keep
@@ -55,8 +57,9 @@ function isCents(value: number | null): value is number {
 
 function agreementOf(
   row: CategoryBreakdownRead,
+  amounts: boolean,
 ): Pick<MoneySourceBreakdown, 'agreement' | 'secondSourceCents'> {
-  if (row.agreement === 'agrees' || row.agreement === 'conflict') {
+  if (amounts && (row.agreement === 'agrees' || row.agreement === 'conflict')) {
     return isCents(row.secondSourceCents)
       ? { agreement: row.agreement, secondSourceCents: row.secondSourceCents }
       : { agreement: 'no_second_source', secondSourceCents: null };
@@ -64,16 +67,34 @@ function agreementOf(
   return { agreement: 'no_second_source', secondSourceCents: null };
 }
 
+/**
+ * Whether the amounts of an individuals' breakdown may stand in the answer beside its other sums of
+ * the same gifts (INV-75). Where they may not, only shares are sent.
+ */
+export type AmountsShown = (row: {
+  cycle: number;
+  baseCents: number;
+  secondSourceCents: number | null;
+}) => boolean;
+
 function breakdownOf(
   row: CategoryBreakdownRead,
   givers: MoneySourceBreakdown['givers'],
   scheme: ReadonlyMap<string, SchemeEntry>,
   log: Logger,
+  amountsShown: AmountsShown,
 ): MoneySourceBreakdown | null {
   const base = row.baseCents;
   if (row.withheld !== null || !isCents(base)) {
     return null;
   }
+  const amounts =
+    givers !== 'individuals' ||
+    amountsShown({ cycle: row.cycle, baseCents: base, secondSourceCents: row.secondSourceCents });
+  if (base === 0 && !amounts) {
+    return null; // no share can be taken of nothing
+  }
+  const sent = (cents: number | null): number | null => (amounts ? cents : null);
   const lines = row.lines.flatMap((line): Array<MoneySourceLine & { sort: number }> => {
     const entry = scheme.get(line.code);
     if (entry === undefined || !isCents(line.cents) || line.cents > base) {
@@ -84,7 +105,7 @@ function breakdownOf(
         code: entry.code,
         kind: entry.kind,
         name: entry.name,
-        cents: line.cents,
+        cents: sent(line.cents),
         shareBp: shareBp(line.cents, base),
         sort: entry.sort,
       },
@@ -93,14 +114,17 @@ function breakdownOf(
   if (lines.length !== row.lines.length) {
     log.warn('funding.category_unknown', { key: row.key });
   }
+  const smaller = isCents(row.smallerCents) ? row.smallerCents : null;
   const notClassified = isCents(row.notClassifiedCents) ? row.notClassifiedCents : null;
+  // When the smaller group already holds the not-classified amount, it is not split out again.
+  const apart = row.smallerIncludesNotClassified ? null : notClassified;
   const classifiedShareBp =
     row.smallerIncludesNotClassified || base === 0 || notClassified === null || notClassified > base
       ? null
       : shareBp(base - notClassified, base);
   return {
     givers,
-    baseCents: base,
+    baseCents: sent(base),
     lines: lines
       .sort((a, b) => a.sort - b.sort)
       .map(({ code, kind, name, cents, shareBp: share }) => ({
@@ -110,11 +134,13 @@ function breakdownOf(
         cents,
         shareBp: share,
       })),
-    smallerCents: isCents(row.smallerCents) ? row.smallerCents : null,
+    smallerCents: sent(smaller),
+    smallerShareBp: smaller === null ? null : shareBp(smaller, base),
     smallerIncludesNotClassified: row.smallerIncludesNotClassified,
-    notClassifiedCents: row.smallerIncludesNotClassified ? null : notClassified,
+    notClassifiedCents: sent(apart),
+    notClassifiedShareBp: apart === null ? null : shareBp(apart, base),
     classifiedShareBp,
-    ...agreementOf(row),
+    ...agreementOf(row, amounts),
   };
 }
 
@@ -128,6 +154,7 @@ export function toMoneySources(
   rows: readonly CategoryBreakdownRead[],
   scheme: ReadonlyMap<string, SchemeEntry>,
   log: Logger,
+  amountsShown: AmountsShown,
 ): MoneySources | null {
   const individuals = rows.find((r) => r.givers === 'individuals');
   const committees = rows.find((r) => r.givers === 'committees');
@@ -145,13 +172,17 @@ export function toMoneySources(
   const withheld = individuals?.withheld ?? null;
   return {
     individuals:
-      individuals === undefined ? null : breakdownOf(individuals, 'individuals', scheme, log),
+      individuals === undefined
+        ? null
+        : breakdownOf(individuals, 'individuals', scheme, log, amountsShown),
     individualsWithheld:
       withheld !== null && WITHHELD.has(withheld)
         ? (withheld as NonNullable<MoneySources['individualsWithheld']>)
         : null,
     committees:
-      committees === undefined ? null : breakdownOf(committees, 'committees', scheme, log),
+      committees === undefined
+        ? null
+        : breakdownOf(committees, 'committees', scheme, log, amountsShown),
     schemeVersion: newest.schemeVersion,
     sourceUrl: newest.sourceUrl,
     checkedAt: newest.checkedAt,
@@ -163,6 +194,7 @@ export function committeeSources(
   rows: readonly CategoryBreakdownRead[],
   scheme: ReadonlyMap<string, SchemeEntry>,
   log: Logger,
+  amountsShown: AmountsShown,
 ): Array<{ cycle: number } & MoneySources> {
   const byCycle = new Map<number, CategoryBreakdownRead[]>();
   for (const row of rows) {
@@ -174,7 +206,7 @@ export function committeeSources(
   return [...byCycle.entries()]
     .sort(([a], [b]) => b - a)
     .flatMap(([cycle, ofCycle]) => {
-      const sources = toMoneySources(ofCycle, scheme, log);
+      const sources = toMoneySources(ofCycle, scheme, log, amountsShown);
       return sources === null ? [] : [{ cycle, ...sources }];
     });
 }
@@ -243,44 +275,101 @@ export function donorCategoriesOf(
   };
 }
 
+/** Whose gifts the lines are of, and the sum of them another sentence of the answer already gives. */
+export type SourceLinesOf = { subject: 'campaign' | 'committee'; saidCents: number | null };
+
+/** The sentence of a breakdown's own sum. */
+const SUM_LINES = {
+  committees: 'money.sources_committees',
+  campaign: 'money.sources_individuals_campaign',
+  committee: 'money.sources_individuals',
+} as const;
+
 /**
- * `MoneyPeriod.sourceLines` (D-946, D-948): the individuals' breakdown as sent lines, the server's
- * order: the classified share and the individuals' total, one line per published category by share
- * descending then code, the smaller categories, the not-classified share, and the method line. Null
- * when no individuals' breakdown is sent (withheld under five contributors, or none stored). Shares
- * are computed by code from the stored amounts; no individual is named.
+ * One giver kind's breakdown as sent lines (D-946, D-948), the server's order: the classified share,
+ * and the total where nothing else in the answer says it; one line per published category by share
+ * descending then code, the smaller categories, the not-classified share, and the method line. Where
+ * another sentence gives another sum of the same gifts, `basis` says both and where each is from.
+ * Null when that breakdown is not sent (withheld under five contributors, or none stored). Shares are
+ * computed by code from the stored amounts; no individual is named.
  */
-export function sourceLinesOf(sources: MoneySources | null): MoneySourceLines | null {
-  const individuals = sources?.individuals ?? null;
-  if (individuals === null || individuals.baseCents <= 0) {
+export function sourceLinesOf(
+  sources: MoneySources | null,
+  givers: MoneySourceBreakdown['givers'],
+  of: SourceLinesOf,
+): MoneySourceLines | null {
+  const breakdown = sources?.[givers] ?? null;
+  if (breakdown === null || breakdown.baseCents === 0) {
     return null;
   }
-  const base = individuals.baseCents;
+  const base = breakdown.baseCents;
+  const saidCents = givers === 'individuals' ? of.saidCents : null;
   const lines = [];
-  if (individuals.classifiedShareBp !== null) {
-    lines.push(line('money.sources_classified', { classifiedBp: individuals.classifiedShareBp }));
+  if (breakdown.classifiedShareBp !== null) {
+    lines.push(line('money.sources_classified', { classifiedBp: breakdown.classifiedShareBp }));
   }
-  lines.push(line('money.sources_individuals', { amountCents: base }));
-  const groups = [...individuals.lines]
+  if (base !== null && saidCents === null) {
+    const template = SUM_LINES[givers === 'individuals' ? of.subject : givers];
+    lines.push(line(template, { amountCents: base }));
+  }
+  const groups = [...breakdown.lines]
     .sort((a, b) => b.shareBp - a.shareBp || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
     .map((entry) => ({
       code: entry.code,
       line: line('money.sources_group', { group: entry.name, shareBp: entry.shareBp }),
     }));
-  if (individuals.smallerCents !== null && individuals.smallerCents > 0) {
+  // A share is zero for nothing alone.
+  if (breakdown.smallerShareBp !== null && breakdown.smallerShareBp > 0) {
     groups.push({
       code: 'smaller',
-      line: line('money.sources_smaller', { shareBp: shareBp(individuals.smallerCents, base) }),
+      line: line('money.sources_smaller', { shareBp: breakdown.smallerShareBp }),
     });
   }
-  // When the smaller line already holds the not-classified amount, it is not split out again.
-  if (individuals.notClassifiedCents !== null && !individuals.smallerIncludesNotClassified) {
+  if (breakdown.notClassifiedShareBp !== null) {
     groups.push({
       code: 'not_classified',
-      line: line('money.sources_unclassified', {
-        shareBp: shareBp(individuals.notClassifiedCents, base),
-      }),
+      line: line('money.sources_unclassified', { shareBp: breakdown.notClassifiedShareBp }),
     });
   }
-  return { lines, groups, method: line('money.sources_method', {}) };
+  return {
+    lines,
+    groups,
+    method: line(
+      givers === 'individuals' ? 'money.sources_method' : 'money.sources_committees_method',
+      {},
+    ),
+    basis:
+      base !== null && saidCents !== null && saidCents !== base
+        ? line('money.sources_two_sums', { listedCents: base, reportedCents: saidCents })
+        : null,
+  };
+}
+
+/** Why no category of the individuals' gifts is given; null where they are, and with no such row. */
+export function sourcesWithheldLine(sources: MoneySources | null): RenderedLine | null {
+  switch (sources?.individualsWithheld ?? null) {
+    case 'few_contributors':
+      return line('money.sources_few', {});
+    case 'no_count':
+      return line('money.sources_no_count', {});
+    case null:
+      return null;
+  }
+}
+
+/** A committee's sources as sentences, per cycle in the order given; a cycle with none is left out. */
+export function committeeSourceLines(
+  sources: ReadonlyArray<{ cycle: number } & MoneySources>,
+): NonNullable<CommitteeDetail['sourceLines']> {
+  return sources.flatMap((entry) => {
+    const of = { subject: 'committee', saidCents: null } as const;
+    const lines = {
+      individuals: sourceLinesOf(entry, 'individuals', of),
+      committees: sourceLinesOf(entry, 'committees', of),
+      withheld: sourcesWithheldLine(entry),
+    };
+    return Object.values(lines).every((value) => value === null)
+      ? []
+      : [{ cycle: entry.cycle, ...lines }];
+  });
 }
