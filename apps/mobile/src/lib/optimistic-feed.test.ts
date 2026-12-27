@@ -69,6 +69,7 @@ function officesOf(item: FeedItem): OfficeSummary[] {
     case 'office_share':
       return item.post.sharedOffice === null ? [] : [item.post.sharedOffice];
     case 'post':
+    case 'share':
     case 'repost':
     case 'suggested_follows':
     case 'set_location':

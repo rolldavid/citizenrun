@@ -241,7 +241,8 @@ export function updateFeedItems(
 export function patchFeedItem(item: FeedItem, patch: FeedEntityPatch): FeedItem {
   switch (item.type) {
     case 'post':
-    case 'office_share': {
+    case 'office_share':
+    case 'share': {
       const post = patchPost(item.post, patch);
       return post === item.post ? item : { ...item, post };
     }

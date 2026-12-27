@@ -152,6 +152,8 @@ export function boxHrefFor(item: FeedItem): Href | null {
         : `/c/${item.candidacy.person.slug}`;
     case 'office_share':
       return item.post.sharedOffice === null ? null : officePath(item.post.sharedOffice);
+    case 'share':
+      return item.post.shared?.href ?? null;
     case 'post':
     case 'repost':
     case 'issue_spotlight':
@@ -169,6 +171,7 @@ export function boxHrefFor(item: FeedItem): Href | null {
 export function openPathFor(item: FeedItem, pageOfficeId: string | null): Href | null {
   switch (item.type) {
     case 'post':
+    case 'share':
       return postPath(item.post);
     case 'repost':
       return postPath(item.original);
@@ -222,6 +225,7 @@ function postOf(item: FeedItem): PostView | null {
   switch (item.type) {
     case 'post':
     case 'office_share':
+    case 'share':
       return item.post;
     case 'repost':
       return item.original;
@@ -257,7 +261,8 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
   switch (item.type) {
     case 'post':
     case 'repost':
-    case 'office_share': {
+    case 'office_share':
+    case 'share': {
       const post = item.type === 'repost' ? item.original : item.post;
       const isAuthor = post.viewer.isAuthor;
       let share: ShareTarget | null = { kind: 'post', post };
@@ -461,6 +466,7 @@ function homeItemOf(
     case 'set_location':
     case 'confirm_districts':
       return { kind: 'prompt', item, ...bind.prompt() };
+    case 'share':
     default:
       // A type this build does not know is dropped.
       return null;

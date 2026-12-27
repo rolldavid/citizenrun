@@ -25,7 +25,8 @@ function withoutViewerTag(post: PostView, postId: string, viewerId: string): Pos
 function dropViewerTag(item: FeedItem, postId: string, viewerId: string): FeedItem {
   switch (item.type) {
     case 'post':
-    case 'office_share': {
+    case 'office_share':
+    case 'share': {
       const post = withoutViewerTag(item.post, postId, viewerId);
       return post === item.post ? item : { ...item, post };
     }
