@@ -12891,7 +12891,7 @@
   kind: crawl_host
   name: Missouri local election authorities
   publisher: Missouri Secretary of State
-  url: https://www.sos.mo.gov/elections/govotemissouri/lealist
+  url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
   terms_url: https://www.sos.mo.gov/ipolicy
   terms_read_on: 2026-12-05
   basis: A public directory of Missouri local election authorities published by the Missouri Secretary of State; only office names, jurisdictions and website addresses are taken.
@@ -12899,7 +12899,7 @@
   attribution: Missouri Secretary of State
   robots_checked_on: null
   ci_status: unknown
-  notes: "The Secretary of State's Local Election Authorities directory. An office enters the crawl registry only with its verified official website."
+  notes: "The Secretary of State's Local Election Authorities directory (replacing the dead /elections/govotemissouri/lealist path, which answered 200 with Page not found), supplemented by the Missouri Association of County Clerks and Election Authorities directory (mo-maccea-clerks). An office enters the crawl registry only with a live-verified official HTTPS website; reassigned, parked, suspended, and out-of-state hosts are excluded."
   cadence: weekly
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'

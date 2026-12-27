@@ -170,6 +170,8 @@ describe('Missouri special districts', () => {
       ['watershed-district', false],
       ['nursing-home-district', true],
       ['fire-protection-district', true],
+      ['ste-genevieve-county-fire-protection-district', true],
+      ['ste-genevieve-city-fire-protection-district', true],
     ]);
   });
 
@@ -485,5 +487,149 @@ describe('Missouri statute pass, special-district', () => {
       citation: 'RSMo § 233.060',
     });
     expect(pay(LIBERTY_SPECIAL_ROAD_5)).toEqual(['none', 0, 'year', 0]);
+  });
+
+  it('models the two April 8, 2025 Ste. Genevieve fire protection districts with verified boards and staggered April 2027 races', async () => {
+    const STE_GEN_COUNTY_FIRE = 'census:252905';
+    const STE_GEN_CITY_FIRE = 'census:252906';
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const sampleJurisdiction = baseUnits.jurisdictions.find((j) => j.source_key === KEARNEY_FIRE);
+    const sampleDistrict = baseUnits.districts.find(
+      (d) => d.source_key === `county_approx:${KEARNEY_FIRE}`,
+    );
+    const sampleFallback = baseUnits.fallbacks.find(
+      (fb) => fb.district_key === `county_approx:${KEARNEY_FIRE}`,
+    );
+    const sampleListing = baseUnits.listing.find((row) => row.pid6 === '129759');
+    if (
+      sampleJurisdiction === undefined ||
+      sampleDistrict === undefined ||
+      sampleFallback === undefined ||
+      sampleListing === undefined
+    ) {
+      throw new Error('missing Kearney fire fixture row');
+    }
+    const augmentedUnits = {
+      ...baseUnits,
+      jurisdictions: [
+        ...baseUnits.jurisdictions,
+        {
+          ...sampleJurisdiction,
+          source_key: STE_GEN_COUNTY_FIRE,
+          census_id: '252905',
+          name: 'Ste. Genevieve County Fire Protection District',
+        },
+        {
+          ...sampleJurisdiction,
+          source_key: STE_GEN_CITY_FIRE,
+          census_id: '252906',
+          name: 'Ste. Genevieve City Fire Protection District',
+        },
+      ],
+      districts: [
+        ...baseUnits.districts,
+        {
+          ...sampleDistrict,
+          source_key: `county_approx:${STE_GEN_COUNTY_FIRE}`,
+          jurisdiction_key: STE_GEN_COUNTY_FIRE,
+          name: 'Ste. Genevieve County Fire Protection District',
+        },
+        {
+          ...sampleDistrict,
+          source_key: `county_approx:${STE_GEN_CITY_FIRE}`,
+          jurisdiction_key: STE_GEN_CITY_FIRE,
+          name: 'Ste. Genevieve City Fire Protection District',
+        },
+      ],
+      fallbacks: [
+        ...baseUnits.fallbacks,
+        {
+          ...sampleFallback,
+          source_key: `county_approx:${STE_GEN_COUNTY_FIRE}|${sampleFallback.via_district_key}`,
+          district_key: `county_approx:${STE_GEN_COUNTY_FIRE}`,
+        },
+        {
+          ...sampleFallback,
+          source_key: `county_approx:${STE_GEN_CITY_FIRE}|${sampleFallback.via_district_key}`,
+          district_key: `county_approx:${STE_GEN_CITY_FIRE}`,
+        },
+      ],
+      listing: [
+        ...baseUnits.listing,
+        {
+          ...sampleListing,
+          pid6: '252905',
+          unit_name: 'STE. GENEVIEVE COUNTY FIRE PROTECTION DISTRICT',
+        },
+        {
+          ...sampleListing,
+          pid6: '252906',
+          unit_name: 'STE. GENEVIEVE CITY FIRE PROTECTION DISTRICT',
+        },
+      ],
+    };
+    const fireRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: augmentedUnits,
+      today: TODAY,
+      now: NOW,
+    });
+
+    // Ste. Genevieve County FPD (census:252905): 5-member board (2 up in 2027, 2 in 2029, 1 in 2031).
+    const countyBoard = officesOf(fireRun, STE_GEN_COUNTY_FIRE);
+    expect(countyBoard).toHaveLength(1);
+    expect(countyBoard[0]).toMatchObject({
+      title: 'Ste. Genevieve County Fire Protection District Board of Directors',
+      office_type_id: 'fire-district-board',
+      seats: 5,
+      body_size: 5,
+      seats_up_next: 2,
+      term_years: 6,
+      partisan: false,
+      placeholder: false,
+    });
+    expect(
+      electionsOf(fireRun, countyBoard[0]?.slug ?? '').map((e) => [e.election_date, e.kind]),
+    ).toEqual([
+      ['2027-04-06', 'general'],
+      ['2029-04-03', 'general'],
+    ]);
+
+    // Ste. Genevieve City FPD (census:252906): 3-member board (1 up in 2027, 1 in 2029, 1 in 2031).
+    const cityBoard = officesOf(fireRun, STE_GEN_CITY_FIRE);
+    expect(cityBoard).toHaveLength(1);
+    expect(cityBoard[0]).toMatchObject({
+      title: 'Ste. Genevieve City Fire Protection District Board of Directors',
+      office_type_id: 'fire-district-board',
+      seats: 3,
+      body_size: 3,
+      seats_up_next: 1,
+      term_years: 6,
+      partisan: false,
+      placeholder: false,
+    });
+    expect(
+      electionsOf(fireRun, cityBoard[0]?.slug ?? '').map((e) => [e.election_date, e.kind]),
+    ).toEqual([
+      ['2027-04-06', 'general'],
+      ['2029-04-03', 'general'],
+    ]);
+
+    // Both boards inherit the statutory April 6, 2027 filing window (Dec 15, 2026 to Jan 5, 2027,
+    // 17:00) and $100 fire district filing fee at district headquarters.
+    for (const office of [countyBoard[0], cityBoard[0]]) {
+      const april2027 = electionsOf(fireRun, office?.slug ?? '').find(
+        (e) => e.election_date === '2027-04-06',
+      );
+      const [track] = tracksOf(fireRun, april2027?.source_key ?? '');
+      expect([track?.opens_on, track?.closes_on, track?.closes_time, track?.fee_cents]).toEqual([
+        '2026-12-15',
+        '2027-01-05',
+        '17:00',
+        10_000,
+      ]);
+      expect(track?.where_to_file).toContain('headquarters of the fire protection district');
+    }
   });
 });
