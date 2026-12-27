@@ -15,6 +15,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  WV_MUNI_CHARLESTON_GENERAL,
   WV_MUNI_LOCAL_DATE,
   WV_MUNI_LOCAL_FILING,
   WV_MUNI_RUN_PLAN_FROM,
@@ -97,10 +98,10 @@ describe('West Virginia municipal family', () => {
     // That each id is named by an entry of the fragment is the expansion test's case.
   });
 
-  it('municipal offices have no computed election', () => {
+  it('municipal offices have no computed election except Charleston quadrennial November elections', () => {
     // Each municipality sets its election day with its county commission, concurrent with a
     // statewide primary or general election (8-5-5(a), 3-1-31(a)), or by its charter until the
-    // charter conforms (8-5-5(b)): no contest in any year (D-330).
+    // charter conforms (8-5-5(b)): no contest in any year for generic municipalities (D-330).
     for (const target of OFFICES) {
       for (let year = 2022; year <= 2032; year += 1) {
         expect(
@@ -109,6 +110,22 @@ describe('West Virginia municipal family', () => {
         ).toEqual([]);
       }
     }
+    // Charleston holds quadrennial municipal elections concurrently with the November general
+    // election (2018, 2022, 2026, 2030) under Charleston City Charter § 35.
+    const charlestonMayor = office({
+      templateKey: 'charleston-mayor',
+      schedule: WV_MUNI_CHARLESTON_GENERAL,
+      partisan: true,
+      termYears: 4,
+    });
+    expect(
+      rules.contests({ office: charlestonMayor, year: 2026 }).map((c) => [c.date, c.kind]),
+    ).toEqual([['2026-11-03', 'general']]);
+    expect(
+      rules.contests({ office: charlestonMayor, year: 2030 }).map((c) => [c.date, c.kind]),
+    ).toEqual([['2030-11-05', 'general']]);
+    expect(rules.contests({ office: charlestonMayor, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: charlestonMayor, year: 2028 })).toEqual([]);
   });
 
   it('computes the January general-law filing window for spring and June municipal elections', () => {

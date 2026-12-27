@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections and dated city votes', () => {
-  it('loads all 86 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 101 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(86);
+    expect(entries).toHaveLength(101);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -33,18 +33,19 @@ describe('verified 2027 special elections and dated city votes', () => {
     }
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
       AK: 2,
-      CA: 2,
+      CA: 12,
       CO: 19,
       DC: 2,
       FL: 5,
       LA: 7,
+      MA: 1,
       ME: 1,
       MN: 1,
       MO: 4,
-      MS: 1,
+      MS: 4,
       ND: 1,
       RI: 1,
-      SC: 19,
+      SC: 20,
       TX: 1,
       VA: 17,
       WI: 3,
@@ -52,7 +53,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
       general: 20,
       primary: 2,
-      special: 64,
+      special: 79,
     });
   });
 
@@ -276,7 +277,7 @@ describe('verified 2027 special elections and dated city votes', () => {
       ]),
     ).toEqual([
       ['dc-council-ward-4|2027-04-06|special|', '2026-12-04', '2027-01-06', '17:00', 500],
-      ['dc-council-at-large|2027-04-06|special|', '2026-11-16', '2027-01-06', '17:00', null],
+      ['dc-council-at-large|2027-04-06|special|', '2026-11-16', '2027-01-06', '17:00', 3000],
     ]);
 
     // Pre-existing track keys are never duplicated.
@@ -852,6 +853,241 @@ describe('verified 2027 special elections and dated city votes', () => {
     expect(res.unmatchedIds).toEqual([
       'ak-2027-cordova-city-council',
       'ak-2027-cordova-school-board',
+    ]);
+  });
+  it('builds verified Mississippi 2027 judicial special elections and SB 2001 Supreme Court filing window', async () => {
+    const entries = await loadSpecialElections();
+    const supremeD2 = officeRef('ms-supreme-court-justice-district-2', {
+      office_type_id: 'state-appellate-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'county_union:MS:court-supreme-district-2',
+      template_key: 'supreme-court-justice-district-2',
+    });
+    const chancery51 = officeRef('ms-chancellor-district-5-subdistrict-5-1', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-1',
+      template_key: 'chancellor-district-5',
+    });
+    const chancery52 = officeRef('ms-chancellor-district-5-subdistrict-5-2', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-2',
+      template_key: 'chancellor-district-5',
+    });
+    const desotoJudge = officeRef('ms-desoto-county-court-judge', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'census:168566',
+      jurisdiction_kind: 'county',
+      district_key: 'tiger:county:28033',
+      template_key: 'county-court-judge-desoto',
+    });
+
+    const built = buildSpecialElections({
+      state: 'MS',
+      entries,
+      refs: [supremeD2, chancery51, chancery52, desotoJudge],
+      offices: [
+        {
+          slug: supremeD2.slug,
+          title: 'Justice of the Supreme Court of Mississippi, Second District',
+        },
+        {
+          slug: chancery51.slug,
+          title: 'Chancellor of the Fifth Chancery Court District, Chancery Subdistrict 5-1',
+        },
+        {
+          slug: chancery52.slug,
+          title: 'Chancellor of the Fifth Chancery Court District, Chancery Subdistrict 5-2',
+        },
+        { slug: desotoJudge.slug, title: 'Judge of the County Court of DeSoto County' },
+      ],
+      units: [
+        { key: 'state:MS', name: 'Mississippi', kind: 'state' },
+        { key: 'census:168566', name: 'DeSoto County', kind: 'county' },
+      ],
+      existingElections: [],
+    });
+    expect(built.matched).toBe(3);
+    expect(built.unmatched).toBe(1); // ms-2027-senate-33 not in judicial refs
+    expect(
+      built.elections.map((e) => [e.office_key, e.election_date, e.kind, e.elects_outright]),
+    ).toEqual([
+      [supremeD2.slug, '2027-11-02', 'special', false],
+      [chancery51.slug, '2027-11-02', 'special', false],
+      [desotoJudge.slug, '2027-11-02', 'special', false],
+    ]);
+
+    const tracks = buildSpecialFilingTracks({
+      state: 'MS',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(tracks.implausible).toEqual([]);
+    expect(tracks.matchedElections).toBe(3);
+    expect(
+      tracks.tracks.map((t) => [
+        t.election_key,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+        t.where_to_file,
+      ]),
+    ).toEqual([
+      [
+        `${supremeD2.slug}|2027-11-02|special|`,
+        '2027-01-01',
+        '2027-01-29',
+        '17:00',
+        20000,
+        'State Board of Election Commissioners',
+      ],
+      [
+        `${chancery51.slug}|2027-11-02|special|`,
+        null,
+        null,
+        null,
+        10000,
+        'State Board of Election Commissioners',
+      ],
+      [
+        `${desotoJudge.slug}|2027-11-02|special|`,
+        null,
+        null,
+        null,
+        10000,
+        'DeSoto County Circuit Clerk',
+      ],
+    ]);
+  });
+
+  it('builds verified Attleboro MA, Liberty SC Mayor, and five California spring 2027 city elections', async () => {
+    const entries = await loadSpecialElections();
+
+    const attleboroSchool = officeRef('ma-attleboro-school-committee-at-large', {
+      office_type_id: 'school-board',
+      jurisdiction_key: 'census:2502690',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:2502690',
+    });
+    const maBuilt = buildSpecialElections({
+      state: 'MA',
+      entries,
+      refs: [attleboroSchool],
+      offices: [{ slug: attleboroSchool.slug, title: 'Attleboro School Committee, At-Large' }],
+      units: [{ key: 'census:2502690', name: 'Attleboro city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(maBuilt.matched).toBe(1);
+    expect(maBuilt.elections[0]).toMatchObject({
+      office_key: attleboroSchool.slug,
+      election_date: '2027-03-02',
+      kind: 'special',
+    });
+    const maTracks = buildSpecialFilingTracks({
+      state: 'MA',
+      entries,
+      elections: maBuilt.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(maTracks.tracks.map((t) => [t.opens_on, t.closes_on, t.closes_time])).toEqual([
+      ['2026-12-22', '2027-01-12', '17:00'],
+    ]);
+
+    const libertyMayor = officeRef('sc-liberty-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:4541470',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:4541470',
+    });
+    const scBuilt = buildSpecialElections({
+      state: 'SC',
+      entries,
+      refs: [libertyMayor],
+      offices: [{ slug: libertyMayor.slug, title: 'Mayor of Liberty' }],
+      units: [{ key: 'census:4541470', name: 'Liberty city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(scBuilt.matched).toBe(1);
+    const scTracks = buildSpecialFilingTracks({
+      state: 'SC',
+      entries,
+      elections: scBuilt.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(scTracks.tracks.map((t) => [t.opens_on, t.closes_on, t.fee_cents])).toEqual([
+      ['2026-12-18', '2026-12-28', 5000],
+    ]);
+
+    const caSpring = entries.filter(
+      (e) =>
+        e.state === 'CA' &&
+        e.id !== 'ca-2027-san-diego-council-d5' &&
+        e.id !== 'ca-2027-bakersfield-council-w2',
+    );
+    expect(caSpring).toHaveLength(10);
+    expect(caSpring.reduce((sum, e) => sum + (e.seats ?? 0), 0)).toBe(13);
+    const cerritos = officeRef('ca-cerritos-city-council', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0612552',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0612552',
+    });
+    const inglewoodMayor = officeRef('ca-inglewood-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:0636546',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0636546',
+    });
+    const inglewoodD1 = officeRef('ca-inglewood-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0636546',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:0636546:district-1',
+    });
+    const vernon = officeRef('ca-vernon-city-council', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0682422',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0682422',
+    });
+    const industry = officeRef('ca-industry-city-council', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0636490',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0636490',
+    });
+    const caBuilt = buildSpecialElections({
+      state: 'CA',
+      entries,
+      refs: [cerritos, inglewoodMayor, inglewoodD1, vernon, industry],
+      offices: [
+        { slug: cerritos.slug, title: 'Cerritos City Council' },
+        { slug: inglewoodMayor.slug, title: 'Inglewood Mayor' },
+        { slug: inglewoodD1.slug, title: 'Inglewood City Council, District 1' },
+        { slug: vernon.slug, title: 'Vernon City Council' },
+        { slug: industry.slug, title: 'Industry City Council' },
+      ],
+      units: [
+        { key: 'census:0612552', name: 'Cerritos city', kind: 'city' },
+        { key: 'census:0636546', name: 'Inglewood city', kind: 'city' },
+        { key: 'census:0682422', name: 'Vernon city', kind: 'city' },
+        { key: 'census:0636490', name: 'Industry city', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+    expect(caBuilt.matched).toBe(5);
+    expect(caBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      [cerritos.slug, '2027-03-02'],
+      [inglewoodMayor.slug, '2027-03-02'],
+      [inglewoodD1.slug, '2027-03-02'],
+      [vernon.slug, '2027-04-13'],
+      [industry.slug, '2027-06-08'],
     ]);
   });
 });

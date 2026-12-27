@@ -119,9 +119,9 @@ const SEPARATED_RANGE = new RegExp(
   String.raw`(?:[|•·—–]|\s-\s)\s*${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}\s*$`,
   'iu',
 );
-/** `Term expires December 2026`, `Term ends: 12/31/2026`, `Term Exp.: 2028`, `serving through 2027`. */
+/** `Term expires December 2026`, `Term ends: 12/31/2026`, `Term Exp.: 2028`, `Appointment ending 12/2026`, `serving through 2027`. */
 const END = new RegExp(
-  String.raw`\b(?:(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|exp\b\.?|ends?|ending)|expires|serv(?:es|ing)\s+(?:through|thru|until)|term\s*:?\s*(?:through|thru|until))(?![a-z])\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
+  String.raw`\b(?:(?:current\s+)?(?:term(?:\s+of\s+office)?|appointment)\s*(?:(?:will\s+)?expires?|expiration(?:\s+date)?|exp\b\.?|(?:will\s+)?ends?|ending)|expires|serv(?:es|ing)\s+(?:through|thru|until)|term\s*:?\s*(?:through|thru|until))(?![a-z])\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
   'iu',
 );
 /** `Term began January 2023`, `took office December 2022`, `assumed office 2023`, `in office since 2019`, `sworn in 1/3/2023`. */

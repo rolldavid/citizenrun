@@ -1,0 +1,4828 @@
+# Grounded North Carolina municipal council term lengths and election cycles derived from
+# North Carolina State Board of Elections candidate listings (2020-2026), using the newest
+# regular (non-unexpired) contest row per municipality. Six towns with unresolved schedule
+# transitions (Hookerton, Carrboro, Bayboro, China Grove, Dobson, and Monroe) and Stallings
+# (mixed 2-year/4-year 2025 regular districts) are intentionally left open. Charlotte and
+# Raleigh carry charter definitions in data/templates/nc.yaml.
+schema_version: 1
+sources:
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2020/Candidate%20Filing/Candidate_Listing_2020.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2021/Candidate%20Filing/Candidate_Listing_2021.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2022/Candidate%20Filing/Candidate_Listing_2022.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2023/Candidate%20Filing/Candidate_Listing_2023.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2025/Candidate%20Filing/Candidate_Listing_2025.csv
+  - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+entries:
+  - unit_key: census:110034
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HAW RIVER COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110035
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SPARTA TOWN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110036
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LILESVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110037
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WADESBORO COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110038
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BANNER ELK COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110039
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KELFORD TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110040
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF NORTHWEST COUNCIL MEMBER DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110044
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF MONTREAT COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110047
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CONCORD COUNCIL MEMBER DISTRICT 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110050
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GAMEWELL TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110051
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINE KNOLL SHORES COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110052
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GOLDSTON TOWN COMMISSIONER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110054
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LAWNDALE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110055
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOORESBORO TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110056
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FALLSTON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110059
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LINDEN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110060
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NAGS HEAD COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110061
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOCKSVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110062
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FAISON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110063
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TEACHEY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110065
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF LEGGETT COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:110067
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF YOUNGSVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110069
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF LOWELL COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110071
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CREEDMOOR COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110072
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SNOW HILL TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110076
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HALIFAX TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110080
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CANTON BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110082
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF AHOSKIE COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110083
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF COMO COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:110085
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF LOVE VALLEY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110086
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BENSON TOWN COMMISSIONERS AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110088
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MICRO TOWN COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110090
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF JAMESVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:110092
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CANDOR TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110093
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ABERDEEN BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110094
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TAYLORTOWN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110095
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BAILEY BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110096
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SPRING HOPE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110097
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RICHLANDS ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110098
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF STONEWALL COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110099
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF ST. HELENA COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110100
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF COLUMBUS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110101
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ELLERBE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110102
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOFFMAN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110104
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ORRUM COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:110105
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MARIETTA COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:110106
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RENNERT COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110108
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF SALISBURY CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110110
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF LAKE LURE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110111
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GARLAND BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110112
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SALEMBURG BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110113
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RICHFIELD BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:110116
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROSMAN BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110117
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF WESLEY CHAPEL COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110118
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF HENDERSON ALDERMAN 4TH WARD'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110119
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOLLY SPRINGS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110120
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WAKE FOREST BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110121
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NORLINA TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110123
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEVEN DEVILS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:110125
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SIMS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131692
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF TAYLORSVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:131693
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MORVEN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131694
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF JEFFERSON ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131695
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CROSSNORE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131696
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF AURORA COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131697
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CHOCOWINITY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131698
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BLADENBORO TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131700
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF BALD HEAD ISLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131701
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SUNSET BEACH COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131702
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WOODFIN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131703
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF HILDEBRAN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131704
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CAJAHS MOUNTAIN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131705
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ATLANTIC BEACH TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131706
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CAPE CARTERET COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131707
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LONG VIEW ALDERMAN WARD 02'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131708
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PITTSBORO TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131709
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MURPHY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:131710
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GROVER COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131711
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BELWOOD BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131712
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EARL TOWN COUNCIL MEMBERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:131713
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOLTON TOWN ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131714
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LAKE WACCAMAW TOWN COMMISSIONER EAST WARD'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131715
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SANDYFIELD TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131716
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF HAVELOCK COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131717
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 01'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131718
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FALCON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131719
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KILL DEVIL HILLS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131720
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SOUTHERN SHORES COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131721
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CALYPSO COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131722
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROSE HILL COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131723
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GREENEVERS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131724
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MACCLESFIELD COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131725
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF SPEED COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:131726
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FRANKLINTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131728
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CRAMERTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131729
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GATESVILLE TOWN COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:131730
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STOVALL COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131731
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEDALIA TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131732
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SCOTLAND NECK TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131733
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ANGIER BOARD OF COMMISSIONERS WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131734
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-03-03'
+    contest: 'TOWN OF HARRELLSVILLE COUNCIL MEMBER'
+  - unit_key: census:131735
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WINTON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131736
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SYLVA COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131737
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINE LEVEL TOWN COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131738
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'TOWN OF MAYSVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+  - unit_key: census:131739
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF KINSTON CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131740
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FRANKLIN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131741
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OAK CITY BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131742
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BEAR GRASS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:131743
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DAVIDSON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131744
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MINT HILL BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131745
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BISCOE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131746
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINEBLUFF BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131747
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF VASS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131748
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'FOXFIRE VILLAGE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131749
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CASTALIA BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131750
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NASHVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131751
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WHITAKERS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131752
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GARYSBURG TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131753
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RICH SQUARE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131754
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WOODLAND TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131755
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SWANSBORO COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131756
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF VANDEMERE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131757
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF MESIC COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131758
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TOPSAIL BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131759
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF FALKLAND BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:131760
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'VILLAGE OF SIMPSON VILLAGE COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131761
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEAGROVE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131762
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-10-07'
+    contest: 'TOWN OF DOBBINS HEIGHTS TOWN COUNCIL'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131763
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FAIRMONT COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131764
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PARKTON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131765
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROWLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131766
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF EDEN COUNCILMAN WARD 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131767
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'TOWN OF RUTH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+  - unit_key: census:131768
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROSEBORO BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131770
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF NORWOOD TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131771
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF PILOT MOUNTAIN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131772
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WINGATE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131773
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MINERAL SPRINGS COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131774
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF UNIONVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131775
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CARY TOWN COUNCIL AT-LARGE'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131776
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KNIGHTDALE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131777
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROLESVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131778
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MACON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131779
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PLYMOUTH COUNCIL WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131780
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF FREMONT BOARD OF ALDERMEN DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:131781
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PIKEVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131782
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RONDA BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:131783
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LUCAMA TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:131784
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STANTONSBURG TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139452
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CEDAR POINT COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139453
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BETHANIA COMMISSIONER'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139454
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PLEASANT GARDEN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139455
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WILSONS MILLS TOWN COUNCIL MEMBERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139456
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NORTH TOPSAIL BEACH ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:139457
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF GRANTSBORO COUNCILMAN'
+  - unit_key: census:139458
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF TRINITY CITY COUNCIL WARD 02'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171124
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF GRAHAM COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171125
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF MEBANE CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171126
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF ALAMANCE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171127
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF ANSONVILLE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:171128
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PEACHLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171129
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF POLKTON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171130
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LANSING ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171131
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF SUGAR MOUNTAIN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171132
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'GRANDFATHER VILLAGE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171133
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BATH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171134
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ASKEWVILLE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171135
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF AULANDER TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171136
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF POWELLSVILLE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171137
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROXOBEL TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171139
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WHITE LAKE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171140
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF SOUTHPORT ALDERMAN WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171141
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CAROLINA SHORES COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171142
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF VARNAMTOWN ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171143
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SANDY CREEK COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171144
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OCEAN ISLE BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171145
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOLDEN BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171146
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CALABASH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171147
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CASWELL BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171148
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NAVASSA COMMISSIONER DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171149
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF ASHEVILLE CITY COUNCIL'
+  - unit_key: census:171150
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF BLACK MOUNTAIN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171151
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WEAVERVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171152
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GLEN ALPINE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171153
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF MORGANTON COUNCIL MEMBER DISTRICT 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171154
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CONNELLY SPRINGS ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171155
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RUTHERFORD COLLEGE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171156
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HARRISBURG COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171157
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CEDAR ROCK TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171158
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RHODHISS TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171159
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NEWPORT COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171160
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PELETIER TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171161
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF YANCEYVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171162
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MAIDEN COUNCILMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171163
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ANDREWS BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171164
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HAYESVILLE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171165
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOILING SPRINGS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171166
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WACO BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171167
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KINGSTOWN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171168
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF POLKVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171169
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CASAR COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171170
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PATTERSON SPRINGS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171171
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CHADBOURN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171172
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TABOR CITY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171173
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF WHITEVILLE CITY COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171174
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOARDMAN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171175
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CERRO GORDO TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171176
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF BRIDGETON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171177
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'TOWN OF VANCEBORO ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+  - unit_key: census:171178
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'TOWN OF COVE CITY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+  - unit_key: census:171179
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RIVER BEND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171180
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SPRING LAKE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171181
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STEDMAN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171182
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GODWIN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171183
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MANTEO COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171184
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KITTY HAWK COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171185
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DENTON TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171186
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF COOLEEMEE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171187
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KENANSVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171188
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MAGNOLIA COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171189
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WARSAW COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171190
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINETOPS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171191
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PRINCEVILLE COMMISSIONER WARD 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171192
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KERNERSVILLE BOARD OF ALDERMEN'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171193
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF TOBACCOVILLE VILLAGE COUNCIL'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171194
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RURAL HALL TOWN COUNCIL'
+  - unit_key: census:171195
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BUNN BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171196
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF BELMONT COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171197
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CHERRYVILLE COUNCIL MEMBER WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171199
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF GASTONIA COUNCIL MEMBER WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171200
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STANLEY COUNCIL MEMBER WARD 02'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171201
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RANLO TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171202
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF HIGH SHOALS COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171203
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROBBINSVILLE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171204
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LAKE SANTEETLAH COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171205
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STEM COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171206
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GIBSONVILLE BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171207
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF GREENSBORO CITY COUNCIL AT-LARGE'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171208
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STOKESDALE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171209
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOBGOOD TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171210
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WELDON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171211
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF COATS TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171212
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-10-10'
+    contest: 'CITY OF DUNN COMMISSIONER WARD 01'
+    schedule: nc_municipal_runoff
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:171213
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LILLINGTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171215
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WAYNESVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171216
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'VILLAGE OF FLAT ROCK VILLAGE COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171217
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MURFREESBORO COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171218
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF COFIELD COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171219
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DILLSBORO COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171220
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WEBSTER BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171221
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF FOREST HILLS COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171222
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KENLY TOWN COUNCIL MEMBERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171223
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PRINCETON TOWN COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171224
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF POLLOCKSVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171225
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LA GRANGE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171226
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOT SPRINGS ALDERMAN'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171227
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MARS HILL ALDERMAN'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171228
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HAMILTON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171230
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF PARMELE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:171231
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF ROBERSONVILLE COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:171232
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CORNELIUS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171233
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HUNTERSVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171234
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MATTHEWS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171235
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BAKERSVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171236
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SPRUCE PINE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171237
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOUNT GILEAD TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171238
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CAMERON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171239
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CARTHAGE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171240
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROBBINS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171241
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SOUTHERN PINES COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171242
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF PINEHURST COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171244
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MIDDLESEX BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171245
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOMEYER TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171246
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DORTCHES BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171247
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KURE BEACH BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171248
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF WILMINGTON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171249
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CONWAY BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171250
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LASKER TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171251
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEABOARD TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171252
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOLLY RIDGE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171255
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF ALLIANCE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171256
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF ARAPAHOE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171257
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ATKINSON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171258
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WATHA COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171260
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HERTFORD TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171261
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF AYDEN BOARD OF COMMISSIONERS WARD 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171262
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BETHEL BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171263
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FARMVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171264
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FOUNTAIN BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171265
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GRIMESLAND BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171266
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WINTERVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171267
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF SALUDA CITY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171268
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF TRYON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171269
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FRANKLINVILLE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171270
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RAMSEUR TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171271
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF RANDLEMAN ALDERMAN WARD 02'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171272
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STALEY TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171273
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF HAMLET CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171274
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF ROCKINGHAM CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171275
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF LUMBERTON CITY COUNCIL MEMBER DISTRICT 02'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171276
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MAXTON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171277
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PEMBROKE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171279
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF MCDONALD COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:171280
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RAYNHAM COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:171281
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MADISON ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171282
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF STONEVILLE COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171283
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WENTWORTH COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171284
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EAST SPENCER BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171285
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF BOSTIC COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171286
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RUTHERFORDTON COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171287
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CHIMNEY ROCK VILLAGE COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171288
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NEWTON GROVE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171289
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TURKEY BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171290
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF LAURINBURG CITY COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171291
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF OAKBORO BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:171292
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WALNUT COVE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171293
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DANBURY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171294
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF MOUNT AIRY COMMISSIONER NORTH WARD'
+  - unit_key: census:171295
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BRYSON CITY ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171296
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF INDIAN TRAIL COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171297
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF MARVIN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171298
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF LAKE PARK COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171299
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HEMBY BRIDGE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171301
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MIDDLEBURG TOWN COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171302
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF APEX TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171303
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FUQUAY-VARINA BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171304
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GARNER TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171306
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WENDELL BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171308
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WARRENTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171309
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CRESWELL COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171311
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOUNT OLIVE COMMISSIONER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171312
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEVEN SPRINGS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171313
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BLACK CREEK TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171314
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ELM CITY TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171315
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SARATOGA TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:171317
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BURNSVILLE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:183716
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OAK ISLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186770
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF BURLINGTON COUNCIL MEMBER'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186772
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PANTEGO COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186773
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EAST ARCADIA TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186775
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DREXEL ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186779
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CLAREMONT COUNCILMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186780
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EDENTON COUNCILMAN AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186781
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FAIR BLUFF TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186782
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF TRENT WOODS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:186784
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CONETOE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186786
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF BESSEMER CITY COUNCIL MEMBER WARD 02'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186790
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WHITSETT TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186791
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF LITTLETON TOWN COMMISSIONER'
+  - unit_key: census:186792
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF HENDERSONVILLE CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:186795
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BROADWAY TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186796
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HIGHLANDS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186797
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CAROLINA BEACH COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186802
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WAGRAM BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:186807
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF BOONVILLE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:191041
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GREEN LEVEL COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191042
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LEWISTON WOODVILLE TOWN COUNCIL LEWISTON DISTRICT'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191043
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BELVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191044
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MT. PLEASANT TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191045
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF MILTON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:191046
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF SHELBY CITY COUNCIL WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191047
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF DOVER BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:191048
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BERMUDA RUN COUNCILMAN'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191049
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DALLAS ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191050
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-10-07'
+    contest: 'TOWN OF ERWIN COMMISSIONER WARD 01'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191051
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF TRENTON COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:191052
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EVERETTS BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191053
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SHARPSBURG BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191054
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF REIDSVILLE COUNCILMAN AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191056
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOONE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:191057
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF EAST BEND TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:192180
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ST. JAMES COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193807
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WEST JEFFERSON ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193808
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CLARKTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193809
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LATTIMORE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193810
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BRUNSWICK TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193812
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF WALSTONBURG TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:193813
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF ROANOKE RAPIDS CITY COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193814
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF STAR BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:193815
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF WHISPERING PINES COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193816
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF NORMAN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:193817
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ST. PAULS COUNCIL MEMBER DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193818
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CLEVELAND BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193819
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF FOREST CITY COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:193820
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROPER COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:193821
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF WALNUT CREEK COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194725
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF BOILING SPRING LAKES COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194727
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'VILLAGE OF CLEMMONS VILLAGE COUNCIL'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194728
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-10-07'
+    contest: 'CITY OF ELIZABETH CITY COUNCILMAN 1ST WARD'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194729
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF ELKIN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:194730
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ENFIELD TOWN COMMISSIONER DISTRICT A'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194731
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WEDDINGTON COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194732
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'CITY OF HIGH POINT CITY COUNCIL AT-LARGE'
+    schedule: nc_municipal_primary
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:194733
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF KING CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194734
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF LOCUST CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:194735
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF MOUNT HOLLY COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194737
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OAK RIDGE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194738
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF ORIENTAL COMMISSIONER'
+  - unit_key: census:194739
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ROCKWELL BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194740
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SUMMERFIELD TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194741
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF VALDESE TOWN COUNCIL WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194742
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WILKESBORO TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194743
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF WILSON CITY COUNCIL DISTRICT 03'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:194744
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'CITY OF WINSTON-SALEM COUNCIL MEMBER EAST WARD'
+  - unit_key: census:198537
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MIDLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202298
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WINDSOR TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202299
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LELAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202300
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GRANITE FALLS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202301
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BEAUFORT COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202302
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF NEW BERN ALDERMAN WARD 04'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:202303
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF LINCOLNTON CITY COUNCIL WARD ONE'
+  - unit_key: census:202304
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF WILLIAMSTON BOARD OF COMMISSIONERS AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:202305
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GASTON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202306
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SEVERN TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202307
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GRIFTON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:202308
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'CITY OF GOLDSBORO COUNCILMAN DISTRICT 01'
+    schedule: nc_municipal_primary
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:205058
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BELHAVEN ALDERMAN EAST END'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205059
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ELIZABETHTOWN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205060
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOLIVIA ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205061
+    office_type_id: city-council
+    term_years: 4
+    source: 4
+    election_date: '2024-11-05'
+    contest: 'TOWN OF BILTMORE FOREST COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+  - unit_key: census:205062
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HUDSON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205063
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BOGUE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205064
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF INDIAN BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205065
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CATAWBA COUNCILMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205066
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WALKERTOWN TOWN COUNCIL'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205067
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MCADENVILLE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205068
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF OXFORD COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205069
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF JAMESTOWN TOWN COUNCIL'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205070
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MAGGIE VALLEY BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205071
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF RAEFORD CITY COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205072
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CLAYTON TOWN COUNCIL MEMBERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205073
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SMITHFIELD TOWN COUNCIL MEMBER DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205074
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF SANFORD COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205075
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINK HILL BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205076
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF MARION CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205077
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SURF CITY COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205078
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF GREENVILLE CITY COUNCIL AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205079
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF ASHEBORO CITY COUNCIL'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205080
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF LUMBER BRIDGE COUNCIL MEMBER'
+  - unit_key: census:205081
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF FAITH BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+  - unit_key: census:205082
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LANDIS BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205083
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF SPINDALE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:205084
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF STANFIELD BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:205085
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF COLUMBIA ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:205086
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WAXHAW COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208940
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SWEPSONVILLE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208941
+    office_type_id: city-council
+    term_years: 4
+    source: 3
+    election_date: '2023-11-07'
+    contest: 'TOWN OF MCFARLAN COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+  - unit_key: census:208942
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ELK PARK TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208943
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NEWLAND COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208944
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF WASHINGTON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208945
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF COLERAIN TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:208946
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DUBLIN TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208947
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TAR HEEL TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:208948
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SHALLOTTE ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208949
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF KANNAPOLIS COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208950
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SAWMILLS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208951
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'MOREHEAD CITY COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208952
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EMERALD ISLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208953
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BROOKFORD ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208954
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF HICKORY ALDERMAN WARD 04'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208955
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF NEWTON COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208956
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SILER CITY TOWN COMMISSIONER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208957
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF KINGS MOUNTAIN CITY COUNCIL AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208958
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WADE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208959
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF LEXINGTON CITY COUNCIL WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208960
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF THOMASVILLE CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208961
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BEULAVILLE COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208962
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WALLACE COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208963
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF DURHAM CITY COUNCIL WARD I'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208964
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TARBORO TOWN COUNCIL WARD 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208965
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LEWISVILLE TOWN COUNCIL'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208966
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LOUISBURG TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208967
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CLYDE BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208968
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF LAUREL PARK TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208969
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF FLETCHER TOWN COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208970
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF HARMONY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208971
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF STATESVILLE COUNCILMAN AT-LARGE'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208972
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FOUR OAKS TOWN COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208973
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SELMA TOWN COUNCIL MEMBERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208974
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OLD FORT ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208975
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MARSHALL ALDERMAN'
+    schedule: nc_municipal_partisan
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208976
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF ROCKY MOUNT CITY COUNCIL WARD 03'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208977
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WRIGHTSVILLE BEACH ALDERMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208978
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF JACKSON TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208979
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF JACKSONVILLE COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208981
+    office_type_id: city-council
+    term_years: 2
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF MINNESOTT BEACH COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208982
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BURGAW COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208983
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RED SPRINGS COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208984
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MAYODAN COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208985
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GRANITE QUARRY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208986
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF ELLENBORO ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208987
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF AUTRYVILLE BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208988
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HARRELLS BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208989
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF GIBSON TOWN COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208990
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF ALBEMARLE CITY COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208991
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF NEW LONDON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208992
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF BADIN TOWN COUNCIL MEMBER AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:208993
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MORRISVILLE TOWN COUNCIL AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208994
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ZEBULON BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208995
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BLOWING ROCK TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208996
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BEECH MOUNTAIN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208997
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF NORTH WILKESBORO BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:208998
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF JONESVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:211406
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF PINEVILLE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:211407
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-10-07'
+    contest: 'CITY OF ROXBORO COUNCILMAN'
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 4
+  - unit_key: census:211408
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF LIBERTY TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:211804
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF TROUTMAN TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:211805
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF TROY BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:211806
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF CHAPEL HILL TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:211807
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'CITY OF ARCHDALE CITY COUNCIL AT-LARGE'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:211808
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CLINTON CITY COUNCIL MEMBER DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:211809
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF KITTRELL TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212080
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WASHINGTON PARK COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212081
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF YADKINVILLE TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212213
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MARSHVILLE COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212214
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HILLSBOROUGH BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212215
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF LENOIR CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212216
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MOORESVILLE COMMISSIONER AT-LARGE'
+    schedule: nc_municipal_primary
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212218
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF SPENCER BOARD OF ALDERMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212889
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ELON COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212978
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF CONOVER COUNCILMEN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212979
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF HOPE MILLS COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:212980
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'CITY OF BREVARD CITY COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:213138
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WINFALL TOWN COMMISSIONER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:213283
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FAIRVIEW COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:214795
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF RED CROSS TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:215228
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF WALLBURG TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:215229
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'TOWN OF MILLS RIVER TOWN COUNCIL DISTRICT 01'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:215232
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF DUCK COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:215233
+    office_type_id: city-council
+    term_years: 4
+    source: 6
+    election_date: '2026-11-03'
+    contest: 'VILLAGE OF MISENHEIMER VILLAGE COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+  - unit_key: census:215234
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF OSSIPEE COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:219558
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF RED OAK BOARD OF COMMISSIONERS'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:221120
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF BUTNER COUNCIL MEMBER'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:221121
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF EASTOVER TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:221122
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF MIDWAY TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:224109
+    office_type_id: city-council
+    term_years: 4
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF ARCHER LODGE TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+  - unit_key: census:228312
+    office_type_id: city-council
+    term_years: 2
+    source: 5
+    election_date: '2025-11-04'
+    contest: 'TOWN OF FONTANA DAM TOWN COUNCIL'
+    schedule: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2

@@ -409,6 +409,7 @@ describe('the register files', () => {
       'ks-local-results',
       'ks-sos-results',
       'ky-sbe-results',
+      'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
       'md-sbe-results',
@@ -987,6 +988,7 @@ describe('sourceHostRules', () => {
       'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.wkyt.com',
     ]);
   });
 
@@ -1297,6 +1299,42 @@ describe('UnitOverrideSchema', () => {
         name: 'Clarendon County School District',
         fips_state: '45',
         reason: 'Contradictory flags.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts dated dissolution and merger overrides and rejects inverted date ranges', () => {
+    const base = {
+      pid6: '164024',
+      reason: 'Dissolved into reorganized Town of Ellettsville effective January 1, 2027.',
+    };
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '163619',
+        source_url: 'https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        name: 'Tri-Township',
+        effective_on: '2026-01-01',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        effective_on: '2027-02-01',
+        ended_on: '2027-01-01',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '16361',
       }).success,
     ).toBe(false);
   });
@@ -3786,10 +3824,10 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(86);
+    expect(entries).toHaveLength(101);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(64);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(79);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
@@ -3871,12 +3909,20 @@ describe('campaign finance source register entries', () => {
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();
-    expect(entries).toHaveLength(4);
+    expect(entries).toHaveLength(12);
     expect(entries.map((entry) => entry.id)).toEqual([
       'ar-2026-boone-county-assessor',
       'tx-2026-house-93',
       'or-2025-prairie-city-mayor-recall',
       'or-2026-lake-county-sd7-pos2-recall',
+      'in-2026-richland-township-monroe-trustee',
+      'in-2026-richland-township-monroe-board-thrasher',
+      'in-2026-richland-township-monroe-board-thomsen',
+      'in-2026-richland-township-monroe-board-willibey',
+      'nv-2026-assembly-3',
+      'nv-2026-assembly-37',
+      'nv-2024-senate-6',
+      'nv-2026-district-court-8-dept-6',
     ]);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);

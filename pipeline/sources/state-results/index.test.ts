@@ -1,3 +1,4 @@
+import { mtCountyResults, mtCountyUrl } from './mt.ts';
 // History mode of the state results exports (PIPE-results-state with amendment A1): every archived
 // election since the year given is asked for and read, an archived row is certified only as A1
 // says, and each year's counts are reported. The detail XMLs are made-up fixtures.
@@ -2858,5 +2859,321 @@ describe('results stage winner guard and shared-district guard', () => {
       ],
     });
     expect(fetchedDates).toEqual(['2026-06-02', '2026-11-03']);
+  });
+  it('aggregates multi-county Montana district judge retentions and emits county JP retentions through mt-county-results', async () => {
+    const bucket = createMemoryBucket();
+    const mkPage = (blocks: readonly { heading: string; yes: number; no: number }[]) =>
+      `<!DOCTYPE html><html><body>
+        <input type="hidden" id="hidElectionType" value="General" />
+        <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+        <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+        ${blocks
+          .map(
+            (b) => `
+          <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>${b.heading}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.yes)}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.no)}</h1></div></div>`,
+          )
+          .join('')}
+      </body></html>`;
+
+    const putCounty = async (code: string, html: string) => {
+      const key = exportKey(mtCountyResults, '2026-11-03', '2026-12-14', `mt-cty-${code}.html`);
+      const written = await bucket.putBytes(key, Buffer.from(html, 'utf8'), 'text/html');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: mtCountyUrl(code),
+          fetched_at: NOW,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    await putCounty(
+      '31',
+      mkPage([
+        {
+          heading:
+            'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+          yes: 1524,
+          no: 582,
+        },
+      ]),
+    );
+    await putCounty(
+      '32',
+      mkPage([
+        {
+          heading:
+            'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+          yes: 44089,
+          no: 9206,
+        },
+        {
+          heading:
+            'Shall Judge ALEX BEAL of the JUSTICE OF THE PEACE DEPARTMENT 1 of the state of Montana be retained in office for another term?',
+          yes: 45583,
+          no: 6994,
+        },
+      ]),
+    );
+    await putCounty(
+      '56',
+      mkPage([
+        {
+          heading:
+            'Shall Judge DAVID CARTER of the JUSTICE OF THE PEACE DEPT. #1 of the state of Montana be retained in office for another term?',
+          yes: 47339,
+          no: 7240,
+        },
+        {
+          heading:
+            'Shall Judge JEANNE M. WALKER of the JUSTICE OF THE PEACE DEPT. #2 of the state of Montana be retained in office for another term?',
+          yes: 46951,
+          no: 7418,
+        },
+      ]),
+    );
+
+    const mtParse: ParseContext = {
+      state: 'MT',
+      today: '2026-12-27',
+      checkedAt: NOW,
+      jurisdictions: [
+        { key: 'state:MT', kind: 'state', name: 'Montana', parentKey: null },
+        { key: 'census:30061', kind: 'county', name: 'Mineral County', parentKey: 'state:MT' },
+        { key: 'census:30063', kind: 'county', name: 'Missoula County', parentKey: 'state:MT' },
+        { key: 'census:30111', kind: 'county', name: 'Yellowstone County', parentKey: 'state:MT' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mt-district-court-judge-4-5',
+          title: 'Montana District Court Judge, 4th Judicial District, Department 5',
+          jurisdictionKey: 'state:MT',
+          districtKey: 'county_union:MT:court-district-4',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-missoula-county-justice-of-the-peace-dept-1',
+          title: 'Missoula County Justice of the Peace, Department 1',
+          jurisdictionKey: 'census:30063',
+          districtKey: 'tiger:county:30063',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-yellowstone-county-justice-of-the-peace-dept-1',
+          title: 'Yellowstone County Justice of the Peace, Department 1',
+          jurisdictionKey: 'census:30111',
+          districtKey: 'tiger:county:30111',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-yellowstone-county-justice-of-the-peace-dept-2',
+          title: 'Yellowstone County Justice of the Peace, Department 2',
+          jurisdictionKey: 'census:30111',
+          districtKey: 'tiger:county:30111',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MT', {
+      parseContext: mtParse,
+      certificationByElectionKey: new Map(),
+      inventory: { rules: [], units: [], offices: [] },
+      sources: [
+        {
+          ...mtCountyResults,
+          listDates: () => Promise.resolve([]),
+          fetchDate: () => Promise.resolve(null),
+        },
+      ],
+    });
+
+    expect(outcome.rows).toHaveLength(4);
+    expect(
+      outcome.rows.map((r) => ({
+        source_key: r.source_key,
+        kind: r.kind,
+        yes_votes: r.yes_votes,
+        no_votes: r.no_votes,
+        retained: r.retained,
+        candidates: r.candidates,
+      })),
+    ).toEqual([
+      {
+        source_key: 'mt-district-court-judge-4-5|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 45613,
+        no_votes: 9788,
+        retained: true,
+        candidates: [{ name: 'SHANE A VANNATTA', party: null, votes: 45613, winner: false }],
+      },
+      {
+        source_key: 'mt-missoula-county-justice-of-the-peace-dept-1|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 45583,
+        no_votes: 6994,
+        retained: true,
+        candidates: [{ name: 'ALEX BEAL', party: null, votes: 45583, winner: false }],
+      },
+      {
+        source_key: 'mt-yellowstone-county-justice-of-the-peace-dept-1|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 47339,
+        no_votes: 7240,
+        retained: true,
+        candidates: [{ name: 'DAVID CARTER', party: null, votes: 47339, winner: false }],
+      },
+      {
+        source_key: 'mt-yellowstone-county-justice-of-the-peace-dept-2|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 46951,
+        no_votes: 7418,
+        retained: true,
+        candidates: [{ name: 'JEANNE M. WALKER', party: null, votes: 46951, winner: false }],
+      },
+    ]);
+  });
+
+  it('drops void MN 2026 township elections via BallotQuestions.txt while seating valid clerks, school boards, and city councils', async () => {
+    const bucket = createMemoryBucket();
+    const localText = [
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9001;YES;;;NP;1;1;43;75.44;57',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9002;NO;;;NP;1;1;14;24.56;57',
+      'MN;;;4021;Town Clerk (Amo Township);01441;9001;Karla Nelson;;;NP;1;1;54;100.00;54',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9001;YES;;;NP;1;1;84;64.62;130',
+      'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9002;NO;;;NP;1;1;46;35.38;130',
+      'MN;;;4021;Town Clerk (Danielson Township);14698;9001;Russ Peterson;;;NP;1;1;120;100.00;120',
+      'MN;;;1010;Council Member (Ada) (Elect 4);00172;9001;Adam Sip;;;NP;2;2;533;52.46;1016',
+      'MN;;;1010;Council Member (Ada) (Elect 4);00172;9002;Alex Tuttle;;;NP;2;2;483;47.54;1016',
+    ].join('\n');
+    const bqText = [
+      '17;4031;01441;;TOWNSHIP QUESTION 1 (Amo Twp);APPOINTING TOWN CLERK;Should Amo Township Board be allowed to make the town clerk an appointed position?',
+      '47;4031;14698;;TOWNSHIP QUESTION 1 (Danielson Twp);Danielson Township Clerk and/or Treasurer Appointment Process;In the event that no one files for and/or no one accepts an appointment from within the Township, allow supervisors to appoint an individual from outside the Township.',
+    ].join('\n');
+    const sdText = [
+      'MN;;;5000;School Board Member (ISD #319) (Elect 3);0319;9001;Hannah Solberg;;;NP;10;10;800;100.00;800',
+    ].join('\n');
+
+    const putMn = async (fileName: string, body: string) => {
+      const k = exportKey(mnSosResults, NOV_2026, '2026-12-26', fileName);
+      const written = await bucket.putBytes(k, Buffer.from(body, 'utf8'), 'text/plain');
+      await bucket.putJson(
+        `${k}.json`,
+        {
+          url: `https://electionresultsfiles.sos.mn.gov/20261103/${fileName}`,
+          fetched_at: '2026-12-26T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    await putMn('local.txt', localText);
+    await putMn('BallotQuestions.txt', bqText);
+    await putMn('SDRace.txt', sdText);
+
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: '2026-12-26',
+      checkedAt: NOW,
+      jurisdictions: [
+        { key: 'census:128857', kind: 'township', name: 'Amo township', parentKey: null },
+        { key: 'census:208549', kind: 'township', name: 'Danielson township', parentKey: null },
+        { key: 'census:138623', kind: 'city', name: 'Ada city', parentKey: null },
+        {
+          key: 'census:2723640',
+          kind: 'school_district',
+          name: 'Nashwauk-Keewatin School District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mn-amo-township-clerk',
+          title: 'Amo township Clerk',
+          jurisdictionKey: 'census:128857',
+          districtKey: 'census:128857',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-danielson-township-clerk',
+          title: 'Danielson township Clerk',
+          jurisdictionKey: 'census:208549',
+          districtKey: 'census:208549',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-ada-city-council',
+          title: 'Ada city Council',
+          jurisdictionKey: 'census:138623',
+          districtKey: 'census:138623',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-nashwauk-keewatin-school-board',
+          title: 'Nashwauk-Keewatin School District School Board',
+          jurisdictionKey: 'census:2723640',
+          districtKey: 'census:2723640',
+          officeTypeId: 'school-board',
+          seats: 6,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map(),
+      inventory: emptyInventory,
+      sources: [
+        {
+          ...mnSosResults,
+          listDates: () => Promise.resolve([]),
+          fetchDate: () => Promise.resolve(null),
+        },
+      ],
+    });
+
+    expect(outcome.rows.map((r) => r.office_key)).toEqual([
+      'mn-ada-city-council',
+      'mn-danielson-township-clerk',
+      'mn-nashwauk-keewatin-school-board',
+    ]);
+    expect(outcome.rows.find((r) => r.office_key === 'mn-amo-township-clerk')).toBeUndefined();
   });
 });

@@ -84,6 +84,8 @@
   pages:
     - url: 'https://www.sos.ca.gov/elections/upcoming-elections'
       page_kind: calendar
+    - url: 'https://www.sos.ca.gov/elections/upcoming-elections/county-administered-elections'
+      page_kind: calendar
     - url: 'https://cal-access.sos.ca.gov/campaign/'
       page_kind: finance
   listed_by:
@@ -254,7 +256,9 @@
   state: CA
   name: 'Los Angeles County elections office'
   site: 'https://www.lavote.gov/home/voting-elections'
-  pages: []
+  pages:
+    - url: 'https://content.lavote.gov/docs/rrcc/documents/2027scheduledelecv-14.pdf'
+      page_kind: calendar
   listed_by:
     source: ca-county-election-offices
     page: 'https://www.sos.ca.gov/elections/voting-resources/county-elections-offices'
@@ -6152,7 +6156,9 @@
   state: SC
   name: 'South Carolina state election office'
   site: 'https://www.scvotes.org/'
-  pages: []
+  pages:
+    - url: 'https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027'
+      page_kind: calendar
   listed_by:
     source: usagov-election-offices
     page: 'https://www.usa.gov/state-election-office'

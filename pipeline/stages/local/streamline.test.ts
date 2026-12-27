@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../../crawlers/text-html.ts';
 import { isQuoteGrounded, textKeys } from '../../extract/grounding.ts';
@@ -218,5 +220,79 @@ describe('Streamline board profiles', () => {
     expect(extractHtmlText(PAGE.replace('Board Members', 'Office Staff'))).not.toMatch(
       /Rin Ash|Quill Rivers/,
     );
+  });
+
+  it('blocks expired special-district Streamline members and lists unparsed numeric term fields without seating', () => {
+    const fixtureDir = join(import.meta.dirname, '../../crawlers/parsers/bodies/__fixtures__');
+    const runSpecial = (file: string, url: string, today = '2026-12-27') => {
+      const html = readFileSync(join(fixtureDir, file), 'utf8');
+      const site = new globalThis.URL(url).origin + '/';
+      const office: BodyOffice = {
+        slug: 'zz-special-district-board',
+        jurisdictionKey: UNIT,
+        officeTypeId: 'special-district-other',
+        seats: 5,
+        label: null,
+      };
+      const body: GoverningBodyRow = {
+        ...BODY,
+        site,
+        pages: [{ url, role: 'members', page_kind: 'roster' }],
+      };
+      const stored: StoredBodyPage = {
+        url,
+        html,
+        checkedAt: `${today}T00:00:00.000Z`,
+        checkedUnit: UNIT,
+      };
+      return bodyFacts({
+        bodies: [body],
+        offices: [office],
+        pages: new Map([[url, stored]]),
+        today,
+      });
+    };
+
+    // Alpine Springs: 4 expired members (2026-11-30) blocked, only Bert Clement (2028-11-30) seated.
+    const alpine = runSpecial(
+      'streamline-alpine-springs.html',
+      'https://www.alpinesprings.org/board-members',
+    );
+    expect(alpine.members.map((m) => [m.name, m.term_end])).toEqual([
+      ['Bert Clement', '2028-11-30'],
+    ]);
+    expect(alpine.counts['members_not_current']).toBe(4);
+    expect(alpine.listed).toEqual([]);
+
+    // Apple Valley Foothill: Next election date fields hold digits with no parsed term end -> listed, not seated.
+    const avfcwd = runSpecial(
+      'streamline-avfcwd.html',
+      'https://avfcwd.specialdistrict.org/board-members',
+    );
+    expect(avfcwd.members).toEqual([]);
+    expect(avfcwd.counts['members_unparsed_term']).toBe(5);
+    expect(avfcwd.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Justin Miller', 'unparsed_term'],
+      ['Duane Penfold', 'unparsed_term'],
+      ['Janet Fonseca', 'unparsed_term'],
+      ['Harold Nobles', 'unparsed_term'],
+      ['Suzi Smith', 'unparsed_term'],
+    ]);
+
+    // Seeley (5/5) and Chester (5/5): all current members seated cleanly.
+    const seeley = runSpecial(
+      'streamline-seeley-water.html',
+      'https://seeleywater.specialdistrict.org/board-members',
+    );
+    expect(seeley.members).toHaveLength(5);
+    expect(seeley.listed).toEqual([]);
+
+    const chester = runSpecial(
+      'streamline-chester-pud.html',
+      'https://www.chesterpud.org/board-members',
+    );
+    expect(chester.members).toHaveLength(5);
+    expect(chester.members.every((m) => m.term_end === '2027-12-03')).toBe(true);
+    expect(chester.listed).toEqual([]);
   });
 });

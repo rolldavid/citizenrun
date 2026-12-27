@@ -1533,6 +1533,14 @@
     {
       "finder": "line",
       "day": "2027-01-02",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "DC Council statutory 2027 convening date January 2, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
       "target": "pipeline/sources/de-municipal-notices.ts",
       "state": "US",
       "status": "law",
@@ -1545,6 +1553,14 @@
       "state": "DC",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/dc-anc.ts (2027-01-02)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/sources/state-local-rosters/dc-council-members.ts",
+      "state": "DC",
+      "status": "law",
+      "notes": "DC Council statutory 2027 term handover date January 2, 2027."
     },
     {
       "finder": "reader",
@@ -1641,6 +1657,14 @@
       "state": "WI",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/stages/local/roster-retention.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Charleston WV prior municipal term end date January 3, 2027."
     },
     {
       "finder": "function",
@@ -1749,6 +1773,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Montana Legislature statutory 2027 session convening date January 4, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/ca-county.ts",
       "state": "CA",
       "status": "review",
@@ -1825,6 +1857,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/local/kentucky.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/stages/local/roster-retention.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Charleston WV new municipal term handover date January 4, 2027."
     },
     {
       "finder": "reader",
@@ -1913,6 +1953,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/pay/rhode-island.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Kentucky General Assembly statutory 2027 convening date January 5, 2027."
     },
     {
       "finder": "line",
@@ -2009,6 +2057,14 @@
       "state": "US",
       "status": "law",
       "notes": "Statutory January 6, 2027 legislative session term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Connecticut General Assembly statutory 2027 convening date January 6, 2027."
     },
     {
       "finder": "line",

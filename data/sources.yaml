@@ -72082,3 +72082,116 @@
   notes: 'Verified 2026-12-27: robots.txt on elections.delaware.gov disallows only /Z_TEST_Z/. Provides the 97-seat statutory election schedule and official school board election certificates reconciled against the open-data board roster with zero contact fields.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ky-wkyt-results
+  kind: adapter
+  name: Kentucky local unofficial election results (WKYT)
+  publisher: WKYT
+  url: https://www.wkyt.com/politics/election-results/
+  terms_url: https://www.wkyt.com/terms-of-service/
+  terms_read_on: 2026-12-27
+  basis: Publicly posted unofficial county and municipal election results page for Breathitt, Rowan, and Magoffin counties while certified Kentucky State Board of Elections county recap sheets are pending; replaced automatically when certified state recaps arrive.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [www.wkyt.com]
+  results_host: true
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://www.wkyt.com/politics/election-results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-27 }
+  notes: 'Unofficial local election results page covering Breathitt, Rowan, and Magoffin counties (including Jackson, Morehead, and Salyersville mayors and city councils) while official State Board of Elections county recap sheets are absent or incomplete. Marked uncertified so certified state recaps replace unofficial rows on arrival; holds contests within the 0.5% pairwise cutoff margin (such as Morehead Mayor and Magoffin County Coroner) until certified, and falls back to verified office seat counts when council size is omitted on the page. Robots checked 2026-12-27: /politics/election-results/ is allowed for standard agents.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Unofficial local election returns for each general election', every_days: 365 }
+- id: wv-sao-chief-inspector-audits
+  kind: crawl_host
+  name: 'West Virginia State Auditor Chief Inspector Division Audit Reports'
+  publisher: 'West Virginia State Auditor, Chief Inspector Division'
+  url: https://www.wvsao.gov/ChiefInspector/Default
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public municipal audited financial statements published by the West Virginia State Auditor Chief Inspector Division; lists elective municipal officials and their term dates.'
+  licence_spdx: null
+  attribution: 'West Virginia State Auditor, Chief Inspector Division'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  hosts: [www.wvsao.gov]
+  notes: 'Robots, www.wvsao.gov: /robots.txt redirected to ErrorPage.html on 2026-12-27 (absent). Verified City of Charleston FY 2025 Audited Financial Statements (21999_Charleston 06 30 2025.pdf, released 2026-02-06, p. 5) confirming elective Mayor, Treasurer, Municipal Judge (1/03/2023-1/04/2027) and 26 Council Members (6 At-Large, Wards 1-20).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wv-charleston-official
+  kind: crawl_host
+  name: 'City of Charleston Official Government Pages'
+  publisher: 'City of Charleston'
+  url: https://www.charlestonwv.gov/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal government pages for the City of Charleston, West Virginia (Mayor, City Council, City Treasurer, Municipal Court, and 2026 Election Information).'
+  licence_spdx: null
+  attribution: 'City of Charleston'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  hosts: [www.charlestonwv.gov, charlestonwv.gov]
+  notes: 'Robots, www.charlestonwv.gov: /robots.txt answered 200 OK on 2026-12-27 allowing /mayor and /government/* pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wv-kanawha-county-elections
+  kind: crawl_host
+  name: 'Kanawha County Election Center Official Results'
+  publisher: 'Kanawha County Clerk'
+  url: https://kanawha.us/election-center/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official certified county election results published by the Kanawha County Clerk, West Virginia, including municipal general election results for the City of Charleston.'
+  licence_spdx: null
+  attribution: 'Kanawha County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  county_geoid: '54039'
+  hosts: [kanawha.us, www.kanawha.us]
+  notes: 'Robots, kanawha.us: /robots.txt answered 200 OK on 2026-12-27 disallowing only /wp-admin/. Verified Official Summary Report for the November 3, 2026 General Election (kanawha.us/wp-content/uploads/2026/11/Official-Summary-Report.pdf, pp. 7-12) covering all 29 elected Charleston municipal seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wv-sos-circuit-clerks
+  kind: crawl_host
+  name: 'County Elected Official Directory — Circuit Clerks'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-27
+  basis: 'Public holder facts in the annual county elected officials register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  notes: 'Reads the newest populated Circuit Clerk office table from the Secretary of State county register without requesting individual profiles. Withholds the five counties with November 2026 unexpired circuit clerk elections when reading the 2025 edition.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wv-sos-surveyors
+  kind: crawl_host
+  name: 'County Elected Official Directory — County Surveyors'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-27
+  basis: 'Public holder facts in the annual county elected officials register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WV
+  notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
