@@ -195,6 +195,7 @@ describe('or-county-results', () => {
     expect(STATE_RESULTS_SOURCES.OR?.map((s) => s.id)).toEqual([
       'or-sos-results',
       'or-county-results',
+      'county-archive-official',
     ]);
     expect(orCountyResults).toMatchObject({
       id: 'or-county-results',
