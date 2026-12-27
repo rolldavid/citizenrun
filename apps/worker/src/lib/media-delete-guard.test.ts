@@ -42,6 +42,7 @@ const MEDIA_DELETERS = [
   'jobs/tiles/prewarm.ts',
   'jobs/web/sitemap-build.ts',
   'lib/media/avatar-pass.ts',
+  'lib/media/early-media.ts',
   'lib/media/message-photo.ts',
   'lib/media/person-photo.ts',
   'lib/media/post-media.ts',
