@@ -6,6 +6,12 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import {
+  ARIZONA_JP_STATUTE,
+  ARIZONA_PAY,
+  arizonaJpTemplateRange,
+  arizonaSalary,
+} from '../../pay/arizona-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
 import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
 import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
@@ -332,6 +338,28 @@ function entryPayEvidence(
       { ...stated, amount_cents: rate.amount },
     );
   }
+  if (pay.source_url === ARIZONA_PAY) {
+    const fromColumn = (day: string) => arizonaSalary(pay.quote, day, entry.office_type);
+    const current = fromColumn(ctx.today);
+    if (
+      ctx.state !== 'AZ' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      fromColumn('2026-01-01') !== pay.amount_cents ||
+      current === null ||
+      (ctx.today >= '2027-01-01' &&
+        current !== pay.amount_cents &&
+        ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation = pay.citation + ', January 1, ' + String(ctx.now.getUTCFullYear()) + ' column';
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: current },
+    );
+  }
   return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
@@ -572,7 +600,9 @@ export function entryOffices(
           ? null
           : entry.pay_range.source_url === MS_JUDICIAL
             ? mississippiSalary(entry.pay_range.quote, ctx.today, entry.office_type, entry.key)
-            : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
+            : entry.pay_range.source_url === ARIZONA_JP_STATUTE
+              ? arizonaJpTemplateRange(entry.pay_range.quote, ctx.today)
+              : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
