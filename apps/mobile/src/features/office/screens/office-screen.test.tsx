@@ -17,9 +17,12 @@ import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
+import { completeOffice } from '@/features/office/view-models/office.build';
 import type {
   OfficeFieldReport,
   OfficeReadyData,
+  OfficeAnswer,
+  OfficeAnsweredData,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
 import { getI18n } from '@/lib/i18n';
@@ -144,7 +147,7 @@ const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox
 const english = createI18n().getFixedT('en') as unknown as TFunction;
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: OfficeViewModel, options: RenderWithProvidersOptions = {}): void {
+function draw(vm: OfficeViewModel | OfficeAnswer, options: RenderWithProvidersOptions = {}): void {
   cleanup();
   renderWithProviders(
     <NowOverrideContext.Provider value={NOW}>
@@ -1155,6 +1158,48 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
       '1 holder not known yet',
     );
+  });
+
+  it('draws the answer of the hook, whose data the page builds, as it draws data that is whole', () => {
+    setViewport(...COMPACT);
+    const { posts, share, shareMenu, menu, report, block, repostFlow, ...data } = dataOf(
+      fixtures.officeCouncilListed,
+    );
+    const { office, issues, signedIn, publicPage, actions } = data;
+    const answered: OfficeAnsweredData = {
+      ...{ posts, share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+      input: {
+        office,
+        now: NOW,
+        issues,
+        signedIn,
+        allCandidates: null,
+        fieldReport: { status: 'idle', errorCode: null, submit: vi.fn(), reset: vi.fn() },
+        publicPage,
+        userContentPending: false,
+        declaredRunners: { entries: [], total: 0, onShowAll: null },
+        callbacks: {
+          onRun: actions.onRun,
+          onToggleFollow: actions.onToggleFollow,
+          onToggleBookmark: actions.onToggleBookmark,
+          onToggleFollowPerson: vi.fn(),
+          onShowAll: vi.fn(),
+          onSelectIssue: vi.fn(),
+          onOpenSource: data.onOpenSource,
+          onOpenContact: data.onOpenContact,
+          onSignInToReport: vi.fn(),
+          onRefresh: data.onRefresh,
+          onOpenMap: vi.fn(),
+        },
+      },
+    };
+    const state = { status: 'ready', refreshing: false, stale: false } as const;
+    draw({ ...state, data: completeOffice(answered) });
+    const whole = document.body.textContent;
+    expect(whole).toContain('Vacant since Sep 30, 2026, as of Nov 10, 2026');
+    expect(whole).toContain('County elections office');
+    draw({ ...state, data: answered });
+    expect(document.body.textContent).toBe(whole);
   });
 
   it('a term that ended has its mark, and the official pages open outside', () => {

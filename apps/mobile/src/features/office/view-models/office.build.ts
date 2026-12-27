@@ -1,4 +1,4 @@
-import { filingWindowState, sentOrNull } from '@citizenrun/shared';
+import { sentOrNull } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -11,7 +11,6 @@ import type {
 } from '@/lib/view-models/win.types';
 import type {
   DealInput,
-  FilingWindowInput,
   MapMeta,
   OfficeCandidateView,
   Issue,
@@ -21,15 +20,20 @@ import type {
 } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { FeedOriginEvent } from '@/lib/navigation';
-import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
+import { officeAt } from './office-answer';
 import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
-import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
+import type {
+  OfficeAnsweredData,
+  OfficeReadyData,
+  OfficeSocialKey,
+  OfficeViewModel,
+} from './office.types';
 
 type OfficeReady = Extract<OfficeViewModel, { status: 'ready' }>['data'];
 
@@ -133,25 +137,6 @@ export function officeWinOf(input: {
   };
 }
 
-/** The feed event an office action reports when the page was opened from a feed item; null when it reports none. */
-export function officeActionEvent(
-  action: 'follow' | 'bookmark' | 'run',
-  actions: Pick<OfficeActions, 'following' | 'bookmarked' | 'runState'>,
-): FeedOriginEvent | null {
-  switch (action) {
-    case 'follow':
-      // An unfollow reports nothing.
-      return actions.following ? null : 'follow';
-    case 'bookmark':
-      return actions.bookmarked ? null : 'bookmark';
-    case 'run':
-      // Pressing a running Run opens the plan and reports nothing.
-      return actions.runState === 'idle' ? 'run' : null;
-    default:
-      return null;
-  }
-}
-
 /** A PersonEntry for a candidate or an officeholder (06b section 1.4). */
 export function personEntry(
   person: PersonSummary,
@@ -227,31 +212,6 @@ export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMa
       max.value === null || maxPeriod === null ? null : { cents: max.value, period: maxPeriod },
     electoral: depth.electoral === null ? null : { votesToWin: depth.electoral.votesToWin },
   };
-}
-
-/**
- * The window that takes Run away when it closes, in the office's own zone; null while Run is not on
- * offer or the office has no deadline.
- */
-export function runWindowOf(office: OfficeDetail): FilingWindowInput | null {
-  const due = office.filingDeadline;
-  if (due === null || runStateFor(office, true).runState !== 'idle') {
-    return null;
-  }
-  return {
-    opensOn: null,
-    closesOn: due.date,
-    closesTime: due.time,
-    zone: due.timezone ?? office.jurisdiction.timezone,
-  };
-}
-
-/** The office as it stands at `now`: an answer kept past the closing minute reads as closed. */
-export function officeAt(office: OfficeDetail, now: Date): OfficeDetail {
-  const window = runWindowOf(office);
-  return window !== null && filingWindowState(window, now).state === 'closed'
-    ? { ...office, filingStatus: 'closed' }
-    : office;
 }
 
 /**
@@ -336,4 +296,10 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     onOpenContact: callbacks.onOpenContact,
     onRefresh: callbacks.onRefresh,
   };
+}
+
+/** The page's whole data from what the hook answers with. */
+export function completeOffice(data: OfficeAnsweredData): OfficeReadyData {
+  const { input, office: _office, publicPage: _publicPage, ...social } = data;
+  return { ...buildOffice(input), ...social };
 }

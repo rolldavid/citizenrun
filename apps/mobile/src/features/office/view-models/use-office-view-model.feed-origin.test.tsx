@@ -16,7 +16,8 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
 
 import { officeReady } from './office.fixtures';
-import type { OfficeReadyData, OfficeViewModel } from './office.types';
+import { completeOffice } from './office.build';
+import type { OfficeAnswer, OfficeReadyData, OfficeViewModel } from './office.types';
 import { useOfficeViewModel } from './use-office-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -52,9 +53,10 @@ vi.mock('../data/use-run-office', () => ({
   }),
 }));
 
-function readyOf(vm: OfficeViewModel): OfficeReadyData {
+function readyOf(vm: OfficeViewModel | OfficeAnswer): OfficeReadyData {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
-  return vm.data;
+  // The page builds the rest of its data from the hook's answer.
+  return 'input' in vm.data ? completeOffice(vm.data) : vm.data;
 }
 
 const FIXTURE = readyOf(officeReady);

@@ -437,9 +437,9 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'office-slug': defineScreen(
     withDistrictStyle(
       OfficeScreenView,
-      (vm) => (vm.status === 'ready' ? vm.data.where.style : null),
+      (vm) => (vm.status === 'ready' && 'where' in vm.data ? vm.data.where.style : null),
       (vm, style) =>
-        vm.status === 'ready'
+        vm.status === 'ready' && 'where' in vm.data
           ? { ...vm, data: { ...vm.data, where: { ...vm.data.where, style } } }
           : vm,
     ),

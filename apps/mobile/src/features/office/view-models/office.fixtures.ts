@@ -1838,9 +1838,19 @@ export const officeVacantNoQuote: OfficeViewModel = ready({
   officeholders: [],
 });
 
+const COUNTY_ELECTIONS: NonNullable<OfficeDetail['electionOffice']> = {
+  desk: 'elections',
+  place: { name: 'Fixture Wren County', kind: 'county', state: 'NC' },
+  phone: '(336) 555-2368',
+  pageUrl: null,
+  sourceUrl: 'https://www.wrencounty.example/elections',
+  checkedOn: '2026-11-09',
+};
+
 /**
  * A council of eight whose names stand on a list of last year, checked today: one seat of it is
  * vacant, for one nobody filed, and one has no name and no answer.
+ * The county's elections office stands under its deadline.
  */
 export const officeCouncilListed: OfficeViewModel = heldBy(
   COUNCIL.slice(0, 5).map((each) => ({
@@ -1853,6 +1863,7 @@ export const officeCouncilListed: OfficeViewModel = heldBy(
     bodySize: 8,
     seatsUpNext: 3,
     holdersNotKnown: 1,
+    electionOffice: COUNTY_ELECTIONS,
     entrenched: null,
     unnamedSeats: [
       { ...VACANT, seatLabel: 'District 6' },
@@ -3704,13 +3715,6 @@ export const officeWinTextScale: OfficeViewModel = ready(
 export const officeElectionOffice: OfficeViewModel = ready(
   depthData({
     ...DEPTH_OFFICE,
-    electionOffice: {
-      desk: 'elections',
-      place: { name: 'Fixture Wren County', kind: 'county', state: 'NC' },
-      phone: '(336) 555-2368',
-      pageUrl: null,
-      sourceUrl: 'https://www.wrencounty.example/elections',
-      checkedOn: '2026-11-09',
-    },
+    electionOffice: COUNTY_ELECTIONS,
   }),
 );

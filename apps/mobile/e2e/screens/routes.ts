@@ -4138,6 +4138,15 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-council-listed-proof',
+    path: '/dev/screens/office-slug/officeCouncilListed',
+    auth: 'none',
+    prepare: async (page) => {
+      await page.getByTestId('office.unnamed-seats-1').click();
+      await layerAtRest(page.getByTestId('office.proof-sheet'));
+    },
+  },
+  {
     id: 'office-slug-office-vacant',
     path: '/dev/screens/office-slug/officeVacant',
     auth: 'none',

@@ -8,7 +8,7 @@ import { useOfficePage } from '@/features/office/components/office-page-loader';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { errorSentence, useOfficeT } from '@/features/office/components/use-office-t';
 import { useTakeOver } from '@/features/office/components/use-take-over';
-import type { OfficeViewModel } from '@/features/office/view-models/office.types';
+import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
 import { useOfficeViewModel } from '@/features/office/view-models/use-office-view-model';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
@@ -59,7 +59,7 @@ export function OfficeScreenView({
   slug,
   section = null,
 }: {
-  vm: OfficeViewModel;
+  vm: OfficeViewModel | OfficeAnswer;
   slug?: string;
   section?: OfficeSectionAddress | null;
 }): JSX.Element {
@@ -81,7 +81,7 @@ function OfficeStates({
   heroKey,
   section,
 }: {
-  vm: OfficeViewModel;
+  vm: OfficeViewModel | OfficeAnswer;
   heroKey: string | null;
   section: OfficeSectionAddress | null;
 }): JSX.Element {

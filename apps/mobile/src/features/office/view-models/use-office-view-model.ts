@@ -42,8 +42,8 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { buildOffice, officeActionEvent, officeAt, runWindowOf } from './office.build';
-import type { OfficeReadyData, OfficeViewModel } from './office.types';
+import { officeActionEvent, officeAt, runWindowOf } from './office-answer';
+import type { OfficeAnswer, OfficeAnsweredData, OfficeReadyData } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
 function pageMenu(onShare: () => void): ItemMenu {
@@ -70,7 +70,7 @@ type Choice = {
 };
 
 /** SCR-office-slug. */
-export function useOfficeViewModel(slug: string): OfficeViewModel {
+export function useOfficeViewModel(slug: string): OfficeAnswer {
   // The page's own data and the public footer, asked for on every render and every platform; only
   // their results are gated.
   const answer = useOfficePageAnswer(slug);
@@ -264,7 +264,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     onOpenMap: openExploreOnOffice,
   };
 
-  const view = viewStateOf<OfficeReadyData | null>(
+  const view = viewStateOf<OfficeAnsweredData | null>(
     [querySource(office), querySource(issues)],
     () => {
       if (detail === undefined || issues.data === undefined) {
@@ -295,7 +295,9 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         );
       };
       return {
-        ...buildOffice({
+        office: detail,
+        publicPage,
+        input: {
           office: detail,
           now,
           meta: mapStyle.data,
@@ -309,7 +311,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           userContentPending,
           declaredRunners,
           callbacks,
-        }),
+        },
         posts,
         share,
         shareMenu,
@@ -321,7 +323,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     },
     online,
   );
-  let vm: OfficeViewModel;
+  let vm: OfficeAnswer;
   if (view.status !== 'ready') {
     vm = view;
   } else if (view.data === null) {

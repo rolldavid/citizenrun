@@ -37,6 +37,8 @@ import type {
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
+import type { OfficeBuildInput } from './office.build';
+
 export type OfficeFieldReport = {
   status: 'idle' | 'sending' | 'sent' | 'error';
   errorCode: ErrorCode | null; // account_too_new, daily_limit_reached, link_invalid, office_retired, rate_limited, unavailable, internal
@@ -220,3 +222,16 @@ export type OfficeSocialKey =
   'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;
+
+/**
+ * What the hook answers with: the office, and what its page is built from. The page builds the rest
+ * (`completeOffice`), for what builds it loads with the page and not before.
+ */
+export type OfficeAnsweredData = Pick<
+  OfficeReadyData,
+  'office' | 'publicPage' | OfficeSocialKey
+> & {
+  input: OfficeBuildInput;
+};
+
+export type OfficeAnswer = ViewState<OfficeAnsweredData>;

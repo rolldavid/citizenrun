@@ -11,13 +11,8 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import {
-  buildCandidates,
-  buildOffice,
-  dealDepthOf,
-  declaredRunnerEntry,
-  officeActionEvent,
-} from './office.build';
+import { buildCandidates, buildOffice, dealDepthOf, declaredRunnerEntry } from './office.build';
+import { officeActionEvent } from './office-answer';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
 import {

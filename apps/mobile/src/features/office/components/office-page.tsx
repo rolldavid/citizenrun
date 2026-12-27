@@ -40,7 +40,12 @@ import { hasDeal, presentLean } from '@/features/office/components/present-offic
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
-import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-models/office.types';
+import { completeOffice } from '@/features/office/view-models/office.build';
+import type {
+  OfficeAnswer,
+  OfficeSectionId,
+  OfficeViewModel,
+} from '@/features/office/view-models/office.types';
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
@@ -60,6 +65,7 @@ import { HeroTarget } from '@/ui/transition';
 export { presentSignUpSubject } from '@/features/office/components/present-office';
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
+type AnsweredOffice = Extract<OfficeAnswer, { status: 'ready' }>;
 
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
@@ -178,6 +184,26 @@ function PageScroll({
   );
 }
 
+/** The page of an answer, whose data is built here, or of data that is whole already, as a fixture's is. */
+export function OfficePage({
+  vm,
+  ...page
+}: Omit<OfficePageProps, 'vm'> & { vm: ReadyOffice | AnsweredOffice }): JSX.Element {
+  const whole =
+    'input' in vm.data ? { ...vm, data: completeOffice(vm.data) } : { ...vm, data: vm.data };
+  return <WholeOffice vm={whole} {...page} />;
+}
+
+type OfficePageProps = {
+  vm: ReadyOffice;
+  /** The key the page shares with the cards that open it; null on no route of an office. */
+  heroKey: string | null;
+  /** The section the page opens at; null for its top. */
+  section: OfficeSectionAddress | null;
+  /** The way back of the bar on the hero. */
+  onBack: () => void;
+};
+
 /**
  * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
  * under it, or on a card beside it when the window is wide, for a visitor as for anyone. A block
@@ -186,20 +212,7 @@ function PageScroll({
  * target stands still round the block, so the frame it reports is the hero's resting one while the
  * block enters inside it.
  */
-export function OfficePage({
-  vm,
-  heroKey,
-  section,
-  onBack,
-}: {
-  vm: ReadyOffice;
-  /** The key the page shares with the cards that open it; null on no route of an office. */
-  heroKey: string | null;
-  /** The section the page opens at; null for its top. */
-  section: OfficeSectionAddress | null;
-  /** The way back of the bar on the hero. */
-  onBack: () => void;
-}): JSX.Element {
+function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
   // The days of proof are the office's own, so "today" ends when the office's day does (D-1140). With
