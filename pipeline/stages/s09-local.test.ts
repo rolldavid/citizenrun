@@ -8303,4 +8303,115 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
   });
+
+  it('keeps all 5 names from a town own page when va-election-winners holds only a partial subset', () => {
+    const officeKey = 'va-town-council-5';
+    const ownPageUrl = 'https://www.exampletown.va.gov/council';
+    const winnersUrl = 'https://enr.elections.virginia.gov/cdn/results/winners-2026.csv';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: kind === 'body_page' ? ownPageUrl : winnersUrl,
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+      carried: false,
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        // Town's own 5-member council page (read slightly earlier)
+        makeHolding('body_page', 'Alice', 'Adams', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Bob', 'Baker', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Carol', 'Clark', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'David', 'Davis', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Eve', 'Evans', '2026-12-20T12:00:00.000Z'),
+        // Partial va-election-winners subset (4 names, newer read, 3 matching + 1 older/different)
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+        makeHolding(
+          'directory',
+          'Carol',
+          'Clark',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding(
+          'directory',
+          'Frank',
+          'Foster',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    // All 5 names from the town's own page stay intact (never dropped to 4) and Frank Foster is held back.
+    expect(seatedNames).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+      'David Davis',
+      'Eve Evans',
+    ]);
+    // Matching names are corroborated to high confidence.
+    const highCount = merged.officeholders.filter(
+      (h) => h.field_meta['person']?.confidence === 'high',
+    ).length;
+    expect(highCount).toBe(3);
+
+    // When the office has no own page or prior holders, va-election-winners fills the empty seats.
+    const emptyOfficeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    expect(emptyOfficeMerged.officeholders).toHaveLength(2);
+  });
 });

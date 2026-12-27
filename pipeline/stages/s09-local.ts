@@ -5090,8 +5090,19 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const row of input.officeholders) {
     if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
   }
+  /**
+   * Directories whose rows are partial election-winner or fallback lists that name only a subset
+   * of seats (or may lag current-year rosters): they corroborate matching sitting holders and
+   * fill otherwise empty seats, but always yield when a full current roster or certified winner
+   * fills the board and never evict sitting members through whole-board list competition.
+   */
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set(['va-election-winners']);
+  const isFallbackHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
-    if (!row.carried) {
+    if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
     }
@@ -5125,7 +5136,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isFallbackHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5136,11 +5147,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current full-list holdings before carried ones, then fallback/partial directories
+  // last so a town's own roster or full directory always takes precedence while matching names
+  // still corroborate and empty seats can still be filled.
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5213,14 +5226,44 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isFallbackHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
+    }
+    if (isFallbackHolding(holding)) {
+      const officeSeats = input.seats.get(holding.officeKey) ?? 1;
+      const isPlaceholder =
+        input.placeholderBodies?.has(holding.officeKey) === true && officeSeats === 1;
+      const seat = normSeat(holding.seatLabel);
+      const labeledVacancies = labeledVacanciesByOffice.get(holding.officeKey);
+      const unlabeledVacancies = unlabeledVacanciesByOffice.get(holding.officeKey) ?? 0;
+      if (isPlaceholder) {
+        if (occupied.has(holding.officeKey)) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
+      } else {
+        const maxNamedSeats = Math.max(
+          0,
+          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+        );
+        if (
+          currentOn(holding.officeKey).length >= maxNamedSeats ||
+          (seat !== null &&
+            (labeledVacancies?.has(seat) === true ||
+              nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true))
+        ) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
+      }
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
     if (!people.has(personKey)) {
@@ -5280,11 +5323,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isFallbackHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
