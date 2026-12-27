@@ -935,6 +935,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://council.nola.gov/councilmembers/',
     'https://countyofelkpa.gov/wp-content/uploads/2026_PPrecinct.pdf',
     'https://countyofficials.org/m/directory',
+    'https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf',
     'https://courts.mt.gov/CourtLocator/',
     'https://courts.mt.gov/Courts/Supreme/About/bios/',
     'https://csims.kda.ks.gov/CRReports/KansasConservationDistrictDirectoryforUpload',

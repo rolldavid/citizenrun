@@ -62354,18 +62354,56 @@
   publisher: 'Pennsylvania Commission on Crime and Delinquency'
   url: https://www.pccdcis.pa.gov/Public/ConstableFinder.aspx
   terms_url: null
-  terms_read_on: 2026-12-24
-  basis: 'Public statewide directory of certified Pennsylvania constables published by PCCD under 44 Pa.C.S. § 7142. Streams strictly in memory (transientStream), filters out deputy constables and inactive records, strips all contact fields, and enforces municipality/ward seat guards.'
+  terms_read_on: 2026-12-26
+  basis: 'Public statewide directory of certified Pennsylvania constables published by PCCD under 44 Pa.C.S. § 7142. Streams strictly in memory (transientStream), drops deputy constables and inactive records, strips all private contact fields to retain only name, county, optional municipality/ward, and certificate end date, and joins against 2021/2023 county election winners after stripping leading party prefixes.'
   licence_spdx: null
   attribution: 'Pennsylvania Commission on Crime and Delinquency'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: PA
   hosts: [www.pccdcis.pa.gov]
   fetch_class: adapter
-  notes: 'Streams PCCD Constable Finder search form and statewide results table in memory (transientStream), keeping only active elected certified constables and excluding Philadelphia and all deputy constable records.'
+  notes: 'Streams PCCD Constable Finder search form and statewide results table in memory (transientStream), dropping Philadelphia, all deputy constable records, and all private contact details; county-only records without a county election result never become holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-erie-court-constables
+  kind: crawl_host
+  name: 'Erie County Court of Common Pleas Certified Constables List'
+  publisher: 'Court of Common Pleas of Erie County, Pennsylvania'
+  url: https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official certified constables list published by the Court of Common Pleas of Erie County, Pennsylvania. Streams strictly in memory (transientStream), drops every deputy or vacant line, strips all private contact details, and retains only municipality/ward, constable name, and expiration date.'
+  licence_spdx: null
+  attribution: 'Court of Common Pleas of Erie County, Pennsylvania'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: PA
+  hosts: [courts.eriecountypa.gov]
+  fetch_class: adapter
+  notes: 'Replaces the blocked Erie county council URL with the Erie court list PDF, streaming strictly in memory and enforcing borough/township type words.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-county-constable-results-2021
+  kind: crawl_host
+  name: 'Pennsylvania County 2021/2023 Municipal Election Results (Constables and Township Auditors)'
+  publisher: 'Pennsylvania County Boards of Elections'
+  url: https://www.adamscountypa.gov/getmedia/bf5f7072-c4b5-451e-ba8f-23055601eb1e/2021ElectionSummary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public 2021 and 2023 county municipal election summary reports published by Pennsylvania county boards of elections. Extracts constable contests for municipality/ward/size tables and PCCD joining after stripping leading party prefixes, plus six-year township auditors only where the state local officials directory lists fewer than three.'
+  licence_spdx: null
+  attribution: 'Pennsylvania County Boards of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: PA
+  fetch_class: adapter
+  notes: 'URL pattern: per county 2021/2023 official election summary PDF, LiveVoterTurnout XML, WPRDC CSV, or HTML report across 45+ Pennsylvania counties. Unified reader for municipal constable contests (town, ward, seat count, and ballot winners) and supplemental six-year township auditors; marks election-night county reports as unofficial and keeps unconfirmed 2021 constable winners as last elected rather than sitting.'
+  cadence: monthly
+  schedule:
+    { none: 'Read by the Pennsylvania 2021 county constable and township auditor results adapter.' }
 
 - id: sc-spd-directory
   kind: crawl_host
