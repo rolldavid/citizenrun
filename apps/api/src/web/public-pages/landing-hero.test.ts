@@ -1,4 +1,5 @@
-import { signInPath } from '@citizenrun/shared';
+import { buildLandingCardModel, landingCardSteps } from '@citizenrun/cards';
+import { LANDING_HERO_CSS, signInPath, size } from '@citizenrun/shared';
 import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { officeDetailFixture } from './__fixtures__/details.ts';
@@ -13,6 +14,7 @@ const CTX: PageContext = {
   origin: 'https://app.example.test',
   appStoreId: null,
 };
+const NOW = new Date('2026-11-15T12:00:00.000Z');
 const OFFICE: OfficeSummary = {
   ...officeDetailFixture,
   title: 'County <Treasurer>',
@@ -31,6 +33,24 @@ describe('landingHero', () => {
     expect(html).toContain('County &lt;Treasurer&gt;');
     expect(html).toContain('aria-label="Fixture &amp; App"');
     expect(html).not.toMatch(/<img|<script|style=/);
+  });
+
+  it('keeps the place of the card at the height the app draws it, for a short title and a long one', () => {
+    const stepsOf = (title: string): number => {
+      const model = buildLandingCardModel({ ...OFFICE, title }, CTX.t, { locale: 'en', now: NOW });
+      const steps = landingCardSteps(model);
+      expect(landingHero({ ...OFFICE, title }, '/sign-in', CTX, NOW)).toContain(
+        `<div class="os-landing__card os-landing__card--${String(steps)}"></div>`,
+      );
+      return steps;
+    };
+    expect(stepsOf('Sheriff')).toBe(size.landing.card.closeMost);
+    expect(stepsOf('Commissioner of the General Land Office and Public Records')).toBeLessThan(
+      size.landing.card.closeMost,
+    );
+    for (let step = 1; step <= size.landing.card.closeMost; step += 1) {
+      expect(LANDING_HERO_CSS).toContain(`.os-landing__card--${String(step)}{--closed:`);
+    }
   });
 
   it('offers the ways in as links that work before the app starts', () => {

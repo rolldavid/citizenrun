@@ -1,4 +1,10 @@
-import { CANVAS, CardCanvas, illustrationFor } from '@citizenrun/cards';
+import {
+  CANVAS,
+  LandingCardCanvas,
+  illustrationFor,
+  landingCanvasHeight,
+  landingCardSteps,
+} from '@citizenrun/cards';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -15,7 +21,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { TILE_RATIO, Unread, useCanvasColors, useLandingText } from './landing-parts';
+import { Unread, useCanvasColors, useLandingText } from './landing-parts';
 import { presentLandingCard } from './landing-present';
 
 const CARD: ViewStyle = { borderRadius: radius.card };
@@ -40,6 +46,8 @@ function headerOf(width: number): ViewStyle {
 }
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const BARS: ViewStyle = { flex: 1, gap: space.x2 };
+/** A canvas without its empty room is lower than the shape that waits for it. */
+const CROP: ViewStyle = { overflow: 'hidden' };
 const OVER: ViewStyle = { position: 'absolute', top: 0, left: 0 };
 
 /**
@@ -52,8 +60,11 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
   const colors = useCanvasColors();
   const fontsReady = useFontsReady();
   const { office, href, actions } = entry;
-  const { page, line, place } = useMemo(() => presentLandingCard(office, t, ctx), [office, t, ctx]);
-  const box: ViewStyle = { width, height: width / TILE_RATIO };
+  const { model, alt, line, place } = useMemo(
+    () => presentLandingCard(office, t, ctx),
+    [office, t, ctx],
+  );
+  const box: ViewStyle = { width, height: landingCanvasHeight(width, landingCardSteps(model)) };
   return (
     <View
       role="group"
@@ -77,16 +88,18 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
       <View>
         <Unread>
           {fontsReady ? (
-            <CardCanvas page={page} colors={colors} width={width} />
+            <LandingCardCanvas model={model} colors={colors} width={width} />
           ) : (
-            <Skeleton shape="canvas" />
+            <View style={[box, CROP]}>
+              <Skeleton shape="canvas" />
+            </View>
           )}
         </Unread>
         <View style={OVER}>
           <Pressable
             role="link"
             href={href}
-            label={page.alt}
+            label={alt}
             feedback="none"
             radius={radius.none}
             testID="landing.card-box"
@@ -129,7 +142,7 @@ export function LandingCardSkeleton({ width }: { width: number }): JSX.Element {
           <Skeleton shape="block" width={width / 3} height={SKELETON_TEXT_BAR} />
         </View>
       </View>
-      <View style={{ width, height: width / TILE_RATIO }}>
+      <View style={[{ width, height: landingCanvasHeight(width, landingCardSteps(null)) }, CROP]}>
         <Skeleton shape="canvas" />
       </View>
       <View style={[HEADER, { minHeight: size.actionRow }]}>
