@@ -372,7 +372,7 @@ describe('SuggestedFollows', () => {
       );
       expect(tile?.querySelector('svg'), theme).not.toBeNull();
       expect(row.getAttribute('aria-label'), theme).toBe(
-        'County Treasurer, Wren County. Like offices you follow or bookmark',
+        'County Treasurer, Wren County. Similar to your offices',
       );
       // A person's row beside it is led by a disc of the same size.
       expect(size.avatar.sm).toBe(size.officeTile.md);
@@ -466,7 +466,7 @@ describe('SuggestedFollows', () => {
     const root = draw(props);
     expect(within(root).getByText('@test_ann')).toBeDefined();
     expect(screen.getByTestId(`${props.testID}-row-fixture-ann`).getAttribute('aria-label')).toBe(
-      "@test_ann. Says they're running for an office near you",
+      "@test_ann. Says they're running near you",
     );
     expect(screen.getByTestId(`${props.testID}-fixture-ann`).getAttribute('aria-label')).toBe(
       'Follow @test_ann',

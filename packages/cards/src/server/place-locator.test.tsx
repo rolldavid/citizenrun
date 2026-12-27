@@ -18,7 +18,7 @@ const COLORS = {
   edge: 'edge',
 } as const;
 const FILLS = /(?:fill|stroke)="(?:state|place|line|pin|edge|url[^"]*)"/gu;
-const frame = { state: 'CO', width: 1000, height: 755, islands: false };
+const frame = { state: 'CO', width: 1000, height: 755, islands: null };
 const WHOLE: LocatedPlace = { ...frame, kind: 'whole' };
 const AREA: LocatedPlace = {
   ...frame,
@@ -87,14 +87,27 @@ describe('the picture of a place in its state', () => {
     expect(markup({ ...frame, kind: 'state' }).match(FILLS)).toEqual(['fill="state"']);
   });
 
-  it('draws a line round small islands, as wide in every state, and none round a whole state', () => {
+  it('draws a line round small islands, and a wider one in the gradient of a whole state', () => {
     art.provideStatePaths(STATE_PATHS);
-    const islands = markup({ ...AREA, islands: true });
+    const islands = markup({ ...AREA, islands: 'small' });
     expect(islands.match(FILLS)).toEqual(['fill="state"', 'stroke="line"', 'fill="place"']);
     // A hundredth of the box, and the state is that much smaller, so that the line is whole in it.
     expect(islands).toContain('stroke-width="12.1"');
     expect(islands).toContain('scale(0.0988)');
-    expect(markup({ ...WHOLE, islands: true })).not.toContain('stroke="line"');
+    const whole = markup({ ...WHOLE, islands: 'small' }).match(FILLS) ?? [];
+    expect(whole).toHaveLength(2);
+    expect(whole[1]).toBe(whole[0]?.replace('fill', 'stroke'));
+    expect(markup(WHOLE)).not.toContain('stroke');
+    // Twice as wide round the tiniest, whether the state is the place or stands with none.
+    for (const kind of ['whole', 'state'] as const) {
+      const widthOf = (size: 'small' | 'tiny'): number => {
+        const drawn = markup({ ...frame, kind, islands: size });
+        const scale = Number(/scale\(([\d.]+)\)/u.exec(drawn)?.[1]);
+        return Number(/stroke-width="([\d.]+)"/u.exec(drawn)?.[1]) * scale;
+      };
+      expect(widthOf('small'), kind).toBeCloseTo(2, 1);
+      expect(widthOf('tiny'), kind).toBeCloseTo(4, 1);
+    }
   });
 
   it('is hidden from a screen reader', () => {
@@ -126,7 +139,7 @@ describe('the picture of a place in its state', () => {
           state: 'CO',
           width,
           height,
-          islands: false,
+          islands: null,
           kind: 'point',
           x: dx * width,
           y: dy * height,

@@ -12,8 +12,8 @@ export type LocatedPlace = {
   state: string;
   width: number;
   height: number;
-  /** The state is a chain of small islands, which are lost on a pale ground without a line round them. */
-  islands: boolean;
+  /** How small the islands of a state of islands are drawn: they are lost without a line round them. */
+  islands: 'small' | 'tiny' | null;
 } & (
   | /** The whole state. */
     { kind: 'whole' }
@@ -29,12 +29,16 @@ export type LocatedPlace = {
 const BOX = 1000;
 /**
  * A district that covers this share of its state is the state: islands and bends are lost in both.
- * One of several has a number in its name, and the last of two may cover nearly all of a state, as
- * the second of Hawaii does, so it is the state only when it lacks nothing.
+ * One of several may cover nearly all of a state, as the second of Hawaii does, so it is the state
+ * only when it lacks nothing.
  */
 const WHOLE_SHARE = { alone: 0.95, numbered: 0.99 } as const;
-/** The land of a state of small islands is under this share of the box they lie in. */
-const ISLANDS_SHARE = 0.15;
+/** The name of a district that is one of several: its number, in figures or spelled out. */
+const NUMBERED =
+  /\d|\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+teenth|[a-z]+tieth|one|two|three|four|five|six|seven|eight|nine|ten)\b/iu;
+const AT_LARGE = /\bat[\s-]large\b/iu;
+/** The land of a state of small islands, and of tiny ones, is under this share of the box they lie in. */
+const ISLANDS_SHARE = { small: 0.15, tiny: 0.06 } as const;
 /**
  * A district is marked, not drawn, when a square as large as its largest piece has a side under this
  * share of the state's longer side: in the smallest picture, 64 points, it would be a speck.
@@ -96,7 +100,9 @@ function frameOf(
 ): Pick<LocatedPlace, 'state' | 'width' | 'height' | 'islands'> {
   const [west, south, east, north] = bbox;
   const box = ((east - west) * (north - south)) / SQUARE_KM;
-  return { state, ...outlineViewBox(bbox), islands: area < box * ISLANDS_SHARE };
+  const land = area / box;
+  const islands = land < ISLANDS_SHARE.tiny ? 'tiny' : land < ISLANDS_SHARE.small ? 'small' : null;
+  return { state, ...outlineViewBox(bbox), islands };
 }
 
 const longerSide = ([minX, minY, maxX, maxY]: Outline['bbox']): number =>
@@ -104,6 +110,11 @@ const longerSide = ([minX, minY, maxX, maxY]: Outline['bbox']): number =>
 
 const pathOf = (rings: readonly Ring[]): string =>
   rings.map((ring) => `M${ring.map(([x, y]) => `${String(x)} ${String(y)}`).join('L')}Z`).join('');
+
+/** Whether a seat is one of several of its state: not a seat of the U.S. Senate, nor one at large. */
+function isNumbered(name: string, officeTypeId: string | undefined): boolean {
+  return officeTypeId !== 'us-senate' && !AT_LARGE.test(name) && NUMBERED.test(name);
+}
 
 /** A state on its own, for a district whose place in it is not known; null for a code that is none. */
 export function stateAlone(state: string): LocatedPlace | null {
@@ -121,8 +132,11 @@ export function locatePlace({
   state,
   district,
   outline,
+  officeTypeId,
 }: {
   state: string;
+  /** The kind of seat, where it is known. */
+  officeTypeId?: string;
   outline: OutlineInput | null;
   district: Pick<OfficeSummary['district'], 'name' | 'geometryQuality'>;
 }): LocatedPlace | null {
@@ -152,7 +166,8 @@ export function locatePlace({
   const area = (Math.abs(kept.reduce((sum, { twice }) => sum + twice, 0)) / 2) * metres * metres;
   const frame = frameOf(state, home);
   const share = area / SQUARE_KM / home.area;
-  if (share >= (/\d/u.test(district.name) ? WHOLE_SHARE.numbered : WHOLE_SHARE.alone)) {
+  const numbered = isNumbered(district.name, officeTypeId);
+  if (share >= (numbered ? WHOLE_SHARE.numbered : WHOLE_SHARE.alone)) {
     return { ...frame, kind: 'whole' };
   }
   return Math.sqrt(Math.abs(largest.twice) / 2) * scale < BOX * SMALL_SHARE

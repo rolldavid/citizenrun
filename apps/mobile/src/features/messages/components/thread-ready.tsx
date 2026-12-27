@@ -8,6 +8,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { useSharedWords } from '@/features/share';
 import { SafetyOverlays } from '@/features/safety';
 import { useNow } from '@/lib/now';
+import { hasFinePointer } from '@/lib/pointer';
 import { sharedOf } from '@/lib/shared-of';
 import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
@@ -239,9 +240,13 @@ export function ReadyThread({
     </View>
   ) : null;
 
+  // Beside the list a conversation opens ready to type in where there is a desktop's keyboard. On a
+  // touch screen the field waits for a press: the focus would bring up a keyboard over the messages.
+  const fieldTakesFocus = inPane && hasFinePointer() && composer.mode === 'open';
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
+      fieldTakesFocus,
       onBack,
       onOpenMenu: () => {
         setMenuOpen(true);
@@ -250,11 +255,13 @@ export function ReadyThread({
     }),
     // The conversation's menu stands by the bar's button.
     actionRef: menuAnchor,
+    besidePane: inPane,
   };
   const foot = (
     <ThreadComposer
       composer={composer}
       stale={vm.stale}
+      readyFor={fieldTakesFocus ? otherName : null}
       onSent={() => {
         setSent((count) => count + 1);
       }}

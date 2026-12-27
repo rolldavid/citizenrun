@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { size } from '@/ui/tokens';
 
 import { mediaGridLayout } from './media-grid';
+import { atWindowEdges } from './media-grid-layout';
 
 // The rule is pure. The parts the grid draws with load modules only a page or a phone can, and
 // this project has neither; the rule needs none of them.
@@ -46,5 +47,16 @@ describe('mediaGridLayout', () => {
     });
     // 179 is the boundary, inclusive.
     expect(size.canvasMinCell).toBe(179);
+  });
+});
+
+describe('atWindowEdges', () => {
+  it('is a grid across the whole window of a phone, and no other', () => {
+    const phone = { breakpoint: 'compact', mainWidth: 360 } as const;
+    expect(atWindowEdges(phone, 360)).toBe(true);
+    // Between the gutters.
+    expect(atWindowEdges(phone, 328)).toBe(false);
+    // Beside a rail there is a page round it.
+    expect(atWindowEdges({ breakpoint: 'medium', mainWidth: 740 }, 740)).toBe(false);
   });
 });

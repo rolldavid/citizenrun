@@ -13,7 +13,7 @@ export type ZoomButtonsProps = {
   onZoom: (step: 1 | -1) => void;
 };
 
-const COLUMN: ViewStyle = { alignItems: 'flex-end', gap: space.x1 + space.pip };
+const COLUMN: ViewStyle = { alignItems: 'flex-end', gap: space.x2 };
 
 export function ZoomButtons({ disabled, onZoom }: ZoomButtonsProps): JSX.Element {
   const { t } = useTranslation(['explore']);

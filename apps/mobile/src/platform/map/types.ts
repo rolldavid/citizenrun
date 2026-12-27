@@ -107,7 +107,8 @@ export type MapSurfaceProps = {
   /** False when the caller draws the credit outside the map. */
   attributionButton: boolean;
   /** Web only; never called on phones. Called when the map canvas gains or loses focus. `keyboard` is true when
-   *  the focus came from the keyboard: canvas.matches(':focus-visible') at the focus event. */
+   *  the focus came from the keyboard: the canvas is `:focus-visible` at the focus event, and the root element's
+   *  `data-focus` does not say that a pointer moved the focus last. */
   onFocusChange?: (focus: { focused: boolean; keyboard: boolean }) => void;
   /** Web: CSS for the library's controls, injected once per page, and the CSS custom properties set on the map's
    *  container (`MAP_WEB_CSS` and `mapWebCssVariables(...)`). null adds nothing.
@@ -125,8 +126,12 @@ export type MapSurfaceProps = {
   /** 'composited' when the map sits inside an animated container (a sheet, a tab transition): Android draws through
    *  a texture view (D-203: `androidView="texture"`); iOS and the web ignore it. */
   renderMode: 'default' | 'composited';
+  /** One press, once: the second of a double press is none. After a press that hit something a double press
+   *  does not zoom on the web, so it cannot cut the caller's own move short; on phones a double tap zooms
+   *  and is no press at all. */
   onPress?: (hit: MapHit) => void;
-  /** Web only (hoverSupported); never called on phones. null when the pointer leaves every interactive feature. */
+  /** Web only (hoverSupported); never called on phones. null when the pointer leaves every interactive feature,
+   *  and when the camera starts to move: what was under the pointer is not any more. */
   onHover?: (hit: MapHit | null) => void;
   /**
    * A gesture or an animated move begins, once for each. Not said of a change that is over at once, as a
@@ -164,6 +169,11 @@ export interface MapHandle {
     layerIds: readonly string[],
     radius?: number,
   ): Promise<readonly MapFeature[] | null>;
+  /**
+   * The parts of the view the base map has no ground for, because its tiles failed: each as the bounds
+   * of one tile. Read it at `onSettled`. Always empty on phones, which report no failure.
+   */
+  bareGround(): readonly LngLatBounds[];
   // PM-map: camera moves
   /** durationMs 0 jumps (reduced motion, D-201). */
   flyTo(

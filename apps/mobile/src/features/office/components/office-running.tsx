@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { TrackRecordBlock } from '@/features/track-record';
 import { trackRecordOf } from '@/lib/view-models/listed-money';
 import { Button } from '@/ui/components/button';
+import { GroupCard } from '@/ui/components/group-card';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -23,7 +24,6 @@ import { PersonRowMenu } from './person-row-menu';
 import { candidatePartyOf, presentRunning } from './present-office';
 import { RunnerMenu } from './runner-menu';
 
-const NONE: ViewStyle = { paddingVertical: space.x3 };
 const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 // The people who say they are running stand apart from the people who filed.
 const DECLARED: ViewStyle = { marginTop: space.x4 };
@@ -99,8 +99,9 @@ export function OfficeRunning({
     <View>
       <SectionHeader
         label={t('office:section.running')}
-        // The count takes in the people who say they are running: none is drawn before they are known.
-        {...(userContentPending
+        // The count takes in the people who say they are running: none is drawn before they are
+        // known, nor where the words under it say that there is nobody.
+        {...(userContentPending || data.candidates.total + data.declaredRunners.total === 0
           ? {}
           : {
               trailing: (
@@ -159,9 +160,9 @@ export function OfficeRunning({
         </View>
       )}
       {running.none === null ? null : (
-        <View style={NONE}>
+        <GroupCard>
           <Text role="body">{running.none}</Text>
-        </View>
+        </GroupCard>
       )}
       {running.showAll === null ? null : (
         <View style={SHOW_ALL}>

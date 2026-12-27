@@ -31,6 +31,8 @@ export type GradientSurfaceProps = {
   radius: 'hero' | 'heroBlock' | 'card';
   /** Default true: the gradient drifts and the glows float (MO-drift). */
   drift?: boolean;
+  /** Default false. True: it takes the height its column has to spare. */
+  grows?: boolean;
   testID?: string;
   children: ReactNode;
 };
@@ -47,6 +49,7 @@ const ON_SCREEN_CHECK_MS = 500;
 const BLOCK_GLOW_WIDEST = size.authPanel;
 
 const SURFACE: ViewStyle = { overflow: 'hidden' };
+const GROWS: ViewStyle = { flexGrow: 1 };
 
 const DRAWING: ViewStyle = {
   position: 'absolute',
@@ -185,6 +188,7 @@ export function GradientSurface({
   glows,
   radius: corners,
   drift = true,
+  grows = false,
   testID,
   children,
 }: GradientSurfaceProps): JSX.Element {
@@ -237,7 +241,7 @@ export function GradientSurface({
       ref={root}
       testID={testID}
       onLayout={onLayout}
-      style={[SURFACE, CORNERS[corners], ground]}
+      style={[SURFACE, CORNERS[corners], ground, grows ? GROWS : null]}
       {...ambientTouch}
     >
       <View

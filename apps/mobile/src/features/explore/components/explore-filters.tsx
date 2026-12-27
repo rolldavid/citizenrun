@@ -13,14 +13,16 @@ import { KeyGroup } from '@/ui/components/key-group';
 import type { KeyGroupKey } from '@/ui/components/key-group';
 import { LevelMark } from '@/ui/components/level-mark';
 import { Pressable } from '@/ui/components/pressable';
+import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Switch } from '@/ui/components/switch';
 import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTight } from '@/ui/shells/use-tight';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, size, space, textScale } from '@/ui/tokens';
 
 import { levelWord } from '../map/level-words';
 import {
@@ -234,6 +236,28 @@ function ChoiceChips({
   );
 }
 
+/**
+ * One choice of a few short steps, as one track in equal cells: what belongs together stands together,
+ * on one line. Where the text is too large for a line of cells the steps are chips, which wrap.
+ */
+function StepChoice(props: Parameters<typeof ChoiceChips>[0]): JSX.Element {
+  const { label, choices, selectedId, onSelect, testID } = props;
+  const tight = useTight();
+  const large = useTheme().textScale >= textScale.tightFrom;
+  if (tight || large || selectedId === null) return <ChoiceChips {...props} />;
+  return (
+    <SegmentedControl
+      label={label}
+      value={selectedId}
+      options={choices.map((choice) => ({ value: choice.id, label: choice.label }))}
+      onChange={onSelect}
+      ground="surface"
+      fill={true}
+      testID={testID}
+    />
+  );
+}
+
 /** Says that a filter on a fact leaves out the offices whose value nobody knows. */
 function UnknownNote(): JSX.Element {
   const { t } = useExploreT();
@@ -349,7 +373,7 @@ function sectionsOf(
           id: 'where',
           label: labels.where,
           content: (
-            <ChoiceChips
+            <StepChoice
               label={labels.where}
               choices={SCOPES.map((scope) => ({ id: scope, label: scopeLabel(scope, t) }))}
               selectedId={filters.scope ?? 'mine'}
@@ -407,7 +431,7 @@ function sectionsOf(
       label: labels.minPay,
       content: (
         <View>
-          <ChoiceChips
+          <StepChoice
             label={labels.minPay}
             choices={PAY_STEPS.map(({ id, value }) => ({
               id,
@@ -442,7 +466,7 @@ function sectionsOf(
       id: 'deadline',
       label: labels.deadline,
       content: (
-        <ChoiceChips
+        <StepChoice
           label={labels.deadline}
           choices={DEADLINE_STEPS.map(({ id, value }) => ({
             id,
@@ -464,7 +488,7 @@ function sectionsOf(
       label: labels.voteWithin,
       content: (
         <View>
-          <ChoiceChips
+          <StepChoice
             label={labels.voteWithin}
             choices={VOTE_STEPS.map(({ id, value }) => ({
               id,
@@ -494,7 +518,7 @@ function sectionsOf(
       label: labels.openSeat,
       content: (
         <View>
-          <ChoiceChips
+          <StepChoice
             label={labels.openSeat}
             choices={OPEN_STEPS.map(({ id, value }) => ({
               id,
@@ -530,9 +554,9 @@ function sectionsOf(
 
 /**
  * Filters: the button, with the number of filters in force, and what it opens. On a phone that is a
- * sheet, which edits a copy of the filters that the foot's button applies. On a wider screen it is a
- * popover under the button: each change applies at once to the grid and the map beside it, and the
- * foot's button closes it. The foot counts the offices the choices leave.
+ * sheet, which edits a copy of the filters and applies it as it closes, whichever way it is closed. On a
+ * wider screen it is a popover under the button: each change applies at once to the grid and the map
+ * beside it, and the foot's button closes it. The foot counts the offices the choices leave.
  */
 export function ExploreFilters({
   data,
@@ -548,13 +572,18 @@ export function ExploreFilters({
   // The buttons come with the map's code, which can still be on its way or fail to arrive.
   const levelOnMap = useExploreMapParts(onMap) !== null && onMap;
   const compact = useKeptForm(filtersOpen);
-  /** What the sheet's controls show until the foot's button applies it. */
+  /** What the sheet's controls show until it closes. */
   const [pending, setPending] = useState<Filters>(filters);
+  /** The sheet holds a choice that is not in force yet. */
+  const [unapplied, setUnapplied] = useState(false);
   const [seenOpen, setSeenOpen] = useState(filtersOpen);
   if (seenOpen !== filtersOpen) {
     setSeenOpen(filtersOpen);
     // Each time the sheet opens it starts from the filters in force.
-    if (filtersOpen) setPending(filters);
+    if (filtersOpen) {
+      setPending(filters);
+      setUnapplied(false);
+    }
   }
   const shown = compact ? pending : filters;
 
@@ -565,7 +594,13 @@ export function ExploreFilters({
       return;
     }
     setPending(settled);
+    setUnapplied(true);
     data.onPendingFiltersChange(settled);
+  };
+  /** Every way out keeps what was chosen, as on a wider screen, where each choice is in force at once. */
+  const close = (): void => {
+    if (compact && unapplied) data.onApplyFilters(pending);
+    data.onCloseFilters();
   };
 
   return (
@@ -582,19 +617,16 @@ export function ExploreFilters({
       />
       <FilterSheet
         open={filtersOpen}
-        onClose={data.onCloseFilters}
+        onClose={close}
         anchor={anchor}
         title={t('explore:filters.title')}
         sections={sectionsOf(data, levelOnMap, shown, change, t, locale)}
         applyLabel={presentApplyLabel(data.pendingTotal, shown.show.office, t)}
-        onApply={() => {
-          // On a wider screen every choice is in force already.
-          if (compact) data.onApplyFilters(pending);
-          data.onCloseFilters();
-        }}
+        onApply={close}
         clearLabel={t('explore:filters.clear')}
         onClear={() => {
           setPending({ ...DEFAULT_EXPLORE_FILTERS, sort: filters.sort });
+          setUnapplied(false);
           data.onClearFilters();
         }}
         testID={EXPLORE_TEST_IDS.filter}

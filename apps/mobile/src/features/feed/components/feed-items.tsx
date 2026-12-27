@@ -2,7 +2,6 @@ import {
   CardCanvas,
   canvasColorsFrom,
   carouselHeaderLine,
-  carouselScopeLine,
   eligiblePhotoUrl,
   feedCardCanvases,
   illustrationFor,
@@ -41,6 +40,7 @@ import { useTheme } from '@/ui/theme';
 import { color, issue } from '@/ui/tokens';
 import type { HomeItem, HomeData } from '../view-models/home.types';
 import {
+  canvasCloses,
   currentOfficeEntry,
   presentItemReason,
   suggestionRows,
@@ -287,6 +287,7 @@ export function FeedItemView({
         onOpenEffort: () => {
           navigateTo(entry.href);
         },
+        canvasCloses: canvasCloses(page, entry.office, ctx.locale),
         testID: 'feed.item',
       },
     );
@@ -360,10 +361,6 @@ export function FeedItemView({
       titleAction={{
         label: titlePageActionLabel({ type: row.item.type, officeCount: row.offices.length }, t),
       }}
-      scopeLine={carouselScopeLine(
-        row.item.type === 'nationwide_story' ? 'nation' : row.item.scope,
-        t,
-      )}
       onPageChange={(index) => {
         onCarouselPage?.(index);
         row.onPageChange(index);

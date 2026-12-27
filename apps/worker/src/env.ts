@@ -12,7 +12,8 @@ export type WorkerOwnerInputVariable = {
     | 'APPLE_KEY_ID'
     | 'APPLE_PRIVATE_KEY'
     | 'EXPO_ACCESS_TOKEN'
-    | 'ANTHROPIC_API_KEY';
+    | 'ANTHROPIC_API_KEY'
+    | 'ANTHROPIC_API_KEY_2';
   ownerInput:
     | 'OI-resend'
     | 'OI-admin-emails'
@@ -83,6 +84,10 @@ export type WorkerEnv = Readonly<{
   EXPO_ACCESS_TOKEN: string | null;
   /** The key of the `screening` workspace (D-283), or null: no AI call is made. */
   ANTHROPIC_API_KEY: string | null;
+  /** The optional second key (D-1155), or null: the worker then works with the first alone. */
+  ANTHROPIC_API_KEY_2: string | null;
+  /** Which key is asked first; without a second key it changes nothing. */
+  AI_KEY_ORDER: readonly [1, 2] | readonly [2, 1];
   /** What loadEnv found for the owner inputs, for the start-up report. */
   ownerInputReport: Readonly<{
     missing: readonly WorkerOwnerInputVariable[];
@@ -110,6 +115,12 @@ export const WORKER_OWNER_INPUTS: readonly WorkerOwnerInputVariable[] = Object.f
   Object.freeze({ variable: 'EXPO_ACCESS_TOKEN', ownerInput: 'OI-expo-push' } as const),
   Object.freeze({ variable: 'ANTHROPIC_API_KEY', ownerInput: 'OI-anthropic-workspaces' } as const),
 ]);
+
+// The optional second key: reported when it is malformed, never when it is unset (D-1155).
+const SECOND_AI_KEY: WorkerOwnerInputVariable = Object.freeze({
+  variable: 'ANTHROPIC_API_KEY_2',
+  ownerInput: 'OI-anthropic-workspaces',
+} as const);
 
 // The owner inputs a deployed worker cannot start without (D-557); the Apple ones are optional.
 const REQUIRED_WHEN_DEPLOYED: ReadonlySet<string> = new Set([
@@ -218,6 +229,12 @@ const aiBudgetUsd = z
   .optional()
   .transform((value) => value ?? null);
 
+// Which key is asked first, written as in the pipeline's environment.
+const aiKeyOrder = z
+  .enum(['1,2', '2,1'])
+  .default('1,2')
+  .transform((value) => (value === '2,1' ? ([2, 1] as const) : ([1, 2] as const)));
+
 // 64 hex characters, stored lower-case.
 const appSecret = z
   .string()
@@ -289,6 +306,7 @@ const WorkerEnvSchema = z.object({
   FFMPEG_PATH: binaryPath(DEFAULT_FFMPEG_PATH),
   FFPROBE_PATH: binaryPath(DEFAULT_FFPROBE_PATH),
   AI_BUDGET_USD: aiBudgetUsd,
+  AI_KEY_ORDER: aiKeyOrder,
 });
 
 const AdminEmailSchema = z.email().max(MAX_ADMIN_EMAIL_LENGTH);
@@ -356,7 +374,9 @@ function isAnthropicApiKey(value: string): boolean {
 }
 
 function inReportOrder(variables: ReadonlySet<OwnerVariable>): readonly WorkerOwnerInputVariable[] {
-  return Object.freeze(WORKER_OWNER_INPUTS.filter((row) => variables.has(row.variable)));
+  return Object.freeze(
+    [...WORKER_OWNER_INPUTS, SECOND_AI_KEY].filter((row) => variables.has(row.variable)),
+  );
 }
 
 // Runs a parse step; an EnvError adds its names to `problems` and gives null.
@@ -383,6 +403,7 @@ type OwnerValues = {
   APPLE_PRIVATE_KEY: string | null;
   EXPO_ACCESS_TOKEN: string | null;
   ANTHROPIC_API_KEY: string | null;
+  ANTHROPIC_API_KEY_2: string | null;
   missing: readonly WorkerOwnerInputVariable[];
   invalid: readonly WorkerOwnerInputVariable[];
 };
@@ -417,6 +438,7 @@ function parseOwnerInputs(
     APPLE_PRIVATE_KEY: read('APPLE_PRIVATE_KEY', parseApplePrivateKey),
     EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN', matching(isExpoAccessToken)),
     ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY', matching(isAnthropicApiKey)),
+    ANTHROPIC_API_KEY_2: read('ANTHROPIC_API_KEY_2', matching(isAnthropicApiKey)),
   } satisfies Record<OwnerVariable, Parsed<unknown>>;
 
   const unset = new Set<OwnerVariable>();
@@ -425,6 +447,9 @@ function parseOwnerInputs(
     const kind = parsed[row.variable].kind;
     if (kind === 'unset') unset.add(row.variable);
     if (kind === 'invalid') invalid.add(row.variable);
+  }
+  if (parsed.ANTHROPIC_API_KEY_2.kind === 'invalid') {
+    invalid.add('ANTHROPIC_API_KEY_2');
   }
 
   const missingRequired = [...unset].filter((variable) => REQUIRED_WHEN_DEPLOYED.has(variable));
@@ -460,6 +485,7 @@ function parseOwnerInputs(
     APPLE_PRIVATE_KEY: valueOf(parsed.APPLE_PRIVATE_KEY),
     EXPO_ACCESS_TOKEN: valueOf(parsed.EXPO_ACCESS_TOKEN),
     ANTHROPIC_API_KEY: valueOf(parsed.ANTHROPIC_API_KEY),
+    ANTHROPIC_API_KEY_2: valueOf(parsed.ANTHROPIC_API_KEY_2),
     missing: inReportOrder(reportedMissing),
     invalid: isDeployed ? Object.freeze([]) : inReportOrder(invalid),
   };
@@ -535,6 +561,7 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
     APPLE_PRIVATE_KEY: owner.APPLE_PRIVATE_KEY,
     EXPO_ACCESS_TOKEN: owner.EXPO_ACCESS_TOKEN,
     ANTHROPIC_API_KEY: owner.ANTHROPIC_API_KEY,
+    ANTHROPIC_API_KEY_2: owner.ANTHROPIC_API_KEY_2,
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),
     captureMail: (appEnv === 'local' || appEnv === 'ci') && owner.RESEND_API_KEY === null,
     capturePush: (appEnv === 'local' || appEnv === 'ci') && owner.EXPO_ACCESS_TOKEN === null,

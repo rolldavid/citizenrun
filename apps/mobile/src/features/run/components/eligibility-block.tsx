@@ -10,7 +10,6 @@ import { RadioGroup } from '@/ui/components/radio-group';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { SourceLink } from '@/ui/components/source-link';
-import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { eligibilityRequirement, sourceDomain } from '@/ui/present';
 import { space } from '@/ui/tokens';
@@ -24,7 +23,6 @@ import { SourceUnknown } from './source-row';
 const ANSWERS = ['meets', 'check', 'notSure'] as const satisfies readonly EligibilityAnswer[];
 const DETENTS = ['content', 'full'] as const;
 
-const UNKNOWN: ViewStyle = { gap: space.x2, alignItems: 'flex-start' };
 const PART: ViewStyle = { marginTop: space.x3 };
 const ANSWER: ViewStyle = { marginTop: space.x4 };
 
@@ -51,10 +49,7 @@ export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
       <SectionHeader label={t('run:section.eligibility')} />
       <GroupCard>
         {checks === null ? (
-          <View style={UNKNOWN}>
-            <Text role="body">{t('run:eligibility.unknown')}</Text>
-            <Tag variant="unknown" />
-          </View>
+          <Text role="body">{t('run:eligibility.unknown')}</Text>
         ) : (
           checks.map((check, index) => (
             <EligibilityRow

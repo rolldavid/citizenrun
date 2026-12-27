@@ -338,7 +338,12 @@ describe('MapSheet', () => {
         // What stands under the box is added after the last row, so every row can be scrolled to.
         const hidden = TOPS[props.initialDetent ?? 'half'];
         expect(part(testID, 'foot').style.height, state).toBe(`${String(hidden)}px`);
-        expect(root.textContent, state).toContain(props.caution);
+        // Who to confirm with is said of offices: not while none has come, nor where there is none.
+        if (props.status !== 'ready') {
+          expect(root.textContent, state).not.toContain(props.caution);
+        } else {
+          expect(root.textContent, state).toContain(props.caution);
+        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -356,8 +361,14 @@ describe('MapSheet', () => {
         expect(panel.style.borderTopLeftRadius, state).toBe(`${String(radius.card)}px`);
         expect(panel.style.borderBottomLeftRadius, state).toBe(`${String(radius.card)}px`);
         expect(panel.style.boxShadow, state).not.toBe('');
-        expect(panel.style.flexGrow, state).toBe('1');
-        expect(panel.textContent, state).toContain(props.caution);
+        // As high as what it holds, and never higher than its column.
+        expect(panel.style.flexGrow, state).toBe('');
+        expect(panel.style.flexShrink, state).toBe('1');
+        if (props.status !== 'ready') {
+          expect(panel.textContent, state).not.toContain(props.caution);
+        } else {
+          expect(panel.textContent, state).toContain(props.caution);
+        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -856,8 +867,8 @@ describe('MapSheet', () => {
       expect(within(list).getByText(text), state).toBeTruthy();
       expect(rows(STATES[state].testID), state).toHaveLength(0);
       expect(within(list).queryAllByRole('progressbar'), state).toHaveLength(0);
-      // The caution line still closes the sheet.
-      expect(within(list).getByText(STATES[state].caution), state).toBeTruthy();
+      // With no office there is nothing to confirm.
+      expect(within(list).queryByText(STATES[state].caution), state).toBeNull();
     }
 
     // A ready place with no office says the same.
@@ -919,12 +930,12 @@ describe('MapSheet', () => {
     expect(screen.queryByTestId(`${testID}-grabber`)).toBeNull();
     expect(screen.queryByTestId(`${testID}-sheet`)).toBeNull();
     expect(screen.queryByTestId(`${testID}-close`)).not.toBeNull();
-    // The close button stands in the header, after the count.
+    // The close button stands in the header beside the name, and the count has the line under both.
     const header = part(testID, 'header');
     const close = part(testID, 'close');
     expect(header.contains(close)).toBe(true);
     const count = within(header).getByText('1 of 6 offices');
-    expect(count.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(count.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_PRECEDING).not.toBe(0);
     // A seam under the header, with no line.
     const line = header.nextElementSibling;
     if (!(line instanceof HTMLElement)) {
@@ -983,7 +994,7 @@ describe('MapSheet', () => {
     await open({ ...STATES.full, onCoveredHeightChange, onClose }, COMPACT, reducedMotion);
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX]]);
 
-    // The close button dismisses the selection: the sheet goes under its box, reports nothing covered, then closes.
+    // The close button says so at the press. The sheet stands until its place is gone, and slides then.
     cleanup();
     onCoveredHeightChange.mockClear();
     const closing = await open(
@@ -993,13 +1004,22 @@ describe('MapSheet', () => {
     );
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(part(STATES.half.testID, 'close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const onLeft = vi.fn<() => void>();
+    closing.rerender(
+      <MapSheet
+        {...STATES.half}
+        onCoveredHeightChange={onCoveredHeightChange}
+        onLeft={onLeft}
+        leaving
+      />,
+    );
+    // Nothing is covered from the press on.
+    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
     await land();
     expect(topOf(STATES.half.testID)).toBe(BOX);
-    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
+    expect(onLeft).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onCoveredHeightChange.mock.invocationCallOrder[1]).toBeLessThan(
-      onClose.mock.invocationCallOrder[0] ?? 0,
-    );
     // Nothing is covered any more, so unmounting says nothing.
     closing.unmount();
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);
@@ -1012,6 +1032,70 @@ describe('MapSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     panel.unmount();
     expect(onCoveredHeightChange).not.toHaveBeenCalled();
+  });
+
+  it('another place raises a sheet that is sliding away, and it has not left', async () => {
+    const { testID } = STATES.half;
+    const onLeft = vi.fn<() => void>();
+    const onCoveredHeightChange = vi.fn<(height: number) => void>();
+    const props = { ...STATES.half, onLeft, onCoveredHeightChange };
+    const drawn = await open(props);
+    drawn.rerender(<MapSheet {...props} leaving />);
+    run(ONE_FRAME_MS * 5);
+    const sliding = topOf(testID) ?? Number.NaN;
+    expect(sliding).toBeGreaterThan(TOPS.half);
+    expect(sliding).toBeLessThan(BOX);
+    // What slides away takes no press and is read to nobody.
+    expect(screen.getByTestId(testID).getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(screen.getByTestId(testID)).pointerEvents).toBe('none');
+
+    drawn.rerender(<MapSheet {...props} />);
+    await land();
+    expect(topOf(testID)).toBe(TOPS.half);
+    expect(onLeft).not.toHaveBeenCalled();
+    expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0], [BOX / 2]]);
+    expect(screen.getByTestId(testID).getAttribute('aria-hidden')).not.toBe('true');
+
+    // And it closes like the first time.
+    drawn.rerender(<MapSheet {...props} leaving />);
+    await land();
+    expect(topOf(testID)).toBe(BOX);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+  });
+
+  it('another place raises a sheet that was dragged away', async () => {
+    const { testID } = STATES.half;
+    const onLeft = vi.fn<() => void>();
+    const onDismiss = vi.fn<() => void>();
+    const props = { ...STATES.half, onLeft, onDismiss };
+    const drawn = await open(props);
+    activate(0, 8);
+    move(0, 40);
+    act(() => {
+      pan().config.onDeactivate?.({ ...at(0, 40, 2000), canceled: false });
+    });
+    await answer();
+    // Told at the release, while the sheet is still in sight.
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(topOf(testID)).toBeLessThan(BOX);
+    drawn.rerender(<MapSheet {...props} leaving />);
+    run(ONE_FRAME_MS * 3);
+    drawn.rerender(<MapSheet {...props} />);
+    await land();
+    expect(topOf(testID)).toBe(TOPS.half);
+    expect(onLeft).not.toHaveBeenCalled();
+  });
+
+  it('its half detent covers no more than the caller lets it', async () => {
+    const onCoveredHeightChange = vi.fn<(height: number) => void>();
+    const { testID } = STATES.half;
+    const drawn = await open({ ...STATES.half, onCoveredHeightChange, halfHeight: 220 });
+    expect(topOf(testID)).toBe(BOX - 220);
+    expect(onCoveredHeightChange.mock.calls).toEqual([[220]]);
+    // More than half of the box is never taken.
+    drawn.unmount();
+    await open({ ...STATES.half, halfHeight: BOX });
+    expect(topOf(testID)).toBe(TOPS.half);
   });
 
   it('the peek is never more than half of the box', async () => {
@@ -1113,12 +1197,12 @@ describe('MapSheet', () => {
     expect(topOf(testID)).toBe(TOPS.peek);
     expect(onClose).not.toHaveBeenCalled();
 
-    // Past it, it leaves: nothing covered, then closed.
+    // Past it, it leaves. What it covers is the caller's to say, whose place it is.
     activate(0, 8);
     move(0, PEEK / 2 + 10);
     await release(0, PEEK / 2 + 10);
     expect(topOf(testID)).toBe(BOX);
-    expect(onCoveredHeightChange.mock.calls).toEqual([[PEEK], [PEEK], [0]]);
+    expect(onCoveredHeightChange.mock.calls).toEqual([[PEEK], [PEEK]]);
     expect(onClose).toHaveBeenCalledTimes(1);
 
     // A flick down from half closes too.
@@ -1129,6 +1213,16 @@ describe('MapSheet', () => {
     await release(0, 40, 2000);
     expect(topOf(STATES.half.testID)).toBe(BOX);
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Where the button leads back to a larger place, a sheet dragged away still leaves every place.
+    onClose.mockClear();
+    const onDismiss = vi.fn<() => void>();
+    await open({ ...STATES.half, onCoveredHeightChange, onClose, onDismiss });
+    activate(0, 8);
+    move(0, 40);
+    await release(0, 40, 2000);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('a sideways swipe of the header asks for another place', async () => {
@@ -1480,11 +1574,38 @@ describe('MapSheet', () => {
     }
   });
 
-  it("the panel's foot stays in view under the rows that scroll", () => {
+  it('the panel says who to confirm with once, after the last row that scrolls', () => {
     draw(STATES.byLevel, EXPANDED);
     const panel = screen.getByTestId(STATES.byLevel.testID);
-    expect(panel.lastElementChild?.textContent).toBe(STATES.byLevel.caution);
-    expect(panel.children.item(2)?.textContent).not.toContain(STATES.byLevel.caution);
+    const { caution } = STATES.byLevel;
+    expect(panel.textContent.split(caution)).toHaveLength(2);
+    expect(panel.textContent.endsWith(caution)).toBe(true);
+    // The rows and the words are in the one part that scrolls.
+    expect(panel.lastElementChild?.textContent).toContain('County Treasurer');
+  });
+
+  it('leads back to the larger place in words, and says which to a screen reader', async () => {
+    const onClose = vi.fn();
+    const onDismiss = vi.fn();
+    const back = {
+      ...STATES.half,
+      closeLabel: 'Fixture State',
+      backName: 'Back to Fixture State',
+      onClose,
+      onDismiss,
+    };
+    draw(back, EXPANDED);
+    const button = part(back.testID, 'close');
+    expect(button.textContent).toBe('Fixture State');
+    expect(button.getAttribute('aria-label')).toBe('Back to Fixture State');
+    fireEvent.click(button);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // The sheet stays for the place it goes back to: it does not slide away first.
+    await open(back);
+    fireEvent.click(part(back.testID, 'close'));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it("moves focus to the place's name when asked, and takes none otherwise", () => {

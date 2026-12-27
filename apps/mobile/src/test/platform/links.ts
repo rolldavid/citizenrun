@@ -49,6 +49,7 @@ const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
+  finePointer: boolean;
   keysSupported: boolean;
   appSettingsSupported: boolean;
   routeSheet: RouteSheetPresentation;
@@ -64,6 +65,7 @@ const state: {
   newestLink: string | null;
   restart: ScreenRestart | null;
 } = {
+  finePointer: true,
   keysSupported: true,
   appSettingsSupported: true,
   routeSheet: 'formSheet',
@@ -130,6 +132,7 @@ export const links: Links = {
     calls.push({ op: 'loadAgain', path });
     return false;
   },
+  hasFinePointer: () => state.finePointer,
   get keysSupported() {
     return state.keysSupported;
   },
@@ -208,6 +211,10 @@ export const links: Links = {
 
 export const linksFake = {
   calls: calls as readonly LinksFakeCall[],
+  /** False is a touch screen: no mouse, and no keyboard but the one on the screen. */
+  setFinePointer: (value: boolean): void => {
+    state.finePointer = value;
+  },
   /** False is a phone, which has no keys to move through a list. */
   setKeysSupported: (value: boolean): void => {
     state.keysSupported = value;
@@ -306,6 +313,7 @@ export const linksFake = {
     state.appSettingsSupported = true;
     state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
+    state.finePointer = true;
     state.keysSupported = true;
     state.appPromotionSupported = false;
     state.appOffered = null;

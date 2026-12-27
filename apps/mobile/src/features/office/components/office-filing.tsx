@@ -1,20 +1,21 @@
+import { formatNumber } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
-import { FactRow } from '@/ui/components/fact-row';
+import { FactRow, WordSpace } from '@/ui/components/fact-row';
 import { GroupCard } from '@/ui/components/group-card';
-import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
-import { size, space } from '@/ui/tokens';
+import { presentElectionOffice } from '@/ui/present/present-election-office';
+import { space } from '@/ui/tokens';
 
+import { FoldControl, useFold } from './fold';
 import { OfficeElectionOffice } from './office-election-office';
 import { FactGrid, SOURCES, UNDER } from './office-facts';
-import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -22,21 +23,25 @@ import { presentFiling, presentRun } from './present-office';
 
 const PARTY_SEAT: ViewStyle = { gap: space.x2 };
 const ABOVE_DEADLINE: ViewStyle = { paddingBottom: space.x3 };
-const STEPS: ViewStyle = { marginTop: space.x4 };
+const STEPS: ViewStyle = { marginTop: space.x3, gap: space.x2 };
 const NEXT_STEP: ViewStyle = { gap: space.x1 };
 const AFTER: ViewStyle = { marginTop: space.x6 };
+// Whom to ask, and the way to every step: under the words of the card they belong to.
+const ASK: ViewStyle = { marginTop: space.x3 };
+// The rows of a card have room of their own over and under their words: the card gives it back.
+const REPORTS: ViewStyle = { marginVertical: -space.x2 };
+/** The reports the list opens with. */
+const FIRST_REPORTS = 3;
 // The caption of a report whose sources differ, under its row.
 const MARK: ViewStyle = { paddingBottom: space.x2 };
 
-// One quiet line under the tiles, the whole row its target.
-const VOTE_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
-const VOTE_LINE = { role: 'label' } as const;
-
 /**
- * Block 12, "Filing": the deadline with its date, its confidence, its source and the caution,
- * said once; then what filing asks as tiles, and the state's own page on where to vote; then the next step onto the ballot and the way to
- * every step, where the steps are sent; then the reports a candidate files after filing, each with
- * the day it is due and its source (D-945). A party seat filled at a caucus or a meeting has the
+ * Block 12, "Filing": the deadline with its date, its confidence, its source, the caution and the
+ * office to confirm it with, on one card; where the date is not known, a card that says so with the
+ * same office to ask. Then what filing asks as tiles and the one row for their sources; then the
+ * next step onto the ballot, the way to every step and the state's own page on where to vote; then the
+ * reports a candidate files after filing, each with the day it is due and its source (D-945), the
+ * first of them until the rest are asked for. A party seat filled at a caucus or a meeting has the
  * sentence that says so in the deadline's place.
  */
 export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
@@ -47,6 +52,25 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const { nextStep, afterFiling } = run;
   // With every step sent, the button counts them; else it stays the way to the filing tracks.
   const steps = run.allSteps ?? filing.steps;
+  const stepsButton =
+    steps === null ? null : (
+      <Button
+        variant="secondary"
+        label={steps.label}
+        trailingIcon="chevronRight"
+        fullWidth={true}
+        onPress={steps.onPress}
+        testID={steps.testID}
+      />
+    );
+  const reports = useFold(afterFiling?.rows.length ?? 0, FIRST_REPORTS);
+  const notKnown = data.sections.byId.filing.missing.includes('filingDeadline');
+  const electionOffice =
+    presentElectionOffice(data.office.electionOffice, t, ctx) === null ? null : (
+      <OfficeElectionOffice data={data} t={t} ctx={ctx} />
+    );
+  // The deadline, what stands in its place, or whom to ask: the tiles stand under it.
+  const hasLead = partySeat !== null || deadline !== null || notKnown || electionOffice !== null;
   return (
     <View>
       <SectionHeader label={t('office:section.filing')} />
@@ -73,87 +97,97 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
       {deadline === null ? null : (
         // Its headline, ring and flag count days: the wrapper is what a journey's screenshot masks.
         <View testID={OFFICE_TEST_IDS.deadlineLive}>
-          <DeadlineBlock {...deadline} />
+          <DeadlineBlock {...deadline} office={electionOffice} />
         </View>
       )}
-      {deadline === null ? null : <OfficeElectionOffice data={data} t={t} ctx={ctx} />}
+      {notKnown ? (
+        <GroupCard>
+          <View testID={OFFICE_TEST_IDS.deadlineNotKnown}>
+            <Text role="label">{t('office:field.filingDeadline')}</Text>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {t('office:missing.tag')}
+            </Text>
+          </View>
+          {electionOffice === null ? null : <View style={ASK}>{electionOffice}</View>}
+        </GroupCard>
+      ) : deadline === null && partySeat === null && electionOffice !== null ? (
+        <GroupCard>{electionOffice}</GroupCard>
+      ) : null}
       {filing.rows.length === 0 ? null : (
-        <View style={deadline === null && partySeat === null ? null : UNDER}>
+        <View style={hasLead ? UNDER : null}>
           <FactGrid rows={filing.rows} />
         </View>
       )}
-      {filing.whereToVote === null ? null : (
-        <Link
-          href={filing.whereToVote.href}
-          external={true}
-          line={VOTE_LINE}
-          row={VOTE_ROW}
-          testID={OFFICE_TEST_IDS.whereToVote}
-        >
-          {filing.whereToVote.label}
-        </Link>
-      )}
-      <UnknownLine data={data} t={t} section="filing" />
-      {deadline === null && partySeat === null ? (
-        <OfficeElectionOffice data={data} t={t} ctx={ctx} />
-      ) : null}
-      {filing.sources.length === 0 ? null : (
-        <View style={SOURCES}>
-          {filing.sources.map((source) => (
-            <SourceLink key={source.testID} {...source} />
-          ))}
+      {filing.sources.map((source) => (
+        <View key={source.testID} style={SOURCES}>
+          <SourceLink {...source} />
         </View>
-      )}
-      {nextStep === null ? null : (
+      ))}
+      {nextStep === null && steps === null && filing.whereToVote === null ? null : (
         <View style={STEPS}>
-          <GroupCard>
-            <View style={NEXT_STEP} testID={OFFICE_TEST_IDS.runNextStep}>
-              <Text role="eyebrow" tone="secondary">
-                {nextStep.head}
-              </Text>
-              <Text role="label">{nextStep.step.title}</Text>
-              {nextStep.step.due === null ? null : (
-                <Text role="caption" tone="secondary">
-                  {nextStep.step.due}
+          {nextStep === null ? (
+            stepsButton
+          ) : (
+            <GroupCard>
+              <View style={NEXT_STEP} testID={OFFICE_TEST_IDS.runNextStep}>
+                <Text role="eyebrow" tone="secondary">
+                  {nextStep.head}
                 </Text>
-              )}
-            </View>
-          </GroupCard>
-        </View>
-      )}
-      {steps === null ? null : (
-        <View style={STEPS}>
-          <Button
-            variant="secondary"
-            label={steps.label}
-            trailingIcon="chevronRight"
-            fullWidth={true}
-            onPress={steps.onPress}
-            testID={steps.testID}
-          />
+                <Text role="label">{nextStep.step.title}</Text>
+                {nextStep.step.due === null ? null : (
+                  <Text role="caption" tone="secondary">
+                    {nextStep.step.due}
+                  </Text>
+                )}
+              </View>
+              {stepsButton === null ? null : <View style={ASK}>{stepsButton}</View>}
+            </GroupCard>
+          )}
+          {filing.whereToVote === null ? null : (
+            <Button
+              variant="secondary"
+              label={filing.whereToVote.label}
+              trailingIcon="external"
+              fullWidth={true}
+              href={filing.whereToVote.href}
+              external={true}
+              testID={OFFICE_TEST_IDS.whereToVote}
+            />
+          )}
         </View>
       )}
       {afterFiling === null ? null : (
         <View style={AFTER} testID={OFFICE_TEST_IDS.afterFiling}>
           <SectionHeader label={afterFiling.head} level={3} />
-          {afterFiling.none === null ? (
-            <GroupCard>
-              {afterFiling.rows.map(({ key, mark, proof: _proof, ...row }) => (
-                <View key={key}>
-                  <FactRow {...row} />
-                  {mark == null ? null : (
-                    <View style={MARK}>
-                      <Text role="caption" tone="secondary">
-                        {mark.text}
-                      </Text>
+          <GroupCard>
+            {afterFiling.none === null ? (
+              <View style={REPORTS}>
+                {afterFiling.rows
+                  .slice(0, reports.shown)
+                  .map(({ key, mark, proof: _proof, ...row }) => (
+                    <View key={key}>
+                      <FactRow {...row} />
+                      {mark == null ? null : (
+                        <View style={MARK}>
+                          <Text role="caption" tone="secondary">
+                            {mark.text}
+                          </Text>
+                        </View>
+                      )}
                     </View>
-                  )}
-                </View>
-              ))}
-            </GroupCard>
-          ) : (
-            <Text role="body">{afterFiling.none}</Text>
-          )}
+                  ))}
+              </View>
+            ) : (
+              <Text role="body">{afterFiling.none}</Text>
+            )}
+          </GroupCard>
+          <FoldControl
+            fold={reports}
+            total={formatNumber(afterFiling.rows.length, ctx.locale)}
+            t={t}
+            testID={OFFICE_TEST_IDS.afterFilingShowAll}
+          />
         </View>
       )}
     </View>

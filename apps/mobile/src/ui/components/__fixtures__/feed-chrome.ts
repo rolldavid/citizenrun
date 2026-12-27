@@ -43,7 +43,7 @@ export const FIXTURE_SUGGESTED_DANA: Suggested = {
   illustration: null,
   name: 'Dana Okafor',
   handle: null,
-  line: 'Candidate for an office near you',
+  line: 'Candidate near you',
   href: '/c/test-dana-okafor',
   following: false,
 };
@@ -92,7 +92,7 @@ export const FIXTURE_SUGGESTED_ANN: Suggested = {
   illustration: null,
   name: null,
   handle: 'test_ann',
-  line: "Says they're running for an office near you",
+  line: "Says they're running near you",
   href: '/u/test_ann',
   following: false,
 };
@@ -104,7 +104,7 @@ export const FIXTURE_SUGGESTED_OFFICE: Suggested = {
   illustration: 'county-treasurer',
   name: 'County Treasurer, Wren County',
   handle: null,
-  line: 'Like offices you follow or bookmark',
+  line: 'Similar to your offices',
   href: '/office/fixture-county-treasurer',
   following: false,
 };

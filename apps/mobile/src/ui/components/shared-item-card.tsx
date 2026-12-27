@@ -12,6 +12,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { avatarSide } from './avatar';
 import { Icon } from './icon';
+import { keepTogether } from './keep-together';
 import { OverTarget, printsInitials, TouchTold, UNTOUCHED } from './list-row';
 import { MediaImage } from './media-tap-layer';
 import { Pressable } from './pressable';
@@ -146,7 +147,7 @@ export function SharedItemCard({
           tone="secondary"
           {...(clamp === undefined ? {} : { numberOfLines: clamp })}
         >
-          {text}
+          {kind === 'office' ? keepTogether(text) : text}
         </Text>
       </>
     );

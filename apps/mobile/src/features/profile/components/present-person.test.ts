@@ -196,11 +196,9 @@ describe('presentPersonHeader', () => {
       'County Treasurer\u00a0· Fixture Wren County\u00a0· Party not known yet',
     );
     // The Facts group does not say it a second time.
-    expect(presentPersonFacts(unknown, t, CTX, BIND, true).map((fact) => fact.id)).toEqual([
-      'since',
-      'termEnds',
-      'nextElection',
-    ]);
+    const facts = presentPersonFacts(unknown, t, CTX, BIND, true);
+    expect(facts.known.map((fact) => fact.id)).toEqual(['since', 'termEnds']);
+    expect(facts.missing.map((fact) => fact.id)).toEqual(['nextElection']);
   });
 
   it('no party is guessed where neither the party nor the ballot is known', () => {
@@ -391,6 +389,19 @@ describe('presentPersonHeader', () => {
     expect(headerOf(withPerson(credited, { photoLicense: null })).photoCredit).toBe(
       'Photo: Fixture Photographer.',
     );
+    // A code of the data is no words: the public domain is said once, whoever says it.
+    for (const photoLicense of ['LicenseRef-PD', 'LicenseRef-PD-USGov']) {
+      expect(headerOf(withPerson(credited, { photoLicense })).photoCredit).toBe(
+        'Photo: Fixture Photographer, Public domain.',
+      );
+      const photoCredit = 'Fixture Photographer · Public domain';
+      expect(headerOf(withPerson(credited, { photoCredit, photoLicense })).photoCredit).toBe(
+        'Photo: Fixture Photographer · Public domain.',
+      );
+    }
+    expect(
+      headerOf(withPerson(credited, { photoLicense: 'LicenseRef-Released' })).photoCredit,
+    ).toBe('Photo: Fixture Photographer.');
     expect(
       headerOf(withPerson(credited, { photoCredit: null, photoLicense: null })).photoCredit,
     ).toBe('Photo credit not known yet.');
@@ -749,7 +760,7 @@ describe('presentSeat', () => {
       row: { subtitle: 'Term ended, successor not confirmed' },
       note: 'Term ran to Jan 4, 2027',
     });
-    const facts = presentPersonFacts(data, t, CTX, BIND, false);
+    const { known: facts } = presentPersonFacts(data, t, CTX, BIND, false);
     const labels = facts.map((fact) => fact.label);
     expect(labels).toEqual(expect.arrayContaining(['Took office', 'Term ran to']));
     expect(labels).not.toContain('In office since');
@@ -830,14 +841,14 @@ describe('presentSeat', () => {
       const [first] = data.seats;
       if (first === undefined) throw new Error('the person has a seat');
       const { row, line } = presentSeat(first, data.depth.seats[0] ?? null, t, { ...CTX, now });
-      const tiles = presentPersonFacts(data, t, { ...CTX, now }, BIND, false);
+      const { known: tiles } = presentPersonFacts(data, t, { ...CTX, now }, BIND, false);
       const tile = (id: string) => tiles.find((fact) => fact.id === id);
       return {
         row: row.subtitle,
         line,
         tag: headerOf(data, now).tag?.label ?? null,
         since: tile('since')?.label,
-        end: tile('termEnds')?.value.text,
+        end: tile('termEnds')?.value.text ?? null,
       };
     };
     expect(said({}, IN_TERM.now)).toEqual({
@@ -869,7 +880,7 @@ describe('presentSeat', () => {
   it('the fact tile of a term that is over is labelled as past', () => {
     const data = dataOf(fixtures.personTermEnds);
     const labelOn = (now: string): string | undefined =>
-      presentPersonFacts(data, t, { ...CTX, now: new Date(now) }, BIND, false).find(
+      presentPersonFacts(data, t, { ...CTX, now: new Date(now) }, BIND, false).known.find(
         (fact) => fact.id === 'termEnds',
       )?.label;
     expect(labelOn('2027-01-04T18:00:00Z')).toBe('Term ends');
@@ -903,7 +914,7 @@ describe('presentSeat', () => {
     };
     const reread = { ...low, depth: personDepthOf(low.person) };
     const endOn = (now: string) =>
-      presentPersonFacts(reread, t, { ...CTX, now: new Date(now) }, BIND, false).find(
+      presentPersonFacts(reread, t, { ...CTX, now: new Date(now) }, BIND, false).known.find(
         (fact) => fact.id === 'termEnds',
       );
     expect(endOn('2027-01-04T18:00:00Z')).toMatchObject({
@@ -983,7 +994,8 @@ describe('presentSeat', () => {
 describe('presentPersonFacts', () => {
   it('facts tiles carry proofs', () => {
     const data = dataOf(fixtures.personTermEnds);
-    const facts = presentPersonFacts(data, t, IN_TERM, BIND, false);
+    const { known: facts, missing } = presentPersonFacts(data, t, IN_TERM, BIND, false);
+    expect(missing).toEqual([]);
     expect(facts.map((fact) => [fact.id, fact.label, fact.value.text])).toEqual([
       ['party', 'Party', 'Democratic'],
       ['since', 'In office since', '2019'],
@@ -1033,7 +1045,7 @@ describe('presentPersonFacts', () => {
 
   it('sources that differ mark the party tile and name each source in its proof', () => {
     const facts = presentPersonFacts(dataOf(fixtures.personPartyConflict), t, CTX, BIND, false);
-    const party = facts.find((fact) => fact.id === 'party');
+    const party = facts.known.find((fact) => fact.id === 'party');
     expect(party?.value.text).toBe('Democratic and Independent');
     expect(party?.mark).toEqual({ kind: 'disputed', text: 'Sources differ.' });
     expect(party?.proof?.disputed).toBe(
@@ -1045,47 +1057,51 @@ describe('presentPersonFacts', () => {
     ]);
   });
 
-  it('what no source gives reads not known yet, once', () => {
-    // The minimal page: the party and the start are known, the term's end and the election are not.
+  it('what no source gives reads not known yet, once, and is no tile', () => {
+    // The minimal page: the start is known, the term's end and the election are not. The party has
+    // no footing to open, and the header names it.
     const facts = presentPersonFacts(OFFICEHOLDER, t, CTX, BIND, false);
-    expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([
-      ['party', 'Democratic'],
-      ['since', '2019'],
-      ['termEnds', null],
-      ['nextElection', null],
+    expect(facts.known.map((fact) => [fact.id, fact.value.text, fact.proof])).toEqual([
+      ['since', '2019', null],
     ]);
-    expect(facts.every((fact) => fact.proof === null)).toBe(true);
+    expect(facts.missing).toEqual([
+      { id: 'termEnds', text: 'Term ends: not known yet', testID: 'person.facts-termEnds' },
+      {
+        id: 'nextElection',
+        text: 'Next election for this seat: not known yet',
+        testID: 'person.facts-nextElection',
+      },
+    ]);
     // A start nobody knows is said by the seat's own row, and is no tile.
     const data = dataOf(fixtures.personAllUnknown);
     expect(data.seats[0]?.seat.since).toBeNull();
-    expect(presentPersonFacts(data, t, CTX, BIND, false).map((fact) => fact.id)).not.toContain(
-      'since',
-    );
+    const none = presentPersonFacts(data, t, CTX, BIND, false);
+    expect([...none.known, ...none.missing].map((fact) => fact.id)).not.toContain('since');
   });
 
   it('the next election waits for the office of the seat', () => {
     const loading: PersonReadyData = { ...OFFICEHOLDER, seatPending: true };
-    expect(presentPersonFacts(loading, t, CTX, BIND, false).map((fact) => fact.id)).toEqual([
-      'party',
-      'since',
-      'termEnds',
-    ]);
+    const facts = presentPersonFacts(loading, t, CTX, BIND, false);
+    expect(facts.known.map((fact) => fact.id)).toEqual(['since']);
+    expect(facts.missing.map((fact) => fact.id)).toEqual(['termEnds']);
   });
 
   it('a party of two words takes a whole row on a phone', () => {
     const fusion = dataOf(fixtures.personFusion);
-    expect(presentPersonFacts(fusion, t, CTX, BIND, true)[0]).toMatchObject({
+    expect(presentPersonFacts(fusion, t, CTX, BIND, true).known[0]).toMatchObject({
       id: 'party',
       value: { text: 'Democratic, Working families' },
       form: 'wide',
     });
-    expect(presentPersonFacts(fusion, t, CTX, BIND, false)[0]?.form).toBe('plain');
+    expect(presentPersonFacts(fusion, t, CTX, BIND, false).known[0]?.form).toBe('plain');
     // One word stays half a row.
-    expect(presentPersonFacts(OFFICEHOLDER, t, CTX, BIND, true)[0]?.form).toBe('plain');
+    const single = dataOf(fixtures.personTermEnds);
+    expect(presentPersonFacts(single, t, CTX, BIND, true).known[0]?.form).toBe('plain');
   });
 
   it('a seat on a nonpartisan ballot says so, with where that was read', () => {
-    const facts = presentPersonFacts(dataOf(fixtures.personNonpartisanJudge), t, CTX, BIND, false);
+    const judge = dataOf(fixtures.personNonpartisanJudge);
+    const { known: facts } = presentPersonFacts(judge, t, CTX, BIND, false);
     expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([
       ['party', 'Nonpartisan'],
       ['since', '2014'],
@@ -1101,14 +1117,16 @@ describe('presentPersonFacts', () => {
     const former = dataOf(fixtures.personNoCurrentSeat);
     expect(former.seats.some((each) => each.seat.current)).toBe(false);
     expect(former.person.candidacies).toEqual([]);
-    expect(presentPersonFacts(former, t, CTX, BIND, false)).toEqual([]);
+    expect(presentPersonFacts(former, t, CTX, BIND, false)).toEqual({ known: [], missing: [] });
   });
 
-  it('a candidate with no seat has the party alone', () => {
+  it('a candidate with no seat and no source for the party has no facts', () => {
     const candidate = reread(UNCLAIMED, { seats: [] });
     expect(candidate.person.candidacies.length).toBeGreaterThan(0);
     const facts = presentPersonFacts(candidate, t, CTX, BIND, false);
-    expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([['party', 'Democratic']]);
+    // The header names the party; a tile with no footing would only say it again.
+    expect(headerOf(candidate).line?.values.party).toBe('Democratic');
+    expect(facts).toEqual({ known: [], missing: [] });
   });
 });
 

@@ -32,6 +32,8 @@ export const EXPLORE_TEST_IDS = {
   emptyClear: 'explore.empty-clear',
   emptyAllLevels: 'explore.empty-all-levels',
   searchField: 'explore.search-field',
+  /** Says which result Enter opens, to a screen reader. */
+  searchNext: 'explore.search-next',
   searchCancel: 'explore.search-cancel',
   searchResults: 'explore.search-results',
   searchPlace: 'explore.search-place',

@@ -122,7 +122,7 @@ it('office suggestions in the right column', () => {
   expect(title.style.whiteSpace).not.toBe('nowrap');
   const row = within(module).getByTestId(`feed.aside-people-row-${long.entry.office.id}`);
   expect(row.getAttribute('href')).toBe(`/office/${long.entry.office.slug}`);
-  expect(row.getAttribute('aria-label')).toBe(`${name}. Like offices you follow or bookmark`);
+  expect(row.getAttribute('aria-label')).toBe(`${name}. Similar to your offices`);
   // Two offices are told apart by their place, in the row and in the button's name.
   const done = within(module).getByTestId(`feed.aside-people-${followed.entry.office.id}`);
   expect(done.textContent).toBe('Following');

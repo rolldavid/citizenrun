@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
-import type { PersonViewModel } from '@/features/profile/view-models/person.types';
+import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { loadTrackRecordParts } from '@/features/track-record';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -54,6 +54,20 @@ afterEach(() => {
 const PERSON_ID =
   fixtures.personOfficeholder.status === 'ready' ? fixtures.personOfficeholder.data.person.id : '';
 
+/** A link of the campaign: what stands under the section. */
+const SUPPORT: PersonReadyData['support'] = {
+  site: null,
+  donate: {
+    url: 'https://campaign.example.test/give',
+    host: 'campaign.example.test',
+    sourceKind: 'campaign_site',
+    sourceUrl: 'https://campaign.example.test/',
+    checkedAt: '2026-11-09T12:00:00.000Z',
+    reachable: true,
+  },
+  volunteer: null,
+};
+
 /** The officeholder with no posts, whose first section with something is the Record or Funding. */
 function pageWith(tab: 'record' | 'funding'): PersonViewModel {
   const vm = fixtures.personOfficeholder;
@@ -64,6 +78,7 @@ function pageWith(tab: 'record' | 'funding'): PersonViewModel {
     ...vm,
     data: {
       ...vm.data,
+      support: SUPPORT,
       person: {
         ...person,
         ...(tab === 'record'

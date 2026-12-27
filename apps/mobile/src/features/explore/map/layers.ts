@@ -2,7 +2,7 @@
 // state, tokens and strings in, PM-map's layer specs out. Every color, width and pin size comes from
 // the theme's map tokens; every transition is declared once per layer and depends only on reduced
 // motion (D-053, D-203, D-524).
-import { MAP_ANCHORS, MAP_FONTS, OVERLAY_SOURCE_ID } from '@citizenrun/shared';
+import { BASE_SOURCE_ID, MAP_ANCHORS, MAP_FONTS, OVERLAY_SOURCE_ID } from '@citizenrun/shared';
 import type { MapThemeTokens } from '@citizenrun/shared';
 
 import type { MapLayerSpec, StyleExpression, StyleTransition, StyleValue } from '@/platform/map';
@@ -10,11 +10,12 @@ import { motion } from '@/ui/motion';
 import { levelLine, size, space } from '@/ui/tokens';
 
 import {
-  bubbleFilter,
-  bubbleRadiusExpression,
+  DOT_IMAGE,
   bubbleTextExpression,
   idSetFilter,
   kindFilter,
+  numberDiscSizeExpression,
+  numberFilter,
   pinColorExpression,
   pinFilter,
   pinIconExpression,
@@ -28,6 +29,7 @@ import {
   LABEL_LAYERS,
   LEVEL_ORDER,
   MAP_LEVELS,
+  NUMBER_LAYER,
   RING_SIZES,
   isPlaceLevel,
   pictureOf,
@@ -47,8 +49,8 @@ export {
 } from './layer-ids';
 export type { MapLevel, MapPicture } from './layer-ids';
 
-/** The selected district: where its shape is drawn from, and its feature id there. */
-export type SelectedDistrict = { source: MapLevel | 'precinct'; tileId: number };
+/** The selected district: where its shape is drawn from, and the id its tiles carry. */
+export type SelectedDistrict = { source: MapLevel | 'precinct'; districtId: string };
 
 export type MapLayerState = {
   /** The picture of each level, and `all`: the borders of places, with no fill (D-1142). */
@@ -95,6 +97,8 @@ const LABELS_LAYER = 'labels';
 const NO_TRANSITION: StyleTransition = { duration: 0, delay: 0 };
 const SHARP_LINE = { 'line-join': 'miter', 'line-cap': 'butt' } as const;
 const ROUND_LINE = { 'line-join': 'round', 'line-cap': 'round' } as const;
+// A shore or a river turns too often for sharp joins: the casing would show through the outline.
+const SELECTED_LINE = { 'line-join': 'round', 'line-cap': 'butt' } as const;
 const HOVERED: StyleExpression = ['boolean', ['feature-state', 'hover'], false];
 const HOVER_OPACITY: StyleExpression = ['case', HOVERED, 1, 0];
 
@@ -269,30 +273,46 @@ export function buildRevealLayers(
   ];
 }
 
+/** The state a district lies in, and whether the district is all of it. */
+export type DistrictState = { code: string; whole: boolean };
+
 /**
- * One district on its own map. Without `colors` it is cut out of a veil by the line of a selection;
- * with them it is filled and lined in the color of its level.
+ * One district on its own map: a light tint of the brand inside a clear edge of it, and the names of
+ * the places in it and round it where this tile version has them (`sources`). Nothing is laid over
+ * what lies outside it, so that the towns, roads and water beside it can be read; the base map's lines
+ * of states are drawn quieter there, so that the district's edge is the one strong line. With no pins
+ * to step aside for, every name stands on its own place or not at all. The state the district lies in
+ * is not named: its name is large, stands in the middle of the state and would cover the district.
+ * Round a whole state no name stands on the edge.
  */
 export function buildDistrictMapLayers(
   tokens: MapThemeTokens,
-  colors: { fill: string; line: string } | null = null,
+  levels: MapLevelTokens,
+  sources: readonly string[],
+  state: DistrictState,
 ): MapLayerSpec[] {
   const filter: StyleExpression = ['==', ['get', 'kind'], 'district'];
   const layout = { 'line-join': 'miter' } as const;
+  const names = labelLayers({ chosen: null, selectedDistrict: null }, { tokens, levels, sources });
+  const elsewhere: StyleExpression = [
+    'any',
+    ['!=', ['get', 'kind'], 'state'],
+    ['!=', ['get', 'st'], state.code],
+  ];
+  const states = (id: string, color: string, width: number): MapLayerSpec =>
+    layer(id, 'line', BASE_SOURCE_ID, 'boundary', ANCHOR_LINE, {
+      minzoom: 3,
+      filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+      layout: ROUND_LINE,
+      paint: { 'line-color': color, 'line-width': width },
+    });
   return [
-    ...buildMaskLayers(tokens),
-    layer('cr-dmap-veil', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-      filter: ['==', ['get', 'kind'], 'veil'],
-      paint: { 'fill-color': tokens.mask, 'fill-opacity': tokens.veil },
+    states('cr-dmap-states-casing', tokens.lineCasing, tokens.dims.selectionLine),
+    states('cr-dmap-states', tokens.labelSecondary, tokens.dims.faintLine),
+    layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
+      filter,
+      paint: { 'fill-color': tokens.place, 'fill-opacity': tokens.tint },
     }),
-    ...(colors === null
-      ? []
-      : [
-          layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-            filter,
-            paint: { 'fill-color': colors.fill, 'fill-opacity': tokens.dim },
-          }),
-        ]),
     layer('cr-dmap-casing', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
       filter,
       layout,
@@ -302,10 +322,35 @@ export function buildDistrictMapLayers(
       filter,
       layout,
       paint: {
-        'line-color': colors?.line ?? tokens.selection,
+        'line-color': tokens.place,
         'line-width': tokens.dims.selectionLine,
       },
     }),
+    ...names.map((name) => ({
+      ...name,
+      filter: name.filter === null ? elsewhere : ['all', name.filter, elsewhere],
+      layout: { ...name.layout, 'text-variable-anchor': ['center'], 'text-radial-offset': 0 },
+    })),
+    // Unseen marks along the edge, close together. They are placed first, and a name that would lie
+    // on one of them finds no room.
+    ...(state.whole && names.length > 0
+      ? [
+          layer('cr-dmap-line-room', 'symbol', OVERLAY_SOURCE_ID, null, ANCHOR_TOP, {
+            filter,
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': tokens.dims.labelSize,
+              // Of the first glyphs of the font, which every name asks for anyway.
+              'text-field': '·',
+              'text-font': [MAP_FONTS.regular],
+              'text-size': tokens.dims.labelSize,
+              'text-allow-overlap': true,
+              'text-ignore-placement': false,
+            },
+            paint: { 'text-opacity': 0 },
+          }),
+        ]
+      : []),
   ];
 }
 
@@ -313,7 +358,7 @@ function visibility(visible: boolean): 'visible' | 'none' {
   return visible ? 'visible' : 'none';
 }
 
-function has(deps: MapLayerDeps, source: string): boolean {
+function has(deps: Pick<MapLayerDeps, 'sources'>, source: string): boolean {
   return deps.sources.includes(source);
 }
 
@@ -326,7 +371,7 @@ function shapeFilter(level: MapLevel): StyleExpression | null {
 function selectedFilter(state: MapLayerState, source: MapLevel | 'precinct'): StyleExpression {
   const selected = state.selectedDistrict;
   return selected !== null && selected.source === source
-    ? ['==', ['id'], selected.tileId]
+    ? ['==', ['get', 'district_id'], selected.districtId]
     : idSetFilter([]);
 }
 
@@ -398,12 +443,12 @@ function precinctLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[
     }),
     line('cr-precinct-sel-casing', {
       filter: selected,
-      layout: SHARP_LINE,
+      layout: SELECTED_LINE,
       paint: { 'line-color': T.lineCasing, 'line-width': D.selectionCasing },
     }),
     line('cr-precinct-sel-line', {
       filter: selected,
-      layout: SHARP_LINE,
+      layout: SELECTED_LINE,
       paint: { 'line-color': T.selection, 'line-width': D.selectionLine },
     }),
   ];
@@ -525,12 +570,12 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
       : []),
     line(`cr-${level}-sel-casing`, {
       filter: selected,
-      layout: SHARP_LINE,
+      layout: SELECTED_LINE,
       paint: { 'line-color': T.lineCasing, 'line-width': D.selectionCasing },
     }),
     line(`cr-${level}-sel-line`, {
       filter: selected,
-      layout: SHARP_LINE,
+      layout: SELECTED_LINE,
       paint: { 'line-color': T.selection, 'line-width': D.selectionLine },
     }),
   ];
@@ -617,7 +662,11 @@ export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
   },
 };
 
-/** Where a name stands from its point, in the order tried: on it, under it, over it, beside it, then at a corner. */
+/** A state or a county is named on its number's own line up and down: moved sideways, its name would stand in the next one. */
+const LARGE_KINDS: readonly string[] = ['state', 'county'];
+export const COLUMN_ANCHORS = ['center', 'top', 'bottom'] as const;
+
+/** Where any other name stands from its point, in the order tried: on it, under it, over it, beside it, then at a corner. */
 export const LABEL_ANCHORS = [
   'center',
   'top',
@@ -629,6 +678,14 @@ export const LABEL_ANCHORS = [
   'bottom-left',
   'bottom-right',
 ] as const;
+
+/** The name layers a district of this kind is named in while this level is chosen. */
+export function namingLayersOf(kind: string | null, chosen: MapLevel | null): readonly string[] {
+  if (kind === null) return [];
+  return LABEL_LAYERS.filter(
+    (name) => LABEL_STYLES[name].kinds.includes(kind) && labelDrawn(LABEL_STYLES[name], chosen),
+  ).map((name) => `cr-label-${name}`);
+}
 
 /** Whether a name layer is drawn with this level chosen. */
 export function labelDrawn(style: LabelStyle, chosen: MapLevel | null): boolean {
@@ -643,11 +700,14 @@ export function labelDrawn(style: LabelStyle, chosen: MapLevel | null): boolean 
  * very point its name has: the name then stands under, over or beside the pin. The selected
  * district's name is left to the overlay, which sets it one size up.
  */
-function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
+function labelLayers(
+  state: Pick<MapLayerState, 'chosen' | 'selectedDistrict'>,
+  deps: Pick<MapLayerDeps, 'tokens' | 'levels' | 'sources'>,
+): MapLayerSpec[] {
   if (!has(deps, LABELS_SOURCE)) return [];
   const T = deps.tokens;
   const D = T.dims;
-  const selected = state.selectedDistrict?.tileId ?? null;
+  const selected = state.selectedDistrict?.districtId ?? null;
   return LABEL_LAYERS.map((name) => {
     const style = LABEL_STYLES[name];
     const ofKind: StyleExpression = ['match', ['get', 'kind'], [...style.kinds], true, false];
@@ -655,7 +715,7 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
     const kinds: StyleExpression =
       name === 'special' ? ['all', ofKind, ['==', ['get', 'level'], 'special']] : ofKind;
     return layer(`cr-label-${name}`, 'symbol', LABELS_SOURCE, LABELS_LAYER, ANCHOR_TOP, {
-      filter: selected === null ? kinds : ['all', kinds, ['!=', ['id'], selected]],
+      filter: selected === null ? kinds : ['all', kinds, ['!=', ['get', 'district_id'], selected]],
       layout: {
         visibility: visibility(labelDrawn(style, state.chosen)),
         'text-field': ['get', 'name'],
@@ -667,7 +727,11 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,
         'text-max-width': D.labelMaxWidthEms,
         'text-padding': D.labelPadding,
-        'text-variable-anchor': [...LABEL_ANCHORS],
+        'text-variable-anchor': [
+          ...(style.kinds.some((kind) => LARGE_KINDS.includes(kind))
+            ? COLUMN_ANCHORS
+            : LABEL_ANCHORS),
+        ],
         'text-radial-offset': D.labelSlideEms,
         // Beside a pin the lines of a name are set against it.
         'text-justify': 'auto',
@@ -711,7 +775,7 @@ function overlayOutlineLayers(tokens: MapThemeTokens): MapLayerSpec[] {
   ];
 }
 
-/** MAP-clusters, MAP-pins, MAP-pulse: the rings, bubbles and pins of the offices source. */
+/** MAP-clusters, MAP-pins, MAP-pulse: the rings, numbers and pins of the offices source. */
 function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
   const T = deps.tokens;
   const D = T.dims;
@@ -720,7 +784,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   const types = deps.officeTypes;
   const pinLevel: PinLevel = { chosen: state.chosen, narrowed: state.match.active };
   const selected = state.selectedPlaceTileId;
-  // A bubble counts the offices that pass the filters; with no filter, every office.
+  // A number counts the offices that pass the filters; with no filter, every office.
   const n = state.match.office;
   const shown = state.pinsShown ? 1 : 0;
   const translate = state.pinsShown ? [0, 0] : [0, motion.distance.risePin];
@@ -775,40 +839,36 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
     'circle-translate': translate,
     'circle-translate-transition': E(cohort),
   });
-  const bubbles = COHORT_LIST.flatMap((cohort) => {
-    const filter = bubbleFilter(state.match, cohort);
-    return [
-      office(`cr-bubbles-${String(cohort)}-disc`, 'circle', {
-        maxzoom: below,
-        filter,
-        paint: {
-          'circle-radius': bubbleRadiusExpression(n, D),
-          'circle-color': T.bubbleBg,
-          'circle-stroke-color': T.bubbleKeyline,
-          'circle-stroke-width': D.bubbleKeyline,
-          ...discEntrance(cohort),
-        },
-      }),
-      office(`cr-bubbles-${String(cohort)}-count`, 'symbol', {
-        maxzoom: below,
-        filter,
-        layout: {
-          'text-field': bubbleTextExpression(n, deps.strings.thousandSuffix),
-          'text-font': [MAP_FONTS.bold],
-          'text-size': D.labelSize,
-          'text-allow-overlap': true,
-          'text-ignore-placement': false,
-          'text-padding': D.collisionPadding,
-        },
-        paint: {
-          'text-color': T.bubbleText,
-          'text-opacity': shown,
-          'text-opacity-transition': E(cohort),
-          'text-translate': translate,
-          'text-translate-transition': E(cohort),
-        },
-      }),
-    ];
+  // Disc and number are one symbol, so they come and go together. A symbol keeps clear of every one
+  // placed before it: the largest number is placed first, and a smaller one waits until there is room.
+  const numbers = office(NUMBER_LAYER, 'symbol', {
+    maxzoom: below,
+    filter: numberFilter(state.match, state.selectedDistrict?.districtId ?? null),
+    layout: {
+      'icon-image': DOT_IMAGE,
+      'icon-size': numberDiscSizeExpression(n, D),
+      // The image has room of its own round the dot. A press beside it finds the ground of the same place.
+      // One value a side: MapLibre React Native reads this property as a list on Android.
+      'icon-padding': [0, 0, 0, 0],
+      'text-field': bubbleTextExpression(n, deps.strings.thousandSuffix),
+      'text-font': [MAP_FONTS.bold],
+      'text-size': D.labelSize,
+      'symbol-sort-key': ['-', 0, n],
+    },
+    paint: {
+      'icon-color': T.bubbleBg,
+      'icon-halo-color': T.bubbleKeyline,
+      'icon-halo-width': D.bubbleKeyline,
+      'icon-opacity': shown,
+      'icon-opacity-transition': E(0),
+      'icon-translate': translate,
+      'icon-translate-transition': E(0),
+      'text-color': T.bubbleText,
+      'text-opacity': shown,
+      'text-opacity-transition': E(0),
+      'text-translate': translate,
+      'text-translate-transition': E(0),
+    },
   });
   const pins = COHORT_LIST.flatMap((cohort) => {
     const filter = pinFilter(state.match, cohort, selected);
@@ -852,12 +912,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   });
   return [
     ...rings,
-    office('cr-bubbles-hit', 'circle', {
-      maxzoom: below,
-      filter: bubbleFilter(state.match, null),
-      paint: { 'circle-radius': size.pinHitRadius, 'circle-opacity': 0 },
-    }),
-    ...bubbles,
+    numbers,
     office('cr-pins-hit', 'circle', {
       minzoom: below,
       filter: pinFilter(state.match, null, selected),

@@ -367,7 +367,8 @@ describe('CommitteeScreenView', () => {
     expect(within(kind).getAllByText('not known yet')).toHaveLength(6);
     expect(kind.textContent).not.toMatch(/\bNo\b|\bYes\b|\$0/u);
     const reported = screen.getByTestId('committee.totals-reported');
-    expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(4);
+    // The day independent spending runs to is a column only where such spending is known.
+    expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(3);
     expect(reported.textContent).not.toContain('$0');
     // No fact, no transfer and no change: the first two are not drawn, the third says so.
     expect(screen.queryByTestId('committee.facts')).toBeNull();
@@ -380,7 +381,17 @@ describe('CommitteeScreenView', () => {
 
   it('reported totals stand in blocks on a wide window, each unknown value a whole tag', () => {
     setViewport(...EXPANDED);
-    draw(fixtures.committeeReady);
+    const ready = readyOf(fixtures.committeeReady);
+    const [first, ...rest] = ready.data.committee.reported;
+    if (first === undefined) throw new Error('the fixture has no period');
+    draw(
+      withData(ready, {
+        committee: {
+          ...ready.data.committee,
+          reported: [{ ...first, ieCents: 1_250_000, ieThrough: null }, ...rest],
+        },
+      }),
+    );
     // Five columns have no room for the unknown tag in each: the rows are blocks, as on a phone.
     const reported = screen.getByTestId('committee.totals-reported');
     expect(reported.getAttribute('role')).toBe('list');

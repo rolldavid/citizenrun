@@ -88,7 +88,7 @@ export function calendarIsAside(breakpoint: Layout['breakpoint']): boolean {
 
 /**
  * SCR-office-slug-run: the plan, block after block in the order a run goes: what stands in the
- * way, the office and its deadline, the ballot line, alerts, the rules for running, the steps, the
+ * way, the office with the next step and its deadline, the ballot line, alerts, the rules for running, the steps, the
  * paperwork, the calendar, the petition, the votes to win, the cost, training, going public, and
  * the close. An office whose government has ended has no plan left to follow: the notice, the
  * office and the close alone (D-1111). One sources sheet serves the page; the form sheet stands last.
@@ -157,11 +157,11 @@ export function RunPlanContent({
       <Section first={true}>
         <PlanHeaderBlock
           {...block}
+          nextStep={<NextStep {...block} {...write} checklist={checklist} />}
           onOpenDeadlineSources={() => {
             openSources('deadline');
           }}
         />
-        <NextStep {...block} {...write} checklist={checklist} />
       </Section>
       {plan.ballotLineOptions.length > 1 ? (
         <Section>

@@ -1,4 +1,4 @@
-import { holdersNotKnownText, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { formatNumber, holdersNotKnownText, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -6,12 +6,14 @@ import type { ViewStyle } from 'react-native';
 
 import { TrackRecordBlock } from '@/features/track-record';
 import { knownTrackRecordOf } from '@/lib/view-models/listed-money';
+import { GroupCard } from '@/ui/components/group-card';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { FoldControl, useFold } from './fold';
 import { FactGrid, ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
 import { OfficePersonDepth } from './office-person-depth';
@@ -27,7 +29,11 @@ import { presentIncoming } from './present-office-incoming';
 import { presentCash } from './present-office-scores';
 import { presentUnnamedSeats } from './present-unnamed-seats';
 
-const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
+// What is said of the holders together stands under their rows as one group of captions.
+const NOTES: ViewStyle = { marginTop: space.x3, gap: space.x1 };
+const ALONE: ViewStyle = { gap: space.x1 };
+/** The holders a long list opens with. */
+const FIRST_HOLDERS = 4;
 // A caption under a holder's row starts where the row's words start being read: at the row's edge.
 const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 
@@ -48,7 +54,7 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * the control that opens their positions on the viewer's issues, where they have any (D-943). After
  * the holders, whoever was elected and does not hold the office yet, with the first day and the
  * page of the result (D-1134). Once the government has ended the block says who held it last
- * (D-1111).
+ * (D-1111). A long list opens with its first rows and one button shows them all.
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
@@ -67,6 +73,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   );
   const incoming = presentIncoming(data.office, t, ctx, page);
   const unnamed = presentUnnamedSeats(data.office, t, ctx, page);
+  const fold = useFold(holders.length, FIRST_HOLDERS);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
     const value = presentCash(holder, t, ctx);
@@ -88,13 +95,30 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           }),
     };
   });
+  const notes = [
+    {
+      testID: OFFICE_TEST_IDS.seatsNotKnown,
+      text: !seatsNotKnown(data.office)
+        ? null
+        : ended
+          ? t('office:holder.seatsNotKnownEnded')
+          : t('office:holder.seatsNotKnown'),
+    },
+    { testID: OFFICE_TEST_IDS.holdersNotKnown, text: notKnown },
+    { testID: OFFICE_TEST_IDS.holderGaps, text: gaps },
+    {
+      testID: OFFICE_TEST_IDS.holderEntrenched,
+      text: !ended && data.office.entrenched === true ? t('office:holder.entrenched') : null,
+    },
+  ].flatMap(({ testID, text }) => (text === null ? [] : [{ testID, text }]));
+  const people = holders.length + (incoming?.people.length ?? 0);
   return (
     <View>
       <SectionHeader
         label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
       />
-      <View style={ROWS}>
-        {holders.map(({ person: row, retention, leaving }, index) => {
+      <View style={people === 0 ? null : ROWS}>
+        {holders.slice(0, fold.shown).map(({ person: row, retention, leaving }, index) => {
           const source = sources.own[index] ?? null;
           const reported = cash[index] ?? null;
           const holder = data.officeholders[index]?.holder;
@@ -147,6 +171,14 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
             </Fragment>
           );
         })}
+      </View>
+      <FoldControl
+        fold={fold}
+        total={formatNumber(holders.length, ctx.locale)}
+        t={t}
+        testID={OFFICE_TEST_IDS.holdersShowAll}
+      />
+      <View style={people === 0 ? null : ROWS}>
         {sources.shared.map((source) => (
           <SourceLink key={source.testID} {...source} />
         ))}
@@ -158,34 +190,26 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         ))}
         {incoming === null || incoming.source === null ? null : <SourceLink {...incoming.source} />}
       </View>
-      {seatsNotKnown(data.office) ? (
-        <View style={ENTRENCHED}>
-          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.seatsNotKnown}>
-            {ended ? t('office:holder.seatsNotKnownEnded') : t('office:holder.seatsNotKnown')}
-          </Text>
-        </View>
-      ) : null}
-      {notKnown === null ? null : (
-        <View style={ENTRENCHED}>
-          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holdersNotKnown}>
-            {notKnown}
-          </Text>
+      {notes.length === 0 ? null : people === 0 ? (
+        // Nobody can be named: the words are the section's own, on a card as its rows are.
+        <GroupCard>
+          <View style={ALONE}>
+            {notes.map(({ text, testID }) => (
+              <Text key={testID} role="body" testID={testID}>
+                {text}
+              </Text>
+            ))}
+          </View>
+        </GroupCard>
+      ) : (
+        <View style={NOTES}>
+          {notes.map(({ text, testID }) => (
+            <Text key={testID} role="caption" tone="secondary" testID={testID}>
+              {text}
+            </Text>
+          ))}
         </View>
       )}
-      {gaps === null ? null : (
-        <View style={ENTRENCHED}>
-          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holderGaps}>
-            {gaps}
-          </Text>
-        </View>
-      )}
-      {!ended && data.office.entrenched === true ? (
-        <View style={ENTRENCHED}>
-          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holderEntrenched}>
-            {t('office:holder.entrenched')}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 }

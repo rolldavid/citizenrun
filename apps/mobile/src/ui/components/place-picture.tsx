@@ -14,6 +14,8 @@ export type PlacePictureProps = {
   /** 'inset' is a small plate in the corner of a map; 'still' stands where the map would, on its ground. */
   variant: 'inset' | 'still';
   state: string;
+  /** The kind of seat, where it is known. */
+  officeTypeId?: string;
   district: Pick<OfficeSummary['district'], 'name' | 'geometryQuality'>;
   outline: OutlineInput | null;
 };
@@ -41,12 +43,18 @@ const INSET_ROOM = size.placePicture.inset - 2 * space.x2;
 export function PlacePicture({
   variant,
   state,
+  officeTypeId,
   district,
   outline,
 }: PlacePictureProps): JSX.Element | null {
   const { color, name } = useTheme();
   const inset = variant === 'inset';
-  const known = locatePlace({ state, district, outline });
+  const known = locatePlace({
+    state,
+    district,
+    outline,
+    ...(officeTypeId === undefined ? {} : { officeTypeId }),
+  });
   const place = known ?? (inset ? null : stateAlone(state));
   if (inset && place === null) return null;
   const icon = <Icon name="pin" size="standard" tone="brand" />;

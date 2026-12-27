@@ -118,7 +118,7 @@ describe('FilingCard', () => {
         );
         expect(screen.getByTestId(props.actions.testID), name).toBeTruthy();
         const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
-          props.closingLine,
+          props.closingLine ?? '',
         );
         expect(parseFloat(closing.style.fontSize), name).toBeCloseTo(
           (typography.label.style.fontSize ?? 0) * scale,
@@ -258,7 +258,7 @@ describe('FilingCard', () => {
           within(screen.getByTestId(`gallery.filing-card-unknown-${meter}`)).getByText(UNKNOWN),
         ).toBeTruthy();
       }
-      const closing = within(card).getByText(STATES.unknown.closingLine);
+      const closing = within(card).getByText(STATES.unknown.closingLine ?? '');
       expect(closing.textContent).toContain(UNKNOWN);
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');

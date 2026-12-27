@@ -142,9 +142,9 @@ const OFFICE_MODULES = [
 function shownOffices(vm: Ready, testID: 'feed.suggestions' | 'feed.aside-people') {
   const people = testID === 'feed.suggestions' ? moduleOf(vm) : asideOf(vm);
   const lines = {
-    office: 'Like offices you follow or bookmark',
+    office: 'Similar to your offices',
     user: 'Followed by people you follow',
-    person: 'Candidate for an office near you',
+    person: 'Candidate near you',
   };
   const rows = shown(people);
   expect(rows).toHaveLength(people.length);
@@ -301,7 +301,7 @@ describe('HomeScreenView, suggested candidates and a reported filing', () => {
       const module = screen.getByTestId('feed.suggestions');
       expect(within(module).getByRole('heading', { name: 'Suggested follows' })).toBeTruthy();
       expect(module.textContent).toContain('Fixture Town Council, Fixture Second County');
-      expect(module.textContent).toContain('Like offices you follow or bookmark');
+      expect(module.textContent).toContain('Similar to your offices');
       expect(screen.queryByTestId('feed.right-column')).toBeNull();
     }
   });

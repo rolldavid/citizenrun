@@ -634,6 +634,7 @@ describe('base-style', () => {
       ['levelLine', 'mapLevelLine'],
       ['selection', 'mapSelection'],
       ['lineCasing', 'mapLineCasing'],
+      ['place', 'brand'],
       ['you', 'mapYou'],
       ['pinBg', 'pinBg'],
       ['pinGlyph', 'pinGlyph'],
@@ -661,7 +662,7 @@ describe('base-style', () => {
         glyphShare: size.pinGlyphShare,
       });
       expect(tokens.pin.large).toBe(36);
-      expect(tokens.veil).toBe(opacity.mapVeil);
+      expect(tokens.tint).toBe(opacity.mapTint);
       expect(tokens.dim).toBe(opacity.mapDim);
       expect(tokens.pulseLow).toBe(opacity.pulseLow);
       expect(Object.isFrozen(tokens)).toBe(true);
@@ -678,7 +679,7 @@ describe('base-style', () => {
           'neutralRamp',
           'dims',
           'pin',
-          'veil',
+          'tint',
           'dim',
           'pulseLow',
         ].sort(),

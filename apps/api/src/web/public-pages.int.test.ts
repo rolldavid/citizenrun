@@ -714,6 +714,20 @@ describe('the candidate page', () => {
     );
   });
 
+  it('a photo in the public domain is credited in words, never by a code of the data', async () => {
+    const { person } = await candidateOf('filed', {
+      photoKey: 'people/fixture-photo.jpg',
+      photoWidth: 400,
+      photoHeight: 500,
+      photoLicense: 'LicenseRef-PD',
+      photoCredit: 'Fixture Photographer',
+    });
+    const hero = heroOf((await page(`/c/${person.slug}`)).html);
+    expect(hero).toContain(
+      '<figcaption class="os-hero__credit">Photo: Fixture Photographer, Public domain</figcaption>',
+    );
+  });
+
   it('person redirects', async () => {
     const db = testApp.deps.db;
     const survivor = await insertPerson(db);

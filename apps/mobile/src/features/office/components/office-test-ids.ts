@@ -15,7 +15,9 @@ export const OFFICE_TEST_IDS = {
   firstFacts: 'office.first-facts',
   /** The bar's share action, on the hero. */
   share: 'office.share',
-  /** The holder's row under the hero's tiles. */
+  /** The hero's tile of the votes it takes, which leads to what winning takes. */
+  heroVotes: 'office.hero-votes',
+  /** The open seat under the hero's tiles, or a holder nothing below names. */
   heroHolder: 'office.hero-holder',
   /** The hero's deadline tile, whose count follows the clock. */
   heroDeadlineLive: 'office.hero-deadline-live',
@@ -23,11 +25,11 @@ export const OFFICE_TEST_IDS = {
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',
   noticeSuccessor: 'office.notice-successor',
-  /** Base: one line per section that names what the section does not know. */
+  /** Base: one row per section in the last card, with what the section does not know. */
   missing: 'office.missing',
-  /** Base: its way to tell a source. */
+  /** The way to tell a source. */
   tellSource: 'office.tell-source',
-  /** The card that names the sections with nothing in them, last on the page. */
+  /** The card that names everything the page does not know, last on the page. */
   stillCollecting: 'office.still-collecting',
   dealLine: 'office.deal-line',
   /** Base: one id per issue. */
@@ -50,6 +52,7 @@ export const OFFICE_TEST_IDS = {
   holderEntrenched: 'office.holder-entrenched',
   holdersNotKnown: 'office.holders-not-known',
   unnamedSeats: 'office.unnamed-seats',
+  holdersShowAll: 'office.holders-show-all',
   holderGaps: 'office.holder-gaps',
   holderSources: 'office.holder-sources',
   seatsNotKnown: 'office.seats-not-known',
@@ -135,6 +138,9 @@ export const OFFICE_TEST_IDS = {
   runStep: 'office.run-step',
   /** Around the reports due after filing: their head and their rows. */
   afterFiling: 'office.after-filing',
+  afterFilingShowAll: 'office.after-filing-show-all',
+  /** In Filing, that the deadline is not known, and whom to ask. */
+  deadlineNotKnown: 'office.deadline-not-known',
   /** Base: one id per report due after filing, by its place from 1. */
   obligation: 'office.obligation',
   /** Around the holder's record in the Impact panel. */
@@ -151,8 +157,8 @@ export const OFFICE_TEST_IDS = {
   followButton: 'office.follow-button',
   bookmarkButton: 'office.bookmark-button',
   actionCard: 'office.action-card',
-  actionCardEase: 'office.action-card-ease',
-  actionCardImpact: 'office.action-card-impact',
+  /** Where filing stands on the action card, which leads to the filing section. */
+  actionCardFiling: 'office.action-card-filing',
   notFoundAction: 'office.not-found-action',
   /** Around text that follows the clock. */
   deadlineLive: 'office.deadline-live',

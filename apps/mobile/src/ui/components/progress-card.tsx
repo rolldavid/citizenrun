@@ -39,13 +39,24 @@ const STACKED: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const DATE: ViewStyle = { marginTop: space.x1 };
 
-type FrameProps = { ring: ReactElement; children: ReactNode; testID?: string };
+type FrameProps = {
+  ring: ReactElement;
+  children: ReactNode;
+  /** What stands under the ring and its words, across the card. */
+  foot?: ReactNode;
+  testID?: string;
+};
 
 /**
  * The frame of a progress card: the soft gradient card with a ring at its left and what is said
  * about it beside the ring. At large text the ring stands above the words.
  */
-export function ProgressCardFrame({ ring, children, testID }: FrameProps): JSX.Element {
+export function ProgressCardFrame({
+  ring,
+  children,
+  foot = null,
+  testID,
+}: FrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
@@ -57,9 +68,12 @@ export function ProgressCardFrame({ ring, children, testID }: FrameProps): JSX.E
       <View style={GROUND}>
         <GradientFill gradient="progressCard" />
       </View>
-      <View style={[INSIDE, stacked ? STACKED : BESIDE]}>
-        {ring}
-        <View style={stacked ? null : WORDS}>{children}</View>
+      <View style={INSIDE}>
+        <View style={stacked ? STACKED : BESIDE}>
+          {ring}
+          <View style={stacked ? null : WORDS}>{children}</View>
+        </View>
+        {foot}
       </View>
     </View>
   );
