@@ -5,10 +5,19 @@ import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { OfficeRefRowSchema, toRulesOfficeRef } from '../shared/office-ref.ts';
-import { derivedCycles, hasMajorityWinner, ruleDateCycle } from './derived-cycle.ts';
+import { derivedCycles as cyclesOf, hasMajorityWinner, ruleDateCycle } from './derived-cycle.ts';
 
 const SLUG = 'zz-fixture-county-sheriff';
 const URL = 'https://example.test/zz/results/2024-general';
+
+const TODAY = '2026-12-26';
+
+/** The cycles as of TODAY, or of the day a case names. */
+function derivedCycles(
+  input: Omit<Parameters<typeof cyclesOf>[0], 'today'> & { readonly today?: string },
+): ReturnType<typeof cyclesOf> {
+  return cyclesOf({ today: TODAY, ...input });
+}
 
 /** A fixture result row of the sheriff's office: certified regular general unless `extra` says. */
 function result(date: string, extra: Partial<BResult> = {}): BResult {
@@ -446,5 +455,189 @@ describe('derivedCycles with electing primaries and rule dates (D-1016 A2)', () 
     expect(cycles([may('2021-05-01'), may('2023-05-13')]).size).toBe(0);
     // A known term must equal the spacing.
     expect(cycles([may('2021-05-01'), may('2023-05-06')], 3).size).toBe(0);
+  });
+});
+
+describe('the cycle of a board elected in parts', () => {
+  /** A result that names `winners` winners and one loser. */
+  const elected = (date: string, winners: number, extra: Partial<BResult> = {}) =>
+    result(date, {
+      candidates: [
+        ...Array.from({ length: winners }, (_, i) => ({
+          name: `Fixture Member ${String(i + 1)}`,
+          party: null,
+          votes: 1000 - i,
+          winner: true,
+        })),
+        { name: 'Fixture Runner', party: null, votes: 100, winner: false },
+      ],
+      ...extra,
+    });
+  const board = (results: readonly BResult[], today = TODAY, extra: Partial<OfficeRefRow> = {}) =>
+    derivedCycles({ refs: [ref({ seats: 5, ...extra })], results, today }).get(SLUG);
+
+  it('two halves keep the vote of the half that votes next', () => {
+    const halves = [elected('2024-11-05', 3), elected('2026-11-03', 2)];
+    // The deciding result is the source: its date, quote and key.
+    expect(board(halves)).toMatchObject({
+      first: 2024,
+      every: 4,
+      citation: {
+        citation: 'Certified results, 2024-11-05 general',
+        quote: 'Fixture Member 1 1000; Fixture Member 2 999; Fixture Member 3 998',
+        validFrom: '2024-11-05',
+      },
+      result_key: `${SLUG}|2024-11-05|general|`,
+    });
+    // Once 2028 has voted the other half is next, before and after its result is certified.
+    expect(board(halves, '2028-11-07')?.first).toBe(2024);
+    expect(board(halves, '2028-11-08')?.first).toBe(2026);
+    expect(board([...halves, elected('2028-11-07', 3)], '2028-12-20')?.first).toBe(2026);
+  });
+
+  it('the vote of election day stays until the day is over', () => {
+    const halves = [elected('2022-11-08', 2), elected('2024-11-05', 3)];
+    expect(board(halves, '2026-11-02')?.first).toBe(2022);
+    expect(board(halves, '2026-11-03')?.first).toBe(2022);
+    expect(board(halves, '2026-11-04')?.first).toBe(2024);
+  });
+
+  it('a whole board moves with its newest result', () => {
+    expect(board([elected('2024-11-05', 1), elected('2026-11-03', 5)])).toMatchObject({
+      first: 2026,
+      every: 4,
+    });
+    expect(board([elected('2026-11-03', 5)])?.first).toBe(2026);
+  });
+
+  it('a vacancy vote for one of the seats does not move the rest', () => {
+    expect(board([elected('2024-11-05', 5), elected('2026-11-03', 1)])?.first).toBe(2024);
+  });
+
+  it('a result older than one term before the newest is no class', () => {
+    // 2022 is 2026's own class, and 2020 says nothing of today: 2026 stands alone.
+    const all = ['2018-11-06', '2020-11-03', '2022-11-08', '2026-11-03'];
+    expect(board(all.map((date) => elected(date, 2)))).toBeUndefined();
+  });
+
+  it('a partial result alone gives a date only when no other half can vote sooner', () => {
+    const alone = [elected('2026-11-03', 2)];
+    expect(board(alone)).toBeUndefined();
+    expect(board(alone, '2028-11-07')).toBeUndefined();
+    expect(board(alone, '2028-11-08')).toMatchObject({ first: 2026, every: 4 });
+    expect(board([elected('2024-11-05', 2)], '2026-11-03')).toBeUndefined();
+    expect(board([elected('2024-11-05', 2)], '2026-11-04')?.first).toBe(2024);
+    // Three-year terms: a third may vote in the year before.
+    expect(board([elected('2024-11-05', 2)], '2026-06-01', { term_years: 3 })).toBeUndefined();
+    expect(board([elected('2024-11-05', 2)], '2026-11-04', { term_years: 3 })?.first).toBe(2024);
+    // Every seat of a one-year term is elected each year.
+    expect(board(alone, TODAY, { term_years: 1 })?.first).toBe(2026);
+  });
+
+  it('a retention question names one judge of a bench and does not move the rest', () => {
+    const question = (date: string) =>
+      result(date, {
+        kind: 'retention',
+        winner_votes: null,
+        margin_votes: null,
+        contested: null,
+        yes_votes: 700,
+        no_votes: 300,
+        retained: true,
+        candidates: null,
+      });
+    const bench = { schedule: 'zz_retention', term_years: 6 };
+    expect(board([question('2022-11-08'), question('2026-11-03')], TODAY, bench)).toMatchObject({
+      first: 2022,
+      result_key: `${SLUG}|2022-11-08|retention|`,
+    });
+    expect(board([question('2026-11-03')], TODAY, bench)).toBeUndefined();
+  });
+
+  it('an outright primary keeps the general of its year until that has passed', () => {
+    const rules = rulesFor('CA');
+    const seats = { schedule: 'ca_supervisor', track_set: 'ca_local_nonpartisan', partisan: false };
+    const run = (today: string) =>
+      derivedCycles({
+        refs: [ref({ seats: 5, ...seats })],
+        results: [
+          elected('2024-11-05', 2),
+          elected('2026-06-02', 1, { kind: 'primary', total_votes: 1500 }),
+        ],
+        rules,
+        state: 'CA',
+        today,
+      }).get(SLUG);
+    expect(run('2026-07-15')).toMatchObject({
+      first: 2026,
+      result_key: `${SLUG}|2026-06-02|primary|`,
+    });
+    expect(run('2026-11-04')?.first).toBe(2024);
+  });
+});
+
+describe('the cycle of one seat with two votes inside a term', () => {
+  const seat = (dates: readonly string[], extra: Partial<OfficeRefRow> = {}) =>
+    derivedCycles({ refs: [ref(extra)], results: dates.map((date) => result(date)) }).get(SLUG);
+
+  it('the class an earlier result confirms decides', () => {
+    expect(seat(['2022-11-08', '2024-11-05', '2026-11-03'])).toMatchObject({
+      first: 2026,
+      result_key: `${SLUG}|2026-11-03|general|`,
+    });
+    expect(seat(['2020-11-03', '2024-11-05', '2026-11-03'])).toMatchObject({
+      first: 2024,
+      result_key: `${SLUG}|2024-11-05|general|`,
+    });
+    // A multiple of the term confirms as well.
+    expect(seat(['2016-11-08', '2024-11-05', '2026-11-03'])?.first).toBe(2024);
+  });
+
+  it('none decides when both classes or none are confirmed', () => {
+    expect(seat(['2024-11-05', '2026-11-03'])).toBeUndefined();
+    expect(seat(['2020-11-03', '2022-11-08', '2024-11-05', '2026-11-03'])).toBeUndefined();
+  });
+
+  it('one class, or a term of two years, is as before', () => {
+    expect(seat(['2026-11-03'])?.first).toBe(2026);
+    expect(seat(['2022-11-08', '2026-11-03'])?.first).toBe(2026);
+    expect(seat(['2020-11-03', '2026-11-03'])?.first).toBe(2026);
+    expect(seat(['2025-11-04', '2026-11-03'], { term_years: 2 })?.first).toBe(2026);
+  });
+
+  it('a newest retention question starts its judge’s own term', () => {
+    const retained = result('2026-11-03', {
+      kind: 'retention',
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      yes_votes: 700,
+      no_votes: 300,
+      retained: true,
+      candidates: null,
+    });
+    expect(
+      derivedCycles({
+        refs: [ref({ schedule: 'zz_retention', term_years: 6 })],
+        results: [result('2024-11-05'), retained],
+      }).get(SLUG)?.first,
+    ).toBe(2026);
+  });
+
+  it('an outright primary is a vote of its class', () => {
+    const run = (dates: readonly BResult[]) =>
+      derivedCycles({
+        refs: [
+          ref({ schedule: 'ca_supervisor', track_set: 'ca_local_nonpartisan', partisan: false }),
+        ],
+        results: dates,
+        rules: rulesFor('CA'),
+        state: 'CA',
+      }).get(SLUG);
+    const primary = result('2024-03-05', { kind: 'primary' });
+    expect(run([result('2020-11-03'), primary, result('2026-11-03')])?.result_key).toBe(
+      `${SLUG}|2024-03-05|primary|`,
+    );
+    expect(run([primary, result('2026-11-03')])).toBeUndefined();
   });
 });

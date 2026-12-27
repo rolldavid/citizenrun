@@ -716,6 +716,7 @@ async function applyDerivedCycles(
     results: results ?? [],
     rules: frame.rules,
     state,
+    today: ctx.today,
   });
   const localRows = await readLocalCycles(state);
   const pages = pageCycles({

@@ -99,7 +99,7 @@ function general(slug: string, date: string): BResult {
 
 /** Step 8 for one seat, with the derived cycle its results give (as stage 4 sets it). */
 function elect(state: string, ref: OfficeRefRow, results: readonly BResult[], today = TODAY) {
-  const cycle = derivedCycles({ refs: [ref], results }).get(ref.slug) ?? null;
+  const cycle = derivedCycles({ refs: [ref], results, today }).get(ref.slug) ?? null;
   return buildElections({
     refs: [{ ref: { ...ref, derived_cycle: cycle }, statewide: true }],
     rules: rulesFor(state),
