@@ -183,7 +183,16 @@ import { weeklyRotation } from '../sources/state-local-rosters/weekly.ts';
 import { SC_DNR, scDnrPeriod } from '../sources/state-local-rosters/sc-conservation.ts';
 import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
-import { arkansasSeats } from './local/arkansas.ts';
+import {
+  AR_NEW_TERM_START,
+  arCertified2026CountyBallot,
+  arCountyRowTurnoverDecision,
+  arMunicipalNov2026BallotOutcomes,
+  arkansasSeats,
+  evaluateArCountyPageRollover,
+  evaluateArkansasMunicipalHolding,
+  type ArCertified2026CountyBallot,
+} from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
 import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
@@ -1359,6 +1368,7 @@ import {
   metropolitanDistrict,
   namedSeatLabel,
   officeSeatLabel,
+  pageChangedAfterTermStart,
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
@@ -2776,6 +2786,7 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly arCertified2026CountyBallot?: ArCertified2026CountyBallot;
   readonly combinedOffices?: CountyCombinedOfficeIndex;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
@@ -3021,6 +3032,73 @@ export function placeDirectoryRows(input: {
   const arkansas = input.rows.some((row) => arLegacyKeys.has(row.directory))
     ? arkansasSeats(input)
     : null;
+  const arConfirmedNewCounties: ReadonlySet<string> =
+    input.today > AR_COUNTY_TERM_END &&
+    input.arCertified2026CountyBallot !== undefined &&
+    input.rows.some(
+      (row) => row.directory === AR_AAC_COUNTY_OFFICERS.key || arLegacyKeys.has(row.directory),
+    )
+      ? evaluateArCountyPageRollover({
+          today: input.today,
+          ballot2026: input.arCertified2026CountyBallot,
+          rows: input.rows.flatMap((row) => {
+            if (row.name === null) return [];
+            const arSeat = arkansas?.get(row);
+            if (arSeat !== undefined) {
+              return [
+                {
+                  countyUnitKey: arSeat.unit,
+                  officeSlug: arSeat.slug,
+                  officeFamily: 'county_officer' as const,
+                  holder: {
+                    first: row.first,
+                    middle: row.middle,
+                    last: row.last,
+                    suffix: row.suffix,
+                  },
+                  firstSeenOn: row.first_seen_on ?? null,
+                  asOf: row.as_of ?? null,
+                  readOn: row.read_on,
+                },
+              ];
+            }
+            if (row.directory !== AR_AAC_COUNTY_OFFICERS.key || row.office_title === null) {
+              return [];
+            }
+            const matchedUnitKey = matchDirectoryUnit(row, directoryUnits);
+            if (matchedUnitKey === null) return [];
+            const unit = unitByKey.get(matchedUnitKey);
+            if (unit?.state !== 'AR' || unit.kind !== 'county') return [];
+            const title = arAacOfficerTitle(unit.name, row.office_title, row.seat);
+            if (title === null) return [];
+            const placement = exactDirectorySeat(
+              title,
+              officesByUnit.get(matchedUnitKey) ?? [],
+              input.records,
+            );
+            if ('listed' in placement) return [];
+            return [
+              {
+                countyUnitKey: matchedUnitKey,
+                officeSlug: placement.slug,
+                officeFamily:
+                  row.office_title === 'Justice of the Peace'
+                    ? ('quorum_court' as const)
+                    : ('county_officer' as const),
+                holder: {
+                  first: row.first,
+                  middle: row.middle,
+                  last: row.last,
+                  suffix: row.suffix,
+                },
+                firstSeenOn: row.first_seen_on ?? null,
+                asOf: row.as_of ?? null,
+                readOn: row.read_on,
+              },
+            ];
+          }),
+        })
+      : new Set<string>();
   const oklahoma = input.rows.some((row) => okLegacyKeys.has(row.directory))
     ? oklahomaSeats(input)
     : null;
@@ -3587,10 +3665,21 @@ export function placeDirectoryRows(input: {
         periodHeldEndedOn = txHold.termEndedOn;
       }
     }
-    if (arkansas?.has(row) === true) {
-      const arHold = heldForTermEnd(AR_COUNTY_TERM_END);
-      if (arHold.status === 'held') {
-        periodHeldEndedOn = arHold.termEndedOn;
+    if (arkansas?.has(row) === true || row.directory === AR_AAC_COUNTY_OFFICERS.key) {
+      const arDecision = arCountyRowTurnoverDecision({
+        today: input.today,
+        observedOn: row.first_seen_on ?? row.as_of ?? row.read_on,
+        countyConfirmedNew: arConfirmedNewCounties.has(unitKey),
+        requireKnownWinner:
+          row.directory === AR_AAC_COUNTY_OFFICERS.key ||
+          input.arCertified2026CountyBallot !== undefined,
+      });
+      if (arDecision.status === 'expired') {
+        noteDrop(row, 'not_current');
+        continue;
+      }
+      if (arDecision.status === 'held') {
+        periodHeldEndedOn = arDecision.termEndedOn;
       }
     }
     if (kentucky?.has(row) === true) {
@@ -8002,6 +8091,60 @@ async function runRosters(
     },
     dryRun,
   );
+  const arStateResults =
+    state === 'AR' && ctx.today > AR_COUNTY_TERM_END
+      ? await rowsOf(ctx, 's07-results', state, 'results', BResultSchema)
+      : undefined;
+  const arMunicipalBallot =
+    arStateResults !== undefined
+      ? arMunicipalNov2026BallotOutcomes(arStateResults, refBySlug)
+      : undefined;
+  const filterArkansasMunicipalHoldings = (
+    items: readonly RosterHolding[],
+    updatedUrls?: ReadonlySet<string>,
+  ): RosterHolding[] => {
+    if (state !== 'AR') return [...items];
+    const out: RosterHolding[] = [];
+    for (const item of items) {
+      const ref = refBySlug.get(item.officeKey);
+      if (
+        ref === undefined ||
+        (ref.office_type_id !== 'city-council' && ref.office_type_id !== 'mayor')
+      ) {
+        out.push(item);
+        continue;
+      }
+      const decision = evaluateArkansasMunicipalHolding({
+        today: ctx.today,
+        officeSlug: item.officeKey,
+        unitKey: ref.jurisdiction_key,
+        officeSeats: ref.seats,
+        holder: {
+          first: item.first,
+          middle: item.middle,
+          last: item.last,
+          suffix: item.suffix,
+        },
+        since: item.since,
+        termEnd: item.termEnd,
+        pageUpdatedAfterTurnover:
+          item.proof.source_url !== null && updatedUrls?.has(item.proof.source_url) === true,
+        ballot: arMunicipalBallot,
+      });
+      if (decision.status === 'drop') {
+        counts[`ar_municipal_dropped_${decision.reason}`] =
+          (counts[`ar_municipal_dropped_${decision.reason}`] ?? 0) + 1;
+        continue;
+      }
+      if (decision.status === 'held') {
+        counts['ar_municipal_held'] = (counts['ar_municipal_held'] ?? 0) + 1;
+        out.push({ ...item, termEndedOn: decision.termEndedOn });
+        continue;
+      }
+      out.push(item);
+    }
+    return out;
+  };
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
@@ -8012,6 +8155,15 @@ async function runRosters(
         ? kyCertifiedNov2026WinnersByOffice(
             await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
           )
+        : undefined;
+    const arCertified2026Ballot =
+      arStateResults !== undefined &&
+      directories.read.payload.rows.some(
+        (r) =>
+          r.directory === AR_AAC_COUNTY_OFFICERS.key ||
+          arCounties.some((county) => county.key === r.directory),
+      )
+        ? arCertified2026CountyBallot(arStateResults)
         : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
@@ -8025,6 +8177,9 @@ async function runRosters(
           }
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
+      ...(arCertified2026Ballot !== undefined
+        ? { arCertified2026CountyBallot: arCertified2026Ballot }
+        : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,
@@ -8229,9 +8384,20 @@ async function runRosters(
       schoolMembers,
       read.members.filter((m) => m.family === 'school_board'),
     );
+    const arUpdatedBodyUrls =
+      state === 'AR'
+        ? new Set(
+            [...bodies.pages.entries()]
+              .filter(([, page]) => pageChangedAfterTermStart(page, AR_NEW_TERM_START))
+              .map(([url]) => url),
+          )
+        : undefined;
     appendAll(
       holdings,
-      bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+      filterArkansasMunicipalHoldings(
+        bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+        arUpdatedBodyUrls,
+      ),
     );
     for (const member of read.listed) {
       listed.push({
@@ -8255,10 +8421,12 @@ async function runRosters(
   add('', pages.counts);
   appendAll(
     holdings,
-    pages.holdings.filter((h) => {
-      const unitKey = refBySlug.get(h.officeKey)?.jurisdiction_key;
-      return unitKey === undefined || !txStateManagedUnits.has(unitKey);
-    }),
+    filterArkansasMunicipalHoldings(
+      pages.holdings.filter((h) => {
+        const unitKey = refBySlug.get(h.officeKey)?.jurisdiction_key;
+        return unitKey === undefined || !txStateManagedUnits.has(unitKey);
+      }),
+    ),
   );
   appendAll(rosterZeroYields, pages.zeroYields);
 

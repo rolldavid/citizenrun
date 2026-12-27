@@ -54270,10 +54270,10 @@
   url: https://www.arcounties.org/county-search/
   terms_url: null
   terms_read_on: 2026-12-23
-  basis: 'Official Association of Arkansas Counties directory of sitting elected constitutional county row officers (Sheriff, County Clerk, Treasurer, Tax Collector, Assessor, Coroner) across all 75 Arkansas counties. No website terms of use found in the 2026-12-23 review.'
+  basis: 'Official Association of Arkansas Counties directory of sitting elected constitutional county row officers (Sheriff, County Clerk, Treasurer, Tax Collector, Assessor, Coroner) and Quorum Court members (Justices of the Peace, Districts 1-15) across all 75 Arkansas counties. No website terms of use found in the 2026-12-23 review.'
   licence_spdx: null
   attribution: 'Association of Arkansas Counties'
-  robots_checked_on: 2026-12-23
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: AR
   hosts: [www.arcounties.org]
@@ -54282,16 +54282,16 @@
         url: 'https://www.arcounties.org/county-search/',
         decision: allowed,
         rule: null,
-        checked_on: 2026-12-23,
+        checked_on: 2026-12-27,
       }
     - {
         url: 'https://www.arcounties.org/counties/',
         decision: allowed,
         rule: null,
-        checked_on: 2026-12-23,
+        checked_on: 2026-12-27,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: www.arcounties.org/robots.txt disallows only /scripts. Complements ar.ts by reading the six elected county row offices omitted from arcourts.gov while discarding all phone, fax, and address lines at parse.'
+  notes: 'Verified 2026-12-27: www.arcounties.org/robots.txt disallows only /scripts. Complements ar.ts by reading the six elected county row offices omitted from arcourts.gov plus all 75 county Quorum Courts (Justices of the Peace by district, preserving vacant slots and splitting conjunction-joined names) while discarding all phone, fax, and address lines at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
