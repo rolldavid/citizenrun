@@ -16,12 +16,19 @@ const MEMBERS: ViewStyle = { marginTop: space.x2 };
 // that stood there would take the press first.
 const MEMBERS_UNDER_CREDITS: ViewStyle = { marginTop: space.cardPadding };
 
-/** Block 4: where the office is: its district on the map, with its name and its level, on one card. */
-export function OfficeWhere({ data, t }: Pick<OfficeBlockProps, 'data' | 't'>): JSX.Element {
+/**
+ * Block 4: where the office is: its district on the map, with its name and its level, on one card.
+ * Among the page's sections it has a head as they do; beside the page the card says it all.
+ */
+export function OfficeWhere({
+  data,
+  t,
+  headed,
+}: Pick<OfficeBlockProps, 'data' | 't'> & { headed: boolean }): JSX.Element {
   const membersLine = presentMembersLine(data.office, t);
   return (
     <View>
-      <SectionHeader label={t('office:section.where')} />
+      {headed ? <SectionHeader label={t('office:section.where')} /> : null}
       <PlaceMapCard map={data.where} t={t} testID={OFFICE_TEST_IDS.miniMap} />
       {membersLine === null ? null : (
         <View style={data.where.outline === null ? MEMBERS : MEMBERS_UNDER_CREDITS}>

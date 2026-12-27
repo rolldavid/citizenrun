@@ -72,7 +72,8 @@ const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
 // A section that takes focus from code is no control, so it draws no ring of its own; what is in it does.
 const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
-// The nudge that follows a follow stands under the card and travels with it.
+// The map of the place stands under the card and travels with it. The nudge that follows a follow
+// comes last, so that nothing beside the page moves for it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
 // On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
 // gap stands only between what is drawn, so the footer is the bar alone while there is no nudge.
@@ -193,7 +194,8 @@ function PageScroll({
 
 /**
  * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
- * under it, or on a card beside it when the window is wide, for a visitor as for anyone. The blocks
+ * under it, or on a card beside it when the window is wide, for a visitor as for anyone. The map of
+ * the place stands under that card, and else over how the district votes. The blocks
  * tell one story: what the office is and what it could change, who holds it and who is running, what
  * it pays and asks, how to get on the ballot and win, then what is behind it. A fact is said once,
  * where it belongs, and what stands above leads there. A block whose facts nobody knows is not
@@ -357,6 +359,7 @@ export function OfficePage({
         }}
       >
         <OfficeActionCard {...block} />
+        <OfficeWhere data={data} t={t} headed={false} />
         {nudge}
       </View>
     </View>
@@ -441,6 +444,11 @@ export function OfficePage({
                 <OfficeWin {...block} />
               </Block>
             ) : null}
+            {wide ? null : (
+              <Block id="where" style={SECTION} onPlace={place}>
+                <OfficeWhere data={data} t={t} headed={true} />
+              </Block>
+            )}
             {lean === null ? null : (
               <Block id="lean" style={SECTION} onPlace={place}>
                 <OfficeLean lean={lean} t={t} />
@@ -491,9 +499,6 @@ export function OfficePage({
                 <OfficeBoard {...block} />
               </Block>
             ) : null}
-            <Block id="where" style={SECTION} onPlace={place}>
-              <OfficeWhere data={data} t={t} />
-            </Block>
             {data.contact === null ||
             (presentContact(data, t, ctx)?.rows.length ?? 0) === 0 ? null : (
               <Block id="contact" style={SECTION} onPlace={place}>

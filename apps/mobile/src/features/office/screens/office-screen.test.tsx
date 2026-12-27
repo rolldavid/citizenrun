@@ -1144,7 +1144,7 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByText('Official pages')).toBeNull();
   });
 
-  it('the contact points stand after the holders and right after where the office is', () => {
+  it('the contact points stand after the holders and after where the office is', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeContactPoints);
     const block = sectionOf(screen.getByTestId('office.contact'));
@@ -1152,7 +1152,7 @@ describe('OfficeScreenView', () => {
     const where = sectionOf(screen.getByRole('heading', { name: 'Where it is' }));
     const order = [...(block.parentElement?.children ?? [])];
     expect(order.indexOf(block)).toBeGreaterThan(order.indexOf(holders));
-    expect(order.indexOf(block)).toBe(order.indexOf(where) + 1);
+    expect(order.indexOf(block)).toBeGreaterThan(order.indexOf(where));
     expect(screen.getByRole('heading', { name: 'Contact this office' })).toBeTruthy();
     // Nobody who holds the office or runs for it is named in the block.
     for (const { holder } of dataOf(fixtures.officeContactPoints).officeholders) {
@@ -1376,12 +1376,12 @@ describe('OfficeScreenView', () => {
       'Who is running',
       'Pay and time',
       'Filing',
+      'Where it is',
       'How the district votes',
       'Results',
       'How hard, how much',
       'What it controls',
       'Budget',
-      'Where it is',
       'Sources',
       // The fixture's record holds nothing of what winning takes: its section is named here.
       'Still collecting',
@@ -1476,6 +1476,29 @@ describe('OfficeScreenView', () => {
     const still = screen.getByTestId('office.mini-map');
     expect(still.getAttribute('role')).not.toBe('button');
     expect(still.closest('a')).toBeNull();
+  });
+
+  it('the map stands under the action card on a wide window, and once on every window', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      const where = String(viewport[0]);
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeReady);
+      const map = screen.getByTestId('office.mini-map');
+      const wide = viewport === EXPANDED;
+      // Beside the page the card says the place itself, with no head over it.
+      expect(screen.queryAllByRole('heading', { name: 'Where it is' }), where).toHaveLength(
+        wide ? 0 : 1,
+      );
+      if (!wide) continue;
+      // It is read and reached after the actions and before the first facts.
+      expect(follows(screen.getByTestId('office.run-button'), map)).toBe(true);
+      expect(follows(map, screen.getByTestId('office.first-facts'))).toBe(true);
+      expect(screen.getByTestId('office.action-card').contains(map)).toBe(false);
+      expect(screen.getByTestId('office.mini-map-frame').style.height).toBe(
+        `${String(size.mapCardWide)}px`,
+      );
+    }
+    setViewport(...COMPACT);
   });
 
   it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
@@ -2781,9 +2804,9 @@ describe('the office in depth', () => {
     const figure = screen.getByTestId('office.electoral');
     expect(nameOf(figure)).toBe('270 of 538 electoral votes win it.');
     expect(sectionOf(figure)).toBe(sectionOf(head));
-    // The block stands after the deal and before where the office is.
+    // The block stands after the deal and after where the office is.
     expect(follows(screen.getByTestId('office.deal-line'), head)).toBe(true);
-    expect(follows(head, screen.getByRole('heading', { name: 'Where it is' }))).toBe(true);
+    expect(follows(screen.getByRole('heading', { name: 'Where it is' }), head)).toBe(true);
     // The hero states electoral votes, never a count of votes to win.
     const facts = screen.getByTestId('office.first-facts');
     expect(facts.textContent).toContain('Electoral votes to win');
@@ -4239,8 +4262,12 @@ describe('the nudge after a follow', () => {
     // Under the card and after its last part, in the one stack of the right column.
     expect(card.contains(nudge)).toBe(false);
     expect(follows(within(card).getByTestId('office.action-card-filing'), nudge)).toBe(true);
-    const aside = stackOf(card, nudge);
-    expect(sectionOfOrNull(aside)).toBeNull();
+    // It comes last, under the map, so that nothing in the column moves for it.
+    const aside = card.parentElement;
+    expect(aside?.children).toHaveLength(3);
+    expect(aside?.children[1]?.contains(screen.getByTestId('office.mini-map'))).toBe(true);
+    expect(aside?.children[2]?.contains(nudge)).toBe(true);
+    expect(aside === null ? null : sectionOfOrNull(aside)).toBeNull();
     // No bar stands under the page: the card's row is the only one.
     expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
     expect(within(card).getByTestId('office.actions')).toBeTruthy();
@@ -4261,7 +4288,8 @@ describe('the nudge after a follow', () => {
     draw(fixtures.officeReady);
     expect(nudges()).toEqual([]);
     const card = screen.getByTestId('office.action-card');
-    expect(card.parentElement?.children).toHaveLength(1);
+    // The card and the map under it.
+    expect(card.parentElement?.children).toHaveLength(2);
   });
 
   it('the bar holds it', () => {
