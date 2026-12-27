@@ -47,41 +47,58 @@ async function drawn(page: Page): Promise<Drawn> {
   });
 }
 
-test('two fingers scale and turn a text one to one, with no jump', async ({ page }) => {
+test('two fingers scale and turn a text one to one, on it and beside it', async ({ page }) => {
   await page.goto('/dev/screens/create/createTextIdle');
   await expect(page.getByTestId(post.canvasBox.id('0'))).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
-  const start = await drawn(page);
-  // Shares of the way the fingers go: from 100 points apart to 160, and round by 30 degrees.
-  const at = (share: number, down: number): readonly [Point, Point] => {
-    const half = 50 + 30 * share;
-    const angle = (30 * share * Math.PI) / 180;
-    const [dx, dy] = [half * Math.cos(angle), half * Math.sin(angle)];
-    return [
-      [start.x - dx, start.y + down - dy],
-      [start.x + dx, start.y + down + dy],
-    ];
-  };
-  for (const down of [0, 120]) {
-    await touch(cdp, 'touchStart', [at(0, down)[0]]);
-    await touch(cdp, 'touchStart', at(0, down));
+  const canvas = await page.getByTestId(post.canvas).boundingBox();
+  if (canvas === null) throw new Error('the slide is drawn');
+  const middle = canvas.x + canvas.width / 2;
+
+  /** Two fingers go from one distance to another round `y`, and turn by 30 degrees on the way. */
+  const spread = async (y: number, from: number, to: number): Promise<void> => {
+    const at = (share: number): readonly [Point, Point] => {
+      const half = (from + (to - from) * share) / 2;
+      const angle = (30 * share * Math.PI) / 180;
+      const [dx, dy] = [half * Math.cos(angle), half * Math.sin(angle)];
+      return [
+        [middle - dx, y - dy],
+        [middle + dx, y + dy],
+      ];
+    };
+    const start = await drawn(page);
+    await touch(cdp, 'touchStart', [at(0)[0]]);
+    await touch(cdp, 'touchStart', at(0));
     let before = await drawn(page);
     expect(before.scale).toBeCloseTo(start.scale, 2);
     for (let frame = 1; frame <= FRAMES; frame += 1) {
-      await touch(cdp, 'touchMove', at(frame / FRAMES, down));
+      await touch(cdp, 'touchMove', at(frame / FRAMES));
+      const grown = 1 + ((to / from - 1) * frame) / FRAMES;
+      await expect.poll(async () => (await drawn(page)).scale / start.scale).toBeCloseTo(grown, 1);
       const now = await drawn(page);
-      const grown = 1 + (0.6 * frame) / FRAMES;
-      expect(now.scale / start.scale).toBeCloseTo(grown, 1);
       // A turn may be held for a moment on a line, and is let go without a jump.
       expect(Math.abs(now.turn - before.turn)).toBeLessThan(8);
       before = now;
     }
-    expect(before.scale / start.scale).toBeCloseTo(1.6, 1);
+    expect(before.scale / start.scale).toBeCloseTo(to / from, 1);
     expect(before.turn - start.turn).toBeCloseTo(30, 0);
-    // Turned and scaled where it stands: the centre stays under the middle of the fingers.
+    // Turned and scaled where it stands: the centre does not run away.
     expect(Math.hypot(before.x - start.x, before.y - start.y)).toBeLessThan(12);
     await touch(cdp, 'touchEnd', []);
-    await page.reload();
-    await expect(page.getByTestId(post.canvasBox.id('0'))).toBeVisible();
-  }
+    // The fixture takes it back to where it was.
+    await expect.poll(async () => (await drawn(page)).turn).toBeCloseTo(start.turn, 1);
+  };
+
+  await spread((await drawn(page)).y, 140, 100);
+  // On the empty ground above it they hold the text that was last in the hand.
+  await spread(canvas.y + canvas.height * 0.08, 100, 140);
+});
+
+test('the button that takes a slide away takes a press on 44 points', async ({ page }) => {
+  await page.goto('/dev/screens/create/createTextIdle');
+  const button = page.getByTestId(post.slideRemove);
+  await expect(button).toBeVisible();
+  const box = await button.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
 });

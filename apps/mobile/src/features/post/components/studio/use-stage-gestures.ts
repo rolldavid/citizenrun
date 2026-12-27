@@ -520,7 +520,8 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     );
     if (under !== undefined)
       return { held: { ...between, kind: 'move', box: under.box }, pivots: true };
-    const last = boxes.find((box) => box.place.id === live.last.get());
+    // Before anything was held it is the one on top.
+    const last = boxes.find((box) => box.place.id === live.last.get()) ?? boxes.at(-1);
     if (last === undefined) return { held: between, pivots: false };
     if (between.kind === 'photo' && awayFrom(x, y, last.place) > BESIDE) {
       return { held: between, pivots: false };
