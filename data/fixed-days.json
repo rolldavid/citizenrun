@@ -2260,6 +2260,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/nv-douglas-gids.ts",
+      "state": "NV",
+      "status": "law",
+      "notes": "Nevada general improvement district statutory term start (first Monday in January 2027 under NRS 318.095)."
+    },
+    {
+      "finder": "line",
       "day": "2028-01-03",
       "target": "pipeline/sources/state-local-rosters/ms.ts",
       "state": "MS",

@@ -1285,6 +1285,8 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://sccdp.org/index.php/about/central-committee/members/',
     'https://scdp.org/our-party/county-parties/',
     'https://scprosecutors.sc.gov/circuitsolicitors',
+    'https://sd-prd-publicportalapi.totalvote.com/api/Location/GetCountyClerkContactInfo',
+    'https://sdsos.gov/contacts/assets/SDCountyROD.pdf',
     'https://sdsos.gov/general-information/assets/bluebook-docs/2025BlueBook.pdf',
     'https://sdstatesattorneys.org/sd-states-attorneys/',
     'https://seec.ct.gov/Portal/forms/RegForm',
