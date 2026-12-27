@@ -1885,6 +1885,7 @@ export type CanonicalRowOfficerFamily =
   | 'prothonotary'
   | 'court_clerk'
   | 'probate_judge'
+  | 'assistant_judge'
   | 'surrogate'
   | 'register_of_wills'
   | 'register_of_probate'
@@ -1922,6 +1923,16 @@ export type CanonicalRowOfficerFamily =
 
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
+
+/**
+ * True when an office title or role carries a non-principal qualifier (`Deputy`, `Assistant`,
+ * `Acting`, `Former`, etc.). Strips the constitutional elected office `Assistant Judge`
+ * (Vt. Const. ch. II, § 50) before testing so `Acting Assistant Judge` or `Assistant Clerk`
+ * remain rejected while `Assistant Judge` and `<County> Assistant Judge` are accepted.
+ */
+function hasNonPrincipalOfficerQualifier(raw: string): boolean {
+  return NON_PRINCIPAL_OFFICER.test(raw.replace(/\bassistant\s+judges?\b/giu, ''));
+}
 
 const NON_PRINCIPAL_HOLDER_MARK =
   /\(\s*(?:acting|interim|associate|pro\s+tem)\b|\b(?:acting|interim|pro\s+tem)\b\s*[,)]|^\s*(?:acting|interim|pro\s+tem)\b/iu;
@@ -1961,6 +1972,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   prothonotary: new Set(['county-row-other']),
   court_clerk: new Set(['county-row-other', 'county-clerk', 'city-officer']),
   probate_judge: new Set(['trial-judge', 'county-row-other']),
+  assistant_judge: new Set(['trial-judge']),
   surrogate: new Set(['county-row-other']),
   register_of_wills: new Set(['county-row-other']),
   register_of_probate: new Set(['county-row-other']),
@@ -2004,6 +2016,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
 
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
 const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set([
+  'assistant_judge',
   'board_of_assessment_appeals',
   'board_of_finance',
   'city_judge',
@@ -2160,11 +2173,12 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'register_of_deeds',
   ],
 
-  // Probate judge / Orphans' court judge
+  // Probate judge / Orphans' court judge / Vermont county Assistant Judge
   [
     /^(?:(?:county\s+)?(?:probate\s+(?:court\s+)?judge|judge\s+of\s+(?:the\s+)?probate(?:\s+court)?|orphans?\s+court\s+judge|judge\s+of\s+(?:the\s+)?orphans?\s+court))$/u,
     'probate_judge',
   ],
+  [/^(?:county\s+)?assistant\s+judges?$/u, 'assistant_judge'],
 
   // Surrogate / Register of Wills / Register of Probate
   [/^(?:county\s+)?surrogate$/u, 'surrogate'],
@@ -2271,7 +2285,7 @@ export function canonicalRowOfficerFamily(
   rawTitle: string,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (NON_PRINCIPAL_OFFICER.test(rawTitle)) return null;
+  if (hasNonPrincipalOfficerQualifier(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
   // State-specific short titles that are unambiguous only when paired with their office type.
@@ -2375,7 +2389,7 @@ function classifyRowOfficerTitle(
   unitName: string | undefined,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (NON_PRINCIPAL_OFFICER.test(rawTitle)) return null;
+  if (hasNonPrincipalOfficerQualifier(rawTitle)) return null;
   const stripped = stripJurisdictionFromOfficeTitle(rawTitle, unitName);
   const fullCleaned = cleanRolePhrase(rawTitle);
   if (stripped === 'justice' || stripped === 'justices') {
@@ -2550,7 +2564,7 @@ export function matchCanonicalRowOfficer(input: {
   readonly role?: string | null | undefined;
 }): CanonicalRowPlacement {
   if (input.officeTitle === null || input.records === undefined) return null;
-  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return null;
+  if (hasNonPrincipalOfficerQualifier(input.officeTitle)) return null;
   if (
     input.role !== undefined &&
     input.role !== null &&
@@ -2825,11 +2839,11 @@ export function matchCanonicalRowOfficers(input: {
   readonly combinedOffices?: CountyCombinedOfficeIndex | undefined;
 }): CanonicalRowMatches {
   if (input.officeTitle === null || input.records === undefined) return null;
-  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return null;
+  if (hasNonPrincipalOfficerQualifier(input.officeTitle)) return null;
   if (
     input.role !== undefined &&
     input.role !== null &&
-    (NON_PRINCIPAL_OFFICER.test(input.role) ||
+    (hasNonPrincipalOfficerQualifier(input.role) ||
       /\b(?:acting|associate|interim|pro\s+tem)\b/iu.test(input.role))
   ) {
     return null;
