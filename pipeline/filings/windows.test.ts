@@ -490,9 +490,15 @@ describe('2027 season table windows and calendar check', () => {
       templateKey: 'governor',
       officeTypeId: 'governor',
       jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: true,
       schedule: 'ky_statewide',
       trackSet: 'ky_partisan',
       staggerGroup: null,
+      termYears: 4,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
     };
     const kyContests = kyRules.contests({ office: kyGovernor, year: 2027 });
     const kyPrimary = kyContests.find((contest) => contest.kind === 'primary');
@@ -513,7 +519,11 @@ describe('2027 season table windows and calendar check', () => {
     }
 
     const calendar = [
-      ...specials.map((entry) => ({ state: entry.state, electionDate: entry.election_date })),
+      ...specials.flatMap((entry) =>
+        entry.election_date === null
+          ? []
+          : [{ state: entry.state, electionDate: entry.election_date }],
+      ),
       ...kyContests.map((contest) => ({ state: 'KY', electionDate: contest.date })),
     ];
 

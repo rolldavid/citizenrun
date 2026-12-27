@@ -175,7 +175,7 @@ describe('Rhode Island special-districts part', () => {
     });
     expect(pwfdTracks[0]?.closesOn.value).toBe('2027-05-10');
     expect(pwfdTracks[0]?.closesTime?.value).toBe('16:00');
-    expect(pwfdTracks[0]?.signatures.value).toEqual({ kind: 'fixed', count: 25 });
+    expect(pwfdTracks[0]?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
   });
 
   it('composes beside parts that own other ids', () => {

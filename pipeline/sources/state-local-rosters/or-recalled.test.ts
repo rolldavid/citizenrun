@@ -99,7 +99,7 @@ describe('or-recalled', () => {
         readOn: '2026-12-27',
       },
     );
-    expect(parsed.rows).toHaveLength(1);
-    expect(parsed.rows[0]?.holder?.full).toBe('Morgan Reed');
+    expect(parsed?.rows).toHaveLength(1);
+    expect(parsed?.rows[0]?.holder?.full).toBe('Morgan Reed');
   });
 });

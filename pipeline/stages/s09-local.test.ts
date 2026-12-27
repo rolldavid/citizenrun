@@ -9133,7 +9133,6 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         confidence: 'medium',
         checked_at: checkedAt,
       },
-      carried: false,
     });
 
     const merged = mergeRosterHolders({

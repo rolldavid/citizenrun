@@ -696,7 +696,7 @@ describe('New York fire district annual election notices (Column API)', () => {
 
     const matched = parsedFeed.notices.map((n) =>
       matchNyFireDistrictUnit(
-        extractNyFireDistrictNoticeDetails(n.body, { county: n.county }),
+        extractNyFireDistrictNoticeDetails(n.body, { county: n.county ?? null }),
         units,
       ),
     );

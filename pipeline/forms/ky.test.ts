@@ -202,7 +202,7 @@ describe('Kentucky 2027 statewide filing forms', () => {
     for (const c of cases) {
       const matched = officeForms(
         bforms,
-        office(`ky-${c.officeType}`, { state: 'KY', office_type_id: c.officeType }),
+        office(`ky-${c.officeType}`, { office_type_id: c.officeType }),
       );
       expect(matched).not.toBeNull();
       const forms = matched ?? [];

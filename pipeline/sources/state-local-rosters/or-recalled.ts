@@ -24,7 +24,7 @@ export const OR_RECALLED_OFFICIALS: readonly OrRecalledOfficial[] = Object.freez
     unitName: 'prairie city',
     unitKind: 'city',
     officePattern: /\bmayor\b/iu,
-    recalledNameKey: nameKey('Ed', 'Clark'),
+    recalledNameKey: nameKey('Ed', 'Clark') ?? 'ed|clark',
     recalledOn: '2025-10-07',
     sourceUrl:
       'https://grantcountyoregon.net/DocumentCenter/View/2343/Certified-Election-Results-10-07-2025-Recall',
@@ -33,7 +33,7 @@ export const OR_RECALLED_OFFICIALS: readonly OrRecalledOfficial[] = Object.freez
     unitName: 'lake county school district 7',
     unitKind: 'school_district',
     officePattern: /\b(?:school\s+board|director|position\s*2)\b/iu,
-    recalledNameKey: nameKey('Amanda', "O'Bryan"),
+    recalledNameKey: nameKey('Amanda', "O'Bryan") ?? 'amanda|obryan',
     recalledOn: '2026-10-13',
     sourceUrl: 'https://www.lakecountyor.org/government/recall_election_10-13-2026.php',
   },

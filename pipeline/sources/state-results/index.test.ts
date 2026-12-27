@@ -2630,9 +2630,26 @@ describe('results stage winner guard and shared-district guard', () => {
     expect(caCountyStub?.backfillListedDates).toBe(true);
     const caEnhancedStub = STATE_RESULTS_SOURCES.CA?.find((s) => s.id === 'enhanced-voting');
     expect(caEnhancedStub?.backfillListedDates).toBe(true);
-    const { ctx } = runOf(bucket, NO_FETCHER, new Date('2026-12-27T15:00:00.000Z'));
-    await runStateResults(ctx, 'CA', {
-      parseContext: { state: 'CA', offices: [], elections: [] },
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const lateDecCtx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-27T15:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: ctx.log,
+    });
+    await runStateResults(lateDecCtx, 'CA', {
+      parseContext: {
+        state: 'CA',
+        today: '2026-12-27',
+        checkedAt: '2026-12-27T15:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      },
       certificationByElectionKey: new Map(),
       sources: [
         {

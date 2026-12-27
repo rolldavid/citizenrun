@@ -915,7 +915,7 @@ export async function parseMeExport(
   hint?: string,
 ): Promise<readonly ContestTally[]> {
   if (!isZipBytes(raw)) {
-    const text = decodeText(raw, SOURCE_ID);
+    const text = decodeText(raw);
     return parseMeRcvSummaryCsv(text, date);
   }
   const inspected = await withZip(SOURCE_ID, raw, (archive) =>
@@ -938,7 +938,7 @@ export async function parseMeExport(
       const entryBytes = new Uint8Array(await archive.read(entryName));
       const baseName = entryName.split('/').at(-1) ?? entryName;
       if (/\.csv$/iu.test(baseName)) {
-        combined.push(...parseMeRcvSummaryCsv(decodeText(entryBytes, SOURCE_ID), date));
+        combined.push(...parseMeRcvSummaryCsv(decodeText(entryBytes), date));
       } else {
         combined.push(...(await parseMeWorkbook(entryBytes, date, baseName)));
       }

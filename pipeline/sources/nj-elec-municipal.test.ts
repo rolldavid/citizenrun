@@ -32,7 +32,7 @@ const CLEARED_SOURCE = {
   id: NJ_DATASET_ID,
   forbidden: false,
   link_only: false,
-} as SourceEntry;
+} as unknown as SourceEntry;
 
 describe('nj-elec-municipal', () => {
   it('declares the registered nj-elec-cf source id', () => {
