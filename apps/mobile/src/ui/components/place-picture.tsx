@@ -45,7 +45,7 @@ export function PlacePicture({ state, district, outline }: PlacePictureProps): J
           state: color.placeTint,
           place: color.onTintBlue,
           pin: color.accent,
-          ground: color.tintBlue,
+          edge: color.onHero,
         }}
       />
     </View>

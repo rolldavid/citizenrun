@@ -71,7 +71,7 @@ export function PlatePicture(props: PlatePictureProps): JSX.Element {
             state: colors.plateTint,
             place: colors.posterBg,
             pin: colors.accent,
-            ground: colors.onHero,
+            edge: colors.onHero,
           }}
         />
       )}

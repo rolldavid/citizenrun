@@ -6,7 +6,7 @@ import type { LocatedPlace } from '../art/locate-place.ts';
 import { STATE_BOXES } from '../art/state-boxes.ts';
 import { STATE_PATHS } from '../art/state-paths.ts';
 
-const COLORS = { state: 'state', place: 'place', pin: 'pin', ground: 'ground' };
+const COLORS = { state: 'state', place: 'place', pin: 'pin', edge: 'edge' };
 const frame = { state: 'CO', width: 1000, height: 755 };
 const WHOLE: LocatedPlace = { ...frame, kind: 'whole' };
 const AREA: LocatedPlace = {
@@ -45,20 +45,15 @@ describe('the picture of a place in its state', () => {
 
   it('fills the state for all of it, and parts the district from it otherwise', () => {
     art.provideStatePaths(STATE_PATHS);
-    expect(markup(WHOLE).match(/fill="(state|place|pin|ground)"/gu)).toEqual(['fill="place"']);
+    expect(markup(WHOLE).match(/fill="(state|place|pin|edge)"/gu)).toEqual(['fill="place"']);
     const area = markup(AREA);
-    expect(area.match(/fill="(state|place|pin|ground)"/gu)).toEqual([
-      'fill="state"',
-      'fill="place"',
-    ]);
+    expect(area.match(/fill="(state|place|pin|edge)"/gu)).toEqual(['fill="state"', 'fill="place"']);
     // 100 by 75.5 in the middle of the box, and the district a tenth in and 50 units down.
     expect(area).toContain('<g transform="translate(0 12.3) scale(0.1)">');
     expect(area).toContain('<g transform="translate(10 17.3) scale(0.03)">');
     expect(
-      markup({ ...frame, kind: 'point', x: 500, y: 400 }).match(
-        /fill="(state|place|pin|ground)"/gu,
-      ),
-    ).toEqual(['fill="state"', 'fill="ground"', 'fill="pin"', 'fill="ground"']);
+      markup({ ...frame, kind: 'point', x: 500, y: 400 }).match(/fill="(state|place|pin|edge)"/gu),
+    ).toEqual(['fill="state"', 'fill="edge"', 'fill="pin"', 'fill="edge"']);
   });
 
   it('is hidden from a screen reader', () => {

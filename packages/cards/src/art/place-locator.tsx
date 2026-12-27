@@ -14,8 +14,8 @@ export type LocatorColors = {
   /** The place. */
   place: string;
   pin: string;
-  /** What the drawing stands on: it parts the pin from the state, and is the hole in its head. */
-  ground: string;
+  /** The thin edge that parts the pin from the state, and the hole in its head: light on either theme. */
+  edge: string;
 };
 
 export type LocatorBox = { x: number; y: number; width: number; height: number };
@@ -85,13 +85,13 @@ function Pin(props: {
   const middle = y - head * PIN.rise;
   return (
     <>
-      <Path d={pinPath(x, y, middle, head * PIN.edge)} fill={props.colors.ground} />
+      <Path d={pinPath(x, y, middle, head * PIN.edge)} fill={props.colors.edge} />
       <Path d={pinPath(x, y, middle, head)} fill={props.colors.pin} />
       <Circle
         cx={round1(x)}
         cy={round1(middle)}
         r={round1(head * PIN.hole)}
-        fill={props.colors.ground}
+        fill={props.colors.edge}
       />
     </>
   );

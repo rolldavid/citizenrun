@@ -52,7 +52,7 @@ describe('PlacePicture', () => {
         bbox: [-10640000, 4680000, -10600000, 4720000],
       },
     });
-    expect(fills).toEqual([color.light.placeTint, color.light.tintBlue, color.light.accent]);
+    expect(fills).toEqual([color.light.placeTint, color.light.onHero, color.light.accent]);
   });
 
   it('keeps the pin icon of the row where the place is not certain', async () => {

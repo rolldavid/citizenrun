@@ -214,7 +214,12 @@ function Picture(props: {
     <PlaceLocator
       place={picture.place}
       box={open ? PLACE_OPEN : PLACE}
-      colors={{ state: colors.placeTint, place: colors.onTintBlue, pin: colors.accent, ground }}
+      colors={{
+        state: colors.placeTint,
+        place: colors.onTintBlue,
+        pin: colors.accent,
+        edge: colors.onHero,
+      }}
     />
   );
 }
