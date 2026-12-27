@@ -65160,3 +65160,22 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-manual-statewide-boards
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, Statewide Elected Education Boards'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-p0540-p0582.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-27
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  hosts: [www.legislature.mi.gov, trustees.msu.edu, bog.wayne.edu]
+  fetch_class: adapter
+  notes: 'Reads all 32 sitting members and term expiration dates across Michigan four constitutionally elected statewide education boards (State Board of Education, UM Regents, MSU Trustees, WSU Governors) from the Michigan Manual 2025–2026 PDFs, cross-checked against MSU live trustees while excluding governor-appointed universities, ex-officio officers, and member hometowns.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

@@ -622,6 +622,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.legis.iowa.gov/docs/code/68A.402.pdf',
     'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-558',
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
+    'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-p0540-p0582.pdf',
     'https://www.linncountyiowa.gov/',
     'https://www.longbeach.gov/',
     'https://www.lowellma.gov/',
