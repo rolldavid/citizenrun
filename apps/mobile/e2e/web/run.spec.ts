@@ -27,7 +27,13 @@ import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
-import { nudge, pressRun, withdrawInPlace, withdrawRun } from './helpers/nudges.ts';
+import {
+  nudge,
+  pressRun,
+  pressRunAndSayYes,
+  withdrawInPlace,
+  withdrawRun,
+} from './helpers/nudges.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-run: Run on a partisan office, the plan's deadlines following the chosen ballot line,
@@ -264,9 +270,19 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       await closeAppBar(page);
       const name = (await runButton.getAttribute('aria-label')) ?? '';
       const running = name.startsWith(common.ui.actions.running);
+      // The press asks first, and "Not now" leaves everything as it was.
+      if (!running) {
+        await runButton.click();
+        await expect(page.getByTestId(run.question)).toBeVisible();
+        await expectNoA11yViolations(page);
+        await page.getByTestId(run.questionPart.id('no')).click();
+        await expect(page.getByTestId(run.question)).toHaveCount(0);
+        await expect(runButton).toBeFocused();
+        await expect(page).toHaveURL(new RegExp(`${officePath}$`));
+      }
       const [response] = await Promise.all([
         page.waitForResponse((each) => opensPlan(each, running)),
-        runButton.click(),
+        pressRunAndSayYes(page, running),
       ]);
       // An open declaration answers 200 and a new one 201.
       expect([200, 201], 'the plan is answered').toContain(response.status());

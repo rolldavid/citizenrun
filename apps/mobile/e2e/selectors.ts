@@ -263,6 +263,11 @@ export const SELECTORS = {
     noticePartySeat: 'office.notice-party-seat',
   },
   run: {
+    // What a press on Run asks first, and its parts: `yes`, `no`, `closes`, `failure`.
+    question: 'run.question',
+    questionPart: derived('run.question', (part: string) => `run.question-${part}`),
+    // What stands for a moment once the server has started the run.
+    celebration: 'run.celebration',
     // The run plan: a sheet on a phone, a page wider.
     sheet: 'run.sheet',
     // The sheet's close control on a phone; wider, the app bar's back button leaves the plan.

@@ -10,7 +10,7 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 
 // D-1090: what a visitor pressed is kept in sight through the whole of sign-up and done at its end.
 
-const { auth, office, onboarding } = SELECTORS;
+const { auth, office, onboarding, run } = SELECTORS;
 const JOURNEY_TIMEOUT_MS = 120_000;
 const PICKS = ['rent-housing', 'climate', 'schools'] as const;
 
@@ -23,7 +23,9 @@ async function waits(page: Page, title: string): Promise<void> {
   await expect(row).toContainText(t('common:ui.pending.run', { office: title }));
 }
 
-test('Run, pressed by a visitor, is done when they have signed up', async ({ page }, testInfo) => {
+test('Run, pressed by a visitor, is asked once when they have signed up', async ({
+  page,
+}, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const runId = newRunId();
   const email = `e2e_action_${testInfo.project.name}_${runId}@example.test`;
@@ -77,11 +79,18 @@ test('Run, pressed by a visitor, is done when they have signed up', async ({ pag
   await waits(page, title);
   await page.getByTestId(onboarding.locationSkip).click();
 
-  // The run plan of that office opens, and one line says what was done.
+  // The office stands again under the question the press leads to, and nothing runs without a yes.
+  await expect(page).toHaveURL(new RegExp(`/office/${slug}$`));
+  const question = page.getByTestId(run.question);
+  await expect(question).toBeVisible();
+  await expect(question).toContainText(title);
+  await expectNoA11yViolations(page);
+  await page.getByTestId(run.questionPart.id('yes')).click();
+  await expect(page.getByTestId(run.celebration)).toContainText(title);
+
+  // The run plan of that office opens, and nothing else says what was done.
   await expect(page).toHaveURL(new RegExp(`/office/${slug}/run$`));
-  await expect(page.getByTestId(auth.actionFinished)).toHaveText(
-    t('common:ui.finished.run', { office: title }),
-  );
+  await expect(page.getByTestId(auth.actionFinished)).toHaveCount(0);
   await expect(page.getByTestId(auth.waiting)).toHaveCount(0);
 
   // It was done once: the page opened again does nothing.
@@ -89,5 +98,6 @@ test('Run, pressed by a visitor, is done when they have signed up', async ({ pag
   await expect(page.getByTestId(office.runButton)).toHaveAccessibleName(
     new RegExp(`^${t('common:ui.actions.running')}`),
   );
+  await expect(page.getByTestId(run.question)).toHaveCount(0);
   await expect(page.getByTestId(auth.actionFinished)).toHaveCount(0);
 });
