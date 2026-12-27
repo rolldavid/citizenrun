@@ -633,6 +633,7 @@ import {
 } from '../sources/state-local-rosters/tx-precinct.ts';
 import {
   TX_SOS_PRECINCT_CHAIRS,
+  TX_SOS_REPUBLICAN_COUNTY_CHAIRS,
   resolveTexasPrecinctChairHoldings,
   selectTxPrecinctChairRows,
   txSosPrecinctChairCounty,
@@ -642,6 +643,8 @@ import {
   txSosPrecinctChairUnit,
   txSosPrecinctChairsFallback,
   txSosPrecinctPeriod,
+  txSosRepublicanCountyChairTitle,
+  txSosRepublicanCountyChairUnit,
 } from '../sources/state-local-rosters/tx-sos-precinct-chairs.ts';
 import {
   TX_COUNTY_PARTY_CONFIGS,
@@ -2618,6 +2621,7 @@ const exactTitles = new Map<
   ...TX_PARTY_BATCH5_CONFIGS.map((s) => [s.key, txBatch5Title] as const),
   ...TX_PARTY_BATCH6_CONFIGS.map((s) => [s.key, txBatch6Title] as const),
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
+  [TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key, txSosRepublicanCountyChairTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
   [AL_COUNTY_OFFICERS.key, alabamaOfficerTitle],
   [MT_DISTRICT_CLERKS.key, montanaDistrictClerkTitle],
@@ -3441,8 +3445,9 @@ export function placeDirectoryRows(input: {
     bump('rows');
     telemetry.noteRow(row.directory);
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
+    const texasRepCounty = row.directory === TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key;
     const carolina = row.directory === SC_DEMOCRATIC_CHAIRS.key;
-    const partyChair = texas || carolina;
+    const partyChair = texas || texasRepCounty || carolina;
     const committee = ohioCommitteeSource(row.directory);
     const txBatch6 = txBatch6Config(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
@@ -3622,7 +3627,14 @@ export function placeDirectoryRows(input: {
                                 : partyChair
                                   ? texas
                                     ? texasChairUnit(row, input.units, input.today, carried)
-                                    : southCarolinaChairUnit(row, input.units, input.today)
+                                    : texasRepCounty
+                                      ? txSosRepublicanCountyChairUnit(
+                                          row,
+                                          input.units,
+                                          input.today,
+                                          carried,
+                                        )
+                                      : southCarolinaChairUnit(row, input.units, input.today)
                                   : vaSchool
                                     ? vaSchoolUnit(row, input.units)
                                     : vaSwcd
@@ -4636,6 +4648,7 @@ export function placeDirectoryRows(input: {
       MD_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
       MD_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
       row.directory === TX_SOS_PRECINCT_CHAIRS.key ||
+      row.directory === TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key ||
       txCountyPartyConfig(row.directory) !== undefined ||
       txPartyBatch3Config(row.directory) !== undefined ||
       txBatch4Config(row.directory) !== undefined ||
@@ -4848,6 +4861,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     MD_PARTY_BATCH1_SOURCES.some((s) => s.key === row.directory) ||
     MD_PARTY_BATCH2_SOURCES.some((s) => s.key === row.directory) ||
     row.directory === TX_SOS_PRECINCT_CHAIRS.key ||
+    row.directory === TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key ||
     txCountyPartyConfig(row.directory) !== undefined ||
     txPartyBatch3Config(row.directory) !== undefined ||
     txBatch4Config(row.directory) !== undefined ||
@@ -8410,6 +8424,9 @@ async function runRosters(
           stored?.payload.outcomes[SC_DNR.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'TX' &&
+          txSosPrecinctPeriod(ctx.today) &&
+          stored?.payload.outcomes[TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key] === undefined) ||
         (state === 'TX' &&
           txSosPrecinctPeriod(ctx.today) &&
           !idleTx.has(TX_SOS_PRECINCT_CHAIRS.key) &&

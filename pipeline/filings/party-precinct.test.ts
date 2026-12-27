@@ -265,17 +265,17 @@ it('accepts a literal Texas digit-letter code only where both labels preserve it
   ).toBeNull();
 });
 
-describe('Texas Legislative Council primary precincts', () => {
+describe('Texas Legislative Council general precincts', () => {
   const { row, parse, base, next, district, election } = setup('TX');
   const key = 'precinct:TX:48001:10002';
-  const current = { ...district, key, name: 'Precinct 0002 (2026 primary map)' };
+  const current = { ...district, key, name: 'Precinct 0002 (2026 general map)' };
   const seat = { ...next, districtKey: key, title: base.title + ', Precinct 0002' };
   const context = {
     ...parse,
     districts: [...parse.districts.slice(0, 1), current],
     offices: [seat],
   };
-  it('accepts the numeric primary code and only its own runoff', () => {
+  it('accepts numeric and alphanumeric 2026 precinct codes and only their own runoff', () => {
     expect(tx(row, context)).toBe('specific');
     const runoff = { ...election, date: '2026-05-26', kind: 'primary_runoff' as const };
     expect(
@@ -283,6 +283,45 @@ describe('Texas Legislative Council primary precincts', () => {
     ).toBe('specific');
     expect(
       tx({ ...row, election_date: runoff.date }, { ...context, elections: [runoff] }),
+    ).toBeNull();
+
+    // Alphanumeric precinct code on the November 2026 map (e.g. Rockwall 001A) matches without
+    // collapsing onto numeric precinct 0001.
+    const rwKey = 'precinct:TX:48397:397001A';
+    const rwUnit = 'party:TX:48397:republican';
+    const rwName = 'Rockwall County Republican Party';
+    const rwContext: ParseContext = {
+      ...parse,
+      jurisdictions: [
+        { key: 'census:rw', kind: 'county', name: 'Rockwall County', parentKey: null },
+        { key: rwUnit, kind: 'party', name: rwName, parentKey: null },
+      ],
+      districts: [
+        { key: 'tiger:county:48397', name: 'Rockwall County', jurisdictionKey: 'census:rw' },
+        { key: rwKey, jurisdictionKey: 'state:TX', name: 'Precinct 001A (2026 general map)' },
+      ],
+      offices: [
+        {
+          ...seat,
+          slug: 'rw-001a',
+          jurisdictionKey: rwUnit,
+          districtKey: rwKey,
+          title: `${rwName} Precinct Chair, Precinct 001A`,
+        },
+      ],
+      elections: [{ ...election, officeSlug: 'rw-001a', key: 'rw-el' }],
+    };
+    const rwRow = {
+      ...row,
+      jurisdiction_text: 'Rockwall County',
+      office_text: 'ROCKWALL - PRECINCT CHAIR FOR PCHR_1A_REP',
+    };
+    expect(tx(rwRow, rwContext)).toBe('rw-001a');
+    expect(
+      tx({ ...rwRow, office_text: 'ROCKWALL - PRECINCT CHAIR FOR PCHR_001A_REP' }, rwContext),
+    ).toBe('rw-001a');
+    expect(
+      tx({ ...rwRow, office_text: 'ROCKWALL - PRECINCT CHAIR FOR PCHR_1_REP' }, rwContext),
     ).toBeNull();
   });
   it('refuses wrong vintages, changed map identities, mixed forms or competing seats', () => {
