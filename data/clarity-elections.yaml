@@ -1182,14 +1182,14 @@
   county_fips: '19141'
   election_date: 2024-11-05
   kind: 'General Election'
-  site_url: "https://electionresults.iowa.gov/IA/O'Brien/122393/"
+  site_url: https://electionresults.iowa.gov/IA/O'Brien/122393/
   found_on: https://electionresults.iowa.gov/IA/122322/356043/json/en/electionsettings.json
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19141'
   election_date: 2026-11-03
   kind: '2026 General Election'
-  site_url: "https://electionresults.iowa.gov/IA/O'Brien/127148/"
+  site_url: https://electionresults.iowa.gov/IA/O'Brien/127148/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
 - state: IA
@@ -3377,6 +3377,13 @@
   found_on: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny
   found_on_read: 2026-12-26
 - state: NY
+  county_fips: '36015'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/chemung-county-ny
+  found_on_read: 2026-12-25
+- state: NY
   county_fips: '36019'
   election_date: 2023-11-07
   kind: '2023 General Election'
@@ -3467,13 +3474,6 @@
   site_url: https://app.enhancedvoting.com/results/public/madison-county-ny/elections/GE2026
   found_on: https://app.enhancedvoting.com/results/public/madison-county-ny
   found_on_read: 2026-12-26
-- state: NY
-  county_fips: '36015'
-  election_date: 2026-11-03
-  kind: '2026 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/GE2026
-  found_on: https://app.enhancedvoting.com/results/public/chemung-county-ny
-  found_on_read: 2026-12-25
 - state: NY
   county_fips: '36065'
   election_date: 2023-11-07
