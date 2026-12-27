@@ -80,6 +80,9 @@ describe('the statement of a share', () => {
     expect(before).toMatch(/^[0-9a-f]{64}$/u);
     expect(digest({ ...ONE_SEAT, title: 'Another title' }, won)).toBe(before);
     expect(digest(ONE_SEAT, { ...won, certified: !won.certified })).toBe(before);
+    for (const name of ['FIXTURE ONE', 'One, Fixture A.', 'F. One Jr.', 'Fixture "Fix" Óne']) {
+      expect(digest(ONE_SEAT, { ...won, candidates: [candidate(name, true)] }), name).toBe(before);
+    }
     expect(digest(ONE_SEAT, { ...won, marginVotes: 311 })).not.toBe(before);
     expect(digest(ONE_SEAT, { ...won, candidates: [candidate('Fixture Two', true)] })).not.toBe(
       before,

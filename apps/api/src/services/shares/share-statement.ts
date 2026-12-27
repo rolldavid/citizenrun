@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { seatsNotKnown } from '@citizenrun/shared';
+import { nameKey, parseName, seatsNotKnown } from '@citizenrun/shared';
 import type { OfficeSummary, ResultView, SharePerson, ShareStatement } from '@citizenrun/shared';
 import type { ShareMoneyFact } from '../funding/share-facts.ts';
 import type { ShareVoteFact } from '../records/share-facts.ts';
@@ -30,7 +30,14 @@ export function officeStatement(office: OfficeSummary): ShareStatement {
   const closesOn = filingAhead(office);
   return closesOn === null
     ? { template: 'share.office', values }
-    : { template: 'share.office_filing', values: { ...values, closesOn } };
+    : {
+        template: 'share.office_filing',
+        values: {
+          ...values,
+          closesOn,
+          confidence: office.fieldMeta.filingDeadline?.confidence ?? null,
+        },
+      };
 }
 
 export function personStatement(person: SharePerson): ShareStatement {
@@ -60,7 +67,7 @@ export function personStatement(person: SharePerson): ShareStatement {
 
 export function voteStatement(name: string, vote: ShownVote): ShareStatement {
   return {
-    template: vote.onMeasure ? 'share.vote' : 'share.vote_motion',
+    template: vote.onMotion ? 'share.vote_motion' : 'share.vote',
     values: { name, option: vote.option, identifier: vote.measure.identifier },
   };
 }
@@ -72,6 +79,7 @@ export function moneyStatement(name: string, money: ShownMoney): ShareStatement 
       name,
       raisedCents: money.raisedCents,
       cycle: money.cycle,
+      level: money.level,
       through: money.through,
     },
   };
@@ -126,17 +134,33 @@ export function shareDigest(statement: ShareStatement, measureKey: string | null
     .digest('hex');
 }
 
+/**
+ * Who won, whatever way a source writes the name. A result holds names and no ids, so a winner is
+ * told from another by the last word of the surname: `ROE, J. ANN` and `Jane Roe Jr.` are one.
+ */
+function winnerKey(winner: string | null): string | null {
+  if (winner === null) {
+    return null;
+  }
+  const surname = nameKey(null, parseName(winner).last) ?? nameKey(winner, null);
+  return surname?.split(' ').at(-1) ?? winner;
+}
+
 function factOf(statement: ShareStatement, measureKey: string | null): unknown[] {
   switch (statement.template) {
     case 'share.vote':
     case 'share.vote_motion':
       return [statement.values.option, measureKey];
     case 'share.result_won':
-      return [statement.values.electionDate, statement.values.winner, statement.values.count];
+      return [
+        statement.values.electionDate,
+        winnerKey(statement.values.winner),
+        statement.values.count,
+      ];
     case 'share.result_decided':
       return [statement.values.electionDate, statement.values.count];
     case 'share.result_unopposed':
-      return [statement.values.electionDate, statement.values.winner];
+      return [statement.values.electionDate, winnerKey(statement.values.winner)];
     case 'share.result_retention':
       return [statement.values.electionDate, statement.values.retained, statement.values.yesPct];
     case 'share.result_in':

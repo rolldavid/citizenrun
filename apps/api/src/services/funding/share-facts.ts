@@ -1,9 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
-import {
-  moneyScopeRows,
-  officeJurisdictionNames,
-  peopleCyclesInScopes,
-} from '@citizenrun/db/records';
+import { moneyScopeRows, peopleCyclesInScopes } from '@citizenrun/db/records';
 import type { MoneyScopeView } from '@citizenrun/shared';
 import { smallDonorFigures } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
@@ -24,6 +20,8 @@ const FEDERAL = 'federal';
 /** A period as it was shared. */
 export type ShareMoneyRef = { personId: string; scope: string; cycle: number };
 
+export type ShareCampaign = { office: string; place: string | null; state: string };
+
 type ShareMoneyHead = {
   /** The person who stands for the campaign now: a merged person's survivor. */
   personId: string;
@@ -40,6 +38,8 @@ export type ShareMoneyFact =
       scope: string;
       level: MoneyScopeView['level'];
       scopeName: string | null;
+      /** The office the money was raised for; null when the period names none. */
+      campaign: ShareCampaign | null;
       cycle: number;
       from: string | null;
       through: string;
@@ -67,6 +67,24 @@ async function mergeChains(tx: Db | Tx, personIds: readonly string[]): Promise<C
         select root, id, slug, merged_into is null as survives, hops from chain order by root, hops desc`,
     'objects',
   );
+}
+
+/** The office each period is for, by its id, one that is out of use by now included. */
+async function campaignsOf(
+  tx: Db | Tx,
+  officeIds: readonly string[],
+): Promise<Map<string, ShareCampaign>> {
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey, jurisdictions_pkey
+  const rows = await tx.execute<ShareCampaign & { id: string }>(
+    sql`select o.id, o.title as office, j.name as place, o.state::text as state
+        from offices o join jurisdictions j on j.id = o.jurisdiction_id
+        where o.id = any(${sql.param([...new Set(officeIds)])}::uuid[]) and not o.placeholder`,
+    'objects',
+  );
+  return new Map(rows.map(({ id, ...campaign }) => [id, campaign]));
 }
 
 /**
@@ -109,11 +127,9 @@ export async function shareMoneyFacts(
     return survivor === undefined || pc === undefined ? [] : [{ ref, survivor, pc }];
   });
   const scopeRows = await moneyScopeRows(tx, scopes);
-  const places = await officeJurisdictionNames(
+  const campaigns = await campaignsOf(
     tx,
-    found.flatMap(({ pc }) =>
-      levelOf(pc.scope) === 'local' && pc.officeId !== null ? [pc.officeId] : [],
-    ),
+    found.flatMap(({ pc }) => (pc.officeId === null ? [] : [pc.officeId])),
   );
   for (const { ref, survivor, pc } of found) {
     const head: ShareMoneyHead = { personId: survivor.id, personSlug: survivor.slug };
@@ -135,13 +151,14 @@ export async function shareMoneyFacts(
       continue;
     }
     const level = levelOf(pc.scope);
+    const campaign = pc.officeId === null ? null : (campaigns.get(pc.officeId) ?? null);
     facts.set(periodKeyOf(ref), {
       ...head,
       state: 'shown',
       scope: pc.scope,
       level,
-      scopeName:
-        level === 'local' && pc.officeId !== null ? (places.get(pc.officeId) ?? null) : null,
+      scopeName: level === 'local' ? (campaign?.place ?? null) : null,
+      campaign,
       cycle: pc.cycle,
       from: pc.windowFrom,
       through: pc.through,
