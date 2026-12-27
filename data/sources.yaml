@@ -15195,12 +15195,12 @@
   url: https://oanc.dc.gov/
   terms_url: https://dc.gov/page/terms-and-conditions-use
   terms_read_on: 2026-12-18
-  basis: 'Official commission profiles and public notices. Retain only the district code and named commissioner from each roster.'
+  basis: 'Official commission profiles and public notices. Retain only the district code, named commissioner, and official @anc.dc.gov seat mailbox from each roster; strip home addresses and personal phone numbers.'
   licence_spdx: CC-BY-3.0-US
-  attribution: 'Office of Advisory Neighborhood Commissions, https://oanc.dc.gov/landing-page/ancs-ward. District and commissioner fields extracted and whitespace normalized under https://creativecommons.org/licenses/by/3.0/us/.'
+  attribution: 'Office of Advisory Neighborhood Commissions, https://oanc.dc.gov/landing-page/ancs-ward. District, commissioner, and official seat mailbox fields extracted and whitespace normalized under https://creativecommons.org/licenses/by/3.0/us/.'
   robots_checked_on: 2026-12-18
   ci_status: unknown
-  notes: 'The municipal template cites 46 commission profiles. Check their district codes and omit contact information. Review the new term before reusing the roster in 2027.'
+  notes: 'The municipal template cites 46 commission profiles across 345 single-member districts. Read only the SMD code, commissioner name, and Cloudflare-obfuscated @anc.dc.gov seat mailbox; never read home address or personal phone columns. Reopen each commission for the new term only when at least 80 percent of changing seats match certified election winners.'
   hosts: [oanc.dc.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

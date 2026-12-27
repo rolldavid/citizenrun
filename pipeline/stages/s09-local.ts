@@ -520,7 +520,18 @@ import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
 import { philadelphiaSeats } from './local/pa-committee.ts';
 import { philadelphiaReviewActive } from './expand/pa-divisions.ts';
 import { PA_DCED_OFFICIALS } from '../sources/state-local-rosters/pa.ts';
-import { DC_ANC, inAncPeriod, inAncScope } from '../sources/state-local-rosters/dc-anc.ts';
+import {
+  ANC_PRIOR_TERM_END,
+  ANC_TERM_START,
+  DC_ANC,
+  ancDailyDue,
+  ancProfileOfSeat,
+  inAncPeriod,
+  inAncScope,
+  loadDcAncTurnoverContext,
+  openAncCommissionsFromRows,
+  type AncTurnoverContext,
+} from '../sources/state-local-rosters/dc-anc.ts';
 import {
   readRegistryRosters,
   SC_SPD_DIRECTORY,
@@ -2706,6 +2717,7 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly dcAncTurnover?: AncTurnoverContext;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -2887,6 +2899,10 @@ export function placeDirectoryRows(input: {
   )
     ? texasDistrictSeats(input)
     : null;
+  const dcAncOpenCommissions =
+    input.today >= ANC_TERM_START && input.rows.some((row) => row.directory === DC_ANC.key)
+      ? openAncCommissionsFromRows(input.rows, input.dcAncTurnover)
+      : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
   const laLegacyKeys = new Set<string>(laSources.map((s) => s.key));
   const ksTownshipKeys = new Set<string>(ksTownships.map((s) => s.key));
@@ -3471,10 +3487,25 @@ export function placeDirectoryRows(input: {
     }
     const anc = row.directory === DC_ANC.key;
     if (anc) {
-      const ancHold = evaluateLocalTermHold('2027-01-01', input.today);
+      const ancProfile = row.seat !== null ? ancProfileOfSeat(row.seat) : undefined;
+      const ancNewTermVerified =
+        input.today >= ANC_TERM_START &&
+        row.read_on >= ANC_TERM_START &&
+        ancProfile !== undefined &&
+        dcAncOpenCommissions?.has(ancProfile.id) === true;
+      const ancHold =
+        row.read_on < ANC_TERM_START
+          ? evaluateLocalTermHold(ANC_PRIOR_TERM_END, input.today)
+          : ({ status: 'current' } as const);
+      const ancSupersededByNewTerm =
+        row.read_on < ANC_TERM_START &&
+        ancProfile !== undefined &&
+        dcAncOpenCommissions?.has(ancProfile.id) === true;
       const ancInScope =
-        inAncScope(row, input.today) ||
-        (ancHold.status === 'held' && inAncScope(row, input.today, { held: true }));
+        inAncScope(row, input.today, { newTermVerified: ancNewTermVerified }) ||
+        (!ancSupersededByNewTerm &&
+          ancHold.status === 'held' &&
+          inAncScope(row, input.today, { held: true }));
       if (
         unitKey !== 'census:124214' ||
         unit?.state !== 'DC' ||
@@ -3484,7 +3515,7 @@ export function placeDirectoryRows(input: {
         noteDrop(row, 'directory_out_of_scope');
         continue;
       }
-      if (ancHold.status === 'held') {
+      if (!ancNewTermVerified && ancHold.status === 'held') {
         periodHeldEndedOn = ancHold.termEndedOn;
       }
     }
@@ -6739,8 +6770,8 @@ async function runRosters(
         directorySchedule(stored, ctx.now, days, ctx.isCi).due ||
         manualAvailable ||
         (state === 'DC' &&
-          inAncPeriod(ctx.today) &&
-          stored?.payload.outcomes[DC_ANC.key] === undefined) ||
+          ((inAncPeriod(ctx.today) && stored?.payload.outcomes[DC_ANC.key] === undefined) ||
+            ancDailyDue(ctx.today, stored))) ||
         (state === 'CT' &&
           ctPeriod(ctx.today) &&
           ctBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -7153,6 +7184,7 @@ async function runRosters(
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
+      if (state === 'DC' && ancDailyDue(ctx.today, stored)) skip.delete(DC_ANC.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -7372,7 +7404,17 @@ async function runRosters(
           priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
             ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
             : stored?.payload.retained_checks?.[key];
-        if (shouldKeepPreviousDirectoryRows(previous.length, accepted) && priorAt !== undefined) {
+        const ancNewTermTransition =
+          key === DC_ANC.key &&
+          ctx.today >= ANC_TERM_START &&
+          accepted > 0 &&
+          previous.length > 0 &&
+          previous.every((r) => r.read_on < ANC_TERM_START);
+        if (
+          !ancNewTermTransition &&
+          shouldKeepPreviousDirectoryRows(previous.length, accepted) &&
+          priorAt !== undefined
+        ) {
           rows.length = start;
           outcomes[key] = 'format';
           retainedChecks[key] = priorAt;
@@ -7509,6 +7551,12 @@ async function runRosters(
             await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
           )
         : undefined;
+    const dcAncTurnover =
+      state === 'DC' &&
+      ctx.today >= ANC_TERM_START &&
+      directories.read.payload.rows.some((r) => r.directory === DC_ANC.key)
+        ? ((await loadDcAncTurnoverContext(ctx)) ?? undefined)
+        : undefined;
     const placed = placeDirectoryRows({
       ...(state === 'IA'
         ? {
@@ -7521,6 +7569,7 @@ async function runRosters(
           }
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
+      ...(dcAncTurnover !== undefined ? { dcAncTurnover } : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,

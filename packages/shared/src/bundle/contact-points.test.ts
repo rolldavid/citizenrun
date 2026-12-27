@@ -643,6 +643,88 @@ describe('a stored contact point', () => {
     expect(refusedNow({ kind: 'hours', value: 'Monday - Friday 9:00 - 5:00' })).toBe(false);
     expect(refusedNow({ kind: 'meeting_link', value: 'https://meet.example.test/roe' })).toBe(true);
   });
+
+  it('accepts official DC Advisory Neighborhood Commission seat mailboxes and refuses non-seat variants', () => {
+    const dcCity = unitOf({
+      key: 'census:124214',
+      name: 'Washington city',
+      kind: 'city',
+      state: 'DC',
+      website: 'https://dc.gov/',
+    });
+    const dcNoSite = unitOf({
+      key: 'census:124214',
+      name: 'Washington city',
+      kind: 'city',
+      state: 'DC',
+      website: null,
+    });
+    const ancMailbox = (mailbox: string, sourceUrl = 'https://oanc.dc.gov/anc-profile/anc-1a') =>
+      read(
+        {
+          owner_kind: 'office',
+          owner_key: 'dc-anc-1a01',
+          kind: 'office_mailbox',
+          label: 'commission office',
+          value: mailbox,
+          source_url: sourceUrl,
+          quote: `ANC 1A Single Member District 1A01 office mailbox ${mailbox}`,
+        },
+        dcCity,
+      );
+    expect(ancMailbox('1a01@anc.dc.gov')).toMatchObject({
+      desk: 'council_office',
+      value: '1a01@anc.dc.gov',
+    });
+    expect(ancMailbox('8f05@anc.dc.gov', 'https://oanc.dc.gov/anc-profile/anc-68f')).toMatchObject({
+      desk: 'council_office',
+      value: '8f05@anc.dc.gov',
+    });
+    expect(
+      read(
+        {
+          owner_kind: 'office',
+          owner_key: 'dc-anc-1a01',
+          kind: 'office_mailbox',
+          label: 'commission office',
+          value: '1a01@anc.dc.gov',
+          source_url: 'https://oanc.dc.gov/anc-profile/anc-1a',
+          quote: 'ANC 1A Single Member District 1A01 office mailbox 1a01@anc.dc.gov',
+        },
+        dcNoSite,
+      ),
+    ).toMatchObject({
+      desk: 'council_office',
+      value: '1a01@anc.dc.gov',
+    });
+    expect(ancMailbox('jane.doe@anc.dc.gov')).toBe('mailbox_not_official');
+    expect(ancMailbox('9a01@anc.dc.gov')).toBe('mailbox_not_official');
+    expect(ancMailbox('1a01@gmail.com')).toBe('mailbox_not_official');
+    expect(
+      isRefusedContactPoint(
+        {
+          kind: 'office_mailbox',
+          value: '1a01@anc.dc.gov',
+          desk: 'council_office',
+          source_url: 'https://oanc.dc.gov/anc-profile/anc-1a',
+        },
+        dcCity,
+        RULES,
+      ),
+    ).toBe(false);
+    expect(
+      isRefusedContactPoint(
+        {
+          kind: 'office_mailbox',
+          value: '1a01@anc.dc.gov',
+          desk: 'council_office',
+          source_url: 'https://town.example.test/',
+        },
+        TOWN,
+        RULES,
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('the desks', () => {
