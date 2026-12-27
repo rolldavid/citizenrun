@@ -33,6 +33,7 @@ import {
 import type { ArchivedContest } from './index.ts';
 import { fetchPage } from './read.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
+import { mtCountyResults, mtCountyUrl } from './mt.ts';
 import { ExportSidecarSchema, downloadExport, exportKey } from './store.ts';
 import type { ResultsSourceId, StateResultsSource } from './types.ts';
 import * as verifiedSaves from './verified-saves.ts';
@@ -1864,6 +1865,200 @@ describe('results stage winner guard and shared-district guard', () => {
       ['mn-duluth-city-mayor|2026-11-03|general|', 14200, 4400],
       ['mn-hennepin-county-sheriff|2025-11-04|general|', 320000, 120000],
       ['mn-hennepin-county-sheriff|2026-11-03|general|', 320000, 120000],
+    ]);
+  });
+
+  it('aggregates multi-county Montana district judge retentions and emits county JP retentions through mt-county-results', async () => {
+    const bucket = createMemoryBucket();
+    const mkPage = (blocks: readonly { heading: string; yes: number; no: number }[]) =>
+      `<!DOCTYPE html><html><body>
+        <input type="hidden" id="hidElectionType" value="General" />
+        <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+        <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+        ${blocks
+          .map(
+            (b) => `
+          <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>${b.heading}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.yes)}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.no)}</h1></div></div>`,
+          )
+          .join('')}
+      </body></html>`;
+
+    const putCounty = async (code: string, html: string) => {
+      const key = exportKey(mtCountyResults, '2026-11-03', '2026-12-14', `mt-cty-${code}.html`);
+      const written = await bucket.putBytes(key, Buffer.from(html, 'utf8'), 'text/html');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: mtCountyUrl(code),
+          fetched_at: NOW,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    await putCounty(
+      '31',
+      mkPage([
+        {
+          heading:
+            'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+          yes: 1524,
+          no: 582,
+        },
+      ]),
+    );
+    await putCounty(
+      '32',
+      mkPage([
+        {
+          heading:
+            'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+          yes: 44089,
+          no: 9206,
+        },
+        {
+          heading:
+            'Shall Judge ALEX BEAL of the JUSTICE OF THE PEACE DEPARTMENT 1 of the state of Montana be retained in office for another term?',
+          yes: 45583,
+          no: 6994,
+        },
+      ]),
+    );
+    await putCounty(
+      '56',
+      mkPage([
+        {
+          heading:
+            'Shall Judge DAVID CARTER of the JUSTICE OF THE PEACE DEPT. #1 of the state of Montana be retained in office for another term?',
+          yes: 47339,
+          no: 7240,
+        },
+        {
+          heading:
+            'Shall Judge JEANNE M. WALKER of the JUSTICE OF THE PEACE DEPT. #2 of the state of Montana be retained in office for another term?',
+          yes: 46951,
+          no: 7418,
+        },
+      ]),
+    );
+
+    const mtParse: ParseContext = {
+      state: 'MT',
+      today: '2026-12-27',
+      checkedAt: NOW,
+      jurisdictions: [
+        { key: 'state:MT', kind: 'state', name: 'Montana', parentKey: null },
+        { key: 'census:30061', kind: 'county', name: 'Mineral County', parentKey: 'state:MT' },
+        { key: 'census:30063', kind: 'county', name: 'Missoula County', parentKey: 'state:MT' },
+        { key: 'census:30111', kind: 'county', name: 'Yellowstone County', parentKey: 'state:MT' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mt-district-court-judge-4-5',
+          title: 'Montana District Court Judge, 4th Judicial District, Department 5',
+          jurisdictionKey: 'state:MT',
+          districtKey: 'county_union:MT:court-district-4',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-missoula-county-justice-of-the-peace-dept-1',
+          title: 'Missoula County Justice of the Peace, Department 1',
+          jurisdictionKey: 'census:30063',
+          districtKey: 'tiger:county:30063',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-yellowstone-county-justice-of-the-peace-dept-1',
+          title: 'Yellowstone County Justice of the Peace, Department 1',
+          jurisdictionKey: 'census:30111',
+          districtKey: 'tiger:county:30111',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mt-yellowstone-county-justice-of-the-peace-dept-2',
+          title: 'Yellowstone County Justice of the Peace, Department 2',
+          jurisdictionKey: 'census:30111',
+          districtKey: 'tiger:county:30111',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MT', {
+      parseContext: mtParse,
+      certificationByElectionKey: new Map(),
+      inventory: { rules: [], units: [], offices: [] },
+      sources: [
+        {
+          ...mtCountyResults,
+          listDates: () => Promise.resolve([]),
+          fetchDate: () => Promise.resolve(null),
+        },
+      ],
+    });
+
+    expect(outcome.rows).toHaveLength(4);
+    expect(
+      outcome.rows.map((r) => ({
+        source_key: r.source_key,
+        kind: r.kind,
+        yes_votes: r.yes_votes,
+        no_votes: r.no_votes,
+        retained: r.retained,
+        candidates: r.candidates,
+      })),
+    ).toEqual([
+      {
+        source_key: 'mt-district-court-judge-4-5|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 45613,
+        no_votes: 9788,
+        retained: true,
+        candidates: [{ name: 'SHANE A VANNATTA', party: null, votes: 45613, winner: false }],
+      },
+      {
+        source_key: 'mt-missoula-county-justice-of-the-peace-dept-1|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 45583,
+        no_votes: 6994,
+        retained: true,
+        candidates: [{ name: 'ALEX BEAL', party: null, votes: 45583, winner: false }],
+      },
+      {
+        source_key: 'mt-yellowstone-county-justice-of-the-peace-dept-1|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 47339,
+        no_votes: 7240,
+        retained: true,
+        candidates: [{ name: 'DAVID CARTER', party: null, votes: 47339, winner: false }],
+      },
+      {
+        source_key: 'mt-yellowstone-county-justice-of-the-peace-dept-2|2026-11-03|retention|',
+        kind: 'retention',
+        yes_votes: 46951,
+        no_votes: 7418,
+        retained: true,
+        candidates: [{ name: 'JEANNE M. WALKER', party: null, votes: 46951, winner: false }],
+      },
     ]);
   });
 });

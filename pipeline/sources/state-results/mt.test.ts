@@ -4,16 +4,20 @@ import { scriptedRun } from '../dataset.fixtures.ts';
 import {
   MT_COUNTIES,
   MT_DEFAULT_URL,
+  MT_JUDICIAL_DISTRICT_COUNTIES,
   MT_RESULT_CATEGORIES,
   SOURCE,
   SOURCE_IDS,
+  aggregateMtCountyDateExports,
   mtCategoryUrl,
   mtCountyNameFromStored,
   mtCountyResults,
   mtCountyUrl,
   parseMtCountyHtml,
+  parseMtDistrictJudgeSeat,
   parseMtElectionDate,
   parseMtHtml,
+  parseMtRetentionHeading,
 } from './mt.ts';
 import { ResultsFormatError } from './types.ts';
 
@@ -104,7 +108,7 @@ describe('mt-results', () => {
       resolver: 'inventory',
       certifiedLabel: null,
       severalPerDate: true,
-      parserVersion: 2,
+      parserVersion: 3,
     });
     expect(mtCountyResults).toMatchObject({
       id: 'mt-county-results',
@@ -113,6 +117,7 @@ describe('mt-results', () => {
       resolver: 'inventory',
       severalPerDate: true,
       countyScoped: true,
+      parserVersion: 2,
     });
   });
 
@@ -236,5 +241,236 @@ describe('mt-results', () => {
     );
     expect(parsedStored).toHaveLength(1);
     expect(parsedStored?.[0]?.jurisdictionText).toBe('Yellowstone County');
+  });
+
+  it('parses Montana judicial retention headings and district judge seat numbers cleanly', () => {
+    expect(
+      parseMtRetentionHeading(
+        'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+      ),
+    ).toEqual({
+      judge: 'SHANE A VANNATTA',
+      office: 'DISTRICT COURT JUDGE DISTRICT 4, DEPT 5',
+    });
+    expect(
+      parseMtRetentionHeading(
+        'Shall Judge JOHN A MERCER of the DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED of the state of Montana be retained in office for another term?',
+      ),
+    ).toEqual({
+      judge: 'JOHN A MERCER',
+      office: 'DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED',
+    });
+    expect(
+      parseMtRetentionHeading(
+        'Shall Judge KATHLEEN (KATHY) ROSENCRANZ of the JUSTICE OF THE PEACE of the state of Montana be retained in office for another term?',
+      ),
+    ).toEqual({
+      judge: 'KATHLEEN (KATHY) ROSENCRANZ',
+      office: 'JUSTICE OF THE PEACE',
+    });
+    expect(
+      parseMtRetentionHeading(
+        'Shall Judge BEN F. PEZDARK of the JUSTICE OF THE PEACE COURT #1 of the state of Montana be retained in office for another term?',
+      ),
+    ).toEqual({
+      judge: 'BEN F. PEZDARK',
+      office: 'JUSTICE OF THE PEACE COURT #1',
+    });
+    expect(
+      parseMtRetentionHeading(
+        'Shall Justice EXAMPLE JUDGE of the SUPREME COURT JUSTICE #2 of the state of Montana be retained in office for another term?',
+      ),
+    ).toEqual({
+      judge: 'EXAMPLE JUDGE',
+      office: 'SUPREME COURT JUSTICE #2',
+    });
+    expect(parseMtRetentionHeading('DISTRICT COURT JUDGE RETENTION')).toBeNull();
+    expect(parseMtRetentionHeading('Shall the city adopt a mill levy?')).toBeNull();
+
+    expect(parseMtDistrictJudgeSeat('DISTRICT COURT JUDGE DISTRICT 4, DEPT 5')).toEqual({
+      district: 4,
+      department: 5,
+    });
+    expect(parseMtDistrictJudgeSeat('DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED')).toEqual({
+      district: 20,
+      department: 2,
+    });
+    expect(parseMtDistrictJudgeSeat('JUSTICE OF THE PEACE DEPT. #1')).toBeNull();
+
+    // Every Montana county belongs to exactly one of the 22 statutory judicial districts.
+    const allDistrictCounties = Object.values(MT_JUDICIAL_DISTRICT_COUNTIES).flat();
+    expect(Object.keys(MT_JUDICIAL_DISTRICT_COUNTIES)).toHaveLength(22);
+    expect(allDistrictCounties).toHaveLength(56);
+    expect(new Set(allDistrictCounties).size).toBe(56);
+    expect([...allDistrictCounties].sort()).toEqual(MT_COUNTIES.map((c) => c.name).sort());
+  });
+
+  it('parses judicial retention ballots on statewide JUD and county CTYALL pages while still skipping ballot questions', () => {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <input type="hidden" id="hidElectionType" value="General" />
+  <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+  <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>44,089</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>9,206</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>Shall Judge ALEX BEAL of the JUSTICE OF THE PEACE DEPARTMENT 1 of the state of Montana be retained in office for another term?</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>45,583</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>6,994</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>Shall the county approve a park mill levy?</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>12,000</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>10,000</h1></div></div>
+</body>
+</html>`;
+
+    const countyTallies = parseMtCountyHtml(html, 'Missoula County');
+    expect(countyTallies).toEqual([
+      {
+        contestName: 'DISTRICT COURT JUDGE DISTRICT 4, DEPT 5',
+        jurisdictionText: 'Missoula County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election - November 3, 2026',
+        magnitude: null,
+        candidates: [
+          { name: 'NO', partyText: null, votes: 9206, writeIn: false },
+          { name: 'YES', partyText: null, votes: 44089, writeIn: false },
+        ],
+        writeInTotal: 0,
+        retentionCandidate: 'SHANE A VANNATTA',
+      },
+      {
+        contestName: 'JUSTICE OF THE PEACE DEPARTMENT 1',
+        jurisdictionText: 'Missoula County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election - November 3, 2026',
+        magnitude: null,
+        candidates: [
+          { name: 'NO', partyText: null, votes: 6994, writeIn: false },
+          { name: 'YES', partyText: null, votes: 45583, writeIn: false },
+        ],
+        writeInTotal: 0,
+        retentionCandidate: 'ALEX BEAL',
+      },
+    ]);
+
+    const statewideTallies = parseMtHtml(html);
+    expect(statewideTallies.find((t) => t.retentionCandidate === 'SHANE A VANNATTA')).toMatchObject(
+      {
+        contestName: 'DISTRICT COURT JUDGE DISTRICT 4, DEPT 5',
+        jurisdictionText: null,
+        retentionCandidate: 'SHANE A VANNATTA',
+      },
+    );
+  });
+
+  it('aggregates multi-county District Court Judge retention votes across all counties in the judicial district and withholds incomplete districts', () => {
+    const mkStored = (code: string) => ({
+      date: '2026-11-03',
+      url: mtCountyUrl(code),
+      objectKey: `results/mt-county-results/2026-11-03/mt-cty-${code}.html`,
+      sha256: '0'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-27T00:00:00.000Z',
+    });
+    const mkRetentionHtml = (blocks: readonly { heading: string; yes: number; no: number }[]) =>
+      `<!DOCTYPE html><html><body>
+        <input type="hidden" id="hidElectionType" value="General" />
+        <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+        <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+        ${blocks
+          .map(
+            (b) => `
+          <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>${b.heading}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.yes)}</h1></div></div>
+          <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2></h2></div><div class="col display-results-box-f"><h1>${String(b.no)}</h1></div></div>`,
+          )
+          .join('')}
+      </body></html>`;
+
+    const mineralHtml = mkRetentionHtml([
+      {
+        heading:
+          'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+        yes: 1524,
+        no: 582,
+      },
+    ]);
+    const missoulaHtml = mkRetentionHtml([
+      {
+        heading:
+          'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?',
+        yes: 44089,
+        no: 9206,
+      },
+      {
+        heading:
+          'Shall Judge ALEX BEAL of the JUSTICE OF THE PEACE DEPARTMENT 1 of the state of Montana be retained in office for another term?',
+        yes: 45583,
+        no: 6994,
+      },
+    ]);
+    const lakeOnlyHtml = mkRetentionHtml([
+      {
+        heading:
+          'Shall Judge MOLLY OWEN of the DISTRICT COURT JUDGE DISTRICT 20, DEPT 1 of the state of Montana be retained in office for another term?',
+        yes: 10543,
+        no: 1841,
+      },
+      {
+        heading:
+          'Shall Judge RICK SCHOENING of the JUSTICE OF THE PEACE of the state of Montana be retained in office for another term?',
+        yes: 10181,
+        no: 1988,
+      },
+    ]);
+
+    // District 4 (Mineral + Missoula) is complete -> summed into one districtwide tally;
+    // District 20 (Lake only, missing Sanders) is incomplete -> withheld, while Lake's JP stays.
+    const aggregated = aggregateMtCountyDateExports([
+      {
+        stored: mkStored('31'),
+        tallies: parseMtCountyHtml(mineralHtml, 'Mineral County'),
+        certifiedStated: true,
+      },
+      {
+        stored: mkStored('32'),
+        tallies: parseMtCountyHtml(missoulaHtml, 'Missoula County'),
+        certifiedStated: true,
+      },
+      {
+        stored: mkStored('24'),
+        tallies: parseMtCountyHtml(lakeOnlyHtml, 'Lake County'),
+        certifiedStated: true,
+      },
+    ]);
+
+    const allTallies = aggregated.flatMap((entry) => entry.tallies);
+    expect(allTallies).toHaveLength(3);
+    const vannatta = allTallies.find((t) => t.retentionCandidate === 'SHANE A VANNATTA');
+    expect(vannatta).toEqual({
+      contestName: 'DISTRICT COURT JUDGE DISTRICT 4, DEPT 5',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election - November 3, 2026',
+      magnitude: null,
+      candidates: [
+        { name: 'NO', partyText: null, votes: 9788, writeIn: false },
+        { name: 'YES', partyText: null, votes: 45613, writeIn: false },
+      ],
+      writeInTotal: 0,
+      retentionCandidate: 'SHANE A VANNATTA',
+    });
+    expect(allTallies.find((t) => t.retentionCandidate === 'MOLLY OWEN')).toBeUndefined();
+    expect(allTallies.find((t) => t.retentionCandidate === 'ALEX BEAL')?.jurisdictionText).toBe(
+      'Missoula County',
+    );
+    expect(
+      allTallies.find((t) => t.retentionCandidate === 'RICK SCHOENING')?.jurisdictionText,
+    ).toBe('Lake County');
   });
 });

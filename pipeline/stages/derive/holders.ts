@@ -293,9 +293,32 @@ function isOutrightPrimaryWinner(
   return winners.every((winner) => winner.votes * 2 > thresholdNumerator);
 }
 
+/** True when a certified judicial retention vote retained a named sitting judge. */
+function isCertifiedRetainedJudgeResult(result: BResult): boolean {
+  return (
+    result.certified &&
+    result.kind === 'retention' &&
+    result.party === null &&
+    result.retained === true &&
+    (result.candidates ?? []).length === 1 &&
+    !UNEXPIRED_KEY.test(result.source_key)
+  );
+}
+
+/** Winners of a result row: marked winners on regular elections, or the sole named judge on a retained retention vote. */
+function resultWinners(result: BResult): readonly Winner[] {
+  if (result.kind === 'retention') {
+    return result.retained === true && (result.candidates ?? []).length === 1
+      ? (result.candidates ?? [])
+      : [];
+  }
+  return (result.candidates ?? []).filter((candidate) => candidate.winner);
+}
+
 /**
- * Certified regular generals, general runoffs, and outright primaries with no party, newest first.
- * Excludes unexpired/short-term contests and primaries superseded by a same-cycle general/runoff.
+ * Certified regular generals, general runoffs, judicial retentions naming a retained judge, and
+ * outright primaries with no party, newest first. Excludes unexpired/short-term contests and
+ * primaries superseded by a same-cycle general/runoff.
  */
 function certifiedElectingDesc(
   results: readonly BResult[],
@@ -311,6 +334,7 @@ function certifiedElectingDesc(
       !UNEXPIRED_KEY.test(result.source_key) &&
       !requiresArkansasLocalRunoff(result, office, officeState),
   );
+  const retentions = results.filter(isCertifiedRetainedJudgeResult);
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
     if (!isOutrightPrimaryWinner(result, officeState, electionsByKey)) return false;
@@ -321,7 +345,7 @@ function certifiedElectingDesc(
     });
     return !hasSameCycleGeneral;
   });
-  return [...generals, ...outrightPrimaries].sort(compareGeneralDesc);
+  return [...generals, ...retentions, ...outrightPrimaries].sort(compareGeneralDesc);
 }
 
 /** Certified regular generals (and general runoffs) with no party, newest first. */
@@ -709,7 +733,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const list = byOffice.get(result.office_key) ?? [];
     list.push(result);
     byOffice.set(result.office_key, list);
-    if (result.certified && result.party === null && GENERAL_KINDS.has(result.kind)) {
+    if (
+      (result.certified && result.party === null && GENERAL_KINDS.has(result.kind)) ||
+      isCertifiedRetainedJudgeResult(result)
+    ) {
       certifiedOfficeDates.add(`${result.office_key}|${result.election_date}`);
     }
   }
@@ -1066,7 +1093,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         });
         if (claim.state === 'elect') {
           if (pending === null) {
-            const hasWinners = (candidateResult.candidates ?? []).some((c) => c.winner);
+            const hasWinners = resultWinners(candidateResult).length > 0;
             if (hasWinners) {
               pending = {
                 result: candidateResult,
@@ -1150,7 +1177,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         const currentKeys = new Set<string>();
         let currentCount = 0;
         for (const cohort of seatedCohorts) {
-          for (const winner of (cohort.result.candidates ?? []).filter((c) => c.winner)) {
+          for (const winner of resultWinners(cohort.result)) {
             const key = winnerKey(winner);
             if (key !== null) {
               if (currentKeys.has(key)) continue;
@@ -1163,7 +1190,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           for (const held of heldCandidates) {
             const addedKeys = new Set<string>();
             let addedCount = 0;
-            for (const winner of (held.result.candidates ?? []).filter((c) => c.winner)) {
+            for (const winner of resultWinners(held.result)) {
               const key = winnerKey(winner);
               if (key !== null) {
                 if (currentKeys.has(key) || addedKeys.has(key)) continue;
@@ -1186,7 +1213,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
 
       if (pending !== null && !hasSpecialOrUnexpiredAfter(pending.result.election_date)) {
-        const pendingWinners = (pending.result.candidates ?? []).filter((c) => c.winner);
+        const pendingWinners = resultWinners(pending.result);
         if (pendingWinners.length <= office.seats) {
           const pendingCheckedAt = pending.result.checked_at ?? input.resultsCheckedAt;
           for (const winner of pendingWinners) {
@@ -1224,7 +1251,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           sourced.length === 0 &&
           !hasSpecialOrUnexpiredAfter(termUnknown.election_date)
         ) {
-          const unknownWinners = (termUnknown.candidates ?? []).filter((c) => c.winner);
+          const unknownWinners = resultWinners(termUnknown);
           if (unknownWinners.length > 0) {
             bump(counts, 'term_unknown', unknownWinners.length);
           }
@@ -1243,9 +1270,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const stackedWinners: StackedWinner[] = [];
     const seenWinnerKeys = new Set<string>();
     for (const cohort of seatedCohorts) {
-      const cohortWinners = (cohort.result.candidates ?? []).filter(
-        (candidate) => candidate.winner,
-      );
+      const cohortWinners = resultWinners(cohort.result);
       for (const winner of cohortWinners) {
         const key = winnerKey(winner);
         if (key !== null) {
@@ -1276,16 +1301,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     );
     for (const priorResult of electingResults) {
       if (priorResult.election_date < general.election_date) {
-        for (const candidate of priorResult.candidates ?? []) {
-          if (!candidate.winner) continue;
+        for (const candidate of resultWinners(priorResult)) {
           for (const reading of winnerReadings(candidate)) {
             priorHolderNameReadings.add(reading);
           }
         }
       }
     }
+    const generalWinnerSet = new Set(resultWinners(general));
     for (const candidate of general.candidates ?? []) {
-      if (candidate.winner) continue;
+      if (generalWinnerSet.has(candidate)) continue;
       for (const reading of winnerReadings(candidate)) {
         priorHolderNameReadings.add(reading);
       }
@@ -1472,7 +1497,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       });
       bump(counts, 'derived_holder_term_end_filled');
     }
-    const winners = (general.candidates ?? []).filter((candidate) => candidate.winner);
+    const winners = resultWinners(general);
     const older = sourced
       .filter((holder) => holder.since === null || holder.since < general.election_date)
       .sort((a, b) => byteOrder(a.source_key, b.source_key));

@@ -88,9 +88,96 @@ export const MT_COUNTIES: readonly { readonly code: string; readonly name: strin
 
 const MT_COUNTY_BY_CODE = new Map<string, string>(MT_COUNTIES.map((c) => [c.code, c.name]));
 
+/**
+ * Montana's 22 statutory judicial districts and their constituent counties (MCA 3-5-101).
+ * A multi-county district court judge's retention question prints once on each county's CTYALL
+ * page, so county tallies must be summed across every county in the judicial district before
+ * deciding retention.
+ */
+export const MT_JUDICIAL_DISTRICT_COUNTIES: Readonly<Record<number, readonly string[]>> =
+  Object.freeze({
+    1: ['Broadwater County', 'Lewis and Clark County'],
+    2: ['Silver Bow County'],
+    3: ['Deer Lodge County', 'Granite County', 'Powell County'],
+    4: ['Mineral County', 'Missoula County'],
+    5: ['Beaverhead County', 'Jefferson County', 'Madison County'],
+    6: ['Park County', 'Sweet Grass County'],
+    7: ['Dawson County', 'McCone County', 'Prairie County', 'Richland County', 'Wibaux County'],
+    8: ['Cascade County'],
+    9: ['Glacier County', 'Pondera County', 'Teton County', 'Toole County'],
+    10: ['Fergus County', 'Judith Basin County', 'Petroleum County'],
+    11: ['Flathead County'],
+    12: ['Chouteau County', 'Hill County', 'Liberty County'],
+    13: ['Yellowstone County'],
+    14: ['Golden Valley County', 'Meagher County', 'Musselshell County', 'Wheatland County'],
+    15: ['Daniels County', 'Roosevelt County', 'Sheridan County'],
+    16: [
+      'Carter County',
+      'Custer County',
+      'Fallon County',
+      'Garfield County',
+      'Powder River County',
+      'Rosebud County',
+      'Treasure County',
+    ],
+    17: ['Blaine County', 'Phillips County', 'Valley County'],
+    18: ['Gallatin County'],
+    19: ['Lincoln County'],
+    20: ['Lake County', 'Sanders County'],
+    21: ['Ravalli County'],
+    22: ['Big Horn County', 'Carbon County', 'Stillwater County'],
+  });
+
 const MT_NON_SEAT_CHOICE = /^(?:yes|no|for|against|retain|do not retain)$/iu;
 const MT_QUESTION_HEADING =
   /\b(?:ballot\s+issue|constitutional|initiative|referendum|mill\s+levy|levy|bond|study\s+commission|local\s+government\s+review|shall\s+|question\b)\b/iu;
+const MT_RETENTION_HEADING =
+  /^shall\s+(?:chief\s+justice|justice|judge)\s+(?<judge>.+?)\s+of\s+the\s+(?<office>.+?)(?:\s+of\s+the\s+state\s+of\s+montana)?\s+be\s+retained(?:\s+in\s+office(?:\s+for\s+another\s+term)?)?\??$/iu;
+const MT_DISTRICT_JUDGE_SEAT =
+  /^(?:montana\s+)?district\s+court\s+judge(?:,|\s)+(?:(?:judicial\s+)?district\s+(?<d1>\d{1,2})|(?<d2>\d{1,2})(?:st|nd|rd|th)\s+judicial\s+district)(?:(?:,|\s)+(?:department|dept\.?)\s*#?(?<dept>\d{1,2}))?(?:\s*(?:\(|-|–|—)?\s*(?:\d+[- ]year\s+)?unexpired(?:\s+term)?\)?)?$/iu;
+
+/**
+ * Extracts the sitting judge's name and court office heading from a Montana judicial retention
+ * question (MCA 13-14-212), such as `Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE
+ * DISTRICT 4, DEPT 5 of the state of Montana be retained in office for another term?`.
+ */
+export function parseMtRetentionHeading(
+  contestName: string,
+): { readonly judge: string; readonly office: string } | null {
+  const cleaned = cleanCell(contestName).replace(/\s+/gu, ' ');
+  if (cleaned === '') return null;
+  const match = MT_RETENTION_HEADING.exec(cleaned);
+  if (match === null) return null;
+  const judge = cleanCell(match.groups?.['judge']).replace(/\s+/gu, ' ');
+  const office = cleanCell(match.groups?.['office']).replace(/\s+/gu, ' ');
+  if (judge === '' || office === '') return null;
+  return { judge, office };
+}
+
+/**
+ * Extracts the judicial district (`1..22`) and department (`1..10`, defaulting to `1`) from a
+ * Montana District Court Judge office heading, or `null` for other offices.
+ */
+export function parseMtDistrictJudgeSeat(
+  officeTitle: string,
+): { readonly district: number; readonly department: number } | null {
+  const cleaned = cleanCell(officeTitle).replace(/\s+/gu, ' ');
+  const match = MT_DISTRICT_JUDGE_SEAT.exec(cleaned);
+  if (match === null) return null;
+  const dist = Number(match.groups?.['d1'] ?? match.groups?.['d2'] ?? '');
+  const dept = match.groups?.['dept'] !== undefined ? Number(match.groups['dept']) : 1;
+  if (
+    !Number.isSafeInteger(dist) ||
+    dist < 1 ||
+    dist > 22 ||
+    !Number.isSafeInteger(dept) ||
+    dept < 1 ||
+    dept > 10
+  ) {
+    return null;
+  }
+  return { district: dist, department: dept };
+}
 
 /** The county-all results URL for one Montana county (`cty=01`..`56`). */
 export function mtCountyUrl(code: string): string {
@@ -170,7 +257,8 @@ export function parseMtHtml(
     if (contestName === '') {
       throw new ResultsFormatError(sourceId, 'a contest block has no heading');
     }
-    if (skipQuestions && MT_QUESTION_HEADING.test(contestName)) {
+    const retention = parseMtRetentionHeading(contestName);
+    if (retention === null && skipQuestions && MT_QUESTION_HEADING.test(contestName)) {
       return;
     }
     const nestedRows = $(box)
@@ -187,6 +275,7 @@ export function parseMtHtml(
             );
     const byParty = new Map<string, ContestAccumulator>();
     const rawChoices = new Set<string>();
+    const effectiveContestName = retention !== null ? retention.office : contestName;
     rows.each((__, row) => {
       const candidateName = cleanCell($(row).find('.display-results-box-d h1').first().text());
       const rawParty = cleanCell($(row).find('.display-results-box-d h2').first().text());
@@ -204,7 +293,7 @@ export function parseMtHtml(
       const key = contestParty ?? '';
       let contest = byParty.get(key);
       if (contest === undefined) {
-        contest = new ContestAccumulator(contestName, {
+        contest = new ContestAccumulator(effectiveContestName, {
           districtText: null,
           partyText: contestParty,
           electionLabel,
@@ -220,11 +309,18 @@ export function parseMtHtml(
         magnitude: null,
       });
     });
-    if (
-      skipQuestions &&
-      rawChoices.size > 0 &&
-      [...rawChoices].every((choice) => MT_NON_SEAT_CHOICE.test(choice))
-    ) {
+    const isYesNoChoices =
+      rawChoices.size > 0 && [...rawChoices].every((choice) => MT_NON_SEAT_CHOICE.test(choice));
+    if (retention !== null && isYesNoChoices) {
+      for (const contest of byParty.values()) {
+        tallies.push({
+          ...contest.tally(sourceId, countyName),
+          retentionCandidate: retention.judge,
+        });
+      }
+      return;
+    }
+    if (skipQuestions && isYesNoChoices) {
       return;
     }
     for (const contest of byParty.values()) {
@@ -234,13 +330,161 @@ export function parseMtHtml(
   return sortTallies(tallies);
 }
 
-/** Parses one Montana county `CTYALL` results page, scoping contests to that county and skipping judge retention and ballot questions. */
+/** Parses one Montana county `CTYALL` results page, scoping local contests to that county while keeping judicial retention votes and skipping ballot questions. */
 export function parseMtCountyHtml(html: string, countyName: string): readonly ContestTally[] {
   return parseMtHtml(html, {
     sourceId: COUNTY_SOURCE_ID,
     countyName,
     skipQuestionsAndRetention: true,
   });
+}
+
+type MtDateExport = {
+  readonly stored: StoredExport;
+  readonly tallies: readonly ContestTally[];
+  readonly certifiedStated: boolean;
+};
+
+function normaliseJudgeKey(name: string): string {
+  return name.trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
+/**
+ * Aggregates Montana District Court Judge retention tallies across all counties belonging to each
+ * judicial district (`MCA 3-5-101`). A multi-county judge's yes/no question prints once per county
+ * page; this sums YES and NO votes across the complete set of counties in the judicial district
+ * and emits one districtwide tally (`jurisdictionText: null`), withholding any district judge whose
+ * counties are incomplete or inconsistent. Single-county local contests and Justice of the Peace
+ * retention tallies stay county-scoped on their own county export.
+ */
+export function aggregateMtCountyDateExports(
+  exports: readonly MtDateExport[],
+): readonly MtDateExport[] {
+  type Slice = {
+    readonly exportIndex: number;
+    readonly county: string;
+    readonly tally: ContestTally;
+    readonly certifiedStated: boolean;
+  };
+  const districtGroups = new Map<
+    string,
+    {
+      readonly district: number;
+      readonly department: number;
+      readonly slices: Slice[];
+    }
+  >();
+
+  const cleanedExports: {
+    readonly stored: StoredExport;
+    readonly tallies: ContestTally[];
+    readonly certifiedStated: boolean;
+  }[] = [];
+
+  for (const [exportIndex, item] of exports.entries()) {
+    const kept: ContestTally[] = [];
+    for (const tally of item.tallies) {
+      const judge = tally.retentionCandidate?.trim() ?? '';
+      const seat = judge !== '' ? parseMtDistrictJudgeSeat(tally.contestName) : null;
+      if (seat !== null) {
+        const county = tally.jurisdictionText ?? mtCountyNameFromStored(item.stored) ?? '';
+        const groupKey = `${String(seat.district)}:${String(seat.department)}`;
+        let group = districtGroups.get(groupKey);
+        if (group === undefined) {
+          group = { district: seat.district, department: seat.department, slices: [] };
+          districtGroups.set(groupKey, group);
+        }
+        group.slices.push({
+          exportIndex,
+          county,
+          tally,
+          certifiedStated: item.certifiedStated,
+        });
+        continue;
+      }
+      kept.push(tally);
+    }
+    cleanedExports.push({
+      stored: item.stored,
+      tallies: kept,
+      certifiedStated: item.certifiedStated,
+    });
+  }
+
+  if (districtGroups.size === 0) return exports;
+
+  const extraExports: MtDateExport[] = [];
+  for (const group of districtGroups.values()) {
+    const expected = MT_JUDICIAL_DISTRICT_COUNTIES[group.district];
+    if (expected === undefined || expected.length === 0) continue;
+    const expectedSet = new Set(expected);
+    const seenCounties = new Set<string>();
+    const judgeKeys = new Set<string>();
+    let valid = true;
+    for (const slice of group.slices) {
+      if (slice.county === '' || !expectedSet.has(slice.county) || seenCounties.has(slice.county)) {
+        valid = false;
+        break;
+      }
+      seenCounties.add(slice.county);
+      const judgeKey = normaliseJudgeKey(slice.tally.retentionCandidate ?? '');
+      if (judgeKey === '') {
+        valid = false;
+        break;
+      }
+      judgeKeys.add(judgeKey);
+    }
+    if (!valid || seenCounties.size !== expectedSet.size || judgeKeys.size !== 1) {
+      continue;
+    }
+    const orderedSlices = [...group.slices].sort((a, b) =>
+      a.county < b.county ? -1 : a.county > b.county ? 1 : 0,
+    );
+    const first = orderedSlices[0];
+    if (first === undefined) continue;
+    const acc = new ContestAccumulator(first.tally.contestName, {
+      districtText: first.tally.districtText,
+      partyText: first.tally.partyText,
+      electionLabel: first.tally.electionLabel,
+    });
+    for (const slice of orderedSlices) {
+      for (const candidate of slice.tally.candidates) {
+        acc.add({
+          choice: candidate.name,
+          namedWriteIn: candidate.writeIn ? candidate.name : null,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          place: null,
+          magnitude: null,
+        });
+      }
+      acc.writeInTotal += slice.tally.writeInTotal;
+    }
+    const aggregated: ContestTally = {
+      ...acc.tally(COUNTY_SOURCE_ID, null),
+      retentionCandidate: first.tally.retentionCandidate ?? null,
+    };
+    const allCertified = orderedSlices.every((slice) => slice.certifiedStated);
+    const targetExport = cleanedExports[first.exportIndex];
+    if (targetExport !== undefined && targetExport.certifiedStated === allCertified) {
+      targetExport.tallies.push(aggregated);
+    } else if (targetExport !== undefined) {
+      extraExports.push({
+        stored: targetExport.stored,
+        tallies: [aggregated],
+        certifiedStated: allCertified,
+      });
+    }
+  }
+
+  return [
+    ...cleanedExports.map((item) => ({
+      stored: item.stored,
+      tallies: sortTallies(item.tallies),
+      certifiedStated: item.certifiedStated,
+    })),
+    ...extraExports,
+  ];
 }
 
 const activeDateByRun = new WeakMap<RunContext, Promise<string | null>>();
@@ -263,7 +507,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: null,
   severalPerDate: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   expectedExportUrls(): readonly string[] {
     return MT_RESULT_CATEGORIES.map((cat) => mtCategoryUrl(cat.code, cat.map));
@@ -320,7 +564,7 @@ export const mtCountyResults: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   countyScoped: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   expectedExportUrls(): readonly string[] {
     return MT_COUNTIES.map((county) => mtCountyUrl(county.code));
@@ -382,6 +626,10 @@ export const mtCountyResults: StateResultsSource = {
         skipQuestionsAndRetention: true,
       }),
     );
+  },
+
+  aggregateDateExports(exports) {
+    return aggregateMtCountyDateExports(exports);
   },
 };
 

@@ -1,6 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveResultContest } from '../contest.ts';
 import { resolveOffice } from './mt.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
@@ -26,6 +27,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:MT', kind: 'state', name: 'Montana', parentKey: null },
   { key: 'census:300001', kind: 'county', name: 'Missoula County', parentKey: null },
   { key: 'census:300002', kind: 'city', name: 'Butte-Silver Bow', parentKey: null },
+  { key: 'census:300003', kind: 'city', name: 'Anaconda-Deer Lodge County', parentKey: null },
+  { key: 'census:300004', kind: 'county', name: 'Beaverhead County', parentKey: null },
   { key: 'census:300100', kind: 'city', name: 'Missoula city', parentKey: null },
 ];
 
@@ -166,6 +169,60 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'mt-dc-20-dept2',
+    title: 'Montana District Court Judge, 20th Judicial District, Department 2',
+    jurisdictionKey: 'state:MT',
+    districtKey: 'county_union:MT:court-district-20',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-jp-1',
+    title: 'Missoula County Justice of the Peace, Department 1',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-miss-jp-2',
+    title: 'Missoula County Justice of the Peace, Department 2',
+    jurisdictionKey: 'census:300001',
+    districtKey: 'census:300001',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-beav-jp',
+    title: 'Beaverhead County Justice of the Peace',
+    jurisdictionKey: 'census:300004',
+    districtKey: 'census:300004',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-bsb-jp-1',
+    title: 'Butte-Silver Bow Justice of the Peace, Court 1',
+    jurisdictionKey: 'census:300002',
+    districtKey: 'census:300002',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mt-adl-jp',
+    title: 'Anaconda-Deer Lodge Justice of the Peace',
+    jurisdictionKey: 'census:300003',
+    districtKey: 'census:300003',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'mt-miss-clk-dc',
     title: 'Missoula County Clerk of the District Court',
     jurisdictionKey: 'census:300001',
@@ -275,7 +332,162 @@ describe('MT results contest map', () => {
     expect(resolveOffice(row('Mayor, City of Missoula'), PARSE)).toBe('mt-miss-mayor');
   });
 
-  it('rejects retention, initiatives, presidential tickets, out-of-range districts, and wrong state', () => {
+  it('resolves judicial retention titles for district judges, supreme court justices, county JPs, and consolidated city-county JPs', () => {
+    expect(
+      resolveOffice(
+        row(
+          'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 2 of the state of Montana be retained in office for another term?',
+        ),
+        PARSE,
+      ),
+    ).toBe('mt-dc-4-dept2');
+    expect(resolveOffice(row('DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED'), PARSE)).toBe(
+      'mt-dc-20-dept2',
+    );
+    expect(
+      resolveOffice(
+        row(
+          'Shall Justice EXAMPLE JUDGE of the SUPREME COURT JUSTICE #3 of the state of Montana be retained in office for another term?',
+        ),
+        PARSE,
+      ),
+    ).toBe('mt-sc-j3');
+    expect(
+      resolveOffice(row('JUSTICE OF THE PEACE', { jurisdiction_text: 'Beaverhead County' }), PARSE),
+    ).toBe('mt-beav-jp');
+    expect(
+      resolveOffice(
+        row('COUNTY JUSTICE OF THE PEACE', { jurisdiction_text: 'Beaverhead County' }),
+        PARSE,
+      ),
+    ).toBe('mt-beav-jp');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE DEPARTMENT 1', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBe('mt-miss-jp-1');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE - DEPT. 2', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBe('mt-miss-jp-2');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE DEPT. #3', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE COURT #1', { jurisdiction_text: 'Silver Bow County' }),
+        PARSE,
+      ),
+    ).toBe('mt-bsb-jp-1');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE COURT #2', { jurisdiction_text: 'Silver Bow County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('JUSTICE OF THE PEACE', { jurisdiction_text: 'Deer Lodge County' }), PARSE),
+    ).toBe('mt-adl-jp');
+
+    const countySource = {
+      id: 'mt-county-results' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    const mkRetentionTally = (
+      contestName: string,
+      jurisdictionText: string | null,
+      retentionCandidate: string,
+    ) => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election - November 3, 2026',
+      magnitude: null,
+      candidates: [
+        { name: 'YES', partyText: null, votes: 15196, writeIn: false },
+        { name: 'NO', partyText: null, votes: 3002, writeIn: false },
+      ],
+      writeInTotal: 0,
+      retentionCandidate,
+    });
+    // Aggregated districtwide district judge retention resolves with kind: 'retention'.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally(
+          'DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED',
+          null,
+          'JOHN A MERCER',
+        ),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=24&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-dc-20-dept2',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+    // Unaggregated single-county district judge retention slice must NOT place.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally(
+          'DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED',
+          'Lake County',
+          'JOHN A MERCER',
+        ),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=24&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toBeNull();
+    // County-scoped JP retention resolves cleanly for ordinary counties and consolidated city-counties.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally('JUSTICE OF THE PEACE COURT #1', 'Silver Bow County', 'BEN F. PEZDARK'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=47&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-bsb-jp-1',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally('JUSTICE OF THE PEACE', 'Deer Lodge County', 'KENNETH WALUND'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=12&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-adl-jp',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+  });
+
+  it('rejects unnamed retention, initiatives, presidential tickets, out-of-range districts, and wrong state', () => {
     for (const label of [
       'President and Vice President',
       'Constitutional Initiative CI-128',
