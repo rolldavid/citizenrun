@@ -156,4 +156,12 @@ describe('presentSharedItem', () => {
     expect(card.lines).toEqual([]);
     expect(card.testID).toBe('messages.shared');
   });
+
+  it('says a type it does not know in one sentence and throws nothing', () => {
+    const later = { type: 'vote', vote: {} } as unknown as SharedItem; // what a newer server may send
+    const card = presentSharedItem(later, null, t, ctx);
+    expect(card.unavailableText).toBe('This version of the app cannot show this yet.');
+    expect(card.href).toBeNull();
+    expect(card.title).toBe('');
+  });
 });

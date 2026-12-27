@@ -29,11 +29,14 @@ export const share = {
   // Asked of a visitor at the main button, in the same window.
   account: {
     title: 'Share with your followers',
-    body: 'You need an account for that. Your words will be here when you come back.',
+    body: 'You need an account for that. The card will be here when you come back.',
+    bodyWords: 'You need an account for that. Your words will be here when you come back.',
     main: 'Sign up or log in',
     back: 'Not now',
   },
-  offline: 'You are offline. Your words stay here.',
+  offline: 'You are offline. Nothing is lost.',
+  // In a thread, for something shared that this version of the app does not know.
+  unknownItem: 'This version of the app cannot show this yet.',
   done: 'Shared with your followers',
   see: 'See it',
 };
