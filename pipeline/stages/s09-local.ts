@@ -121,6 +121,7 @@ import {
   linkSdHolders,
   loadDolaDistricts,
   loadSpdpidRoster,
+  resolveTxDistrictTermEnd,
   sdHolderProof,
   sdSiteCandidates,
 } from '../sources/sd-rosters.ts';
@@ -424,6 +425,7 @@ import {
   kaneDistrict,
 } from '../sources/state-local-rosters/il-kane.ts';
 import {
+  changedTxWaterDistricts,
   loadTexasWater,
   TX_WATER_PAGE,
   TX_WATER_SOURCE,
@@ -1231,6 +1233,14 @@ import {
   txTceqDistrictLastChecked,
 } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 import type { TxTceqWaterDistrictTarget } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
+import { TX_DISTRICT_DIRECTORIES } from '../sources/state-local-rosters/tx-district-directories.ts';
+import {
+  TX_CENSUS_DISTRICT_SITES,
+  TX_DALLAS_TAX_DISTRICTS,
+  TX_MONTGOMERY_TAX_DISTRICTS,
+  TX_WILLIAMSON_DISTRICTS,
+} from '../sources/state-local-rosters/tx-county-tax-districts.ts';
+import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
 import {
   WA_WAPA_PROSECUTORS,
@@ -4354,7 +4364,8 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
     const holder = link.holder;
     const proof = sdHolderProof(holder, checkedAt);
     const since = fullDate(holder.term_start);
-    const termEnd = fullDate(holder.term_end);
+    const termEnd =
+      holder.state === 'TX' ? resolveTxDistrictTermEnd(holder.term_end) : fullDate(holder.term_end);
     return {
       kind: 'special_district',
       directory: holder.source,
@@ -5121,6 +5132,38 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
   }
+  // Fallback Texas district directories (state IWUD reports and county tax-office lists)
+  // must NEVER overwrite a district's own official page, a shared directory, or Comptroller data.
+  const TX_FALLBACK_DISTRICT_DIRECTORIES: ReadonlySet<string> = new Set([
+    TX_TCEQ_WATER_REPORTS.key,
+    TX_WILLIAMSON_DISTRICTS.key,
+    TX_DALLAS_TAX_DISTRICTS.key,
+    TX_MONTGOMERY_TAX_DISTRICTS.key,
+  ]);
+  const isTxFallbackDirectory = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    TX_FALLBACK_DISTRICT_DIRECTORIES.has(holding.directory);
+  const isOwnDistrictPageHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'body_page' ||
+    (holding.kind === 'directory' && holding.directory === TX_CENSUS_DISTRICT_SITES.key) ||
+    (holding.kind === 'special_district' && holding.directory === 'tx-district-site');
+  const authorityOfHolding = (holding: RosterHolding): number => {
+    if (isTxFallbackDirectory(holding)) return 0;
+    if (holding.kind === 'directory' && holding.directory === TX_DISTRICT_DIRECTORIES.key) return 2;
+    if (holding.kind === 'directory' && holding.directory === TX_CENSUS_DISTRICT_SITES.key)
+      return 3;
+    return authorityOfKind(holding.kind);
+  };
+  const nonFallbackCovered = new Set<string>(
+    input.officeholders.filter((r) => r.until === null).map((r) => r.office_key),
+  );
+  const ownPageCovered = new Set<string>();
+  for (const h of input.holdings) {
+    if (h.carried) continue;
+    if (!isTxFallbackDirectory(h)) nonFallbackCovered.add(h.officeKey);
+    if (isOwnDistrictPageHolding(h)) ownPageCovered.add(h.officeKey);
+  }
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
@@ -5131,6 +5174,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     ...input.holdings.filter((h) => h.carried),
   ];
   for (const found of orderedHoldings) {
+    if (isTxFallbackDirectory(found) && nonFallbackCovered.has(found.officeKey)) {
+      bump('roster_fallback_skipped');
+      continue;
+    }
+    if (
+      found.kind === 'directory' &&
+      found.directory === TX_DISTRICT_DIRECTORIES.key &&
+      ownPageCovered.has(found.officeKey)
+    ) {
+      bump('roster_fallback_skipped');
+      continue;
+    }
     if (found.carried) {
       const officeSeats = input.seats.get(found.officeKey) ?? 1;
       if (officeSeats <= 1) {
@@ -5177,7 +5232,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const key = holderNameKey(holding.first, holding.last, holding.name);
     if (key === null) continue;
     const listKey = listKeyOfHolding(holding);
-    const listAuthority = authorityOfKind(holding.kind);
+    const listAuthority = authorityOfHolding(holding);
     if (
       (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
       directoryCoveredPlaceholders.has(holding.officeKey)
@@ -6481,6 +6536,7 @@ async function runRosters(
   // Comptroller attachment. Expansion needs both dated inputs.
   const water = deps.texasWater;
   let txWaterTargets: TxTceqWaterDistrictTarget[] = [];
+  let txWaterChangedDistricts: ReadonlySet<string> = new Set();
   if (state === 'TX' && water) {
     const check = await refreshed(
       ctx,
@@ -6493,14 +6549,21 @@ async function runRosters(
     );
     if (check.read) {
       record(TX_WATER_SOURCE, check.read, TX_WATER_PAGE);
-      add('tx_water_', { districts: check.read.payload.length, refreshed: Number(check.fresh) });
-      txWaterTargets = check.read.payload
-        .filter((row) => row.activity_status === 'Active')
-        .map((row) => ({
-          districtNumber: row.district_number,
-          districtName: row.distict_name,
-          county: row.county ?? null,
-        }));
+      txWaterChangedDistricts = check.fresh
+        ? changedTxWaterDistricts(check.previous?.payload, check.read.payload)
+        : new Set();
+      add('tx_water_', {
+        districts: check.read.payload.length,
+        refreshed: Number(check.fresh),
+        changed: txWaterChangedDistricts.size,
+      });
+      // Include both Active and Inactive districts so per-district reports can track dormant
+      // districts with running terms and exclude dissolved districts (`Date Ended`).
+      txWaterTargets = check.read.payload.map((row) => ({
+        districtNumber: row.district_number,
+        districtName: row.distict_name,
+        county: row.county ?? null,
+      }));
     }
     if (!check.fresh && weekly(check.read)) ctx.log.warn('local.tx_water_unverified', { state });
   }
@@ -7441,6 +7504,9 @@ async function runRosters(
           txWaterRead = await txWaterReader(ctx, txWaterTargets, {
             maxDistricts: deps.txWaterMaxDistricts ?? DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
             checkedByDistrict,
+            ...(txWaterChangedDistricts.size > 0
+              ? { changedDistricts: txWaterChangedDistricts }
+              : {}),
             onDistrictChecked: (districtNumber) => {
               succeededDistricts.add(districtNumber);
             },
@@ -7802,12 +7868,23 @@ async function runRosters(
   }
 
   if (state === 'CO' && deps.colorado) {
+    const coUnitRefs = units
+      .filter((u) => u.kind === 'special_district' && u.state === 'CO')
+      .map((u) => ({
+        key: u.source_key,
+        name: u.name,
+        kind: u.kind,
+        censusActive: u.census_active,
+        countyGeoid: countyOf(u),
+      }));
+    const { reactivated: coReactivated } = await coDolaUnitStatus(ctx, coUnitRefs);
     const notices = await deps.colorado(
       ctx,
       {
         units,
         refs: input.refs,
         offices: input.officeRows,
+        ...(coReactivated.size > 0 ? { reactivated: coReactivated } : {}),
         blocked: new Set([
           ...duplicateKeys,
           ...input.vacancies.map((v) => v.office_key),

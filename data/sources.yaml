@@ -31450,13 +31450,13 @@
   url: https://data.texas.gov/dataset/Texas-Commission-on-Environmental-Quality-Texas-Wa/hr84-s96f
   terms_url: https://www.tceq.texas.gov/help/policies/linking_policy.html
   terms_read_on: 2026-12-21
-  basis: 'The TCEQ publishes public district facts on the state open data portal. Reuse only the public district number, name, type, county and activity status.'
+  basis: 'The TCEQ publishes public district facts on the state open data portal. Reuse district number, name, type, county, and activity status, plus first_name, last_name, and job_title in memory strictly as a queue-priority change signal and namesake check.'
   licence_spdx: null
   attribution: 'Texas Commission on Environmental Quality'
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: TX
-  notes: 'One count and a five-column projection of the hr84-s96f register. Compare with the Comptroller and Census before assigning any office. A responsible party is never read as a director.'
+  notes: 'One count and an eight-column projection of the hr84-s96f register. Compare with the Comptroller and Census before assigning any office. Never seats a person from the register alone.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -64073,3 +64073,114 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: tx-district-directory
+  kind: crawl_host
+  name: Texas Shared Special-District Directories
+  publisher: Texas Special-District Legal & Tax Directories
+  url: https://districtdirectory.org/
+  terms_url: https://districtdirectory.org/
+  terms_read_on: 2026-12-26
+  basis: 'Public Texas special-district transparency pages published under Tex. Water Code § 49.062 and Tex. Tax Code § 26.18 naming current elected directors and term expiration dates.'
+  licence_spdx: null
+  attribution: Texas Special-District Directories
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      districtdirectory.org,
+      sklawdistrictdata.org,
+      districtdata.org,
+      winsteadspecialdistricts.com,
+      bli-tax.com,
+    ]
+  fetch_class: adapter
+  notes: 'Reads the five shared WordPress special-district directories via /wp-json/wp/v2/pages, leaving out temporary boards, staff/consultants, ex officio members, ended terms, vacant lines, county-mismatched pages, and all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-williamson-districts
+  kind: crawl_host
+  name: Williamson County Tax Office — Taxing Units Governing Body List
+  publisher: Williamson County Tax Assessor-Collector
+  url: https://tax.wilcotx.gov/
+  terms_url: https://tax.wilcotx.gov/
+  terms_read_on: 2026-12-26
+  basis: 'Public Texas Tax Code § 26.16(d-1)(2) governing body list published by the Williamson County Tax Office.'
+  licence_spdx: null
+  attribution: Williamson County Tax Assessor-Collector
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts: [tax.wilcotx.gov]
+  fetch_class: adapter
+  notes: 'Reads open elected water district boards from the Williamson County Tax Office governing-body PDF without overwriting district own pages; excludes appointed ESDs and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dallas-tax-districts
+  kind: crawl_host
+  name: Dallas County Tax Office — Governing Body PDFs (Special Districts)
+  publisher: Dallas County Tax Office
+  url: https://www.dallascounty.org/departments/tax/truth-taxation.php
+  terms_url: https://www.dallascounty.org/about-us/privacy-policy/
+  terms_read_on: 2026-12-26
+  basis: 'Public Texas Tax Code § 26.16 governing body PDFs published by the Dallas County Tax Office.'
+  licence_spdx: null
+  attribution: Dallas County Tax Office
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts: [www.dallascounty.org]
+  fetch_class: adapter
+  notes: 'Reads special-district governing-body PDFs from the Dallas County Tax Office truth-in-taxation page and strips all contact fields.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-montgomery-tax-districts
+  kind: crawl_host
+  name: Montgomery County Tax Office — Governing Body Information PDF Forms
+  publisher: Montgomery County Tax Assessor-Collector
+  url: https://www.mctotx.org/tax_rate_history/index.php
+  terms_url: https://www.mctotx.org/tax_rate_history/index.php
+  terms_read_on: 2026-12-26
+  basis: 'Public Texas Tax Code § 26.16 yearly Governing Body Information PDF forms published by the Montgomery County Tax Office.'
+  licence_spdx: null
+  attribution: Montgomery County Tax Assessor-Collector
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts: [www.mctotx.org]
+  fetch_class: adapter
+  notes: 'Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-census-district-sites
+  kind: crawl_host
+  name: Texas Open Special Districts — Verified Own Board Pages
+  publisher: Texas Special-Purpose Districts
+  url: https://bridgestonemud.com/board-and-consultants/
+  terms_url: https://bridgestonemud.com/board-and-consultants/
+  terms_read_on: 2026-12-26
+  basis: 'Public Texas special-district official board pages naming current elected directors and trustees.'
+  licence_spdx: null
+  attribution: Texas Special-Purpose Districts
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      lakeplacidwcid1.com,
+      bridgestonemud.com,
+      www.bcmud43.org,
+      parkcitieswater.com,
+      bcdd5.com,
+      wimberleylibrary.org,
+      www.foresthilllibrary.org,
+    ]
+  fetch_class: adapter
+  notes: 'Reads verified open Texas special-district board pages discovered from Census unit web addresses, explicitly excluding Woodside MUD 1 and all held/stale/mismatched sites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

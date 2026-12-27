@@ -166,15 +166,21 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
     expect(gwcd?.skippedAppointedGwcd).toBe(true);
     expect(gwcd?.rows).toHaveLength(0);
 
-    const inactive = parseTxTceqWaterReportHtml(
-      SAMPLE_REPORT_HTML.replace('>Active<', '>Inactive<'),
+    // Inactive dissolved district (Date Ended printed) emits 0 rows; dormant inactive without Date
+    // Ended keeps only explicit running-term directors and suppresses undated/structural rows.
+    const dissolved = parseTxTceqWaterReportHtml(
+      SAMPLE_REPORT_HTML.replace(
+        '<tr><td>Activity Status:</td><td>Active</td></tr>',
+        '<tr><td>Activity Status:</td><td>Inactive</td></tr><tr><td>Date Ended:</td><td>04/01/2026</td></tr>',
+      ),
       {
         districtNumber: '54321',
         sourceUrl: tceqDistrictReportUrl('54321'),
         readOn: READ_ON,
       },
     );
-    expect(inactive?.rows).toHaveLength(0);
+    expect(dissolved?.rows).toHaveLength(0);
+    expect(dissolved?.dateEnded).toBe('2026-04-01');
   });
 
   it('streams a single district report through the fetcher in memory', async () => {
@@ -453,5 +459,171 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
       '10004',
       '10005',
     ]);
+  });
+
+  it('seats a full voter-confirmed active board with blank terms while leaving out ended terms and refusing stale May 2026 reports', () => {
+    const fullBoardHtml = `
+      <table>
+        <tr><td>District Name:</td><td>OAK RIDGE MUD 4</td></tr>
+        <tr><td>Primary County:</td><td>HARRIS</td></tr>
+        <tr><td>Activity Status:</td><td>Active</td></tr>
+        <tr><td>Financial Status:</td><td>Active</td></tr>
+        <tr><td>Date Confirmed:</td><td>05/06/2018</td></tr>
+        <tr><td>Type:</td><td>MUNICIPAL UTILITY DISTRICT</td></tr>
+        <tr><td>Number of Directors:</td><td>5</td></tr>
+      </table>
+      <h3>Officials and Consultants:</h3>
+      <table>
+        <tr><td>PRES</td><td>JORDAN ALVAREZ, President</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2026</td><td>Way Chosen:</td><td>Elected</td></tr>
+      </table>
+    `;
+    const parsed = parseTxTceqWaterReportHtml(fullBoardHtml, {
+      districtNumber: '60101',
+      sourceUrl: tceqDistrictReportUrl('60101'),
+      readOn: READ_ON,
+    });
+    expect(parsed?.fullBoardApplied).toBe(true);
+    expect(parsed?.dateConfirmed).toBe('2018-05-06');
+    expect(parsed?.skippedExpired).toBe(1);
+    expect(parsed?.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Avery Brooks', null],
+      ['Jordan Alvarez', '2028-05-06'],
+      ['Casey Lane', null],
+      ['Morgan Reid', null],
+    ]);
+
+    // Stale report guard: newest term is May 2026 -> refuse full-board fill!
+    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2026');
+    const staleParsed = parseTxTceqWaterReportHtml(staleMay2026Html, {
+      districtNumber: '60102',
+      sourceUrl: tceqDistrictReportUrl('60102'),
+      readOn: READ_ON,
+    });
+    expect(staleParsed?.fullBoardApplied).toBe(false);
+    expect(staleParsed?.rows.filter((r) => r.holder !== null)).toHaveLength(0);
+  });
+
+  it('accepts zero-printed-count active boards with majority Elected directors and a post-2026 term while refusing over-seat boards', () => {
+    const zeroCountHtml = `
+      <table>
+        <tr><td>District Name:</td><td>CEDAR RIDGE MUD 12</td></tr>
+        <tr><td>Primary County:</td><td>MONTGOMERY</td></tr>
+        <tr><td>Activity Status:</td><td>Active</td></tr>
+        <tr><td>Bonds Approved:</td><td>$15,000,000</td></tr>
+        <tr><td>Type:</td><td>MUNICIPAL UTILITY DISTRICT</td></tr>
+        <tr><td>Number of Directors:</td><td>0</td></tr>
+      </table>
+      <h3>Officials and Consultants:</h3>
+      <table>
+        <tr><td>PRES</td><td>JORDAN ALVAREZ, President</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Appointed</td></tr>
+      </table>
+    `;
+    const ok = parseTxTceqWaterReportHtml(zeroCountHtml, {
+      districtNumber: '60201',
+      sourceUrl: tceqDistrictReportUrl('60201'),
+      readOn: READ_ON,
+    });
+    expect(ok?.fullBoardApplied).toBe(true);
+    expect(ok?.voterApprovedAmount).toBe(15_000_000);
+    expect(ok?.rows.filter((r) => r.holder !== null)).toHaveLength(4);
+
+    // 6 names on a 5-seat statutory board -> refused for full-board fill (only the 1 explicit running term stands).
+    const overSeatsHtml = zeroCountHtml.replace(
+      '<tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Appointed</td></tr>',
+      `<tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Appointed</td></tr>
+        <tr><td>DIR</td><td>EXTRA FIVE, Director</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>EXTRA SIX, Director</td><td>Way Chosen:</td><td>Elected</td></tr>`,
+    );
+    const over = parseTxTceqWaterReportHtml(overSeatsHtml, {
+      districtNumber: '60202',
+      sourceUrl: tceqDistrictReportUrl('60202'),
+      readOn: READ_ON,
+    });
+    expect(over?.fullBoardApplied).toBe(false);
+    expect(over?.rows.filter((r) => r.holder !== null)).toHaveLength(1);
+  });
+
+  it('refuses receiverships, dissolved districts, and all-appointed boards while keeping running-term directors on dormant inactive districts', () => {
+    const receivershipHtml = SAMPLE_REPORT_HTML.replace(
+      '<tr><td>Activity Status:</td><td>Active</td></tr>',
+      '<tr><td>Activity Status:</td><td>Active - Court-Appointed Receivership</td></tr>',
+    );
+    const rec = parseTxTceqWaterReportHtml(receivershipHtml, {
+      districtNumber: '60301',
+      sourceUrl: tceqDistrictReportUrl('60301'),
+      readOn: READ_ON,
+    });
+    expect(rec?.inReceivership).toBe(true);
+    expect(rec?.rows).toHaveLength(0);
+
+    const dissolvedHtml = SAMPLE_REPORT_HTML.replace(
+      '<tr><td>Activity Status:</td><td>Active</td></tr>',
+      '<tr><td>Activity Status:</td><td>Inactive</td></tr><tr><td>Date Ended:</td><td>06/15/2026</td></tr>',
+    );
+    const diss = parseTxTceqWaterReportHtml(dissolvedHtml, {
+      districtNumber: '60302',
+      sourceUrl: tceqDistrictReportUrl('60302'),
+      readOn: READ_ON,
+    });
+    expect(diss?.dateEnded).toBe('2026-06-15');
+    expect(diss?.rows).toHaveLength(0);
+
+    const allAppointedHtml = `
+      <table>
+        <tr><td>District Name:</td><td>APPOINTED UTILITY DISTRICT</td></tr>
+        <tr><td>Activity Status:</td><td>Active</td></tr>
+        <tr><td>Number of Directors:</td><td>3</td></tr>
+      </table>
+      <h3>Officials and Consultants:</h3>
+      <table>
+        <tr><td>PRES</td><td>JORDAN ALVAREZ, President</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Appointed</td></tr>
+        <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Appointed</td></tr>
+        <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Appointed</td></tr>
+      </table>
+    `;
+    const appt = parseTxTceqWaterReportHtml(allAppointedHtml, {
+      districtNumber: '60303',
+      sourceUrl: tceqDistrictReportUrl('60303'),
+      readOn: READ_ON,
+    });
+    expect(appt?.rows).toHaveLength(0);
+
+    // Dormant Inactive (no Date Ended): keeps explicit running-term directors, does not emit structural row.
+    const dormantHtml = SAMPLE_REPORT_HTML.replace(
+      '<tr><td>Activity Status:</td><td>Active</td></tr>',
+      '<tr><td>Activity Status:</td><td>Inactive</td></tr><tr><td>Financial Status:</td><td>Dormant</td></tr>',
+    );
+    const dormant = parseTxTceqWaterReportHtml(dormantHtml, {
+      districtNumber: '60304',
+      sourceUrl: tceqDistrictReportUrl('60304'),
+      readOn: READ_ON,
+    });
+    expect(dormant?.activityStatus).toBe('Inactive');
+    expect(dormant?.financialStatus).toBe('Dormant');
+    expect(dormant?.rows).toHaveLength(2);
+  });
+
+  it('prioritizes register-changed districts first, then open districts, ahead of routine rotation', () => {
+    const targets = ['10001', '10002', '10003', '10004'].map((districtNumber) => ({
+      districtNumber,
+    }));
+    const batch = selectTxTceqWaterBatch(targets, {
+      maxDistricts: 4,
+      checkedByDistrict: {
+        '10001': '2026-12-25',
+        '10002': '2026-12-25',
+        '10003': '2026-12-20',
+      },
+      changedDistricts: new Set(['10001']),
+      openDistricts: new Set(['10002']),
+    });
+    expect(batch.map((t) => t.districtNumber)).toEqual(['10001', '10002', '10004', '10003']);
   });
 });
