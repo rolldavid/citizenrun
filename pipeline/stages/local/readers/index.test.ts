@@ -1258,6 +1258,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-sas-states-attorneys',
     'vt-democratic-state-committee',
     'vt-sos-nov-2026-winners',
+    'vt-school-boards',
     'vt-sos-town-meetings',
   ],
   WA: [
