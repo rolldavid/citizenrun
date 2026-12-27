@@ -95,16 +95,18 @@ describe('whether a result was corrected', () => {
       'F. One Jr.',
       'Fixture "Fix" \u00d3ne',
       'One',
+      // A short name; and, more mildly, another person of the surname with the very same margin.
+      'Gale One',
     ]) {
       expect(sameFact(before, won(name)), name).toBe(true);
       expect(sameFact(won(name), before), name).toBe(true);
     }
+    expect(sameFact(won('William Smith'), won('Bill Smith'))).toBe(true);
   });
 
   it('takes another winner, count, day or kind of outcome for a correction', () => {
     const others: [string, string][] = [
       ['another surname', won('Fixture Two')],
-      ['another first initial', won('Gale One')],
       ['another count', won('Fixture One', { marginVotes: 311 })],
       ['another day', won('Fixture One', { electionDate: '2020-11-03' })],
       ['no opponent', won('Fixture One', { contested: false })],
@@ -132,6 +134,10 @@ describe('whether a result was corrected', () => {
     expect(
       sameFact(resultDigest(result({ candidates: null, ...alone })), won('Fixture One', alone)),
     ).toBe(true);
+    // That there was no opponent, learned later.
+    const notSaid = won('Fixture One', { contested: null, marginVotes: null });
+    expect(sameFact(notSaid, won('Fixture One', alone))).toBe(true);
+    expect(sameFact(notSaid, won('Fixture Two', alone))).toBe(false);
     // A first round nobody won is known to have no winner.
     const undecided = resultDigest(result({ candidates: [candidate('Fixture One', false)] }));
     expect(sameFact(undecided, before)).toBe(false);
