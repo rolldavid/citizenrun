@@ -763,18 +763,14 @@ describe('updateSlugRegistries', () => {
     const refs = new Map([
       [
         'wa-seattle-mayor',
-        {
+        officeRef({
           identity: 'office:1',
           slug: 'wa-seattle-mayor',
           jurisdiction_key: 'census:1',
-          jurisdiction_kind: 'city' as const,
+          jurisdiction_kind: 'city',
           district_key: 'tiger:place:5363000',
           office_type_id: 'mayor',
-          template_key: 'mayor',
-          seats: 1,
-          body_size: 1,
-          template_seats: 1,
-        },
+        }),
       ],
     ]);
     const check = await updateSlugRegistries(ctx, refs, [], true);
