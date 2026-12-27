@@ -557,6 +557,7 @@ const RECAP_PCT = /^\d{1,3}(?:\.\d+)?%$/u;
 const RECAP_PRECINCT_PAGE = /^precinct\s+summary\b/iu;
 const RECAP_DAY_AND_COUNTY = /^[a-z]+\s+\d{1,2},?\s+\d{4}\s+.+\s+county$/iu;
 const RECAP_PRECINCT_CODE = /^[A-Z]{1,2}-?\d{2,4}$/u;
+const RECAP_NAME_END = /^\p{L}[\p{L}.,'’" -]{0,59}$/u;
 /** The printed sum of a contest's votes; `Contest Totals` also counts the ballots without one. */
 const RECAP_VOTES_CAST = /^(?:total\s+votes(?:\s+cast)?|cast\s+votes)\b/iu;
 
@@ -578,6 +579,14 @@ function detectRecapTotalPosition(line: string): 'first' | 'last' | null {
   if (totalIdx < firstMode) return 'first';
   if (totalIdx > lastMode) return 'last';
   return null;
+}
+
+/** The rest of a candidate's name on the line below, in a sheet that prints a percentage per mode. */
+function wrappedNameEnd(lines: readonly string[], at: number): string | null {
+  const [row = '', rest = '', after = ''] = lines.slice(at, at + 3);
+  if (row.split(' ').filter((t) => RECAP_PCT.test(t)).length < 3) return null;
+  if (!RECAP_NAME_END.test(rest) || RECAP_VOTE_FOR_LINE.test(after)) return null;
+  return RECAP_SKIP_LINE.test(rest) || RECAP_AGGREGATE_WRITEIN_LINE.test(rest) ? null : rest;
 }
 
 /** The whole numbers a row ends with; percentages between them are left out. */
@@ -1027,8 +1036,13 @@ function createKyRecapParser(
           const acc = accumulators.get(state.currentContest);
           if (acc !== undefined) {
             const isAggregateWriteIn = candidate.writeIn && /^write-?ins?$/iu.test(candidate.name);
+            const nameEnd = candidate.writeIn ? null : wrappedNameEnd(lines, at);
             acc.add({
-              choice: isAggregateWriteIn ? 'Write-In' : candidate.name,
+              choice: isAggregateWriteIn
+                ? 'Write-In'
+                : nameEnd === null
+                  ? candidate.name
+                  : `${candidate.name} ${nameEnd}`,
               namedWriteIn: candidate.writeIn && !isAggregateWriteIn ? candidate.name : null,
               partyText: candidate.party,
               votes: candidate.votes,

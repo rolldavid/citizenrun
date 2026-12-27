@@ -84,6 +84,37 @@ describe('the totals of a Kentucky precinct sheet', () => {
     ]);
   });
 
+  it('belong to the whole name when a sheet prints its end on the next line', () => {
+    const row = (name: string, day: number, early: number) =>
+      `${name} 0 0.00% 0 0.00% ${String(early)} 50.00% ${String(day)} 50.00% ${String(day + early)} 50.00%`;
+    const council = [
+      'GENERAL ELECTION HELD ON',
+      'OFFICIAL BALLOT FOR FAYETTE COUNTY',
+      '11/3/2026',
+      'A101-EXAMPLE 265 ballots cast',
+      'URBAN COUNTY COUNCIL AT-LARGE - (Vote for up to Three)',
+      'Choice Party Absentee Mail-In Absentee Walk-in Early Voting Election Day Voting Total',
+      row('Dana', 100, 20),
+      'EXAMPLE',
+      row('Robin Lee REP', 80, 30),
+      'McSAMPLE',
+      row('Kim TESTER', 10, 5),
+      row('Cast Votes:', 190, 55),
+      'Undervotes: 0 0 1 2 3',
+      'SHERIFF - (Vote for One)',
+      row('Pat PRACTICE DEM', 40, 2),
+      row('Cast Votes:', 40, 2),
+    ];
+    expect(read([council], 'Fayette')).toEqual([
+      { contest: 'SHERIFF', votes: { 'Pat PRACTICE': 42 }, writeIns: 0 },
+      {
+        contest: 'URBAN COUNTY COUNCIL AT-LARGE',
+        votes: { 'Dana EXAMPLE': 120, 'Kim TESTER': 15, 'Robin Lee McSAMPLE': 110 },
+        writeIns: 0,
+      },
+    ]);
+  });
+
   it('mark a contest whose modes, sum or headings do not agree', () => {
     const wrong = (from: string, to: string) => {
       const lines = page('A107', clerk(300, 100), sheriff(200));
