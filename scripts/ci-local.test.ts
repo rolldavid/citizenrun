@@ -580,6 +580,8 @@ describe('the nightly local forms', () => {
     expect(flow).toBeGreaterThan(folder);
     // It runs from its screenshots' folder, so its flows are named from the checkout's root, and it
     // reads the same values as the other flows.
+    // Maestro keeps screenshots in its own folder unless it is given one, not where it runs.
+    expect(lines[flow]).toContain('--test-output-dir "$RUNNER_TEMP/maestro-text-scale"');
     expect(lines[flow]).toContain('"$GITHUB_WORKSPACE/apps/mobile/.maestro"');
     expect(lines[flow]).toContain('"\\${args[@]}"');
     expect(lines[others]).toContain('"\\${args[@]}"');
@@ -593,7 +595,7 @@ describe('the nightly local forms', () => {
     expect(uploads).toHaveLength(1);
     expect(uploads[0]?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
     expect(uploads[0]?.if).toBe('always()');
-    expect(uploads[0]?.with?.path).toBe('${{ runner.temp }}/maestro-text-scale/*.png');
+    expect(uploads[0]?.with?.path).toBe('${{ runner.temp }}/maestro-text-scale');
     expect(uploads[0]?.with?.['retention-days']).toBe(7);
   });
 
@@ -607,7 +609,17 @@ describe('the nightly local forms', () => {
         always: false,
       },
       {
-        argv: ['maestro', 'test', '--include-tags', 'text-scale', '-e', 'APP_ID=x', '/f'],
+        argv: [
+          'maestro',
+          'test',
+          '--test-output-dir',
+          '/o',
+          '--include-tags',
+          'text-scale',
+          '-e',
+          'APP_ID=x',
+          '/f',
+        ],
         cwd: '/o',
         always: false,
       },

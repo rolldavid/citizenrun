@@ -59,6 +59,7 @@ const ContestTallySchema = z.strictObject({
     }),
   ),
   writeInTotal: z.int().min(0),
+  totalsDisagree: z.boolean().optional(),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
   unopposedNoVotes: z.boolean().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
@@ -475,6 +476,25 @@ function cacheHit(
   );
 }
 
+/** The tallies to publish: a contest whose printed numbers contradict each other is left out. */
+function agreeing(
+  ctx: RunContext,
+  source: StateResultsSource,
+  stored: StoredExport,
+  tallies: readonly ContestTally[],
+): readonly ContestTally[] {
+  const leftOut = tallies.filter((tally) => tally.totalsDisagree === true);
+  if (leftOut.length === 0) return tallies;
+  ctx.log.warn('results_export.totals_disagree', {
+    source: source.id,
+    date: stored.date,
+    file: stored.objectKey,
+    left_out: leftOut.length,
+    contests: leftOut.slice(0, 20).map((tally) => tally.contestName),
+  });
+  return tallies.filter((tally) => tally.totalsDisagree !== true);
+}
+
 /**
  * The tallies of the stored exports of one date of one source: the cache entry of each export
  * whose hash and parser version match, else a fresh parse; the date's cache file is rewritten once
@@ -517,7 +537,11 @@ export async function readDateTallies(
     }
     const hit = byObject.get(stored.objectKey);
     if (cacheHit(hit, source, stored)) {
-      read.push({ stored, tallies: hit.tallies, certifiedStated: hit.certified_stated });
+      read.push({
+        stored,
+        tallies: agreeing(ctx, source, stored, hit.tallies),
+        certifiedStated: hit.certified_stated,
+      });
       entries.push(hit);
       continue;
     }
@@ -558,7 +582,11 @@ export async function readDateTallies(
       continue;
     }
     parsed = true;
-    read.push({ stored, tallies: entry.tallies, certifiedStated: entry.certified_stated });
+    read.push({
+      stored,
+      tallies: agreeing(ctx, source, stored, entry.tallies),
+      certifiedStated: entry.certified_stated,
+    });
     entries.push(entry);
   }
   const kept = new Set(entries.map((entry) => entry.object_key));
