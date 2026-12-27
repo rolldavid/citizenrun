@@ -805,6 +805,7 @@ const EXPECTED_OBJECTS = {
     'removal_requests_queue',
     'posts_one_repost',
     'posts_one_share',
+    'posts_one_shared_thing',
     'posts_author',
     'posts_repost_of',
     'posts_shared_office',
@@ -1015,6 +1016,10 @@ const EXPECTED_OBJECTS = {
     'posts_status_check',
     'posts_ai_screen_status_check',
     'posts_repost_target_check',
+    'posts_share_type_check',
+    'posts_share_key_check',
+    'posts_share_digest_check',
+    'posts_share_target_check',
     'posts_counts_check',
     'posts_ranked_counts_check',
     'post_media_kind_check',
@@ -1338,6 +1343,8 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   posts_author_id_fkey: 'c',
   posts_repost_of_fkey: 'c',
   posts_shared_office_id_fkey: 'a',
+  posts_share_person_id_fkey: 'a',
+  posts_share_office_id_fkey: 'a',
   post_media_post_id_fkey: 'c',
   post_media_upload_id_fkey: 'n',
   post_tags_post_id_fkey: 'c',
@@ -2110,7 +2117,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(15);
+    expect(flags).toHaveLength(16);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -2127,6 +2134,7 @@ describe('the migrations', () => {
       topic_lines_on: false,
       disclosures_on: false,
       lobbying_on: false,
+      shares_open: false,
     });
   });
 
@@ -2575,12 +2583,13 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The other rows are the feature's switches, which the funding, record, document and lobbying migrations insert off.
+    // The other rows are the feature's switches, which their own migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
+      { key: 'shares_open', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
     ]);
     expect(flags.every((flag) => flag.message === null && flag.updated_by === null)).toBe(true);
@@ -2652,6 +2661,58 @@ describe('the social and moderation tables', () => {
       CHECK_VIOLATION,
       'posts_repost_target_check',
     );
+  });
+
+  it('a share names a thing, its digest and whom or what it is about, once per author', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const office = await insertOffice(db);
+    const person = await insertPerson(db);
+    type Share = {
+      kind?: string;
+      type?: string | null;
+      key?: string | null;
+      digest?: string | null;
+      personId?: string | null;
+      officeId?: string | null;
+      authorId?: string;
+    };
+    const insertShare = (share: Share = {}): Promise<unknown> => {
+      const row = {
+        kind: 'share',
+        type: 'vote',
+        key: 'fixture:roll|fixture:person',
+        digest: 'a'.repeat(64),
+        personId: person.id,
+        officeId: null,
+        authorId: author.id,
+        ...share,
+      };
+      return db.execute(
+        sql`insert into posts (id, author_id, kind, status, share_type, share_key, share_digest,
+              share_person_id, share_office_id)
+            values (${newId()}::uuid, ${row.authorId}::uuid, ${row.kind}, 'live', ${row.type},
+                    ${row.key}, ${row.digest}, ${row.personId}::uuid, ${row.officeId}::uuid)`,
+      );
+    };
+    await insertShare();
+    await expectViolation(insertShare(), UNIQUE_VIOLATION, 'posts_one_shared_thing');
+    await insertShare({ authorId: (await insertUser(db)).id });
+    await insertShare({ type: 'result', key: newId(), personId: null, officeId: office.id });
+    for (const [share, constraint] of [
+      [{ type: 'office' }, 'posts_share_type_check'],
+      [{ key: '' }, 'posts_share_key_check'],
+      [{ key: 'k'.repeat(301) }, 'posts_share_key_check'],
+      [{ digest: 'not a digest' }, 'posts_share_digest_check'],
+      [{ type: null }, 'posts_share_target_check'],
+      [{ key: null }, 'posts_share_target_check'],
+      [{ digest: null }, 'posts_share_target_check'],
+      [{ personId: null }, 'posts_share_target_check'],
+      [{ type: 'result' }, 'posts_share_target_check'],
+      [{ kind: 'something' }, 'posts_kind_check'],
+    ] as const) {
+      await expectViolation(insertShare(share), CHECK_VIOLATION, constraint);
+    }
   });
 
   it('ranked counts never exceed the plain counts', async () => {
@@ -6340,4 +6401,76 @@ describe('the seat of a result (T-results)', () => {
       await client.end();
     }
   });
+});
+
+describe('the shares migration', () => {
+  it('shares_open exists and is off, and a second run of its insert changes nothing', async () => {
+    const db = getTestDb();
+    const stored = (): Promise<{ enabled: boolean }[]> =>
+      rows<{ enabled: boolean }>(sql`select enabled from app_flags where key = 'shares_open'`);
+    expect(await stored()).toEqual([{ enabled: false }]);
+    await db.execute(sql`update app_flags set enabled = true where key = 'shares_open'`);
+    await db.execute(
+      sql`insert into app_flags (key, enabled) values ('shares_open', false)
+          on conflict (key) do nothing`,
+    );
+    expect(await stored()).toEqual([{ enabled: true }]);
+  });
+
+  it(
+    'applies over posts the previous code wrote, which it still writes, and leaves every check validated',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_shares'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const fileOf = async (): Promise<unknown[]> =>
+        (await client.query(`select relfilenode from pg_class where oid = 'posts'::regclass`)).rows;
+      const authorId = newId();
+      // The previous code's inserts: a post and a repost of it.
+      const insertBoth = async (): Promise<void> => {
+        const id = newId();
+        await client.query(
+          `insert into posts (id, author_id, kind, status) values ($1::uuid, $2::uuid, 'post', 'live')`,
+          [id, authorId],
+        );
+        await client.query(
+          `insert into posts (id, author_id, kind, repost_of, status)
+           values ($1::uuid, $2::uuid, 'repost', $3::uuid, 'live')`,
+          [newId(), authorId, id],
+        );
+      };
+      try {
+        await client.query(
+          `insert into users (id, handle, name) values ($1::uuid, 'fixture_author', 'Fixture Author')`,
+          [authorId],
+        );
+        await insertBoth();
+        const before = await fileOf();
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        expect(await fileOf()).toEqual(before);
+        await insertBoth();
+        const unchecked = await client.query(
+          `select conname from pg_constraint where conrelid = 'posts'::regclass and not convalidated`,
+        );
+        expect(unchecked.rows).toEqual([]);
+      } finally {
+        await client.end();
+      }
+    },
+  );
 });

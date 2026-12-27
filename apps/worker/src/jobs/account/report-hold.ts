@@ -294,7 +294,8 @@ async function trimKeptRows(tx: Tx, hold: ReportHold, now: Date): Promise<void> 
   await tx.execute(
     sql`update posts
         set kind = 'post', caption = null, repost_of = null, shared_office_id = null,
-            ai_screen_status = null
+            share_type = null, share_key = null, share_person_id = null, share_office_id = null,
+            share_digest = null, ai_screen_status = null
         where id = any(${emptied})`,
   );
   await tx.execute(

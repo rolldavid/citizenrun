@@ -171,7 +171,7 @@ export const FlagStateSchema = z
 
 export type FlagState = z.infer<typeof FlagStateSchema>;
 
-/** The five user-facing kill switches; the screening and logging switches are never sent. */
+/** The six user-facing kill switches; the screening and logging switches are never sent. */
 export const KillSwitchesSchema = z
   .object({
     signupsOpen: FlagStateSchema,
@@ -179,6 +179,8 @@ export const KillSwitchesSchema = z
     uploadsOpen: FlagStateSchema,
     webVideoOpen: FlagStateSchema,
     dmsOpen: FlagStateSchema,
+    /** Sharing to one's followers (D-1160). A client that finds none offers no such button. */
+    sharesOpen: FlagStateSchema.optional(),
   })
   .meta({ id: 'KillSwitches' });
 
@@ -365,6 +367,8 @@ export const ExportFileSocialSectionsSchema = z.object({
       createdAt: InstantSchema,
       repostOf: z.uuid().nullable(),
       sharedOfficeId: z.uuid().nullable(),
+      /** What a share names: its kind and the public key of the thing (D-1160). */
+      shared: z.object({ type: z.string(), key: z.string() }).nullable(),
       tags: z.array(z.object({ targetType: z.string(), targetId: z.uuid() })),
       mediaUrls: z.array(z.string()),
       // The design of each slide as stored, by its place in the post from 0. Read as written, so a

@@ -1,0 +1,530 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0db5b3aa-f24e-4600-9aa8-bab030c2d085",
+  "prevIds": [
+    "cbab13dd-029c-40ca-a9ad-ef2c1404d1ca",
+    "1384e4a1-f23d-48db-ac28-06bb6fc0d1bd"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "share_type"
+      ],
+      "writes": [
+        "s|col|public.posts.share_type",
+        "n|col|public.posts.share_type",
+        "e|col|public.posts.share_type"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "share_key"
+      ],
+      "writes": [
+        "s|col|public.posts.share_key",
+        "n|col|public.posts.share_key",
+        "e|col|public.posts.share_key"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "share_person_id"
+      ],
+      "writes": [
+        "s|col|public.posts.share_person_id",
+        "n|col|public.posts.share_person_id",
+        "e|col|public.posts.share_person_id"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "share_office_id"
+      ],
+      "writes": [
+        "s|col|public.posts.share_office_id",
+        "n|col|public.posts.share_office_id",
+        "e|col|public.posts.share_office_id"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "share_digest"
+      ],
+      "writes": [
+        "s|col|public.posts.share_digest",
+        "n|col|public.posts.share_digest",
+        "e|col|public.posts.share_digest"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "posts",
+        "posts_one_shared_thing"
+      ],
+      "writes": [
+        "s|idx|public.posts_one_shared_thing",
+        "n|idx|public.posts_one_shared_thing",
+        "e|idx|public.posts_one_shared_thing",
+        "n|rel|public.posts_one_shared_thing"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.author_id",
+        "n|col|public.posts.share_type",
+        "n|col|public.posts.share_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|fk|public.posts.posts_share_person_id_fkey",
+        "n|fk|public.posts.posts_share_person_id_fkey",
+        "e|fk|public.posts.posts_share_person_id_fkey",
+        "n|con|public.posts.posts_share_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.posts.share_person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|fk|public.posts.posts_share_office_id_fkey",
+        "n|fk|public.posts.posts_share_office_id_fkey",
+        "e|fk|public.posts.posts_share_office_id_fkey",
+        "n|con|public.posts.posts_share_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.posts.share_office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_share_type_check",
+        "n|ck|public.posts.posts_share_type_check",
+        "e|ck|public.posts.posts_share_type_check",
+        "n|con|public.posts.posts_share_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.share_type"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_share_key_check",
+        "n|ck|public.posts.posts_share_key_check",
+        "e|ck|public.posts.posts_share_key_check",
+        "n|con|public.posts.posts_share_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.share_key"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_share_digest_check",
+        "n|ck|public.posts.posts_share_digest_check",
+        "e|ck|public.posts.posts_share_digest_check",
+        "n|con|public.posts.posts_share_digest_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.share_digest"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_share_target_check",
+        "n|ck|public.posts.posts_share_target_check",
+        "e|ck|public.posts.posts_share_target_check",
+        "n|con|public.posts.posts_share_target_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.kind",
+        "n|col|public.posts.share_type",
+        "n|col|public.posts.share_key",
+        "n|col|public.posts.share_digest",
+        "n|col|public.posts.share_office_id",
+        "n|col|public.posts.share_person_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "25e6de94e04a06c3"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.kind",
+        "e|col|public.posts.kind"
+      ],
+      "sqlHash": "b5d0a59d48ae40f2"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "posts"
+      ],
+      "writes": [
+        "s|ck|public.posts.posts_repost_target_check"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.kind",
+        "n|col|public.posts.repost_of",
+        "n|col|public.posts.shared_office_id",
+        "e|col|public.posts.kind",
+        "e|col|public.posts.repost_of",
+        "e|col|public.posts.shared_office_id"
+      ],
+      "sqlHash": "813dc37dca7d769e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "share_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "share_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "share_person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "share_office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "share_digest",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_one_shared_thing",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "author_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "share_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "share_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"share_type\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "share_person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "share_office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_type_check",
+        "value": "\"share_type\" in ('person', 'vote', 'money', 'result')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_key_check",
+        "value": "char_length(\"share_key\") between 1 and 300",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_digest_check",
+        "value": "\"share_digest\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_share_target_check",
+        "value": "\"kind\" <> 'share' or (\"share_type\" is not null and \"share_key\" is not null\n    and \"share_digest\" is not null\n    and case when \"share_type\" = 'result' then \"share_office_id\" is not null\n             else \"share_person_id\" is not null end)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"posts\",\"posts_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('post', 'repost', 'share')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"posts\",\"posts_repost_target_check\"]",
+      "set": {
+        "value": "\"kind\" in ('post', 'share') or \"repost_of\" is not null or \"shared_office_id\" is not null"
+      }
+    }
+  ]
+}

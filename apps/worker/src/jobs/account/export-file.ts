@@ -220,6 +220,8 @@ async function postsOf(
       createdAt: posts.createdAt,
       repostOf: posts.repostOf,
       sharedOfficeId: posts.sharedOfficeId,
+      shareType: posts.shareType,
+      shareKey: posts.shareKey,
     })
     .from(posts)
     .where(eq(posts.authorId, userId))
@@ -288,6 +290,10 @@ async function postsOf(
     createdAt: row.createdAt.toISOString(),
     repostOf: row.repostOf,
     sharedOfficeId: row.sharedOfficeId,
+    shared:
+      row.shareType === null || row.shareKey === null
+        ? null
+        : { type: row.shareType, key: row.shareKey },
     tags: tagsOf.get(row.id) ?? [],
     mediaUrls: urlsOf.get(row.id) ?? [],
     slides: slidesByPost.get(row.id) ?? [],

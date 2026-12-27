@@ -6,7 +6,8 @@ import type { Deps } from '../../deps.ts';
 // helper and its 30-second cache, never by a query of app_flags here. A missing row is a defect:
 // AppFlagMissingError propagates as a 500.
 
-export type GatedSwitch = 'signups_open' | 'posting_open' | 'uploads_open' | 'web_video_open';
+export type GatedSwitch =
+  'signups_open' | 'posting_open' | 'uploads_open' | 'web_video_open' | 'shares_open';
 
 /** Throws ApiError(code) when the app_flags row is off; reads only through the server flag helper (30-second cache). */
 export async function requireSwitch(

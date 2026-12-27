@@ -164,7 +164,8 @@ async function postById(db: Db, id: string): Promise<PostRow> {
 /**
  * A complete `posts` row: a live post with the caption `Fixture caption <marker>`, counters 0, no
  * screening result, `removed_at` at `ctx.now` when the status is `removed`. With a
- * `sharedOfficeId` it is an office share: kind `repost` with no caption unless given. Without an
+ * `sharedOfficeId` it is an office share: kind `repost` with no caption unless given. With a
+ * `shareType` it is a share, whose key, digest and target the caller names. Without an
  * `authorId` the row names a new id; insertPost then creates the author. Throws when given a
  * `repostOf`: a repost moves its original's counters, so it is made with insertRepost.
  */
@@ -176,13 +177,19 @@ export function makePost(
     throw new Error('makePost takes no repostOf; use insertRepost');
   }
   const share = overrides.sharedOfficeId !== undefined && overrides.sharedOfficeId !== null;
+  const thing = overrides.shareType !== undefined && overrides.shareType !== null;
   const status = overrides.status ?? 'live';
   return {
     authorId: newId(),
-    kind: share ? 'repost' : 'post',
+    kind: thing ? 'share' : share ? 'repost' : 'post',
     repostOf: null,
     sharedOfficeId: null,
-    caption: share ? null : `Fixture caption ${marker()}`,
+    shareType: null,
+    shareKey: null,
+    sharePersonId: null,
+    shareOfficeId: null,
+    shareDigest: null,
+    caption: share || thing ? null : `Fixture caption ${marker()}`,
     status,
     aiScreenStatus: null,
     likeCount: 0,

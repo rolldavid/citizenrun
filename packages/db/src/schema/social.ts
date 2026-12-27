@@ -309,7 +309,7 @@ export type FieldReportRow = typeof fieldReports.$inferSelect;
 export type NewFieldReportRow = typeof fieldReports.$inferInsert;
 
 /**
- * Posts, reposts and shared office cards (T-posts). The three ranked counters count only actions
+ * Posts, reposts, shared office cards and shares (T-posts). The three ranked counters count only actions
  * by accounts more than 7 days old when they acted; the API never returns them.
  */
 export const posts = pgTable(
@@ -320,6 +320,12 @@ export const posts = pgTable(
     kind: text('kind').notNull().default('post'),
     repostOf: uuid('repost_of'),
     sharedOfficeId: uuid('shared_office_id'),
+    // What a `share` names (D-1160). The digest is of the fact as it was shared, never the fact itself.
+    shareType: text('share_type'),
+    shareKey: text('share_key'),
+    sharePersonId: uuid('share_person_id'),
+    shareOfficeId: uuid('share_office_id'),
+    shareDigest: text('share_digest'),
     caption: text('caption'),
     status: text('status').notNull().default('processing'),
     aiScreenStatus: text('ai_screen_status'),
@@ -348,7 +354,17 @@ export const posts = pgTable(
       columns: [table.sharedOfficeId],
       foreignColumns: [offices.id],
     }),
-    check('posts_kind_check', sql`${table.kind} in ('post', 'repost')`),
+    foreignKey({
+      name: 'posts_share_person_id_fkey',
+      columns: [table.sharePersonId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'posts_share_office_id_fkey',
+      columns: [table.shareOfficeId],
+      foreignColumns: [offices.id],
+    }),
+    check('posts_kind_check', sql`${table.kind} in ('post', 'repost', 'share')`),
     check(
       'posts_status_check',
       sql`${table.status} in ('processing', 'held', 'live', 'removed', 'failed')`,
@@ -359,7 +375,21 @@ export const posts = pgTable(
     ),
     check(
       'posts_repost_target_check',
-      sql`${table.kind} = 'post' or ${table.repostOf} is not null or ${table.sharedOfficeId} is not null`,
+      sql`${table.kind} in ('post', 'share') or ${table.repostOf} is not null or ${table.sharedOfficeId} is not null`,
+    ),
+    check(
+      'posts_share_type_check',
+      sql`${table.shareType} in ('person', 'vote', 'money', 'result')`,
+    ),
+    check('posts_share_key_check', sql`char_length(${table.shareKey}) between 1 and 300`),
+    check('posts_share_digest_check', sql`${table.shareDigest} ~ '^[0-9a-f]{64}$'`),
+    // One way only: a held report's row is emptied to `post` by code that does not know these columns.
+    check(
+      'posts_share_target_check',
+      sql`${table.kind} <> 'share' or (${table.shareType} is not null and ${table.shareKey} is not null
+    and ${table.shareDigest} is not null
+    and case when ${table.shareType} = 'result' then ${table.shareOfficeId} is not null
+             else ${table.sharePersonId} is not null end)`,
     ),
     check(
       'posts_counts_check',
@@ -377,6 +407,9 @@ export const posts = pgTable(
     uniqueIndex('posts_one_share')
       .on(table.authorId, table.sharedOfficeId)
       .where(sql`${table.sharedOfficeId} is not null`),
+    uniqueIndex('posts_one_shared_thing')
+      .on(table.authorId, table.shareType, table.shareKey)
+      .where(sql`${table.shareType} is not null`),
     index('posts_author').on(table.authorId, table.id.desc().nullsFirst()),
     index('posts_repost_of')
       .on(table.repostOf)
