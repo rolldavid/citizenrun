@@ -1182,6 +1182,8 @@ export function textScaleSteps(input: {
       argv: [
         'maestro',
         'test',
+        '--test-output-dir',
+        input.outDir,
         '--include-tags',
         TEXT_SCALE_TAG,
         ...input.maestroArgs,

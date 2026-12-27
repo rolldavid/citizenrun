@@ -4,6 +4,41 @@
 /** Days past a printed or statutory term end during which a local holder is kept with `termEndedOn`. */
 export const LOCAL_TERM_END_HOLD_DAYS = 60;
 
+/**
+ * Lists whose ended terms are never held, by directory, with the address their rows are from. These
+ * Arizona boards print the last day of each term, and who was elected in November sits from the next
+ * day on (for the schools A.R.S. § 15-424(B)): the class of 2022 is over after 2026-12-31.
+ */
+export const NO_HOLD_PAST_TERM_END: Readonly<Record<string, string>> = Object.freeze({
+  'az-maricopa-school-boards': 'https://schoolsup.org/governing-board-directory',
+  'az-mohave-school-boards':
+    'https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/',
+  'az-lapaz-district-boards':
+    'https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025',
+});
+
+/** How many days a holder of this directory is kept past the end of the term. */
+export function termEndHoldDays(directory: string): number {
+  return Object.hasOwn(NO_HOLD_PAST_TERM_END, directory) ? 0 : LOCAL_TERM_END_HOLD_DAYS;
+}
+
+const addressOf = (url: string): string => {
+  const { hostname, pathname } = new URL(url);
+  return `${hostname.replace(/^www\./u, '')}${pathname.replace(/\/$/u, '')}`;
+};
+const NO_HOLD_ADDRESSES: ReadonlySet<string> = new Set(
+  Object.values(NO_HOLD_PAST_TERM_END).map(addressOf),
+);
+
+/** The same (`termEndHoldDays`) for a written row, which keeps the address of its proof only. */
+export function termEndHoldDaysOfSource(sourceUrl: string | null): number {
+  return sourceUrl !== null &&
+    URL.canParse(sourceUrl) &&
+    NO_HOLD_ADDRESSES.has(addressOf(sourceUrl))
+    ? 0
+    : LOCAL_TERM_END_HOLD_DAYS;
+}
+
 export type LocalTermHoldResult =
   | { readonly status: 'current' }
   | { readonly status: 'held'; readonly termEndedOn: string }
