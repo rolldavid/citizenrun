@@ -1,0 +1,10 @@
+{
+  "url": "https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260504_1722/14404_AI_%2314404_Attachment_A.pdf",
+  "fetchedAt": "2026-12-27T12:08:41.092Z",
+  "sha256": "e2925ccf5bb181b45d4ec0b4cbee157a44768444b2597db41b86d8ffdd9042fe",
+  "contentType": "application/json",
+  "originalSha256": "826e924408602d4eb9545e37fd4a85ee97b254ae1e6e81970cc5aa2e2a472e37",
+  "transformations": [
+    "Extracted full 5-page unpdf positioned text items and horizontal cell border y-coordinates from Yuma May 4, 2026 Attachment A PDF (no PII)"
+  ]
+}
