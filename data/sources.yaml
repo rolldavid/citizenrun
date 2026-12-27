@@ -8656,7 +8656,7 @@
   ci_status: unknown
   state: US
   hosts: [efilingapps.fec.gov, docquery.fec.gov]
-  notes: "The e-filing RSS feed of the last seven days (fec-rss), its items filtered to the Form 2 codes F2N and F2A, since the feed offers no predefined Form 2 type; each Form 2 not yet in the candidate master is read from its posted file https://docquery.fec.gov/dcdev/posted/<file number>.fec (fec-raw) and gives the F2 line's candidate fields only. Its agreement with the candidate master (office, state, district, party) is counted and a disagreement is a conflict in the run report, never resolved by choosing one. robots.txt of docquery.fec.gov asks for a crawl delay of 10 seconds and disallows no posted file."
+  notes: 'With FEC_API_KEY set, reads all House and Senate Form 2 Statements of Candidacy (electronic and paper) received since the day after the last general election from OpenFEC /v1/filings/ (fec-api), joining district and party from the nightly candidate master (fec-cn) by candidate id and keeping the newest filing per candidate and election year. Without a key, falls back to the e-filing RSS feed of the last seven days (fec-rss, F2N and F2A) with posted files https://docquery.fec.gov/dcdev/posted/<file number>.fec (fec-raw) and carries forward cycle parts from the previous snapshot. Candidates already listed in the candidate master for the current cycle are counted for agreement (office, state, district, party) and conflicts are reported without resolving by choosing one. robots.txt of docquery.fec.gov asks for a crawl delay of 10 seconds and disallows no posted file.'
   fetch_class: adapter
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: national, cron: '29 * * * *' }
