@@ -166,3 +166,14 @@ export function withoutTag<Item extends { slide?: SlideDraft | null }>(
         },
   );
 }
+
+/** What a sticker that tags says: an account's handle, a person's name after the same sign, or an office. */
+export function tagWords({ kind, label }: ChosenTag): string {
+  const words = kind === 'person' ? `@${label}` : label;
+  const letters = Array.from(words);
+  if (letters.length <= LIMITS.slideStickerChars) return words.trim();
+  // A long name ends after a word, and says that it goes on.
+  const kept = letters.slice(0, LIMITS.slideStickerChars - 1).join('');
+  const end = letters[LIMITS.slideStickerChars - 1] === ' ' ? kept.length : kept.lastIndexOf(' ');
+  return `${(end > 0 ? kept.slice(0, end) : kept).replace(/[\s,.;:–—-]+$/u, '')}…`;
+}

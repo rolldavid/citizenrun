@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '@citizenrun/shared';
 import { SLIDE_FONT_IDS, SLIDE_RATIOS } from '@citizenrun/shared/slide';
-import { fitBox, oneTurn, slideBoxSize, snapMove, snapTurn } from './geometry.ts';
+import { fitBox, freeSpot, oneTurn, slideBoxSize, snapMove } from './geometry.ts';
 import { slideSize } from './layout.ts';
 import { slideLines } from './lines.ts';
 
@@ -74,13 +74,59 @@ describe('snapMove', () => {
   });
 });
 
-describe('snapTurn', () => {
-  it('takes each 45 degrees, and stays within one turn', () => {
-    expect(snapTurn(43)).toEqual({ rotation: 45, snapped: true });
-    expect(snapTurn(30)).toEqual({ rotation: 30, snapped: false });
-    expect(snapTurn(-181)).toEqual({ rotation: 180, snapped: true });
+describe('oneTurn', () => {
+  it('stays within one turn', () => {
     expect(oneTurn(190)).toBe(-170);
     expect(oneTurn(-180)).toBe(180);
     expect(oneTurn(720)).toBe(0);
+  });
+});
+
+describe('freeSpot', () => {
+  const vote = { sticker: 'vote', text: 'Vote', scale: 1 } as const;
+  const words = (y: number, scale = 1.4): Parameters<typeof freeSpot>[1][number] => ({
+    text: 'Words in the middle',
+    font: 'anton',
+    scale,
+    wrap: 948,
+    x: 0.5,
+    y,
+    rotation: 0,
+  });
+
+  it('is the middle of an empty slide', () => {
+    expect(freeSpot(vote, [], 'portrait')).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  it('is beside what stands in the middle, wholly on the slide and near', () => {
+    for (const ratio of ['portrait', 'square'] as const) {
+      const { height } = slideSize(ratio);
+      const at = freeSpot(vote, [words(0.5)], ratio);
+      const apart = Math.abs(at.y - 0.5) * height;
+      const halves = (slideBoxSize(vote).height + slideBoxSize(words(0.5)).height) / 2;
+      expect(apart).toBeGreaterThanOrEqual(halves);
+      expect(apart).toBeLessThan(halves + 60);
+      expect(Math.abs(at.y - 0.5) * height + slideBoxSize(vote).height / 2).toBeLessThan(
+        height / 2,
+      );
+    }
+  });
+
+  it('a second one does not land on the first', () => {
+    const first = { ...vote, ...freeSpot(vote, [words(0.5)], 'portrait'), rotation: 0 };
+    const second = freeSpot(vote, [words(0.5), first], 'portrait');
+    const { width, height } = slideBoxSize(vote);
+    const clear =
+      Math.abs(second.x - first.x) * 1080 >= width || Math.abs(second.y - first.y) * 1350 >= height;
+    expect(clear).toBe(true);
+  });
+
+  it('on a full slide it covers as little as it can, and stays on the slide', () => {
+    const full = [0.1, 0.3, 0.5, 0.7, 0.9].map((y) => words(y, 2));
+    const at = freeSpot(vote, full, 'square');
+    expect(at.x).toBeGreaterThan(0);
+    expect(at.x).toBeLessThan(1);
+    expect(at.y).toBeGreaterThan(0);
+    expect(at.y).toBeLessThan(1);
   });
 });

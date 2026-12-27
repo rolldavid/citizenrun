@@ -15,9 +15,6 @@ export const STUDIO_SNAP = 0.014 * SLIDE.width;
 export const STUDIO_MARGIN = 60;
 /** The turn, in degrees, within which a box still counts as upright. */
 const UPRIGHT = 1;
-/** How near a multiple of 45 degrees a turn snaps to it. */
-export const STUDIO_TURN_SNAP = 4;
-const TURN_STEP = 45;
 const HALF_TURN = 180;
 const FULL_TURN = 360;
 /** The most of the canvas's height a box may take, and the step it shrinks by until it does. */
@@ -119,10 +116,59 @@ export function oneTurn(degrees: number): number {
   return turned === -HALF_TURN ? HALF_TURN : turned;
 }
 
-/** A turn, taken to the nearest multiple of 45 degrees when it is close to it. */
-export function snapTurn(degrees: number): { rotation: number; snapped: boolean } {
-  'worklet';
-  const near = Math.round(degrees / TURN_STEP) * TURN_STEP;
-  const snapped = Math.abs(degrees - near) < STUDIO_TURN_SNAP;
-  return { rotation: oneTurn(snapped ? near : degrees), snapped };
+type Placed = Sized & Pick<SlideBox, 'x' | 'y' | 'rotation'>;
+/** What stands free of the others keeps this much clear, in units. */
+const CLEAR = 24;
+/** How finely the canvas is searched for a free place, in units. */
+const SEARCH = 30;
+
+/** Half the width and half the height of the upright frame round a turned item. */
+function halvesOf(item: Sized & Pick<SlideBox, 'rotation'>): { x: number; y: number } {
+  const { width, height } = slideBoxSize(item);
+  const angle = (item.rotation * Math.PI) / HALF_TURN;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  return { x: (width * cos + height * sin) / 2, y: (width * sin + height * cos) / 2 };
+}
+
+/**
+ * Where a new item goes: the place nearest to the middle where it lies on nothing, inside the
+ * margins, and rather under what is there than over it. On a full slide it is the place where it
+ * covers the least.
+ */
+export function freeSpot(
+  item: Sized,
+  others: readonly Placed[],
+  ratio: SlideRatio,
+): { x: number; y: number } {
+  const { width, height } = slideSize(ratio);
+  const own = halvesOf({ ...item, rotation: 0 });
+  const taken = others.map((other) => {
+    const half = halvesOf(other);
+    const [x, y] = [other.x * width, other.y * height];
+    return { left: x - half.x, right: x + half.x, top: y - half.y, bottom: y + half.y };
+  });
+  const covers = (x: number, y: number): number =>
+    taken.reduce((sum, { left, right, top, bottom }) => {
+      const across = Math.min(x + own.x, right) - Math.max(x - own.x, left) + CLEAR;
+      const down = Math.min(y + own.y, bottom) - Math.max(y - own.y, top) + CLEAR;
+      return sum + Math.max(across, 0) * Math.max(down, 0);
+    }, 0);
+  /** The steps from the middle of an axis, one way and the other, as far as the margins let it. */
+  const steps = (length: number, half: number): number[] => {
+    const most = Math.max(Math.floor((length / 2 - STUDIO_MARGIN - half) / SEARCH), 0);
+    return Array.from({ length: 2 * most + 1 }, (_, index) => (most - index) * SEARCH);
+  };
+  let best = { x: 0, y: 0, covered: covers(width / 2, height / 2), far: 0 };
+  if (best.covered === 0) return { x: 0.5, y: 0.5 };
+  for (const y of steps(height, own.y)) {
+    for (const x of steps(width, own.x)) {
+      const far = Math.hypot(x, y);
+      const covered = covers(width / 2 + x, height / 2 + y);
+      if (covered < best.covered || (covered === best.covered && far < best.far)) {
+        best = { x, y, covered, far };
+      }
+    }
+  }
+  return { x: 0.5 + best.x / width, y: 0.5 + best.y / height };
 }

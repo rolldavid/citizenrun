@@ -12,7 +12,7 @@ import { loadSlideKit, slideKit } from '../data/slide-kit';
 import { isTextSlide, textSlideSize } from './create.machine';
 import type { CreateEvent, CreateState } from './create.machine';
 import type { CreateMediaItem, PostStudio, StudioSlide } from './create.types';
-import { slideProblem, slideTextLength } from './slide-draft';
+import { slideProblem, slideTextLength, tagWords } from './slide-draft';
 import type { ChosenTag, StudioBox } from './slide-draft';
 import { roomFor, slideInView, studioReducer } from './studio.machine';
 import type { StudioEvent, StudioUi } from './studio.machine';
@@ -51,12 +51,6 @@ export type PostStudioInput = {
   /** Whether the post can carry the tag a sticker comes back with. */
   hasRoomFor: (box: StudioBox) => boolean;
 };
-
-/** What a sticker that tags says: an account's handle, a person's name after the same sign, or an office. */
-function stickerWords({ kind, label }: ChosenTag): string {
-  const words = kind === 'person' ? `@${label}` : label;
-  return Array.from(words).slice(0, LIMITS.slideStickerChars).join('').trim();
-}
 
 function slideOf(item: CreateMediaItem): StudioSlide {
   const { id, previewUri, width, height, crop, slide } = item;
@@ -145,6 +139,25 @@ export function usePostStudio(input: PostStudioInput): {
     setRecentEmojis(next);
   }, []);
 
+  /** Puts a sticker near the middle of the slide in view, where it covers nothing. */
+  const stick = useCallback(
+    (sticker: SlideStickerId, text: string, tag?: ChosenTag) => {
+      const { media, ratio } = live.current;
+      const slide = slideInView({ media, ui: liveUi.current });
+      const others = (slide?.slide?.boxes ?? []).filter((box) => box.text.trim() !== '');
+      const at = slideKit()?.freeSpot({ sticker, text, scale: 1 }, others, ratio);
+      edit({
+        type: 'addSticker',
+        id: nextId('box'),
+        sticker,
+        text,
+        ...(at === undefined ? {} : { at }),
+        ...(tag === undefined ? {} : { tag }),
+      });
+    },
+    [edit, live, liveUi, nextId],
+  );
+
   const actions = useMemo(
     () =>
       ({
@@ -179,15 +192,14 @@ export function usePostStudio(input: PostStudioInput): {
           edit({ type: 'addBox', id: nextId('box'), ...(font === undefined ? {} : { font }) });
         },
         onAddSticker: (sticker: SlideStickerId, text: string) => {
-          edit({ type: 'addSticker', id: nextId('box'), sticker, text });
+          stick(sticker, text);
           if (sticker === 'emoji') keepEmoji(text);
         },
         onAddTagSticker: (resultId: string) => {
           const tag = tagFor(resultId);
           if (tag === null) return false;
           const sticker = tag.kind === 'office' ? 'place' : 'mention';
-          const text = stickerWords(tag);
-          edit({ type: 'addSticker', id: nextId('box'), sticker, text, tag });
+          stick(sticker, tagWords(tag), tag);
           return true;
         },
         onRaiseBox: (id: string) => {
@@ -213,7 +225,7 @@ export function usePostStudio(input: PostStudioInput): {
         },
         CaptureHost: slideImage.Host,
       }) satisfies Partial<PostStudio>,
-    [busy, edit, keepEmoji, live, nextId, onAddPhotos, onStartText, send, tagFor],
+    [busy, edit, keepEmoji, live, nextId, onAddPhotos, onStartText, send, stick, tagFor],
   );
   const onUndo = useCallback(() => {
     const removed = liveUi.current.undo?.box;

@@ -26,16 +26,15 @@ export { slideFaceHeight, slideFieldDrop } from './measure.ts';
 export { gradientLine } from '../primitives/gradients.tsx';
 export {
   fitBox,
+  freeSpot,
   oneTurn,
   slideBoxSize,
   snapMove,
   snapSized,
-  snapTurn,
   STUDIO_CENTRE,
   STUDIO_FIT,
   STUDIO_MARGIN,
   STUDIO_SCALE,
   STUDIO_SNAP,
-  STUDIO_TURN_SNAP,
 } from './geometry.ts';
 export type { SnappedMove } from './geometry.ts';

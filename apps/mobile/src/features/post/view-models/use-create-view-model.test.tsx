@@ -1,5 +1,4 @@
 import type { Me, SearchResult } from '@citizenrun/shared';
-import { slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +21,6 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { postUpload } from '../data/post-upload';
 import { slideKit } from '../data/slide-kit';
-import { startStudioWith } from '../data/studio-start';
 
 import { cropRectFor, useCreateViewModel } from './use-create-view-model';
 
@@ -834,6 +832,9 @@ describe('the post studio', () => {
       sticker: 'place',
       text: first.title,
     });
+    // It lands beside the words, not on them.
+    const [words, sticker] = studioOf(hook).slides[0]?.boxes ?? [];
+    expect(Math.abs((sticker?.y ?? 0) - (words?.y ?? 0))).toBeGreaterThan(0.08);
     expect(labels(hook)).toEqual([first.title]);
     const { boxId } = studioOf(hook);
     act(() => {
@@ -869,7 +870,8 @@ describe('the post studio', () => {
       sticker: 'place',
       text: first.title,
       x: 0.5,
-      y: 0.62,
+      // Under the words, as near to the middle as they leave it.
+      y: expect.closeTo(0.633, 2) as number,
       scale: 1,
       rotation: 0,
     });
@@ -914,25 +916,6 @@ describe('the post studio', () => {
     await advance(0);
     expect(hook.result.current).toMatchObject({ stage: 'crop', preparing: false });
     expect(studioOf(hook)).toMatchObject({ notice: 'emptySlide', slides: [{ boxes: [] }] });
-  });
-
-  it('opens with the slide and the tag another part of the app made, once', () => {
-    const tag = { id: 'office-1', kind: 'office', label: 'Fixture Clerk' } as const;
-    startStudioWith({
-      background: 'dusk',
-      layers: [slideSticker('Fixture Clerk', { sticker: 'place' }), ...slideDesign('Look').boxes],
-      tag,
-    });
-    const hook = mount();
-    expect(studioOf(hook)).toMatchObject({
-      stage: 'edit',
-      boxId: null,
-      slides: [
-        { kind: 'text', background: 'dusk', boxes: [{ sticker: 'place' }, { text: 'Look' }] },
-      ],
-    });
-    expect(hook.result.current.tags).toEqual([tag]);
-    expect(mount().result.current.stage).toBe('pick');
   });
 
   it('photos, words on a photo and text slides go in the order set', async () => {

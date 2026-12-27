@@ -43,7 +43,15 @@ export type StudioEvent =
   | { type: 'moveSlide'; id: string; to: number }
   | { type: 'background'; background: SlideBackgroundId } // of the slide in view
   | { type: 'addBox'; id: string; font?: SlideFontId; scale?: number } // opens for typing
-  | { type: 'addSticker'; id: string; sticker: SlideStickerId; text: string; tag?: ChosenTag }
+  | {
+      type: 'addSticker';
+      id: string;
+      sticker: SlideStickerId;
+      text: string;
+      /** Where nothing stands yet, as shares of the slide; without it, near the middle. */
+      at?: { x: number; y: number };
+      tag?: ChosenTag;
+    }
   | { type: 'raiseBox'; id: string } // over the others of its slide
   | { type: 'selectBox'; id: string | null }
   | { type: 'changeBox'; id: string; patch: Partial<SlideBox> }
@@ -155,14 +163,14 @@ function addBox(doc: StudioDoc, event: Extract<StudioEvent, { type: 'addBox' }>)
 
 function addSticker(
   doc: StudioDoc,
-  { id, sticker, text, tag }: Extract<StudioEvent, { type: 'addSticker' }>,
+  { id, sticker, text, at, tag }: Extract<StudioEvent, { type: 'addSticker' }>,
 ): StudioDoc {
   const ready = endTyping(doc);
   const slide = slideInView(ready);
   if (slide === null) return ready;
   const { boxes } = draftOf(slide);
   if (roomFor('sticker', boxes) <= 0) return ready;
-  const place = { x: 0.5, y: freePlace(boxes), scale: 1, rotation: 0 };
+  const place = { ...(at ?? { x: 0.5, y: freePlace(boxes) }), scale: 1, rotation: 0 };
   const box: StudioSticker = { id, sticker, text, ...place, ...(tag === undefined ? {} : { tag }) };
   return withUi(
     withBoxes(ready, slide.id, (others) => [...others, tidyBox(box)]),
