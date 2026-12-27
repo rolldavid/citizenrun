@@ -30,7 +30,9 @@ export type ShareRefusal = NonNullable<SharePreview['refusal']> | 'paused';
 export type ShareCardState =
   | { status: 'loading' }
   | { status: 'ready'; shared: SharedThing }
-  | { status: 'failed'; onRetry: () => void };
+  | { status: 'failed'; onRetry: () => void }
+  /** The API answered with no card: the thing cannot be shared, and the refusal says why. */
+  | { status: 'none' };
 
 /** Everything the window draws. A null handler is a control that is not offered. */
 export type ShareSheetViewModel = {

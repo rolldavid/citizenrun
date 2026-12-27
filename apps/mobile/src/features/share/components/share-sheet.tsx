@@ -250,7 +250,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
                 />
               </View>
             </View>
-          ) : (
+          ) : vm.card.status === 'none' ? null : (
             <View style={CARD}>
               <ShareCard
                 shared={vm.card.status === 'ready' ? vm.card.shared : null}

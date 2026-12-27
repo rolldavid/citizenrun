@@ -203,13 +203,15 @@ export function useShareSheet(
         ? { status: 'ready', shared: state.shared }
         : state.preview === 'loading'
           ? { status: 'loading' }
-          : {
-              status: 'failed',
-              onRetry: () => {
-                dispatch({ type: 'retryPreview' });
-                setRound((count) => count + 1);
+          : state.preview === 'ready'
+            ? { status: 'none' }
+            : {
+                status: 'failed',
+                onRetry: () => {
+                  dispatch({ type: 'retryPreview' });
+                  setRound((count) => count + 1);
+                },
               },
-            },
     step: state.step,
     note,
     onNote: (text) => {

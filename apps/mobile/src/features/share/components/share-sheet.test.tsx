@@ -105,7 +105,7 @@ describe('ShareSheet', () => {
     expect(screen.getByText(/A new share takes its place\./u)).toBeTruthy();
   });
 
-  it.each(['underReview', 'paused'] as const)(
+  it.each(['underReview', 'notShareable', 'paused'] as const)(
     '%s: no main button, no line, and the link',
     (name) => {
       draw(shareSheetFixtures[name]);
@@ -115,6 +115,12 @@ describe('ShareSheet', () => {
       expect(has(SHARE_TEST_IDS.notice)).toBe(true);
     },
   );
+
+  it('offers no second try where the answer says that there is no card', () => {
+    draw(shareSheetFixtures.notShareable);
+    expect(has(SHARE_TEST_IDS.retry)).toBe(false);
+    expect(has(SHARE_TEST_IDS.card)).toBe(false);
+  });
 
   it('asks a visitor for an account in the same window, with the card still there', () => {
     draw(shareSheetFixtures.account);

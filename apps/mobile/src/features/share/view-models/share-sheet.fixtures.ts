@@ -219,6 +219,13 @@ export const shareSheetFixtures = {
     refusal: 'under_review',
     onMessage: null,
   },
+  /** Refused by an answer that holds no card, opened from a page that knew none. */
+  notShareable: {
+    ...BASE,
+    card: { status: 'none' },
+    refusal: 'not_shareable',
+    onMessage: null,
+  },
   paused: { ...BASE, refusal: 'paused' },
   offline: { ...BASE, note: NOTE, problem: 'offline' },
   failed: { ...BASE, note: NOTE, problem: 'rate_limited' },

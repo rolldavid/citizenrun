@@ -219,6 +219,8 @@ describe('useShareSheet', () => {
     await waitFor(() => {
       expect(vm(hook).refusal).toBe('not_shareable');
     });
+    // No card came with the answer, and asking again would bring none.
+    expect(vm(hook).card).toEqual({ status: 'none' });
     await waitFor(() => {
       expect(vm(hook).onCopy).not.toBeNull();
     });
