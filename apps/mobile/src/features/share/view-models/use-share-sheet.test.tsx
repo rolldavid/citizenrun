@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
+import { storage } from '@/platform/storage';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { sharedOffice, sharedPerson } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
@@ -194,6 +195,47 @@ describe('useShareSheet', () => {
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(1);
     expect(news).toHaveLength(1);
+  });
+
+  it.each([
+    ['offline', (): StubReply => ({ kind: 'network_error' })],
+    ['refused by the API', (): StubReply => apiError(503, 'unavailable')],
+  ] as const)(
+    '%s: the page keeps the words only where nobody knows if it was shared',
+    async (name, reply) => {
+      sendReply = reply();
+      const hook = mount();
+      act(() => {
+        vm(hook).onNote('Worth a look.');
+      });
+      await send(hook);
+      const lost = name === 'offline';
+      expect(storage.get('share.waiting')?.note).toBe(lost ? 'Worth a look.' : undefined);
+      // What is written afterwards waits too.
+      act(() => {
+        vm(hook).onNote('Worth a long look.');
+      });
+      expect(storage.get('share.waiting')?.note).toBe(lost ? 'Worth a long look.' : undefined);
+      act(() => {
+        vm(hook).onClose();
+      });
+      expect(storage.get('share.waiting')).toBeNull();
+      expect(keptWords(OFFICE)).toBe('Worth a long look.');
+    },
+  );
+
+  it('keeps nothing in the page once a second try has shared it', async () => {
+    sendReply = { kind: 'network_error' };
+    const hook = mount();
+    act(() => {
+      vm(hook).onNote('Worth a look.');
+    });
+    await send(hook);
+    expect(storage.get('share.waiting')).not.toBeNull();
+    sendReply = json(200, { outcome: 'created', post: POST, replaceable: false });
+    await send(hook);
+    expect(storage.get('share.waiting')).toBeNull();
+    expect(keptWords(OFFICE)).toBe('');
   });
 
   it('names the earlier share it replaces only after it was shown', async () => {

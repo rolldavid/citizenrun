@@ -5,8 +5,9 @@ import { storage } from '@/platform/storage';
 import type { ShareTarget } from './share-sheet.types';
 
 // What the share window is open on, and the words written in it. The words reach no log and no
-// address. They are in memory alone, but for a visitor's on the way to an account: the visit's store
-// holds those until they are read back, for an hour at the most.
+// address. They are in memory alone, but for two: a visitor's on the way to an account, and those of
+// a share that got no answer. The visit's store holds them until they are read back, for an hour at
+// the most.
 
 export type ShareOpening = {
   /** A new number for each opening, so one never shows what another left. */
@@ -48,8 +49,11 @@ export function openShare(target: ShareTarget): void {
   publish({ opening: { seq: lastSeq, target }, open: true });
 }
 
+/** Closes the window. A share that got no answer is not waited for any longer. */
 export function closeShare(): void {
-  if (shown.open) publish({ ...shown, open: false });
+  if (!shown.open) return;
+  forgetWaiting();
+  publish({ ...shown, open: false });
 }
 
 // The words written about each thing, so neither closing the window nor sharing something else in
@@ -63,6 +67,8 @@ function nameOf(target: Pick<ShareTarget, 'type' | 'key'>): string {
 export function keepWords(target: ShareTarget, text: string): void {
   if (text === '') words.delete(nameOf(target));
   else words.set(nameOf(target), text);
+  // What waits for a reload is what stands in the field.
+  if (waiting !== null && nameOf(waiting) === nameOf(target)) hold(target);
 }
 
 export function keptWords(target: ShareTarget): string {
@@ -74,10 +80,8 @@ const WAITING = 'share.waiting';
 let waiting: ShareTarget | null = null;
 let atSignIn = false;
 
-/** Keeps a visitor's share, with its words, while they sign up or log in; a reload keeps it too. */
-export function waitForAccount(target: ShareTarget): void {
+function hold(target: ShareTarget): void {
   waiting = target;
-  atSignIn = false;
   storage.set(WAITING, {
     type: target.type,
     key: target.key,
@@ -85,6 +89,20 @@ export function waitForAccount(target: ShareTarget): void {
     note: keptWords(target),
     savedAt: new Date().toISOString(),
   });
+}
+
+/** Keeps a visitor's share, with its words, while they sign up or log in; a reload keeps it too. */
+export function waitForAccount(target: ShareTarget): void {
+  atSignIn = false;
+  hold(target);
+}
+
+/**
+ * Keeps a share that got no answer, with its words, through a reload of the page: the window opens
+ * with it again. Closing the window ends that, and so does the share, which closes it.
+ */
+export function waitForAnswer(target: ShareTarget): void {
+  hold(target);
 }
 
 function forgetWaiting(): void {

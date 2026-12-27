@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
+import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
 import {
@@ -12,6 +13,7 @@ import {
   resetShareStore,
   shareWindow,
   waitForAccount,
+  waitForAnswer,
 } from './share-store';
 import { useWaitingShare } from './use-waiting-share';
 
@@ -60,6 +62,30 @@ describe('useWaitingShare', () => {
     act(closeShare);
     page.go('/', 'done');
     expect(shareWindow().open).toBe(false);
+  });
+
+  it('opens a share that got no answer again after a reload, for a person signed in', () => {
+    keepWords(OFFICE, 'Worth a look.');
+    waitForAnswer(OFFICE);
+    setSessionPresence('unknown');
+    const page = mount();
+    expect(shareWindow().open).toBe(false);
+    page.go('/office/fixture', 'done');
+    expect(shareWindow()).toMatchObject({ open: true, opening: { target: OFFICE } });
+    expect(keptWords(OFFICE)).toBe('Worth a look.');
+  });
+
+  it('takes nothing from under an open window', () => {
+    const page = mount();
+    page.go('/office/fixture', 'done');
+    act(() => {
+      openShare(OFFICE);
+      waitForAnswer(OFFICE);
+    });
+    page.go('/another', 'done');
+    expect(storage.get('share.waiting')).not.toBeNull();
+    act(closeShare);
+    expect(storage.get('share.waiting')).toBeNull();
   });
 
   it('forgets it when sign-in is left without an account', () => {

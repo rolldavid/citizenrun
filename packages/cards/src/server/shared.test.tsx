@@ -14,6 +14,7 @@ import {
   buildSharedCard,
   buildSharedRow,
   sharedCardAlt,
+  sharedSentence,
 } from '../model/shared-card.ts';
 import type { SharedCardModel } from '../model/shared-card.ts';
 import { shareSentence } from '../model/shared-words.ts';
@@ -205,19 +206,22 @@ describe('the words of a shared thing', () => {
     });
     expect(rowOf('voteYes')).toMatchObject({
       title: 'Voted yes on Fixture bridge repair fund',
-      lines: ['Fixture Holder', 'State Senator, District 12'],
+      lines: ['Fixture Holder', 'State Senator, District 12', 'Feb 18, 2027'],
       picture: { kind: 'person', name: 'Fixture Holder' },
     });
     expect(rowOf('voteMotionLong').title).toBe('Voted yes on a motion');
     expect(rowOf('moneyRaised').title).toBe('$48,200 raised');
     expect(rowOf('resultWon').title).toBe('Won by 312 votes');
+    // The motion is named with the day of the vote.
+    expect(rowOf('voteMotionLong').lines[2]).toMatch(/ · [A-Z][a-z]+ \d{1,2}, 2\d{3}$/u);
+    // Without a period: a screen reader is given one after each of a row's lines.
     expect(rowOf('voteUnderReview')).toEqual({
-      title: 'We are checking this vote record.',
+      title: 'We are checking this vote record',
       lines: ['Fixture Holder'],
       picture: null,
     });
     expect(rowOf('voteGone')).toEqual({
-      title: 'No longer in the public record we hold.',
+      title: 'No longer in the public record we hold',
       lines: [],
       picture: null,
     });
@@ -274,9 +278,22 @@ describe('the words of a shared thing', () => {
       wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light)));
     expect(words('moneyOtherOffice')).toContain('For U.S. Representative,');
     expect(words('moneyRaised')).not.toContain('For State Senator');
-    expect(sharedCardAlt(sharedOf('moneyOtherOffice'), tEn, SHARED_CTX)).toContain(
-      'For U.S. Representative, District 3',
-    );
+    const other = sharedOf('moneyOtherOffice');
+    const campaign = 'The campaign is for U.S. Representative, District 3';
+    expect(sharedCardAlt(other, tEn, SHARED_CTX)).toContain(campaign);
+    // The text of a link's preview says it too, and says nothing of the kind for the same office.
+    expect(sharedSentence(other, tEn, 'en')).toContain(campaign);
+    expect(sharedSentence(sharedOf('moneyRaised'), tEn, 'en')).not.toContain('campaign');
+    // The person's own office is not named beside it: the sum was not raised for that one.
+    const row = buildSharedRow(other, tEn, SHARED_CTX).lines;
+    expect(row[1]).toContain('For U.S. Representative, District 3');
+    expect(row.join(' ')).not.toContain('State Senator');
+    for (const draw of [tileOf, squareOf]) {
+      const cell = wordsOf(
+        renderToStaticMarkup(draw(modelOf('moneyOtherOffice'))(CARD_COLORS.light)),
+      );
+      expect(cell).toContain('For U.S. Representative');
+    }
   });
 
   it('the sentence and the card name the same period, with the last day of the reports', () => {
@@ -290,11 +307,51 @@ describe('the words of a shared thing', () => {
       const words = wordsOf(renderToStaticMarkup(cardOf(modelOf(name))(CARD_COLORS.light)));
       expect(words, name).toContain(card);
       expect(words, name).toContain('through Sep 30, 2026');
-      for (const draw of [tileOf, squareOf]) {
+      for (const [draw, through] of [
+        [tileOf, 'Through Sep 30, 2026'],
+        [squareOf, 'By Sep 30, 2026'],
+      ] as const) {
         const cell = wordsOf(renderToStaticMarkup(draw(modelOf(name))(CARD_COLORS.light)));
-        expect(cell, name).toContain('Through Sep 30, 2026');
+        expect(cell, name).toContain(through);
       }
     }
+  });
+});
+
+describe('the small square of a vote and of a sum', () => {
+  const squareWords = (shared: SharedThing): string =>
+    wordsOf(
+      renderToStaticMarkup(
+        squareOf(buildSharedCard(shared, tEn, SHARED_CTX, WITH_PHOTO))(CARD_COLORS.light),
+      ),
+    );
+
+  it('says whose it is, so it does not read as the owner of the profile', () => {
+    for (const name of ['voteYes', 'voteMotionLong', 'moneyRaised', 'moneyZero'] as const) {
+      const { subject } = sharedOf(name);
+      const surname = (subject?.name ?? '?').replace(/ III$/u, '').split(' ').at(-1) ?? '?';
+      expect(squareWords(sharedOf(name)), name).toContain(surname);
+    }
+  });
+
+  it('sets a long name short, and keeps the end of a name out of the surname', () => {
+    const vote = sharedOf('voteYes');
+    if (vote.type !== 'vote' || vote.details === null) throw new Error('the fixture is not a vote');
+    const { details } = vote;
+    const named = (name: string): string =>
+      squareWords({ ...vote, details: { ...details, person: { ...details.person, name } } });
+    expect(named('Fixture Holder')).toContain('Fixture Holder');
+    expect(named('Alexandrina Fixture Longfellow Jr.')).toContain('A. Longfellow');
+    expect(named('Fixture')).toContain('Fixture');
+  });
+
+  it('never cuts away that a term has ended', () => {
+    const person = NAMES.find((name) => {
+      const shared = sharedOf(name);
+      return shared.type === 'person' && shared.details?.person.standing === 'term_ended';
+    });
+    if (person === undefined) throw new Error('no fixture has a term that ended');
+    expect(squareWords(sharedOf(person))).toContain('Term ended');
   });
 });
 
@@ -325,7 +382,9 @@ describe('shared card checks', () => {
       expect(smallest(card), name).toBeGreaterThanOrEqual(CANVAS.type.small);
       expect(smallest(tile), name).toBeGreaterThanOrEqual(CANVAS.type.shared.thumbLine);
       const square = renderToStaticMarkup(squareOf(modelOf(name))(CARD_COLORS.light));
-      expect(smallest(square), name).toBeGreaterThanOrEqual(CANVAS.thumbnailMinType);
+      // Three squares in a row of a phone 360 wide, with their two gaps.
+      const drawn = (360 - 2 * 3) / 3 / CANVAS.width;
+      expect(smallest(square) * drawn, name).toBeGreaterThanOrEqual(11);
     }
   });
 

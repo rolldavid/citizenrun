@@ -198,7 +198,8 @@ export const CANVAS = {
         [72, 6],
       ],
       thumbLine: 72,
-      squareLine: [110, 100, 92, 84], // the words at the foot of a square tile
+      squareLine: [112, 101], // the words round the title of a square tile
+      squareLeast: 101, // on a phone 360 wide, with three squares in a row, the app's own least
     },
     preview: {
       wordmarkCap: 30,

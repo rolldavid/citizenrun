@@ -24,14 +24,14 @@ import { messages } from './en/messages.ts';
 import { nudges } from './en/nudges.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
-import type * as RecordCatalogs from './record-catalogs.ts';
 
 // The app's i18n (the app entry, index.app.ts of the package). It holds every catalog but the
 // record, funding and method ones, which only the money screens, the office page's funding lines and
 // the About screen's two rows read: those three load on demand through loadRecordCatalogs(), so no
-// route that draws none of them carries them (D-448). The full root (index.ts) holds all of them
-// from the start, for the API, the worker and the tests, and joins the words only the server writes
-// (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
+// route that draws none of them carries them (D-448). The words of the share window and of shared
+// cards (`en/on-demand/`) load through loadShareCatalogs(). The full root (index.ts) holds all of
+// them from the start, for the API, the worker and the tests, and joins the words only the server
+// writes (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
@@ -68,56 +68,80 @@ const CORE = {
 /** The catalogs the app holds from the start, as the app reads them (`common`'s state names). */
 export const RESOURCES = { en: CORE } as const;
 
-type Records = Pick<typeof RecordCatalogs, (typeof RECORD_NAMESPACES)[number]>;
+/** Words by namespace, to join to an instance. */
+type Group = Readonly<Record<string, object>>;
 
-/** The three catalogs once loaded; null before. */
-let records: Records | null = null;
-let loading: Promise<void> | null = null;
-/** The instances made before the three loaded, which are given them when they do. */
-const waiting = new Set<i18n>();
+/** The instances made so far, which are given each group as it loads. */
+const made = new Set<i18n>();
+
+function join(instance: i18n, group: Group): void {
+  for (const [namespace, words] of Object.entries(group)) {
+    instance.addResourceBundle('en', namespace, words, true, true);
+  }
+}
+
+/** A group of words the app loads once. A try that fails is forgotten, so the next one asks again. */
+function onDemand(fetchGroup: () => Promise<Group>): {
+  held: () => Group | null;
+  load: () => Promise<void>;
+} {
+  let held: Group | null = null;
+  let loading: Promise<void> | null = null;
+  return {
+    held: () => held,
+    load: () => {
+      loading ??= fetchGroup()
+        .then((group) => {
+          held = group;
+          for (const instance of made) join(instance, group);
+        })
+        .catch((error: unknown) => {
+          loading = null;
+          throw error;
+        });
+      return loading;
+    },
+  };
+}
+
+const records = onDemand(async () => {
+  const { record, funding, method } = await import('./record-catalogs.ts');
+  return { record, funding, method };
+});
+
+const shares = onDemand(async () => {
+  const { cards: sharedCards, share: shareWindow } = await import('./share-catalogs.ts');
+  return { cards: sharedCards, share: shareWindow };
+});
 
 /**
  * A new i18next instance, initialised synchronously, with every catalog the app holds from the
- * start and the record, funding and method catalogs once loadRecordCatalogs() has loaded them; an
- * instance made before then is given them as they load.
+ * start and the words that have loaded since; an instance made before they do is given them as
+ * they load.
  */
 export function createI18n(options?: I18nOptions): i18n {
-  const resources = records === null ? CORE : { ...CORE, ...records };
-  const instance = initI18n({ en: resources }, Object.keys(resources), options);
-  if (records === null) {
-    waiting.add(instance);
+  const instance = initI18n({ en: { ...CORE } }, Object.keys(CORE), options);
+  for (const group of [records.held(), shares.held()]) {
+    if (group !== null) join(instance, group);
   }
+  made.add(instance);
   return instance;
 }
 
-/**
- * Loads the record, funding and method catalogs once, and adds them to every instance made so far.
- * A try that fails is forgotten, so the next one asks again.
- */
+/** Loads the record, funding and method catalogs once, and adds them to every instance. */
 export function loadRecordCatalogs(): Promise<void> {
-  loading ??= import('./record-catalogs.ts')
-    .then((loaded) => {
-      const catalogs: Records = {
-        record: loaded.record,
-        funding: loaded.funding,
-        method: loaded.method,
-      };
-      records = catalogs;
-      for (const instance of waiting) {
-        for (const [namespace, catalog] of Object.entries(catalogs)) {
-          instance.addResourceBundle('en', namespace, catalog, true, true);
-        }
-      }
-      waiting.clear();
-    })
-    .catch((error: unknown) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
+  return records.load();
 }
 
 /** Whether the record, funding and method catalogs have loaded. */
 export function recordCatalogsLoaded(): boolean {
-  return records !== null;
+  return records.held() !== null;
+}
+
+/**
+ * Loads the words of the share window and of shared cards once, and adds them to every instance.
+ * What draws them waits for this beside its own code, so no key is ever drawn in their place.
+ */
+export function loadShareCatalogs(): Promise<void> {
+  return shares.load();
 }

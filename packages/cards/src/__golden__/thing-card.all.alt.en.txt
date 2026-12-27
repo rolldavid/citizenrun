@@ -1,6 +1,6 @@
-officeOpen: Filing for Treasurer, Fixture County, ZZ, closes March 5, 2027. Confirm with your election office.
+officeOpen: Filing for Treasurer, Fixture County, ZZ, closes March 5, 2027. Confirm with your election office. Filing: elections.example.test, Jan 15.
 officeThin: Treasurer, Fixture County, ZZ. See what it does and how to run for it.
-officeLong: Filing for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh, ZZ, closes about March 5, 2027. Confirm with your election office.
+officeLong: Filing for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh, ZZ, closes about March 5, 2027. Confirm with your election office. Filing: low confidence, Jan 15.
 officeEnded: Treasurer, Fixture County, ZZ. This government ended on December 31, 2026.
 officeGone: No longer in the public record we hold.
 personHolds: Fixture Holder, State Senator, District 12, Fixture State. In office since 2023.
@@ -8,31 +8,31 @@ personTermEnded: Fixture Holder, State Senator, District 12, Fixture State. The 
 personLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III is a candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh. The election is on November 2, 2027.
 personThin: Get to know Fixture Li from public records.
 personGone: No longer in the public record we hold.
-voteYes: Fixture Holder voted yes on SB 12. Fixture bridge repair fund. Fixture State Senate.
-voteChanged: Fixture Holder voted no on SB 12. Fixture bridge repair fund. Fixture State Senate. Corrected since this was shared.
-voteMotionLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III voted yes on a motion about Ordinance 2027-0418-A, not on the measure itself. Candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14. An act relating to the maintenance of rural fixture bridges, the reporting of their condition to the public each year, and making an appropriation therefor. A yes vote stopped this measure. Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14.
-voteAbsentThin: Fixture Li was absent for the vote on HB 7. Fixture parks. Fixture State Senate.
-voteCandidate: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III voted yes on SB 12. Candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14. Fixture bridge repair fund. Fixture State Senate.
-voteFormer: Fixture Holder voted no on SB 12. Formerly State Senator, District 12, until 2025. Fixture bridge repair fund. Fixture State Senate.
-voteIssue: Fixture Holder voted yes on SB 12. Fixture bridge repair fund. Fixture State Senate.
-voteNoBody: Fixture Holder voted yes on SB 12.
+voteYes: Fixture Holder voted yes on SB 12. Fixture bridge repair fund. Fixture State Senate. Source: records.example.test, Jan 15.
+voteChanged: Fixture Holder voted no on SB 12. Fixture bridge repair fund. Fixture State Senate. Corrected since this was shared. Source: records.example.test, Jan 15.
+voteMotionLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III voted yes on a motion about Ordinance 2027-0418-A, not on the measure itself. Candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14. An act relating to the maintenance of rural fixture bridges, the reporting of their condition to the public each year, and making an appropriation therefor. A yes vote stopped this measure. Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14. Source: records.example.test, Jan 15.
+voteAbsentThin: Fixture Li was absent for the vote on HB 7. Fixture parks. Fixture State Senate. Source: records.example.test, Jan 15.
+voteCandidate: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III voted yes on SB 12. Candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14. Fixture bridge repair fund. Fixture State Senate. Source: records.example.test, Jan 15.
+voteFormer: Fixture Holder voted no on SB 12. Formerly State Senator, District 12, until 2025. Fixture bridge repair fund. Fixture State Senate. Source: records.example.test, Jan 15.
+voteIssue: Fixture Holder voted yes on SB 12. Fixture bridge repair fund. Fixture State Senate. Source: records.example.test, Jan 15.
+voteNoBody: Fixture Holder voted yes on SB 12. Source: records.example.test, Jan 15.
 voteUnderReview: We are checking this vote record. Fixture Holder.
 voteGone: No longer in the public record we hold.
-moneyRaised: Fixture Holder raised $48,200 for 2026, by the reports through September 30, 2026.
+moneyRaised: Fixture Holder raised $48,200 for 2026, by the reports through September 30, 2026. Source: records.example.test, Jan 15.
 moneyLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III raised $123,456,789 for 2027, by the reports through June 30, 2027. Candidate for Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14.
-moneyZero: No money reported for Fixture Li, by the reports through June 30, 2026.
-moneyOtherOffice: Fixture Holder raised $512,000 in 2025-26, by the reports through September 30, 2026. For U.S. Representative, District 3, Fixture State, ZZ.
-moneyFormer: Fixture Holder raised $512,000 in 2025-26, by the reports through September 30, 2026. Formerly State Senator, District 12, until 2025.
+moneyZero: No money reported for Fixture Li, by the reports through June 30, 2026. Source: records.example.test, Jan 15.
+moneyOtherOffice: Fixture Holder raised $512,000 in 2025-26, by the reports through September 30, 2026. The campaign is for U.S. Representative, District 3, Fixture State, ZZ. Source: records.example.test, Jan 15.
+moneyFormer: Fixture Holder raised $512,000 in 2025-26, by the reports through September 30, 2026. Formerly State Senator, District 12, until 2025. Source: records.example.test, Jan 15.
 moneyUnderReview: We are checking these money reports. Fixture Holder.
 moneyGone: No longer in the public record we hold.
-resultWon: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
-resultChanged: Fixture Holder won Treasurer, Fixture County, by 1 vote on November 3, 2026. These results are not final yet. Corrected since this was shared.
-resultUnopposed: Treasurer, Fixture County: nobody else ran on November 3, 2026.
-resultDecidedLong: Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh: decided by 1,048,576 votes on November 3, 2026.
-resultRetention: Treasurer, Fixture County: voters kept the holder in office on November 3, 2026, with 61% yes.
+resultWon: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026. Source: records.example.test, Jan 15.
+resultChanged: Fixture Holder won Treasurer, Fixture County, by 1 vote on November 3, 2026. These results are not final yet. Corrected since this was shared. Source: records.example.test, Jan 15.
+resultUnopposed: Treasurer, Fixture County: nobody else ran on November 3, 2026. Source: records.example.test, Jan 15.
+resultDecidedLong: Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh: decided by 1,048,576 votes on November 3, 2026. Source: records.example.test, Jan 15.
+resultRetention: Treasurer, Fixture County: voters kept the holder in office on November 3, 2026, with 61% yes. Source: records.example.test, Jan 15.
 resultThin: Treasurer, Fixture County: the results of the election on November 3, 2026 are in. These results are not final yet.
 resultGone: No longer in the public record we hold.
-officeSoon: Filing for Treasurer, Fixture County, ZZ, closes January 20, 2027. Confirm with your election office.
-officePay: Treasurer, Fixture County, ZZ. See what it does and how to run for it.
-resultDistrict: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
-resultSeat: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
+officeSoon: Filing for Treasurer, Fixture County, ZZ, closes January 20, 2027. Confirm with your election office. Filing: elections.example.test, Jan 15.
+officePay: Treasurer, Fixture County, ZZ. See what it does and how to run for it. Pay: elections.example.test, Jan 15. Votes: estimate from population.
+resultDistrict: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026. Source: records.example.test, Jan 15.
+resultSeat: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026. Source: records.example.test, Jan 15.

@@ -108,8 +108,17 @@ export type SharedStatementModel = Common & {
     share: number | null;
     lines: readonly SharedLine[];
   };
-  /** In a grid cell: how the person stands to the office where they are not in it, and the day of the vote or the last one of the reports. */
-  tile: { standing: string | null; line: string | null };
+  tile: {
+    /**
+     * In a grid cell: the office a sum was raised for where it is another than the person's, else
+     * how the person stands to the office where they are not in it.
+     */
+    standing: string | null;
+    /** The day of the vote, or the last one of the reports. */
+    line: string | null;
+    /** That line in a small square, which has no room for the day of a vote. */
+    squareLine: string | null;
+  };
 };
 
 export type SharedPersonModel = Common & {
@@ -119,6 +128,8 @@ export type SharedPersonModel = Common & {
   lines: readonly SharedLine[];
   /** The one line under the name in a grid cell. */
   tileLine: string | null;
+  /** That line in a small square, where no cut may take away that a term ended. */
+  squareLine: string | null;
   illustrationId: string | null;
 };
 
@@ -570,6 +581,7 @@ function personModel(
       : party === null
         ? standing
         : t('cards:sharedCard.withParty', { line: standing, party });
+  const tileLine = relationText(person, t, ctx) ?? t('cards:sharedCard.record');
   return {
     kind: 'person',
     kicker: personKicker(person.standing, t),
@@ -581,7 +593,8 @@ function personModel(
       ...(last === null ? [] : [quiet(last)]),
       ...(person.office === null ? [quiet(t('cards:sharedCard.record'))] : []),
     ],
-    tileLine: relationText(person, t, ctx) ?? t('cards:sharedCard.record'),
+    tileLine,
+    squareLine: person.standing === 'term_ended' ? shortStanding(person, t) : tileLine,
     illustrationId: drawingOf(person.office),
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
@@ -646,7 +659,7 @@ function voteModel(
       share: null,
       lines: ledByStrong(lines),
     },
-    tile: { standing: shortStanding(person, t), line: day },
+    tile: { standing: shortStanding(person, t), line: day, squareLine: null },
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
 }
@@ -666,13 +679,26 @@ function measureLine(identifier: string, title: string, t: TFunction): string {
 type ShareMoney = NonNullable<Extract<SharedThing, { type: 'money' }>['details']>['money'];
 
 /** The office a sum was raised for; null where the person's own line says that office already. */
-function campaignText(person: SharePerson, money: ShareMoney, t: TFunction): string | null {
+function otherOffice(
+  person: SharePerson,
+  money: ShareMoney,
+  t: TFunction,
+): { office: string; place: string | null } | null {
   const { campaign } = money;
   if (campaign === null) return null;
   const office = foldForCanvas(campaign.office, 'medium');
   if (office === '') return null;
   if (person.office !== null && office === titleOf(person.office, t)) return null;
-  const place = campaign.place === null ? null : placeOf(campaign.place, campaign.state, t);
+  return {
+    office,
+    place: campaign.place === null ? null : placeOf(campaign.place, campaign.state, t),
+  };
+}
+
+function campaignText(person: SharePerson, money: ShareMoney, t: TFunction): string | null {
+  const other = otherOffice(person, money, t);
+  if (other === null) return null;
+  const { office, place } = other;
   return place === null
     ? t('cards:sharedCard.campaign', { office })
     : t('cards:sharedCard.campaignPlace', { office, place });
@@ -691,7 +717,9 @@ function moneyModel(
   if (shared.details === null) return null;
   const { person, money } = shared.details;
   const face = faceOf(person, options);
+  const other = otherOffice(person, money, t);
   const campaign = campaignText(person, money, t);
+  const through = { date: formatDate(money.through, ctx.locale, 'medium') };
   // Money for another office says so first, and the share of small gifts gives way to it.
   const small = campaign === null ? money.smallDonorShareBp : null;
   return {
@@ -719,10 +747,12 @@ function moneyModel(
       ]),
     },
     tile: {
-      standing: shortStanding(person, t),
-      line: t('cards:sharedCard.tileThrough', {
-        date: formatDate(money.through, ctx.locale, 'medium'),
-      }),
+      standing:
+        other === null
+          ? shortStanding(person, t)
+          : t('cards:sharedCard.campaign', { office: other.office }),
+      line: t('cards:sharedCard.tileThrough', through),
+      squareLine: t('cards:sharedCard.tileBy', through),
     },
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
   };
@@ -798,10 +828,37 @@ export function buildSharedCard(
   return model ?? quietModel(shared, t);
 }
 
-/** The card as sentences for a screen reader: what it says, then what the lines under it add. */
-export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContext): string {
+/**
+ * What a shared thing says, as a link's preview and a screen reader read it: the sentence of its
+ * statement, and the office a sum was raised for where it is another than the person's. Null while
+ * the thing is being checked or is gone.
+ */
+export function sharedSentence(shared: SharedThing, t: TFunction, locale: string): string | null {
   const { statement } = shared;
-  if (statement === null) {
+  if (statement === null) return null;
+  const sentence = shareSentence(statement, t, locale);
+  const other =
+    shared.type === 'money' && shared.details !== null
+      ? otherOffice(shared.details.person, shared.details.money, t)
+      : null;
+  if (other === null) return sentence;
+  const { office, place } = other;
+  const campaign =
+    place === null
+      ? t('cards:share.moneyCampaign', { office })
+      : t('cards:share.moneyCampaignPlace', { office, place });
+  return `${sentence} ${campaign}`;
+}
+
+const NO_PICTURES: SharedCardOptions = { photoHrefFor: () => null };
+
+/**
+ * The card as sentences for a screen reader: what it says, what the lines under it add, and where
+ * the fact was read.
+ */
+export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContext): string {
+  const sentence = sharedSentence(shared, t, ctx.locale);
+  if (sentence === null) {
     const { title, subject } = quietModel(shared, t);
     return subject === null ? title : `${title} ${subject.name}.`;
   }
@@ -819,11 +876,11 @@ export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContex
     if (vote.yesMeant === 'stopped_measure') more.push(t('cards:sharedCard.yesStopped'));
     say(vote.body);
   }
-  if (shared.type === 'money' && shared.details !== null) {
-    say(campaignText(shared.details.person, shared.details.money, t));
-  }
   if (shared.state === 'changed') more.push(t('cards:sharedCard.changed'));
-  return [shareSentence(statement, t, ctx.locale), ...more].join(' ');
+  // The caution of a filing deadline is in the sentence already.
+  const { sources } = buildSharedCard(shared, t, ctx, NO_PICTURES);
+  more.push(...sources.filter((source) => !sentence.includes(source)));
+  return [sentence, ...more].join(' ');
 }
 
 // ------------------------------------------------------------------------------------- the row
@@ -857,7 +914,12 @@ function rowTitle(shared: SharedThing, statement: ShareStatement, t: TFunction, 
     vote === undefined || vote.yesMeant !== null || statement.template !== 'share.vote'
       ? null
       : shortMeasureName(vote.measure);
-  return shareTitle(statement, t, locale, name).replace(/\.$/u, '');
+  return unended(shareTitle(statement, t, locale, name));
+}
+
+/** The words of a row without the period at their end: a screen reader is given one after each. */
+function unended(text: string): string {
+  return text.replace(/\.$/u, '');
 }
 
 /** The row a shared thing has in a message and wherever a whole card is too much. */
@@ -869,18 +931,24 @@ export function buildSharedRow(
   const { statement, details } = shared;
   if (statement === null || details === null) {
     const { title, subject } = quietModel(shared, t);
-    return { title, lines: known(subject?.name ?? null), picture: null };
+    return { title: unended(title), lines: known(subject?.name ?? null), picture: null };
   }
   const title = rowTitle(shared, statement, t, ctx.locale);
   if ('person' in details) {
     const { person } = details;
-    const relation = relationText(person, t, ctx);
+    const relation =
+      ('money' in details ? campaignText(person, details.money, t) : null) ??
+      relationText(person, t, ctx);
+    const day =
+      'vote' in details
+        ? t('cards:sharedCard.day', { date: formatDate(details.vote.date, ctx.locale, 'medium') })
+        : null;
     const second =
       statement.template === 'share.money'
         ? moneyPeriodText(statement.values, t, ctx.locale)
         : statement.template === 'share.vote_motion'
-          ? statement.values.identifier
-          : null;
+          ? joined(t, statement.values.identifier, day)
+          : day;
     return {
       title,
       lines:

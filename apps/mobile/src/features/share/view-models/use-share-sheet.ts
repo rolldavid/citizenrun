@@ -1,4 +1,4 @@
-import { shareSentence } from '@citizenrun/cards/shared';
+import { sharedSentence } from '@citizenrun/cards/shared';
 import { assertNever, BRAND, newId } from '@citizenrun/shared';
 import type { CreateShareResponse, ErrorCode, SharedItem, SharedThing } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,7 +20,7 @@ import type { PreparedShare, ShareOutcome } from '@/platform/share';
 
 import { createShare, readSharePreview } from '../data/share-requests';
 import type { Answer } from '../data/share-requests';
-import { closeShare, keepWords, keptWords, waitForAccount } from './share-store';
+import { closeShare, keepWords, keptWords, waitForAccount, waitForAnswer } from './share-store';
 import type { ShareOpening } from './share-store';
 
 import { initialShareSheetState, shareSheetReducer } from './share-sheet.state';
@@ -119,8 +119,8 @@ export function useShareSheet(
   // A thing that is not found has no page either.
   const path = state.refusal === 'not_found' ? null : (state.shared?.href ?? target.path ?? null);
   const link = path === null ? null : prepared;
-  const statement = state.shared?.statement ?? null;
-  const title = statement === null ? BRAND.displayName : shareSentence(statement, t, locale);
+  const title =
+    (state.shared === null ? null : sharedSentence(state.shared, t, locale)) ?? BRAND.displayName;
   useEffect(() => {
     if (!open || !isPagePath(path)) return undefined;
     let current = true;
@@ -192,7 +192,10 @@ export function useShareSheet(
         dispatch({ type: 'refused' });
         setRound((count) => count + 1);
       } else {
-        dispatch({ type: 'failed', problem: problemOf(failure) });
+        const problem = problemOf(failure);
+        // Nobody knows yet whether it was shared: a reload keeps the words too.
+        if (problem === 'offline' || problem === 'unknown') waitForAnswer(target);
+        dispatch({ type: 'failed', problem });
       }
     });
   };
@@ -294,8 +297,8 @@ export function useShareSheet(
           }
         : null,
     onAccount: () => {
-      waitForAccount(target);
       closeShare();
+      waitForAccount(target);
       navigateTo(signInHref(currentPath()));
     },
     onAccountBack: () => {

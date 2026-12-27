@@ -126,7 +126,7 @@ function resultSentence(
         return assertNever(statement);
     }
   })();
-  return values.certified ? sentence : `${sentence} ${t('cards:results.unofficial')}`;
+  return values.certified ? sentence : [sentence, t('cards:results.unofficial')].join(' ');
 }
 
 type Filing = Extract<ShareStatement, { template: 'share.office_filing' }>['values'];
@@ -154,7 +154,7 @@ export function shareSentence(statement: ShareStatement, t: TFunction, locale: s
         const sentence = isAboutDeadline(statement.values)
           ? t('cards:share.officeFilingAbout', closes)
           : t('cards:share.officeFiling', closes);
-        return `${sentence} ${t('common:confirmBeforeFiling')}`;
+        return [sentence, t('common:confirmBeforeFiling')].join(' ');
       }
       if (statement.template === 'share.office_ended') {
         return t('cards:share.officeEnded', { ...said, date: day(statement.values.endedOn) });

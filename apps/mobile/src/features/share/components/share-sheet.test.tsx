@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
+import { FIXTURE_NOW } from '@/ui/present/office-summary.fixtures';
 
-import { SHARE_FIXTURE_NOW, shareSheetFixtures } from '../view-models/share-sheet.fixtures';
+import * as shareSheetFixtures from '../view-models/share-sheet.fixtures';
 import type { ShareSheetViewModel } from '../view-models/share-sheet.types';
 
 import { ShareSheet } from './share-sheet';
@@ -33,7 +34,7 @@ afterEach(() => {
 function draw(vm: ShareSheetViewModel, [width, height]: readonly [number, number] = PHONE): void {
   setViewport(width, height);
   renderWithProviders(
-    <NowOverrideContext.Provider value={SHARE_FIXTURE_NOW}>
+    <NowOverrideContext.Provider value={FIXTURE_NOW}>
       <ToastHost>
         <ShareSheet vm={vm} />
       </ToastHost>
@@ -56,14 +57,14 @@ describe('ShareSheet', () => {
   });
 
   it('says the card in one sentence to a screen reader', () => {
-    draw(shareSheetFixtures.vote);
+    draw(shareSheetFixtures.shareVote);
     expect(screen.getByTestId(SHARE_TEST_IDS.card).getAttribute('aria-label')).toContain(
       'Fixture Holder voted yes on SB 12',
     );
   });
 
   it.each([PHONE, DESKTOP])('at %i by %i the line of words is not pressed as it opens', (...at) => {
-    draw(shareSheetFixtures.office, at);
+    draw(shareSheetFixtures.shareOffice, at);
     expect(screen.getByTestId(SHARE_TEST_IDS.sheet).contains(document.activeElement)).toBe(true);
     expect(document.activeElement).not.toBe(screen.getByTestId(SHARE_TEST_IDS.note));
   });
@@ -74,7 +75,7 @@ describe('ShareSheet', () => {
       calls.push(name);
     };
     draw({
-      ...shareSheetFixtures.office,
+      ...shareSheetFixtures.shareOffice,
       onShare: note('share'),
       onMessage: note('message'),
       onCopy: note('copy'),
@@ -92,17 +93,17 @@ describe('ShareSheet', () => {
   });
 
   it('leads to an earlier share in place of the main button, with the words in the line', () => {
-    draw(shareSheetFixtures.earlier);
+    draw(shareSheetFixtures.shareEarlier);
     expect(has(SHARE_TEST_IDS.main)).toBe(false);
     expect(has(SHARE_TEST_IDS.earlier)).toBe(true);
     expect(screen.getByText('You shared this on Tuesday.')).toBeTruthy();
     expect(screen.getByTestId<HTMLInputElement>(SHARE_TEST_IDS.note).value).toBe(
-      shareSheetFixtures.earlier.note,
+      shareSheetFixtures.shareEarlier.note,
     );
   });
 
   it('says that the words written now are not in the share that stands', () => {
-    draw(shareSheetFixtures.otherWords);
+    draw(shareSheetFixtures.shareOtherWords);
     expect(screen.getByText('“She answers every letter.”')).toBeTruthy();
     expect(screen.getByText('What you wrote now is not in it. It stays here.')).toBeTruthy();
   });
@@ -114,7 +115,7 @@ describe('ShareSheet', () => {
       [740, 360],
     ] as const) {
       setViewport(at[0], at[1]);
-      const { unmount } = renderWithProviders(<ShareSheet vm={shareSheetFixtures.vote} />);
+      const { unmount } = renderWithProviders(<ShareSheet vm={shareSheetFixtures.shareVote} />);
       const drawn = screen.getByTestId(SHARE_TEST_IDS.card).querySelector('svg');
       const least = Math.min(at[0] - 2 * 16, typeRoles.caption.size / SHARED_LEAST_WORDS);
       expect(Number(drawn?.getAttribute('width')), at.join('x')).toBeGreaterThanOrEqual(least);
@@ -123,32 +124,33 @@ describe('ShareSheet', () => {
   });
 
   it('offers the main button where a new share replaces an old one, and says so first', () => {
-    draw(shareSheetFixtures.replaces);
+    draw(shareSheetFixtures.shareReplaces);
     expect(has(SHARE_TEST_IDS.main)).toBe(true);
     expect(screen.getByText(/takes that share away, with its likes and comments\./u)).toBeTruthy();
     expect(screen.getByText('“The deadline is close.”')).toBeTruthy();
     expect(screen.getByTestId(SHARE_TEST_IDS.main).textContent).toBe('Share again');
   });
 
-  it.each(['underReview', 'notShareable', 'paused'] as const)(
-    '%s: no main button, no line, and the link',
-    (name) => {
-      draw(shareSheetFixtures[name]);
-      expect(has(SHARE_TEST_IDS.main)).toBe(false);
-      expect(has(SHARE_TEST_IDS.note)).toBe(false);
-      expect(has(SHARE_TEST_IDS.copy)).toBe(true);
-      expect(has(SHARE_TEST_IDS.notice)).toBe(true);
-    },
-  );
+  it.each([
+    ['what is checked', shareSheetFixtures.shareUnderReview],
+    ['what cannot be shared', shareSheetFixtures.shareNotShareable],
+    ['a pause', shareSheetFixtures.sharePaused],
+  ] as const)('%s: no main button, no line, and the link', (_name, vm) => {
+    draw(vm);
+    expect(has(SHARE_TEST_IDS.main)).toBe(false);
+    expect(has(SHARE_TEST_IDS.note)).toBe(false);
+    expect(has(SHARE_TEST_IDS.copy)).toBe(true);
+    expect(has(SHARE_TEST_IDS.notice)).toBe(true);
+  });
 
   it('offers no second try where the answer says that there is no card', () => {
-    draw(shareSheetFixtures.notShareable);
+    draw(shareSheetFixtures.shareNotShareable);
     expect(has(SHARE_TEST_IDS.retry)).toBe(false);
     expect(has(SHARE_TEST_IDS.card)).toBe(false);
   });
 
   it('asks a visitor for an account in the same window, with the card still there', () => {
-    draw(shareSheetFixtures.account);
+    draw(shareSheetFixtures.shareAccount);
     expect(has(SHARE_TEST_IDS.card)).toBe(true);
     expect(has(SHARE_TEST_IDS.account)).toBe(true);
     expect(has(SHARE_TEST_IDS.accountBack)).toBe(true);
@@ -156,12 +158,44 @@ describe('ShareSheet', () => {
   });
 
   it('has a close control of its own on a wide screen, and the grabber on a phone', () => {
-    draw(shareSheetFixtures.office, DESKTOP);
+    draw(shareSheetFixtures.shareOffice, DESKTOP);
     expect(has(SHARE_TEST_IDS.close)).toBe(true);
   });
 
+  it('keeps the field and its focus while the keyboard makes the window lower', () => {
+    draw(shareSheetFixtures.shareEarlier, [360, 740]);
+    const field = screen.getByTestId(SHARE_TEST_IDS.note);
+    act(() => {
+      field.focus();
+    });
+    for (const height of [394, 293, 419]) {
+      setViewport(360, height);
+      expect(screen.getByTestId(SHARE_TEST_IDS.note)).toBe(field);
+      expect(document.activeElement).toBe(field);
+      fireEvent.change(field, { target: { value: `Written at ${String(height)}.` } });
+      // The button stays; the round ways wait until the keyboard has gone.
+      expect(has(SHARE_TEST_IDS.earlier)).toBe(true);
+      expect(has(SHARE_TEST_IDS.copy)).toBe(false);
+    }
+    setViewport(360, 740);
+    expect(screen.getByTestId(SHARE_TEST_IDS.note)).toBe(field);
+    expect(document.activeElement).toBe(field);
+    expect(has(SHARE_TEST_IDS.copy)).toBe(true);
+  });
+
+  it('keeps the field of a window that opened low when it grows', () => {
+    draw(shareSheetFixtures.shareWithWords, [740, 360]);
+    const field = screen.getByTestId(SHARE_TEST_IDS.note);
+    act(() => {
+      field.focus();
+    });
+    setViewport(740, 700);
+    expect(screen.getByTestId(SHARE_TEST_IDS.note)).toBe(field);
+    expect(document.activeElement).toBe(field);
+  });
+
   it('keeps every control in reach on a phone on its side', () => {
-    draw(shareSheetFixtures.withWords, [740, 360]);
+    draw(shareSheetFixtures.shareWithWords, [740, 360]);
     expect(has(SHARE_TEST_IDS.main)).toBe(true);
     expect(has(SHARE_TEST_IDS.copy)).toBe(true);
   });

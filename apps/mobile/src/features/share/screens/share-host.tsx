@@ -1,3 +1,4 @@
+import { loadShareCatalogs } from '@citizenrun/shared';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +9,12 @@ import { showToast } from '@/ui/components/toast';
 import { closeShare, openShare, shareWindow, useShareWindow } from '../view-models/share-store';
 import { useWaitingShare } from '../view-models/use-waiting-share';
 
-// Loaded on the first press, so the window and the drawings of its cards stay off every route's
-// first load.
-const windowCode = onDemand(() => import('./share-window'));
+// Loaded on the first press, so the window, its words and the drawings of its cards stay off every
+// route's first load. It is drawn once all of them are here, so it never shows a key for a word.
+const windowCode = onDemand(async () => {
+  const [parts] = await Promise.all([import('./share-window'), loadShareCatalogs()]);
+  return parts;
+});
 
 /**
  * The place of the one share window, over whatever page `openShare` was called from. Where its code

@@ -94,7 +94,7 @@ describe('the squares of a grid of posts', () => {
       expect(tile.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1080 1080');
     });
     expect(tile.title).toContain('$48,200');
-    expect(tile.textContent).toContain('Through Sep 30, 2026');
+    expect(tile.textContent).toContain('By Sep 30, 2026');
   });
 });
 
@@ -148,7 +148,7 @@ describe('the words of a share in a message', () => {
   it('what is checked shows whose it is, with initials and none of the fact', async () => {
     renderWithProviders(<Row shared={sharedHeld} />);
     const row = await screen.findByTestId('row');
-    expect(row.title).toBe('We are checking this vote record.');
+    expect(row.title).toBe('We are checking this vote record');
     expect(row.textContent).toBe('FHFixture Holder');
   });
 

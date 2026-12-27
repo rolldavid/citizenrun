@@ -41,7 +41,8 @@ export type ProblemKind =
   | 'caution'
   | 'wording'
   | 'missing-locale-key'
-  | 'server-key';
+  | 'server-key'
+  | 'on-demand-key';
 
 export type Problem = { kind: ProblemKind; detail: string };
 
@@ -51,6 +52,19 @@ const I18N_DIR = 'packages/shared/src/i18n';
 const CATALOG_DIR = `${I18N_DIR}/en`;
 /** The folder of a locale's words that only the server writes; the app's entry leaves them out. */
 const SERVER_FOLDER = 'server';
+/** The folder of a locale's words that the app loads with the code that draws them. */
+const ON_DEMAND_FOLDER = 'on-demand';
+/** The code that loads with those words: any other of the app would draw the key itself. */
+const ON_DEMAND_READERS = [
+  'apps/mobile/src/features/share/components/share-sheet.tsx',
+  'apps/mobile/src/features/share/components/share-words.ts',
+  'apps/mobile/src/features/share/components/shared-look.tsx',
+  'apps/mobile/src/features/share/screens/share-window.tsx',
+  'apps/mobile/src/features/dev/',
+  'packages/cards/src/model/shared-card.ts',
+  'packages/cards/src/model/shared-words.ts',
+  CATALOG_DIR,
+] as const;
 /** The code the app is built from: none of it reads a word only the server holds. */
 const APP_ROOTS = ['apps/mobile/', 'packages/cards/', 'packages/shared/'] as const;
 const TEST_FILE = /\.test\.tsx?$/;
@@ -221,48 +235,69 @@ async function loadFolder(dir: string): Promise<Catalogs> {
   return catalogs;
 }
 
-/** The words of a locale that only the server writes, by namespace. */
-export async function loadServerCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
-  const dir = join(root, I18N_DIR, locale, SERVER_FOLDER);
+/** The words of a locale that stand apart in a folder, by namespace. */
+async function loadApart(root: string, folder: string, locale: Locale = 'en'): Promise<Catalogs> {
+  const dir = join(root, I18N_DIR, locale, folder);
   return existsSync(dir) ? await loadFolder(dir) : new Map();
 }
 
-/** Every catalog of a locale, each with the words only the server writes. */
+/** Catalogs with the words of others joined, namespace by namespace. */
+function joined(catalogs: Catalogs, others: Catalogs): Catalogs {
+  const all: Catalogs = new Map(catalogs);
+  for (const [namespace, words] of others) {
+    all.set(namespace, new Map([...(all.get(namespace) ?? []), ...words]));
+  }
+  return all;
+}
+
+/** Every catalog of a locale, each with the words that stand apart from it. */
 export async function loadCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
-  const catalogs = await loadFolder(join(root, I18N_DIR, locale));
-  for (const [namespace, words] of await loadServerCatalogs(root, locale)) {
-    catalogs.set(namespace, new Map([...(catalogs.get(namespace) ?? []), ...words]));
+  let catalogs = await loadFolder(join(root, I18N_DIR, locale));
+  for (const folder of [ON_DEMAND_FOLDER, SERVER_FOLDER]) {
+    catalogs = joined(catalogs, await loadApart(root, folder, locale));
   }
   return catalogs;
 }
 
+/** Words that stand apart from the catalog the app starts with, and what is said of a wrong use. */
+type Apart = {
+  kind: 'server-key' | 'on-demand-key';
+  words: Catalogs;
+  /** The end of "<file> reads <key>, ". */
+  why: string;
+  /** What the words' own catalog is called. */
+  name: string;
+  /** The app's code that may read them, by the start of its path. */
+  readers: readonly string[];
+};
+
 /**
- * The words only the server holds that the app's code reads, where the app would draw the key
- * itself, and the keys both hold. A key counts as read by a `t` call and by any text that writes it
- * with its namespace. The tests run over the full catalogs. Pure.
+ * The words that stand apart which the app's code reads where it does not hold them, and would draw
+ * the key itself, and the keys two catalogs hold. A key counts as read by a `t` call and by any text
+ * that writes it with its namespace. The tests run over the full catalogs. Pure.
  */
-export function serverWordProblems(
+export function wordsApartProblems(
   app: Catalogs,
-  server: Catalogs,
+  { kind, words, why, name, readers }: Apart,
   files: readonly SourceText[],
   dynamicKeys: readonly string[],
 ): Problem[] {
   const problems: Problem[] = [];
   const reads = (file: string, id: string): void => {
-    problems.push({
-      kind: 'server-key',
-      detail: `${file} reads ${id}, which only the server holds`,
-    });
+    problems.push({ kind, detail: `${file} reads ${id}, ${why}` });
   };
-  const isServerKey = (id: string): boolean => {
+  const isApart = (id: string): boolean => {
     const { namespace, key } = splitKey(id);
     const held = namespace ?? DEFAULT_NAMESPACE;
     return [key, `${key}_one`, `${key}_other`].some(
-      (form) => server.get(held)?.has(form) === true && app.get(held)?.has(form) !== true,
+      (form) => words.get(held)?.has(form) === true && app.get(held)?.has(form) !== true,
     );
   };
   const appFiles = files.filter(
-    ({ path }) => APP_ROOTS.some((folder) => path.startsWith(folder)) && !TEST_FILE.test(path),
+    ({ path }) =>
+      APP_ROOTS.some((folder) => path.startsWith(folder)) &&
+      !TEST_FILE.test(path) &&
+      !readers.some((reader) => path.startsWith(reader)),
   );
   for (const file of appFiles) {
     const written = [...file.text.matchAll(/\b[a-z][a-zA-Z]*:[a-z][\w.]*/g)].map(([id]) => id);
@@ -270,20 +305,20 @@ export function serverWordProblems(
       ({ namespace, key }) => `${namespace ?? DEFAULT_NAMESPACE}:${key}`,
     );
     for (const id of new Set([...written, ...called])) {
-      if (isServerKey(id)) {
+      if (isApart(id)) {
         reads(file.path, id);
       }
     }
   }
-  for (const id of dynamicKeys.filter(isServerKey)) {
+  for (const id of dynamicKeys.filter(isApart)) {
     reads(DYNAMIC_KEYS_FILE, id);
   }
-  for (const [namespace, words] of server) {
-    for (const key of words.keys()) {
+  for (const [namespace, catalog] of words) {
+    for (const key of catalog.keys()) {
       if (app.get(namespace)?.has(key) === true) {
         problems.push({
-          kind: 'server-key',
-          detail: `${namespace}:${key} is in the app catalog and in the server one`,
+          kind,
+          detail: `${namespace}:${key} is in the app catalog and in the ${name} one`,
         });
       }
     }
@@ -752,12 +787,33 @@ export async function findProblems(root: string): Promise<Problem[]> {
     BRAND_FORBIDDEN,
     { features: folders(join(root, FEATURES_DIR)), dynamicKeys },
   );
+  // A key's own text in the dynamic list is reported with the list, once.
+  const code = files.filter(({ path }) => path !== DYNAMIC_KEYS_FILE);
+  const first = await loadFolder(join(root, CATALOG_DIR));
+  const onDemand = await loadApart(root, ON_DEMAND_FOLDER);
   problems.push(
-    ...serverWordProblems(
-      await loadFolder(join(root, CATALOG_DIR)),
-      await loadServerCatalogs(root),
-      // A key's own text in the dynamic list is reported with the list, once.
-      files.filter(({ path }) => path !== DYNAMIC_KEYS_FILE),
+    ...wordsApartProblems(
+      joined(first, onDemand),
+      {
+        kind: 'server-key',
+        words: await loadApart(root, SERVER_FOLDER),
+        why: 'which only the server holds',
+        name: 'server',
+        readers: [],
+      },
+      code,
+      dynamicKeys,
+    ),
+    ...wordsApartProblems(
+      first,
+      {
+        kind: 'on-demand-key',
+        words: onDemand,
+        why: 'which has not loaded there',
+        name: 'on-demand',
+        readers: ON_DEMAND_READERS,
+      },
+      code,
       dynamicKeys,
     ),
   );

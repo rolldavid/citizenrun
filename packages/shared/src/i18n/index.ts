@@ -29,7 +29,8 @@ import { common as serverCommon } from './en/server/common.ts';
 import { notifications as serverNotifications } from './en/server/notifications.ts';
 import { office as serverOffice } from './en/server/office.ts';
 import { profile as serverProfile } from './en/server/profile.ts';
-import { withServerWords } from './server-words.ts';
+import * as onDemand from './share-catalogs.ts';
+import { joinWords } from './join-words.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
 
@@ -38,21 +39,21 @@ export { pluralCategory } from './format/plural-category.ts';
 
 export const RESOURCES = {
   en: {
-    common: withServerWords(common, serverCommon),
+    common: joinWords(common, serverCommon),
     errors,
     native,
-    notifications: withServerWords(notifications, serverNotifications),
+    notifications: joinWords(notifications, serverNotifications),
     system,
     auth,
     onboarding,
     settings,
-    profile: withServerWords(profile, serverProfile),
-    office: withServerWords(office, serverOffice),
+    profile: joinWords(profile, serverProfile),
+    office: joinWords(office, serverOffice),
     desks,
     feed,
     explore,
-    cards,
-    share,
+    cards: joinWords(cards, onDemand.cards),
+    share: joinWords(share, onDemand.share),
     calendar,
     run,
     forms,
@@ -128,4 +129,9 @@ export function loadRecordCatalogs(): Promise<void> {
 /** True: every catalog is here from the start. */
 export function recordCatalogsLoaded(): boolean {
   return true;
+}
+
+/** The words of shared things are here from the start too; the app's entry loads them. */
+export function loadShareCatalogs(): Promise<void> {
+  return Promise.resolve();
 }

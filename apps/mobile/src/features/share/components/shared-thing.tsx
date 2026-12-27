@@ -1,3 +1,4 @@
+import { loadShareCatalogs } from '@citizenrun/shared';
 import type { PostView, SharedThing, TFunction } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
@@ -21,8 +22,11 @@ import type { SharedRow } from './shared-look';
 import { useShareT } from './use-share-t';
 
 // A shared thing where people read it: in a feed, on the page of its post, in a grid and in a
-// message. Its drawings load when the first one is drawn.
-const look = onDemand(() => import('./shared-look'));
+// message. Its drawings and their words load together when the first one is drawn.
+const look = onDemand(async () => {
+  const [parts] = await Promise.all([import('./shared-look'), loadShareCatalogs()]);
+  return parts;
+});
 
 // The box of a post, where the drawing did not arrive.
 const FAILED: ViewStyle = {
@@ -58,7 +62,7 @@ export function SharedThingBox({
   return (
     <View style={[FAILED, { backgroundColor: theme.color.well }]} testID={testID}>
       <Text role="body" tone="secondary">
-        {t('share:sheet.cardFailed')}
+        {t('share:cardFailed')}
       </Text>
       <Button
         variant="quiet"

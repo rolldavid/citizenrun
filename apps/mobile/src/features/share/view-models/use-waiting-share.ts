@@ -8,8 +8,9 @@ import { useSessionPresence } from '@/lib/session-state';
 import { followWaiting, openShare, resetShareStore, shareWindow, takeWaiting } from './share-store';
 
 /**
- * Opens a visitor's share again, with their words, once they have an account and stand on a page of
- * the app. One who leaves sign-in without an account gives it up, and signing out forgets it all.
+ * Opens a waiting share again, with its words, once a person with an account stands on a page of the
+ * app: a visitor's after they signed in, and one that got no answer after the page was loaded anew.
+ * One who leaves sign-in without an account gives it up, and signing out forgets it all.
  */
 export function useWaitingShare(): void {
   const path = usePathname();
@@ -30,7 +31,8 @@ export function useWaitingShare(): void {
         else followWaiting(inSignIn);
         return;
       case 'present': {
-        if (!landed) return;
+        // The share in the open window is not taken from under it.
+        if (!landed || shareWindow().open) return;
         const waiting = takeWaiting();
         if (waiting !== null) openShare(waiting);
         return;

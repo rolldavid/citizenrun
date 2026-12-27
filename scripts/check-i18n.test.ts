@@ -514,6 +514,37 @@ describe('the namespace folders', () => {
   });
 
   it(
+    'the words that load on demand join their catalog, and only the code that loads with them reads them',
+    { timeout: 30_000 },
+    async () => {
+      const problemsOf = async (path: string): Promise<Problem[]> => {
+        const root = rootWith({
+          'packages/shared/src/i18n/en/share.ts': "export const share = { button: 'Share' };\n",
+          'packages/shared/src/i18n/en/on-demand/share.ts':
+            "export const share = { done: 'Shared' };\n",
+          'apps/mobile/src/features/share/components/button.tsx': "t('share:button');\n",
+          'apps/mobile/src/features/share/screens/share-window.tsx': "t('share:done');\n",
+          [path]: "t('share:done');\n",
+        });
+        try {
+          return await findProblems(root);
+        } finally {
+          rmSync(root, { recursive: true, force: true });
+        }
+      };
+      expect(await problemsOf('apps/mobile/src/a.test.ts')).toEqual([]);
+      expect(await problemsOf('apps/api/src/a.ts')).toEqual([]);
+      const early = 'apps/mobile/src/features/feed/row.tsx';
+      expect(await problemsOf(early)).toEqual([
+        {
+          kind: 'on-demand-key',
+          detail: `${early} reads share:done, which has not loaded there`,
+        },
+      ]);
+    },
+  );
+
+  it(
     'the server words join their catalog, and the app may not read them',
     { timeout: 30_000 },
     async () => {

@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
-import { fitWrapped } from '../layout-text.ts';
+import { fitWrapped, measureText } from '../layout-text.ts';
 import type {
   SharedCardModel,
   SharedPersonModel,
@@ -27,7 +27,8 @@ import type { TextLine } from './shared-parts.tsx';
 import { Sign } from './shared-statement.tsx';
 
 // CARD-shared in a grid cell: the same 4:5 box and the same ground as the card, with its one large
-// thing, its picture and at most one line more, and nothing smaller than a cell can show.
+// thing, its picture and at most one line more, and nothing smaller than a cell can show. A square is
+// the smallest of all: what has no room in it at a size that can be read is left out.
 
 const EDGE = 84;
 const WIDTH = CANVAS.width - 2 * EDGE;
@@ -45,12 +46,16 @@ const BYLINE = { size: 240, gap: 44, under: 34, sign: 240 } as const;
 /** The least room over and under a statement's sentence. */
 const SAY_CLEAR = 64;
 /** A person's own round picture. */
-const PORTRAIT = { size: 520, square: 400, under: 84 } as const;
+const PORTRAIT = { size: 520, under: 84 } as const;
+/** The same in a square, smaller, so the line that says how the person stands has its room. */
+const SQUARE_PORTRAIT = { size: 254, under: 60, keeps: 250 } as const;
 /**
- * A statement in a square, which a phone draws three of beside each other: the picture and the sign
- * at the two upper corners, the room round the sentence, and the words at the foot.
+ * A square, which a phone draws three of beside each other. A statement has the picture and the sign
+ * at its two upper corners, the name under them, the room round the sentence, and what makes it true
+ * at the foot. The initials in a picture are as large as the least words. `keeps` is what a poster
+ * leaves free under its title.
  */
-const SQUARE = { picture: 260, clear: 48, under: 44 } as const;
+const SQUARE = { picture: 254, name: 36, clear: 72, under: 40, keeps: 540 } as const;
 
 type Placed = {
   size: number;
@@ -65,11 +70,14 @@ function layoutTitle(
   face: 'title' | 'bold',
   capTop: number,
   room: number = CANVAS.height,
+  least = 0,
 ): Placed {
-  const steps = CANVAS.type.shared.thumbTitle.map(([size, most]): readonly [number, number] => {
-    const more = Math.floor((room - CAP_HEIGHT * size) / Math.round(size * TITLE.leading));
-    return [size, Math.max(1, Math.min(most, more + 1))];
-  });
+  const steps = CANVAS.type.shared.thumbTitle
+    .filter(([size]) => size >= least)
+    .map(([size, most]): readonly [number, number] => {
+      const more = Math.floor((room - CAP_HEIGHT * size) / Math.round(size * TITLE.leading));
+      return [size, Math.max(1, Math.min(most, more + 1))];
+    });
   const { size, lines } = fitWrapped(text, face, steps, WIDTH);
   const first = capTop + CAP_HEIGHT * size;
   const step = Math.round(size * TITLE.leading);
@@ -85,10 +93,11 @@ function lineUnder(
   text: string,
   from: number,
   maxLines: number,
+  size: number,
 ): { lines: TextLine[]; foot: number } {
   return stackText(
     text,
-    { size: CANVAS.type.shared.thumbLine, face: 'medium', tone: 'strong', leading: LINE.leading },
+    { size, face: 'medium', tone: 'strong', leading: LINE.leading },
     from + LINE.gap,
     WIDTH,
     maxLines,
@@ -119,6 +128,11 @@ function Title(props: { title: Placed; fill: string }): JSX.Element {
 /** `height` is the cell's in canvas units: 4:5, or as tall as it is wide. */
 type ThumbProps<M> = { model: M; colors: CanvasColors; id: string; height: number };
 
+/** The least a cell sets its words at: a square is drawn much smaller than a 4:5 cell. */
+function leastOf(height: number): number {
+  return height < CANVAS.height ? CANVAS.type.shared.squareLeast : CANVAS.type.shared.thumbLine;
+}
+
 function movedBy<L extends { baseline: number }>(lines: readonly L[], shift: number): L[] {
   return lines.map((each) => ({ ...each, baseline: round1(each.baseline + shift) }));
 }
@@ -126,8 +140,17 @@ function movedBy<L extends { baseline: number }>(lines: readonly L[], shift: num
 function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
   const { model, colors, id, height } = props;
   const bottom = height - EDGE;
-  const title = layoutTitle(model.title, 'bold', TITLE.capTop, height - POSTER_KEEPS);
-  const under = model.tileLine === null ? null : lineUnder(model.tileLine, title.foot, 1);
+  const least = leastOf(height);
+  const square = height < CANVAS.height;
+  const title = layoutTitle(
+    model.title,
+    'bold',
+    TITLE.capTop,
+    height - (square ? SQUARE.keeps : POSTER_KEEPS),
+    least,
+  );
+  const under =
+    model.tileLine === null ? null : lineUnder(model.tileLine, title.foot, square ? 2 : 1, least);
   const room = bottom - (under?.foot ?? title.foot) - PICTURE.over;
   const size = Math.floor(Math.min(PICTURE.size, room));
   const x = CANVAS.width - EDGE - size;
@@ -183,7 +206,7 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
           { ...words, face: 'regular', tone: 'quiet' },
           name.foot + BYLINE.under,
           beside,
-          1,
+          2,
         );
   const who = [...name.lines, ...(standing?.lines ?? [])];
   const whoAt = picture.y + (picture.size - (standing?.foot ?? name.foot)) / 2;
@@ -221,35 +244,69 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
   );
 }
 
-/** The person and what it is about side by side, the sentence, and what makes it true at the foot. */
-function StatementSquare(props: ThumbProps<SharedStatementModel>): JSX.Element {
-  const { model, colors, id, height } = props;
-  const { person, tile, matter, figure } = model;
-  const size = SQUARE.picture;
-  const words: TextLine[] = [];
-  let foot = 0;
-  // The day of a vote is left to the card; the last day of a sum's reports is not.
-  for (const text of [tile.standing, figure ? tile.line : null]) {
-    if (text === null) continue;
-    const block = stackText(
-      text,
+/** What ends a name and is no surname. */
+const NAME_END = /^(?:jr|sr|i{1,3}|iv|v)\.?$/iu;
+
+/** A name, then shorter forms of it: its first letter and the surname, and the surname alone. */
+function nameForms(name: string): string[] {
+  const words = name.split(' ');
+  const end = NAME_END.test(words.at(-1) ?? '') ? words.length - 2 : words.length - 1;
+  const surname = words[end];
+  const initial = Array.from(words[0] ?? '')[0];
+  return surname === undefined || initial === undefined || end < 1
+    ? [name]
+    : [name, `${initial}. ${surname}`, surname];
+}
+
+/** The longest form of a name that is whole on one line of a square; the shortest where none is. */
+function squareName(name: string): string {
+  const style = { face: 'medium', size: CANVAS.type.shared.squareLeast } as const;
+  const forms = nameForms(name);
+  return forms.find((form) => measureText(form, style) <= WIDTH) ?? forms.at(-1) ?? name;
+}
+
+/** A line of a square, over two at the most. An office too long for them loses its district. */
+function squareLine(text: string, capTop: number, maxLines: number): ReturnType<typeof stackText> {
+  const set = (words: string): ReturnType<typeof stackText> =>
+    stackText(
+      words,
       {
-        size: fitLines(text, 'medium', CANVAS.type.shared.squareLine, WIDTH, 1),
+        size: fitLines(words, 'medium', CANVAS.type.shared.squareLine, WIDTH, 1),
         face: 'medium',
         tone: 'strong',
         leading: LINE.leading,
       },
-      foot === 0 ? 0 : foot + SQUARE.under,
+      capTop,
       WIDTH,
-      1,
+      maxLines,
     );
+  const whole = set(text);
+  const comma = text.lastIndexOf(',');
+  return whole.cut && comma > 0 ? set(text.slice(0, comma)) : whole;
+}
+
+/**
+ * The person and what it is about side by side, whose it is, the sentence, and what makes it true at
+ * the foot: the campaign or the standing, and the last day of a sum's reports.
+ */
+function StatementSquare(props: ThumbProps<SharedStatementModel>): JSX.Element {
+  const { model, colors, id, height } = props;
+  const { person, tile, matter } = model;
+  const size = SQUARE.picture;
+  const least = CANVAS.type.shared.squareLeast;
+  const name = squareLine(squareName(person.name), EDGE + size + SQUARE.name, 1);
+  const words: TextLine[] = [];
+  let foot = 0;
+  for (const text of [tile.standing, tile.squareLine]) {
+    if (text === null) continue;
+    const block = squareLine(text, foot === 0 ? 0 : foot + SQUARE.under, 2);
     words.push(...block.lines);
     foot = block.foot;
   }
   const wordsAt = height - EDGE - foot;
-  const from = EDGE + size + SQUARE.clear;
+  const from = name.foot + SQUARE.clear;
   const room = (foot === 0 ? height - EDGE : wordsAt - SQUARE.clear) - from;
-  const said = layoutTitle(model.title, 'title', 0, room);
+  const said = layoutTitle(model.title, 'title', 0, room, least);
   return (
     <>
       <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.behindHead} />
@@ -269,6 +326,12 @@ function StatementSquare(props: ThumbProps<SharedStatementModel>): JSX.Element {
         ground={colors.surface}
         gradientId={`${id}a`}
       />
+      <TextLines
+        lines={name.lines}
+        x={EDGE}
+        ink={colors.textSecondary}
+        secondary={colors.textSecondary}
+      />
       <Title
         title={{ ...said, lines: movedBy(said.lines, from + (room - said.foot) / 2) }}
         fill={colors.text}
@@ -285,12 +348,21 @@ function StatementSquare(props: ThumbProps<SharedStatementModel>): JSX.Element {
 
 function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
   const { model, colors, id, height } = props;
-  const size = height < CANVAS.height ? PORTRAIT.square : PORTRAIT.size;
-  const title = layoutTitle(model.face.name, 'title', EDGE + size + PORTRAIT.under);
-  const step = LINE.leading * CANVAS.type.shared.thumbLine;
+  const square = height < CANVAS.height;
+  const { size, under: gap } = square ? SQUARE_PORTRAIT : PORTRAIT;
+  const least = leastOf(height);
+  const top = EDGE + size + gap;
+  const room = square ? height - EDGE - SQUARE_PORTRAIT.keeps - top : CANVAS.height;
+  const title = layoutTitle(model.face.name, 'title', top, room, least);
+  const step = LINE.leading * least;
+  const line = square ? model.squareLine : model.tileLine;
   const lines = Math.min(2, Math.floor((height - EDGE - title.foot - LINE.gap) / step));
   const under =
-    model.tileLine === null || lines < 1 ? null : lineUnder(model.tileLine, title.foot, lines);
+    line === null || lines < 1
+      ? null
+      : square
+        ? squareLine(line, title.foot + LINE.gap, lines)
+        : lineUnder(line, title.foot, lines, least);
   return (
     <>
       <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
@@ -315,11 +387,13 @@ function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
 }
 
 function QuietThumb(props: ThumbProps<SharedQuietModel>): JSX.Element {
-  const { model, colors, id } = props;
+  const { model, colors, id, height } = props;
+  const room = height - TITLE.capTop - EDGE;
+  const title = layoutTitle(model.title, 'title', TITLE.capTop, room, leastOf(height));
   return (
     <>
       <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
-      <Title title={layoutTitle(model.title, 'title', TITLE.capTop)} fill={colors.textSecondary} />
+      <Title title={title} fill={colors.textSecondary} />
     </>
   );
 }
