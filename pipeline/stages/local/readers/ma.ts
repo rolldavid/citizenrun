@@ -1,0 +1,45 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  MA_BOSTON_COUNCIL,
+  readBostonCouncil,
+} from '../../../sources/state-local-rosters/ma-boston-council.ts';
+import {
+  MA_MSA_SHERIFFS,
+  readMaMsaSheriffs,
+} from '../../../sources/state-local-rosters/ma-msa-sheriffs.ts';
+import {
+  MA_SOMERVILLE_COUNCIL,
+  readMaSomervilleCouncil,
+} from '../../../sources/state-local-rosters/ma-somerville-council.ts';
+import {
+  MA_DLS_OFFICIALS,
+  readMaDlsOfficials,
+} from '../../../sources/state-local-rosters/ma-dls-officials.ts';
+import {
+  MA_MACD_CONSERVATION_WEBSITES,
+  readMaMacdConservationWebsites,
+} from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
+import {
+  MA_DEMOCRATIC_LOCAL_COMMITTEE_CHAIRS,
+  readMassDemsLocalChairs,
+  MA_REPUBLICAN_LOCAL_COMMITTEE_CHAIRS,
+  readMassGopLocalChairs,
+  MA_REPUBLICAN_STATE_COMMITTEE,
+  readMassGopStateCommittee,
+  MA_DEMOCRATIC_STATE_COMMITTEE,
+  readMassDemsStateCommittee,
+} from '../../../sources/state-local-rosters/ma-party-batch1.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [MA_BOSTON_COUNCIL.key, readBostonCouncil],
+  [MA_MACD_CONSERVATION_WEBSITES.key, readMaMacdConservationWebsites],
+  [MA_MSA_SHERIFFS.key, readMaMsaSheriffs],
+  [MA_SOMERVILLE_COUNCIL.key, readMaSomervilleCouncil],
+  [MA_DEMOCRATIC_LOCAL_COMMITTEE_CHAIRS.key, readMassDemsLocalChairs],
+  [MA_REPUBLICAN_LOCAL_COMMITTEE_CHAIRS.key, readMassGopLocalChairs],
+  [MA_REPUBLICAN_STATE_COMMITTEE.key, readMassGopStateCommittee],
+  [MA_DEMOCRATIC_STATE_COMMITTEE.key, readMassDemsStateCommittee],
+  [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [];

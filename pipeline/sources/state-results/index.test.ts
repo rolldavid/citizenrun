@@ -548,6 +548,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.NY?.map((s) => s.id)).toEqual([
       'ny-sboe-results',
       'ny-nyc-boe-results',
+      'ny-otsego-results',
       'enhanced-voting',
       'county-archive-official',
     ]);

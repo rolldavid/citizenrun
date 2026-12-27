@@ -57,6 +57,7 @@ export const WA_PDC_CONTRIBUTIONS = 'https://data.wa.gov/resource/kv7h-kjye.json
 export const WA_PDC_IE = 'https://data.wa.gov/resource/67cp-h962.json';
 export const WA_PDC_EXPENDITURES = 'https://data.wa.gov/resource/tijg-9zyp.json';
 export const WA_PDC_SUMMARY = 'https://data.wa.gov/resource/3h9x-7bvm.json';
+export const WA_PDC_SUMMARY_SOURCE_PAGE = 'https://data.wa.gov/d/3h9x-7bvm';
 
 /** The PDC datasets this adapter reads on data.wa.gov. */
 export type WaDatasetId = 'kv7h-kjye' | '67cp-h962' | 'tijg-9zyp' | '3h9x-7bvm';
@@ -256,6 +257,42 @@ export const SUMMARY_SELECT = [
   'updated_at',
 ] as const;
 const SUMMARY_WHERE_COLUMNS = ['filer_type'] as const;
+
+/** Contact columns of the campaign summary dataset: never requested and never stored. */
+export const WA_PDC_SUMMARY_CONTACT_COLUMNS = [
+  'committee_address',
+  'committee_city',
+  'committee_county',
+  'committee_state',
+  'committee_zip',
+  'committee_email',
+  'candidate_email',
+  'candidate_committee_phone',
+  'treasurer_name',
+  'treasurer_address',
+  'treasurer_city',
+  'treasurer_state',
+  'treasurer_zip',
+  'treasurer_phone',
+] as const;
+
+/** Public non-PII columns of the campaign summary dataset used for local winners and name order. */
+export const WA_PDC_SUMMARY_WINNER_SELECT = [
+  'id',
+  'person_id',
+  'filer_name',
+  'office',
+  'jurisdiction',
+  'jurisdiction_code',
+  'jurisdiction_type',
+  'position',
+  'election_year',
+  'election_date',
+  'general_election_status',
+  'candidate_committee_status',
+  'url',
+  'updated_at',
+] as const;
 
 /** The dataset column a select item reads: `sum(amount) AS amount_sum` reads `amount`. */
 function columnOf(item: string): string {
@@ -555,23 +592,173 @@ export function waJurisdictionName(jurisdictionText: string | null): string | nu
 }
 
 /** A seat word a PDC position names, and the value after it. */
-const POSITION_SEAT = /\b(POSITION|POS|DISTRICT|DIST|WARD|SEAT)\b\.?\s*(?:NO\.?\s*)?([A-Z0-9]+)?/gu;
+const POSITION_SEAT =
+  /\b(POSITION|POS|SUB-?DISTRICT|DISTRICT|DIST|WARD|SEAT)\b\.?\s*(?:NO\.?\s*|NUMBER\s*|#\s*)?([A-Z0-9]+)?/gu;
+const POSITION_SEAT_WORD: Readonly<Record<string, string>> = Object.freeze({
+  POSITION: 'POSITION',
+  POS: 'POSITION',
+  DISTRICT: 'DISTRICT',
+  DIST: 'DISTRICT',
+  SUBDISTRICT: 'DISTRICT',
+  'SUB-DISTRICT': 'DISTRICT',
+  WARD: 'WARD',
+  SEAT: 'SEAT',
+});
+const POSITION_ROLE_NUMBER =
+  /^(?:(?:CITY|TOWN|COUNTY|FIRE|PORT|HOSPITAL|WATER(?:\s*(?:&|AND)\s*SEWER)?|SEWER|PARK(?:\s*(?:&|AND)\s*RECREATION)?|CEMETERY|SCHOOL|PUBLIC\s+UTILITY)\s+){0,2}(?:COMMISSIONER|COUNCIL\s*MEMBER|COUNCILMEMBER|DIRECTOR|SUPERVISOR|TRUSTEE)\s*(?:NO\.?\s*|#\s*)?0*([1-9]\d{0,2}[A-Z]?)$/u;
+const POSITION_BARE_NUMBER = /^0*([1-9]\d{0,2})$/u;
 
 /**
  * A local campaign's seat as the run compares it: the one seat its position names
- * (`CITY COUNCIL MEMBER, POSITION 3` reads `POSITION 3`); null when the position names none, names
- * no value, or names two seats (`District 1, Position 1`), so the run then compares no seat.
+ * (`CITY COUNCIL MEMBER, POSITION 3`, `Pos. 03`, `Fire Commissioner 3` and `3` all read
+ * `POSITION 3`); null when the position names none, names no value, or names two seats
+ * (`District 1, Position 1`), so the run then compares no seat.
  */
 export function waPositionSeat(position: string | null): string | null {
   if (position === null) {
     return null;
   }
-  const seats = [...position.toUpperCase().matchAll(POSITION_SEAT)];
-  if (seats.length !== 1) {
+  const upper = position.trim().replace(/\s+/gu, ' ').toUpperCase();
+  if (upper === '') {
     return null;
   }
-  const [, word, value] = seats[0] ?? [];
-  return word === undefined || value === undefined ? null : `${word} ${value}`;
+  const seats = [...upper.matchAll(POSITION_SEAT)];
+  if (seats.length > 1) {
+    return null;
+  }
+  if (seats.length === 1) {
+    const [, rawWord, rawValue] = seats[0] ?? [];
+    const word = rawWord === undefined ? undefined : POSITION_SEAT_WORD[rawWord];
+    if (word === undefined || rawValue === undefined) {
+      return null;
+    }
+    const value = /^\d+[A-Z]?$/u.test(rawValue) ? rawValue.replace(/^0+(?=\d)/u, '') : rawValue;
+    return value === '' || value === '0' ? null : `${word} ${value}`;
+  }
+  const roleNum = POSITION_ROLE_NUMBER.exec(upper);
+  if (roleNum?.[1] !== undefined) {
+    return `POSITION ${roleNum[1]}`;
+  }
+  const bareNum = POSITION_BARE_NUMBER.exec(upper);
+  if (bareNum?.[1] !== undefined) {
+    return `POSITION ${bareNum[1]}`;
+  }
+  return null;
+}
+
+/** Earliest election year queried from the campaign summary (covers 6-year local board terms). */
+export function waPdcSummaryMinYear(today: string): number {
+  return Number(today.slice(0, 4)) - 6;
+}
+
+/** Builds a SoQL page URL for local candidate rows of `3h9x-7bvm`, selecting only non-PII fields. */
+export function waPdcSummaryLocalCandidatesUrl(
+  today: string,
+  offset: number,
+  limit = SOCRATA_PAGE_ROWS,
+): string {
+  const minYear = waPdcSummaryMinYear(today);
+  return buildSoqlUrl(WA_PDC_SUMMARY, {
+    $select: WA_PDC_SUMMARY_WINNER_SELECT.join(','),
+    $where: `filer_type='CA' AND jurisdiction_type='Local' AND election_year >= ${yearLiteral(minYear)}`,
+    $order: ':id',
+    $limit: String(limit),
+    $offset: String(offset),
+  });
+}
+
+/** Non-PII public fields parsed from a local candidate row of `3h9x-7bvm`. */
+export type WaPdcSummaryCandidate = {
+  readonly id: string;
+  readonly personId: string | null;
+  readonly filerName: string;
+  readonly office: string;
+  readonly jurisdiction: string;
+  readonly jurisdictionCode: string | null;
+  readonly jurisdictionType: string | null;
+  readonly position: string | null;
+  readonly electionYear: number;
+  readonly electionDate: string | null;
+  readonly generalElectionStatus: string | null;
+  readonly committeeStatus: string | null;
+  readonly url: string | null;
+  readonly updatedAt: string | null;
+};
+
+/** True when a `3h9x-7bvm` row reports a general-election win without a withdrawal status. */
+export function waPdcSummaryWinnerStatus(
+  generalElectionStatus: string | null,
+  committeeStatus: string | null,
+): boolean {
+  if (generalElectionStatus === null || !/^won\b/iu.test(generalElectionStatus.trim())) {
+    return false;
+  }
+  if (committeeStatus !== null && /\bwithdr/iu.test(committeeStatus)) {
+    return false;
+  }
+  return true;
+}
+
+function summaryUrlField(row: Record<string, unknown>): string | null {
+  const value = row['url'];
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  }
+  const nested = asRecord(value);
+  if (nested !== null) {
+    return text(nested, 'url');
+  }
+  return null;
+}
+
+/**
+ * Parses `3h9x-7bvm` local candidate JSON rows keeping only the allow-listed public fields.
+ * Contact, address, email, phone and treasurer columns are never read or retained.
+ * Returns `null` when the payload is not an array or contains a non-object item.
+ */
+export function parseWaPdcSummaryLocalCandidates(rows: unknown): WaPdcSummaryCandidate[] | null {
+  if (!Array.isArray(rows)) {
+    return null;
+  }
+  const parsed: WaPdcSummaryCandidate[] = [];
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    if (row === null) {
+      return null;
+    }
+    const id = text(row, 'id');
+    const filerName = text(row, 'filer_name');
+    const office = text(row, 'office');
+    const jurisdiction = text(row, 'jurisdiction');
+    const electionYear = yearOf(text(row, 'election_year'));
+    if (
+      id === null ||
+      filerName === null ||
+      office === null ||
+      jurisdiction === null ||
+      electionYear === null
+    ) {
+      continue;
+    }
+    parsed.push({
+      id,
+      personId: text(row, 'person_id'),
+      filerName,
+      office,
+      jurisdiction,
+      jurisdictionCode: text(row, 'jurisdiction_code'),
+      jurisdictionType: text(row, 'jurisdiction_type'),
+      position: text(row, 'position'),
+      electionYear,
+      electionDate: dateOf(text(row, 'election_date')),
+      generalElectionStatus: text(row, 'general_election_status'),
+      committeeStatus: text(row, 'candidate_committee_status'),
+      url: summaryUrlField(row),
+      updatedAt: dateOf(text(row, 'updated_at')),
+    });
+  }
+  return parsed;
 }
 
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {

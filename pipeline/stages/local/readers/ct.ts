@@ -1,0 +1,37 @@
+import type { DirectoryReader } from './types.ts';
+import { CT_OPM_CEOS, readCtOpmCeos } from '../../../sources/state-local-rosters/ct-opm-ceos.ts';
+import { CT_OPM_FORMS, readCtOpmForms } from '../../../sources/state-local-rosters/ct-opm-forms.ts';
+import {
+  CT_OPM_TAX_COLLECTORS,
+  readCtOpmTaxCollectors,
+} from '../../../sources/state-local-rosters/ct-opm-tax-collectors.ts';
+import {
+  CT_GOV_WEBSITES,
+  readCtWebsites,
+} from '../../../sources/state-local-rosters/ct-websites.ts';
+import { ctBooks, readCtTown } from '../../../sources/state-local-rosters/ct-towns.ts';
+import {
+  CT_SOTS_REGISTER,
+  readCtSotsRegister,
+} from '../../../sources/state-local-rosters/ct-sots-register.ts';
+import {
+  CT_PROBATE_JUDGES,
+  readCtProbateJudges,
+} from '../../../sources/state-local-rosters/ct-probate-judges.ts';
+import {
+  CT_REPUBLICAN_TOWN_COMMITTEE_CHAIRS,
+  readCtGopTownChairs,
+} from '../../../sources/state-local-rosters/ct-party-batch1.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
+  [CT_OPM_FORMS.key, readCtOpmForms],
+  [CT_OPM_CEOS.key, (ctx) => readCtOpmCeos(ctx)],
+  [CT_OPM_TAX_COLLECTORS.key, (ctx) => readCtOpmTaxCollectors(ctx)],
+  [CT_GOV_WEBSITES.key, readCtWebsites],
+  [CT_PROBATE_JUDGES.key, readCtProbateJudges],
+  [CT_REPUBLICAN_TOWN_COMMITTEE_CHAIRS.key, readCtGopTownChairs],
+  [CT_SOTS_REGISTER.key, (ctx) => readCtSotsRegister(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [...ctBooks.map((s) => s.key)];

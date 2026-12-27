@@ -157,6 +157,38 @@ describe('verified local election-year schedules', () => {
         ).toEqual([]);
       }
     }
+    // Towns that combined clerk and treasurer under Option D (Minn. Stat. 367.36) emit no separate
+    // treasurer election while keeping the clerk cycle (Higdem, Tegner, Belgrade, Beulah, Svea, Washington).
+    for (const [key, clerkYear] of [
+      ['census:107130', 2028],
+      ['census:168046', 2028],
+      ['census:107094', 2028],
+      ['census:128835', 2030],
+      ['census:128933', 2028],
+      ['census:107053', 2028],
+    ] as const) {
+      expect(mnNovemberTownOfficeSchedule(key, 'town-treasurer')?.stagger, key).toEqual([]);
+      const combinedTreasurer = baseOffice({
+        state: 'MN',
+        templateKey: 'town-treasurer',
+        officeTypeId: 'township-officer',
+        jurisdictionKind: 'township',
+        jurisdictionKey: key,
+        schedule: 'mn_muni_town_march',
+        trackSet: 'mn_muni_town',
+      });
+      expect(mn?.contests({ office: combinedTreasurer, year: 2028 }), `${key} treas 2028`).toEqual(
+        [],
+      );
+      expect(mn?.contests({ office: combinedTreasurer, year: 2030 }), `${key} treas 2030`).toEqual(
+        [],
+      );
+      const combinedClerk = { ...combinedTreasurer, templateKey: 'town-clerk' };
+      expect(
+        mn?.contests({ office: combinedClerk, year: clerkYear }).length,
+        `${key} clerk ${String(clerkYear)}`,
+      ).toBe(1);
+    }
     // Livonia and Blue Hill (Sherburne County) have unconfirmed election months and return no
     // contest so an unconfirmed March 2027 election and December 2026 filing window are not shown.
     expect(MN_UNCONFIRMED_DATE_TOWNS.has('census:168417')).toBe(true);
