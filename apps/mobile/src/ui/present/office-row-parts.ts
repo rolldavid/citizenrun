@@ -4,6 +4,7 @@ import {
   formatDate,
   formatLocalTime,
   formatMoney,
+  formatWholeMoney,
   isAbout,
   payMinimum,
   sentOrNull,
@@ -107,7 +108,7 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
     return t('office:row.line.unpaid', { place });
   }
   if (office.payAnnualCents !== null) {
-    const amount = formatMoney(office.payAnnualCents, ctx.locale);
+    const amount = formatWholeMoney(office.payAnnualCents, ctx.locale);
     return isAbout(office.payAnnualCents, office.fieldMeta.payAnnualCents ?? null, null)
       ? t('office:row.line.payYear_about', { place, amount })
       : t('office:row.line.payYear', { place, amount });
@@ -122,7 +123,7 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
       ? t('office:row.line.payUnknown', { place })
       : payMinimumLine(place, min, t, ctx);
   }
-  const amount = formatMoney(office.payAmountCents, ctx.locale);
+  const amount = formatWholeMoney(office.payAmountCents, ctx.locale);
   const about = isAbout(office.payAmountCents, office.fieldMeta.payAmountCents ?? null, null);
   // One literal call per key, so the catalog check can read every one.
   switch (office.payPeriod) {

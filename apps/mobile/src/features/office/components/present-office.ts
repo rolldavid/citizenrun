@@ -15,6 +15,7 @@ import {
   formatDate,
   formatLocalTime,
   formatMoney,
+  formatWholeMoney,
   formatNumber,
   isAbout,
   localDateTimeIn,
@@ -1334,7 +1335,7 @@ export function formatEstimate(cents: number, ctx: CardContext): string {
 /** The pay figure: whole below $100,000, compact from there, so it fits the narrowest measure. */
 export function formatPayFigure(cents: number, t: TFunction, ctx: CardContext): string {
   return cents < PAY_COMPACT_FROM_CENTS
-    ? formatMoney(cents, ctx.locale)
+    ? formatWholeMoney(cents, ctx.locale)
     : compactMoney(cents, t, ctx);
 }
 

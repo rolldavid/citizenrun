@@ -292,8 +292,8 @@ function isNameWord(token: string): boolean {
 }
 
 /**
- * True when the last given word is a title. With its period it always is. Without one, `DR` and `MR`
- * may be two initials after a single name, and `MS`, `REV` and `HON` something else.
+ * True when the last given word is a title. With its period it always is, and `MR` and `MRS` are
+ * without one too. `DR` may then be two initials after a single name, and the others something else.
  */
 function endsWithTitle(given: readonly string[]): boolean {
   const { core, after } = wordOf(given.at(-1) ?? '');
@@ -301,7 +301,7 @@ function endsWithTitle(given: readonly string[]): boolean {
   if (given.length < 2 || !TITLES_AFTER.has(key)) {
     return false;
   }
-  return after === '.' || key === 'mrs' || (given.length > 2 && (key === 'dr' || key === 'mr'));
+  return after === '.' || key === 'mr' || key === 'mrs' || (key === 'dr' && given.length > 2);
 }
 
 /** Given name first, from `SMITH, JOHN A` and its variants; null when the comma may mean something else. */
