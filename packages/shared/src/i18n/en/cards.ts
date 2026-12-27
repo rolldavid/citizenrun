@@ -373,6 +373,8 @@ export const cards = {
     payDay_about: 'About {{amount}} per day served',
     unpaid: 'Unpaid',
     payAndVotes: '{{pay}} · {{votes}}',
+    day: '{{date}}',
+    pair: '{{first}} · {{second}}',
     votes_one: '{{count, number}} vote to win',
     votes_other: '{{count, number}} votes to win',
     votes_about_one: 'about {{count, number}} vote to win',

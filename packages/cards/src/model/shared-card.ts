@@ -230,7 +230,7 @@ function closingDay(
   if (low) return t('cards:sharedCard.dateAbout', { date });
   const deadline = office.filingDeadline;
   return deadline === null || deadline.time === null || deadline.date !== closesOn
-    ? date
+    ? t('cards:sharedCard.day', { date })
     : t('cards:sharedCard.dateAt', {
         date,
         time: formatLocalTime(deadline.time, deadline.timezone, t),
@@ -367,7 +367,11 @@ function resultModel(
     lines: [
       strong(titleOf(office, t)),
       ...(place === null ? [] : [quiet(place)]),
-      quiet(formatDate(statement.values.electionDate, ctx.locale, 'medium')),
+      quiet(
+        t('cards:sharedCard.day', {
+          date: formatDate(statement.values.electionDate, ctx.locale, 'medium'),
+        }),
+      ),
       ...(result.turnoutPct === null
         ? []
         : [
@@ -520,10 +524,8 @@ function voteModel(
       : vote.yesMeant === 'procedure' || onMotion
         ? t('cards:sharedCard.motionNote')
         : null;
-  const facts = [
-    formatDate(vote.date, ctx.locale, 'medium'),
-    vote.result === null ? '' : foldForCanvas(vote.result, 'regular'),
-  ].filter((part) => part !== '');
+  const day = t('cards:sharedCard.day', { date: formatDate(vote.date, ctx.locale, 'medium') });
+  const outcome = vote.result === null ? '' : foldForCanvas(vote.result, 'regular');
   return {
     kind: 'statement',
     kicker: t('cards:sharedKicker.vote'),
@@ -534,7 +536,7 @@ function voteModel(
       ...(onMotion && motion !== '' ? [strong(motion)] : []),
       ...(about === '' ? [] : [onMotion ? quiet(about) : strong(about)]),
       ...(meant === null ? [] : [strong(meant)]),
-      quiet(facts.join(' · ')),
+      quiet(joined(t, day, outcome) ?? day),
     ],
     person: byline(person, face, t),
     illustrationId: drawingOf(person.office),
@@ -662,9 +664,10 @@ export type SharedRowModel = {
     | null;
 };
 
-function joined(...parts: (string | null)[]): string | null {
-  const said = parts.filter((part): part is string => part !== null && part !== '');
-  return said.length === 0 ? null : said.join(' · ');
+/** Two parts on one line, or the one of them that is known; null with neither. */
+function joined(t: TFunction, first: string | null, second: string | null): string | null {
+  if (first === null || first === '') return second === '' ? null : second;
+  return second === null || second === '' ? first : t('cards:sharedCard.pair', { first, second });
 }
 
 /** The row a shared thing has in a message and wherever a whole card is too much. */
@@ -686,10 +689,10 @@ export function buildSharedRow(
       title,
       line:
         shared.type === 'person'
-          ? joined(office, person.office?.place ?? null)
+          ? joined(t, office, person.office?.place ?? null)
           : statement.template === 'share.vote_motion'
-            ? joined(person.name, statement.values.identifier)
-            : joined(person.name, office),
+            ? joined(t, person.name, statement.values.identifier)
+            : joined(t, person.name, office),
       picture: { kind: 'person', name: person.name, avatar: person.avatar },
     };
   }
@@ -703,7 +706,7 @@ export function buildSharedRow(
       : null;
   return {
     title,
-    line: shared.type === 'result' ? joined(office.title, place) : joined(place, day),
+    line: shared.type === 'result' ? joined(t, office.title, place) : joined(t, place, day),
     picture: { kind: 'office', officeTypeId: office.officeTypeId, level: office.level },
   };
 }
