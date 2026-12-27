@@ -503,6 +503,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ks-ksde-school-boards',
     'ks-even-year-cities',
     'us-county-office-pages',
+    'ks-ike-lab-county-officers',
   ],
   KY: [
     'ky-ag-attorneys',

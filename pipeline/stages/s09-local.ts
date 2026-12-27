@@ -1101,6 +1101,10 @@ import {
   ksKsaSheriffTitle,
 } from '../sources/state-local-rosters/ks-ksa-sheriffs.ts';
 import {
+  KS_IKE_LAB_COUNTY_OFFICERS,
+  ksIkeLabCountyTitle,
+} from '../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
+import {
   ID_ISA_SHERIFFS,
   idIsaSheriffTitle,
 } from '../sources/state-local-rosters/id-isa-sheriffs.ts';
@@ -2241,6 +2245,7 @@ const NO_HOLD_PAST_TERM_END_DIRECTORIES: ReadonlySet<string> = new Set([
   AZ_MARICOPA_SCHOOL_BOARDS.key,
   AZ_MOHAVE_SCHOOL_BOARDS.key,
   AZ_LAPAZ_DISTRICT_BOARDS.key,
+  KS_IKE_LAB_COUNTY_OFFICERS.key,
 ]);
 
 const SCHOOL_SUFFIX =
@@ -2588,6 +2593,7 @@ const exactTitles = new Map<
   [IN_ICAA_ASSESSORS.key, inIcaaAssessorTitle],
   [SC_SCCA_CORONERS.key, scSccaCoronerTitle],
   [KS_KSA_SHERIFFS.key, ksKsaSheriffTitle],
+  [KS_IKE_LAB_COUNTY_OFFICERS.key, ksIkeLabCountyTitle],
   [WA_WAPA_PROSECUTORS.key, waWapaProsecutorTitle],
   [CA_SANDIEGO_COUNCIL.key, caSanDiegoCouncilTitle],
   [ID_ISA_SHERIFFS.key, idIsaSheriffTitle],
@@ -5410,6 +5416,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     'sd-vacancy-notices',
     'az-maricopa-newly-elected-boards',
     'ny-fire-district-winners-2026',
+    'ks-ike-lab-county-officers',
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&

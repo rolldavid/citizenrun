@@ -66075,3 +66075,35 @@
   notes: 'Two-column PDF covering La Paz County fire, hospital, sanitary, domestic water improvement, and school district boards; excludes 2026-ending terms, vacancies, non-board staff, and landowner-voted irrigation/drainage districts.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ike-lab-county-officers
+  kind: crawl_host
+  name: 'Insight Kansas Election Lab (IKE Lab) County General Election Winners'
+  publisher: 'Insight Kansas Election Lab (IKE Lab), Wichita State University'
+  url: https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html
+  terms_url: https://www.ike-lab.com/about_ike.html
+  terms_read_on: 2026-12-27
+  basis: 'Public Kansas county general election results published by Wichita State University Insight Kansas Election Lab (IKE Lab) under CC BY 4.0 ("The data here are released on a CC-BY license. You may use it as you please, as long as you give IKE Lab credit."). robots.txt restricts listed AI bots only and allows standard HTTP user-agents.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Insight Kansas Election Lab (IKE Lab), Wichita State University, CC BY 4.0'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  robots_decisions:
+    - {
+        url: 'https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.ike-lab.com/electionresults.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads County Races only (stopping at Township Races) across all 105 Kansas county general election pages for county commissioners and the five county row offices (clerk, treasurer, register of deeds, sheriff, county attorney) with ballot party labels; applies K.S.A. 19-501 October terms for treasurers, retires 2024 seats re-elected in 2026 on 2027-01-11, and yields to newer live county pages or statewide officer directories.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
