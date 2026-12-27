@@ -52,6 +52,8 @@ const NAME_ROW: ViewStyle = {
 };
 const NAME: ViewStyle = { flexShrink: 1, maxWidth: '100%' };
 const ALONE: ViewStyle = { marginLeft: 'auto' };
+// Beside the photo two quiet buttons fit the row of the solid ones; more of them take a row of their own.
+const QUIET_IN_ROW = 2;
 const BUTTONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -61,8 +63,9 @@ const BUTTONS: ViewStyle = {
 // The words of a quiet button stand in from its edge: the row starts them on the header's own.
 const QUIET: ViewStyle = { ...BUTTONS, columnGap: space.x1, marginLeft: -space.x2 };
 const ROWS: ViewStyle = { gap: space.x2 };
-// Beside the photo all of them stand in one row, a step from the words as on a phone.
+// Beside the photo the buttons keep a step from the words, as on a phone.
 const ROW_WIDE: ViewStyle = { ...BUTTONS, paddingTop: space.x1 };
+const ROWS_WIDE: ViewStyle = { ...ROWS, paddingTop: space.x1 };
 
 function row(items: readonly ReactElement[]): JSX.Element[] {
   return items.map((item, index) => <Fragment key={item.key ?? index}>{item}</Fragment>);
@@ -71,7 +74,8 @@ function row(items: readonly ReactElement[]): JSX.Element[] {
 /**
  * C-CandidateHeader: the top of the page of a candidate or an officeholder. The round photo or the
  * initials, the name with one tag, one line that says what the person runs for or holds, then the
- * buttons: the solid ones and then the quiet ones, in one row beside the photo and in two on a phone.
+ * buttons: the solid ones and then the quiet ones, in one row beside the photo where they fit it and in
+ * two on a phone.
  * Every person gets the same header, and nothing in it takes a party's color.
  */
 export function CandidateHeader({
@@ -104,8 +108,8 @@ export function CandidateHeader({
     );
   const alone = actions.length === 0 && quiet.length === 0;
   const buttons =
-    alone && (more === null || !compact) ? null : compact ? (
-      <View style={ROWS}>
+    alone && (more === null || !compact) ? null : compact || quiet.length > QUIET_IN_ROW ? (
+      <View style={compact ? ROWS : ROWS_WIDE}>
         {actions.length === 0 && more === null ? null : (
           <View style={BUTTONS}>
             {row(actions)}

@@ -186,11 +186,11 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
  * the first that has something to read. Posts are the ones that tag the person, as every profile's
  * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded stand the district
- * and, but for the filings, the office; elsewhere the office stands under the tabs, above what
- * they show, and the district at the page's end. One sheet shows the
- * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
- * (D-1058).
+ * facts with their footings, the offices held and where the office is. At expanded the campaign's
+ * links or the viewer's issues make a column beside the tabs, which holds the office and its place
+ * too, but for the filings; elsewhere the office stands under the tabs, above what they show. One
+ * sheet shows the footing of whichever fact was pressed (D-943 item 5). The screen loads this module
+ * on demand (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();

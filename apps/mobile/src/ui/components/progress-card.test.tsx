@@ -75,8 +75,9 @@ describe('ProgressCard', () => {
         expect(gradient[theme].progressCard.stops.at(-1)?.[0], name).toBe(color[theme].tintBlue);
         expect(inside?.style.padding, name).toBe(`${String(space.cardPadding)}px`);
         // The ring at the left, then the figure, the words and the date, in that order.
-        expect(inside?.style.flexDirection, name).toBe('row');
-        expect(inside?.firstElementChild?.querySelector('circle'), name).not.toBeNull();
+        const beside = inside?.firstElementChild as HTMLElement;
+        expect(beside.style.flexDirection, name).toBe('row');
+        expect(beside.firstElementChild?.querySelector('circle'), name).not.toBeNull();
         const words = screen.getByText(props.words);
         expect(words.style.color, name).toBe(written(color[theme].text));
         if (props.figure !== null) {
@@ -147,7 +148,7 @@ describe('ProgressCard', () => {
 
   it('at large text the ring stands above the words', () => {
     const inside = (scale: number): HTMLElement =>
-      draw(STATES.deadline, { textScale: scale }).children[1] as HTMLElement;
+      draw(STATES.deadline, { textScale: scale }).children[1]?.firstElementChild as HTMLElement;
     expect(inside(1).style.flexDirection).toBe('row');
     expect(inside(1.3).style.flexDirection).not.toBe('row');
     expect(inside(1.3).style.alignItems).toBe('flex-start');
