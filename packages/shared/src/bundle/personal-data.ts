@@ -3,8 +3,11 @@
 export const STREET_ADDRESS =
   /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[a-z0-9'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?/i;
 export const PO_BOX = /\bp\.?\s?o\.?\s*box\s+\d+/i;
-export const PHONE = /(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/;
-export const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+/** Right after a letter, as in "Mobile919-555-0100", only with its signs: there a bare run is an id. */
+export const PHONE =
+  /(?:(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}|(?<=[A-Za-z\u00C0-\u024F])[2-9]\d{2}[\s.-]\d{3}[\s.-]\d{4})\b/;
+/** Also one that a page's excerpt cuts off after the first letter of its end. */
+export const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]+/i;
 
 /** True when the text holds a street address, a post office box, a phone number or an email address. */
 export function looksPersonal(s: string): boolean {

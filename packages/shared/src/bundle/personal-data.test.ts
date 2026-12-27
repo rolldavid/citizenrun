@@ -31,9 +31,25 @@ describe('personal-data patterns', () => {
     }
   });
 
-  it('finds email addresses', () => {
-    expect(EMAIL.test('jane@example.test')).toBe(true);
-    expect(looksPersonal('jane@example.test')).toBe(true);
+  it('finds a phone number right after a word, and leaves an id with letters alone', () => {
+    for (const s of [
+      'Ward Alderperson919-555-0100 Council',
+      'Mobile919.555.0100',
+      'Tel919 555 0100',
+    ]) {
+      expect(looksPersonal(s), s).toBe(true);
+    }
+    for (const s of ['DOC9195550100', 'R2024-110-2026', 'HB919-2026', 'Resolution2026-11-0312']) {
+      expect(looksPersonal(s), s).toBe(false);
+    }
+  });
+
+  it('finds email addresses, one cut off at its end too', () => {
+    for (const s of ['jane@example.test', 'Trustee jane@example.t']) {
+      expect(EMAIL.test(s), s).toBe(true);
+      expect(looksPersonal(s), s).toBe(true);
+    }
+    expect(looksPersonal('Meeting @ 7.30 p.m.')).toBe(false);
   });
 
   it('leaves civic text alone', () => {
