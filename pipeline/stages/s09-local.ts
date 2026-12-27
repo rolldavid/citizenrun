@@ -254,7 +254,11 @@ import { iowaSeats, iowaCountyConflicts } from './local/iowa.ts';
 import { njMayorSeats } from './local/nj-mayors.ts';
 import { SUSSEX_COMMITTEE, sussexPeriod } from '../sources/state-local-rosters/nj-sussex.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
-import { NJ_DCA, njPeriod } from '../sources/state-local-rosters/nj-mayors.ts';
+import {
+  NJ_DCA,
+  isNjDcaTermCorroborated,
+  njPeriod,
+} from '../sources/state-local-rosters/nj-mayors.ts';
 import {
   NJ_DOS_COUNTY_CLERKS,
   njCountyClerkTitle,
@@ -3788,8 +3792,12 @@ export function placeDirectoryRows(input: {
         continue;
       }
     }
+    // Never end an NJ DCA mayor on the state directory's printed term_end date alone; only a
+    // finance-register-corroborated term_end governs expiration or turnover holds.
+    const njUncorroboratedTermEnd = row.directory === NJ_DCA && !isNjDcaTermCorroborated(row.quote);
+    const effectiveTermEnd = njUncorroboratedTermEnd ? null : row.term_end;
     const rowTermHold = evaluateLocalTermHold(
-      row.term_end,
+      effectiveTermEnd,
       input.today,
       NO_HOLD_PAST_TERM_END_DIRECTORIES.has(row.directory) ? 0 : LOCAL_TERM_END_HOLD_DAYS,
     );
@@ -4136,7 +4144,7 @@ export function placeDirectoryRows(input: {
       !looksPersonal(cityTerm.quote)
         ? cityTerm
         : null;
-    const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
+    const termEnd = verifiedTerm?.termEnd ?? fullDate(effectiveTermEnd);
     let rosterParty =
       nyc ||
       waWinners?.has(row) ||
