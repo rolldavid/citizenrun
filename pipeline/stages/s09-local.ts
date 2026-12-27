@@ -1337,13 +1337,15 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { loadCountyCombinedOfficesSync } from '../lib/county-combined-offices.ts';
+import type { CountyCombinedOfficeIndex } from '../lib/county-combined-offices.ts';
 import {
   DirectoryTelemetryCollector,
   actionableDirectoryTelemetry,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
-  matchCanonicalRowOfficer,
+  matchCanonicalRowOfficers,
   matchCountySeatOffice,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
@@ -2128,7 +2130,29 @@ export type RosterHolding = {
   readonly officeTitle?: string | null;
   /** True when placed onto an undivided council via mayor fallback because no separate mayor office exists. */
   readonly placedAsMayorFallback?: true;
+  /** Shared anchor office key when one combined-office row fans out to multiple offices for the same person. */
+  readonly sharedPersonOfficeKey?: string;
 };
+
+const CA_ROSTER_COUNTY_PDF = /\/ca(?:l)?-roster\/(\d{4})\/(?:\d{4}-)?counties\.pdf$/iu;
+
+/**
+ * Computes the pre-handover term end date (day before the first Monday on or after January 2 of
+ * `editionYear + 1`, per Cal. Gov. Code § 24200) for an even-year California Roster county edition.
+ * Ensures a prior-year roster edition is held past term end once new county officers take office,
+ * so a 2026 roster row never beats a 2026 certified election winner.
+ */
+export function caRosterCountyTermEnd(sourceUrl: string): string | null {
+  const match = CA_ROSTER_COUNTY_PDF.exec(sourceUrl);
+  if (match?.[1] === undefined) return null;
+  const editionYear = Number(match[1]);
+  if (!Number.isInteger(editionYear) || editionYear % 2 !== 0) return null;
+  const nextYear = editionYear + 1;
+  const jan2 = new Date(Date.UTC(nextYear, 0, 2));
+  const offset = (1 - jan2.getUTCDay() + 7) % 7;
+  const priorEnd = new Date(Date.UTC(nextYear, 0, 2 + offset - 1));
+  return priorEnd.toISOString().slice(0, 10);
+}
 
 const IsoDateSchema = z.iso.date();
 
@@ -2711,6 +2735,7 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly combinedOffices?: CountyCombinedOfficeIndex;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -2781,6 +2806,7 @@ export function placeDirectoryRows(input: {
     bump(reason);
     telemetry.noteDrop(row.directory, reason, row);
   };
+  const combinedOffices = input.combinedOffices ?? loadCountyCombinedOfficesSync();
   const unitByKey = new Map(input.units.map((unit) => [unit.source_key, unit]));
   const countyNameByGeoid = new Map<string, string>();
   const unitCountyGeoids = new Map<string, Set<string>>();
@@ -3531,6 +3557,19 @@ export function placeDirectoryRows(input: {
         periodHeldEndedOn = tfHold.termEndedOn;
       }
     }
+    if (row.directory === CA_ROSTER.key && row.unit_kind === 'county' && row.term_end === null) {
+      const caEnd = caRosterCountyTermEnd(row.source_url);
+      if (caEnd !== null) {
+        const caHold = evaluateLocalTermHold(caEnd, input.today);
+        if (caHold.status === 'expired') {
+          noteDrop(row, 'not_current');
+          continue;
+        }
+        if (caHold.status === 'held') {
+          periodHeldEndedOn = caHold.termEndedOn;
+        }
+      }
+    }
     const titleFor = exactTitles.get(row.directory);
     const exact =
       (iowa?.has(row) === true &&
@@ -3645,25 +3684,30 @@ export function placeDirectoryRows(input: {
         : null;
     const fallbackExactMatched =
       fallbackExactPlacement !== null && !('listed' in fallbackExactPlacement);
-    const canonicalRowPlacement =
+    const canonicalRowMatches =
       !exact &&
       role === null &&
       !fallbackExactMatched &&
       kind !== 'party' &&
       row.directory !== SC_SPD_DIRECTORY.key
-        ? matchCanonicalRowOfficer({
+        ? matchCanonicalRowOfficers({
             officeTitle: row.office_title,
+            role: row.role,
             seat: row.seat,
             unitName: unit?.name ?? row.unit_name,
+            unitState: unit?.state,
+            unitKind: kind,
+            asOf: row.as_of ?? input.today,
             unitOffices,
             records: input.records,
+            combinedOffices,
           })
         : null;
     const partyPlacement =
       !exact &&
       role === null &&
       !fallbackExactMatched &&
-      canonicalRowPlacement === null &&
+      canonicalRowMatches === null &&
       kind === 'party'
         ? matchPartyOffice({
             officeTitle: row.office_title,
@@ -3677,7 +3721,7 @@ export function placeDirectoryRows(input: {
       role === null &&
       !exact &&
       fallbackExactTarget === null &&
-      canonicalRowPlacement === null &&
+      canonicalRowMatches === null &&
       partyPlacement === null
     ) {
       noteDrop(row, 'office_not_body');
@@ -3853,13 +3897,16 @@ export function placeDirectoryRows(input: {
     };
     const effectiveSeat = effectiveDirectorySeat(row);
     const placedViaCanonicalRow =
-      canonicalRowPlacement !== null && !('listed' in canonicalRowPlacement);
+      canonicalRowMatches !== null && !('listed' in canonicalRowMatches);
+    const canonicalRowTargets = placedViaCanonicalRow ? canonicalRowMatches.matches : null;
     let placement: ReturnType<typeof placeMember> | Exclude<PartyOfficePlacement, null> = countySeat
       ? { slug: countySeat.slug, seat: null }
       : fallbackExactMatched
         ? fallbackExactPlacement
-        : canonicalRowPlacement !== null
-          ? canonicalRowPlacement
+        : canonicalRowMatches !== null
+          ? 'listed' in canonicalRowMatches
+            ? canonicalRowMatches
+            : (canonicalRowMatches.matches[0] ?? { listed: 'no_office' })
           : partyPlacement !== null
             ? partyPlacement
             : role === null
@@ -4187,43 +4234,51 @@ export function placeDirectoryRows(input: {
       }
     }
     if (rosterParty) telemetry.notePartyKept(row.directory);
-    placedOffices.add(placement.slug);
-    holdings.push({
-      kind: 'directory',
-      directory: row.directory,
-      ...(carried ? { carried: true as const } : {}),
-      officeKey: placement.slug,
-      name: row.name,
-      first: row.first,
-      middle: row.middle,
-      last: row.last,
-      suffix: row.suffix,
-      ...(rosterParty ? { rosterParty } : {}),
-      seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
-      since,
-      termEnd,
-      ...(heldTermEndedOn === null ? {} : { termEndedOn: heldTermEndedOn }),
-      proof: waWinners?.has(row)
-        ? { ...proof, rule_citation: 'RCW 29A.80.051, 29A.52.171' }
-        : proof,
-      sinceProof: since === null ? null : proof,
-      termEndProof: verifiedTerm
-        ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
-        : termEnd === null
-          ? null
+    const resolvedTargets: readonly { readonly slug: string; readonly seat: string | null }[] =
+      !countySeat && !fallbackExactMatched && canonicalRowTargets !== null
+        ? canonicalRowTargets
+        : [placement];
+    const sharedPersonOfficeKey = resolvedTargets.length > 1 ? resolvedTargets[0]?.slug : undefined;
+    for (const target of resolvedTargets) {
+      placedOffices.add(target.slug);
+      holdings.push({
+        kind: 'directory',
+        directory: row.directory,
+        ...(carried ? { carried: true as const } : {}),
+        officeKey: target.slug,
+        name: row.name,
+        first: row.first,
+        middle: row.middle,
+        last: row.last,
+        suffix: row.suffix,
+        ...(rosterParty ? { rosterParty } : {}),
+        seatLabel: nyc || anc || precinctCounty ? row.seat : (target.seat ?? row.seat),
+        since,
+        termEnd,
+        ...(heldTermEndedOn === null ? {} : { termEndedOn: heldTermEndedOn }),
+        proof: waWinners?.has(row)
+          ? { ...proof, rule_citation: 'RCW 29A.80.051, 29A.52.171' }
           : proof,
-      ...(heldTermEndedOn === null
-        ? {}
-        : {
-            termEndedProof: verifiedTerm
-              ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
-              : proof,
-          }),
-      website: null,
-      ...(row.role ? { role: row.role } : {}),
-      ...(row.office_title ? { officeTitle: row.office_title } : {}),
-      ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
-    });
+        sinceProof: since === null ? null : proof,
+        termEndProof: verifiedTerm
+          ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
+          : termEnd === null
+            ? null
+            : proof,
+        ...(heldTermEndedOn === null
+          ? {}
+          : {
+              termEndedProof: verifiedTerm
+                ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
+                : proof,
+            }),
+        website: null,
+        ...(row.role ? { role: row.role } : {}),
+        ...(row.office_title ? { officeTitle: row.office_title } : {}),
+        ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
+        ...(sharedPersonOfficeKey !== undefined ? { sharedPersonOfficeKey } : {}),
+      });
+    }
   }
   const zeroYields: RosterZeroYield[] = [];
   for (const [office, entry] of [...zeroYieldCandidates.entries()].sort(([a], [b]) =>
@@ -5305,7 +5360,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       bump('roster_confirmed');
       continue;
     }
-    const personKey = rosterPersonKey(holding.officeKey, key);
+    const primaryMatches =
+      holding.sharedPersonOfficeKey !== undefined &&
+      holding.sharedPersonOfficeKey !== holding.officeKey
+        ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
+        : [];
+    const personKey =
+      primaryMatches[0]?.person_key ??
+      rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key);
     if (!people.has(personKey)) {
       people.set(
         personKey,
