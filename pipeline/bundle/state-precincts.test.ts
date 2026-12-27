@@ -387,4 +387,67 @@ describe('state-precincts bundle cutover guard', () => {
     ohBundle.states[0]?.rows.districts.push(district('tiger:vtd:39155000001'));
     expect(() => checkStatePrecinctMap(ohBundle, ohSpec, false)).toThrow(/Mixed 2020 VTD/);
   });
+
+  it('supports Montana 2026 precinct maps with two per-precinct offices (Male and Female) per party', () => {
+    const mtKey = 'precinct:MT:30093:12.10N';
+    const mtSpec: StatePrecinctMapCheckSpec = {
+      state: 'MT',
+      state_fips: '30',
+      expected_count: 1,
+      expected_counties: 1,
+      replaces_2020_vtd: true,
+      officesPerPrecinct: 2,
+    };
+    const mtRows = emptyRows();
+    mtRows.districts = [
+      district(mtKey, {
+        name: precinctMapDistrictName('12.10N', 2026),
+        jurisdiction_key: 'state:MT',
+        level: 'special',
+      }),
+    ];
+    const mtRefs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const sex of ['male', 'female'] as const) {
+        const sexTitle = sex === 'male' ? 'Male' : 'Female';
+        for (const county of [false, true]) {
+          const unit = `party:MT:30093:${party}`;
+          const slug = county
+            ? `mt-30093-${party}-${sex}-county`
+            : `mt-30093-${party}-${sex}-12-10n`;
+          const common = {
+            jurisdiction_key: unit,
+            district_key: county ? `county_approx:${unit}` : mtKey,
+            seats: 1,
+            partisan: true,
+            office_type_id: 'party-precinct-committee',
+          };
+          mtRows.offices.push(
+            office(slug, {
+              ...common,
+              title: county
+                ? `Silver Bow County ${party} Party Precinct Committee Representative (${sexTitle})`
+                : `Silver Bow County ${party} Party Precinct Committee Representative (${sexTitle}), Precinct 12.10N`,
+            }),
+          );
+          mtRefs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+        }
+      }
+    }
+    const mtBundle: Assembled = {
+      states: [{ state: 'MT', rows: mtRows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: mtRefs,
+      geometry: new Map([['MT', [geometry(mtKey)]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(mtBundle, mtSpec, false)).toBe(true);
+    // Dropping one of the two sex-specific offices must fail completeness.
+    mtBundle.states[0]?.rows.offices.pop();
+    expect(() => checkStatePrecinctMap(mtBundle, mtSpec, false)).toThrow(/Missing MT/);
+  });
 });

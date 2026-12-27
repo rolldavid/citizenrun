@@ -6,7 +6,11 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
-import { verifiedOfficialParty } from './official-affiliation.ts';
+import {
+  isPartyCommitteeDirectory,
+  isPublicPartyReader,
+  verifiedOfficialParty,
+} from './official-affiliation.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { directoryRow, holderName } from './types.ts';
@@ -314,5 +318,38 @@ describe('party of a local official in a serving roster', () => {
     expect(merged.partyConflicts).toHaveLength(1);
     expect(merged.counts['roster_party_filled']).toBe(1);
     expect(merged.counts['roster_party_conflict']).toBe(1);
+  });
+
+  it('excludes all political party committee readers from isPublicPartyReader while keeping public-office readers allowed', () => {
+    for (const partyReader of [
+      'mt-silver-bow-precinct-committee',
+      'mo-st-charles-republican-committee',
+      'mo-st-charles-democratic-committee',
+      'ca-contra-costa-civera-central-committee',
+      'ca-san-joaquin-civera-central-committee',
+      'ca-sonoma-civera-central-committee',
+      'ca-marin-civera-central-committee',
+      'ca-yolo-civera-central-committee',
+      'ks-ikelab-precinct-committee',
+      'tx-denton-republican-precinct-chairs',
+      'tx-williamson-democratic-precinct-chairs',
+      'wa-king-elected-pcos',
+      'la-sos-dpec',
+      'la-sos-rpec',
+      'mt-democratic-county-officers',
+    ]) {
+      expect(isPartyCommitteeDirectory(partyReader), partyReader).toBe(true);
+      expect(isPublicPartyReader(partyReader), partyReader).toBe(false);
+    }
+    for (const publicReader of [
+      'la-sos-municipal-mayors',
+      'oh-ccao-county-officials',
+      'mo-sos-county-officials',
+      'il-sbe-officials',
+      'nyc-council',
+    ]) {
+      expect(isPartyCommitteeDirectory(publicReader), publicReader).toBe(false);
+      expect(isPublicPartyReader(publicReader), publicReader).toBe(true);
+    }
   });
 });

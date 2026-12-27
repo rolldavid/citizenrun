@@ -168,6 +168,111 @@ export function waElectedMember(
   return rowCarriesContact(row) ? null : row;
 }
 
+function matchWaPartyTitle(
+  s: WaElectedSource,
+  rawRace: string,
+): 'democratic' | 'republican' | null {
+  const cleaned = words(rawRace.replace(/[–—\u2011]/gu, '-'));
+  if (cleaned === officeTitle(s, 'democratic')) return 'democratic';
+  if (cleaned === officeTitle(s, 'republican')) return 'republican';
+  return null;
+}
+
+export type WaContestedFiler = {
+  readonly county: string;
+  readonly party: 'democratic' | 'republican';
+  readonly seat: string;
+  readonly fullName: string;
+  readonly votes?: number | undefined;
+};
+
+export type WaScheduleIncumbent = {
+  readonly county: string;
+  readonly party: 'democratic' | 'republican';
+  readonly seat: string;
+  readonly incumbentName: string;
+};
+
+/**
+ * Checks contested Washington `In Primary` PCO filers against the state Scheduled Races incumbent
+ * column as a corroboration/tie-breaking check ONLY — never as a second source of names.
+ * - Always emits the canonical name spelling from the county filing list, never the state spelling.
+ * - Never seats an incumbent name who did not file in 2026 (ended-term 2024 incumbents stay excluded).
+ * - When vote totals are provided, holds any seat where the state-named candidate is neither the top
+ *   vote-getter nor tied for first.
+ */
+export function corroborateWaContestedPcos(input: {
+  readonly source: WaElectedSource;
+  readonly contestedFilers: readonly WaContestedFiler[];
+  readonly scheduleIncumbents: readonly WaScheduleIncumbent[];
+  readonly day: string;
+}): { readonly rows: readonly DirectoryRow[]; readonly held: readonly string[] } {
+  const { source, contestedFilers, scheduleIncumbents, day } = input;
+  if (!waElectedPeriod(day)) return { rows: [], held: [] };
+
+  const normSeat = (s: string) => words(s).toUpperCase();
+  const filersBySeat = new Map<string, WaContestedFiler[]>();
+  for (const filer of contestedFilers) {
+    if (words(filer.county).toLowerCase() !== source.county.toLowerCase()) continue;
+    const seatKey = `${filer.party}|${normSeat(filer.seat)}`;
+    const list = filersBySeat.get(seatKey) ?? [];
+    list.push(filer);
+    filersBySeat.set(seatKey, list);
+  }
+
+  const scheduleBySeat = new Map<string, WaScheduleIncumbent[]>();
+  for (const inc of scheduleIncumbents) {
+    if (words(inc.county).toLowerCase() !== source.county.toLowerCase()) continue;
+    const seatKey = `${inc.party}|${normSeat(inc.seat)}`;
+    const list = scheduleBySeat.get(seatKey) ?? [];
+    list.push(inc);
+    scheduleBySeat.set(seatKey, list);
+  }
+
+  const rows: DirectoryRow[] = [];
+  const held: string[] = [];
+
+  for (const [seatKey, filers] of filersBySeat) {
+    const incList = scheduleBySeat.get(seatKey) ?? [];
+    if (incList.length !== 1 || !incList[0]) continue;
+    const incHolder = holderName(words(incList[0].incumbentName));
+    const incKey = incHolder ? nameKey(incHolder.first, incHolder.last) : null;
+    if (!incKey) continue;
+
+    const matchingFilers = filers.filter((f) => {
+      const h = holderName(words(f.fullName));
+      return h !== null && nameKey(h.first, h.last) === incKey;
+    });
+    if (matchingFilers.length !== 1 || !matchingFilers[0]) {
+      held.push(seatKey);
+      continue;
+    }
+
+    const matched = matchingFilers[0];
+    const hasVotes = filers.every((f) => typeof f.votes === 'number');
+    if (hasVotes) {
+      const maxVotes = Math.max(...filers.map((f) => f.votes ?? -1));
+      if ((matched.votes ?? -1) < maxVotes) {
+        held.push(seatKey);
+        continue;
+      }
+    }
+
+    // Use ONLY the county filing's exact spelling, never the state Scheduled Races spelling.
+    const row = waElectedMember(
+      source,
+      matched.party,
+      words(matched.seat),
+      words(matched.fullName),
+      day,
+    );
+    if (row) rows.push(row);
+    else held.push(seatKey);
+  }
+
+  return { rows, held };
+}
+
 export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string) {
   let data: string[][];
   try {
@@ -199,12 +304,7 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
     const seat = words(rawSeat ?? '');
     const full = words(rawFull ?? '');
     if (!seat || !race) return null;
-    const party =
-      race === officeTitle(s, 'democratic')
-        ? 'democratic'
-        : race === officeTitle(s, 'republican')
-          ? 'republican'
-          : null;
+    const party = matchWaPartyTitle(s, race);
     if (!party) continue;
     const key = party + '|' + seat.toUpperCase();
     if (status === 'Withdrawn' && outcome === '') continue;

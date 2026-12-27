@@ -78,6 +78,19 @@ export const OH_MAP = {
   excludePerPrecinctCounties: ['39049'] as const,
 } as const;
 
+/** Montana has 56 counties with odd 3-digit county FIPS codes `001` through `111`. */
+export const MT_MAP = {
+  state: 'MT',
+  stateFips: '30',
+  prefix: 'precinct:MT:',
+  dataset: 'mt-msl-precincts',
+  edition: '2026-10-20',
+  mapYear: 2026,
+  count: 728,
+  counties: 56,
+  officesPerPrecinct: 2,
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -132,6 +145,17 @@ export function ohioPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'OH', county, code };
 }
 
+/** Validates a Montana 2026 precinct key `precinct:MT:30<county3>:<safeCode>`. */
+export function montanaPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:MT:(30(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 111 || num % 2 !== 1) return null;
+  return { state: 'MT', county, code };
+}
+
 /**
  * Normalizes a raw precinct label or identifier into a safe key code segment matching
  * `SAFE_PRECINCT_CODE` (replacing whitespace and punctuation with `_`), returning null if empty.
@@ -167,6 +191,9 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   }
   if (state === 'OH') {
     return ohioPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'MT') {
+    return montanaPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -211,6 +238,9 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'OH') {
     return ohioPrecinct(key);
+  }
+  if (state === 'MT') {
+    return montanaPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
+  MT_MAP,
   completeStatePrecinctMap,
   encodePrecinctCode,
   idahoPrecinct,
   indianaPrecinct,
   michiganPrecinct,
+  montanaPrecinct,
   ohioPrecinct,
   parseStatePrecinctKey,
   precinctDistrictKey,
@@ -141,6 +143,24 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(parseStatePrecinctKey('precinct:WA:53063:INVALID')).toBeNull();
     expect(parseStatePrecinctKey('precinct:NY:36061:01000')).toBeNull();
     expect(parseStatePrecinctKey('precinct:OR:41051:9999')).toBeNull();
+
+    // Validates Montana 2026 precinct keys (56 odd county FIPS 30001..30111).
+    expect(MT_MAP.count).toBe(728);
+    expect(MT_MAP.counties).toBe(56);
+    expect(statePrecinctKey('MT', '30093', '12.10N')).toBe('precinct:MT:30093:12.10N');
+    expect(montanaPrecinct('precinct:MT:30029:7')).toEqual({
+      state: 'MT',
+      county: '30029',
+      code: '7',
+    });
+    expect(parseStatePrecinctKey('precinct:MT:30093:12.2')).toEqual({
+      state: 'MT',
+      county: '30093',
+      code: '12.2',
+    });
+    expect(montanaPrecinct('precinct:MT:30002:7')).toBeNull();
+    expect(montanaPrecinct('precinct:MT:30113:7')).toBeNull();
+    expect(statePrecinctKey('MT', '30094', '1.1')).toBeNull();
   });
 
   it('formats and extracts precinct map labels across map years', () => {

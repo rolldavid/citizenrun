@@ -1,10 +1,12 @@
 // Direct county party precinct chair rosters for counties in the reviewed Texas
-// 2026 primary precinct map (Tex. Elec. Code §§ 171.022-.023). Incumbents only;
-// skip vacancies, pending applications, captains, and all contact columns.
+// 2026 primary precinct map (Tex. Elec. Code §§ 171.022-.023). Incumbents and
+// explicitly printed Vacant rows (when opted in); skip pending applications,
+// captains, and all contact columns.
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import type { CheerioAPI } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import type { VacancyRow } from '../../stages/local/holders.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import type { OfficeRefRow } from '../../stages/shared/office-ref.ts';
 import { texasKey } from '../tx-precincts.ts';
@@ -226,6 +228,11 @@ export type PrecinctChairEntry = {
   readonly rawName: string;
 };
 
+/** True only when a directory cell explicitly prints the word "Vacant" (never "Application In", "Pending", or blank). */
+export function isExplicitPrintedVacant(raw: string): boolean {
+  return /^vacant$/iu.test(words(raw));
+}
+
 export function buildTxCountyPartyRows(input: {
   readonly cfg: TxCountyPartyConfig;
   readonly entries: readonly PrecinctChairEntry[];
@@ -233,8 +240,17 @@ export function buildTxCountyPartyRows(input: {
   readonly bodyPage: string | null;
   readonly pagesRead: number;
   readonly totalRecords: number;
+  readonly keepPrintedVacancies?: boolean;
 }): DirectoryRead {
-  const { cfg, entries, today, bodyPage, pagesRead, totalRecords } = input;
+  const {
+    cfg,
+    entries,
+    today,
+    bodyPage,
+    pagesRead,
+    totalRecords,
+    keepPrintedVacancies = false,
+  } = input;
   const failed = { kind: 'format', directory: cfg.key, url: cfg.url } as const;
   if (!txCountyPartyPeriod(today)) return failed;
 
@@ -243,6 +259,7 @@ export function buildTxCountyPartyRows(input: {
   const ambiguousSeats = new Set<string>();
   const ambiguousPeople = new Set<string>();
   const parsed: { seat: string; holder: HolderName; rawCode: string }[] = [];
+  const printedVacancies: { seat: string; rawCode: string }[] = [];
 
   for (const entry of entries) {
     const rawCode = words(entry.code);
@@ -252,6 +269,11 @@ export function buildTxCountyPartyRows(input: {
 
     if (seenSeats.has(seat)) ambiguousSeats.add(seat);
     seenSeats.add(seat);
+
+    if (keepPrintedVacancies && isExplicitPrintedVacant(entry.rawName)) {
+      printedVacancies.push({ seat, rawCode });
+      continue;
+    }
 
     const holder = cleanChairIdentity(entry.rawName);
     if (!holder) continue;
@@ -281,6 +303,24 @@ export function buildTxCountyPartyRows(input: {
     if (!rowCarriesContact(row)) candidates.push(row);
   }
 
+  for (const item of printedVacancies) {
+    if (ambiguousSeats.has(item.seat)) continue;
+    const row = directoryRow({
+      directory: cfg.key,
+      unit: { state: 'TX', kind: null, name: txCountyPartyUnitName(cfg), county: null },
+      officeTitle: ROLE_PREFIX + item.seat,
+      seat: item.seat,
+      holder: null,
+      role: 'Vacant',
+      party: cfg.party,
+      bodyPage,
+      sourceUrl: cfg.url,
+      quote: [cfg.quotePrefix, 'Precinct ' + item.rawCode, 'Vacant', today].join(SEP),
+      readOn: today,
+    });
+    if (!rowCarriesContact(row)) candidates.push(row);
+  }
+
   const { rows, droppedContact } = cleanRows(candidates);
   if (!rows.length) return failed;
   return {
@@ -292,6 +332,36 @@ export function buildTxCountyPartyRows(input: {
     failed: [],
     unreadLines: [],
   };
+}
+
+/**
+ * Converts verified explicit printed-vacancy directory rows (`name === null`, `role === 'Vacant'`)
+ * into `VacancyRow` records, holding any vacancy whose office already has a current holder from
+ * another source (such as a state chair list naming a sitting chair).
+ */
+export function extractPrintedPartyVacancies(input: {
+  readonly rows: readonly DirectoryHolder[];
+  readonly officeByRow: (row: DirectoryHolder) => string | null;
+  readonly currentHolderOffices: ReadonlySet<string>;
+  readonly checkedAt: string;
+}): readonly VacancyRow[] {
+  const seen = new Set<string>();
+  const out: VacancyRow[] = [];
+  for (const row of input.rows) {
+    if (row.name !== null || row.role !== 'Vacant') continue;
+    const officeKey = input.officeByRow(row);
+    if (!officeKey || input.currentHolderOffices.has(officeKey) || seen.has(officeKey)) continue;
+    seen.add(officeKey);
+    out.push({
+      office_key: officeKey,
+      seat_label: row.seat,
+      start: row.as_of ?? row.read_on,
+      end: null,
+      source_url: row.source_url,
+      checked_at: input.checkedAt,
+    });
+  }
+  return out;
 }
 
 export function txCountyPartyTitle(

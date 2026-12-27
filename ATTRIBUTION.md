@@ -110,6 +110,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
 - The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries): https://int.nyt.com/
 - The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries): https://int.nyt.com/
+- Montana State Library, Administrative Boundaries Framework (Voting Precincts): https://services.arcgis.com/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
 - California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services: https://services1.arcgis.com/

@@ -101,3 +101,29 @@
     1 additional feature 39113-RIVERSIDE-C carries null geometry in the upstream file and is skipped).
     Replaces 2020 Census VTDs in Ohio in the same run; Franklin County keeps its county-level
     township/ward central committee template entry.
+
+- state: MT
+  state_fips: '30'
+  dataset: mt-msl-precincts
+  edition: '2026-10-20'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  source_url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  key_field: NUMBER
+  county_field: COUNTYFP20
+  county_fips_mode: 3digit
+  label_field: NUMBER
+  strip_leading_zeros: true
+  short_label_field: NAME
+  object_id_field: OBJECTID
+  expected_count: 728
+  expected_counties: 56
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1792507057846
+  checked_on: '2026-12-27'
+  notes: >-
+    Montana State Library Administrative Boundaries Framework Voting Precincts layer (728 precincts
+    across all 56 counties, matched on COUNTYFP20 and NUMBER with leading zeros stripped). Replaces
+    all 2020 Census VTDs in Montana in the same run.

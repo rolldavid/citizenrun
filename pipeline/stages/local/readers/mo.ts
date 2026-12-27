@@ -12,6 +12,12 @@ import {
   readMoGreeneCentralCommittee,
 } from '../../../sources/state-local-rosters/county-primary-party-batch22-mo.ts';
 import {
+  MO_ST_CHARLES_REPUBLICAN_COMMITTEE,
+  readMoStCharlesRepublicanCommittee,
+  MO_ST_CHARLES_DEMOCRATIC_COMMITTEE,
+  readMoStCharlesDemocraticCommittee,
+} from '../../../sources/state-local-rosters/mo-st-charles-party.ts';
+import {
   MO_DPS_SHERIFFS,
   readMoDpsSheriffs,
 } from '../../../sources/state-local-rosters/mo-dps-sheriffs.ts';
@@ -97,6 +103,8 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
   [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
   [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
+  [MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key, (ctx) => readMoStCharlesRepublicanCommittee(ctx)],
+  [MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key, (ctx) => readMoStCharlesDemocraticCommittee(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
@@ -104,4 +112,6 @@ export const GATED_READERS: readonly string[] = [
   MO_CLAY_CENTRAL_COMMITTEE.key,
   MO_JACKSON_CENTRAL_COMMITTEE.key,
   MO_GREENE_CENTRAL_COMMITTEE.key,
+  MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key,
+  MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key,
 ];

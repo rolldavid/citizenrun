@@ -36,6 +36,10 @@ import {
   readCaSanMateoDemocraticCentralCommittee,
 } from '../../../sources/state-local-rosters/ca-party-batch17.ts';
 import {
+  CA_CIVERA_PARTY_SPECS,
+  readCaCiveraCentralCommittee,
+} from '../../../sources/state-local-rosters/ca-civera-party.ts';
+import {
   CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE,
   readLaDemocraticCentralCommittee,
   CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE,
@@ -210,6 +214,10 @@ export const READERS: readonly DirectoryReader[] = [
     CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
     (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
   ],
+  ...CA_CIVERA_PARTY_SPECS.map((spec): DirectoryReader => [
+    spec.key,
+    (ctx) => readCaCiveraCentralCommittee(ctx, spec),
+  ]),
   [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
 ];
 
@@ -221,4 +229,5 @@ export const GATED_READERS: readonly string[] = [
   CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  ...CA_CIVERA_PARTY_SPECS.map((s) => s.key),
 ];

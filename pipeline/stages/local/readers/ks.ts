@@ -50,6 +50,10 @@ import {
   KS_WYANDOTTE_PRECINCT_COMMITTEE,
   readWyandotteCommittee,
 } from '../../../sources/state-local-rosters/ks-party-batch1.ts';
+import {
+  KS_IKELAB_PRECINCT_COMMITTEE,
+  readKsIkeLabPrecinctCommittee,
+} from '../../../sources/state-local-rosters/ks-ikelab-party.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -71,6 +75,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
   [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
+  [KS_IKELAB_PRECINCT_COMMITTEE.key, (ctx) => readKsIkeLabPrecinctCommittee(ctx)],
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
@@ -86,4 +91,5 @@ export const GATED_READERS: readonly string[] = [
   KS_COWLEY_REPUBLICAN_PRECINCT_COMMITTEE.key,
   KS_CRAWFORD_PRECINCT_COMMITTEE.key,
   KS_FRANKLIN_PRECINCT_COMMITTEE.key,
+  KS_IKELAB_PRECINCT_COMMITTEE.key,
 ];

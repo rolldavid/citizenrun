@@ -18,6 +18,7 @@ import {
   ID_MAP,
   IN_MAP,
   MI_MAP,
+  MT_MAP,
   OH_MAP,
   parseStatePrecinctKey,
 } from '../../sources/precinct-keys.ts';
@@ -250,6 +251,18 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== OH_MAP.counties)
   )
     throw Error('Unverified Ohio precinct map');
+  if (
+    state === 'MT' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(MT_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${MT_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: MT_MAP.state, expectedCount: MT_MAP.count, expectedCounties: MT_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== MT_MAP.counties)
+  )
+    throw Error('Unverified Montana precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

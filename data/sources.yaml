@@ -7677,6 +7677,24 @@
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: mt-msl-precincts
+  kind: dataset
+  name: Montana 2026 voting precinct boundaries and labels
+  publisher: Montana State Library (Administrative Boundaries Framework)
+  url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  terms_url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19?f=json
+  terms_read_on: 2026-12-27
+  basis: 'Official Montana State Library Administrative Boundaries Framework Voting Precincts ArcGIS FeatureServer layer (layer 19). Public state GIS framework dataset; reads only COUNTYFP20, NUMBER, NAME, OBJECTID, and polygon boundaries.'
+  licence_spdx: null
+  attribution: Montana State Library, Administrative Boundaries Framework (Voting Precincts)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  notes: '728 current voting precincts across all 56 Montana counties (last edited 2026-10-20), matched on COUNTYFP20 and NUMBER with leading zeros stripped. Replaces 2020 Census VTDs across Montana.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: wa-sos
   kind: adapter
   name: Washington candidate list (VoteWA)
@@ -64173,3 +64191,176 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: mt-silver-bow-precinct-committee
+  kind: crawl_host
+  name: 'Silver Bow County 2026 Primary Precinct Committee Filings'
+  publisher: 'Butte-Silver Bow Clerk and Recorder / Election Office'
+  url: https://www.bsbmt.gov/DocumentCenter/View/37163/Candidates-Filed-for-2026-Federal-Primary-Election
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official post-deadline 2026 primary candidate filing list published by Butte-Silver Bow Election Office (MCA 13-38-201). Seats unopposed sole filers elected by acclamation and marks non-filed precinct seats as No candidate filed without personal contact fields.'
+  licence_spdx: null
+  attribution: 'Butte-Silver Bow Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  hosts: [www.bsbmt.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (updated 3/5/26): 29 sole filers (18 Republican, 11 Democratic) across 17 precincts and 95 non-filed seats across all 31 Silver Bow precincts (124 seats total) with zero contact PII.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  publication:
+    { name: 'Butte-Silver Bow primary candidate filings', every_days: 730 }
+
+- id: mo-st-charles-republican-committee
+  kind: crawl_host
+  name: 'St. Charles County Republican Central Committee Roster'
+  publisher: 'St. Charles County Election Authority'
+  url: https://sccmo.org/DocumentCenter/View/20605/Republican-Party-Township-Committee-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official St. Charles County Election Authority Township Central Committee PDF (RSMo 115.607). Drops E-Mail column and footer phone number at parse time; preserves printed VACANT seats with the internal PDF as-of date.'
+  licence_spdx: null
+  attribution: 'St. Charles County Election Authority'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MO
+  hosts: [sccmo.org, www.sccmo.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (as of 10/31/2026): 27 filled township seats and 1 explicitly printed VACANT seat across 14 townships with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-st-charles-democratic-committee
+  kind: crawl_host
+  name: 'St. Charles County Democratic Central Committee Roster'
+  publisher: 'St. Charles County Election Authority'
+  url: https://www.sccmo.org/DocumentCenter/View/21574/Democratic-Party-Township-Committee-2022_9-6-23
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official St. Charles County Election Authority Township Central Committee PDF (RSMo 115.607). Reads the internal as-of date rather than the upload filename, drops E-Mail column and footer phone number at parse time, and preserves printed VACANT seats.'
+  licence_spdx: null
+  attribution: 'St. Charles County Election Authority'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MO
+  hosts: [sccmo.org, www.sccmo.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live PDF (as of 11/05/2026): 20 filled township seats and 8 explicitly printed VACANT seats across 14 townships with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-contra-costa-civera-central-committee
+  kind: crawl_host
+  name: 'Contra Costa County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Contra Costa County Elections'
+  url: https://pastresults.contracostavote.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Contra Costa County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Contra Costa County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [pastresults.contracostavote.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 23 deterministic central committee winners across 4 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-joaquin-civera-central-committee
+  kind: crawl_host
+  name: 'San Joaquin County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'San Joaquin County Elections'
+  url: https://electionstats.sjgov.org/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official San Joaquin County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'San Joaquin County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.sjgov.org]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 21 deterministic central committee winners across 5 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sonoma-civera-central-committee
+  kind: crawl_host
+  name: 'Sonoma County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Sonoma County Elections'
+  url: https://electionstats.sonomacounty.ca.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Sonoma County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Deduplicates Electionwide - Total against component vote channels and ranks by summed votes and number_seats.'
+  licence_spdx: null
+  attribution: 'Sonoma County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.sonomacounty.ca.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 11 deterministic central committee winners across 3 contests after deduplicating Electionwide - Total vs component channels, with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-marin-civera-central-committee
+  kind: crawl_host
+  name: 'Marin County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Marin County Elections'
+  url: https://pastelections.marincounty.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Marin County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Marin County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [pastelections.marincounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live Marin /search __NEXT_DATA__ (event 16, office 582 Party Central Committee); ranks by summed votes and number_seats with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-yolo-civera-central-committee
+  kind: crawl_host
+  name: 'Yolo County Central Committee Winners (March 2024 Primary Archive)'
+  publisher: 'Yolo County Elections'
+  url: https://electionstats.elections.yolocounty.gov/search
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Yolo County ElectionStats v2 public election results archive for March 5, 2024 Presidential Primary County Central Committee contests (Cal. Elec. Code § 7200/7400). Ranks by summed votes and number_seats without using per-channel is_winner.'
+  licence_spdx: null
+  attribution: 'Yolo County Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionstats.elections.yolocounty.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live March 2024 CSV: 8 deterministic central committee winners across 2 contests with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-ikelab-precinct-committee
+  kind: crawl_host
+  name: 'Kansas 2026 Primary Precinct Committee Starred Winners (WSU IKE Lab)'
+  publisher: 'Wichita State University — Kansas Election Lab (IKE Lab)'
+  url: https://www.ike-lab.com/complete_elex_2026_pri_prec_list.html
+  terms_url: https://www.ike-lab.com/electionresults.html
+  terms_read_on: 2026-12-27
+  basis: 'Wichita State University Kansas Election Lab (IKE Lab) CC BY archive of August 4, 2026 Kansas Primary precinct committee results (K.S.A. 25-3801). Seats strictly starred winners (`<Name>: <votes>*`) and ignores unstarred candidate-only county pages.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Wichita State University Kansas Election Lab (IKE Lab)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27 on live county pages: Allen 20, Butler 60, Lincoln 16, Johnson 669 starred winners; unstarred pages (Sedgwick, Saline, Osborne, Wyandotte) emit 0 holders. Zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

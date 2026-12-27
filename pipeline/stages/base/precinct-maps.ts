@@ -134,6 +134,10 @@ export function extractPrecinctIdentifier(
       code = encoded;
     }
   }
+  if (entry.strip_leading_zeros === true) {
+    code = code.replace(/^0+(?=[1-9A-Za-z])/u, '') || '0';
+    label = label.replace(/^0+(?=[1-9A-Za-z])/u, '') || '0';
+  }
   if (code === '' || label === '') return null;
   const key = statePrecinctKey(entry.state, county, code);
   if (key === null) return null;

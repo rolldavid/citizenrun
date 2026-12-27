@@ -114,6 +114,17 @@ function publicPartyRule(directory: string): PartyLabelMap | null {
   return null;
 }
 
+const PARTY_COMMITTEE_DIRECTORY_RE =
+  /(?:^la-sos-[dr]pec$|-precinct-chairs$|-precinct-committee$|-central-committee$|-elected-pcos$|-(?:dem|rep|republican|democratic)-pcos$|-pcos$|-pcp$|-(?:republican|democratic)-committee$|-county-committee$|-state-committee$|-executive-committee$|-party-committee$|-precinct-committeemen$|^mt-democratic-county-officers$|^wa-republican-county-officers$|^tx-democratic-chairs$|-precinct-delegates$|-committeepersons?$)/u;
+
+/** True when `directory` is a political party committee reader whose rows belong on party posts only. */
+export function isPartyCommitteeDirectory(directory: string): boolean {
+  const trimmed = directory.trim().toLowerCase();
+  if (trimmed === '') return false;
+  if (publicPartyRule(trimmed) !== null) return false;
+  return PARTY_COMMITTEE_DIRECTORY_RE.test(trimmed);
+}
+
 /** True when `directory` is a public-office reader whose printed party passes the unified gate. */
 export function isPublicPartyReader(directory: string): boolean {
   if (publicPartyRule(directory) !== null) return true;
@@ -124,8 +135,7 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== MD_MANUAL.key &&
     trimmed !== PA_DCED_OFFICIALS.key &&
     trimmed !== 'va-vsa-sheriffs' &&
-    trimmed !== 'la-sos-dpec' &&
-    trimmed !== 'la-sos-rpec'
+    !isPartyCommitteeDirectory(trimmed)
   );
 }
 

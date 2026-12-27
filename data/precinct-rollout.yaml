@@ -5,9 +5,10 @@
 # until a replay can place precinct filings without losing existing links or guessing the party.
 # Oregon uses 110 official Multnomah County precincts from October 2026. There is no Oregon
 # TIGER VTD file. Other counties keep their existing county-level offices.
-# Michigan and Indiana use official 2026 state precinct layers configured in data/precinct-maps.yaml,
-# replacing 2020 Census VTDs cleanly with precinct:MI: and precinct:IN: keys. Idaho and Ohio use
-# their 2024 precinct compilations in data/precinct-maps.yaml with precinct:ID: and precinct:OH: keys.
+# Michigan, Indiana, and Montana use official 2026 state precinct layers configured in
+# data/precinct-maps.yaml, replacing 2020 Census VTDs cleanly with precinct:MI:, precinct:IN:, and
+# precinct:MT: keys. Idaho and Ohio use their 2024 precinct compilations in data/precinct-maps.yaml
+# with precinct:ID: and precinct:OH: keys.
 - state: OR
 - state: SD
 - state: MT

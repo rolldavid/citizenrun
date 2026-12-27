@@ -309,4 +309,63 @@ describe('precinct-maps base reader helpers', () => {
     expect(extractPrecinctIdentifier(idEntry, { GEOID: '39001-BRATTON TOWNSHIP' })).toBeNull();
     expect(extractPrecinctIdentifier(ohEntry, { GEOID: '39001BRATTON' })).toBeNull();
   });
+
+  it('strips leading zeros on Montana COUNTYFP20 + NUMBER precinct identifiers', () => {
+    const mtEntry: PrecinctMapEntry = {
+      state: 'MT',
+      state_fips: '30',
+      dataset: 'mt-msl-precincts',
+      edition: '2026-10-20',
+      map_year: 2026,
+      format: 'arcgis_geojson',
+      url: 'https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19',
+      source_url:
+        'https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19',
+      key_field: 'NUMBER',
+      county_field: 'COUNTYFP20',
+      county_fips_mode: '3digit',
+      label_field: 'NUMBER',
+      strip_leading_zeros: true,
+      short_label_field: 'NAME',
+      object_id_field: 'OBJECTID',
+      expected_count: 728,
+      expected_counties: 56,
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '029', NUMBER: '000007' })).toEqual({
+      key: 'precinct:MT:30029:7',
+      county: '30029',
+      code: '7',
+      label: '7',
+    });
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '093', NUMBER: '0012.2' })).toEqual({
+      key: 'precinct:MT:30093:12.2',
+      county: '30093',
+      code: '12.2',
+      label: '12.2',
+    });
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '093', NUMBER: '12.10N' })).toEqual({
+      key: 'precinct:MT:30093:12.10N',
+      county: '30093',
+      code: '12.10N',
+      label: '12.10N',
+    });
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '003', NUMBER: '00004N' })).toEqual({
+      key: 'precinct:MT:30003:4N',
+      county: '30003',
+      code: '4N',
+      label: '4N',
+    });
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '043', NUMBER: '003-75' })).toEqual({
+      key: 'precinct:MT:30043:3-75',
+      county: '30043',
+      code: '3-75',
+      label: '3-75',
+    });
+    // Rejects invalid even county FIPS in Montana.
+    expect(extractPrecinctIdentifier(mtEntry, { COUNTYFP20: '094', NUMBER: '000001' })).toBeNull();
+  });
 });

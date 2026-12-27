@@ -3146,6 +3146,17 @@ describe('data/precinct-maps.yaml', () => {
     expect(ohio?.expected_count).toBe(8876);
     expect(ohio?.expected_counties).toBe(88);
     expect(ohio?.replaces_2020_vtd).toBe(true);
+    const montana = precinctMapForState(maps, 'MT');
+    expect(montana).not.toBeNull();
+    expect(montana?.state_fips).toBe('30');
+    expect(montana?.dataset).toBe('mt-msl-precincts');
+    expect(montana?.format).toBe('arcgis_geojson');
+    expect(montana?.key_field).toBe('NUMBER');
+    expect(montana?.county_field).toBe('COUNTYFP20');
+    expect(montana?.strip_leading_zeros).toBe(true);
+    expect(montana?.expected_count).toBe(728);
+    expect(montana?.expected_counties).toBe(56);
+    expect(montana?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 
