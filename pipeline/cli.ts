@@ -248,6 +248,7 @@ import {
 import { congressToday } from './records/congress-today.ts';
 import { loadDailyFiles } from './records/daily-file.ts';
 import { runDailyPlan } from './records/daily-plan.ts';
+import { SESSION_CALENDAR_2027, calendarSessionsMap } from './records/session-calendar.ts';
 import { commitLocalDaily, localDaily } from './records/local-daily.ts';
 import { LocalDailyReportSchema } from './records/local-daily.ts';
 import { LocalScopeError, localPlanStates, runRecordsLocal } from './records/local.ts';
@@ -4679,7 +4680,9 @@ function recordsDailyPlanCommand(deps: CliDeps): Command {
     async run(ctx) {
       const files = recordsFilesOrNull(ctx.log);
       if (files === null) return 1;
-      const plan = await runDailyPlan(ctx, loadDailyFiles(repoRoot()), files.bodies ?? []);
+      const plan = await runDailyPlan(ctx, loadDailyFiles(repoRoot()), files.bodies ?? [], {
+        calendar: calendarSessionsMap(SESSION_CALENDAR_2027),
+      });
       console.log(plan.line);
       console.log(`build=${JSON.stringify(plan.build)}`);
       return 0;
@@ -5666,6 +5669,9 @@ function recordsCommands(deps: CliDeps): Command[] {
           console.log(`changed=${String(written.length > 0)}`);
           console.log(`scopes=${JSON.stringify(written)}`);
           console.log(`build=${JSON.stringify(written.filter((scope) => built.has(scope)))}`);
+        } else if (args.flags.get(DAILY) === SWITCH_ON && !args.dryRun) {
+          const changed = summaries.some((summary) => summary.status === 'done');
+          console.log(`changed=${String(changed)}`);
         }
         return exitCode;
       },

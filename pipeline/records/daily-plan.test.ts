@@ -18,7 +18,18 @@ import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { loadDailyFiles } from './daily-file.ts';
 import type { DailyRecordsFile } from './daily-file.ts';
-import { inSession, isListingChange, planDailyStates, runDailyPlan } from './daily-plan.ts';
+import {
+  MissingDailySessionError,
+  POST_SESSION_SIGNING_DAYS,
+  inPostSessionSigningWindow,
+  inSession,
+  isListingChange,
+  isUnknownSessionOpenSeason,
+  planDailyStates,
+  postSessionSigningStates,
+  runDailyPlan,
+} from './daily-plan.ts';
+import { SESSION_CALENDAR_2027, calendarSessionsMap } from './session-calendar.ts';
 import { writeDailyAdditions } from './openstates.ts';
 
 const bodies = loadRecordsBodies(dataDir()) ?? [];
@@ -142,6 +153,121 @@ describe('records-daily-plan', () => {
       { source: 'nc-votes', counts: {}, conflicts: [] },
     );
     expect((await runDailyPlan(ctx, map, bodies)).states).toEqual([]);
+  });
+
+  it('plans a state when any of the three session signals is open and honors unknown-open Dec 1 to Jun 30', () => {
+    const calendarOnly = new Map([['NC', [{ start: '2027-01-13', end: '2027-07-31' }]]]);
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies: bodies.filter((b) => b.state === 'NC'),
+        today: '2027-01-15',
+        changed: new Set(),
+        calendar: calendarOnly,
+      }),
+    ).toEqual(['NC']);
+
+    const sourceOnly = new Map([['NC', [{ start: '2026-12-05', end: '2026-12-20' }]]]);
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies: bodies.filter((b) => b.state === 'NC'),
+        today: '2026-12-09',
+        changed: new Set(),
+        sourceSessions: sourceOnly,
+      }),
+    ).toEqual(['NC']);
+
+    expect(isUnknownSessionOpenSeason('2026-12-01')).toBe(true);
+    expect(isUnknownSessionOpenSeason('2027-06-30')).toBe(true);
+    expect(isUnknownSessionOpenSeason('2027-07-01')).toBe(false);
+    expect(isUnknownSessionOpenSeason('2026-11-30')).toBe(false);
+
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies: bodies.filter((b) => b.state === 'NC'),
+        today: '2026-12-09',
+        changed: new Set(),
+        unknownSessions: new Set(['NC']),
+      }),
+    ).toEqual(['NC']);
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies: bodies.filter((b) => b.state === 'NC'),
+        today: '2026-09-15',
+        changed: new Set(),
+        unknownSessions: new Set(['NC']),
+      }),
+    ).toEqual([]);
+  });
+
+  it('fails loudly naming the missing state when a test calendar or daily files map omits an in-session state', () => {
+    const fullCalendar = new Map(calendarSessionsMap(SESSION_CALENDAR_2027));
+    expect(fullCalendar.size).toBe(51);
+
+    // Calendar lacking TX while TX is in session on 2027-01-15 must fail loudly naming TX.
+    const calendarWithoutTx = new Map(fullCalendar);
+    calendarWithoutTx.delete('TX');
+    expect(() =>
+      planDailyStates({
+        files,
+        bodies,
+        today: '2027-01-15',
+        changed: new Set(),
+        calendar: calendarWithoutTx,
+      }),
+    ).toThrow(MissingDailySessionError);
+    try {
+      planDailyStates({
+        files,
+        bodies,
+        today: '2027-01-15',
+        changed: new Set(),
+        calendar: calendarWithoutTx,
+      });
+    } catch (error) {
+      expect(error).toBeInstanceOf(MissingDailySessionError);
+      expect((error as MissingDailySessionError).missingCalendarRows).toEqual(['TX']);
+      expect((error as Error).message).toContain('TX');
+    }
+
+    // Daily files map lacking ND while calendar says ND opened 2027-01-05 must fail loudly naming ND.
+    const filesWithoutNd = new Map(files);
+    filesWithoutNd.delete('ND');
+    try {
+      planDailyStates({
+        files: filesWithoutNd,
+        bodies,
+        today: '2027-01-06',
+        changed: new Set(),
+        calendar: fullCalendar,
+      });
+      throw new Error('expected MissingDailySessionError');
+    } catch (error) {
+      expect(error).toBeInstanceOf(MissingDailySessionError);
+      expect((error as MissingDailySessionError).missingDailyFiles).toContain('ND');
+      expect((error as Error).message).toContain('ND');
+    }
+  });
+
+  it('keeps planning a state for 60 days after session adjournment for governor signings and vetoes', () => {
+    expect(POST_SESSION_SIGNING_DAYS).toBe(60);
+    const adjourned = ncWith('2026-01-10', '2026-04-01');
+    // Day 1 and day 60 after adjournment: still planned.
+    expect(inSession(adjourned, '2026-04-02')).toBe(false);
+    expect(inPostSessionSigningWindow(adjourned, '2026-04-02')).toBe(true);
+    expect(inPostSessionSigningWindow(adjourned, '2026-05-31')).toBe(true);
+    expect(
+      planDailyStates({ files: only(adjourned), bodies, today: '2026-05-31', changed: new Set() }),
+    ).toEqual(['NC']);
+    expect(postSessionSigningStates(only(adjourned), bodies, '2026-05-31')).toEqual(['NC']);
+    // Day 61 after adjournment (2026-06-01): no longer planned.
+    expect(inPostSessionSigningWindow(adjourned, '2026-06-01')).toBe(false);
+    expect(
+      planDailyStates({ files: only(adjourned), bodies, today: '2026-06-01', changed: new Set() }),
+    ).toEqual([]);
   });
 });
 

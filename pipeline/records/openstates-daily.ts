@@ -105,6 +105,7 @@ export function apiTableRows(bills: readonly ApiBill[]): ApiTableRows {
   const versions: DumpRow[] = [];
   const sponsorships: DumpRow[] = [];
   const billSources: DumpRow[] = [];
+  const billActions: DumpRow[] = [];
   const seenEvents = new Set<string>();
 
   const organization = (org: ApiBill['from_organization'], jurisdictionId: string): void => {
@@ -156,6 +157,20 @@ export function apiTableRows(bills: readonly ApiBill[]): ApiTableRows {
     }
     (bill.sources ?? []).forEach((source, i) => {
       billSources.push({ id: String(i + 1), bill_id: bill.id, url: source.url });
+    });
+    (bill.actions ?? []).forEach((action, i) => {
+      if (action.organization !== null && action.organization !== undefined) {
+        organization(action.organization, jurisdictionId);
+      }
+      billActions.push({
+        id: `${bill.id}:action:${String(action.order ?? i)}`,
+        bill_id: bill.id,
+        organization_id: action.organization?.id ?? bill.from_organization.id,
+        description: action.description,
+        date: action.date,
+        classification: pgTextArray(action.classification ?? []),
+        order: String(action.order ?? i),
+      });
     });
 
     for (const event of bill.votes ?? []) {
@@ -217,7 +232,9 @@ export function apiTableRows(bills: readonly ApiBill[]): ApiTableRows {
     ['opencivicdata_billsponsorship', sponsorships],
     ['opencivicdata_billsource', billSources],
     ['opencivicdata_searchablebill', []],
+    ['opencivicdata_billaction', billActions],
   ]);
+  counts['api_bill_actions'] = billActions.length;
   for (const spec of DUMP_TABLES) {
     if (!rows.has(spec.table)) rows.set(spec.table, []);
   }
@@ -506,4 +523,112 @@ export function reconcileMemberVotes(
     a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0,
   );
   return { rows, added, conflicts };
+}
+
+// --- Daily executive bill actions bridge ---
+
+/** Prefix under `pipeline-state/records/` holding daily executive bill actions per state. */
+export const DAILY_EXECUTIVE_ACTIONS_PREFIX = `${RECORDS_PREFIXES.state}daily-executive-actions/`;
+
+export const DailyExecutiveActionsSnapshotSchema = z.strictObject({
+  state: StateCodeSchema,
+  updated_at: IsoInstantSchema,
+  bills: z.record(
+    z.string().min(1),
+    z.strictObject({
+      identifier: z.string(),
+      title: z.string(),
+      sourceUrl: z.string().nullable(),
+    }),
+  ),
+  actions: z.array(
+    z.strictObject({
+      billId: z.string().min(1),
+      description: z.string(),
+      date: z.string(),
+      classification: z.array(z.string()),
+      order: z.int().nullable(),
+    }),
+  ),
+});
+export type DailyExecutiveActionsSnapshot = z.infer<typeof DailyExecutiveActionsSnapshotSchema>;
+
+/** Bucket key for one state's latest daily executive bill actions snapshot. */
+export function dailyExecutiveActionsKey(state: string): string {
+  return `${DAILY_EXECUTIVE_ACTIONS_PREFIX}${state.toLowerCase()}.json`;
+}
+
+/**
+ * Merges and writes a state's daily executive bill actions (extracted from changed Open States
+ * bills) so `records-executive --daily` can convert them into signing and veto rows immediately.
+ */
+export async function writeDailyExecutiveActions(
+  ctx: RunContext,
+  state: string,
+  inputs: {
+    readonly bills: ReadonlyMap<
+      string,
+      { readonly identifier: string; readonly title: string; readonly sourceUrl: string | null }
+    >;
+    readonly actions: readonly {
+      readonly billId: string;
+      readonly description: string;
+      readonly date: string;
+      readonly classification: readonly string[];
+      readonly order: number | null;
+    }[];
+  },
+): Promise<void> {
+  const existing = await readDailyExecutiveActions(ctx, state);
+  const bills: Record<string, { identifier: string; title: string; sourceUrl: string | null }> = {
+    ...(existing?.bills ?? {}),
+  };
+  for (const [id, bill] of inputs.bills) {
+    bills[id] = { identifier: bill.identifier, title: bill.title, sourceUrl: bill.sourceUrl };
+  }
+  const seen = new Set<string>();
+  const actions: DailyExecutiveActionsSnapshot['actions'][number][] = [];
+  for (const list of [existing?.actions ?? [], inputs.actions]) {
+    for (const action of list) {
+      const dedupeKey = `${action.billId}|${action.date}|${action.classification.join(',')}|${action.description}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      actions.push({
+        billId: action.billId,
+        description: action.description,
+        date: action.date,
+        classification: [...action.classification],
+        order: action.order,
+      });
+    }
+  }
+  const payload: DailyExecutiveActionsSnapshot = {
+    state,
+    updated_at: ctx.now.toISOString(),
+    bills,
+    actions,
+  };
+  await writeRecordsState(
+    ctx,
+    dailyExecutiveActionsKey(state),
+    [payload],
+    DailyExecutiveActionsSnapshotSchema,
+  );
+}
+
+/** Reads a state's daily executive bill actions snapshot, or null when absent or unreadable. */
+export async function readDailyExecutiveActions(
+  ctx: RunContext,
+  state: string,
+): Promise<DailyExecutiveActionsSnapshot | null> {
+  try {
+    return await ctx.bucket.getJson(
+      dailyExecutiveActionsKey(state),
+      DailyExecutiveActionsSnapshotSchema,
+    );
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) throw error;
+    ctx.log.warn('records.daily_executive_actions_unreadable', { state });
+    return null;
+  }
 }
