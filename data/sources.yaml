@@ -64222,3 +64222,22 @@
   notes: 'Reads eleven Vermont school district board member pages (104 verified seats). Extracts director name, town or ward seat, officer role, and term expiration year while dropping student representatives, staff, and supervisory union boards.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-precinct-chairs
+  kind: crawl_host
+  name: 'Texas Secretary of State County and Precinct Chairs Report'
+  publisher: 'Texas Secretary of State'
+  url: https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official statutory county and precinct chair report published by the Texas Secretary of State under Texas Election Code §§ 172.118 and 171.024(e), populated by county party chairs. Site disclaimer states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [emr.sos.texas.gov]
+  fetch_class: adapter
+  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 151 counties in the reviewed 2026 primary precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, non-numeric, and conflicting duplicate rows; never combined with a county party directory for the same county and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -1087,6 +1087,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
   ],
   TX: [
     'tx-democratic-county-chairs',
+    'tx-sos-precinct-chairs',
     'tx-bexar-democratic-precinct-chairs',
     'tx-harris-republican-precinct-chairs',
     'tx-denton-republican-precinct-chairs',
@@ -1839,6 +1840,7 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'tx-randall-republican-precinct-chairs',
   'tx-rockwall-republican-precinct-chairs',
   'tx-smith-republican-precinct-chairs',
+  'tx-sos-precinct-chairs',
   'tx-tarrant-democratic-precinct-chairs',
   'va-circuit-directory',
   'va-vsa-sheriffs',

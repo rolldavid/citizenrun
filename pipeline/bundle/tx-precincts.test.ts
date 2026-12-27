@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import * as source from '../sources/tx-precincts.ts';
 import { texasLayer, texasIdentifier } from '../stages/base/tx-precincts.ts';
 import { vtdCounty } from '../stages/expand/precincts.ts';
@@ -112,6 +113,16 @@ describe('Texas 2026 primary', () => {
     const input = fixture();
     expect(() => checkTexasMap({ ...input, geometry: new Map() }, true)).toThrow(
       /Texas primary map/,
+    );
+  });
+  it('admits Texas from data/precinct-rollout.yaml when the 151-county map is verified', async () => {
+    const order = (await loadPrecinctRollout()).map((row) => row.state);
+    expect(order).toContain('TX');
+    vi.spyOn(source, 'completeTexas').mockImplementation((d) => d.length === 1);
+    const out = applyPrecinctRamp(fixture(), order, { offices: 0, states: new Set() }, 2);
+    expect(out.ramp.admitted).toEqual(['TX']);
+    expect(out.assembled.states[0]?.rows.offices.filter((o) => isPrecinctOffice(o))).toHaveLength(
+      2,
     );
   });
 });
