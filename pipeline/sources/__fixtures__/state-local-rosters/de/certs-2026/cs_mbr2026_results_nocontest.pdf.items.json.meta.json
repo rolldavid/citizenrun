@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/christina/board/2026/cs_mbr2026_results_nocontest.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "5bf0feb6d2c228c1d8e8a2fc98e1042e26e0b6a3ca3e00d34f2c583a762c4c6b",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

@@ -12,6 +12,7 @@ import { storedText, urlPathId } from '../house-ethics.ts';
 import type { SeenDocument } from '../house-ethics.ts';
 import {
   WA_F1_SOURCE_URL,
+  parseWaStatementOffices,
   readWaPdcEnforcement,
   readWaPdcEthics,
   readWaPdcStatements,
@@ -192,7 +193,7 @@ describe('readWaPdcEthics: final orders', () => {
         ?.searchParams.get('$select');
     expect(select('a4ma-dq6s')).toBe('case,closed,respondent,status,url');
     expect(select('ub89-7wbv')).toBe('case,document_type,url,case_url');
-    expect(select('ehbc-shxw')).toBe('id,name,receipt_date,period_end,url');
+    expect(select('ehbc-shxw')).toBe('id,person_id,name,receipt_date,period_end,url,offices');
     const where = queries
       .find((url) => url.pathname === '/resource/ub89-7wbv.json')
       ?.searchParams.get('$where');
@@ -299,6 +300,124 @@ describe('readWaPdcEthics: financial affairs statements', () => {
         'title',
       ].sort(),
     );
+  });
+
+  it('retains earlier yearly statements on www.pdc.wa.gov, clamps bad years, extracts seats, and drops all PII', async () => {
+    const bucket = createMemoryBucket();
+    const payload = JSON.stringify([
+      {
+        id: '136547',
+        person_id: '5987',
+        name: 'Jeffrey Hall',
+        receipt_date: '2026-12-23T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        url: { url: 'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136547' },
+        offices: JSON.stringify([
+          {
+            office: 'PUBLIC UTILITY COMMISSIONER',
+            jurisdiction: 'BENTON PUD 01- ELEC',
+            position: 'Public Utility Commissioner Position 2',
+            address: '2721 West 10th Avenue',
+            city: 'Kennewick',
+            state: 'WA',
+            postcode: '99336',
+          },
+        ]),
+        certification_email: 'private@example.com',
+        certification_phone: '509-555-0199',
+      },
+      {
+        id: '8',
+        person_id: '5987',
+        name: 'HALL JEFFREY',
+        receipt_date: '2019-07-08T00:00:00.000',
+        period_end: '0999-12-31T00:00:00.000',
+        url: { url: 'https://www.pdc.wa.gov/browse/request-agency-records' },
+        offices: '[]',
+      },
+      {
+        id: '136483',
+        person_id: '25019',
+        name: 'Fixture Senator',
+        receipt_date: '2026-04-10T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        url: { url: 'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136483' },
+        offices: JSON.stringify([
+          {
+            office: 'STATE SENATOR',
+            jurisdiction: 'LEG DISTRICT 31 - SENATE',
+            position: '',
+            address: '99 Private Ln',
+          },
+          {
+            office: 'PROFESSIONAL STAFF',
+            jurisdiction: 'GOVERNOR, OFFICE OF',
+            position: '',
+          },
+        ]),
+      },
+    ]);
+    const fetcher = waFetcher(
+      bucket,
+      { [F1]: { body: payload, contentType: 'application/json' } },
+      [],
+    );
+    const read = await readWaPdcStatements(fixtureContext({ bucket, fetcher, now: NOW }));
+    expect(read.statements).toHaveLength(3);
+    expect(read.statements[0]).toEqual({
+      publisher: 'wa-pdc-f1',
+      kind: 'statement_of_economic_interest',
+      documentId: '136547',
+      personId: '5987',
+      filerName: 'Jeffrey Hall',
+      seats: [
+        {
+          state: 'WA',
+          officeTypeId: 'public-power-board',
+          officeTitle: 'Public Utility Commissioner',
+          jurisdictionName: 'Benton PUD 01- Elec',
+          seatLabel: 'Position 2',
+        },
+      ],
+      year: 2025,
+      filedOn: '2026-12-23',
+      documentUrl: 'https://my.pdc.wa.gov/financial-affairs/public/-#/public/statement/136547',
+      sourceUrl: WA_F1_SOURCE_URL,
+    });
+    expect(read.statements[1]).toEqual({
+      publisher: 'wa-pdc-f1',
+      kind: 'statement_of_economic_interest',
+      documentId: '8',
+      personId: '5987',
+      filerName: 'HALL JEFFREY',
+      year: null,
+      filedOn: '2019-07-08',
+      documentUrl: 'https://www.pdc.wa.gov/browse/request-agency-records',
+      sourceUrl: WA_F1_SOURCE_URL,
+    });
+    expect(read.statements[2]?.seats).toEqual([
+      {
+        state: 'WA',
+        officeTypeId: 'state-senate',
+        officeTitle: 'State Senator',
+        district: '31',
+        seatLabel: null,
+      },
+    ]);
+    // Zero personal contact details survive parsing.
+    const serialized = JSON.stringify(read.statements);
+    for (const secret of [
+      '2721 West 10th Avenue',
+      'Kennewick',
+      '99336',
+      '99 Private Ln',
+      'private@example.com',
+      '509-555-0199',
+      'PROFESSIONAL STAFF',
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
+    expect(parseWaStatementOffices('not-json')).toEqual([]);
   });
 
   it('a dataset that answers something other than rows is a fault, not an empty list', async () => {

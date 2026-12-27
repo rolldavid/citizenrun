@@ -527,6 +527,7 @@ describe('runStateResults', () => {
       'ks-local-results',
       'ks-sos-results',
       'ky-sbe-results',
+      'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
       'md-sbe-results',

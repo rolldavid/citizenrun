@@ -2155,7 +2155,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^(?:county\s+)?tax\s+assessor(?:\s+and\s+|\s*-\s*)collector$/u, 'tax_assessor_collector'],
   [/^(?:county\s+)?clerk(?:\s+and\s+|\s*-\s*)recorder$/u, 'clerk_recorder'],
   [
-    /^(?:(?:county|city|town|village|municipal)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*-\s*)treasurer$/u,
+    /^(?:(?:county|city|town|township|village|municipal)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*[-/]\s*|\s+)treasurer$/u,
     'clerk_treasurer',
   ],
   [
@@ -3053,6 +3053,58 @@ export function matchCanonicalRowOfficers(input: {
   if (fallback === null) return null;
   if ('listed' in fallback) return fallback;
   return { matches: [fallback] };
+}
+
+/**
+ * Resolves a printed combined `Clerk-Treasurer` / `Clerk/Treasurer` row when a unit models
+ * separate single-seat `Clerk` and `Treasurer` offices (as in North Dakota townships under
+ * N.D.C.C. § 58-05-02 where electors combine the posts). Returns both office placements only when
+ * the unit has no combined `clerk_treasurer` office and holds exactly one unlabeled `Clerk` office
+ * and one unlabeled `Treasurer` office.
+ */
+export function matchCombinedClerkTreasurerOffices(input: {
+  readonly officeTitle: string | null;
+  readonly unitName: string | undefined;
+  readonly unitOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+}): readonly { readonly slug: string; readonly seat: string | null }[] {
+  if (input.officeTitle === null || input.records === undefined) return [];
+  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return [];
+  const strippedRow = stripJurisdictionFromOfficeTitle(input.officeTitle, input.unitName);
+  if (canonicalRowOfficerFamily(strippedRow) !== 'clerk_treasurer') return [];
+
+  const clerks: BodyOffice[] = [];
+  const treasurers: BodyOffice[] = [];
+  for (const office of input.unitOffices) {
+    if (office.seats !== 1 || office.label !== null) continue;
+    const record = input.records.get(office.slug);
+    if (record === undefined || record.placeholder) continue;
+    const strippedOffice = stripJurisdictionFromOfficeTitle(record.title, input.unitName);
+    const officeFamily = canonicalRowOfficerFamily(strippedOffice, office.officeTypeId);
+    if (officeFamily === 'clerk_treasurer') {
+      // Unit already models one combined office; single-office matching handles it directly.
+      return [];
+    }
+    if (
+      officeFamily === 'county_clerk' &&
+      ROW_OFFICER_OFFICE_TYPES.county_clerk.has(office.officeTypeId)
+    ) {
+      clerks.push(office);
+    } else if (
+      officeFamily === 'treasurer' &&
+      ROW_OFFICER_OFFICE_TYPES.treasurer.has(office.officeTypeId)
+    ) {
+      treasurers.push(office);
+    }
+  }
+
+  if (clerks.length === 1 && treasurers.length === 1 && clerks[0] && treasurers[0]) {
+    return [
+      { slug: clerks[0].slug, seat: null },
+      { slug: treasurers[0].slug, seat: null },
+    ];
+  }
+  return [];
 }
 
 // ---------------------------------------------------------------------------------------------

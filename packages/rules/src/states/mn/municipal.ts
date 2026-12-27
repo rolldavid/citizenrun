@@ -10,6 +10,7 @@ import {
   MN_NOVEMBER_TOWNS,
   MN_NOVEMBER_TOWN_SCHEDULES,
   MN_UNCONFIRMED_DATE_TOWNS,
+  isMnAppointedMarchTownOfficer,
 } from './november-towns.ts';
 import { inOddYearCycle, mnOddYearOfficeCycle } from './odd-year-cities.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -462,6 +463,9 @@ function contests(input: {
             electsOutright: false,
           },
         ];
+      }
+      if (isMnAppointedMarchTownOfficer(input.office.jurisdictionKey, input.office.templateKey)) {
+        return [];
       }
       return [
         {

@@ -69,6 +69,13 @@ import type { ExecutivePerson } from '../sources/openstates-executive.ts';
 import { loadMunicipalities } from '../sources/openstates-municipalities.ts';
 import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts';
 import {
+  isMichiganStatewideBoardKey,
+  readMichiganStatewideBoards,
+} from '../sources/state-local-rosters/mi-manual.ts';
+import type { MichiganStatewideBoardMember } from '../sources/state-local-rosters/mi-manual.ts';
+import { readStatewideElectedList } from '../sources/statewide-elected-list.ts';
+import type { IncomingStatewideOfficer } from '../sources/statewide-elected-list.ts';
+import {
   WikidataQueryError,
   currentHolders,
   personLabels,
@@ -285,6 +292,37 @@ export function currentLegislatorParty(text: string): { id: string; label: strin
 
 // Per bucket and run id, as the legislature reader keeps its files.
 const legislatorParties = new WeakMap<object, Map<string, Promise<ReadonlyMap<string, string>>>>();
+
+const statewideIncomingCache = new WeakMap<
+  object,
+  Map<string, Promise<readonly IncomingStatewideOfficer[]>>
+>();
+
+/** Reads incoming statewide officers once per run; returns empty array on any read failure. */
+function loadIncomingStatewide(ctx: RunContext): Promise<readonly IncomingStatewideOfficer[]> {
+  let runs = statewideIncomingCache.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    statewideIncomingCache.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = (async (): Promise<readonly IncomingStatewideOfficer[]> => {
+      try {
+        const read = await readStatewideElectedList(ctx);
+        if (read.kind !== 'ok') return [];
+        return read.data.incoming;
+      } catch {
+        return [];
+      }
+    })();
+    const memo = runs;
+    started.catch(() => memo.delete(ctx.runId));
+    runs.set(ctx.runId, started);
+    pending = started;
+  }
+  return pending;
+}
 
 /**
  * The current party label of every Open States legislator file (A6), by `ocd-person` id, read from
@@ -1046,11 +1084,34 @@ async function runState(
     state === 'NY' && municipalities.length > 0
       ? await readMayorTerm(ctx, officeRefs, results, template)
       : null;
+
+  let michiganBoards: readonly MichiganStatewideBoardMember[] = [];
+  if (state === 'MI' && offices.some(({ entry }) => isMichiganStatewideBoardKey(entry.key))) {
+    try {
+      const boardsRead = await readMichiganStatewideBoards(ctx);
+      if (boardsRead.kind === 'ok') {
+        michiganBoards = boardsRead.members;
+      } else {
+        ctx.log.warn('people.michigan_boards_unavailable', { state, reason: boardsRead.kind });
+      }
+    } catch (error) {
+      ctx.log.warn('people.michigan_boards_failed', {
+        state,
+        reason: error instanceof Error ? error.message : 'unknown',
+      });
+    }
+  }
+
+  const incomingStatewide = offices.length > 0 ? await loadIncomingStatewide(ctx) : ([] as const);
+
   const merged = buildHolders({
     nycMayorTerm,
     ...(history ? { history } : {}),
     governorTerms,
     governorLabels,
+    michiganBoards,
+    incomingStatewide,
+    certifiedResults: results,
     state,
     today: ctx.today,
     now: ctx.now,

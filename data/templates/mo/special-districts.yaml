@@ -1070,8 +1070,6 @@ special_districts:
         - census:251884
         - census:251885
         - census:251886
-        - census:252905
-        - census:252906
         - census:252907
     offices:
       - key: fire-protection-district-board
@@ -1115,6 +1113,181 @@ special_districts:
             to select three or five persons to act as the first board of directors ... Thereafter, members of the board shall
             be elected to serve terms of six years
           citation: RSMo 321.120
+  # Ste. Genevieve County Fire Protection District (census:252905): created by voters on April 8,
+  # 2025 (893 Yes to 692 No) with an initial five-member board under RSMo 321.120.4 — top vote-getter
+  # to 2031 (6 yr), 2nd and 3rd to 2029 (4 yr), 4th and 5th to 2027 (2 yr); thereafter 6-year terms.
+  - key: ste-genevieve-county-fire-protection-district
+    enabling_statute:
+      value: 'RSMo 321.120 (fire protection district)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+      quote: 'If a board of five members is elected, the person who received the highest number of votes shall hold office for a term of six years, the persons who received the second and third highest numbers of votes shall hold office for terms of four years and the persons who received the fourth and fifth highest numbers of votes shall hold office for terms of two years and until their successors are duly elected and qualified.'
+      citation: 'RSMo 321.120.4'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+      quote: 'The decree shall also provide for the holding of the election to vote on the proposition of incorporating the district, and to select three or five persons to act as the first board of directors, and shall fix the date for holding the election.'
+      citation: 'RSMo 321.120.1'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns: []
+      unit_keys:
+        - census:252905
+    offices:
+      - key: ste-genevieve-county-fire-protection-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: 'https://sgcfpd.org/board-of-directors'
+            quote: 'Kevin Moro Position: President Term: 2025-2029; Bernard Grieshaber Position: Treasurer Term: 2025-2031; David Kertz Position: Secretary Term: 2025-2029; Kimberly Wilder Position: Assistant Treasurer Term: 2025-2027; John Dimick Position: Assistant Secretary Term: 2025-2027'
+            citation: 'Ste. Genevieve County Fire Protection District Board of Directors; RSMo 321.120.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+          quote: 'If a board of five members is elected, the person who received the highest number of votes shall hold office for a term of six years, the persons who received the second and third highest numbers of votes shall hold office for terms of four years and the persons who received the fourth and fifth highest numbers of votes shall hold office for terms of two years and until their successors are duly elected and qualified.'
+          citation: 'RSMo 321.120.4'
+        stagger:
+          - { group: A, seats: 2, every: 6, first: 2027 }
+          - { group: B, seats: 2, every: 6, first: 2029 }
+          - { group: C, seats: 1, every: 6, first: 2031 }
+        term_years:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+          quote: 'Thereafter, members of the board shall be elected to serve terms of six years and until their successors are duly elected and qualified.'
+          citation: 'RSMo 321.120.4'
+        term_limit_terms: null
+        schedule: mo_district_april
+        track_set: mo_district_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.240'
+            quote: 'To levy and collect taxes as herein provided, the board shall in each year determine the amount of money necessary to be raised by taxation, and shall fix a rate of levy which, when levied upon every dollar of the taxable tangible property within the district as shown by the last completed assessment, and with other revenues, will raise the amount required by the district annually to supply funds for paying the expenses of organization and operation'
+            citation: 'RSMo 321.240'
+        # RSMo 321.190: attendance fee not to exceed $100 per meeting, set by the board.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+          - kind: residency
+            value: 'resident of the district for at least one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+          - kind: registered_voter
+            value: 'voter of the district for at least one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Ste. Genevieve City Fire Protection District (census:252906): created by voters on April 8,
+  # 2025 (550 Yes to 335 No) with an initial three-member board under RSMo 321.120.4 — highest vote
+  # to 2031 (6 yr), 2nd to 2029 (4 yr), 3rd to 2027 (2 yr); thereafter 6-year terms.
+  - key: ste-genevieve-city-fire-protection-district
+    enabling_statute:
+      value: 'RSMo 321.120 (fire protection district)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+      quote: 'If a board of three members is elected, the person receiving the third highest number of votes shall hold office for a term of two years, the person receiving the second highest number of votes shall hold office for a term of four years, and the person receiving the highest number of votes shall hold office for a term of six years from the date of the election of the first board of directors and until their successors are duly elected and qualified.'
+      citation: 'RSMo 321.120.4'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+      quote: 'The decree shall also provide for the holding of the election to vote on the proposition of incorporating the district, and to select three or five persons to act as the first board of directors, and shall fix the date for holding the election.'
+      citation: 'RSMo 321.120.1'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns: []
+      unit_keys:
+        - census:252906
+    offices:
+      - key: ste-genevieve-city-fire-protection-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: 'https://storage.googleapis.com/download/storage/v1/b/g-green-backend-bucket-1/o/sgcgmo%2FSTATEMENT_OF_VOTES_CAST_APRIL_8__2025_ELECTION.pdf?alt=media'
+            quote: 'STE. GENEVIEVE CITY FPD QUESTION YES 550 (62.15%) NO 335 (37.85%); STE. GENEVIEVE CITY FPD BOARD DIRECTORS: JOAN HUCK 497, SCOTT R. DRURY 491, JEFFREY J. WEILER 397'
+            citation: 'Ste. Genevieve County Official Statement of Votes Cast, April 8, 2025 (pp. 14-15); RSMo 321.120.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+          quote: 'If a board of three members is elected, the person receiving the third highest number of votes shall hold office for a term of two years, the person receiving the second highest number of votes shall hold office for a term of four years, and the person receiving the highest number of votes shall hold office for a term of six years from the date of the election of the first board of directors and until their successors are duly elected and qualified.'
+          citation: 'RSMo 321.120.4'
+        stagger:
+          - { group: A, seats: 1, every: 6, first: 2027 }
+          - { group: B, seats: 1, every: 6, first: 2029 }
+          - { group: C, seats: 1, every: 6, first: 2031 }
+        term_years:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.120'
+          quote: 'Thereafter, members of the board shall be elected to serve terms of six years and until their successors are duly elected and qualified.'
+          citation: 'RSMo 321.120.4'
+        term_limit_terms: null
+        schedule: mo_district_april
+        track_set: mo_district_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.240'
+            quote: 'To levy and collect taxes as herein provided, the board shall in each year determine the amount of money necessary to be raised by taxation, and shall fix a rate of levy which, when levied upon every dollar of the taxable tangible property within the district as shown by the last completed assessment, and with other revenues, will raise the amount required by the district annually to supply funds for paying the expenses of organization and operation'
+            citation: 'RSMo 321.240'
+        # RSMo 321.190: attendance fee not to exceed $100 per meeting, set by the board.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+          - kind: residency
+            value: 'resident of the district for at least one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+          - kind: registered_voter
+            value: 'voter of the district for at least one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=321.130'
+            quote: 'A person, to be qualified to serve as a director, shall be a resident and voter of the district for at least one year before the election or appointment and be over the age of twenty-four years.'
+            citation: 'RSMo 321.130.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+
   # Kansas City Main Street Rail Transportation Development District is elected by registered
   # voters residing in the district (RSMo 238.220; KCEB notice for April 6, 2027 electing three
   # directors to three-year terms on a larger staggered board). Other transportation development

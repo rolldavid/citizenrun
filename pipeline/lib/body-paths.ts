@@ -9,7 +9,7 @@ import type { BJurisdiction } from '@citizenrun/shared';
 import { z } from 'zod';
 import { forbiddenPlatformOf, personalMatch } from '../crawl/registry-schema.ts';
 import { isSuspiciousPage } from '../crawlers/domain-guard.ts';
-import { hostOf, spelling } from './data-files-officers.ts';
+import { hostOf, isScreenedOfficialUrl, spelling } from './data-files-officers.ts';
 import { isForbiddenHost, isSharedStorageHost } from './fetch/hosts.ts';
 import { dataDir } from './paths.ts';
 import { DataFileError } from './yaml.ts';
@@ -43,10 +43,10 @@ const DIRECTORY_DISALLOWED_TOKEN =
   /^(?:contacts?|biographies|staff|clerk|treasurer|minutes|agendas?|login|signin|logout|former|past|candidates?|archive|archives|news|events?|calendar|athletics|sports|portal)$/u;
 
 const DIRECTORY_ROLE_TOKEN =
-  /^(?:aldermen|alderpersons|borough|boards?|boardoftrustees|boardoftrustee|boardofregents|boardtrustees|boardmembers|bot|botmembers|citycouncil|commissioners?|commission|committees?|council|councilmembers|directors?|elected|electedofficials|gb|governance|governing|governingboard|governors?|leadership|localboard|mayors?|meetourtrustees|members?|officials?|regents?|schoolboard|select|selectboard|selectmen|supervisors?|towncouncil|townshipboard|trustees?)$/u;
+  /^(?:alderman|aldermen|alderpersons|alderwoman|alderwomen|borough|boards?|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boardtrustees|boe|bos|bot|botmembers|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioners?|committees?|commoncouncil|council|councilmember|councilmembers|councillors|councilors|directors?|elected|electedofficials|firecommissioners|firedistrict|gb|governance|governing|governingboard|governors?|leadership|localboard|mayorandcouncil|mayorcouncil|mayors?|meetourtrustees|meettheboard|members?|officers?|officials?|ourboard|publicofficials|regents?|representatives|schoolboard|schoolboardmembers|schoolcommittee|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|supervisors?|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|townshipboard|trustees?|villageboard|villagecouncil)$/u;
 
 const DIRECTORY_ALLOWED_TOKEN =
-  /^(?:about|aboutus|additional|administration|affairs|airport|aldermen|alderpersons|and|are|areas?|asp|aspx|at|authority|bios?|boards?|boardmembers|boardofregents|boardoftrustee|boardoftrustees|boardtrustees|body|borough|bot|botmembers|bsf|campus|cemetery|chancellor|city|citycouncil|college|collegeleadership|commissions?|commissioners?|committees?|community|conservation|council|councilmembers|county|current|default|departments?|dept|directors?|directory|discover|districts?|education|elected|electedofficials|en|fire|gb|general|gov|governance|governing|governingboard|government|governors?|hall|health|healthcare|home|hospital|htm|html|index|info|information|irrigation|leadership|library|local|localboard|main|maps?|mayors?|meet|meetourtrustees|members?|of|office|officers?|officials?|operations|organization|our|overview|pages?|parks?|people|php|policies|port|president|profiles?|prospective|regents?|road|sanitation|school|schoolboard|select|selectboard|selectmen|services?|sewer|shtml|special|students|supervisors?|the|to|town|towncouncil|township|townshipboard|transit|trustees?|twp|us|utilities|utility|village|water|we|welcome|who|your|\d{1,5})$/u;
+  /^(?:about|aboutus|additional|administration|affairs|airport|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|apps|are|areas?|asp|aspx|at|authorities|authority|bios?|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boardtrustees|boards|bodies|body|boe|borough|bos|bot|botmembers|bsf|campus|cemetery|cfm|chancellor|city|cityalderman|citycommission|citycommissioners|citycouncil|college|collegeleadership|commission|commissioner|commissioners|commissions|committee|committees|common|commoncouncil|community|content|council|councilmember|councilmembers|councillors|councilors|county|current|default|department|departments|dept|directories|directory|directors|discover|dist|district|districtpage|districts|division|ed|edu|education|elected|electedofficials|en|etc|fire|firecommissioners|firedistrict|gb|general|gov|governance|governing|governingboard|government|governors|govt|hall|health|healthcare|home|homepage|hospital|htm|html|index|info|information|irrigation|jsp|leadership|library|list|local|localboard|m|main|maps?|mayor|mayorandcouncil|mayorcouncil|mayors|meet|meetourtrustees|meettheboard|member|members|municipal|my|nav|node|of|office|officer|officers|offices|official|officials|operations|organization|our|ourboard|ourdistrict|overview|p|page|pages|parks?|people|php|policies|port|president|profiles?|prospective|public|publicofficials|regents?|representatives|residents|road|roster|sanitation|school|schoolboard|schoolboardmembers|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|sewer|shtml|special|students|supervisor|supervisors|the|to|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|transit|trustee|trustees|twp|us|utilities|utility|village|villageboard|villagecouncil|visitors|water|we|welcome|who|your|\d{1,5}|[0-9a-f]{8})$/u;
 
 const ABOUT_SHORT_SEGMENT =
   /^_?(?:about|discover|welcome-to)(?:-[a-z0-9]{1,20}){1,3}$|^about[a-z]{2,12}$/u;
@@ -90,9 +90,12 @@ function parseSafeDirectoryUrl(raw: string, allowGoogleSites: boolean): URL | nu
 // institutional governance paths (including `bot`, `gb`, `regents`, `trustee-areas`,
 // `governance-operations`, `our-people`, `about-<short>`, `index.php`, and explicit HTTPS ports).
 export function directoryPath(raw: string): boolean {
+  const normalized = stripDefaultHttpsPort(raw);
+  if (!isScreenedOfficialUrl(normalized)) return false;
   const url = parseSafeDirectoryUrl(raw, false);
   if (
     !url ||
+    url.port !== '' ||
     url.search !== '' ||
     url.pathname === '/' ||
     STALE_MUNICIPAL_YEAR_PATH.test(url.pathname)
@@ -113,6 +116,8 @@ export function directoryPath(raw: string): boolean {
     decodedSegments.push(decoded);
   }
   let hasRole = false;
+  let hasFire = false;
+  let hasDistrict = false;
   for (let i = 0; i < decodedSegments.length; i += 1) {
     const seg = decodedSegments[i] as string;
     const isLast = i === decodedSegments.length - 1;
@@ -121,6 +126,8 @@ export function directoryPath(raw: string): boolean {
     if (tokens.some((tok) => DIRECTORY_ROLE_TOKEN.test(tok))) {
       hasRole = true;
     }
+    if (tokens.includes('fire')) hasFire = true;
+    if (tokens.includes('district')) hasDistrict = true;
     if (!isLast && ABOUT_SHORT_SEGMENT.test(seg)) {
       continue;
     }
@@ -129,7 +136,7 @@ export function directoryPath(raw: string): boolean {
       if (!DIRECTORY_ALLOWED_TOKEN.test(tok)) return false;
     }
   }
-  return hasRole;
+  return hasRole || (hasFire && hasDistrict);
 }
 
 const SCHOOL_ALLOWED_QUERY_KEYS: ReadonlySet<string> = new Set([
@@ -467,13 +474,9 @@ export function activeDirectoryEntries(
         ? { url, checkedOn, proofWords }
         : { url };
     const urlHost = hostOf(url);
-    if (
-      kind === 'school_district' ||
-      kind === 'special_district' ||
-      (checkedOn !== undefined && proofWords !== undefined)
-    ) {
-      // School districts, special districts, and checked proof-word rows frequently migrate
-      // domains away from the Census website; allow the row unless another active unit owns the host.
+    if (kind === 'school_district' || (checkedOn !== undefined && proofWords !== undefined)) {
+      // School districts and checked proof-word rows frequently migrate domains away from the
+      // Census website; allow the row unless another active unit owns the host.
       const owner = hosts.get(urlHost);
       if (owner === undefined || owner === u || urlHost === 'sites.google.com') {
         result.set(u.source_key, entry);

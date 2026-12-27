@@ -735,7 +735,7 @@ describe('IL deadline rules: the cases of the state', () => {
         ilRules
           .runPlan(type, 'nonpartisan', '2026-12-24')
           ?.steps.find((step) => step.id === 'prepare_declaration')?.note?.ruleCitation,
-      ).toBe('10 ILCS 5/10-5');
+      ).toBe('10 ILCS 5/10-5; 10 ILCS 5/10-5.1');
     }
     for (const type of [
       'school-board',
@@ -768,7 +768,7 @@ describe('IL deadline rules: the cases of the state', () => {
       ilRules
         .runPlan(type, 'party_primary', '2027-11-01')
         ?.steps.find((step) => step.id === 'prepare_declaration')?.note?.ruleCitation,
-    ).toBe('10 ILCS 5/7-10');
+    ).toBe('10 ILCS 5/7-10; 10 ILCS 5/7-10.2');
   });
 
   it('run plan for an independent filer', async () => {

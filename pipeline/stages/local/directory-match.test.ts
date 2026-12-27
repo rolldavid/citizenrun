@@ -35,6 +35,7 @@ import {
   isTownSupervisorTitle,
   learnPrecinctPlaceAliases,
   matchCanonicalRowOfficer,
+  matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
@@ -3991,6 +3992,64 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     });
   });
 
+  it('resolves a combined Clerk-Treasurer row onto both separate Clerk and Treasurer township offices', () => {
+    const clerkOffice = bodyOfficeOf({
+      slug: 'nd-aliceton-township-clerk',
+      jurisdiction_key: 'census:380731',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Aliceton township Clerk',
+      district_key: 'tiger:cousub:3807301420',
+    });
+    const treasurerOffice = bodyOfficeOf({
+      slug: 'nd-aliceton-township-treasurer',
+      jurisdiction_key: 'census:380731',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Aliceton township Treasurer',
+      district_key: 'tiger:cousub:3807301420',
+    });
+    const combinedOffice = bodyOfficeOf({
+      slug: 'wi-town-clerk-treasurer',
+      jurisdiction_key: 'census:550001',
+      office_type_id: 'township-officer',
+      seats: 1,
+      title: 'Example town Clerk-Treasurer',
+      district_key: 'tiger:cousub:5500100001',
+    });
+    const records = new Map([
+      ['nd-aliceton-township-clerk', { title: 'Aliceton township Clerk', placeholder: false }],
+      [
+        'nd-aliceton-township-treasurer',
+        { title: 'Aliceton township Treasurer', placeholder: false },
+      ],
+      ['wi-town-clerk-treasurer', { title: 'Example town Clerk-Treasurer', placeholder: false }],
+    ]);
+
+    expect(
+      matchCombinedClerkTreasurerOffices({
+        officeTitle: 'Clerk/Treasurer',
+        unitName: 'Aliceton township',
+        unitOffices: [clerkOffice, treasurerOffice],
+        records,
+      }),
+    ).toEqual([
+      { slug: 'nd-aliceton-township-clerk', seat: null },
+      { slug: 'nd-aliceton-township-treasurer', seat: null },
+    ]);
+
+    // When the unit already models a single combined Clerk-Treasurer office, return [] so
+    // standard single-office matching places it once without duplicating.
+    expect(
+      matchCombinedClerkTreasurerOffices({
+        officeTitle: 'Clerk-Treasurer',
+        unitName: 'Example town',
+        unitOffices: [combinedOffice],
+        records,
+      }),
+    ).toEqual([]);
+  });
+
   it('matches Louisiana justice of the peace and constable compound seats without coroner collision', () => {
     const unitKey = 'census:166054';
     const jp1 = bodyOfficeOf({
@@ -5550,6 +5609,129 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
           role: bad.role,
         }),
       ).toBeNull();
+    }
+  });
+
+  it('routes Connecticut multi-seat elected town boards cleanly via canonical row-officer families without collisions', () => {
+    const unitOffices: BodyOffice[] = [
+      {
+        slug: 'ct-ashford-pz',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 9,
+      },
+      {
+        slug: 'ct-ashford-zba',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 5,
+      },
+      {
+        slug: 'ct-ashford-lib',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-pf',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 5,
+      },
+      {
+        slug: 'ct-ashford-sw',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-bof',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 6,
+      },
+      {
+        slug: 'ct-ashford-baa',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        label: null,
+        seats: 3,
+      },
+      {
+        slug: 'ct-ashford-sel',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-board',
+        label: null,
+        seats: 2,
+      },
+    ];
+    const records = new Map<string, DirectoryOfficeRecord>([
+      [
+        'ct-ashford-pz',
+        { title: 'Planning and zoning commission member, Ashford town', placeholder: false },
+      ],
+      [
+        'ct-ashford-zba',
+        { title: 'Zoning board of appeals member, Ashford town', placeholder: false },
+      ],
+      ['ct-ashford-lib', { title: 'Library board member, Ashford town', placeholder: false }],
+      [
+        'ct-ashford-pf',
+        { title: 'Police and fire commission member, Ashford town', placeholder: false },
+      ],
+      [
+        'ct-ashford-sw',
+        { title: 'Sewer and water commission member, Ashford town', placeholder: false },
+      ],
+      ['ct-ashford-bof', { title: 'Board of finance member, Ashford town', placeholder: false }],
+      [
+        'ct-ashford-baa',
+        { title: 'Board of assessment appeals member, Ashford town', placeholder: false },
+      ],
+      ['ct-ashford-sel', { title: 'Selectman, Ashford town', placeholder: false }],
+    ]);
+
+    const cases: readonly [string, string, string][] = [
+      ['Planning and Zoning Commission Member', 'Planning and Zoning Commission', 'ct-ashford-pz'],
+      ['Zoning Commission Member', 'Zoning Commission', 'ct-ashford-pz'],
+      ['Planning Commission Member', 'Planning Commission', 'ct-ashford-pz'],
+      ['Zoning Board of Appeals Member', 'Zoning Board of Appeals', 'ct-ashford-zba'],
+      ['Library Board Member', 'Library Board', 'ct-ashford-lib'],
+      ['Library Trustee', 'Library Board', 'ct-ashford-lib'],
+      ['Police and Fire Commission Member', 'Police and Fire Commission', 'ct-ashford-pf'],
+      ['Sewer and Water Commission Member', 'Sewer and Water Commission', 'ct-ashford-sw'],
+      [
+        'Water Pollution Control Authority Member',
+        'Water Pollution Control Authority',
+        'ct-ashford-sw',
+      ],
+    ];
+
+    for (const [officeTitle, bodyName, expectedSlug] of cases) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: officeTitle, body_name: bodyName, role: null },
+          'township',
+          'CT',
+        ),
+        officeTitle,
+      ).toBeNull();
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle,
+          seat: null,
+          unitName: 'Ashford town',
+          unitOffices,
+          records,
+        }),
+        officeTitle,
+      ).toEqual({ slug: expectedSlug, seat: null });
     }
   });
 

@@ -283,7 +283,9 @@ describe('NV special-district rules', () => {
               ['confirm_on_ballot', null],
             ]);
             const declaration = template.steps.find((s) => s.id === 'prepare_declaration');
-            expect(declaration?.note?.ruleCitation).toBe('NRS 293.177(1)(b)');
+            expect(declaration?.note?.ruleCitation).toBe(
+              'NRS 293.177(1)(b); NRS 293.256; NRS 293.2565(1)',
+            );
           }
         }
         expect(rules.runPlan(officeTypeId, 'party_primary', on)).toBeNull();

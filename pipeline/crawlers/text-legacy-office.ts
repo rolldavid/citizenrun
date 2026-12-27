@@ -97,7 +97,10 @@ function decodeByteString(bytes: Uint8Array, encoding: string): string {
 function codepageEncoding(codepage: number): string {
   switch (codepage) {
     case 1200:
-      return 'utf-16le';
+      // In BIFF8 Unicode workbooks (codepage 1200), uncompressed strings carry the UTF-16 flag
+      // (0x01) and are decoded directly as utf-16le; compressed 1-byte strings omit the high
+      // zero byte of each UTF-16 code unit and are ISO-8859-1.
+      return 'iso-8859-1';
     case 65001:
       return 'utf-8';
     case 10000:

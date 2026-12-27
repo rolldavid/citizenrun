@@ -21,9 +21,23 @@ import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 const SOURCE_ID = 'ky-sbe-results' as const;
-export const SOURCE_IDS = [SOURCE_ID] as const;
+const UNOFFICIAL_SOURCE_ID = 'ky-wkyt-results' as const;
+export const SOURCE_IDS = [SOURCE_ID, UNOFFICIAL_SOURCE_ID] as const;
 
 export const KY_RESULTS_BASE = 'https://elect.ky.gov/results/2020-2029/Pages';
+export const KY_WKYT_RESULTS_URL = 'https://www.wkyt.com/politics/election-results/';
+/** Counties lacking complete certified state recap sheets covered by the unofficial local results page. */
+export const KY_UNOFFICIAL_COUNTIES: ReadonlySet<string> = new Set([
+  'breathitt',
+  'rowan',
+  'magoffin',
+]);
+/**
+ * Pairwise cutoff margin threshold (`(winner - runnerUp) / (winner + runnerUp) <= 0.5%`) below
+ * which an unofficial local return is held until official certification (matching Kentucky's
+ * 0.5% recount band).
+ */
+export const KY_UNOFFICIAL_HOLD_MARGIN_RATIO = 0.005;
 const KY_HOST = 'elect.ky.gov';
 
 /** Years published under `elect.ky.gov/results/2020-2029/Pages/<year>.aspx`. */
@@ -1837,5 +1851,250 @@ export const SOURCE: StateResultsSource = {
 
   aggregateDateExports(exports, context) {
     return aggregateKyDateExports(exports, context);
+  },
+};
+
+const WKYT_ELECTION_HEADING = /\b(20\d{2})\s+(general|primary)\s+election\b/iu;
+const WKYT_OPEN_SEATS = /\bopen\s+seats\s*:\s*(\d{1,2})(?!\d)/iu;
+const WKYT_REPORTING_PCT =
+  /\b(?:reporting|votes\s+in\s*:\s*(?:estimated\s+)?)\s*(\d{1,3}(?:\.\d+)?)%/iu;
+const WKYT_MULTI_SEAT_COUNCIL =
+  /\b(?:city\s+council|city\s+commission(?:er)?s?|councilmember|council\s+member|board\s+of\s+commissioners?)\b/iu;
+const WKYT_TRAILING_PARTY = /^(.+?)\s*\(\s*(R|D|I|L|REP|DEM|IND|LIB|Oth|NP)\s*\)$/iu;
+
+function normalizeWkytParty(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const upper = raw.trim().toUpperCase();
+  if (upper === 'R' || upper === 'REP') return 'REP';
+  if (upper === 'D' || upper === 'DEM') return 'DEM';
+  if (upper === 'I' || upper === 'IND') return 'IND';
+  if (upper === 'L' || upper === 'LIB') return 'LIB';
+  return null;
+}
+
+/**
+ * Returns true when an unofficial Kentucky local contest must hold its winner until certified:
+ * - Incomplete precinct reporting (< 100%)
+ * - Cutoff pair tied or within Kentucky's 0.5% recount margin (e.g., Morehead Mayor at 1 vote
+ *   and Magoffin County Coroner at 10 votes)
+ */
+export function shouldHoldUnofficialKyContest(input: {
+  readonly candidates: readonly { readonly votes: number; readonly writeIn: boolean }[];
+  readonly magnitude: number | null;
+  readonly reportingPct: number | null;
+}): boolean {
+  if (input.reportingPct !== null && input.reportingPct < 100) return true;
+  const seatCount = input.magnitude;
+  if (seatCount === null || seatCount < 1) return false;
+  const ranked = [...input.candidates]
+    .filter((c) => !c.writeIn || c.votes > 0)
+    .sort((a, b) => b.votes - a.votes);
+  if (ranked.length <= seatCount) return false;
+  const cutoff = ranked[seatCount - 1];
+  const next = ranked[seatCount];
+  if (cutoff === undefined || next === undefined) return false;
+  const pairTotal = cutoff.votes + next.votes;
+  if (pairTotal <= 0) return true;
+  return (cutoff.votes - next.votes) / pairTotal <= KY_UNOFFICIAL_HOLD_MARGIN_RATIO;
+}
+
+export type KyWkytParsedPage = {
+  readonly electionDate: string | null;
+  readonly electionLabel: string | null;
+  readonly tallies: readonly ContestTally[];
+};
+
+function detectWkytElection(
+  html: string,
+  $: ReturnType<typeof load>,
+): {
+  readonly electionDate: string | null;
+  readonly electionLabel: string | null;
+} {
+  let headingText = '';
+  $('h1, h2, h3, h4').each((_, el) => {
+    if (headingText !== '') return;
+    const txt = $(el).text().replace(/\s+/gu, ' ').trim();
+    if (WKYT_ELECTION_HEADING.test(txt)) {
+      headingText = txt;
+    }
+  });
+  const match = WKYT_ELECTION_HEADING.exec(headingText) ?? WKYT_ELECTION_HEADING.exec(html);
+  if (match?.[1] === undefined || match[2] === undefined) {
+    return { electionDate: null, electionLabel: null };
+  }
+  const year = Number(match[1]);
+  const kind = match[2].toLowerCase();
+  const electionDate = kind === 'primary' ? kyPrimaryDay(year) : novemberElectionDay(year);
+  const electionLabel = `${String(year)} ${kind === 'primary' ? 'Primary' : 'General'} Election`;
+  return { electionDate, electionLabel };
+}
+
+/**
+ * Parses the WKYT unofficial election-results HTML page into `ContestTally` rows for Kentucky
+ * counties lacking complete certified state recap sheets (Breathitt, Rowan, and Magoffin).
+ *
+ * - Leaves `magnitude: null` when a multi-member city council omits an explicit `Open Seats`
+ *   count on the page (such as Morehead City Council) so `allowOfficeSizeFallback` supplies the
+ *   verified statutory/charter council size instead of guessing.
+ * - Sets `holdWinner: true` on razor-thin recount margins (<= 0.5% pairwise cutoff margin) or
+ *   incomplete reporting so contested races wait for official certification.
+ */
+export function parseKyWkytHtml(
+  html: string,
+  options?: {
+    readonly date?: string | null;
+    readonly counties?: ReadonlySet<string>;
+  },
+): KyWkytParsedPage {
+  const $ = load(html);
+  const { electionDate, electionLabel } = detectWkytElection(html, $);
+  if (electionDate === null) {
+    return { electionDate: null, electionLabel: null, tallies: [] };
+  }
+  if (
+    options?.date !== undefined &&
+    options.date !== null &&
+    options.date !== '' &&
+    options.date !== electionDate
+  ) {
+    return { electionDate, electionLabel, tallies: [] };
+  }
+
+  const allowedCounties = options?.counties ?? KY_UNOFFICIAL_COUNTIES;
+  const tallies: ContestTally[] = [];
+
+  $('div.card').each((_, card) => {
+    // Skip outer container cards wrapping nested race cards.
+    if ($(card).find('div.card').length > 0) return;
+    const h6 = $(card).children('.card-header').first().find('h6').first();
+    if (h6.length === 0) return;
+    const spans = h6.find('span');
+    const rawTitle = (spans.eq(0).text() || h6.text()).replace(/\s+/gu, ' ').trim();
+    const rawCounty = spans.eq(1).text().replace(/\s+/gu, ' ').trim();
+    if (rawTitle === '' || rawCounty === '') return;
+    if (BALLOT_MEASURE_OFFICE.test(rawTitle)) return;
+
+    const countyNorm = normalizeKyCounty(rawCounty);
+    if (!allowedCounties.has(countyNorm)) return;
+    const countyLabel = countyNorm.replace(/\b[a-z]/gu, (c) => c.toUpperCase());
+
+    const footerText = $(card).children('.card-footer').first().text().replace(/\s+/gu, ' ').trim();
+    const openSeatsMatch = WKYT_OPEN_SEATS.exec(footerText);
+    const printedSeats = openSeatsMatch?.[1] !== undefined ? Number(openSeatsMatch[1]) : null;
+    const reportingMatch = WKYT_REPORTING_PCT.exec(footerText);
+    const reportingPct = reportingMatch?.[1] !== undefined ? Number(reportingMatch[1]) : null;
+
+    const isMultiSeatCouncil = WKYT_MULTI_SEAT_COUNCIL.test(rawTitle);
+    const magnitude =
+      printedSeats !== null && Number.isInteger(printedSeats) && printedSeats >= 1
+        ? printedSeats
+        : isMultiSeatCouncil
+          ? null
+          : 1;
+
+    const acc = new ContestAccumulator(rawTitle, {
+      districtText: null,
+      partyText: null,
+      electionLabel,
+    });
+
+    $(card)
+      .children('.card-body')
+      .first()
+      .find('tbody tr')
+      .each((__, tr) => {
+        const tds = $(tr).find('td');
+        if (tds.length < 2) return;
+        const rawCell = tds.eq(0).text().replace(/\s+/gu, ' ').trim();
+        const rawVotes = tds.eq(1).text().replace(/\s+/gu, ' ').trim();
+        if (rawCell === '' || !VOTE_NUMBER.test(rawVotes)) return;
+        const votes = Number(rawVotes.replaceAll(',', ''));
+
+        let name = rawCell;
+        let partyText: string | null = null;
+        const partyMatch = WKYT_TRAILING_PARTY.exec(name);
+        if (partyMatch?.[1] !== undefined) {
+          name = partyMatch[1].trim();
+          partyText = normalizeWkytParty(partyMatch[2]);
+        }
+        name = cleanCell(name);
+        if (name === '' || name.length > MAX_CANDIDATE_NAME_CHARS) return;
+        acc.add({
+          choice: name,
+          namedWriteIn: null,
+          partyText,
+          votes,
+          place: countyLabel,
+          magnitude,
+        });
+      });
+
+    const built = acc.tally(UNOFFICIAL_SOURCE_ID, countyLabel);
+    if (built.candidates.length === 0 && built.writeInTotal === 0) return;
+
+    const holdWinner = shouldHoldUnofficialKyContest({
+      candidates: built.candidates,
+      magnitude: built.magnitude,
+      reportingPct,
+    });
+    tallies.push(holdWinner ? { ...built, holdWinner: true } : built);
+  });
+
+  return {
+    electionDate,
+    electionLabel,
+    tallies: sortTallies(tallies),
+  };
+}
+
+export const UNOFFICIAL_SOURCE: StateResultsSource = {
+  id: UNOFFICIAL_SOURCE_ID,
+  state: 'KY',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  unofficial: true,
+  allowOfficeSizeFallback: (tally) => WKYT_MULTI_SEAT_COUNCIL.test(tally.contestName),
+  parserVersion: 1,
+
+  async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    const page = await fetchPage(ctx, UNOFFICIAL_SOURCE, KY_WKYT_RESULTS_URL);
+    if (page === null) return null;
+    const parsed = parseKyWkytHtml(decodeText(page.bytes));
+    return parsed.electionDate === null ? null : [parsed.electionDate];
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const page = await fetchPage(ctx, UNOFFICIAL_SOURCE, KY_WKYT_RESULTS_URL);
+    if (page === null) return null;
+    const parsed = parseKyWkytHtml(decodeText(page.bytes), { date });
+    if (parsed.electionDate !== date || parsed.tallies.length === 0) {
+      return null;
+    }
+    return downloadExport(ctx, UNOFFICIAL_SOURCE, {
+      date,
+      url: page.finalUrl,
+      fileName: `wkyt-${date}.html`,
+      previous,
+    });
+  },
+
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    const html = decodeText(raw);
+    if (!/<html\b|<div\b[^>]*class="[^"]*\bcard\b/iu.test(html)) {
+      return Promise.reject(
+        new ResultsFormatError(UNOFFICIAL_SOURCE_ID, 'the export is not a WKYT results HTML page'),
+      );
+    }
+    return Promise.resolve(parseKyWkytHtml(html, { date }).tallies);
+  },
+
+  certifiedStored(): Promise<boolean> {
+    return Promise.resolve(false);
   },
 };

@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { mnTownships, readTownships } from '../../../sources/state-local-rosters/mn-townships.ts';
 import { MN_SOS, readMinnesotaSos } from '../../../sources/state-local-rosters/mn.ts';
 import {
@@ -87,6 +88,7 @@ export const READERS: readonly DirectoryReader[] = [
           : {}),
       }),
   ],
+  ...countyLocalDirectoryReaders('MN'),
   [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
   [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
 ];

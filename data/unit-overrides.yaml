@@ -40,3 +40,50 @@
 - pid6: '100232'
   exclude: true
   reason: On July 1, 2024 the former Tanana City School District became part of the Yukon-Koyukuk School District (Alaska DCRA School Districts and REAAs layer and NCES CCD 2024-25).
+
+# Indiana township dissolutions and mergers under Ind. Code § 36-1.5.
+- pid6: '164024'
+  ended_on: 2027-01-01
+  successor_pid6: '163619'
+  source_url: https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788
+  reason: Voters of the Town of Ellettsville and Richland Township (Monroe County, IN) approved a Plan of Reorganization on November 3, 2026 under Ind. Code § 36-1.5-4-6; Richland Township ceases to exist on January 1, 2027, and its duties transfer to the reorganized Town of Ellettsville (PID6 163619).
+- pid6: '225541'
+  name: 'Tri-Township'
+  effective_on: 2026-01-01
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Deer Creek, Madison, and Tippecanoe townships in Carroll County, IN merged into Tri-Township under Ind. Code § 36-1.5 effective January 1, 2026; 2026 Carroll County general election ballots elected Tri-Township Trustee and Board across all three former townships.
+- pid6: '163753'
+  ended_on: 2026-01-01
+  successor_pid6: '225541'
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Madison Township (Carroll County, IN) merged with Deer Creek and Tippecanoe townships into Tri-Township under Ind. Code § 36-1.5 effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
+- pid6: '126115'
+  ended_on: 2026-01-01
+  successor_pid6: '225541'
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Tippecanoe Township (Carroll County, IN) merged with Deer Creek and Madison townships into Tri-Township under Ind. Code § 36-1.5 effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
+- pid6: '163949'
+  name: 'Franklin Union Needham Township'
+  effective_on: 2022-01-01
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Franklin, Union, and Needham townships in Johnson County, IN merged into Franklin Union Needham Township under Ind. Code § 36-1.5 effective January 1, 2022; listed as one unit on the Indiana DLGF 2027 Township Point List.
+- pid6: '163951'
+  ended_on: 2022-01-01
+  successor_pid6: '163949'
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Needham Township (Johnson County, IN) merged with Franklin and Union townships into Franklin Union Needham Township effective January 1, 2022 and is omitted from the Indiana DLGF 2027 Township Point List.
+- pid6: '163952'
+  ended_on: 2022-01-01
+  successor_pid6: '163949'
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Union Township (Johnson County, IN) merged with Franklin and Needham townships into Franklin Union Needham Township effective January 1, 2022 and is omitted from the Indiana DLGF 2027 Township Point List.
+- pid6: '163950'
+  name: 'Southern Johnson Township'
+  effective_on: 2026-01-01
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Hensley and Nineveh townships in Johnson County, IN merged into Southern Johnson Township under Ind. Code § 36-1.5 effective January 1, 2026; listed as one unit on the Indiana DLGF 2027 Township Point List.
+- pid6: '103959'
+  ended_on: 2026-01-01
+  successor_pid6: '163950'
+  source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
+  reason: Nineveh Township (Johnson County, IN) merged with Hensley Township into Southern Johnson Township effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.

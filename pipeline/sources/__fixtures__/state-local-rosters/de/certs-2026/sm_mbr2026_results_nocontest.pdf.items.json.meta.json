@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/smyrna/board/2026/sm_mbr2026_results_nocontest.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "0056ca04780d0c90232cd4517e4fcc98a72dedb808d23d8e64e80bde129ec9f7",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

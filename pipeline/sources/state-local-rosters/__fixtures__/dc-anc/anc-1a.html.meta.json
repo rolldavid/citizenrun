@@ -1,0 +1,12 @@
+{
+  "url": "https://oanc.dc.gov/anc-profile/anc-1a",
+  "fetchedAt": "2026-12-27T06:57:06.843Z",
+  "sha256": "605299dbfeb2b2e465f3115401f86c4d1f071b8b431d04af2b35930239b28709",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "00e3417b2eed2fac00d15d08a843fd6e37f689f7c3440579ba5c797b478a4f1c",
+  "transformations": [
+    "kept only the page heading and the official 5-column SMD commissioner roster table from oanc.dc.gov",
+    "replaced every Address cell (column 3) and Phone cell (column 4) with OMITTED to strip all home addresses and personal phone numbers",
+    "preserved exact SMD codes, public commissioner names/roles, and Cloudflare data-cfemail official @anc.dc.gov seat mailbox markup"
+  ]
+}

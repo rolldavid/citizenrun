@@ -1,0 +1,11 @@
+{
+  "url": "https://www.alpinesprings.org/board-members",
+  "fetchedAt": "2026-12-27T07:25:00.000Z",
+  "sha256": "6a239896d2c0e05b9c2e0aa3347fa883d921e12c5cfdd7814938215bb922e77c",
+  "contentType": "text/html",
+  "originalSha256": "200e173f7615051cb8567d9d68fc335da6c8519bd4efe4825b9ac86dcd1113e8",
+  "transformations": [
+    "extracted main board intro article and member card articles from the live official Streamline page",
+    "removed site chrome, scripts, styles, and all contact fields (email addresses, phone numbers, and mailing addresses)"
+  ]
+}

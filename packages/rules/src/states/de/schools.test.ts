@@ -29,6 +29,7 @@ import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   DE_SCHOOL_BOARD,
   DE_SCHOOL_BOARD_TRACKS,
+  DE_SCHOOL_KEY_SCHEDULES,
   DE_SCHOOL_RUN_PLAN_OFFICE_TYPES,
   deSchoolsPart,
 } from './schools.ts';
@@ -243,5 +244,52 @@ describe('DE schools part', () => {
         holidays: [],
       })),
     ).toThrow(RangeError);
+  });
+
+  it('per-seat schedules follow the Delaware Department of Elections office schedule', () => {
+    const yearsFor = (templateKey: string, years: readonly number[]) =>
+      years.filter(
+        (year) => rules.contests({ office: { ...BOARD, templateKey }, year }).length > 0,
+      );
+    const RANGE = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+
+    expect(Object.keys(DE_SCHOOL_KEY_SCHEDULES)).toHaveLength(41);
+
+    // Brandywine: A/C in 2027, G in 2028, B/E in 2029, D/F in 2026/2030.
+    expect(yearsFor('brandywine-school-board-district-a', RANGE)).toEqual([2027, 2031, 2035]);
+    expect(yearsFor('brandywine-school-board-district-f', RANGE)).toEqual([2026, 2030, 2034]);
+    expect(yearsFor('brandywine-school-board-district-g', RANGE)).toEqual([2028, 2032]);
+
+    // Christina District A had a 3-year short term in 2026, then regular 4-year cycle from 2029.
+    expect(yearsFor('christina-school-board-district-a', RANGE)).toEqual([2026, 2029, 2033]);
+    expect(yearsFor('christina-school-board-district-c', RANGE)).toEqual([2027, 2031, 2035]);
+
+    // Colonial District G had a 2-year short term in 2026, then regular 4-year cycle from 2028.
+    expect(yearsFor('colonial-school-board-district-g', RANGE)).toEqual([2026, 2028, 2032]);
+
+    // Red Clay District B has a 2027 unexpired-term election (YES*), then regular 2029/2033 cycle.
+    expect(yearsFor('red-clay-consolidated-school-board-district-b', RANGE)).toEqual([
+      2027, 2029, 2033,
+    ]);
+    expect(yearsFor('red-clay-consolidated-school-board-district-c', RANGE)).toEqual([
+      2026, 2030, 2034,
+    ]);
+
+    // Cape Henlopen and Milford nominating areas.
+    expect(yearsFor('cape-henlopen-school-board-district-a', RANGE)).toEqual([2027, 2031, 2035]);
+    expect(yearsFor('milford-school-board-district-b', RANGE)).toEqual([2028, 2032]);
+
+    // Indian River representative districts (2 seats each).
+    expect(yearsFor('indian-river-school-board-district-1', RANGE)).toEqual([2027, 2029, 2033]);
+    expect(yearsFor('indian-river-school-board-district-2', RANGE)).toEqual([
+      2027, 2029, 2031, 2033, 2035,
+    ]);
+    expect(yearsFor('indian-river-school-board-district-3', RANGE)).toEqual([
+      2027, 2028, 2031, 2032, 2035,
+    ]);
+    expect(yearsFor('indian-river-school-board-district-4', RANGE)).toEqual([
+      2028, 2029, 2032, 2033,
+    ]);
+    expect(yearsFor('indian-river-school-board-district-5', RANGE)).toEqual([2028, 2032]);
   });
 });

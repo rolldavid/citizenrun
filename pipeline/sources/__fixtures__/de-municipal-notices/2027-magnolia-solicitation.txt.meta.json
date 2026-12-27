@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.delaware.gov/municipality/magnolia/2027_MagnoliaCandidateSolicitationNotice.pdf",
+  "fetchedAt": "2026-12-27T04:55:00.000Z",
+  "sha256": "a82e0102d35d035312dba6dc0454dc5afe71a5a766a8197ec922f65e82df3182",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed"
+  ]
+}

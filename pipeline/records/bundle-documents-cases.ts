@@ -140,7 +140,7 @@ export function recordsDocumentsBundleCases(make: MakeDocumentsBucket): void {
         'wapdc-document-images-prod.s3.us-west-2.amazonaws.com',
         'www.pdc.wa.gov',
       ],
-      'wa-pdc-f1': ['data.wa.gov', 'my.pdc.wa.gov'],
+      'wa-pdc-f1': ['data.wa.gov', 'my.pdc.wa.gov', 'www.pdc.wa.gov'],
     });
     // Each listed text is a file of the bundle whose bytes hash to its entry, and every quote is in it.
     const texts = manifest.document_texts ?? [];

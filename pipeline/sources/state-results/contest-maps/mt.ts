@@ -20,7 +20,10 @@ export type MtResultsContestRule = {
 };
 
 const REJECT_PATTERN =
-  /\b(?:president(?:ial)?|vice president|electors?|constitutional initiative|constitutional amendment|ballot (?:measure|question|issue)|initiative|referendum|lr-\d|ci-\d|recall|retain(?:ed|ing)?|retention|shall .+ be retained|precinct committee)\b/u;
+  /\b(?:president(?:ial)?|vice president|electors?|constitutional initiative|constitutional amendment|ballot (?:measure|question|issue)|initiative|referendum|lr-\d|ci-\d|recall|precinct committee)\b/u;
+
+const MT_RETENTION_UNWRAP =
+  /^shall (?:chief justice|justice|judge) .+? of the (?<office>.+?)(?: of the state of montana)? be retained(?: in office(?: for another term)?)?\??$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -30,11 +33,13 @@ const SPECIAL_TAIL =
   /(?:\s*(?:\((?:(?:\d+[- ]year )?(?:unexpired|partial|short|full) term|\d+[- ]year term|special(?: election)?|to fill (?:a )?vacancy)\)|(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|(?:\d+[- ]year )?(?:unexpired|partial|short|full) term|\d+[- ]year term|unexpired|to fill (?:a )?vacancy)))+$/u;
 
 function cleanHeading(raw: string): string {
-  return normaliseOfficeText(raw)
+  const normalized = normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
-    .trim()
+    .trim();
+  const unwrapped = MT_RETENTION_UNWRAP.exec(normalized)?.groups?.['office']?.trim() ?? normalized;
+  return unwrapped
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
     .replace(SPECIAL_TAIL, '')
@@ -150,6 +155,39 @@ function mtCounty(
     (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
   );
   return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/**
+ * Resolves either an ordinary Montana county or one of Montana's two consolidated city-county
+ * governments (`Butte-Silver Bow` for Silver Bow County, `Anaconda-Deer Lodge County` for Deer
+ * Lodge County).
+ */
+function mtCountyOrConsolidated(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const fromNamed = countyBase(named);
+  const fromRow = countyBase(row.jurisdiction_text ?? '');
+  if (fromNamed !== '' && fromRow !== '' && fromNamed !== fromRow) {
+    return null;
+  }
+  const ordinary = mtCounty(named, row, parse);
+  if (ordinary !== null) return ordinary;
+  const wanted = fromNamed !== '' ? fromNamed : fromRow;
+  if (wanted === 'silver bow' || wanted === 'butte-silver bow') {
+    const found = parse.jurisdictions.filter(
+      (unit) => normaliseOfficeText(unit.name) === 'butte-silver bow',
+    );
+    return found.length === 1 ? (found[0] ?? null) : null;
+  }
+  if (wanted === 'deer lodge' || wanted === 'anaconda-deer lodge') {
+    const found = parse.jurisdictions.filter(
+      (unit) => countyBase(unit.name) === 'anaconda-deer lodge',
+    );
+    return found.length === 1 ? (found[0] ?? null) : null;
+  }
+  return null;
 }
 
 function mtCity(
@@ -434,7 +472,7 @@ export const MT_RESULTS_CONTEST_RULES: readonly MtResultsContestRule[] = [
       String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?justice of the peace(?: (?:dept\.?|department|court|district|dist\.?)? ?(?:# ?|no\.? )?(?<dept>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const county = mtCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = mtCountyOrConsolidated(m.groups?.['county'] ?? '', row, parse);
       if (county === null) return null;
       const dept = m.groups?.['dept'] ? Number(m.groups['dept']) : null;
       const candidates = parse.offices.filter(
@@ -444,13 +482,22 @@ export const MT_RESULTS_CONTEST_RULES: readonly MtResultsContestRule[] = [
           office.officeTypeId === 'trial-judge' &&
           normaliseOfficeText(office.title).includes('justice of the peace'),
       );
-      if (dept !== null && candidates.length > 1) {
+      if (dept !== null) {
         const deptMatch = candidates.filter((office) =>
           new RegExp(`(?:dept\\.?|department|court|district)\\s*#?0*${String(dept)}$`, 'u').test(
             normaliseOfficeText(office.title),
           ),
         );
         if (deptMatch.length === 1 && deptMatch[0] !== undefined) return deptMatch[0].slug;
+        if (
+          candidates.some((office) =>
+            /(?:dept\.?|department|court|district)\s*#?\d+$/u.test(
+              normaliseOfficeText(office.title),
+            ),
+          )
+        ) {
+          return null;
+        }
       }
       const wanted = `${normaliseOfficeText(county.name)} justice of the peace`;
       const exact = candidates.filter((office) => normaliseOfficeText(office.title) === wanted);

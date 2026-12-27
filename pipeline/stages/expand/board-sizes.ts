@@ -33,7 +33,10 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   state: StateCodeSchema,
   unit_key: SourceKeySchema,
   office_type_id: RefIdSchema,
-  template_key: RefIdSchema.optional(),
+  template_key: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .optional(),
   seats: z.int().min(1).max(100),
   basis: z.enum([
     'statute_fixed',

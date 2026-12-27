@@ -170,6 +170,7 @@ describe('North Dakota municipal fragment', () => {
       'mayor',
       'city-governing-body',
       'township-supervisors',
+      'township-supervisors-5',
       'township-clerk',
       'township-treasurer',
       'township-assessor',
@@ -219,7 +220,42 @@ describe('North Dakota municipal fragment', () => {
         .filter((o) => o.schedule === ND_MUNI_TOWNSHIP_MEETING)
         .map((o) => [o.key, o.applies_to]),
     ).toEqual([
-      ['township-supervisors', null],
+      [
+        'township-supervisors',
+        {
+          name_pattern: null,
+          population_min: null,
+          population_max: null,
+          exclude_unit_keys: [
+            'census:110285',
+            'census:110286',
+            'census:110483',
+            'census:132131',
+            'census:132189',
+            'census:139493',
+            'census:172229',
+            'census:172232',
+          ],
+        },
+      ],
+      [
+        'township-supervisors-5',
+        {
+          name_pattern: null,
+          population_min: null,
+          population_max: null,
+          unit_keys: [
+            'census:110285',
+            'census:110286',
+            'census:110483',
+            'census:132131',
+            'census:132189',
+            'census:139493',
+            'census:172229',
+            'census:172232',
+          ],
+        },
+      ],
       ['township-clerk', null],
       ['township-treasurer', null],
       ['township-assessor', null],
@@ -430,6 +466,11 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   // The township board of equalization (57-09-01, 57-09-04), road equipment (24-06-02) and the
   // depository (21-04-01(1), 21-04-05).
   'township-supervisors': [
+    ['assessment-appeals', 3],
+    ['local-transport-funding', 2],
+    ['public-fund-investment', 2],
+  ],
+  'township-supervisors-5': [
     ['assessment-appeals', 3],
     ['local-transport-funding', 2],
     ['public-fund-investment', 2],

@@ -394,7 +394,9 @@ describe('Mississippi courts family', () => {
       ['county_union:MS:court-supreme-district-2', 'Supreme Court District 2', 'exact'],
       ['county_union:MS:court-supreme-district-3', 'Supreme Court District 3', 'exact'],
     ]);
-    // § 23-15-993: the three positions of a district end their terms in different years.
+    // § 23-15-993 and 2026 2nd Ex. Sess. S.B. 2001: the three positions of a district end their
+    // terms in different years; District 2 Position 1 was moved off the 2026 ballot to a November
+    // 2, 2027 special election (tracked in data/special-elections.yaml).
     const staggers = fragment.template.statewide
       .filter((e) => e.key.startsWith('supreme-court-'))
       .map((e) => e.stagger.map((g) => [g.seats, g.first]));
@@ -405,7 +407,7 @@ describe('Mississippi courts family', () => {
       ],
       [
         [1, 2024],
-        [1, 2026],
+        [1, 2027],
         [1, 2028],
       ],
       [
@@ -452,11 +454,10 @@ describe('Mississippi courts family', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The Second District elects Position 1 in 2026 and Position 3 in 2028, each with a second
-    // election four weeks later (§ 23-15-981 from 2025).
+    // The Second District's regular schedule elects Position 3 in 2028 (Position 1 was moved off
+    // the 2026 ballot to a November 2, 2027 special election by 2026 2nd Ex. Sess. S.B. 2001), with
+    // a second election four weeks later (§ 23-15-981 from 2025).
     expect(electionView(officeSlug('state:MS', SUPREME('Second')))).toEqual([
-      ['2026-11-03', 'general', null],
-      ['2026-12-01', 'general_runoff', null],
       ['2028-11-07', 'general', null],
       ['2028-12-05', 'general_runoff', null],
     ]);
@@ -518,12 +519,19 @@ describe('Mississippi courts family', () => {
   });
 
   it('a judge files the statement of intent by February 1, moved off a weekend', () => {
-    const second = officeSlug('state:MS', SUPREME('Second'));
+    const appealsFirst = officeSlug(
+      'state:MS',
+      'Judge of the Court of Appeals of Mississippi, First District',
+    );
     // The 2026 guide: January 2 to 5:00 p.m. Monday, February 2 (February 1 was a Sunday).
-    expect(trackView(second, '2026-11-03')).toEqual([
+    expect(trackView(appealsFirst, '2026-11-03')).toEqual([
       ['nonpartisan', '2026-01-02', '2026-02-02', 'the State Board of Election Commissioners'],
     ]);
-    expect(trackView(second, '2026-12-01')).toEqual([]);
+    expect(trackView(appealsFirst, '2026-12-01')).toEqual([]);
+    const second = officeSlug('state:MS', SUPREME('Second'));
+    expect(trackView(second, '2028-11-07')).toEqual([
+      ['nonpartisan', '2028-01-03', '2028-02-01', 'the State Board of Election Commissioners'],
+    ]);
     // A chancellor files with the State Board, a county judge with the circuit clerk (§ 23-15-977).
     expect(
       trackView(

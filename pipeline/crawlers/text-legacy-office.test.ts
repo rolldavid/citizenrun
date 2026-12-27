@@ -336,6 +336,39 @@ describe('legacy .xls (BIFF8) extraction and roster column mapping', () => {
     ]);
   });
 
+  it('decodes compressed 1-byte Latin-1 SST strings in BIFF8 Unicode (codepage 1200) workbooks', () => {
+    const xls = buildSampleXls();
+    // Flip CODEPAGE record payload from 1252 (0x04e4) to 1200 (0x04b0) as emitted by Excel 2003+
+    // for BIFF8 Unicode workbooks whose compressed strings are 1-byte ISO-8859-1.
+    const patched = new Uint8Array(xls);
+    let replaced = 0;
+    for (let i = 0; i + 5 < patched.length; i += 1) {
+      if (
+        patched[i] === 0x42 &&
+        patched[i + 1] === 0x00 &&
+        patched[i + 2] === 0x02 &&
+        patched[i + 3] === 0x00 &&
+        patched[i + 4] === 0xe4 &&
+        patched[i + 5] === 0x04
+      ) {
+        patched[i + 4] = 0xb0;
+        patched[i + 5] = 0x04;
+        replaced += 1;
+      }
+    }
+    expect(replaced).toBe(1);
+    const workbook = extractXlsWorkbook(patched);
+    expect(workbook.sheets[0]?.name).toBe('Officials');
+    expect(workbook.sheets[0]?.rows[0]).toEqual([
+      'Name',
+      'Title',
+      'County',
+      'Home Address',
+      'Term End',
+    ]);
+    expect(workbook.sheets[0]?.rows[1]?.[0]).toBe('Jane Adams');
+  });
+
   it('throws LegacyOfficeUnreadable on invalid .xls bytes', () => {
     expect(() => extractXlsText(Buffer.from('not an xls'))).toThrow(LegacyOfficeUnreadable);
   });

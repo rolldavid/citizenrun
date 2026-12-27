@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   MT_CARTER_SCHOOLS,
   MT_MISSOULA_SCHOOLS,
@@ -44,6 +45,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
   [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
   [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
+  ...countyLocalDirectoryReaders('MT'),
 ];
 
 export const GATED_READERS: readonly string[] = [MT_SILVER_BOW_PRECINCT_COMMITTEE.key];

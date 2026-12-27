@@ -272,7 +272,7 @@ describe('Texas courts part', () => {
     const primary = rules.runPlan('state-appellate-judge', 'party_primary', '2026-01-15');
     expect(primary?.steps.find((s) => s.id === 'collect_signatures')?.anchor).toBe('closes_on');
     expect(primary?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'Tex. Elec. Code § 141.0311(b)',
+      'Tex. Elec. Code § 141.0311(b); Tex. Elec. Code § 52.031',
     );
     const independent = rules.runPlan('state-appellate-judge', 'independent', '2026-01-15');
     expect(independent?.steps.find((s) => s.id === 'file_paperwork')?.anchor).toBe('petition_due');

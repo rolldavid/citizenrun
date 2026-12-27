@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/laurel/board/2022/lr_mbr2022_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "51931d85c858153d3491dfa429bc138d435a577233655a9eb0f9640083fae9da",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

@@ -444,7 +444,7 @@ describe('Nevada composed rules', () => {
           ['confirm_on_ballot', null],
         ]);
         expect(county.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-          'NRS 293.177(1)(b)',
+          'NRS 293.177(1)(b); NRS 293.256; NRS 293.2565(1)',
         );
       }
       const judge = nvRules.runPlan('trial-judge', 'nonpartisan', '2026-01-05');
@@ -460,7 +460,9 @@ describe('Nevada composed rules', () => {
           ['file_paperwork', 'always', 'closes_on', []],
           ['confirm_on_ballot', 'always', null, []],
         ]);
-        expect(judge.steps[3]?.note?.ruleCitation).toBe('NRS 293.177(1)');
+        expect(judge.steps[3]?.note?.ruleCitation).toBe(
+          'NRS 293.177(1); NRS 293.256; NRS 293.2565(1)',
+        );
       }
       // A party office is chosen at the party's own meetings: the party part answers no run plan.
       expect(nvRules.runPlan('party-committee', 'party_primary', '2026-03-01')).toBeNull();

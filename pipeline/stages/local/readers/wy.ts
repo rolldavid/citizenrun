@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   WY_COUNTY_CLERKS,
   readWyomingCountyClerks,
@@ -62,6 +63,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readWyTetonRepublicanPrecinctCommittee(ctx),
   ],
   [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
+  ...countyLocalDirectoryReaders('WY'),
 ];
 
 export const GATED_READERS: readonly string[] = [

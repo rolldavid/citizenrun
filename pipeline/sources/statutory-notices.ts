@@ -549,6 +549,7 @@ export type HighSignalNoticeType =
   | 'filing_window'
   | 'county_election_calendar'
   | 'minutes_roll_call'
+  | 'recall_question'
   | 'election_called'
   | 'vacancy';
 
@@ -638,6 +639,13 @@ export type ExtractStatutoryNoticeResult = {
 const STATE_CODE_RE = /^[A-Z]{2}$/;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/**
+ * Matches electoral recall notices (recall elections, recall questions/ballots/votes/petitions,
+ * or recall of an elected officeholder) while ignoring product, vehicle, food, or budget recalls.
+ */
+const RECALL_ELECTION_OR_QUESTION_RE =
+  /\b(?:(?:special\s+)?recall\s+(?:special\s+)?(?:election|question|ballot|vote|petition|measure|referendum)|(?:election|question|ballot|vote|petition)\s+(?:for|on|to)\s+(?:the\s+)?recall\b|recalled\s+from\s+(?:the\s+)?office\b|recall\s+(?:of\s+)?(?:(?:the|a|an)\s+)?(?:office\s+of\s+)?(?:mayor|deputy\s+mayor|vice\s+mayor|council(?:member|man|woman|person)?|city\s+council|town\s+council|commissioner|county\s+commissioner|trustee|director|board\s+member|member\s+of\s+the\s+board|board\s+of\s+(?:education|trustees|directors|commissioners|supervisors)|school\s+board|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|clerk|treasurer|assessor|auditor|sheriff|coroner|elected\s+official|incumbent|public\s+official))\b/iu;
+
 const HIGH_SIGNAL_PATTERNS: readonly {
   readonly type: HighSignalNoticeType;
   readonly pattern: RegExp;
@@ -693,6 +701,10 @@ const HIGH_SIGNAL_PATTERNS: readonly {
     type: 'filing_window',
     pattern:
       /\b(?:declaration\s+of\s+candidacy|filing\s+for\s+(?:office|candidacy)|qualifying\s+fees?|solicitation\s+of\s+candidates|affidavit\s+of\s+candidacy)\b/iu,
+  },
+  {
+    type: 'recall_question',
+    pattern: RECALL_ELECTION_OR_QUESTION_RE,
   },
   {
     type: 'vacancy',
@@ -1588,6 +1600,7 @@ export function extractStatutoryNoticeOfficials(
     case 'caucus':
     case 'filing_window':
     case 'county_election_calendar':
+    case 'recall_question':
     case 'election_called':
     case 'vacancy':
       pass = { candidates: [], preRejected: [] };
@@ -3864,7 +3877,7 @@ export function extractGaQualifyingFeeNotice(rawText: string): GaQualifyingFeeNo
 }
 
 export type VacancyOrSpecialElectionNotice = {
-  readonly kind: 'vacancy' | 'special_seat_election';
+  readonly kind: 'vacancy' | 'special_seat_election' | 'recall_question';
   readonly office: string | null;
   readonly electionDateText: string | null;
   readonly appointedBoardExcluded: boolean;
@@ -3877,15 +3890,57 @@ const APPOINTED_BOARD_STOP_RE =
 const NON_SEAT_VOTE_RE =
   /\b(?:bond\s+(?:issue|election|referendum)|millage|sales\s+tax|property\s+tax|ad\s+valorem|parcel\s+tax|budget\s+election|levy\s+election|drainage\s+district\s+(?:election|trustee))\b/iu;
 
+const NOTICE_BOARD_MEMBER_OFFICE_RE = /\b(?:board\s+member|member\s+of\s+the\s+board)\b/iu;
+
+const RECALLED_FROM_OFFICE_RE =
+  /\brecalled\s+from\s+(?:the\s+)?office\s+of\s+([A-Za-z][A-Za-z0-9\s'.-]{2,60}?)(?=[?"”.,;\n]|$)/iu;
+
+const BARE_SEAT_NUMBER_RE = /^(?:ward|district|seat|position|zone)\s+\d+$/iu;
+
+const NOTICE_ELECTION_DATE_RE =
+  /\b(?:held(?:\s+on)?|election\s+(?:date|on)|open\s+on|conducted\s+on|scheduled\s+for|set\s+for)\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu;
+
+function extractNoticeOffice(combined: string, preferRecallClause: boolean): string | null {
+  if (preferRecallClause) {
+    const clause = RECALLED_FROM_OFFICE_RE.exec(combined);
+    if (clause?.[1] !== undefined) {
+      const cleaned = clause[1].replace(/\s+/gu, ' ').trim();
+      if (cleaned !== '') return cleaned;
+    }
+  }
+  const roleMatches = [...combined.matchAll(new RegExp(OFFICE_ROLE_RE.source, 'giu'))]
+    .map((m) => m[0].trim())
+    .filter((m) => m !== '');
+  const namedRole = roleMatches.find((m) => !BARE_SEAT_NUMBER_RE.test(m));
+  if (namedRole !== undefined) return namedRole;
+  const boardMember = NOTICE_BOARD_MEMBER_OFFICE_RE.exec(combined);
+  if (boardMember?.[0] !== undefined) return boardMember[0].trim();
+  return roleMatches[0] ?? null;
+}
+
 /**
- * Classifies a vacancy or special-election notice, excluding appointed advisory/planning/housing
- * boards and separating bond/tax/budget votes and landowner drainage votes from elected seats.
+ * Classifies a recall question, vacancy, or special-election notice. Recall elections and recall
+ * questions are tested first and returned as `recall_question` so they never look like an open
+ * seat or vacancy. Excludes appointed advisory/planning/housing boards and separates
+ * bond/tax/budget votes and landowner drainage votes from elected seats.
  */
 export function extractVacancyOrSpecialElectionNotice(
   title: string,
   rawBody: string,
 ): VacancyOrSpecialElectionNotice | null {
   const combined = stripNoticePii(`${title}\n${rawBody}`).cleaned;
+
+  if (RECALL_ELECTION_OR_QUESTION_RE.test(combined)) {
+    const dateMatch = NOTICE_ELECTION_DATE_RE.exec(combined);
+    return {
+      kind: 'recall_question',
+      office: extractNoticeOffice(combined, true),
+      electionDateText: dateMatch?.[1]?.trim() ?? null,
+      appointedBoardExcluded: false,
+      nonSeatMeasureExcluded: false,
+    };
+  }
+
   const isVacancy =
     /\b(?:notice\s+of\s+vacancy|vacant\s+seat|unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu.test(
       combined,
@@ -3903,8 +3958,8 @@ export function extractVacancyOrSpecialElectionNotice(
     };
   }
 
-  const officeMatch = OFFICE_ROLE_RE.exec(combined);
-  if (NON_SEAT_VOTE_RE.test(combined) && officeMatch === null) {
+  const office = extractNoticeOffice(combined, false);
+  if (NON_SEAT_VOTE_RE.test(combined) && office === null) {
     return {
       kind: 'special_seat_election',
       office: null,
@@ -3914,14 +3969,11 @@ export function extractVacancyOrSpecialElectionNotice(
     };
   }
 
-  const dateMatch =
-    /\b(?:held\s+on|election\s+(?:date|on))\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
-      combined,
-    );
+  const dateMatch = NOTICE_ELECTION_DATE_RE.exec(combined);
 
   return {
     kind: isVacancy ? 'vacancy' : 'special_seat_election',
-    office: officeMatch?.[0]?.trim() ?? null,
+    office,
     electionDateText: dateMatch?.[1]?.trim() ?? null,
     appointedBoardExcluded: false,
     nonSeatMeasureExcluded: false,

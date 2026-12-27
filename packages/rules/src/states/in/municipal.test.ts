@@ -19,12 +19,14 @@ import type {
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { IN_CITY_EVEN_YEAR_FIRST_YEAR, IN_SMALL_TOWN_PRIMARY_UNITS } from './cycle-data.ts';
 import {
   IN_MUNI_MUNICIPAL,
   IN_MUNI_PARTISAN,
   IN_MUNI_TOWN,
   IN_MUNI_TOWNSHIP,
   IN_MUNI_TOWN_PARTISAN,
+  hasSmallTownPrimaryOrdinance,
   inMunicipalPart,
   isSmallTown,
   primaryDate,
@@ -368,6 +370,175 @@ describe('Indiana municipal family', () => {
       false,
     );
     expect(contestsOf(marion, 2027).map((c) => c[1])).toEqual(['primary', 'primary', 'general']);
+  });
+
+  it('the 36 small towns with a verified primary ordinance hold the May 4, 2027 primary and close February 5 at noon', () => {
+    expect(IN_SMALL_TOWN_PRIMARY_UNITS.size).toBe(36);
+    for (const unitKey of IN_SMALL_TOWN_PRIMARY_UNITS) {
+      const council = office({
+        ...MUNICIPAL_OFFICES.townCouncilSmall,
+        jurisdictionKey: unitKey,
+        population: 806,
+      });
+      const clerk = office({
+        ...MUNICIPAL_OFFICES.townClerkTreasurerLarge,
+        jurisdictionKey: unitKey,
+        population: 806,
+      });
+      expect(hasSmallTownPrimaryOrdinance(council), unitKey).toBe(true);
+      expect(isSmallTown(council), unitKey).toBe(false);
+      expect(isSmallTown(clerk), unitKey).toBe(false);
+
+      const contests2027 = rules.contests({ office: clerk, year: 2027 });
+      expect(
+        contests2027.map((c) => [c.date, c.kind, c.party]),
+        unitKey,
+      ).toEqual([
+        ['2027-05-04', 'primary', 'democratic'],
+        ['2027-05-04', 'primary', 'republican'],
+        ['2027-11-02', 'general', null],
+      ]);
+      expect(contests2027[0]?.dateCitation.citation, unitKey).toBe('IC 3-8-5-2');
+      expect(contests2027[0]?.dateCitation.quote, unitKey).toContain('adopt an ordinance');
+
+      const [decl] = tracksOf(clerk, primary('2027-05-04'));
+      expect(
+        [
+          decl?.track,
+          decl?.opensOn?.value,
+          decl?.closesOn.value,
+          decl?.closesTime?.value,
+          decl?.withdrawalDeadline?.value,
+          decl?.whereToFile?.value,
+        ],
+        unitKey,
+      ).toEqual([
+        'party_primary',
+        '2027-01-06',
+        '2027-02-05',
+        '12:00',
+        '2027-02-12',
+        'the county election board',
+      ]);
+
+      // No town convention track on the general election when the town nominates by primary.
+      expect(
+        tracksOf(clerk, general('2027-11-02')).map((t) => t.track),
+        unitKey,
+      ).toEqual(['independent', 'write_in']);
+    }
+
+    // Walkerton's town court shares the town primary ordinance path.
+    const walkertonCourt = office({
+      ...MUNICIPAL_OFFICES.townCouncilSmall,
+      templateKey: 'walkerton-town-court',
+      officeTypeId: 'trial-judge',
+      jurisdictionKey: 'census:207965',
+      population: 2098,
+    });
+    expect(contestsOf(walkertonCourt, 2027)).toEqual([
+      ['2027-05-04', 'primary', 'democratic'],
+      ['2027-05-04', 'primary', 'republican'],
+      ['2027-11-02', 'general', null],
+    ]);
+
+    // A small town without a verified primary ordinance keeps the town convention path.
+    const unverifiedSmallTown = office({
+      ...MUNICIPAL_OFFICES.townCouncilSmall,
+      jurisdictionKey: 'census:163464',
+      population: 900,
+    });
+    expect(hasSmallTownPrimaryOrdinance(unverifiedSmallTown)).toBe(false);
+    expect(isSmallTown(unverifiedSmallTown)).toBe(true);
+    expect(contestsOf(unverifiedSmallTown, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    expect(tracksOf(unverifiedSmallTown, general('2027-11-02'))[0]?.closesOn.value).toBe(
+      '2027-08-02',
+    );
+  });
+
+  it('Attica and Covington vote on the even-year cycle (2026 and 2030, not 2027) under IC 3-10-6.5', () => {
+    expect(IN_CITY_EVEN_YEAR_FIRST_YEAR.size).toBe(2);
+    const atticaOffices = [
+      office({
+        ...MUNICIPAL_OFFICES.cityMayor,
+        jurisdictionKey: 'census:126014',
+        population: 3036,
+      }),
+      office({
+        ...MUNICIPAL_OFFICES.cityCommonCouncil,
+        jurisdictionKey: 'census:126014',
+        population: 3036,
+      }),
+      office({
+        ...MUNICIPAL_OFFICES.cityClerk,
+        jurisdictionKey: 'census:126014',
+        population: 3036,
+      }),
+      office({
+        ...MUNICIPAL_OFFICES.cityMayor,
+        templateKey: 'attica-city-court',
+        officeTypeId: 'trial-judge',
+        jurisdictionKey: 'census:126014',
+        population: 3036,
+      }),
+    ];
+    const covingtonOffices = [
+      office({
+        ...MUNICIPAL_OFFICES.cityMayor,
+        jurisdictionKey: 'census:103791',
+        population: 2668,
+      }),
+      office({
+        ...MUNICIPAL_OFFICES.cityCommonCouncil,
+        jurisdictionKey: 'census:103791',
+        population: 2668,
+      }),
+      office({
+        ...MUNICIPAL_OFFICES.cityClerk,
+        jurisdictionKey: 'census:103791',
+        population: 2668,
+      }),
+    ];
+
+    for (const target of [...atticaOffices, ...covingtonOffices]) {
+      const label = `${target.jurisdictionKey ?? ''} ${target.templateKey}`;
+      // Elected in 2023 (transition term) and 2026; NOT on the 2027 ballot; next vote in 2030.
+      expect(contestsOf(target, 2023), `${label} 2023`).toEqual([
+        ['2023-05-02', 'primary', 'democratic'],
+        ['2023-05-02', 'primary', 'republican'],
+        ['2023-11-07', 'general', null],
+      ]);
+      expect(contestsOf(target, 2026), `${label} 2026`).toEqual([
+        ['2026-05-05', 'primary', 'democratic'],
+        ['2026-05-05', 'primary', 'republican'],
+        ['2026-11-03', 'general', null],
+      ]);
+      for (const offYear of [2024, 2025, 2027, 2028, 2029, 2031]) {
+        expect(contestsOf(target, offYear), `${label} ${String(offYear)}`).toEqual([]);
+      }
+      const contests2030 = rules.contests({ office: target, year: 2030 });
+      expect(
+        contests2030.map((c) => [c.date, c.kind, c.party]),
+        `${label} 2030`,
+      ).toEqual([
+        ['2030-05-07', 'primary', 'democratic'],
+        ['2030-05-07', 'primary', 'republican'],
+        ['2030-11-05', 'general', null],
+      ]);
+      expect(contests2030[2]?.dateCitation.citation, label).toBe('IC 3-10-6.5-1; IC 3-10-6.5-3');
+    }
+
+    // Standard Indiana cities still hold their municipal primary and election in 2027.
+    const fortWayneMayor = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      jurisdictionKey: 'census:163465',
+    });
+    expect(contestsOf(fortWayneMayor, 2027)).toEqual([
+      ['2027-05-04', 'primary', 'democratic'],
+      ['2027-05-04', 'primary', 'republican'],
+      ['2027-11-02', 'general', null],
+    ]);
+    expect(contestsOf(fortWayneMayor, 2030)).toEqual([]);
   });
 
   it('township offices are elected every fourth even year; Marion boards from 2028', () => {

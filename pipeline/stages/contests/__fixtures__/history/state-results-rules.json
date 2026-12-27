@@ -1128,6 +1128,46 @@
       "jurisdiction_text": "Orwell town",
       "county_fips": "50001",
       "key": "VT|census:950101|trial-judge|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940220|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940220|township-officer|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940221|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940221|township-officer|all"
     }
   ],
   "unplaced": [
@@ -1597,6 +1637,24 @@
       "name": "Orwell town",
       "county_geoids": [
         "50001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940220",
+      "kind": "township",
+      "name": "Center Township",
+      "county_geoids": [
+        "19005"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940221",
+      "kind": "township",
+      "name": "Center Township",
+      "county_geoids": [
+        "19053"
       ],
       "active": true
     }

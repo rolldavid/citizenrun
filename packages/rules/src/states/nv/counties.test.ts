@@ -476,7 +476,7 @@ describe('Nevada counties family rules', () => {
     assertRunPlanTemplate(party, 'NV');
     expect(party.steps.map((s) => [s.id, s.anchor])).toEqual(generic);
     expect(party.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'NRS 293.177(1)(b)',
+      'NRS 293.177(1)(b); NRS 293.256; NRS 293.2565(1)',
     );
     expect(party.steps.find((s) => s.id === 'choose_ballot_line')?.note?.ruleCitation).toBe(
       'NRS 293.257(1)',

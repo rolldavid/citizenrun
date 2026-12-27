@@ -470,17 +470,16 @@ describe('Mississippi, the merged template', () => {
         'Mississippi River Levee District Commissioner, Issaquena County',
       ),
     ).toEqual([]);
-    // Courts: the Supreme Court's Second District elects Position 1 in 2026 and Position 3 in 2028.
+    // Courts: the Supreme Court's Second District regular schedule elects Position 3 in 2028
+    // (Position 1 was moved off the 2026 ballot to a November 2, 2027 special election by 2026
+    // 2nd Ex. Sess. S.B. 2001).
     expect(
       datesOf(
         capture('courts'),
         STATE,
         'Justice of the Supreme Court of Mississippi, Second District',
       ),
-    ).toEqual([
-      ...nonpartisan('2026-11-03', '2026-12-01'),
-      ...nonpartisan('2028-11-07', '2028-12-05'),
-    ]);
+    ).toEqual([...nonpartisan('2028-11-07', '2028-12-05')]);
     // Party: the executive committees are chosen by the party, with no election.
     const party = capture('party');
     for (const office of officesOf(party, HINDS_DEMOCRATIC)) {

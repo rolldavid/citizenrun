@@ -74,6 +74,8 @@ function lines(page: Line) {
   return result;
 }
 
+const MORRISON_CELL_TOLERANCE = 3;
+
 function morrison(pages: readonly Line[]) {
   const entries: Entry[] = [];
   for (const page of pages) {
@@ -83,22 +85,25 @@ function morrison(pages: readonly Line[]) {
       !page.some((it) => it.str === 'MORRISON COUNTY, MN') ||
       !table.some(
         (row) =>
-          cell(row, 51) === 'Township/City/County' &&
-          cell(row, 168) === 'Election Month' &&
-          cell(row, 298) === 'Title' &&
-          cell(row, 407) === 'Name' &&
-          cell(row, 800) === 'Term',
+          cell(row, 51, MORRISON_CELL_TOLERANCE) === 'Township/City/County' &&
+          cell(row, 168, MORRISON_CELL_TOLERANCE) === 'Election Month' &&
+          cell(row, 298, MORRISON_CELL_TOLERANCE) === 'Title' &&
+          cell(row, 407, MORRISON_CELL_TOLERANCE) === 'Name' &&
+          cell(row, 800, MORRISON_CELL_TOLERANCE) === 'Term',
       )
     )
       return null;
     for (const row of table) {
-      const town = cell(row, 36);
+      const town = cell(row, 36, MORRISON_CELL_TOLERANCE);
       if (!town.endsWith(' Township')) continue;
       entries.push({
         town,
-        title: cell(row, 254),
-        name: cell(row, 364),
-        years: cell(row, 165) === 'March' ? cell(row, 786) : '',
+        title: cell(row, 254, MORRISON_CELL_TOLERANCE),
+        name: cell(row, 364, MORRISON_CELL_TOLERANCE),
+        years:
+          cell(row, 165, MORRISON_CELL_TOLERANCE) === 'March'
+            ? cell(row, 786, MORRISON_CELL_TOLERANCE)
+            : '',
       });
     }
   }

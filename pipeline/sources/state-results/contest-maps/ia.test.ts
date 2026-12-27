@@ -33,6 +33,8 @@ const DES_MOINES = 'census:190201';
 const DM_SCHOOL = 'census:190301';
 const DMACC = 'census:190401';
 const POLK_SWCD = 'census:190501';
+const POLK_WASHINGTON_TWP = 'census:190601';
+const LINN_WASHINGTON_TWP = 'census:190602';
 
 const PARSE: ParseContext = {
   state: 'IA',
@@ -65,6 +67,18 @@ const PARSE: ParseContext = {
       name: 'Polk County Soil and Water Conservation District',
       kind: 'special_district',
       parentKey: POLK,
+    },
+    {
+      key: POLK_WASHINGTON_TWP,
+      name: 'Washington township',
+      kind: 'township',
+      parentKey: POLK,
+    },
+    {
+      key: LINN_WASHINGTON_TWP,
+      name: 'Washington township',
+      kind: 'township',
+      parentKey: LINN,
     },
   ],
   districts: [
@@ -147,6 +161,34 @@ const PARSE: ParseContext = {
       'Polk County Treasurer',
       'tiger:county:19153',
       POLK,
+    ),
+    office(
+      'ia-polk-washington-twp-trustees',
+      'township-board',
+      'Washington township Board of Trustees',
+      `parent_fallback:${POLK_WASHINGTON_TWP}`,
+      POLK_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-polk-washington-twp-clerk',
+      'township-officer',
+      'Washington township Clerk',
+      `parent_fallback:${POLK_WASHINGTON_TWP}`,
+      POLK_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-linn-washington-twp-trustees',
+      'township-board',
+      'Washington township Board of Trustees',
+      `parent_fallback:${LINN_WASHINGTON_TWP}`,
+      LINN_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-linn-washington-twp-clerk',
+      'township-officer',
+      'Washington township Clerk',
+      `parent_fallback:${LINN_WASHINGTON_TWP}`,
+      LINN_WASHINGTON_TWP,
     ),
     office(
       'ia-polk-recorder',
@@ -351,6 +393,18 @@ const CASES: readonly {
     office: 'Des Moines City Council Ward 3',
     slug: 'ia-des-moines-council-ward-3',
   },
+  {
+    rule: 'township-trustee',
+    office: 'Washington Township Trustee',
+    jurisdiction: 'Polk County',
+    slug: 'ia-polk-washington-twp-trustees',
+  },
+  {
+    rule: 'township-clerk',
+    office: 'Washington Township Clerk',
+    jurisdiction: 'Polk County',
+    slug: 'ia-polk-washington-twp-clerk',
+  },
 ];
 
 describe('ia results contest map', () => {
@@ -449,6 +503,22 @@ describe('ia results contest map', () => {
         PARSE,
       ),
     ).toBe('ia-polk-auditor');
+    // Same-name Iowa townships resolve strictly inside their parent county and refuse missing county.
+    expect(
+      resolveOffice(row('Washington Township Trustee', { jurisdiction: 'Linn County' }), PARSE),
+    ).toBe('ia-linn-washington-twp-trustees');
+    expect(resolveOffice(row('Washington Township Clerk', { jurisdiction: 'Linn' }), PARSE)).toBe(
+      'ia-linn-washington-twp-clerk',
+    );
+    expect(
+      resolveOffice(row('Washington Township Trustee', { jurisdiction: null }), PARSE),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Washington Township Trustee To Fill a Vacancy', { jurisdiction: 'Polk County' }),
+        PARSE,
+      ),
+    ).toBe('ia-polk-washington-twp-trustees');
     expect(resolveOffice(row('DMACC Director District 4'), PARSE)).toBe('ia-dmacc-d4');
     expect(resolveOffice(row('Des Moines CSD School Board'), PARSE)).toBe('ia-dm-school-board');
     expect(resolveOffice(row('Des Moines School Director At-Large'), PARSE)).toBe(

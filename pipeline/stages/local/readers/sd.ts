@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   SD_SUPREME_COURT,
   readSdSupremeCourt,
@@ -52,6 +53,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
   [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
   [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
+  ...countyLocalDirectoryReaders('SD'),
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
 ];
 

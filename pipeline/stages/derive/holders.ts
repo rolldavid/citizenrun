@@ -464,11 +464,34 @@ function isOutrightPrimaryWinner(
   return winners.every((winner) => winner.votes * 2 > thresholdNumerator);
 }
 
+/** True when a certified judicial retention vote retained a named sitting judge. */
+function isCertifiedRetainedJudgeResult(result: BResult): boolean {
+  return (
+    result.certified &&
+    result.kind === 'retention' &&
+    result.party === null &&
+    result.retained === true &&
+    (result.candidates ?? []).length === 1 &&
+    !UNEXPIRED_KEY.test(result.source_key)
+  );
+}
+
+/** Winners of a result row: marked winners on regular elections, or the sole named judge on a retained retention vote. */
+function resultWinners(result: BResult): readonly Winner[] {
+  if (result.kind === 'retention') {
+    return result.retained === true && (result.candidates ?? []).length === 1
+      ? (result.candidates ?? [])
+      : [];
+  }
+  return (result.candidates ?? []).filter((candidate) => candidate.winner);
+}
+
 /**
- * Certified regular generals, general runoffs, parsed short-term special contests, outright
- * nonpartisan primaries, and Georgia unopposed-party primaries, newest first (full-term contests
- * ahead of same-date short-term specials). Excludes opaque unexpired/short-term contests without
- * parsed term metadata and primaries superseded by a same-cycle general/runoff.
+ * Certified regular generals, general runoffs, judicial retentions naming a retained judge,
+ * parsed short-term special contests, outright nonpartisan primaries, and Georgia unopposed-party
+ * primaries, newest first (full-term contests ahead of same-date short-term specials). Excludes
+ * opaque unexpired/short-term contests without parsed term metadata and primaries superseded by a
+ * same-cycle general/runoff.
  */
 function certifiedElectingDesc(
   results: readonly BResult[],
@@ -496,6 +519,7 @@ function certifiedElectingDesc(
             result.kind === 'special' &&
             contestTerms.has(result.source_key),
         );
+  const retentions = results.filter(isCertifiedRetainedJudgeResult);
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
     if (!isOutrightPrimaryWinner(result, officeState, electionsByKey)) return false;
@@ -509,9 +533,13 @@ function certifiedElectingDesc(
   const gaUnopposed = georgiaUnopposedPrimaryResults(results, office, officeState);
   const gaUnopposedPrimaryKeys = new Set(gaUnopposed.map((r) => r.source_key));
   return {
-    electing: [...generals, ...shortTermSpecials, ...outrightPrimaries, ...gaUnopposed].sort(
-      compareGeneralDesc,
-    ),
+    electing: [
+      ...generals,
+      ...retentions,
+      ...shortTermSpecials,
+      ...outrightPrimaries,
+      ...gaUnopposed,
+    ].sort(compareGeneralDesc),
     gaUnopposedPrimaryKeys,
   };
 }
@@ -1268,7 +1296,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const list = byOffice.get(result.office_key) ?? [];
     list.push(result);
     byOffice.set(result.office_key, list);
-    if (result.certified && result.party === null && GENERAL_KINDS.has(result.kind)) {
+    if (
+      (result.certified && result.party === null && GENERAL_KINDS.has(result.kind)) ||
+      isCertifiedRetainedJudgeResult(result)
+    ) {
       certifiedOfficeDates.add(`${result.office_key}|${result.election_date}`);
     }
   }
@@ -1588,15 +1619,23 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       if (results.length > 0) bump(counts, 'ct_minority_rep_skipped');
       continue;
     }
-    const hasSpecialOrUnexpiredAfter = (date: string) =>
+    // A certified special or unexpired-term election held strictly before the first day of a
+    // regular term filled only the remainder of the prior term and says nothing about the new
+    // term; a special election on or after term start (or when term start is unknown) quarantines,
+    // except a multi-seat short-term contest with parsed ballot-title metadata.
+    const hasSpecialOrUnexpiredForTerm = (
+      electionDate: string,
+      termStartDay: string | null = null,
+    ) =>
       results.some((result) => {
-        if (!result.certified || result.election_date <= date) return false;
-        const isSpecialOrUnexpired =
-          result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key);
-        if (!isSpecialOrUnexpired) return false;
-        // On a multi-seat board, a short-term contest with parsed ballot-title metadata fills its
-        // own remainder seat instead of evicting every earlier cohort; the seat-cap guard still
-        // withholds the board if unique active winners exceed office.seats.
+        if (
+          !result.certified ||
+          !(result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key)) ||
+          result.election_date <= electionDate ||
+          (termStartDay !== null && result.election_date < termStartDay)
+        ) {
+          return false;
+        }
         if (office.seats > 1 && input.contestTerms?.has(result.source_key) === true) {
           return false;
         }
@@ -1625,7 +1664,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         continue;
       }
       if (addYears(precinct.result.election_date, office.term_years) <= input.today) continue;
-      if (!hasSpecialOrUnexpiredAfter(precinct.result.election_date)) {
+      if (!hasSpecialOrUnexpiredForTerm(precinct.result.election_date)) {
         seatedCohorts.push({ result: precinct.result, claim: null });
       }
     } else {
@@ -1643,6 +1682,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       let pending: {
         readonly result: BResult;
         readonly takesOfficeOn: string | null;
+        readonly termStartDay: string | null;
         readonly basis: SeatClaimBasis;
       } | null = null;
       let termUnknown: BResult | null = null;
@@ -1723,11 +1763,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
         if (claim.state === 'elect') {
           if (pending === null) {
-            const hasWinners = (candidateResult.candidates ?? []).some((c) => c.winner);
+            const hasWinners = resultWinners(candidateResult).length > 0;
             if (hasWinners) {
               pending = {
                 result: candidateResult,
                 takesOfficeOn: claim.takesOfficeOn,
+                termStartDay: claim.takesOfficeOn ?? claim.window?.earliest ?? null,
                 basis: claim.basis,
               };
             }
@@ -1735,13 +1776,20 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'seated') {
-          // Quarantine any cohort predating a certified special or unexpired-term contest so
-          // resigned incumbents on unlabeled at-large boards are not stacked alongside active ones.
-          if (hasSpecialOrUnexpiredAfter(candidateResult.election_date)) {
+          const termStartDay =
+            claim.basis === 'cited_term_start'
+              ? claim.from
+              : claim.basis === 'window_start'
+                ? (claim.startWindow?.earliest ?? null)
+                : null;
+          // Quarantine any cohort predating a certified special or unexpired-term contest during
+          // its own term so resigned incumbents are not stacked alongside active ones, while
+          // allowing a pre-handover short-term special that filled only the prior term.
+          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date, termStartDay)) {
             if (office.seats === 1) break;
             continue;
           }
-          const candidateWinners = (candidateResult.candidates ?? []).filter((c) => c.winner);
+          const candidateWinners = resultWinners(candidateResult);
           if (candidateWinners.length === 0) {
             const cycleYear = cycleYearOf(candidateResult, electing);
             if (classifyZeroWinnerResult(candidateResult) === 'no_winner') {
@@ -1769,7 +1817,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'expired') {
-          if (hasSpecialOrUnexpiredAfter(candidateResult.election_date)) {
+          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date)) {
             if (office.seats === 1) break;
             continue;
           }
@@ -1890,7 +1938,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         const currentKeys = new Set<string>();
         let currentCount = 0;
         for (const cohort of seatedCohorts) {
-          for (const winner of (cohort.result.candidates ?? []).filter((c) => c.winner)) {
+          for (const winner of resultWinners(cohort.result)) {
             const key = winnerKey(winner);
             if (key !== null) {
               if (currentKeys.has(key)) continue;
@@ -1903,7 +1951,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           for (const held of heldCandidates) {
             const addedKeys = new Set<string>();
             let addedCount = 0;
-            for (const winner of (held.result.candidates ?? []).filter((c) => c.winner)) {
+            for (const winner of resultWinners(held.result)) {
               const key = winnerKey(winner);
               if (key !== null) {
                 if (currentKeys.has(key) || addedKeys.has(key)) continue;
@@ -1929,8 +1977,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
       }
 
-      if (pending !== null && !hasSpecialOrUnexpiredAfter(pending.result.election_date)) {
-        const pendingWinners = (pending.result.candidates ?? []).filter((c) => c.winner);
+      if (
+        pending !== null &&
+        !hasSpecialOrUnexpiredForTerm(pending.result.election_date, pending.termStartDay)
+      ) {
+        const pendingWinners = resultWinners(pending.result);
         if (pendingWinners.length <= office.seats) {
           const pendingCheckedAt = pending.result.checked_at ?? input.resultsCheckedAt;
           for (const winner of pendingWinners) {
@@ -1966,9 +2017,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         if (
           termUnknown !== null &&
           sourced.length === 0 &&
-          !hasSpecialOrUnexpiredAfter(termUnknown.election_date)
+          !hasSpecialOrUnexpiredForTerm(termUnknown.election_date)
         ) {
-          const unknownWinners = (termUnknown.candidates ?? []).filter((c) => c.winner);
+          const unknownWinners = resultWinners(termUnknown);
           if (unknownWinners.length > 0) {
             bump(counts, 'term_unknown', unknownWinners.length);
           }
@@ -1988,9 +2039,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const stackedWinners: StackedWinner[] = [];
     const seenWinnerKeys = new Set<string>();
     for (const cohort of seatedCohorts) {
-      const cohortWinners = (cohort.result.candidates ?? []).filter(
-        (candidate) => candidate.winner,
-      );
+      const cohortWinners = resultWinners(cohort.result);
       for (const winner of cohortWinners) {
         const key = winnerKey(winner);
         if (key !== null) {
@@ -2022,16 +2071,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     );
     for (const priorResult of electingResults) {
       if (priorResult.election_date < general.election_date) {
-        for (const candidate of priorResult.candidates ?? []) {
-          if (!candidate.winner) continue;
+        for (const candidate of resultWinners(priorResult)) {
           for (const reading of winnerReadings(candidate)) {
             priorHolderNameReadings.add(reading);
           }
         }
       }
     }
+    const generalWinnerSet = new Set(resultWinners(general));
     for (const candidate of general.candidates ?? []) {
-      if (candidate.winner) continue;
+      if (generalWinnerSet.has(candidate)) continue;
       for (const reading of winnerReadings(candidate)) {
         priorHolderNameReadings.add(reading);
       }
@@ -2244,7 +2293,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       });
       bump(counts, 'derived_holder_term_end_filled');
     }
-    const winners = (general.candidates ?? []).filter((candidate) => candidate.winner);
+    const winners = resultWinners(general);
     const older = sourced
       .filter((holder) => holder.since === null || holder.since < general.election_date)
       .sort((a, b) => byteOrder(a.source_key, b.source_key));

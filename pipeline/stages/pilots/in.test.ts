@@ -217,11 +217,11 @@ describe('Indiana merged template', () => {
       ['Fort Wayne city Mayor', 'mayor', 1, false],
     ]);
     expect(datesOf(run, FORT_WAYNE, 'Fort Wayne city Common Council')).toEqual(ELECTED_2027);
-    // A town under 3,500 outside Marion County: the general only (IC 3-8-5-2). Grabill uses a
-    // staggered split cycle across even (2026/2030) and municipal (2027) years.
+    // Grabill (under 3,500 outside Marion County) adopted a primary ordinance (IC 3-8-5-2) and
+    // uses a staggered split cycle across even (2026/2030) and municipal (2027) years.
     expect(datesOf(run, GRABILL, 'Grabill town Council')).toEqual([
-      ['2026-11-03', 'general', null],
-      ['2027-11-02', 'general', null],
+      ...ELECTED_2026,
+      ...ELECTED_2027,
     ]);
     expect(rows(run, NORTH_TOWNSHIP)).toEqual([
       ['North township Board', 'township-board', 3, false],

@@ -28,6 +28,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { withBallotNameRule } from '../ballot-name.ts';
 import { cycleOf, inCycle } from '../cycles.ts';
 import { WA_RUN_PLANS } from './wa.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
@@ -659,6 +660,13 @@ export const waRules: StateRules = {
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: () => null,
-  runPlan: (officeTypeId, track, on) => selectRunPlan(WA_RUN_PLANS, officeTypeId, track, on),
+  runPlan: (officeTypeId, track, on) =>
+    withBallotNameRule(
+      selectRunPlan(WA_RUN_PLANS, officeTypeId, track, on),
+      STATE,
+      officeTypeId,
+      track,
+      on,
+    ),
   noFilerOutcome: ({ office }) => noFilerOutcome(office),
 };
