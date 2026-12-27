@@ -101,7 +101,14 @@ function Row({
 }
 
 /** The ready screen: the pinned notices, then each day's rows under its head, in one list. */
-export function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
+export function ActivityList({
+  vm,
+  title,
+}: {
+  vm: ReadyActivity;
+  /** The page's title, which scrolls away with the rows. */
+  title: ReactElement;
+}): JSX.Element {
   const { t, locale } = useActivityT();
   const layout = useBreakpoint();
   const now = useNow();
@@ -167,10 +174,16 @@ export function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
         loadingShape="row"
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : data.list.status}
-        header={<View style={[TOP, cell]}>{notice}</View>}
+        header={
+          <View style={cell}>
+            {title}
+            <View style={TOP}>{notice}</View>
+          </View>
+        }
         empty={
-          <View style={[TOP, cell]}>
-            {notice}
+          <View style={cell}>
+            {title}
+            <View style={TOP}>{notice}</View>
             <View style={EMPTY}>
               <EmptyState
                 kind="empty"

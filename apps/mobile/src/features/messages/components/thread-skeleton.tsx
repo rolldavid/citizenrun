@@ -71,6 +71,7 @@ export function ThreadSkeleton({ onBack }: { onBack: (() => void) | null }): JSX
         variant: 'screen',
         title: null,
         onBack,
+        besidePane: panes !== null,
         center: (
           <View style={PERSON} {...QUIET}>
             <Skeleton shape="circle" />

@@ -82,6 +82,7 @@ export const links: Links = {
   },
   reloadOnce: () => false,
   loadAgain: () => false,
+  hasFinePointer: () => false,
   keysSupported: false,
   subscribeKeyDown: () => () => undefined,
   fontsReady: () => Promise.resolve(true), // the faces are in the binary

@@ -17,12 +17,13 @@ import {
 } from './__fixtures__/tile-properties.fixtures';
 import type { TilePropertyFixture } from './__fixtures__/tile-properties.fixtures';
 import {
-  bubbleFilter,
-  bubbleRadiusExpression,
   bubbleTextExpression,
   dayExpression,
   idSetFilter,
   kindFilter,
+  numberDiscSizeExpression,
+  numberFilter,
+  numberRadiusOf,
   pinColorExpression,
   pinFilter,
   pinIconExpression,
@@ -408,9 +409,10 @@ describe('expressions', () => {
       expect(text(evaluate(bubbleTextExpression(NONE.office, 'K'), SPECS.textField, at))).toBe(
         texts[index],
       );
-      expect(evaluate(bubbleRadiusExpression(NONE.office, dims), SPECS.circleRadius, at)).toBe(
-        radii[index],
-      );
+      // The sprite's dot has a radius of 12 at size 1.
+      const size = evaluate(numberDiscSizeExpression(NONE.office, dims), SPECS.iconSize, at);
+      expect(Number(size) * 12).toBeCloseTo(radii[index] ?? 0, 10);
+      expect(numberRadiusOf(count, dims)).toBe((radii[index] ?? 0) + dims.bubbleKeyline);
     });
   });
 
@@ -470,9 +472,13 @@ describe('expressions', () => {
     const asBubble = fixtureFeature(fixture, { cluster: true });
     const asPin = fixtureFeature(fixture, { cluster: false });
 
-    expect(passes(bubbleFilter(NONE, cohort), asBubble)).toBe(true);
-    expect(passes(bubbleFilter(NONE, null), asBubble)).toBe(true);
-    expect(passes(bubbleFilter(NONE, cohort), asPin)).toBe(false);
+    expect(passes(numberFilter(NONE, null), asBubble)).toBe(true);
+    // The chosen place's own number is left out: its list says it.
+    const numbered = fixtureFeature(fixture, { cluster: true, district_id: 'fixture-district-9' });
+    expect(passes(numberFilter(NONE, 'fixture-district-8'), numbered)).toBe(true);
+    expect(passes(numberFilter(NONE, 'fixture-district-9'), numbered)).toBe(false);
+    expect(passes(numberFilter(NONE, 'fixture-district-9'), asBubble)).toBe(true);
+    expect(passes(numberFilter(NONE, null), asPin)).toBe(false);
     expect(passes(pinFilter(NONE, cohort, null), asPin)).toBe(true);
     expect(passes(pinFilter(NONE, null, null), asPin)).toBe(true);
     expect(passes(pinFilter(NONE, cohort, null), asBubble)).toBe(false);
@@ -481,13 +487,12 @@ describe('expressions', () => {
     expect(passes(pinFilter(NONE, cohort, fixture.id), asPin)).toBe(false);
     expect(passes(pinFilter(NONE, null, fixture.id), asPin)).toBe(true);
 
-    expect(passes(bubbleFilter(FILTERED, cohort), asBubble)).toBe(false);
-    expect(passes(bubbleFilter(FILTERED, null), asBubble)).toBe(false);
+    expect(passes(numberFilter(FILTERED, null), asBubble)).toBe(false);
     expect(passes(pinFilter(FILTERED, cohort, null), asPin)).toBe(false);
     expect(passes(pinFilter(FILTERED, null, null), asPin)).toBe(false);
     const match = { 'c:l2112.1': 1 };
     expect(
-      passes(bubbleFilter(FILTERED, cohort), fixtureFeature(fixture, { cluster: true, ...match })),
+      passes(numberFilter(FILTERED, null), fixtureFeature(fixture, { cluster: true, ...match })),
     ).toBe(true);
     expect(
       passes(

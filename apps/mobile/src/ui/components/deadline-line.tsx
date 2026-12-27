@@ -80,7 +80,8 @@ const FLAGGED: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space.x2,
+  columnGap: space.x2,
+  rowGap: space.x1,
 };
 const DATE: ViewStyle = { flexShrink: 1 };
 /**

@@ -66,11 +66,15 @@ export const TILE_PROPERTY_FIXTURES: readonly TilePropertyFixture[] = [
   {
     set: 29,
     kind: 'cluster',
-    id: 2 ** 50 + 9 * 2 ** 40 + 77 * 2 ** 20 + 150, // a zoom 9 cell
+    id: 2 ** 50 + 9 * 2 ** 40 + 1029, // a zoom 9 number
     geometryType: 'Point',
     issueId: OTHER_ISSUE,
     properties: {
       cluster: true,
+      district_id: 'fixture-district-zz-2',
+      name: 'Fixture County',
+      level: 'county',
+      kind: 'county',
       count: 12500,
       places: 40,
       expand_zoom: 9,

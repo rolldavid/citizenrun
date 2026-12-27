@@ -388,6 +388,7 @@ const SEARCH: ExploreSearch = {
   active: false,
   focusSeq: 0,
   status: 'idle',
+  answeredText: null,
   places: [],
   offices: [],
   people: [],

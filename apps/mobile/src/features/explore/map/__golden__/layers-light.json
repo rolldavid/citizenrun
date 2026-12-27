@@ -368,7 +368,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -393,7 +393,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -540,7 +540,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -565,7 +565,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -828,7 +828,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -853,7 +853,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1071,7 +1071,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1096,7 +1096,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1314,7 +1314,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1339,7 +1339,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1480,7 +1480,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1505,7 +1505,7 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
@@ -1803,13 +1803,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -1917,13 +1911,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -2222,13 +2210,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -2338,13 +2320,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -3072,105 +3048,7 @@
     "webOnly": false
   },
   {
-    "id": "cr-bubbles-hit",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": 22,
-      "circle-opacity": 0
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-0-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        0
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 0
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 0
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-0-count",
+    "id": "cr-numbers",
     "type": "symbol",
     "source": "cr-offices",
     "sourceLayer": "offices",
@@ -3186,20 +3064,32 @@
           "cluster"
         ],
         true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        0
       ]
     ],
     "layout": {
+      "icon-image": "map-dot",
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
+        ],
+        1,
+        100,
+        1.1666666666666667,
+        1000,
+        1.4166666666666667
+      ],
+      "icon-padding": [
+        0,
+        0,
+        0,
+        0
+      ],
       "text-field": [
         "case",
         [
@@ -3252,11 +3142,36 @@
         "Noto Sans Bold"
       ],
       "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
+      "symbol-sort-key": [
+        "-",
+        0,
+        [
+          "coalesce",
+          [
+            "get",
+            "count"
+          ],
+          0
+        ]
+      ]
     },
     "paint": {
+      "icon-color": "#F6F7FC",
+      "icon-halo-color": "#111433",
+      "icon-halo-width": 1.5,
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 0
+      },
       "text-color": "#111433",
       "text-opacity": 1,
       "text-opacity-transition": {
@@ -3270,891 +3185,6 @@
       "text-translate-transition": {
         "duration": 180,
         "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-1-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        1
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 30
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-1-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        1
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#111433",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 30
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-2-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        2
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 60
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-2-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        2
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#111433",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 60
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-3-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        3
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 90
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-3-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        3
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#111433",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 90
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-4-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        4
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 120
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-4-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        4
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#111433",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 120
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-5-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        5
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#F6F7FC",
-      "circle-stroke-color": "#111433",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 150
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-5-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        5
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#111433",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 150
       }
     },
     "webOnly": false

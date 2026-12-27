@@ -27,6 +27,8 @@ import { keyCommandFor } from './key-commands';
 import { changesView, diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
+import { attachDoublePress } from './double-press';
+import type { DoublePress } from './double-press';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
 import { createMissingParts } from './missing-parts';
@@ -67,6 +69,11 @@ type Attribution = {
   /** Stops watching the control; called when it is removed. */
   release: () => void;
 };
+/**
+ * Focus that the keyboard moved: the selector of KEYBOARD_FOCUS in `@/ui/focus`. After a click and any
+ * key the browser alone calls a clicked canvas `:focus-visible`; the root's `data-focus` tells the two apart.
+ */
+const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
 const COMPACT_CLASS = 'maplibregl-compact';
 const SHOWN_CLASS = 'maplibregl-compact-show';
 
@@ -455,6 +462,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     let cancelled = false;
     let created: GlMap | null = null;
     let releasePinch: (() => void) | null = null;
+    let doublePress: DoublePress | null = null;
     const t = track.current;
     const report = (status: MapStatus): void => {
       if (!cancelled) announce(status);
@@ -549,7 +557,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         canvas.addEventListener('focus', () => {
           latest.current.onFocusChange?.({
             focused: true,
-            keyboard: canvas.matches(':focus-visible'),
+            keyboard: canvas.matches(KEYBOARD_FOCUS),
           });
         });
         canvas.addEventListener('blur', () => {
@@ -589,13 +597,27 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       });
 
       // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
-      // selects nothing. The second click of a double click is the library's zoom, not a press.
+      // selects nothing. The second click of a double click is the library's zoom, not a press, and on
+      // what the first one hit it is nothing at all.
+      const presses = attachDoublePress(container);
+      doublePress = presses;
       map.on('click', (event: MapLibre.MapMouseEvent) => {
-        if (isRepeatClick(event.originalEvent)) return;
-        latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
+        if (isRepeatClick(event.originalEvent) || presses.repeats()) return;
+        const hit = hitOf(map, event, latest.current.interactiveLayerIds);
+        if (hit.features.length > 0) presses.hit();
+        latest.current.onPress?.(hit);
       });
 
+      const leaveHover = (): void => {
+        if (t.hoverKey === null) return;
+        t.hoverKey = null;
+        canvas.style.cursor = '';
+        latest.current.onHover?.(null);
+      };
+
       map.on('mousemove', (event: MapLibre.MapMouseEvent) => {
+        // Under a moving camera nothing is pointed at: the next move of the pointer after it is read.
+        if (map.isMoving()) return;
         const hit = hitOf(map, event, latest.current.interactiveLayerIds);
         const key = hoverKeyOf(hit.features);
         if (!hoverChanged(t.hoverKey, key)) return;
@@ -604,16 +626,13 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onHover?.(key === null ? null : hit);
       });
 
-      map.on('mouseout', () => {
-        if (t.hoverKey === null) return;
-        t.hoverKey = null;
-        canvas.style.cursor = '';
-        latest.current.onHover?.(null);
-      });
+      map.on('mouseout', leaveHover);
 
       // Another size of the map fires the start and the end of a move in one go, with nothing moving.
       map.on('movestart', () => {
-        if (map.isMoving()) latest.current.onMoveStart?.();
+        if (!map.isMoving()) return;
+        leaveHover();
+        latest.current.onMoveStart?.();
       });
 
       map.on('moveend', () => {
@@ -697,6 +716,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     return () => {
       cancelled = true;
       releasePinch?.();
+      doublePress?.release();
       t.tileRetries?.clear();
       t.tileRetries = null;
       created?.remove();

@@ -42,6 +42,8 @@ export type AppBarProps =
       actionRef?: RefObject<HostInstance | null>;
       /** Replaces the title. */
       center?: ReactNode;
+      /** The bar of a pane: its line stands on the line of the head of the pane beside it. */
+      besidePane?: boolean;
     };
 
 type HomeBarProps = Extract<AppBarProps, { variant: 'home' }>;
@@ -79,9 +81,14 @@ function sideRoom(onHero: boolean, gutter: number): number {
 
 /**
  * The bar's height and the room above and under its controls. On a hero the controls stand 8 under
- * the status bar, and the room the bar keeps around a target is all under them.
+ * the status bar, and the room the bar keeps around a target is all under them. Beside a pane its
+ * controls stand as far under the edge as the controls of that pane's head.
  */
-function barHeight(onHero: boolean, top: number): ViewStyle {
+function barHeight(onHero: boolean, top: number, besidePane = false): ViewStyle {
+  if (besidePane) {
+    const above = top + space.x6 - (size.appBar - size.target) / 2;
+    return { minHeight: above + size.appBar, paddingTop: above };
+  }
   return onHero
     ? {
         minHeight: top + space.x2 + size.appBar,
@@ -155,6 +162,7 @@ function ScreenBar({
   action,
   actionRef,
   center,
+  besidePane = false,
 }: ScreenBarProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
@@ -173,7 +181,7 @@ function ScreenBar({
     <View
       style={[
         SCREEN_BAR,
-        barHeight(onHero, insets.top),
+        barHeight(onHero, insets.top, besidePane),
         { paddingLeft: side, paddingRight: side },
         // On a hero the bar has no ground of its own.
         onHero ? null : { backgroundColor: theme.color.bg },

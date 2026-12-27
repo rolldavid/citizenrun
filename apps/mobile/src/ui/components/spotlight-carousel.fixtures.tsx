@@ -1,9 +1,4 @@
-import {
-  carouselHeaderLine,
-  carouselScopeLine,
-  illustrationFor,
-  titlePageActionLabel,
-} from '@citizenrun/cards';
+import { carouselHeaderLine, illustrationFor, titlePageActionLabel } from '@citizenrun/cards';
 import type { FeedItem } from '@citizenrun/shared';
 
 import type { ColorToken } from '@/ui/tokens';
@@ -69,7 +64,6 @@ function carousel(item: SetItem, name: string): SpotlightCarouselProps {
     titleAction: {
       label: titlePageActionLabel({ type: item.type, officeCount: item.offices.length }, t),
     },
-    scopeLine: carouselScopeLine(item.type === 'nationwide_story' ? 'nation' : item.scope, t),
     source: FIXTURE_SOURCE,
     onOpenMenu: press,
     // Each state is an item of its own, so no two share the page they stand on.
