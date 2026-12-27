@@ -1077,7 +1077,7 @@ export function resolveWyCounty(
 
   // 2. Municipal Mayor / City or Town Council (named place or sole municipality for generic titles).
   if (matchedSlug === null && /\b(?:MAYOR|COUNCIL(?:MEMBER)?|WARD\s+\d+)\b/iu.test(baseTitle)) {
-    const cityUnits = countyUnits.filter((u) => u.kind === 'city' || u.kind === 'town');
+    const cityUnits = countyUnits.filter((u) => u.kind === 'city');
     const foldedTitle = foldUnitName(baseTitle, MUNICIPAL_STRIP_WORDS);
     const matchingCities = cityUnits.filter((u) => {
       const foldedName = foldUnitName(u.name, MUNICIPAL_STRIP_WORDS);

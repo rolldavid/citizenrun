@@ -593,7 +593,10 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
     const orders = await readers.orders(ctx, window);
     if (orders.status === 'ok') polled.add('federal-register-eo');
     let whiteHouseFeed: FederalWhiteHouseInput | undefined;
-    if (readers.whiteHouseFeed !== undefined) {
+    if (
+      readers.whiteHouseFeed !== undefined &&
+      (opts.readers === undefined || opts.readers.whiteHouseFeed !== undefined)
+    ) {
       const wh = await readers.whiteHouseFeed(ctx);
       if (wh.status === 'ok') {
         polled.add(WHITEHOUSE_SOURCE_ID);

@@ -1074,7 +1074,7 @@ Hon. Kent A. Jeffirs, Judge`;
   });
 
   it('places Wisconsin municipal judges across cities, disambiguated towns, Milwaukee branches, and joint courts', () => {
-    const wiUnits: BJurisdiction[] = [
+    const wiUnits = [
       {
         source_key: 'census:177091',
         state: 'WI',
@@ -1141,7 +1141,7 @@ Hon. Kent A. Jeffirs, Judge`;
         timezone: 'America/Chicago',
         field_meta: {},
       },
-    ];
+    ] as unknown as BJurisdiction[];
 
     const wiRefs: OfficeRefRow[] = [
       makeRef({

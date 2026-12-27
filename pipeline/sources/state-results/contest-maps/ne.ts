@@ -724,7 +724,8 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
         // Cities modeled as a single multi-seat council resolve ward contests to that council office.
         return pickOne(
           seats.filter(
-            (office) => !/,\s*(?:district|ward)\s+\d+/iu.test(office.title) && office.seats >= 1,
+            (office) =>
+              !/,\s*(?:district|ward)\s+\d+/iu.test(office.title) && (office.seats ?? 0) >= 1,
           ),
           row,
           parse,

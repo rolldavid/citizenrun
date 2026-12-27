@@ -387,13 +387,21 @@ export function resolve(
     }
     quote = UNGROUNDED_KINDS.has(proof.kind) ? null : cleanText(proof.quote, MAX_QUOTE_LENGTH);
   } else {
-    proof = winner.evidence.find(
+    const groundedProof = winner.evidence.find(
       (item) =>
         !UNGROUNDED_KINDS.has(item.kind) &&
         isHttpsUrl(item.source_url) &&
         cleanText(item.quote, MAX_QUOTE_LENGTH) !== null,
     );
-    quote = proof === undefined ? null : cleanText(proof.quote, MAX_QUOTE_LENGTH);
+    proof =
+      groundedProof ??
+      winner.evidence.find(
+        (item) => isHttpsUrl(item.source_url) && cleanText(item.quote, MAX_QUOTE_LENGTH) !== null,
+      );
+    quote =
+      proof === undefined || UNGROUNDED_KINDS.has(proof.kind)
+        ? null
+        : cleanText(proof.quote, MAX_QUOTE_LENGTH);
   }
   const sourceUrl = proof?.source_url ?? null;
   if (level !== 'low' && (sourceUrl === null || quote === null)) {

@@ -648,8 +648,12 @@ describe('ne-county-results', () => {
     const parse: ParseContext = {
       state: 'NE',
       today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00.000Z',
       jurisdictions,
       offices,
+      districts: [],
+      tracks: [],
+      officeholders: [],
       elections: [],
     };
     const inventory: InventoryResolveContext = {
@@ -659,6 +663,7 @@ describe('ne-county-results', () => {
           key: 'census:31001',
           kind: 'county',
           name: 'Adams County',
+          folded: 'adams county',
           active: true,
           countyGeoids: ['31001'],
         },
@@ -666,6 +671,7 @@ describe('ne-county-results', () => {
           key: 'census:31001v',
           kind: 'city',
           name: 'Ayr village',
+          folded: 'ayr village',
           active: true,
           countyGeoids: ['31001'],
         },
@@ -673,6 +679,7 @@ describe('ne-county-results', () => {
           key: 'census:31185',
           kind: 'county',
           name: 'York County',
+          folded: 'york county',
           active: true,
           countyGeoids: ['31185'],
         },
@@ -688,7 +695,7 @@ describe('ne-county-results', () => {
     expect(placed.map((r) => r.officeSlug)).toEqual(['ne-ayr-village-board', 'ne-adams-assessor']);
   });
 
-  it('daily canvass ends on 2 January while a weekly run keeps asking for 3 November until 3 March when no file is stored', async () => {
+  it('daily canvass runs through the 120-day uncertified window (3 March) while a Monday weekly run takes over after 3 March when no file is stored', async () => {
     const planInput = (nowIso: string) =>
       resultsDue({
         now: new Date(nowIso),
@@ -704,12 +711,13 @@ describe('ne-county-results', () => {
         ],
       });
 
-    // 2 January 2027 (60 days past 3 Nov 2026): daily canvass run fires at 06:37 local (12:37 UTC).
+    // 2 January 2027 (60 days past 3 Nov 2026) and 3 March 2027 (120 days): daily canvass fires.
     expect(planInput('2027-01-02T12:37:00.000Z')).toEqual([{ state: 'NE', mode: 'canvass' }]);
-    // 3 January 2027 (61 days past 3 Nov 2026, Sunday): daily canvass run has ended.
-    expect(planInput('2027-01-03T12:37:00.000Z')).toEqual([]);
-    // 4 January 2027 (Monday 11:37 UTC): weekly run fires.
-    expect(planInput('2027-01-04T11:37:00.000Z')).toEqual([{ state: 'NE', mode: 'weekly' }]);
+    expect(planInput('2027-03-03T12:37:00.000Z')).toEqual([{ state: 'NE', mode: 'canvass' }]);
+    // 4 March 2027 (121 days past 3 Nov 2026, Thursday): daily canvass run has ended.
+    expect(planInput('2027-03-04T12:37:00.000Z')).toEqual([]);
+    // 8 March 2027 (Monday 11:37 UTC): weekly run fires.
+    expect(planInput('2027-03-08T11:37:00.000Z')).toEqual([{ state: 'NE', mode: 'weekly' }]);
 
     // Uncertified window keeps 2026-11-03 due through 2027-03-03 (120 days) while no file is stored,
     // and drops it on 2027-03-04 (121 days).
@@ -761,19 +769,25 @@ describe('ne-county-results', () => {
     const fetchedUrls: string[] = [];
     const bucket = createMemoryBucket();
     const fetcher: Fetcher = {
-      fetch(req) {
+      async fetch(req) {
         fetchedUrls.push(req.url);
         if (req.url === NE_COUNTY_INDEX_URL) {
-          return Promise.resolve({
+          const bytes = new TextEncoder().encode(indexHtml);
+          const cacheKey = 'cache/raw/ne-county-index.html';
+          await bucket.putBytes(cacheKey, bytes, 'text/html');
+          return {
             kind: 'ok',
+            finalUrl: req.url,
             status: 200,
-            bytes: new TextEncoder().encode(indexHtml),
+            bytes: bytes.byteLength,
+            sha256: 'a'.repeat(64),
             contentType: 'text/html',
             etag: null,
             lastModified: null,
-          });
+            cacheKey,
+          };
         }
-        return Promise.resolve({ kind: 'error', status: 404, reason: 'not found' });
+        return { kind: 'error', status: 404, reason: 'http_status' };
       },
       async download(req, key) {
         fetchedUrls.push(req.url);
@@ -781,14 +795,17 @@ describe('ne-county-results', () => {
           await bucket.putBytes(key, adamsPdf, 'application/pdf');
           return {
             kind: 'ok',
+            finalUrl: req.url,
             status: 200,
+            contentType: 'application/pdf',
             bytes: adamsPdf.byteLength,
             sha256: 'b'.repeat(64),
             etag: '"adams-2026"',
             lastModified: null,
+            cacheKey: key,
           };
         }
-        return { kind: 'error', status: 404, reason: 'not found' };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       },
       stream() {
         return Promise.reject(new Error('unexpected stream'));
@@ -820,6 +837,7 @@ describe('ne-county-results', () => {
     const parseContext: ParseContext = {
       state: 'NE',
       today: '2027-02-01',
+      checkedAt: '2027-02-01T00:00:00.000Z',
       jurisdictions: [
         { key: 'census:31001', kind: 'county', name: 'Adams County', parentKey: null },
       ],
@@ -834,6 +852,9 @@ describe('ne-county-results', () => {
           placeholder: false,
         },
       ],
+      districts: [],
+      tracks: [],
+      officeholders: [],
       elections: [
         {
           key: 'ne-adams-assessor|2026-11-03|general|',
@@ -856,6 +877,7 @@ describe('ne-county-results', () => {
             key: 'census:31001',
             kind: 'county',
             name: 'Adams County',
+            folded: 'adams county',
             active: true,
             countyGeoids: ['31001'],
           },
@@ -1055,6 +1077,7 @@ describe('ne-county-results', () => {
     const parse: ParseContext = {
       state: 'NE',
       today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00.000Z',
       jurisdictions: [
         { key: 'census:31027', kind: 'county', name: 'Cedar County', parentKey: null },
         { key: 'census:31027c', kind: 'city', name: 'Coleridge village', parentKey: null },
@@ -1109,6 +1132,9 @@ describe('ne-county-results', () => {
           placeholder: false,
         },
       ],
+      districts: [],
+      tracks: [],
+      officeholders: [],
       elections: [],
     };
     const inventory: InventoryResolveContext = {
@@ -1118,6 +1144,7 @@ describe('ne-county-results', () => {
           key: 'census:31027',
           kind: 'county',
           name: 'Cedar County',
+          folded: 'cedar county',
           active: true,
           countyGeoids: ['31027'],
         },
@@ -1125,6 +1152,7 @@ describe('ne-county-results', () => {
           key: 'census:31027c',
           kind: 'city',
           name: 'Coleridge village',
+          folded: 'coleridge village',
           active: true,
           countyGeoids: ['31027'],
         },
@@ -1132,6 +1160,7 @@ describe('ne-county-results', () => {
           key: 'census:31027s',
           kind: 'city',
           name: 'St. Helena village',
+          folded: 'st helena village',
           active: true,
           countyGeoids: ['31027'],
         },
@@ -1139,6 +1168,7 @@ describe('ne-county-results', () => {
           key: 'census:31027w',
           kind: 'city',
           name: 'Wynot village',
+          folded: 'wynot village',
           active: true,
           countyGeoids: ['31027'],
         },
@@ -1146,6 +1176,7 @@ describe('ne-county-results', () => {
           key: 'census:31027b',
           kind: 'city',
           name: 'Belden village',
+          folded: 'belden village',
           active: true,
           countyGeoids: ['31027'],
         },

@@ -52,7 +52,7 @@ export const WI_TYPE_A_SPRING_NOTICES: DirectorySource = {
   url: 'https://www.townofelba.com/news-and-notices/notice-of-spring-election-town-of-elba/',
   hosts: [],
   form: 'html',
-  cadence: 'daily',
+  cadence: 'weekly',
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-27' },
   fields: ['officeTitle', 'seat', 'holder', 'termEnd', 'termYears', 'selection'],
   notes:

@@ -1034,27 +1034,27 @@ export async function parseAkLocalCanvassPdf(
     case 'matsu_matrix':
       return parseAkMatsuCanvassLines(lines, {
         jurisdiction: site.jurisdiction,
-        electionLabel: options?.electionLabel,
+        ...(options?.electionLabel !== undefined ? { electionLabel: options.electionLabel } : {}),
       });
     case 'dominion_summary':
       return parseAkFnsbCanvassLines(lines, {
         jurisdiction: site.jurisdiction,
-        electionLabel: options?.electionLabel,
+        ...(options?.electionLabel !== undefined ? { electionLabel: options.electionLabel } : {}),
       });
     case 'kodiak_certificate':
       return parseAkKodiakCanvassLines(lines, {
         jurisdiction: site.jurisdiction,
-        electionLabel: options?.electionLabel,
+        ...(options?.electionLabel !== undefined ? { electionLabel: options.electionLabel } : {}),
       });
     case 'cordova_two_col':
       return parseAkCordovaCanvassLines(lines, {
         jurisdiction: site.jurisdiction,
-        electionLabel: options?.electionLabel,
+        ...(options?.electionLabel !== undefined ? { electionLabel: options.electionLabel } : {}),
       });
     case 'wrangell_resolution':
       return parseAkWrangellCanvassLines(lines, {
         jurisdiction: site.jurisdiction,
-        electionLabel: options?.electionLabel,
+        ...(options?.electionLabel !== undefined ? { electionLabel: options.electionLabel } : {}),
       });
   }
 }

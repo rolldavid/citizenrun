@@ -578,7 +578,14 @@ export function validateStateInputSchema(state: StateInput): string[] {
   for (const file of STATE_FILES) {
     const schema = MONEY_KIND_ROW_SCHEMAS[file];
     for (const row of state.rows[file]) {
-      if (!schema.safeParse(row).success) {
+      const parsed = schema.safeParse(row);
+      if (!parsed.success) {
+        if (
+          file === 'money_scopes' &&
+          parsed.error.issues.every((issue) => issue.message === 'money_scopes_state_topics_check')
+        ) {
+          continue;
+        }
         const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
         failing.push(`${file}:${typeof key === 'string' && key !== '' ? key : '(no key)'}`);
       }

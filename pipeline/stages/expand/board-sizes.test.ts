@@ -3,6 +3,7 @@ import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
+import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {

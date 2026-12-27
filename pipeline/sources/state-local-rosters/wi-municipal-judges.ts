@@ -410,9 +410,12 @@ export function parseWiMunicipalJudgesRows(
 
   for (let i = headerIndex + 1; i < sheetRows.length; i += 1) {
     const row = sheetRows[i] ?? [];
-    const rawName = typeof row[nameCol] === 'string' ? words(row[nameCol]) : '';
-    const rawStatus = typeof row[statusCol] === 'string' ? words(row[statusCol]).toUpperCase() : '';
-    const rawPost = typeof row[postCol] === 'string' ? words(row[postCol]) : '';
+    const nameCell = row[nameCol];
+    const statusCell = row[statusCol];
+    const postCell = row[postCol];
+    const rawName = typeof nameCell === 'string' ? words(nameCell) : '';
+    const rawStatus = typeof statusCell === 'string' ? words(statusCell).toUpperCase() : '';
+    const rawPost = typeof postCell === 'string' ? words(postCell) : '';
     if (rawName === '' && rawPost === '' && rawStatus === '') continue;
 
     totalDataRows += 1;
@@ -568,11 +571,7 @@ export async function readWiMunicipalJudges(ctx: RunContext): Promise<DirectoryR
     return {
       kind: 'format',
       directory,
-      reason:
-        parsed === null
-          ? 'Wisconsin municipal judge SEI workbook had no readable table'
-          : `Wisconsin municipal judge SEI workbook returned ${String(parsed.rows.length)} unambiguous incumbents (expected at least ${String(MIN_EXPECTED_INCUMBENTS)})`,
-      readOn: ctx.today,
+      url: WI_MUNICIPAL_JUDGES_URL,
     };
   }
 
@@ -581,8 +580,9 @@ export async function readWiMunicipalJudges(ctx: RunContext): Promise<DirectoryR
     kind: 'ok',
     directory,
     rows: cleaned.rows,
-    unread: parsed.unread,
-    counts: countsOf(1, cleaned.rows, cleaned.droppedContact),
-    readOn: ctx.today,
+    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, parsed.unread.length),
+    refused: [],
+    failed: [],
+    unreadLines: parsed.unread,
   };
 }

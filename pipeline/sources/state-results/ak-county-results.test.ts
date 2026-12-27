@@ -432,6 +432,7 @@ describe('ak-county-results', () => {
           key: 'census:02170',
           kind: 'county',
           name: 'Matanuska-Susitna Borough',
+          folded: 'matanuska-susitna borough',
           active: true,
           countyGeoids: ['02170'],
         },
@@ -439,6 +440,7 @@ describe('ak-county-results', () => {
           key: 'census:02150',
           kind: 'county',
           name: 'Kodiak Island Borough',
+          folded: 'kodiak island borough',
           active: true,
           countyGeoids: ['02150'],
         },
@@ -448,8 +450,12 @@ describe('ak-county-results', () => {
     const parseContext: ParseContext = {
       state: 'AK',
       today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00.000Z',
       jurisdictions,
       offices,
+      districts: [],
+      tracks: [],
+      officeholders: [],
       elections: [
         {
           key: 'ak-matsu-assembly-district-1|2026-11-03|general|',
@@ -489,21 +495,24 @@ describe('ak-county-results', () => {
     const bucket = createMemoryBucket();
     const fetcher: Fetcher = {
       fetch() {
-        return Promise.resolve({ kind: 'error', status: 404, reason: 'not found' });
+        return Promise.resolve({ kind: 'error', status: 404, reason: 'http_status' });
       },
       async download(req, key) {
         if (req.url === 'https://matsugov.us/data/elections/results.pdf') {
           await bucket.putBytes(key, matsuPdf, 'application/pdf');
           return {
             kind: 'ok',
+            finalUrl: req.url,
             status: 200,
+            contentType: 'application/pdf',
             bytes: matsuPdf.byteLength,
             sha256: 'c'.repeat(64),
             etag: '"matsu-2026"',
             lastModified: null,
+            cacheKey: key,
           };
         }
-        return { kind: 'error', status: 404, reason: 'not found' };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       },
       stream() {
         return Promise.reject(new Error('unexpected stream'));

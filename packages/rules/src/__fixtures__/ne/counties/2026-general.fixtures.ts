@@ -17,21 +17,21 @@ export const fixture: RulesFixture = {
     ...BUTLER_OFFICES.map((office) => ({
       id: `ne-2026-general-${office.templateKey}`,
       office,
-      contest: { date: '2026-11-03', kind: 'general', party: null },
+      contest: { date: '2026-11-03', kind: 'general' as const, party: null },
       expect: [
-        { track: 'independent', closesOn: '2026-08-03', closesTime: '17:00' },
-        { track: 'write_in', closesOn: '2026-10-23', closesTime: '17:00' },
+        { track: 'independent' as const, closesOn: '2026-08-03', closesTime: '17:00' },
+        { track: 'write_in' as const, closesOn: '2026-10-23', closesTime: '17:00' },
       ],
       quote: QUOTE,
     })),
     {
       id: 'ne-2026-general-county-weed-board',
       office: HALL_WEED_BOARD,
-      contest: { date: '2026-11-03', kind: 'general', party: null },
+      contest: { date: '2026-11-03', kind: 'general' as const, party: null },
       expect: [
-        { track: 'incumbent', closesOn: '2026-07-15', closesTime: '17:00' },
-        { track: 'nonpartisan', closesOn: '2026-08-03', closesTime: '17:00' },
-        { track: 'write_in', closesOn: '2026-10-23', closesTime: '17:00' },
+        { track: 'incumbent' as const, closesOn: '2026-07-15', closesTime: '17:00' },
+        { track: 'nonpartisan' as const, closesOn: '2026-08-03', closesTime: '17:00' },
+        { track: 'write_in' as const, closesOn: '2026-10-23', closesTime: '17:00' },
       ],
       quote:
         '15-Jul At 5 PM - last day for incumbents to file for offices on the general election ballot only. §32-606 … 3-Aug At 5 PM - last day for non-incumbents to file for offices on the general election ballot only. §32-606 … 23-Oct At 5 PM - last day for write-in candidate to file notarized affidavit and filing fee with the filing officer or to withdraw a previously filed write-in affidavit. §32-615',

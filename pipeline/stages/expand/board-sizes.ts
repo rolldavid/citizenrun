@@ -38,6 +38,7 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     .optional(),
   seats: z.int().min(1).max(100),
+  body_size: z.int().min(1).max(100).optional(),
   basis: z.enum([
     'statute_fixed',
     'statute_strong_default',
@@ -83,6 +84,7 @@ export type VerifiedBoardSizeEntry = {
   readonly officeTypeId: string;
   readonly templateKey?: string | undefined;
   readonly seats: number;
+  readonly bodySize?: number | undefined;
   readonly basis: z.infer<typeof VerifiedBoardSizeRowSchema>['basis'];
   readonly sourceUrl: string;
   readonly quote: string | null;
@@ -276,6 +278,7 @@ export function verifiedBoardSizesForState(
       officeTypeId: row.office_type_id,
       ...(row.template_key !== undefined ? { templateKey: row.template_key } : {}),
       seats: row.seats,
+      ...(row.body_size !== undefined ? { bodySize: row.body_size } : {}),
       basis: row.basis,
       sourceUrl: src.url,
       quote: src.quote ?? null,
@@ -292,7 +295,9 @@ export function verifiedBoardSizesForState(
       ...(row.effective_from !== undefined ? { effectiveFrom: row.effective_from } : {}),
     };
     if (row.template_key !== undefined) {
-      sizesByTemplateKey.set(`${row.unit_key}|${row.office_type_id}|${row.template_key}`, entry);
+      const templateKey = `${row.unit_key}|${row.office_type_id}|${row.template_key}`;
+      sizesByTemplateKey.set(templateKey, entry);
+      sizes.set(templateKey, entry);
     } else {
       sizes.set(`${row.unit_key}|${row.office_type_id}`, entry);
     }
@@ -474,11 +479,13 @@ export function applyVerifiedBoardSizes(
       rawTemplateEntry !== undefined && isEffective(rawTemplateEntry.effectiveFrom)
         ? rawTemplateEntry
         : undefined;
+    const targetTemplateBodySize = templateEntry?.bodySize ?? templateEntry?.seats;
     if (
       templateEntry !== undefined &&
+      targetTemplateBodySize !== undefined &&
       checkSeats({
         seats: templateEntry.seats,
-        body_size: templateEntry.seats,
+        body_size: targetTemplateBodySize,
         seats_up_next: office.seats_up_next,
       }) === null
     ) {
@@ -495,7 +502,7 @@ export function applyVerifiedBoardSizes(
         ...rest,
         placeholder: false,
         seats: templateEntry.seats,
-        body_size: templateEntry.seats,
+        body_size: targetTemplateBodySize,
         field_meta: {
           ...office.field_meta,
           seats: meta,
@@ -522,7 +529,8 @@ export function applyVerifiedBoardSizes(
       entry !== undefined &&
       entry.replacesDefault === true &&
       isWholeBodyOffice &&
-      office.seats !== entry.seats;
+      (office.seats !== entry.seats ||
+        (entry.bodySize !== undefined && office.body_size !== entry.bodySize));
     const shouldAdjustForElectedMayor =
       !unsized &&
       entry !== undefined &&
@@ -549,12 +557,13 @@ export function applyVerifiedBoardSizes(
           : shouldAdjustForElectedMayor || shouldReplaceDefault
             ? entry.seats
             : effectiveVerifiedBoardSize(entry, hasElectedMayor);
+      const targetBodySize = targetSeats === null ? null : (entry?.bodySize ?? targetSeats);
       if (
         shouldReplaceDefault &&
         !shouldAdjustForElectedMayor &&
         targetSeats !== null &&
         office.seats === targetSeats &&
-        office.body_size === targetSeats
+        office.body_size === targetBodySize
       ) {
         nextOffices.push(office);
         continue;
@@ -562,9 +571,10 @@ export function applyVerifiedBoardSizes(
       if (
         entry !== undefined &&
         targetSeats !== null &&
+        targetBodySize !== null &&
         checkSeats({
           seats: targetSeats,
-          body_size: targetSeats,
+          body_size: targetBodySize,
           seats_up_next: office.seats_up_next,
         }) === null
       ) {
@@ -581,7 +591,7 @@ export function applyVerifiedBoardSizes(
           ...rest,
           placeholder: false,
           seats: targetSeats,
-          body_size: targetSeats,
+          body_size: targetBodySize,
           field_meta: {
             ...office.field_meta,
             seats: meta,
