@@ -645,7 +645,11 @@ export function buildCiveraV2DownloadUrl(
   return `https://${host}/api/download_search.csv?search=${encodeURIComponent(JSON.stringify(search))}`;
 }
 
-/** Builds a v1 ElectionStats HTML contest search URL (`/eng/contests/search/year_from:Y/year_to:Y`). */
+/**
+ * Builds a v1 ElectionStats HTML contest search URL (`/eng/contests/search/year_from:Y/year_to:Y`).
+ * v1 search responses cap at 1,000 contests per page, so callers should query one year at a time
+ * (`yearFrom === yearTo`).
+ */
 export function buildCiveraV1SearchUrl(
   archive: Pick<CiveraArchiveConfig, 'host' | 'tenant'>,
   options: {
@@ -942,7 +946,7 @@ const V1_NUMBER_WORDS: Readonly<Record<string, number>> = Object.freeze({
   twelve: 12,
 });
 
-/** Extracts the contest seat count from ElectionStats v1 text (`"ran for 3 seats"`, `"ran for 1 seat"`, `"ran unopposed"`, `"Vote for Two"`). */
+/** Extracts the contest seat count from ElectionStats v1 text (`"ran for 3 seats"`, `"ran for 1 seat"`, `"ran unopposed"`, `"won unopposed"`, `"ran (69%)"`, `"won (54%)"`, `"Vote for Two"`). */
 export function parseCiveraV1SeatCount(text: string): number | null {
   const ranMatch = RAN_FOR_SEATS_RE.exec(text);
   const raw = ranMatch?.groups?.['count']?.toLowerCase();
@@ -955,7 +959,7 @@ export function parseCiveraV1SeatCount(text: string): number | null {
   }
   const voteFor = parseVoteFor(text);
   if (voteFor !== null) return voteFor;
-  if (/\bran\s+unopposed\b/iu.test(text)) return 1;
+  if (/\b(?:ran|won)\s+(?:unopposed|\(\s*\d{1,3}(?:\.\d+)?%\s*\))/iu.test(text)) return 1;
   return null;
 }
 
@@ -972,6 +976,17 @@ function parseV1Votes(sourceId: string, raw: string): number | null {
     throw new ResultsFormatError(sourceId, `invalid vote count "${raw}" in v1 HTML`);
   }
   return Number(stripped);
+}
+
+function readV1OfficeCell(cell: ReturnType<ReturnType<typeof load>>): string {
+  const modifier = cleanCell(cell.find('.office-modifier').first().text()).replace(/\s+/gu, ' ');
+  if (modifier === '') {
+    return cleanCell(cell.text()).replace(/\s+/gu, ' ');
+  }
+  const cloned = cell.clone();
+  cloned.find('.office-modifier').remove();
+  const base = cleanCell(cloned.text()).replace(/\s+/gu, ' ');
+  return base === '' ? modifier : `${base} ${modifier}`;
 }
 
 /**
@@ -1037,10 +1052,11 @@ export function parseCiveraV1Html(
         stage = cleanCell(
           item.children('td.stage, td.election-type').first().text() || cells.eq(0).text(),
         ).replace(/\s+/gu, ' ');
-        office = cleanCell(item.children('td.office').first().text() || cells.eq(1).text()).replace(
-          /\s+/gu,
-          ' ',
-        );
+        const officeCell =
+          item.children('td.office').first().length > 0
+            ? item.children('td.office').first()
+            : cells.eq(1);
+        office = readV1OfficeCell(officeCell);
         districtRaw = cleanCell(
           item.children('td.division, td.district').first().text() || cells.eq(2).text(),
         ).replace(/\s+/gu, ' ');
@@ -1127,32 +1143,42 @@ export function parseCiveraV1Html(
 
     candRows.each((_, candEl) => {
       const tr = $(candEl);
-      if (tr.hasClass('other-candidates') || tr.hasClass('more_info')) return;
+      if (
+        tr.hasClass('other-candidates') ||
+        tr.hasClass('more_info') ||
+        tr.hasClass('and-n-more')
+      ) {
+        return;
+      }
+
+      const rawName = cleanCell(
+        tr.find('.candidate .name').first().text() ||
+          tr.find('.candidate-name').first().text() ||
+          tr.children('.candidate').first().text() ||
+          tr.children('th, td').not('.number, .votes').first().text(),
+      ).replace(/\s+/gu, ' ');
 
       const voteCellText = cleanCell(
         tr.children('td.number').first().text() ||
           tr.children('td.votes').first().text() ||
           tr.children('td').last().text(),
       );
-      const votes = parseV1Votes(sourceId, voteCellText);
-      if (votes === null) return;
-
-      const rawName = cleanCell(
-        tr.find('td.candidate .name').text() ||
-          tr.find('.candidate-name').text() ||
-          tr.children('td.candidate').first().text() ||
-          tr.children('td').first().text(),
-      ).replace(/\s+/gu, ' ');
 
       if (tr.hasClass('non_candidate')) {
         if (
           tr.hasClass('n_all_other_votes') ||
           classifyCiveraChoice(rawName) === 'aggregate_writein'
         ) {
-          acc.writeInTotal += votes;
+          const votes = parseV1Votes(sourceId, voteCellText);
+          if (votes !== null) {
+            acc.writeInTotal += votes;
+          }
         }
         return;
       }
+
+      const votes = parseV1Votes(sourceId, voteCellText);
+      if (votes === null) return;
 
       const role = classifyCiveraChoice(rawName);
       if (role === 'junk') return;
@@ -1171,7 +1197,7 @@ export function parseCiveraV1Html(
       }
 
       const partyRaw = cleanCell(
-        tr.find('td.candidate .party').text() || tr.find('.party').text(),
+        tr.find('.candidate .party').first().text() || tr.find('.party').first().text(),
       ).replace(/\s+/gu, ' ');
       const isWriteIn = V1_WRITE_IN_MARKER.test(partyRaw) || V1_WRITE_IN_MARKER.test(rawName);
       const cleanName = rawName.replace(V1_WRITE_IN_MARKER, '').trim();
