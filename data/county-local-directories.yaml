@@ -9301,3 +9301,1878 @@
   name_order: first_last
   max_bytes: 12000000
   notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+
+- directory: nd-williams-townships-directory
+  state: ND
+  county: Williams
+  county_geoid: '38105'
+  publisher: Williams County Auditor
+  landing_url: https://www.williamsnd.com/departments/township-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.williamsnd.com/departments/township-officials/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-06-30'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Williams County township officials page with accordion tables across all 51 organized townships (including five-member boards in Missouri Ridge, Pherrin, Rainbow, and Stony Creek); freshness verified against June 2026 election winners (18 of 20) despite a stale 2020 CMS header date.'
+
+- directory: nd-williams-cities-directory
+  state: ND
+  county: Williams
+  county_geoid: '38105'
+  publisher: Williams County Auditor
+  landing_url: https://www.williamsnd.com/departments/city-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.williamsnd.com/departments/city-officials/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-07-31'
+  turnover_hold_on: null
+  edition_date: '2026-06-30'
+  last_election_date: '2026-06-09'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Williams County city officials page covering mayors and council or commission members across all 8 municipalities; freshness verified against June 2026 election winners despite a stale 2020 CMS header date.'
+
+- directory: nd-divide-townships-directory
+  state: ND
+  county: Divide
+  county_geoid: '38023'
+  publisher: Divide County Auditor
+  landing_url: https://www.dividecountynd.org/county_government/county_offices/auditor/township_officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dividecountynd.org/county_government/county_offices/auditor/township_officers
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-03-27'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Divide County Auditor township officers page embedding JSON tab panels for all organized townships; freshness verified by March 2026 site map date and annual township meeting notice cross-check (13 of 15 clerks match).'
+
+- directory: nd-ransom-townships-directory
+  state: ND
+  county: Ransom
+  county_geoid: '38073'
+  publisher: Ransom County Auditor
+  landing_url: https://ransomcountynd.net/wp-content/uploads/2026/08/Officer-List-2026.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ransomcountynd.net/wp-content/uploads/2026/08/Officer-List-2026.xlsx
+    pick: direct
+  format: xlsx
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-08-17'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ransom County 2026 Township Officer List spreadsheet (modified 2026-08-17) covering supervisors and combined clerk-treasurers across all 24 organized townships.'
+
+- directory: nd-cavalier-local-directory
+  state: ND
+  county: Cavalier
+  county_geoid: '38019'
+  publisher: Cavalier County Auditor
+  landing_url: https://cavaliercounty.us/wp-content/uploads/2026/10/Township-Officers-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cavaliercounty.us/wp-content/uploads/2026/10/Township-Officers-2026.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-10-29'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Cavalier County 2026 Township and City Officers PDF (2026-10-29) covering supervisors, clerk-treasurers, mayors, and aldermen across 52 townships and cities.'
+
+- directory: nd-traill-local-directory
+  state: ND
+  county: Traill
+  county_geoid: '38097'
+  publisher: Traill County Auditor
+  landing_url: https://traillcountynd.gov/DocumentCenter/View/993/OFFICERS-LIST---2026-August?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://traillcountynd.gov/DocumentCenter/View/993/OFFICERS-LIST---2026-August?bidId=
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-06-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Traill County 2026 Officers List PDF (as of June 11, 2026) covering township supervisors, clerk-treasurers, and city officers while excluding park boards and non-municipal boards.'
+
+- directory: nd-steele-townships-directory
+  state: ND
+  county: Steele
+  county_geoid: '38091'
+  publisher: Steele County Auditor
+  landing_url: https://steelecountynd.gov/vertical/sites/%7B93414A68-3247-45DB-8049-1DF8C9456135%7D/uploads/2026_TOWNSHIP_OFFICERS.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://steelecountynd.gov/vertical/sites/%7B93414A68-3247-45DB-8049-1DF8C9456135%7D/uploads/2026_TOWNSHIP_OFFICERS.xlsx
+    pick: direct
+  format: xlsx
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-05-05'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Steele County 2026 Township Officers spreadsheet (modified 2026-05-05) covering all 20 organized townships including Easton Township five-member board.'
+
+- directory: nd-sheridan-local-directory
+  state: ND
+  county: Sheridan
+  county_geoid: '38083'
+  publisher: Sheridan County Auditor
+  landing_url: https://www.co.sheridan.nd.us/image/cache/Township_City_Officers_Complete.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.sheridan.nd.us/image/cache/Township_City_Officers_Complete.xlsx
+    pick: direct
+  format: xlsx
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-07-16'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Sheridan County 2026 City and Township Officers spreadsheet (modified 2026-07-16) arranged in four side-by-side five-column blocks.'
+
+- directory: nd-richland-cities-directory
+  state: ND
+  county: Richland
+  county_geoid: '38077'
+  publisher: Richland County Auditor
+  landing_url: https://www.co.richland.nd.us/cities/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.richland.nd.us/cities/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-07-31'
+  turnover_hold_on: null
+  edition_date: '2026-11-02'
+  last_election_date: '2026-06-09'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Richland County City Information page (modified 2026-11-02, verified against 20 of 24 June 2026 municipal winners) covering mayors and council members across 14 cities.'
+
+- directory: nd-richland-townships-directory
+  state: ND
+  county: Richland
+  county_geoid: '38077'
+  publisher: Richland County Auditor
+  landing_url: https://www.co.richland.nd.us/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.richland.nd.us/townships/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2024-03'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Richland County Township Information page (March 2024 baseline); pre-March-2026 clerks and treasurers are held pending post-meeting refresh.'
+
+- directory: nd-foster-townships-directory
+  state: ND
+  county: Foster
+  county_geoid: '38031'
+  publisher: Foster County Auditor
+  landing_url: https://www.fostercounty.com/image/cache/County_Township_Officers.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fostercounty.com/image/cache/County_Township_Officers.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2025-11-13'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Foster County Township Officers PDF (2025-11-13) covering supervisors across 18 townships; pre-March-2026 clerk and treasurer posts are held pending refresh.'
+
+- directory: nd-burleigh-townships-directory
+  state: ND
+  county: Burleigh
+  county_geoid: '38015'
+  publisher: Burleigh County Auditor
+  landing_url: https://www.burleigh.gov/media/rfdpywc2/township-officer-information-2025-11-17.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.burleigh.gov/media/rfdpywc2/township-officer-information-2025-11-17.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2025-11-17'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Burleigh County Township Officer Information PDF (Revised November 17, 2025) covering 37 townships including Harriet-Lein five-member board; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: nd-lamoure-townships-directory
+  state: ND
+  county: LaMoure
+  county_geoid: '38045'
+  publisher: LaMoure County Auditor
+  landing_url: https://lamourecountynd.com/pdf/townships/Township-Contact-List-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lamourecountynd.com/pdf/townships/Township-Contact-List-2026.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-02-26'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'LaMoure County Township Contact List PDF (2026-02-26) covering supervisors across published townships; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: nd-pembina-townships-directory
+  state: ND
+  county: Pembina
+  county_geoid: '38067'
+  publisher: Pembina County Auditor
+  landing_url: https://pembinacountynd.gov/county/boards/802/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://pembinacountynd.gov/county/boards/802/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: after_name
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2025-03'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Pembina County Township Boards page printing per-officer MM-YYYY term-end dates (03-2026 through 03-2028); expired 03-2026 rows and deputy roles are omitted.'
+
+- directory: nd-bottineau-townships-directory
+  state: ND
+  county: Bottineau
+  county_geoid: '38009'
+  publisher: Bottineau County Auditor
+  landing_url: https://www.bottineauco.com/_files/ugd/670219_9f549f3c3a2a4c8ba185125a851765e9.doc?dn=Township%20OFFICERS%202025-2026.doc
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.bottineauco.com/_files/ugd/670219_9f549f3c3a2a4c8ba185125a851765e9.doc?dn=Township%20OFFICERS%202025-2026.doc
+    pick: direct
+  format: doc
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2025-05-22'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Bottineau County 2025-2026 Township Officers Word document covering organized townships including five-member boards in Roland and Tacoma; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: nd-bottineau-cities-directory
+  state: ND
+  county: Bottineau
+  county_geoid: '38009'
+  publisher: Bottineau County Auditor
+  landing_url: https://www.bottineauco.com/_files/ugd/670219_4660710e71374e3a9d2acbd2ded353e0.doc?dn=CITY%20Officials%202025-2026.doc
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.bottineauco.com/_files/ugd/670219_4660710e71374e3a9d2acbd2ded353e0.doc?dn=CITY%20Officials%202025-2026.doc
+    pick: direct
+  format: doc
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-07-31'
+  turnover_hold_on: null
+  edition_date: '2025-05-22'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Bottineau County 2025-2026 City Officials Word document covering mayors and council members across 11 cities.'
+
+- directory: nd-adams-townships-directory
+  state: ND
+  county: Adams
+  county_geoid: '38001'
+  publisher: Adams County Auditor
+  landing_url: https://webgen1files1.revize.com/adamscountynd/twp.pdf?t=202508061145090
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://webgen1files1.revize.com/adamscountynd/twp.pdf?t=202508061145090
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2025-08-06'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Adams County 2025-2026 List of Township Officials PDF (2025-08-06) covering supervisors across 16 townships; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: nd-nelson-townships-directory
+  state: ND
+  county: Nelson
+  county_geoid: '38063'
+  publisher: Nelson County Auditor
+  landing_url: https://cms2.revize.com/revize/nelsoncounty/Documents/Government/Cities%20And%20Townships/TOWNSHIP_OFFICERS_2024-2025__Website(1).pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/nelsoncounty/Documents/Government/Cities%20And%20Townships/TOWNSHIP_OFFICERS_2024-2025__Website(1).pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2024-07-09'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Nelson County 2024-2025 Township Officers PDF (2024-07-09) covering 27 townships; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: nd-mclean-school-boards
+  state: ND
+  county: McLean
+  county_geoid: '38055'
+  publisher: McLean County Auditor
+  landing_url: https://www.mcleancountynd.gov/image/cache/School_Boards_2025-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mcleancountynd.gov/image/cache/School_Boards_2025-26.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: null
+  edition_date: '2025-09-12'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'McLean County 2025-2026 School Boards PDF (2025-09-12) covering school board presidents and members across 7 school districts while excluding business managers.'
+
+- directory: sd-yankton-townships-directory
+  state: SD
+  county: Yankton
+  county_geoid: '46135'
+  publisher: Yankton County Auditor
+  landing_url: https://intuviosolutions.blob.core.windows.net/templator-uploads/Uploads/documents/25/TOWNSHIP%20OFFICERS%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://intuviosolutions.blob.core.windows.net/templator-uploads/Uploads/documents/25/TOWNSHIP%20OFFICERS%202026.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-11-24'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Yankton County Year 2026 Township Officers PDF (2026-11-24) covering chairs, supervisors, clerks, and treasurers across all 9 organized townships.'
+
+- directory: sd-hamlin-townships-directory
+  state: SD
+  county: Hamlin
+  county_geoid: '46057'
+  publisher: Hamlin County Auditor
+  landing_url: https://hamlinco.us/townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://hamlinco.us/townships
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-04'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Hamlin County 2026-2027 Township Supervisors page listing boards, clerks, and treasurers for published townships.'
+
+- directory: sd-mcpherson-townships-directory
+  state: SD
+  county: McPherson
+  county_geoid: '46089'
+  publisher: McPherson County Auditor
+  landing_url: https://mcpherson.sdcounty.gov/directory/auditor/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://mcpherson.sdcounty.gov/directory/auditor/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-05-08'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'McPherson County Auditor page (modified 2026-05-08) listing chairs, clerks, and treasurers for the two organized townships (Hoffman and Wacker).'
+
+- directory: sd-codington-townships-directory
+  state: SD
+  county: Codington
+  county_geoid: '46029'
+  publisher: Codington County Auditor
+  landing_url: https://codington.sdcounty.gov/wp-content/uploads/2026/02/township-officers-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://codington.sdcounty.gov/wp-content/uploads/2026/02/township-officers-2026.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-02-26'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Codington County Township Officers matrix PDF (2026-02-26) covering all 17 townships; pre-March-2026 annual clerk and treasurer posts are held pending refresh.'
+
+- directory: sd-brule-townships-directory
+  state: SD
+  county: Brule
+  county_geoid: '46015'
+  publisher: Brule County Auditor
+  landing_url: https://67e6a671-0dc5-4a84-96c6-73f4106b99e1.filesusr.com/ugd/cdf448_6fc57f5b1fb54c7fab63c97d100f8e7d.xlsx?dn=2025%20TOWNSHIP%20OFFICERS.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://67e6a671-0dc5-4a84-96c6-73f4106b99e1.filesusr.com/ugd/cdf448_6fc57f5b1fb54c7fab63c97d100f8e7d.xlsx?dn=2025%20TOWNSHIP%20OFFICERS.xlsx
+    pick: direct
+  format: xlsx
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2025-03-31'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Brule County Township Officers spreadsheet reading the Updated Township Contacts worksheet (current as of 2025-03-31) across all 22 townships; pre-March-2026 clerks and treasurers held pending refresh.'
+
+- directory: sd-brown-townships-directory
+  state: SD
+  county: Brown
+  county_geoid: '46013'
+  publisher: Brown County Auditor
+  landing_url: https://www.brown.sd.us/sites/default/files/2024-05/2024_Township_Officials_0.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.brown.sd.us/sites/default/files/2024-05/2024_Township_Officials_0.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2024-04-30'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Brown County 2024 Township Officials PDF (2024-04-30) covering 44 townships; pre-March-2026 clerks and treasurers held pending post-meeting refresh.'
+
+- directory: sd-moody-townships-directory
+  state: SD
+  county: Moody
+  county_geoid: '46101'
+  publisher: Moody County Auditor
+  landing_url: https://www.moodycounty.net/wp-content/uploads/2024/04/2024-Township-contact-list.xlsx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.moodycounty.net/wp-content/uploads/2024/04/2024-Township-contact-list.xlsx
+    pick: direct
+  format: xlsx
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2024-04-05'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Moody County 2024 Township Contact List spreadsheet (2024-04-05) covering 16 townships; pre-March-2026 clerks and treasurers held pending post-meeting refresh.'
+
+- directory: sd-hutchinson-townships-directory
+  state: SD
+  county: Hutchinson
+  county_geoid: '46067'
+  publisher: Hutchinson County Auditor
+  landing_url: https://www.hutchinsoncountysd.gov/how_do_i/capital_.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.hutchinsoncountysd.gov/how_do_i/capital_.php
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Hutchinson County per-township pages; currently carries no proven freshness date, so the reader holds all names until a verified edition date is established.'
+
+- directory: ks-cowley-townships-directory
+  state: KS
+  county: Cowley
+  county_geoid: '20035'
+  publisher: Cowley County Clerk
+  landing_url: https://www.cowleycountyks.gov/DocumentCenter/View/3507
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cowleycountyks.gov/DocumentCenter/View/3507
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-08-18'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Cowley County Township Officers matrix PDF (2026-08-18) covering trustees, treasurers, and clerks across all 25 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-pottawatomie-townships-directory
+  state: KS
+  county: Pottawatomie
+  county_geoid: '20149'
+  publisher: Pottawatomie County Clerk
+  landing_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.pottcounty.org/DocumentCenter/View/2025
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-02-24'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Pottawatomie County Township Boards matrix PDF (updated 2025-02-24) covering trustees, clerks, and treasurers; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-mcpherson-townships-directory
+  state: KS
+  county: McPherson
+  county_geoid: '20113'
+  publisher: McPherson County Clerk
+  landing_url: https://mcphersoncountyks.us/DocumentCenter/View/2949
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://mcphersoncountyks.us/DocumentCenter/View/2949
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-06-15'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'McPherson County three-column Township Officers PDF (2026-06-15) grouped by Treasurers, Clerks, and Trustees across all 25 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-rice-townships-directory
+  state: KS
+  county: Rice
+  county_geoid: '20159'
+  publisher: Rice County Clerk
+  landing_url: https://cms9files.revize.com/ricecountyksnew/Document%20Center/Elections/2026%20List%20of%20Township%20Officers.pdf?t=202603031205260
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms9files.revize.com/ricecountyksnew/Document%20Center/Elections/2026%20List%20of%20Township%20Officers.pdf?t=202603031205260
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-03-03'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Rice County 2026 List of Township Officers PDF (2026-03-03) covering all 20 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-dickinson-townships-directory
+  state: KS
+  county: Dickinson
+  county_geoid: '20041'
+  publisher: Dickinson County Clerk
+  landing_url: https://www.dkcoks.gov/media/Document%20Center/Government/TOWNSHIP%20OFFICERS%207-30-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dkcoks.gov/media/Document%20Center/Government/TOWNSHIP%20OFFICERS%207-30-26.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: same_line
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-07-30'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Dickinson County 2026 Township Officers PDF (2026-07-30) with printed 4-year term years across all 24 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-greenwood-townships-directory
+  state: KS
+  county: Greenwood
+  county_geoid: '20073'
+  publisher: Greenwood County Clerk
+  landing_url: https://www.greenwoodcounty.org/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.greenwoodcounty.org/townships/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-01'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Greenwood County Townships page (2025-2026 edition) covering trustees, treasurers, and clerks across all 15 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-harvey-townships-directory
+  state: KS
+  county: Harvey
+  county_geoid: '20079'
+  publisher: Harvey County Clerk
+  landing_url: https://www.harveycounty.gov/media/Documents/Clerk/Twp/HVTWPOfficer2026b.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.harveycounty.gov/media/Documents/Clerk/Twp/HVTWPOfficer2026b.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-03-17'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Harvey County 2026 Township Officers PDF (2026-03-17) covering all 15 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-riley-townships-directory
+  state: KS
+  county: Riley
+  county_geoid: '20161'
+  publisher: Riley County Clerk
+  landing_url: https://www.rileycountyks.gov/DocumentCenter/View/1602/Township-Officers--pdf?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.rileycountyks.gov/DocumentCenter/View/1602/Township-Officers--pdf?bidId=
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: after_name
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-12-31'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Riley County Township Officers PDF (2025-12-31) with explicit January 2027 and January 2029 expiration columns across all 14 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-wabaunsee-townships-directory
+  state: KS
+  county: Wabaunsee
+  county_geoid: '20197'
+  publisher: Wabaunsee County Clerk
+  landing_url: https://www.wbcounty.org/DocumentCenter/View/383/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wbcounty.org/DocumentCenter/View/383/
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-01-13'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Wabaunsee County Township Board Members PDF (Effective January 13, 2025) covering all 13 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-rooks-townships-directory
+  state: KS
+  county: Rooks
+  county_geoid: '20163'
+  publisher: Rooks County Clerk
+  landing_url: https://www.rookscountyks.gov/1324/Township-and-Cemetery-Boards
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.rookscountyks.gov/1324/Township-and-Cemetery-Boards
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-10-30'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Rooks County Township Boards page (site map verified 2026-10-30) covering numbered Townships 1 through 12 while excluding cemetery boards; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-atchison-cities-directory
+  state: KS
+  county: Atchison
+  county_geoid: '20005'
+  publisher: Atchison County Clerk
+  landing_url: https://www.atchisoncountyks.org/126/Third-Class-Cities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.atchisoncountyks.org/126/Third-Class-Cities
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-02-28'
+  turnover_hold_on: null
+  edition_date: '2026-06-09'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Atchison County Third Class Cities page (site map verified 2026-06-09) covering mayors and council members across Effingham, Huron, Lancaster, and Muscotah.'
+
+- directory: ks-atchison-townships-directory
+  state: KS
+  county: Atchison
+  county_geoid: '20005'
+  publisher: Atchison County Clerk
+  landing_url: https://AtchisonCountyKS.org/DocumentCenter/View/3891/2026-Emergency-Contact-and-Board-Information-UPDATED
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://AtchisonCountyKS.org/DocumentCenter/View/3891/2026-Emergency-Contact-and-Board-Information-UPDATED
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Atchison County 2026 Township Board Information PDF covering trustees, treasurers, and clerks across 8 townships while excluding emergency contacts and equipment operators; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-brown-townships-directory
+  state: KS
+  county: Brown
+  county_geoid: '20013'
+  publisher: Brown County Clerk
+  landing_url: https://www.brcoks.org/DocumentCenter/View/1722/Township-Officers-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.brcoks.org/DocumentCenter/View/1722/Township-Officers-PDF
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-09-09'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Brown County Township Officers PDF (2026-09-09) covering all 10 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-brown-cities-directory
+  state: KS
+  county: Brown
+  county_geoid: '20013'
+  publisher: Brown County Clerk
+  landing_url: https://www.brcoks.org/DocumentCenter/View/1719/City-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.brcoks.org/DocumentCenter/View/1719/City-Officials
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: before_name
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-02-28'
+  turnover_hold_on: null
+  edition_date: '2026-08-19'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Brown County City Officials PDF (2026-08-19) covering mayors and council members with printed term ranges across all 10 cities.'
+
+- directory: ks-allen-townships-directory
+  state: KS
+  county: Allen
+  county_geoid: '20001'
+  publisher: Allen County Clerk
+  landing_url: https://www.allencounty.org/_files/ugd/33822c_94ee2724170f4768be000459e975c163.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.allencounty.org/_files/ugd/33822c_94ee2724170f4768be000459e975c163.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: before_name
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-02-13'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Allen County Township Officers PDF (2026-02-13) with printed 2023-2026 clerk and 2025-2028 trustee/treasurer ranges across 10 active townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-leavenworth-townships-directory
+  state: KS
+  county: Leavenworth
+  county_geoid: '20103'
+  publisher: Leavenworth County Clerk
+  landing_url: https://files.leavenworthcounty.gov/Department/Clerk/Election/Current%20Township%20Officers.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://files.leavenworthcounty.gov/Department/Clerk/Election/Current%20Township%20Officers.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2024-11-05'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Leavenworth County Current Township Officers PDF (as of November 5, 2024) covering all 10 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-doniphan-townships-directory
+  state: KS
+  county: Doniphan
+  county_geoid: '20043'
+  publisher: Doniphan County Clerk
+  landing_url: https://dpcountyks.com/wp-content/uploads/2025/01/township-officers.xls
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dpcountyks.com/wp-content/uploads/2025/01/township-officers.xls
+    pick: direct
+  format: xls
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-01'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Doniphan County Township Officers legacy Excel workbook (2025-01) covering all 9 townships; pre-handover clerks held on 2027-01-11.'
+
+- directory: ks-doniphan-cities-directory
+  state: KS
+  county: Doniphan
+  county_geoid: '20043'
+  publisher: Doniphan County Clerk
+  landing_url: https://dpcountyks.com/wp-content/uploads/2026/04/city-officials-1.xls
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dpcountyks.com/wp-content/uploads/2026/04/city-officials-1.xls
+    pick: direct
+  format: xls
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-02-28'
+  turnover_hold_on: null
+  edition_date: '2026-04-15'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Doniphan County City Officials legacy Excel workbook (2026-04-15) covering mayors and council members across all 8 cities while omitting appointed city clerks.'
+
+- directory: ks-chase-townships-directory
+  state: KS
+  county: Chase
+  county_geoid: '20017'
+  publisher: Chase County Clerk
+  landing_url: https://chasecountyks.com/application/files/1417/9614/5290/Township_and_wtrshd_and_ext_officers.xls
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://chasecountyks.com/application/files/1417/9614/5290/Township_and_wtrshd_and_ext_officers.xls
+    pick: direct
+  format: xls
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-12-01'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Chase County Township Officers legacy Excel workbook (2026-12-01) covering 9 townships; prints November 2026 clerk winners (2026-2030 header) which are held until statutory handover on 2027-01-11.'
+
+- directory: ks-thomas-school-boards
+  state: KS
+  county: Thomas
+  county_geoid: '20193'
+  publisher: Thomas County Clerk
+  landing_url: https://www.thomascountyks.gov/1227/School-Board-Members
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.thomascountyks.gov/1227/School-Board-Members
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: after_name
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-02-28'
+  turnover_hold_on: null
+  edition_date: '2026-01'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Thomas County School Board Members page listing members with explicit January 2028 and January 2030 term-end dates across 6 unified school districts.'
+
+- directory: ks-marshall-townships-directory
+  state: KS
+  county: Marshall
+  county_geoid: '20117'
+  publisher: Marshall County Clerk
+  landing_url: https://marshall-county.cichosting.com/main/elected-officials/county-clerk/township-officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://marshall-county.cichosting.com/main/elected-officials/county-clerk/township-officers
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Marshall County Township Officers HTML matrix; currently carries no proven freshness date, so the reader holds all names until freshness is verified.'
+
+- directory: ks-jefferson-townships-directory
+  state: KS
+  county: Jefferson
+  county_geoid: '20087'
+  publisher: Jefferson County Clerk
+  landing_url: https://jfcountyks.com/BusinessDirectoryii.aspx?ysnShowAll=1&lngNewPage=0
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jfcountyks.com/BusinessDirectoryii.aspx?ysnShowAll=1&lngNewPage=0
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Jefferson County Business and Township Resource Directory; currently carries no proven freshness date, so the reader holds all names until freshness is verified.'
+
+- directory: ks-shawnee-townships-directory
+  state: KS
+  county: Shawnee
+  county_geoid: '20177'
+  publisher: Shawnee County Commission
+  landing_url: https://snco.gov/commission/townships_and_fire.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://snco.gov/commission/townships_and_fire.php
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Shawnee County Townships and Fire Districts directory; currently carries no proven freshness date, so the reader holds all names until freshness is verified.'
+
+- directory: ks-meade-townships-directory
+  state: KS
+  county: Meade
+  county_geoid: '20119'
+  publisher: Meade County Clerk
+  landing_url: https://www.MeadeCo.org/210/Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.MeadeCo.org/210/Townships
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2022'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Meade County Townships page (site map dated 2022, predating the November 2024 township election); held with zero names emitted until a post-election edition is published.'
+
+- directory: ks-geary-townships-directory
+  state: KS
+  county: Geary
+  county_geoid: '20061'
+  publisher: Geary County Clerk
+  landing_url: https://gearycounty.gov/DocumentCenter/View/3025/Township-Contacts
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://gearycounty.gov/DocumentCenter/View/3025/Township-Contacts
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - auditor
+    - superintendent
+    - business manager
+    - road supervisor
+    - weed
+    - zoning
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2023-06-16'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Geary County Township Contacts PDF (created 2023-06-16, predating the November 2024 township election); held with zero names emitted until a post-election edition is published.'

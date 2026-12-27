@@ -44,6 +44,7 @@ import {
 } from './il-county-books.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
+import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
   directoryRow,
   holderName,
@@ -287,6 +288,58 @@ export const SOURCE_IDS = [
   'mi-muskegon-local-directory',
   'mi-wayne-school-boards',
   'mi-maresa-school-boards',
+  'nd-williams-townships-directory',
+  'nd-williams-cities-directory',
+  'nd-divide-townships-directory',
+  'nd-ransom-townships-directory',
+  'nd-cavalier-local-directory',
+  'nd-traill-local-directory',
+  'nd-steele-townships-directory',
+  'nd-sheridan-local-directory',
+  'nd-richland-cities-directory',
+  'nd-richland-townships-directory',
+  'nd-foster-townships-directory',
+  'nd-burleigh-townships-directory',
+  'nd-lamoure-townships-directory',
+  'nd-pembina-townships-directory',
+  'nd-bottineau-townships-directory',
+  'nd-bottineau-cities-directory',
+  'nd-adams-townships-directory',
+  'nd-nelson-townships-directory',
+  'nd-mclean-school-boards',
+  'sd-yankton-townships-directory',
+  'sd-hamlin-townships-directory',
+  'sd-mcpherson-townships-directory',
+  'sd-codington-townships-directory',
+  'sd-brule-townships-directory',
+  'sd-brown-townships-directory',
+  'sd-moody-townships-directory',
+  'sd-hutchinson-townships-directory',
+  'ks-cowley-townships-directory',
+  'ks-pottawatomie-townships-directory',
+  'ks-mcpherson-townships-directory',
+  'ks-rice-townships-directory',
+  'ks-dickinson-townships-directory',
+  'ks-greenwood-townships-directory',
+  'ks-harvey-townships-directory',
+  'ks-riley-townships-directory',
+  'ks-wabaunsee-townships-directory',
+  'ks-rooks-townships-directory',
+  'ks-atchison-cities-directory',
+  'ks-atchison-townships-directory',
+  'ks-brown-townships-directory',
+  'ks-brown-cities-directory',
+  'ks-allen-townships-directory',
+  'ks-leavenworth-townships-directory',
+  'ks-doniphan-townships-directory',
+  'ks-doniphan-cities-directory',
+  'ks-chase-townships-directory',
+  'ks-thomas-school-boards',
+  'ks-marshall-townships-directory',
+  'ks-jefferson-townships-directory',
+  'ks-shawnee-townships-directory',
+  'ks-meade-townships-directory',
+  'ks-geary-townships-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -4604,6 +4657,10 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'mi_wi_county_book') {
     return readMiWiCountyBook(ctx, entry);
+  }
+
+  if (entry.shape === 'plains_county_book') {
+    return readPlainsCountyDirectory(ctx, entry);
   }
 
   let targetUrl = entry.edition_link.direct_url;

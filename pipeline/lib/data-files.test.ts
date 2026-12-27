@@ -3577,7 +3577,7 @@ describe('data/winner-holds.yaml', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 226 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 278 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -3588,13 +3588,19 @@ describe('data/county-local-directories.yaml', () => {
     const mi = byState('MI');
     const il = byState('IL');
     const mn = byState('MN');
-    expect(entries).toHaveLength(226);
+    const nd = byState('ND');
+    const sd = byState('SD');
+    const ks = byState('KS');
+    expect(entries).toHaveLength(278);
     expect(ca).toHaveLength(10);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(28);
     expect(il).toHaveLength(43);
     expect(mn).toHaveLength(47);
+    expect(nd).toHaveLength(19);
+    expect(sd).toHaveLength(8);
+    expect(ks).toHaveLength(25);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(2);
@@ -3605,7 +3611,14 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(226);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(278);
+    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(52);
+    expect(entries.map((entry) => entry.directory)).toContain('nd-williams-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-divide-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-ransom-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('sd-yankton-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-cowley-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-chase-townships-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-price-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-trempealeau-local-directory');
