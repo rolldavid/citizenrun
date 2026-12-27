@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/municipality/greenwood/2027_GreenwoodCandidateSolicitation.pdf",
+  "fetchedAt": "2026-12-27T04:55:00.000Z",
+  "sha256": "c21ab3bc59a82cf397657df36152f3835ba8e9c70d833cd7ae7fb4bb65da9067",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed",
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}
