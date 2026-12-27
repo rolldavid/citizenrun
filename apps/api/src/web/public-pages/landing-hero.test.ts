@@ -70,7 +70,8 @@ describe('landingHero', () => {
         '/sign-in',
         CTX,
       );
-    const link = '<a href="/office/xd-treasurer">See sources</a>.';
+    const link =
+      '<a href="/office/xd-treasurer">See\u00a0pay\u00a0and\u00a0deadline\u00a0sources</a>.';
     expect(written(proof)).toContain(link);
     for (const missing of [undefined, { ...proof, sourceUrl: null }]) {
       expect(written(missing)).toContain('os-landing__source');
