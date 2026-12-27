@@ -222,7 +222,7 @@ export function seatKey(label: string, office?: readonly (string | null)[]): str
 }
 
 /** The key of a label in a comparison, which reads more ways to write one than the crawler may. */
-const comparedKey = (label: string, office?: readonly (string | null)[]): string | null =>
+export const comparedKey = (label: string, office?: readonly (string | null)[]): string | null =>
   seatKey(
     comparable(label),
     office?.map((each) => (each === null ? null : comparable(each))),

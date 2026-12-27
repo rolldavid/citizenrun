@@ -6,7 +6,7 @@ import { nameKey, namesShareKey } from '../names/name-key.ts';
 import { parseName } from '../names/parse.ts';
 import type { ElectionKind } from '../scoring/turnout-class.ts';
 import { namesNoPerson } from './no-person.ts';
-import { compareSeats, resultSeatLabel } from './seat-key.ts';
+import { comparedKey, compareSeats, resultSeatLabel } from './seat-key.ts';
 
 // Which reasons why a seat has no name still hold beside what is on file of its office. Four rules, and
 // every doubt ends a reason: the seat is then one whose holder is not known.
@@ -77,6 +77,11 @@ const OF_ONE_VOTE: ReadonlySet<string> = new Set<UnnamedSeatReason>([
 const OF_A_DAY: ReadonlySet<string> = new Set(
   DATED_UNNAMED_SEAT_REASONS.filter((reason) => !OF_ONE_VOTE.has(reason)),
 );
+/** The reasons that say somebody left the seat. */
+const OF_AN_EMPTY_SEAT: ReadonlySet<string> = new Set<UnnamedSeatReason>([
+  'vacant',
+  'moved_to_other_office',
+]);
 /** The longest time between the last day to file and the vote: a proof so near before a vote is of that one. */
 const FILING_LEAD_DAYS = 200;
 /** The longest time between a vote and the paper that proves its result, or its winner's first day. */
@@ -189,7 +194,29 @@ export function judgeUnnamedSeats(answers: readonly Asked[], facts: SeatFacts): 
     const asked = { answer, seatLabel, labels, facts, results, votes };
     return { is: isOutlived(asked) ? 'outlived' : 'stands', seatLabel };
   });
-  let room = roomOf(facts, results);
+  // Where the seat is certain, an empty one proved after the winner's first day is the newer fact: they
+  // took the seat and left it. A first day nobody knows, or a proof that may lie before it, says nothing.
+  const hasLeftSeat = ({ takesOfficeOn, seat }: SeatResultFact): boolean =>
+    takesOfficeOn !== null &&
+    verdicts.some(({ is, seatLabel }, at) => {
+      const { reason = '', as_of = null } = answers[at] ?? {};
+      const isOfSeat =
+        facts.seats === 1 ||
+        (seatLabel !== null &&
+          comparedKey(seatLabel, labels) !== null &&
+          compareSeats(seatLabel, resultSeatLabel(seat), labels) === 'same');
+      return (
+        is === 'stands' &&
+        OF_AN_EMPTY_SEAT.has(reason) &&
+        as_of !== null &&
+        firstDayOf(as_of) > takesOfficeOn &&
+        isOfSeat
+      );
+    });
+  let room = roomOf(
+    facts,
+    results.filter((result) => !hasLeftSeat(result)),
+  );
   for (const isLabelled of [true, false]) {
     verdicts.forEach((verdict, at) => {
       if (verdict.is !== 'stands' || (verdict.seatLabel !== null) !== isLabelled) {

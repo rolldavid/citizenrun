@@ -225,6 +225,33 @@ describe('unnamedSeats', () => {
     expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 3 });
   });
 
+  it('shows a vacancy proved after the first day of the winner of its seat', async () => {
+    const { db } = testApp.deps;
+    const at = async (takesOfficeOn: string | null) => {
+      const office = await insertOffice(db, {
+        seats: 1,
+        termYears: '4',
+        unnamedSeats: [answer({ as_of: '2026-06-01' })],
+      });
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        kind: 'general',
+        turnoutClass: 'presidential_general',
+        candidates: [{ name: 'Fern Okafor', party: null, votes: 90, winner: true }],
+        certified: true,
+        takesOfficeOn,
+        takesOfficeBasis: takesOfficeOn === null ? null : 'cited_term_start',
+      });
+      return read(office.id);
+    };
+    expect(await at('2025-01-06')).toMatchObject({
+      unnamedSeats: [{ reason: 'vacant' }],
+      holdersNotKnown: 0,
+    });
+    expect(await at(null)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 1 });
+  });
+
   it('a vacancy ends with a regular vote on file whose result is not', async () => {
     const { db } = testApp.deps;
     const office = await insertOffice(db, {
