@@ -7,14 +7,17 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   PA_2021_COUNTY_RESULT_SOURCES,
   PA_ERIE_COURT_CONSTABLES,
+  PA_ERIE_COURT_CONSTABLES_LANDING_URL,
   PA_ERIE_COURT_CONSTABLES_URL,
   derivePaConstableBoardSizes,
+  discoverErieCourtConstablesPdfUrl,
   extractCountyWinnersForPccdJoin,
   parsePa2021LiveVoterTurnoutXml,
   parsePa2021ResultsHtml,
   parsePa2021ResultsText,
   parsePa2021WprdcCsv,
   parsePaCountyConstableListText,
+  parsePaErieCourtConstablesPages,
   readPaErieCourtConstables,
   selectSupplementalPaTownshipAuditors,
   stripPrivateContactDetails,
@@ -402,7 +405,104 @@ describe('Erie County Court of Common Pleas & PA county certified constable list
     );
   });
 
-  it('streams the Erie court PDF strictly with transientStream: true and parses real PDF bytes', async () => {
+  it('discovers the newest Erie court constables PDF link and parses the real 4-column table layout cleanly', () => {
+    const landingHtml = `
+      <a href="https://courts.eriecountypa.gov/wp-content/uploads/2026/04/ConstableReviewBoardProcedures.pdf">Open PDF</a>
+      <a href="https://courts.eriecountypa.gov/wp-content/uploads/2026/04/ConstableReviewBoardComplaintFILLABLEFORM.pdf">Open Fillable PDF</a>
+      <a href="https://courts.eriecountypa.gov/wp-content/uploads/2026/02/Constables-2026-2-10-26-update.pdf">Old PDF</a>
+      <a href="https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf">Open PDF</a>
+    `;
+    expect(
+      discoverErieCourtConstablesPdfUrl(landingHtml, PA_ERIE_COURT_CONSTABLES_LANDING_URL),
+    ).toBe(
+      'https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf',
+    );
+
+    const pages = [
+      [
+        [{ str: 'APPROVED CONSTABLE LIST 8/27/2026', x: 301, y: 560 }],
+        [
+          { str: 'NAME', x: 68, y: 520 },
+          { str: 'TELEPHONE', x: 115, y: 520 },
+          { str: 'ADDRESS', x: 215, y: 520 },
+          { str: 'DISTRICT', x: 318, y: 520 },
+          { str: 'FIREARM CERTIFIED', x: 364, y: 520 },
+          { str: 'PCCD EXPIRATION', x: 485, y: 520 },
+          { str: 'INSURANCE EXPIRATION', x: 538, y: 520 },
+          { str: 'E-MAIL', x: 699, y: 520 },
+        ],
+        [
+          { str: 'Byers, Christopher 814-555-0101', x: 55, y: 500 },
+          { str: '100 Main St, Lake City PA 16423', x: 163, y: 500 },
+          { str: 'Lake City', x: 314, y: 500 },
+          { str: 'Yes', x: 381, y: 500 },
+          { str: '12/31/2026', x: 491, y: 500 },
+          { str: '2/12/2027', x: 558, y: 500 },
+          { str: 'cbyers@example.test', x: 652, y: 500 },
+        ],
+        [
+          { str: 'Diehl, Daryl Jr.', x: 55, y: 480 },
+          { str: '814-555-0102', x: 113, y: 480 },
+          { str: '200 Elm St, McKean PA 16426', x: 163, y: 480 },
+          { str: 'McKean Township', x: 301, y: 480 },
+          { str: 'Yes', x: 381, y: 480 },
+          { str: '12/31/2026', x: 491, y: 480 },
+          { str: '2/12/2027', x: 558, y: 480 },
+          { str: 'ddiehl@example.test', x: 652, y: 480 },
+        ],
+        [
+          { str: 'Trejchel, Todd', x: 55, y: 460 },
+          { str: '814-555-0103', x: 113, y: 460 },
+          { str: '300 Peach St, Erie PA 16501', x: 163, y: 460 },
+          { str: '5th Ward', x: 307, y: 460 },
+          { str: 'Erie', x: 338, y: 460 },
+          { str: 'Yes', x: 381, y: 460 },
+          { str: '12/31/2026', x: 491, y: 460 },
+          { str: '2/12/2027', x: 558, y: 460 },
+          { str: 'ttrejchel@example.test', x: 652, y: 460 },
+        ],
+        [
+          { str: 'Gates, Richard', x: 55, y: 440 },
+          { str: '814-555-0104', x: 113, y: 440 },
+          { str: '400 Oak St, North East PA 16428', x: 163, y: 440 },
+          { str: 'North East', x: 311, y: 440 },
+          { str: 'Yes', x: 381, y: 440 },
+          { str: '12/31/2026', x: 491, y: 440 },
+        ],
+        [
+          { str: 'Walter Miller', x: 55, y: 420 },
+          { str: '814-555-0105', x: 113, y: 420 },
+          { str: '500 Pine St, Pleasantville PA 16341', x: 163, y: 420 },
+          { str: 'out of county', x: 308, y: 420 },
+          { str: 'Yes', x: 381, y: 420 },
+          { str: '12/31/2026', x: 491, y: 420 },
+        ],
+      ],
+    ];
+
+    const parsed = parsePaErieCourtConstablesPages(pages, {
+      directory: PA_ERIE_COURT_CONSTABLES.key,
+      county: 'Erie',
+      sourceUrl: PA_ERIE_COURT_CONSTABLES_URL,
+      readOn: '2026-12-27',
+    });
+
+    expect(parsed).not.toBeNull();
+    expect(parsed?.skippedOutOfCounty).toBe(1);
+    expect(parsed?.unread).toEqual(['ambiguous_municipality_missing_type_word:erie|north east']);
+    expect(parsed?.rows.map((r) => [r.unit.name, r.unit.kind, r.seat, r.holder?.full])).toEqual([
+      ['Erie', 'city', 'Ward 5', 'Todd Trejchel'],
+      ['Lake City', 'borough', null, 'Christopher Byers'],
+      ['McKean', 'township', null, 'Daryl Diehl Jr.'],
+    ]);
+    const serialized = JSON.stringify(parsed?.rows);
+    expect(serialized).not.toMatch(
+      /555-|example\.test|Main St|Elm St|Peach St|16423|16426|16501/iu,
+    );
+  });
+
+  it('streams the Erie court landing page and PDF strictly with transientStream: true', async () => {
+    const landingHtml = `<a href="${PA_ERIE_COURT_CONSTABLES_URL}">Open PDF</a>`;
     const pdfBytes = makeSimplePdf([
       'Erie County Court of Common Pleas Certified Constables',
       'Erie City Ward 1',
@@ -419,19 +519,21 @@ describe('Erie County Court of Common Pleas & PA county certified constable list
       download: () => Promise.reject(new Error('must use transientStream, never download')),
       async stream(req, consume) {
         requests.push(req);
-        const outcome = await consume(Readable.from([Buffer.from(pdfBytes)]), {
+        const isLanding = req.url === PA_ERIE_COURT_CONSTABLES_LANDING_URL;
+        const payload = isLanding ? Buffer.from(landingHtml, 'utf8') : Buffer.from(pdfBytes);
+        const outcome = await consume(Readable.from([payload]), {
           status: 200,
-          contentType: 'application/pdf',
+          contentType: isLanding ? 'text/html' : 'application/pdf',
           etag: null,
           lastModified: null,
           contentRange: null,
-          contentLength: pdfBytes.length,
+          contentLength: payload.length,
         });
         return {
           kind: 'streamed',
           finalUrl: req.url,
           status: 200,
-          bytes: pdfBytes.length,
+          bytes: payload.length,
           aborted: outcome === 'abort',
         };
       },
@@ -440,8 +542,14 @@ describe('Erie County Court of Common Pleas & PA county certified constable list
     const read = await readPaErieCourtConstables(
       fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00.000Z') }),
     );
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(2);
     expect(requests[0]).toMatchObject({
+      url: PA_ERIE_COURT_CONSTABLES_LANDING_URL,
+      transientStream: true,
+      class: 'adapter',
+      state: 'PA',
+    });
+    expect(requests[1]).toMatchObject({
       url: PA_ERIE_COURT_CONSTABLES_URL,
       transientStream: true,
       class: 'adapter',
@@ -472,7 +580,7 @@ describe('Erie County Court of Common Pleas & PA county certified constable list
     expect(read).toEqual({
       kind: 'refused',
       directory: PA_ERIE_COURT_CONSTABLES.key,
-      url: PA_ERIE_COURT_CONSTABLES_URL,
+      url: PA_ERIE_COURT_CONSTABLES_LANDING_URL,
       status: 403,
     });
   });
