@@ -16007,7 +16007,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 782
+    source: 800
     derived_from: 'Nassau County 2026 Elected Officials List; Town of North Hempstead page and 2024 audit (6 council members)'
     grade: A
   - state: NY
@@ -17947,7 +17947,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 782
+    source: 800
     derived_from: 'Nassau County 2026 Elected Officials List; Town of Hempstead council districts map (6 districts)'
     arrangement: district
     grade: A
@@ -17956,7 +17956,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 782
+    source: 800
     derived_from: 'Nassau County 2026 Elected Officials List; Town of Oyster Bay elected officials page (6 council members)'
     grade: A
   - state: NY
@@ -25964,7 +25964,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: charter_or_official_record
-    source: 785
+    source: 815
     arrangement: district
     grade: A
   - state: UT
@@ -25972,7 +25972,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: charter_or_official_record
-    source: 784
+    source: 814
     grade: A
   - state: VA
     unit_key: census:114505
@@ -113091,7 +113091,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 783
+    source: 801
     derived_from: 'FY2025 audit report: four district commissioners, two at-large commissioners, and mayor'
     arrangement: mixed
     grade: A
@@ -117859,7 +117859,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: charter_or_official_record
-    source: 782
+    source: 812
     derived_from: 'own page and charter: six City Councilors (Positions 1 to 6) plus a separately elected Mayor (Position 7); previous count of 7 included the mayor'
     grade: A
   - state: OR
@@ -121614,7 +121614,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: charter_or_official_record
-    source: 783
+    source: 813
     arrangement: mixed
     grade: A
   - state: UT
