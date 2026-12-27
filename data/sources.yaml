@@ -64073,3 +64073,58 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: in-gateway-bonds
+  kind: crawl_host
+  name: 'Indiana Gateway Public Official Surety Bonds'
+  publisher: 'Indiana State Board of Accounts / Indiana Gateway'
+  url: https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-27
+  basis: 'Public official surety bond filings published on Indiana Gateway under IC 5-4-1. Emits odd-year small-town Clerk-Treasurers and post-2026-election Township Trustees and county officers whose bonds start on or after 2027-01-01.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts (Indiana Gateway)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  robots_decisions:
+    - {
+        url: 'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=afr&rpt=SuretyBondsUpload&rptName=Public+Official+Surety+Bonds',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-27
+  notes: 'Verified 2026-12-27: gateway.ifionline.org/robots.txt returns 404. Exports CSV via SSRS form session; never stores annual bond end dates as termEnd, never emits 2025 rows for sheriff, assessor, or trustee, and yields to newer entries or winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-audit-officials
+  kind: crawl_host
+  name: 'Indiana State Board of Accounts (SBOA) Audit Reports — Schedule of Officials'
+  publisher: 'Indiana State Board of Accounts'
+  url: https://audit.sboa.in.gov:8090/filings/search
+  terms_url: https://audit.sboa.in.gov/
+  terms_read_on: 2026-12-27
+  basis: 'Public audit reports and Schedule of Officials tables published by the Indiana State Board of Accounts for Indiana cities and towns.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IN
+  hosts: [audit.sboa.in.gov]
+  robots_decisions:
+    - {
+        url: 'https://audit.sboa.in.gov:8090/filings/search',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: audit.sboa.in.gov/robots.txt returns 404. Queries 2026 city and town filings and parses Schedule of Officials PDFs without ever storing the audit report-year end date as termEnd.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

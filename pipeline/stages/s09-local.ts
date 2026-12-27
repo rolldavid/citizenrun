@@ -2252,7 +2252,9 @@ function mdSchoolUnit(
 
 /** What a directory row's holder holds: the mayor, the county executive, a body seat, or another office. */
 export function directoryRole(
-  row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
+  row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'> & {
+    readonly unit_kind?: DirectoryHolder['unit_kind'];
+  },
   unitKind?: BJurisdiction['kind'],
 ): 'mayor' | 'executive' | 'member' | null {
   return classifyDirectoryRole(row, unitKind);
@@ -5078,8 +5080,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const row of input.officeholders) {
     if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
   }
+  /**
+   * Directories whose rows lag behind current-year rosters or certified results (such as annual
+   * surety bond filings): they corroborate matching sitting holders and fill otherwise empty seats,
+   * but always yield when a newer directory entry or certified election winner occupies the seat.
+   */
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set(['in-gateway-bonds']);
+  const isFallbackHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
-    if (!row.carried) {
+    if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
     }
@@ -5124,11 +5136,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current holdings before carried ones, and fallback-only directories last so any newer
+  // directory entry or certified election winner always wins while matching names still corroborate.
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5208,6 +5221,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         });
       }
       bump('roster_confirmed');
+      continue;
+    }
+    if (
+      isFallbackHolding(holding) &&
+      currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1)
+    ) {
+      bump('roster_fallback_superseded');
       continue;
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
