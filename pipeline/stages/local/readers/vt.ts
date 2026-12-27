@@ -20,7 +20,7 @@ import {
 
 export const READERS: readonly DirectoryReader[] = [
   ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
-  [VT_JP, readVtJustices],
+  [VT_JP, (ctx) => readVtJustices(ctx)],
   [VT_CLERKS_TREASURERS.key, (ctx) => readVtClerksTreasurers(ctx)],
   [VT_MUNICIPAL_WEBSITES.key, readVtMunicipalWebsites],
   [VT_SAS_STATES_ATTORNEYS.key, readVtSasStatesAttorneys],

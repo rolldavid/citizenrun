@@ -31,7 +31,7 @@ import {
 } from '../../../sources/state-local-rosters/sd-party-batch1.ts';
 
 export const READERS: readonly DirectoryReader[] = [
-  [SD_MANUAL.key, readSouthDakotaManual],
+  [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
   [SD_DANR_CONSERVATION.key, (ctx) => readSdConservation(ctx)],
   [SD_JUDGES.key, readSdJudges],
   [SD_SUPREME_COURT.key, readSdSupremeCourt],

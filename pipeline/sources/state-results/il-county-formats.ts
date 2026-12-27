@@ -1473,8 +1473,9 @@ function parseHartCumulativeHtml(
       if (choiceRaw === '') return;
 
       let votes: number | null = null;
-      if (totalCol >= 0 && cells[totalCol] !== undefined) {
-        votes = parseStrictVoteNumber(source, cells[totalCol]);
+      const totalCell = totalCol >= 0 ? cells[totalCol] : undefined;
+      if (totalCell !== undefined) {
+        votes = parseStrictVoteNumber(source, totalCell);
       }
       if (votes === null) {
         // Rightmost integer cell (Hart cumulative places Total after Absentee / Early / Election Day).

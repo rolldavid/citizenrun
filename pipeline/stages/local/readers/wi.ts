@@ -59,7 +59,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
   [WI_CIRCUIT_CLERKS_PDF.key, (ctx) => readWiCircuitClerksPdf(ctx).then((r) => r.read)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WI')],
-  [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
+  [WI_COUNTY_OFFICERS.key, (ctx) => readWisconsinCountyOfficers(ctx)],
   [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],
   [WI_JUDGES.key, readWiJudges],
   [WI_MADISON_COUNCIL.key, readMadisonCouncil],

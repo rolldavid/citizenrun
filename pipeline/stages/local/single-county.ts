@@ -87,7 +87,10 @@ const rules = [
     fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
   })),
 ];
-const caDatedTurnover = new Map(
+const caDatedTurnover = new Map<
+  string,
+  { termEnd: string; readPeriod: (day: string) => { start: string; end: string } | null }
+>(
   caCountySources.map((s) => [
     s.key,
     { termEnd: s.termEnd, readPeriod: (day: string) => caCountyPeriod(s, day) },

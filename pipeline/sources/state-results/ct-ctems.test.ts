@@ -247,7 +247,9 @@ describe('CTEMS public results parser', () => {
       state: 'CT',
       today: '2026-12-26',
       checkedAt: '2026-12-26T00:00:00.000Z',
-      jurisdictions: [{ key: 'census:090075', kind: 'township', name: 'Lyme town' }],
+      jurisdictions: [
+        { key: 'census:090075', kind: 'township', name: 'Lyme town', parentKey: null },
+      ],
       districts: [],
       offices: [
         {
@@ -405,7 +407,7 @@ describe('CTEMS public results parser', () => {
     });
     expect('skipped' in standard).toBe(false);
     if (!('skipped' in standard)) {
-      expect(standard.candidates.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      expect((standard.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
         'Candidate D',
         'Candidate R',
       ]);
@@ -431,10 +433,9 @@ describe('CTEMS public results parser', () => {
     });
     expect('skipped' in samePartyTopTwo).toBe(false);
     if (!('skipped' in samePartyTopTwo)) {
-      expect(samePartyTopTwo.candidates.filter((c) => c.winner).map((c) => c.name)).toEqual([
-        'Candidate D1',
-        'Candidate R',
-      ]);
+      expect((samePartyTopTwo.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual(
+        ['Candidate D1', 'Candidate R'],
+      );
     }
 
     // Minor-party candidate outpolls a major-party candidate: each major party retains a registrar.
@@ -457,7 +458,7 @@ describe('CTEMS public results parser', () => {
     });
     expect('skipped' in minorSecond).toBe(false);
     if (!('skipped' in minorSecond)) {
-      expect(minorSecond.candidates.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      expect((minorSecond.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
         'Candidate D',
         'Candidate G',
         'Candidate R',

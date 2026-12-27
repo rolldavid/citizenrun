@@ -1054,7 +1054,7 @@ describe('80-county Illinois registry, graceful refusal handling, and contest re
             cacheKey: key,
           };
         }
-        return { kind: 'challenge', finalUrl: req.url };
+        return { kind: 'challenge', status: 403 };
       },
       stream: () => Promise.reject(new Error('not used')),
     };

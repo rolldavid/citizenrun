@@ -221,8 +221,8 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   WY: [wySosResults],
 };
 
-function listed(states: readonly StateCode[], state: StateCode): boolean {
-  return states.includes(state);
+function listed<T extends StateCode>(states: readonly T[], state: StateCode): state is T {
+  return (states as readonly StateCode[]).includes(state);
 }
 
 /** The November general election of `today`'s year when the year is even, else null. */

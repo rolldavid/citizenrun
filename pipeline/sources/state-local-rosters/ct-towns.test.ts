@@ -430,8 +430,10 @@ describe('Connecticut municipal registers', () => {
       stamp: 'Thursday, January 7, 2027 at 9:15:00 AM',
       asOf: '2027-01-07',
     };
-    const updatedPages = pages(registrar);
-    if (updatedPages[0]?.[2]) updatedPages[0][2].str = jan7Edition.stamp;
+    const updatedPages = pages(registrar).map((page) => [...page]);
+    if (updatedPages[0]?.[2]) {
+      updatedPages[0][2] = { ...updatedPages[0][2], str: jan7Edition.stamp };
+    }
     expect(ctPages(registrar, updatedPages, '2027-01-07')).toHaveLength(169 * 2);
     const freshJan7Rows = [
       ctOfficer(clerk, 'Example', 'River Test', 'Re-e', '2027-01-07'),
