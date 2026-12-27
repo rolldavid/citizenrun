@@ -70,6 +70,7 @@ import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
+import { resolveAkCounty } from './ak-county-results.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNeCounty } from './ne-county-results.ts';
@@ -1177,6 +1178,14 @@ function resolveResultContestUnchecked(
     inventory
   )
     return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'AK' &&
+    source?.id === 'ak-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveAkCounty(tally, electionDate, parse, source, inventory);
   if (
     officeSlug === null &&
     state === 'NE' &&

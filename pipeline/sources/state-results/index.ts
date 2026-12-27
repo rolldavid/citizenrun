@@ -32,6 +32,7 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { SOURCE as akDoeResults } from './ak.ts';
+import { akCountyResults } from './ak-county-results.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
@@ -182,7 +183,7 @@ export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[
 
 /** Each state's statewide sources: its official export or the reason none is read. */
 const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[]>>> = {
-  AK: [akDoeResults],
+  AK: [akDoeResults, akCountyResults],
   AL: [alSosResults],
   AR: [arResults],
   AZ: [azSosResults],

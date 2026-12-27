@@ -369,6 +369,7 @@ describe('the register files', () => {
         .map((entry) => entry.id)
         .sort(),
     ).toEqual([
+      'ak-county-results',
       'ak-doe-results',
       'al-sos-results',
       'ar-results',
@@ -894,6 +895,7 @@ describe('sourceHostRules', () => {
       'jaspercountyillinois.gov',
       'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
+      'matsugov.us',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
       'montgomerycountyil.gov',
@@ -949,13 +951,16 @@ describe('sourceHostRules', () => {
       'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
       'www.cheboygancounty.net',
+      'www.cityofcordova.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.fnsb.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.mackinaccounty.net',
       'www.maine.gov',
@@ -979,6 +984,7 @@ describe('sourceHostRules', () => {
       'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.wrangell.com',
     ]);
   });
 

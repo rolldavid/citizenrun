@@ -1,8 +1,8 @@
 // Nebraska 87-county election results reader (`countyelectionresults.nebraska.gov` and county
-// HTML/PDF summary exports for 2022-2026): discovers official county result links from the state
-// county-results index, parses county HTML summary tables directly, and delegates PDF statements
-// to the universal county canvass PDF parser while preserving REP/DEM party marks and skipping
-// unofficial or blank files.
+// HTML/PDF summary exports for 2020-2026): discovers official county result links from the state
+// county-results index, builds historical archive URLs for 2020, 2022, and 2024, parses county
+// HTML summary tables directly, and delegates PDF statements to the universal county canvass PDF
+// parser while preserving REP/DEM party marks and skipping unofficial or blank files.
 import { novemberElectionDay } from '@citizenrun/rules';
 import { load } from 'cheerio';
 import type { ParseContext } from '../../filings/types.ts';
@@ -40,10 +40,15 @@ export const SOURCE_IDS = ['ne-county-results'] as const;
 export const NE_COUNTY_SOURCE_ID = 'ne-county-results' as const;
 export const NE_COUNTY_INDEX_URL = 'https://countyelectionresults.nebraska.gov/';
 export const NE_COUNTY_INDEX_HOST = 'countyelectionresults.nebraska.gov';
-export const NE_MIN_YEAR = 2022;
+export const NE_MIN_YEAR = 2020;
 export const NE_MAX_YEAR = 2026;
-export const NE_GENERAL_YEARS = [2022, 2024, 2026] as const;
-export const NE_COUNTY_GENERAL_DATES = ['2022-11-08', '2024-11-05', '2026-11-03'] as const;
+export const NE_GENERAL_YEARS = [2020, 2022, 2024, 2026] as const;
+export const NE_COUNTY_GENERAL_DATES = [
+  '2020-11-03',
+  '2022-11-08',
+  '2024-11-05',
+  '2026-11-03',
+] as const;
 
 export type NeCountyPdfForm = 'pdf_text' | 'pdf_scan' | 'pdf_corrupt' | 'unofficial';
 
@@ -267,7 +272,7 @@ export function neCountySlug(county: string): string {
   return base.replace(/[^A-Za-z0-9]/gu, '');
 }
 
-const YEAR_TOKEN_RE = /\b(202[0-9])\b/u;
+const YEAR_TOKEN_RE = /\b(20[0-2]\d)\b/u;
 const PATH_COUNTY_RE = /\/election_files\/([^/]+)\//iu;
 const UPDATED_AT_RE =
   /\b(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)?|\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?Z?)?)\b/iu;
@@ -289,7 +294,7 @@ function detectLinkFormat(pathname: string, linkText: string): NeLinkFormat | nu
 }
 
 function detectElectionKind(text: string): NeElectionKind {
-  if (/\bprimary\b|\bpri(?:2[2-6])\b/iu.test(text)) return 'primary';
+  if (/\bprimary\b|\bpri(?:2[0-9])\b/iu.test(text)) return 'primary';
   if (/\bspecial\b|\brecall\b/iu.test(text)) return 'special';
   return 'general';
 }
@@ -303,7 +308,7 @@ function detectOfficialStatus(text: string): NeOfficialStatus {
 function extractYear(text: string, fallbackYear: number | null): number | null {
   const explicit = YEAR_TOKEN_RE.exec(text);
   if (explicit?.[1] !== undefined) return Number(explicit[1]);
-  const shortCode = /\b(?:GN|GEN|PR|PRI)(2[2-6])\b/iu.exec(text);
+  const shortCode = /\b(?:GN|GEN|PR|PRI)(2[0-9])\b/iu.exec(text);
   if (shortCode?.[1] !== undefined) return 2000 + Number(shortCode[1]);
   return fallbackYear;
 }
@@ -464,7 +469,7 @@ export function parseNeCountyIndexHtml(
 
 /**
  * Generates canonical historical General (and optional Primary) PDF URLs on
- * `countyelectionresults.nebraska.gov` for a Nebraska county across 2022-2026.
+ * `countyelectionresults.nebraska.gov` for a Nebraska county across 2020-2026.
  */
 export function buildNeHistoricalPdfLinks(
   county: string,
@@ -1311,7 +1316,7 @@ function officialTargetsForDate(
   const counties =
     date === '2026-11-03'
       ? NE_COUNTY_INDEX_COUNTIES.filter((entry) => entry.form2026 === 'pdf_text')
-      : NE_COUNTY_INDEX_COUNTIES.filter((entry) => entry.form2026 !== 'unofficial');
+      : NE_COUNTY_INDEX_COUNTIES;
   return counties.map((entry) => ({
     entry,
     url: neCountyOfficialPdfUrl(entry, year, 'general'),
@@ -1328,7 +1333,7 @@ export const neCountyResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>(NE_COUNTY_GENERAL_DATES);
@@ -1355,6 +1360,7 @@ export const neCountyResults: StateResultsSource = {
   },
 
   expectedExportUrls(date: string): readonly string[] {
+    if (date !== '2026-11-03') return [];
     return officialTargetsForDate(date, null).map((target) => target.url);
   },
 

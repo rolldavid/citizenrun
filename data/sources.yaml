@@ -62100,9 +62100,61 @@
   hosts: [countyelectionresults.nebraska.gov]
   results_host: true
   fetch_class: adapter
-  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov across 87 Nebraska counties, cleans Electionware headers/footers, skips image-only scans and unofficial reports, and resolves county-scoped local contests through the Nebraska contest map.'
+  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov across 87 Nebraska counties for 2020-2026 general elections, cleans Electionware headers/footers, skips image-only scans and unofficial reports, and resolves county-scoped local contests through the Nebraska contest map.'
   cadence: on_publication
   publication: { name: 'Nebraska certified county election results', every_days: 730 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: ak-county-results
+  kind: adapter
+  name: 'Alaska Borough and Municipal Certified Election Canvass PDFs'
+  publisher: 'Alaska Borough and Municipal Clerks (Matanuska-Susitna, Fairbanks North Star, Kodiak Island, Cordova, Wrangell)'
+  url: https://matsugov.us/data/elections/results.pdf
+  terms_url: https://matsu.gov/elections
+  terms_read_on: 2026-12-27
+  basis: 'Public official certified election canvass PDFs and clerk election certificates published by Alaska borough and municipal election offices.'
+  licence_spdx: null
+  attribution: 'Alaska Borough and Municipal Clerks'
+  robots_checked_on: 2026-12-27
+  robots_decisions:
+    - {
+        url: 'https://matsugov.us/data/elections/results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.fnsb.gov/Archive.aspx?AMID=38',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.kodiakak.us/DocumentCenter/View/12413',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.cityofcordova.net/about-cordova/election-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.wrangell.com/administration/borough-local-election-information',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  ci_status: unknown
+  state: AK
+  hosts: [matsugov.us, www.fnsb.gov, www.kodiakak.us, www.cityofcordova.net, www.wrangell.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads official borough and municipal election canvass PDFs for Matanuska-Susitna Borough, Fairbanks North Star Borough, Kodiak Island Borough, City of Cordova, and City and Borough of Wrangell; enforces explicit certification markers and winner sanity checks.'
+  cadence: on_publication
+  publication: { name: 'Alaska local certified election canvass', every_days: 365 }
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: civera-archives
