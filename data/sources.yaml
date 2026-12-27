@@ -6497,6 +6497,24 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: ri-fire-districts
+  kind: crawl_host
+  name: 'Rhode Island fire district charters and election notices'
+  publisher: 'Western Coventry Fire District; Richmond-Carolina Fire District; Portsmouth Water and Fire District; Charlestown Fire District'
+  url: https://www.wcfd.net/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public fire district charters, board directories, and official annual election notices cited in the Rhode Island special-districts template and rules.'
+  licence_spdx: null
+  attribution: 'Western Coventry Fire District; Richmond-Carolina Fire District; Portsmouth Water and Fire District; Charlestown Fire District'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: RI
+  hosts: [www.wcfd.net, www.rcfd.org, portsmouthwater.org, www.charlestownfd.org]
+  notes: 'Verified 2026-12-27: serves charter and official annual election notice pages for Western Coventry, Richmond-Carolina, Portsmouth Water and Fire, and Charlestown fire districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ri-boe-results
   kind: adapter
   name: Rhode Island election results
@@ -44702,6 +44720,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: md-friendship-heights-council
+  kind: crawl_host
+  name: 'Village of Friendship Heights Village Council Directory'
+  publisher: 'Village of Friendship Heights, Maryland'
+  url: https://friendshipheightsmd.gov/village-council/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Village of Friendship Heights council page naming all 7 sitting elected Village Council members and their officer roles (Montgomery County Code § 66-4). No terms of use page found; strips all contact links at parse.'
+  licence_spdx: null
+  attribution: 'Village of Friendship Heights, Maryland'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MD
+  hosts: [friendshipheightsmd.gov]
+  robots_decisions:
+    - {
+        url: 'https://friendshipheightsmd.gov/village-council/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt on friendshipheightsmd.gov allows /village-council/. Reads all 7 sitting Village Council members and their roles without contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: va-fairfax-supervisors
   kind: crawl_host
   name: 'Fairfax County Board of Supervisors Members and Districts Directory'
@@ -45499,18 +45543,18 @@
 
 - id: mt-supreme-court-chief
   kind: crawl_host
-  name: 'Montana Supreme Court Justice Biographies (Chief Justice)'
-  publisher: 'Montana Judicial Branch'
+  name: 'Montana Supreme Court Justice Biographies and Numbered Seat Results'
+  publisher: 'Montana Judicial Branch; Montana Secretary of State'
   url: https://courts.mt.gov/Courts/Supreme/About/bios/
   terms_url: null
   terms_read_on: 2026-12-22
-  basis: 'Official public biographies page of the Montana Supreme Court. No terms of use page found in the 2026-12-22 review. Extracts only the sitting Chief Justice seat because associate justice seat numbers are not printed on the page.'
+  basis: 'Official public biographies page of the Montana Supreme Court joined with the Montana Secretary of State numbered Supreme Court election results page (electionresults.mt.gov) so numbered associate justice seats (such as Seat 4) carry their certified winner once the statutory term begins.'
   licence_spdx: null
-  attribution: 'Montana Judicial Branch'
-  robots_checked_on: 2026-12-22
+  attribution: 'Montana Judicial Branch; Montana Secretary of State'
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MT
-  hosts: [courts.mt.gov]
+  hosts: [courts.mt.gov, electionresults.mt.gov]
   robots_decisions:
     - {
         url: 'https://courts.mt.gov/Courts/Supreme/About/bios/',
@@ -45518,8 +45562,14 @@
         rule: null,
         checked_on: 2026-12-22,
       }
+    - {
+        url: 'https://electionresults.mt.gov/resultsSW.aspx?type=SCJ&map=CTY',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
   fetch_class: adapter
-  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Extracts the sitting Chief Justice of the Montana Supreme Court.'
+  notes: 'Verified 2026-12-27: robots.txt on both courts.mt.gov and electionresults.mt.gov answered 404 (every path allowed). Extracts the sitting Chief Justice and joins numbered Supreme Court seat winners once their term begins (first Monday of January, MCA 3-2-101).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

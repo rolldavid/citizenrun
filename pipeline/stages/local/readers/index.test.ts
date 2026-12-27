@@ -559,6 +559,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'md-baltimore-republican-central-committee',
     'md-worcester-democratic-central-committee',
     'md-princegeorges-council',
+    'md-friendship-heights-council',
     'md-montgomery-school-board',
     'md-msa-circuit-judges',
     'md-msa-court-officers',

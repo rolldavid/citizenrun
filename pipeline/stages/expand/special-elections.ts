@@ -143,6 +143,9 @@ export function buildSpecialElections(input: {
   let skippedDuplicate = 0;
 
   for (const entry of stateEntries) {
+    if (entry.election_date === null) {
+      continue;
+    }
     const ref = matchSpecialElectionRef(entry, input.refs, officesBySlug, unitsByKey);
     if (ref === null) {
       unmatched += 1;

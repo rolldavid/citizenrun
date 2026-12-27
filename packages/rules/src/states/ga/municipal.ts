@@ -104,7 +104,11 @@ const KEYED_CYCLES: readonly {
   readonly prefix: string;
   readonly first: number;
   readonly every: number;
-}[] = [{ prefix: 'atlanta-', first: 2021, every: 4 }];
+}[] = [
+  { prefix: 'atlanta-', first: 2021, every: 4 },
+  // Ga. L. 2026, HB 1508, § 1: Pembroke elects its mayor in November 2027 for a four-year term.
+  { prefix: 'pembroke-mayor', first: 2027, every: 4 },
+];
 
 const isOdd = (year: number): boolean => Number.isInteger(year) && Math.abs(year % 2) === 1;
 

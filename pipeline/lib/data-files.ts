@@ -2392,7 +2392,7 @@ export const SpecialElectionEntrySchema = z
   .strictObject({
     id: RegisterIdSchema,
     state: StateCodeSchema,
-    election_date: CalendarDateSchema,
+    election_date: CalendarDateSchema.nullable(),
     primary_date: CalendarDateSchema.nullable().default(null),
     party: PartySchema.nullable().default(null),
     elects_outright: z.boolean().default(true),
@@ -2407,7 +2407,22 @@ export const SpecialElectionEntrySchema = z
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {
-    if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
+    if (entry.election_date === null) {
+      if (entry.primary_date !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['primary_date'],
+          message: 'primary_date requires election_date',
+        });
+      }
+      if (!entry.filing.some((f) => f.closes_on !== null || f.petition_due !== null)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['election_date'],
+          message: 'election_date may be null only when a filing or petition deadline is given',
+        });
+      }
+    } else if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
       ctx.addIssue({
         code: 'custom',
         path: ['primary_date'],
@@ -2425,14 +2440,22 @@ export const SpecialElectionEntrySchema = z
         });
       }
       seenTracks.add(filing.track);
-      if (filing.closes_on !== null && filing.closes_on > earliestElection) {
+      if (
+        earliestElection !== null &&
+        filing.closes_on !== null &&
+        filing.closes_on > earliestElection
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['filing', i, 'closes_on'],
           message: 'closes_on must be on or before election date',
         });
       }
-      if (filing.petition_due !== null && filing.petition_due > earliestElection) {
+      if (
+        earliestElection !== null &&
+        filing.petition_due !== null &&
+        filing.petition_due > earliestElection
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['filing', i, 'petition_due'],
@@ -2519,6 +2542,7 @@ export const WinnerHoldReasonSchema = z.enum([
   'ineligible',
   'voided',
   'disqualified',
+  'recalled',
 ]);
 export type WinnerHoldReason = z.infer<typeof WinnerHoldReasonSchema>;
 
@@ -2529,8 +2553,10 @@ export const WinnerHoldEntrySchema = z
     office_slug: SlugSchema.optional(),
     office_type_id: RefIdSchema.optional(),
     district_key: SourceKeySchema.optional(),
+    title_pattern: text(200).optional(),
     winner_name: text(200),
-    election_date: CalendarDateSchema,
+    election_date: CalendarDateSchema.nullable(),
+    recalled_on: CalendarDateSchema.optional(),
     reason: WinnerHoldReasonSchema,
     source_url: SafeUrlSchema,
     quote: text(2000),
@@ -2539,8 +2565,15 @@ export const WinnerHoldEntrySchema = z
     notes: text(1000).nullable().default(null),
   })
   .refine(
-    (entry) => entry.office_slug !== undefined || entry.district_key !== undefined,
-    'set at least one of office_slug or district_key',
+    (entry) =>
+      entry.office_slug !== undefined ||
+      entry.district_key !== undefined ||
+      entry.title_pattern !== undefined,
+    'set at least one of office_slug, district_key, or title_pattern',
+  )
+  .refine(
+    (entry) => entry.election_date !== null || entry.recalled_on !== undefined,
+    'election_date may be null only when recalled_on is set',
   );
 export type WinnerHoldEntry = z.infer<typeof WinnerHoldEntrySchema>;
 

@@ -12,19 +12,25 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections', () => {
-  it('loads all 60 verified 2027 special elections from data/special-elections.yaml', async () => {
+  it('loads all 62 verified 2027 special elections and vacancy notices from data/special-elections.yaml', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(62);
 
     const byState = new Map<string, number>();
     for (const entry of entries) {
       byState.set(entry.state, (byState.get(entry.state) ?? 0) + 1);
       expect(entry.source_url.startsWith('https://')).toBe(true);
-      expect(entry.election_date.startsWith('2027-')).toBe(true);
+      if (entry.election_date !== null) {
+        expect(entry.election_date.startsWith('2027-')).toBe(true);
+      } else {
+        expect(entry.filing.some((f) => f.closes_on !== null || f.petition_due !== null)).toBe(
+          true,
+        );
+      }
       expect(entry.filing.length).toBeGreaterThanOrEqual(1);
     }
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
-      CA: 1,
+      CA: 2,
       DC: 2,
       FL: 5,
       LA: 7,
@@ -33,6 +39,7 @@ describe('verified 2027 special elections', () => {
       MO: 1,
       MS: 1,
       ND: 1,
+      RI: 1,
       SC: 19,
       TX: 1,
       VA: 17,
