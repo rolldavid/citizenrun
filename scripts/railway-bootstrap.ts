@@ -2835,8 +2835,9 @@ async function copyHomeDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> 
       'owner-check',
       `${names} not set, production's jobs cannot reach the pipeline's home: bucket credentials -b data -e ${HOME_ENVIRONMENT}: ${reason}`,
     );
-    const note = `when the data bucket of ${HOME_ENVIRONMENT} can be read, run: ${bootstrapCommand(ctx, 'tokens')}`;
-    ctx.nextNote = ctx.nextNote === null ? note : `${ctx.nextNote}; ${note}`;
+    const note = `when the data bucket of ${HOME_ENVIRONMENT} can be read, run: ${bootstrapCommand(ctx, 'tokens')}, then: ${bootstrapCommand(ctx, 'redeploy')}`;
+    // With the token set, the note so far names step 13 alone, which would now only wait.
+    ctx.nextNote = ctx.nextNote === null || ctx.tokenSetInRun ? note : `${ctx.nextNote}; ${note}`;
     return true;
   }
   if (!(await writeCopies(ctx, out, HOME_DATA_COPIES, credentials))) {
@@ -3291,6 +3292,36 @@ async function readyzAnswers(ctx: Ctx, host: string): Promise<boolean> {
   }
 }
 
+/**
+ * The home's values production's GitHub Environment does not hold, asked by name; null when the
+ * variables cannot be listed. A dry run printed the lists without reading them and takes them as set.
+ */
+async function missingHomeValues(
+  ctx: Ctx,
+  secrets: readonly { name: string }[],
+): Promise<string[] | null> {
+  if (ctx.args.env !== 'production') {
+    return [];
+  }
+  const listed = await cli(
+    ctx,
+    'gh',
+    ['variable', 'list', '--env', ctx.args.env, '--json', 'name'],
+    { mutating: false },
+  );
+  if (ctx.args.dryRun) {
+    return [];
+  }
+  const variables = listed.code === 0 ? parseJson(NamedArray, listed.stdout) : null;
+  if (variables === null) {
+    return null;
+  }
+  const held = { secret: secrets, variable: variables };
+  return HOME_DATA_COPIES.filter(
+    (copy) => !held[copy.kind].some((item) => item.name === copy.name),
+  ).map((copy) => copy.name);
+}
+
 async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
   const env = ctx.args.env;
   const host = ctx.variant.host;
@@ -3344,8 +3375,25 @@ async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
     out.line('fail', `gh secret list --env ${env}: unexpected output`);
     return;
   }
-  if (!names.some((item) => item.name === tokenSecret)) {
+  const missingHome = await missingHomeValues(ctx, names);
+  if (missingHome === null) {
+    out.line('fail', `gh variable list --env ${env}: unexpected output; ${ready} not set`);
+    return;
+  }
+  const hasToken = names.some((item) => item.name === tokenSecret);
+  if (!hasToken) {
     out.line('owner-check', `${ready} waits for the project token`);
+  }
+  if (missingHome.length > 0) {
+    // The jobs this variable switches on would find no edition to promote.
+    const command = bootstrapCommand(ctx, 'tokens');
+    out.line(
+      'owner-check',
+      `${ready} waits for ${missingHome.join(', ')} in the GitHub Environment ${env}; run: ${command}`,
+    );
+    ctx.nextNote ??= `run: ${command}, then: ${bootstrapCommand(ctx, 'redeploy')}`;
+  }
+  if (!hasToken || missingHome.length > 0) {
     return;
   }
   const set = await cli(ctx, 'gh', ['variable', 'set', ready, '--body', 'true'], {

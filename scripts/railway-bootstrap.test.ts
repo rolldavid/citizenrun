@@ -159,9 +159,14 @@ const HOME_CREDENTIALS = {
   ACCESS_KEY_ID: HOME_KEY_ID,
   SECRET_ACCESS_KEY: HOME_SECRET,
 };
+const BOOTSTRAP_PRODUCTION = 'pnpm exec tsx scripts/railway-bootstrap.ts --env production';
 const HOME_READ = ['bucket', 'credentials', '-b', 'data', '-e', 'staging', '--json'];
 const HOME_NAMES =
   'HOME_DATA_BUCKET, HOME_DATA_ENDPOINT, HOME_DATA_REGION, HOME_DATA_ACCESS_KEY_ID, HOME_DATA_SECRET_ACCESS_KEY';
+const HOME_VARIABLES = ['HOME_DATA_BUCKET', 'HOME_DATA_ENDPOINT', 'HOME_DATA_REGION'];
+const HOME_SECRETS = ['HOME_DATA_ACCESS_KEY_ID', 'HOME_DATA_SECRET_ACCESS_KEY'];
+const namesJson = (names: readonly string[]): string =>
+  JSON.stringify(names.map((name) => ({ name })));
 // Production's own fixture values, each unique so the output can be scanned for it.
 const PRODUCTION_RESEND_KEY = 're_fixture_production_resend';
 const PRODUCTION_EXPO_TOKEN = 'fixture-production-expo-token';
@@ -360,6 +365,8 @@ type CaseOptions = {
   secretList?: string;
   /** What `gh variable list --env <env> --json name,value` prints; by default none. */
   githubVariables?: string;
+  /** The names `gh variable list --json name` gives; every value of the home by default. */
+  variableList?: string;
   ioEnv?: Readonly<Record<string, string | undefined>>;
   prompt?: BootstrapIo['prompt'];
   deterministic?: boolean;
@@ -557,6 +564,10 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       {
         args: ['variable', 'list', '--env', env, '--json', 'name,value'],
         stdout: options.githubVariables ?? '[]',
+      },
+      {
+        args: ['variable', 'list', '--env', env, '--json', 'name'],
+        stdout: options.variableList ?? namesJson(HOME_VARIABLES),
       },
       {
         args: ['secret', 'set', /^(ANTHROPIC_API_KEY|PERF_REVIEW_CODE)$/, '--env', env],
@@ -1938,6 +1949,76 @@ describe('buckets, tokens, redeploy and report', { timeout: 30_000 }, () => {
     );
   });
 
+  describe("production's switch and the values of the home", () => {
+    const TOKEN = 'RAILWAY_TOKEN_PRODUCTION';
+    const SWITCH = 'gh variable set RAILWAY_PRODUCTION_READY --body true';
+    const redeploy = (options: CaseOptions): Promise<CaseResult> =>
+      runCase(['--env', 'production', '--only', 'redeploy'], options);
+
+    it('is set when the token and all five values are there, asked by name only', async () => {
+      const result = await redeploy({ secretList: namesJson([TOKEN, ...HOME_SECRETS]) });
+      expect(result.code).toBe(0);
+      expect(result.calls.map(joined)).toContain(SWITCH);
+      expect(result.calls.map(joined)).toContain('gh variable list --env production --json name');
+      expect(result.lines).toContain('redeploy ok RAILWAY_PRODUCTION_READY set');
+    });
+
+    it.each([...HOME_VARIABLES, ...HOME_SECRETS])('waits while %s is missing', async (name) => {
+      const without = (names: readonly string[]): string =>
+        namesJson(names.filter((item) => item !== name));
+      const result = await redeploy({
+        secretList: without([TOKEN, ...HOME_SECRETS]),
+        variableList: without(HOME_VARIABLES),
+      });
+      expect(result.code).toBe(0);
+      expect(result.calls.map(joined)).not.toContain(SWITCH);
+      expect(result.lines).toContain(
+        `redeploy owner-check RAILWAY_PRODUCTION_READY waits for ${name} in the GitHub Environment production; run: ${BOOTSTRAP_PRODUCTION} --only tokens`,
+      );
+      expect(result.lines.at(-1)).toBe(
+        `next run: ${BOOTSTRAP_PRODUCTION} --only tokens, then: ${BOOTSTRAP_PRODUCTION} --only redeploy`,
+      );
+    });
+
+    it.each([
+      ['fails', { exitCode: 1 }],
+      ['is not JSON', { stdout: 'not json' }],
+    ])('is not set when the list of variables %s', async (_, answer) => {
+      const result = await redeploy({
+        secretList: namesJson([TOKEN, ...HOME_SECRETS]),
+        gh: [{ args: ['variable', 'list', '--env', 'production', '--json', 'name'], ...answer }],
+      });
+      expect(result.code).toBe(1);
+      expect(result.calls.map(joined)).not.toContain(SWITCH);
+      expect(result.lines).toContain(
+        'redeploy fail gh variable list --env production: unexpected output; RAILWAY_PRODUCTION_READY not set',
+      );
+    });
+
+    it('is not set when the list of secrets cannot be read', async () => {
+      const result = await redeploy({
+        gh: [
+          {
+            args: ['secret', 'list', '--env', 'production', '--json', 'name'],
+            stdout: 'not json',
+          },
+        ],
+      });
+      expect(result.code).toBe(1);
+      expect(result.calls.map(joined)).not.toContain(SWITCH);
+    });
+
+    it("staging's switch asks for no value of the home", async () => {
+      const result = await runCase(['--env', 'staging', '--only', 'redeploy'], {
+        secretList: namesJson(['RAILWAY_TOKEN_STAGING']),
+        variableList: '[]',
+      });
+      expect(result.code).toBe(0);
+      expect(result.lines).toContain('redeploy ok RAILWAY_STAGING_READY set');
+      expect(result.calls.map(joined).join('\n')).not.toContain('variable list');
+    });
+  });
+
   it('the redeploy step never touches admin', async () => {
     const result = await runCase(['--env', 'staging', '--only', 'redeploy']);
     expect(result.code).toBe(0);
@@ -3191,7 +3272,7 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
       expect(result.lines).toContain('report github data values set');
       expect(result.lines).toContain('report github home data values not set');
       expect(result.lines.at(-1)).toContain(
-        'when the data bucket of staging can be read, run: pnpm exec tsx scripts/railway-bootstrap.ts --env production --only tokens',
+        `when the data bucket of staging can be read, run: ${BOOTSTRAP_PRODUCTION} --only tokens, then: ${BOOTSTRAP_PRODUCTION} --only redeploy`,
       );
       expect(result.calls.map(joined).join('\n')).not.toContain('HOME_DATA_');
       expect(result.output).not.toContain(HOME_KEY_ID);
