@@ -64073,3 +64073,96 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: mn-town-results
+  kind: crawl_host
+  name: 'Minnesota Local Newspaper and Radio March Township Election Results'
+  publisher: 'Local Minnesota newspapers and radio stations'
+  url: https://www.southernminn.com/faribault_daily_news/community/two-ties-and-a-date-change-2026-township-election-results/article_b7083caa-2629-4327-8b57-e7cdb47105b6.html
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public March 2024, 2025, and 2026 Minnesota township election winner facts reported by local newspapers and radio stations across Rice, Wright, Dakota, Chisago, and Houston counties; extracts officeholder facts and source links only without reproducing article text.'
+  licence_spdx: null
+  attribution: 'Faribault Daily News, Lonsdale Area News Review, KRWC Radio, Maple Lake Messenger, KYMN Radio, Chisago County Press, and Caledonia Argus'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts:
+    [
+      www.southernminn.com,
+      krwc1360.com,
+      kymnradio.net,
+      chisagocountypress.com,
+      www.hometownsource.com,
+      maplelakemessenger.com,
+    ]
+  fetch_class: adapter
+  notes: 'Reads March 2024, 2025, and 2026 Minnesota township winners outside the fixed county-register key pattern. Excludes Forest Township, holds Northfield Treasurer, skips verified appointed offices, drops unreliable Monticello seat letters, and sets exact March term-end dates.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-paper-town-notices
+  kind: crawl_host
+  name: 'Minnesota Newspaper Full Township Notices (Pope County Tribune and Lake City Graphic)'
+  publisher: 'Pope County Tribune and Lake City Graphic'
+  url: https://pctribune.com/wp-json/wp/v2/posts?search=township+notice&per_page=100
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Full-text statutory township notices published by Pope County Tribune (WordPress JSON) and Lake City Graphic (weekly Township Notices HTML pages); extracts sitting town clerk facts only and strips all personal contact details in memory.'
+  licence_spdx: null
+  attribution: 'Pope County Tribune and Lake City Graphic'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [pctribune.com, www.lakecitygraphic.com]
+  fetch_class: adapter
+  notes: 'Holds all notices printed before 2026-03-10, keeps the newest post-election notice per township, supports clerk names printed before or after the Clerk title, and restricts Wabasha pages strictly to Wabasha County townships.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-town-board-pages
+  kind: crawl_host
+  name: 'Minnesota Checked Township Official Board Pages'
+  publisher: 'Minnesota townships'
+  url: https://www.castlerocktownship.com/township-officials
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Minnesota township board pages verified for Castle Rock, Marshan, Eureka, Waterford, Ida, and checked March-election townships; extracts sitting elected supervisors, clerks, and treasurers only while discarding contact details, deputies, planning/road staff, and expired terms.'
+  licence_spdx: null
+  attribution: 'Minnesota townships'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts:
+    [
+      www.castlerocktownship.com,
+      www.marshantownship.com,
+      eurekamn.gov,
+      waterfordtownshipmn.gov,
+      idatownshipmn.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Reads verified township official pages while skipping appointed or unproved clerk/treasurer posts, expired terms, and out-of-state namesake domains. Preserves December 2028 and 2030 terms for Eureka Township.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-rice-town-candidates
+  kind: crawl_host
+  name: 'Rice County, Minnesota Township Candidate Slate Stories'
+  publisher: 'Faribault Daily News (southernminn.com)'
+  url: https://www.southernminn.com/faribault_daily_news/news/2026-township-elections-just-weeks-away-slate-of-candidates-set/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Annual January Rice County township candidate filing slate stories listing candidates and unfiled offices by township prior to the March annual town election; extracts contest filing facts only and never seats candidates as incumbents.'
+  licence_spdx: null
+  attribution: 'Faribault Daily News'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [www.southernminn.com]
+  fetch_class: adapter
+  notes: 'Active strictly January 13 through January 31 each year. Extracts town, office, seat label, candidate names, and unfiled offices across all 14 Rice County townships while skipping appointed clerk and treasurer offices.'
+  cadence: daily
+  schedule:
+    { none: 'Seasonal January 13 to January 31 candidate-slate reader for Rice County townships.' }
+

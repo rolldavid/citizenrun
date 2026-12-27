@@ -900,4 +900,179 @@ describe('verified board sizes', () => {
       ['nc-tiny-council', 1, 1],
     ]);
   });
+
+  it('loads Minnesota five-seat township board overrides and targeted appointed officer removals', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const mn = verifiedBoardSizesForState(file, 'MN');
+
+    // Castle Rock and Eureka each have 5-seat township boards overriding the 3-seat statutory default.
+    for (const unitKey of ['census:106996', 'census:167892']) {
+      const entry = mn.sizes.get(`${unitKey}|township-board`);
+      expect(entry?.seats, unitKey).toBe(5);
+      expect(entry?.overrideDefaultSeats, unitKey).toBe(true);
+    }
+
+    // All 8 verified appointed MN township clerk/treasurer offices are registered with template_key.
+    const expectedRemovals: readonly (readonly [string, string])[] = [
+      ['census:129053', 'town-clerk'], // Bridgewater Clerk
+      ['census:129054', 'town-clerk'], // Forest Clerk
+      ['census:168349', 'town-clerk'], // Northfield Clerk
+      ['census:129056', 'town-clerk'], // Webster Clerk
+      ['census:129054', 'town-treasurer'], // Forest Treasurer
+      ['census:168550', 'town-treasurer'], // Monticello Treasurer
+      ['census:128849', 'town-clerk'], // Franconia Clerk
+      ['census:202010', 'town-clerk'], // Amador Clerk
+    ];
+    for (const [unitKey, templateKey] of expectedRemovals) {
+      const removal = mn.removals.get(`${unitKey}|township-officer|${templateKey}`);
+      expect(removal?.reason, `${unitKey}|${templateKey}`).toBe('appointed_not_elected');
+    }
+
+    // Apply onto expanded MN township offices: Castle Rock & Eureka upgrade 3 -> 5 seats;
+    // Bridgewater Clerk is removed while Bridgewater's elected Treasurer stays; Forest Clerk &
+    // Treasurer are both removed while Forest's 3-seat Board of Supervisors stays.
+    const out = applyVerifiedBoardSizes({
+      data: mn,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mn-castle-rock-board',
+          slug: 'mn-castle-rock-board',
+          jurisdiction_key: 'census:106996',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-eureka-board',
+          slug: 'mn-eureka-board',
+          jurisdiction_key: 'census:167892',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-bridgewater-clerk',
+          slug: 'mn-bridgewater-clerk',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-bridgewater-treasurer',
+          slug: 'mn-bridgewater-treasurer',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-board',
+          slug: 'mn-forest-board',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-clerk',
+          slug: 'mn-forest-clerk',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-treasurer',
+          slug: 'mn-forest-treasurer',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mn-castle-rock-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:106996',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-eureka-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:167892',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-bridgewater-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-bridgewater-treasurer',
+          template_key: 'town-treasurer',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-forest-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-forest-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-forest-treasurer',
+          template_key: 'town-treasurer',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    expect(out.removed).toBe(3);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['mn-castle-rock-board', 5, 5],
+      ['mn-eureka-board', 5, 5],
+      ['mn-bridgewater-treasurer', 1, 1],
+      ['mn-forest-board', 3, 3],
+    ]);
+    expect(out.officeRefs.map((r) => [r.slug, r.seats, r.body_size])).toEqual([
+      ['mn-castle-rock-board', 5, 5],
+      ['mn-eureka-board', 5, 5],
+      ['mn-bridgewater-treasurer', 1, 1],
+      ['mn-forest-board', 3, 3],
+    ]);
+  });
 });
