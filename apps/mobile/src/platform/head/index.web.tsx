@@ -92,6 +92,9 @@ const HELD_KEYS: ReadonlySet<string> = new Set([
   'Shift',
 ]);
 
+/** What a page opens over itself: the app puts the focus in it, on a control nobody has reached for. */
+const DIALOG = '[role="dialog"], [role="alertdialog"]';
+
 /** True for a key that writes into the field it is pressed in. */
 function writes(event: KeyboardEvent): boolean {
   const { target } = event;
@@ -110,6 +113,12 @@ function FocusSource(): null {
     let entered: { readonly from: Element | null } | null = null;
     const mark = (): void => {
       if (keys !== null) root.dataset.focus = keys ? 'keys' : 'pointer';
+    };
+    // A dialog that opens by itself, as after signing in on a page loaded anew, before anybody has
+    // pressed anything: its first control has the focus and no frame, until the first key.
+    const markUntouched = (target: Element): void => {
+      if (target.closest(DIALOG) === null) delete root.dataset.focus;
+      else root.dataset.focus = 'pointer';
     };
     const onKey = (event: KeyboardEvent): void => {
       const { altKey, ctrlKey, key, metaKey } = event;
@@ -144,7 +153,8 @@ function FocusSource(): null {
         entered = null;
         keys = true;
       }
-      mark();
+      if (keys === null) markUntouched(event.target);
+      else mark();
     };
     // Before every listener in the page, so each reads the mark of the focus it is told of.
     window.addEventListener('keydown', onKey, true);

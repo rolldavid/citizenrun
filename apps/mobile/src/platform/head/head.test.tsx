@@ -76,6 +76,29 @@ describe('head.FocusSource', () => {
     expect(root.dataset.focus).toBeUndefined();
   });
 
+  it('gives no frame to a control the app focused in a dialog before anybody pressed anything', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">page</button>
+        <div role="dialog" aria-label="Fixture">
+          <button type="button">close</button>
+        </div>
+      </>,
+    );
+    const page = drawn.getByRole('button', { name: 'page' });
+    const close = drawn.getByRole('button', { name: 'close' });
+    close.focus();
+    expect(root.dataset.focus).toBe('pointer');
+    // On the page itself the browser decides, as before.
+    page.focus();
+    expect(root.dataset.focus).toBeUndefined();
+    close.focus();
+    key('Tab', close);
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
   it('takes Alt and Tab for the keyboard, and Control and Tab for the browser', () => {
     const drawn = render(
       <>
