@@ -45,6 +45,7 @@ export const head: HeadModule = {
   Title,
   CoveredView: () => null,
   ModalLayer: () => null,
+  FocusSource: () => null,
   get pageLines() {
     return state.pageLines;
   },

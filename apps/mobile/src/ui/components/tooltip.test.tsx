@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { KEYBOARD_FOCUS } from '@/ui/focus';
 import type { KeyEventLike } from '@/ui/shortcuts';
 import { color, gesture, radius, size, space, z } from '@/ui/tokens';
 
@@ -132,7 +133,7 @@ function focusWithoutKeyboard(control: HTMLElement): void {
   const matches = control.matches.bind(control);
   const unmarked = vi
     .spyOn(control, 'matches')
-    .mockImplementation((selector: string) => selector !== ':focus-visible' && matches(selector));
+    .mockImplementation((selector: string) => selector !== KEYBOARD_FOCUS && matches(selector));
   try {
     focus(control);
   } finally {
@@ -339,7 +340,7 @@ describe('Tooltip', () => {
     const matches = control.matches.bind(control);
     // A browser without the selector throws on it.
     vi.spyOn(control, 'matches').mockImplementation((selector: string) => {
-      if (selector === ':focus-visible') {
+      if (selector === KEYBOARD_FOCUS) {
         throw new SyntaxError('unknown selector');
       }
       return matches(selector);

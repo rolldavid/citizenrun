@@ -323,8 +323,8 @@ describe('CodeField', () => {
     });
     expect(rings(input)).toEqual(at(3));
     const ringed = boxesOf(input)[3];
-    expect(ringed?.style.outlineWidth).toBe(`${String(rule.focus)}px`);
-    expect(ringed?.style.outlineColor).toBe(written(color.light.focusRing));
+    expect(ringed?.style.outlineWidth).toBe(`${String(rule.fieldState)}px`);
+    expect(ringed?.style.outlineColor).toBe(written(color.light.brand));
     act(() => {
       input.blur();
     });
@@ -490,8 +490,8 @@ describe('CodeField', () => {
     const rings = boxesOf(input).map((box) => box.style.outlineStyle === 'solid');
     expect(rings).toEqual(rings.map((_, index) => index === EMAIL_CODE_DIGITS - 1));
     const ringed = boxesOf(input)[EMAIL_CODE_DIGITS - 1];
-    expect(ringed?.style.outlineWidth).toBe(`${String(rule.focus)}px`);
-    expect(ringed?.style.outlineColor).toBe(written(color.light.focusRing));
+    expect(ringed?.style.outlineWidth).toBe(`${String(rule.fieldState)}px`);
+    expect(ringed?.style.outlineColor).toBe(written(color.light.brand));
     // The focus leaves, and so does the ring.
     act(() => {
       input.blur();

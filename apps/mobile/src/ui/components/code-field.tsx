@@ -6,7 +6,7 @@ import { TextInput, View } from 'react-native';
 import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { focusRingStyle } from '@/ui/focus';
+import { fieldFocusStyle } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
@@ -170,7 +170,7 @@ function Boxes({
               BOX,
               fills ? BOX_FILLS : null,
               box,
-              focused && place === next ? focusRingStyle(theme, radius.control) : null,
+              focused && place === next ? fieldFocusStyle(theme, radius.control) : null,
             ]}
           >
             <Animated.View style={pulsing}>
