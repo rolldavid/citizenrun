@@ -485,4 +485,174 @@ describe('MT results contest map', () => {
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'WY' })).toBeNull();
   });
+
+  it('resolves judicial retention titles for district judges, supreme court justices, county JPs, and consolidated city-county JPs', () => {
+    expect(
+      resolveOffice(
+        row(
+          'Shall Judge SHANE A VANNATTA of the DISTRICT COURT JUDGE DISTRICT 4, DEPT 2 of the state of Montana be retained in office for another term?',
+        ),
+        PARSE,
+      ),
+    ).toBe('mt-dc-4-dept2');
+    expect(resolveOffice(row('DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED'), PARSE)).toBe(
+      'mt-dc-20-dept2',
+    );
+    expect(
+      resolveOffice(
+        row(
+          'Shall Justice EXAMPLE JUDGE of the SUPREME COURT JUSTICE #3 of the state of Montana be retained in office for another term?',
+        ),
+        PARSE,
+      ),
+    ).toBe('mt-sc-j3');
+    expect(
+      resolveOffice(row('JUSTICE OF THE PEACE', { jurisdiction_text: 'Beaverhead County' }), PARSE),
+    ).toBe('mt-beav-jp');
+    expect(
+      resolveOffice(
+        row('COUNTY JUSTICE OF THE PEACE', { jurisdiction_text: 'Beaverhead County' }),
+        PARSE,
+      ),
+    ).toBe('mt-beav-jp');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE DEPARTMENT 1', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBe('mt-miss-jp-1');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE - DEPT. 2', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBe('mt-miss-jp-2');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE DEPT. #3', { jurisdiction_text: 'Missoula County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE COURT #1', { jurisdiction_text: 'Silver Bow County' }),
+        PARSE,
+      ),
+    ).toBe('mt-bsb-jp-1');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE COURT #2', { jurisdiction_text: 'Silver Bow County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('JUSTICE OF THE PEACE', { jurisdiction_text: 'Deer Lodge County' }), PARSE),
+    ).toBe('mt-adl-jp');
+
+    const countySource = {
+      id: 'mt-county-results' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    const mkRetentionTally = (
+      contestName: string,
+      jurisdictionText: string | null,
+      retentionCandidate: string,
+    ) => ({
+      contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election - November 3, 2026',
+      magnitude: null,
+      candidates: [
+        { name: 'YES', partyText: null, votes: 15196, writeIn: false },
+        { name: 'NO', partyText: null, votes: 3002, writeIn: false },
+      ],
+      writeInTotal: 0,
+      retentionCandidate,
+    });
+    // Aggregated districtwide district judge retention resolves with kind: 'retention'.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally(
+          'DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED',
+          null,
+          'JOHN A MERCER',
+        ),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=24&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-dc-20-dept2',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+    // Unaggregated single-county district judge retention slice must NOT place.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally(
+          'DISTRICT COURT JUDGE DISTRICT 20, DEPT 2 UNEXPIRED',
+          'Lake County',
+          'JOHN A MERCER',
+        ),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=24&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toBeNull();
+    // County-scoped JP retention resolves cleanly for ordinary counties and consolidated city-counties.
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally('JUSTICE OF THE PEACE COURT #1', 'Silver Bow County', 'BEN F. PEZDARK'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=47&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-bsb-jp-1',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'MT',
+        mkRetentionTally('JUSTICE OF THE PEACE', 'Deer Lodge County', 'KENNETH WALUND'),
+        '2026-11-03',
+        'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=12&map=CTY',
+        PARSE,
+        countySource,
+      ),
+    ).toEqual({
+      officeSlug: 'mt-adl-jp',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+  });
+
+  it('rejects unnamed retention, initiatives, presidential tickets, out-of-range districts, and wrong state', () => {
+    for (const label of [
+      'President and Vice President',
+      'Constitutional Initiative CI-128',
+      'District Court Judge Retention - Shall Judge Fixture One Be Retained?',
+      'U.S. Representative District 3',
+      'State Senator District 51',
+      'State Representative District 101',
+      'Supreme Court Justice #7',
+    ]) {
+      expect(resolveOffice(row(label), PARSE), label).toBeNull();
+    }
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'WY' })).toBeNull();
+  });
 });

@@ -929,6 +929,99 @@ function officeOf(
 }
 
 /**
+ * Resolves Montana judicial retention tallies from `mt-county-results`:
+ * - Aggregated districtwide District Court Judge retention tallies (`jurisdictionText === null`,
+ *   produced only after every county of the judicial district has been summed) map to their
+ *   `state:MT` trial-judge seat.
+ * - Single-county Justice of the Peace retention tallies map strictly within the reporting county
+ *   (or consolidated city-county Butte-Silver Bow / Anaconda-Deer Lodge).
+ */
+function resolveMtCountyRetentionContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MT' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    (tally.retentionCandidate?.trim() ?? '') === ''
+  ) {
+    return null;
+  }
+  if (tally.jurisdictionText === null) {
+    const officeSlug = resolveMt(contestRow('MT', tally, electionDate, sourceUrl), parse);
+    if (officeSlug === null) return null;
+    const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+    if (
+      office === undefined ||
+      office.jurisdictionKey !== 'state:MT' ||
+      office.officeTypeId !== 'trial-judge'
+    ) {
+      return null;
+    }
+    const retentionElection = parse.elections.find(
+      (election) =>
+        election.officeSlug === officeSlug &&
+        election.date === electionDate &&
+        election.kind === 'retention' &&
+        election.party === null,
+    );
+    return {
+      officeSlug,
+      kind: 'retention',
+      party: null,
+      electionKey: retentionElection?.key ?? null,
+    };
+  }
+  const foldedCounty = foldUnitName(tally.jurisdictionText, COUNTY_STRIP_WORDS);
+  if (foldedCounty === '') return null;
+  const countyMatches = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+  );
+  const countyUnit = countyMatches.length === 1 ? countyMatches[0] : undefined;
+  const bsbUnit =
+    foldedCounty === 'silver bow'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'butte silver bow')
+      : undefined;
+  const adlUnit =
+    foldedCounty === 'deer lodge'
+      ? parse.jurisdictions.find(
+          (unit) => foldUnitName(unit.name, COUNTY_STRIP_WORDS) === 'anaconda deer lodge',
+        )
+      : undefined;
+  const matchedUnit = countyUnit ?? bsbUnit ?? adlUnit;
+  if (matchedUnit === undefined) return null;
+  const officeSlug = resolveMt(contestRow('MT', tally, electionDate, sourceUrl), parse);
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (
+    office === undefined ||
+    office.jurisdictionKey !== matchedUnit.key ||
+    office.officeTypeId !== 'trial-judge'
+  ) {
+    return null;
+  }
+  const retentionElection = parse.elections.find(
+    (election) =>
+      election.officeSlug === officeSlug &&
+      election.date === electionDate &&
+      election.kind === 'retention' &&
+      election.party === null,
+  );
+  return {
+    officeSlug,
+    kind: 'retention',
+    party: null,
+    electionKey: retentionElection?.key ?? null,
+  };
+}
+
+/**
  * Resolves single-county Montana `CTYALL` results through the MT contest map while enforcing
  * strict county containment (never placing statewide, legislative, or multi-county district court
  * contests from a single county's partial returns).
@@ -1039,6 +1132,9 @@ export function resolveResultContest(
     return null;
   }
   if (source?.id === 'mt-county-results' && state === 'MT') {
+    if ((tally.retentionCandidate?.trim() ?? '') !== '') {
+      return resolveMtCountyRetentionContest(tally, electionDate, sourceUrl, parse, source);
+    }
     return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {

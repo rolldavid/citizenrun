@@ -2907,4 +2907,119 @@ describe('derived holders', () => {
     );
     expect(mar15.officeholders).toEqual([]);
   });
+
+  it('seats a certified retained sitting judge and refuses rejected, uncertified, or unnamed retentions', () => {
+    const DC_SLUG = 'mt-district-court-judge-4-5';
+    const JP_SLUG = 'mt-beaverhead-county-justice-of-the-peace';
+    const REJECTED_SLUG = 'mt-district-court-judge-8-4';
+    const UNCERTIFIED_SLUG = 'mt-district-court-judge-18-2';
+    const UNNAMED_SLUG = 'mt-district-court-judge-21-2';
+
+    const judgeOffices = [
+      office(DC_SLUG, {
+        title: 'Montana District Court Judge, 4th Judicial District, Department 5',
+        office_type_id: 'trial-judge',
+        term_years: 6,
+        partisan: false,
+      }),
+      office(JP_SLUG, {
+        title: 'Beaverhead County Justice of the Peace',
+        office_type_id: 'trial-judge',
+        term_years: 4,
+        partisan: false,
+      }),
+      office(REJECTED_SLUG, {
+        title: 'Montana District Court Judge, 8th Judicial District, Department 4',
+        office_type_id: 'trial-judge',
+        term_years: 6,
+        partisan: false,
+      }),
+      office(UNCERTIFIED_SLUG, {
+        title: 'Montana District Court Judge, 18th Judicial District, Department 2',
+        office_type_id: 'trial-judge',
+        term_years: 6,
+        partisan: false,
+      }),
+      office(UNNAMED_SLUG, {
+        title: 'Montana District Court Judge, 21st Judicial District, Department 2',
+        office_type_id: 'trial-judge',
+        term_years: 6,
+        partisan: false,
+      }),
+    ];
+
+    const mkRetention = (slug: string, overrides: Partial<BResult> = {}): BResult =>
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|retention|`,
+        kind: 'retention',
+        total_votes: 55401,
+        winner_votes: null,
+        margin_votes: null,
+        contested: null,
+        yes_votes: 45613,
+        no_votes: 9788,
+        retained: true,
+        candidates: [{ name: 'SHANE A VANNATTA', party: null, votes: 45613, winner: false }],
+        certified: true,
+        checked_at: '2026-12-15T00:00:00.000Z',
+        ...overrides,
+      });
+
+    const retentionResults = [
+      mkRetention(DC_SLUG),
+      mkRetention(JP_SLUG, {
+        total_votes: 4026,
+        yes_votes: 3573,
+        no_votes: 453,
+        candidates: [{ name: 'RANDI BRADDOCK', party: null, votes: 3573, winner: false }],
+      }),
+      mkRetention(REJECTED_SLUG, {
+        yes_votes: 9000,
+        no_votes: 12000,
+        retained: false,
+        candidates: [{ name: 'OUTGOING JUDGE', party: null, votes: 9000, winner: false }],
+      }),
+      mkRetention(UNCERTIFIED_SLUG, {
+        certified: false,
+        candidates: [{ name: 'PENDING JUDGE', party: null, votes: 38350, winner: false }],
+      }),
+      mkRetention(UNNAMED_SLUG, {
+        candidates: null,
+      }),
+    ];
+
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([
+      [DC_SLUG, FIRST_MONDAY_OF_JANUARY],
+      [JP_SLUG, jan1],
+      [REJECTED_SLUG, FIRST_MONDAY_OF_JANUARY],
+      [UNCERTIFIED_SLUG, FIRST_MONDAY_OF_JANUARY],
+      [UNNAMED_SLUG, FIRST_MONDAY_OF_JANUARY],
+    ]);
+
+    const seated = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'MT',
+        offices: judgeOffices,
+        results: retentionResults,
+        termStarts,
+      }),
+    );
+    expect(seated.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: JP_SLUG,
+        person_key: `result:${JP_SLUG}:randi braddock`,
+        since: '2027-01-01',
+        term_end: '2031-01-01',
+      }),
+      expect.objectContaining({
+        office_key: DC_SLUG,
+        person_key: `result:${DC_SLUG}:shane vannatta`,
+        since: '2027-01-04',
+        term_end: '2033-01-03',
+      }),
+    ]);
+    expect(seated.elects).toEqual([]);
+  });
 });
