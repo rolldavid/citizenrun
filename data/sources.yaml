@@ -64112,3 +64112,98 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: mi-county-pdfs
+  kind: crawl_host
+  name: 'Michigan County Clerks — Certified Statement of Votes Cast and Canvass PDFs'
+  publisher: 'Michigan County Clerks and Boards of County Canvassers'
+  url: https://www.alpenacounty.org/DocumentCenter/View/2229
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county canvass Statement of Votes Cast and summary PDFs certified by Michigan Boards of County Canvassers under MCL 168.307 and MCL 168.826 across the 53 counties without a live results portal.'
+  licence_spdx: null
+  attribution: 'Michigan County Clerks and Boards of County Canvassers'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts:
+    [
+      alconacountymi.com,
+      oceana.mi.us,
+      presqueislecounty.org,
+      wexfordcounty.org,
+      www.alpenacounty.org,
+      www.antrimcountymi.gov,
+      www.cheboygancounty.net,
+      www.gogebic.gov,
+      www.mackinaccounty.net,
+      www.menomineecountymi.gov,
+    ]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Parses Dominion Statement of Votes Cast table-header PDFs and official county summary PDFs across Michigan counties without a live results portal (Alcona, Alpena, Antrim, Cheboygan, Gogebic, Mackinac, Menominee, Oceana, Presque Isle, Wexford, and peers). Verifies per-candidate precinct sums against printed Total rows, holds city contests lacking a printed Vote-For count, and aggregates multi-county school districts across all participating counties before naming winners.'
+  cadence: on_publication
+  publication:
+    { name: 'Official Michigan county certified Statement of Votes Cast PDFs', every_days: 365 }
+  schedule:
+    {
+      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
+    }
+
+- id: mi-county-pdfs-south
+  kind: crawl_host
+  name: 'Michigan County and Municipal Clerks — Southern County and Odd-Year Canvass PDFs'
+  publisher: 'Michigan County and City Clerks'
+  url: https://elections.calhouncountymi.gov/November2026/docs/StatementOfVotesCast_OFFICIAL_11.12.26.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county canvass Statement of Votes Cast, Hart cumulative, Washtenaw archive, and Detroit odd-year municipal certified canvass PDFs under MCL 168.307 and MCL 168.826.'
+  licence_spdx: null
+  attribution: 'Michigan County and City Clerks'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts:
+    [
+      detroitmi.gov,
+      electionarchive.washtenaw.org,
+      elections.calhouncountymi.gov,
+      hillsdalecounty.gov,
+      www.tuscolacounty.org,
+    ]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Companion host group for the Michigan official canvass PDF reader covering Calhoun, Hillsdale, Tuscola, Washtenaw 2022 archive, and Detroit official odd-year municipal canvass files.'
+  cadence: on_publication
+  publication:
+    { name: 'Official Michigan county and municipal certified canvass PDFs', every_days: 365 }
+  schedule:
+    {
+      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
+    }
+
+- id: mi-marquette-archive
+  kind: crawl_host
+  name: 'Marquette County, Michigan — Official Election Archive (2022-2026)'
+  publisher: 'Marquette County Clerk'
+  url: https://electionarchive.mqtco.org/eng/contests/search/year_from:2022/year_to:2026
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public historical election archive published by the Marquette County Clerk covering 2022 through 2026 school, city, township, and county contests.'
+  licence_spdx: null
+  attribution: 'Marquette County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MI
+  hosts: [electionarchive.mqtco.org]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads Marquette County ElectionStats v1 HTML contest tables using th.year data-sort election dates to keep August primary nominees distinct from November general winners and extract printed seat counts.'
+  cadence: on_publication
+  publication: { name: 'Marquette County Clerk official election archive', every_days: 365 }
+  schedule:
+    {
+      none: 'Marquette County 2022-2026 election archive reader invoked for county election results.',
+    }
