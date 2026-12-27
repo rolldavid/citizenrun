@@ -1,4 +1,4 @@
-import { formatCompact, formatMoney, formatNumber, roundDiv } from '@citizenrun/shared';
+import { formatCompact, formatNumber, formatWholeMoney, roundDiv } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
@@ -7,9 +7,9 @@ import { FACT_COLUMNS } from '../regions/facts.tsx';
 
 // Figures on a canvas (CARD-region-big-number): every builder writes a number through these.
 
-/** Money in full: "$52,900", "$37.50", "$0". */
+/** Money in full, without cents from $1,000 up: "$52,900", "$37.50", "$0". */
 export function moneyText(cents: number, ctx: CardContext): string {
-  return formatMoney(cents, ctx.locale);
+  return formatWholeMoney(cents, ctx.locale);
 }
 
 /** A count in full: "2,100". */
