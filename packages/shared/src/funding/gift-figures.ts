@@ -35,11 +35,23 @@ export type GiftFigures = {
 /** The last gift of a report may come this many days before the report ends. */
 const LAST_GIFT_DAYS = 14;
 
-/** Whether the gifts reach the end of the period's total: the last one is not after it, and close to it. */
+/** The calendar quarter of a date: a report ends with each, so two dates of different ones have one between. */
+function quarterOf(date: string): string {
+  return `${date.slice(0, 4)}-${String(Math.ceil(Number(date.slice(5, 7)) / 3))}`;
+}
+
+/**
+ * Whether the gifts reach the end of the period's total: the last one is not after it, close to it and
+ * in the same quarter.
+ */
 function reachesEnd(giftThrough: string, through: string): boolean {
-  const day = (text: string): number => Date.parse(`${text}T00:00:00Z`) / 86_400_000;
-  const days = day(through) - day(giftThrough);
-  return days >= 0 && days <= LAST_GIFT_DAYS;
+  const last = Date.parse(giftThrough);
+  const end = Date.parse(through);
+  return (
+    last <= end &&
+    end <= last + LAST_GIFT_DAYS * 86_400_000 &&
+    quarterOf(giftThrough) === quarterOf(through)
+  );
 }
 
 /**

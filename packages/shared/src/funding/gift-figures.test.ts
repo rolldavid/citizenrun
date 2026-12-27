@@ -28,7 +28,7 @@ describe('giftFigures', () => {
     });
   });
 
-  it('stands beside a total that ends at most 14 days after the last gift, however little lies between', () => {
+  it('stands beside a total that ends in the same quarter, at most 14 days after the last gift, however little lies between', () => {
     for (const giftThrough of ['2026-09-16', '2026-09-30']) {
       const report = { ...STORED, giftThrough, through: '2026-09-30' };
       for (const individualItemisedCents of [100_004, 150_003, 90_000_000]) {
@@ -55,6 +55,9 @@ describe('giftFigures', () => {
       ['2026-06-30', '2026-09-30'],
       ['2026-06-30', '2026-03-31'],
       ['2025-06-30', '2026-06-30'],
+      // At most 14 days before the end, with the end of a quarter between.
+      ['2026-09-30', '2026-10-14'],
+      ['2026-06-30', '2026-07-01'],
     ] as const) {
       // Four people may give 350,000 for each of the two elections.
       for (const between of [1, 40_701, 2_800_000, -40_701]) {
@@ -92,6 +95,7 @@ describe('giftFigures', () => {
     expect(at('2027-06-30', '2027-12-31', 2_800_000)).toBeNull();
     expect(at('2027-06-30', '2027-12-31', 2_800_001)).not.toBeNull();
     expect(at('2027-07-01', '2027-06-30', 1)).toBeNull();
+    expect(at('2027-06-30', '2027-07-01', 1)).toBeNull();
   });
 
   it('five gifts from fewer than five donors give nothing', () => {
