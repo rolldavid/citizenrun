@@ -903,6 +903,8 @@ export const CountyNameOverrideSchema = z.strictObject({
 });
 export type CountyNameOverride = z.infer<typeof CountyNameOverrideSchema>;
 
+const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
+
 export const UnitOverrideSchema = z
   .strictObject({
     pid6: z.string().regex(/^\d{6}$/, 'not a six-digit PID6'),
@@ -914,6 +916,16 @@ export const UnitOverrideSchema = z
       .regex(/^\d{5}$/, 'not a five-digit FIPS place code')
       .optional(),
     exclude: z.literal(true).optional(),
+    // First calendar day (YYYY-MM-DD) the override takes effect (e.g. a rename or merger date).
+    effective_on: CalendarDateSchema.optional(),
+    // Calendar day (YYYY-MM-DD) on which a dissolved or merged unit ceases to exist.
+    ended_on: CalendarDateSchema.optional(),
+    // PID6 of the successor unit that assumed this unit's duties after merger or reorganization.
+    successor_pid6: z
+      .string()
+      .regex(/^\d{6}$/, 'not a six-digit PID6')
+      .optional(),
+    source_url: SafeUrlSchema.optional(),
     reason: text(500),
   })
   .refine(
@@ -921,8 +933,16 @@ export const UnitOverrideSchema = z
       row.website !== undefined ||
       row.name !== undefined ||
       row.fips_place !== undefined ||
-      row.exclude !== undefined,
-    'an override sets website, name, fips_place or exclude',
+      row.exclude !== undefined ||
+      row.ended_on !== undefined,
+    'an override sets website, name, fips_place, exclude or ended_on',
+  )
+  .refine(
+    (row) =>
+      row.effective_on === undefined ||
+      row.ended_on === undefined ||
+      row.effective_on <= row.ended_on,
+    'effective_on must be on or before ended_on',
   );
 export type UnitOverride = z.infer<typeof UnitOverrideSchema>;
 
@@ -1218,8 +1238,6 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
 
 /** The file under data/ that holds the finance states' reporting calendars. */
 export const FINANCE_CALENDARS_FILE = 'finance-calendars.yaml';
-
-const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
 
 /**
  * One reporting calendar page of a finance state: the report due dates it states, the page and the

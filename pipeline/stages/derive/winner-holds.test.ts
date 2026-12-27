@@ -211,4 +211,87 @@ describe('winner holds before holder derivation', () => {
     });
     expect(seated.people.map((p) => p.name)).toEqual(['Alex Rivera', 'Taylor Moss']);
   });
+
+  it('holds all four November 2026 Richland Township (Monroe County, IN) winners without affecting other Richland Townships', async () => {
+    const holds = await loadWinnerHolds();
+    const monroeTrustee = office('in-richland-township-monroe-trustee', {
+      office_type_id: 'township-officer',
+      jurisdiction_key: 'census:164024',
+      district_key: 'tiger:cousub:1810564152',
+      title: 'Richland township Trustee',
+      seats: 1,
+      term_years: 4,
+    });
+    const monroeBoard = office('in-richland-township-monroe-board', {
+      office_type_id: 'township-board',
+      jurisdiction_key: 'census:164024',
+      district_key: 'tiger:cousub:1810564152',
+      title: 'Richland township Board',
+      seats: 3,
+      term_years: 4,
+    });
+    const bentonTrustee = office('in-richland-township-benton-trustee', {
+      office_type_id: 'township-officer',
+      jurisdiction_key: 'census:163739',
+      district_key: 'tiger:cousub:1800764116',
+      title: 'Richland township Trustee',
+      seats: 1,
+      term_years: 4,
+    });
+    const trusteeResult = makeResult(monroeTrustee.slug, '2026-11-03', [
+      { name: 'Dawn M. Durnil', party: 'republican', votes: 3337, winner: true },
+    ]);
+    const boardResult = makeResult(monroeBoard.slug, '2026-11-03', [
+      { name: 'Jay M. Thrasher', party: 'republican', votes: 2318, winner: true },
+      { name: 'Elaine Thomsen', party: 'republican', votes: 2238, winner: true },
+      { name: 'David Willibey', party: 'republican', votes: 1801, winner: true },
+    ]);
+    const bentonResult = makeResult(bentonTrustee.slug, '2026-11-03', [
+      { name: 'Other County Trustee', party: 'republican', votes: 250, winner: true },
+    ]);
+
+    const held = applyWinnerHolds({
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      results: [trusteeResult, boardResult, bentonResult],
+      holds,
+    });
+    expect(held.heldCount).toBe(4);
+    // Underlying Stage 7 election results remain intact for historical record.
+    expect(trusteeResult.candidates?.[0]?.winner).toBe(true);
+    expect(boardResult.candidates?.every((c) => c.winner)).toBe(true);
+
+    const termStarts = new Map([
+      [monroeTrustee.slug, JAN_1],
+      [monroeBoard.slug, JAN_1],
+      [bentonTrustee.slug, JAN_1],
+    ]);
+
+    const beforeJan1 = deriveHolders({
+      today: '2026-12-27',
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      termStarts,
+      results: held.results,
+      resultsCheckedAt: '2026-12-27T00:00:00.000Z',
+      datasetOf: () => 'in-results',
+      holders: [],
+      people: new Map(),
+    });
+    expect(beforeJan1.elects.map((e) => e.office_key)).toEqual([bentonTrustee.slug]);
+
+    const onJan1 = deriveHolders({
+      today: '2027-01-01',
+      state: 'IN',
+      offices: [monroeTrustee, monroeBoard, bentonTrustee],
+      termStarts,
+      results: held.results,
+      resultsCheckedAt: '2026-12-27T00:00:00.000Z',
+      datasetOf: () => 'in-results',
+      holders: [],
+      people: new Map(),
+    });
+    expect(onJan1.officeholders.map((h) => h.office_key)).toEqual([bentonTrustee.slug]);
+    expect(onJan1.people.map((p) => p.name)).toEqual(['Other County Trustee']);
+  });
 });

@@ -228,18 +228,45 @@ export async function readCheckedListing(
 }
 
 /**
- * Applies data/unit-overrides.yaml by PID6: `exclude` drops the unit; `name`, `website` and
- * `fips_place` replace (D-887; the stage refuses a place code TIGER does not have).
+ * Returns true when a unit override is in force on `today` (undated overrides are always active;
+ * overrides with `effective_on` take effect once `today >= effective_on`).
+ */
+export function isUnitOverrideActive(override: UnitOverride, today?: string): boolean {
+  if (override.effective_on === undefined) {
+    return true;
+  }
+  return today !== undefined && today >= override.effective_on;
+}
+
+/**
+ * Returns true when a unit has ceased to exist on `today` via `ended_on`.
+ */
+export function isUnitEndedOn(override: UnitOverride, today?: string): boolean {
+  return override.ended_on !== undefined && today !== undefined && today >= override.ended_on;
+}
+
+/**
+ * Applies data/unit-overrides.yaml by PID6: `ended_on` drops the unit once `today >= ended_on`;
+ * `exclude` drops the unit when active; `name`, `website` and `fips_place` replace (D-887; the
+ * stage refuses a place code TIGER does not have).
  */
 export function applyUnitOverrides(
   rows: readonly ParsedListingRow[],
   overrides: readonly UnitOverride[],
+  today?: string,
 ): ParsedListingRow[] {
   const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
   const out: ParsedListingRow[] = [];
   for (const row of rows) {
     const override = byPid6.get(row.pid6);
     if (override === undefined) {
+      out.push(row);
+      continue;
+    }
+    if (isUnitEndedOn(override, today)) {
+      continue;
+    }
+    if (!isUnitOverrideActive(override, today)) {
       out.push(row);
       continue;
     }

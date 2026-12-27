@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections', () => {
-  it('loads all 60 verified 2027 special elections from data/special-elections.yaml', async () => {
+  it('loads all 63 verified 2027 special elections from data/special-elections.yaml', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(63);
 
     const byState = new Map<string, number>();
     for (const entry of entries) {
@@ -31,7 +31,7 @@ describe('verified 2027 special elections', () => {
       ME: 1,
       MN: 1,
       MO: 1,
-      MS: 1,
+      MS: 4,
       ND: 1,
       SC: 19,
       TX: 1,
@@ -422,6 +422,117 @@ describe('verified 2027 special elections', () => {
     });
     expect(ndTracks.tracks.map((t) => [t.closes_on, t.closes_time])).toEqual([
       ['2026-12-14', '16:00'],
+    ]);
+  });
+
+  it('builds verified Mississippi 2027 judicial special elections and SB 2001 Supreme Court filing window', async () => {
+    const entries = await loadSpecialElections();
+    const supremeD2 = officeRef('ms-supreme-court-justice-district-2', {
+      office_type_id: 'state-appellate-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'county_union:MS:court-supreme-district-2',
+      template_key: 'supreme-court-justice-district-2',
+    });
+    const chancery51 = officeRef('ms-chancellor-district-5-subdistrict-5-1', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-1',
+      template_key: 'chancellor-district-5',
+    });
+    const chancery52 = officeRef('ms-chancellor-district-5-subdistrict-5-2', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'state:MS',
+      jurisdiction_kind: 'state',
+      district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-2',
+      template_key: 'chancellor-district-5',
+    });
+    const desotoJudge = officeRef('ms-desoto-county-court-judge', {
+      office_type_id: 'trial-judge',
+      jurisdiction_key: 'census:168566',
+      jurisdiction_kind: 'county',
+      district_key: 'tiger:county:28033',
+      template_key: 'county-court-judge-desoto',
+    });
+
+    const built = buildSpecialElections({
+      state: 'MS',
+      entries,
+      refs: [supremeD2, chancery51, chancery52, desotoJudge],
+      offices: [
+        {
+          slug: supremeD2.slug,
+          title: 'Justice of the Supreme Court of Mississippi, Second District',
+        },
+        {
+          slug: chancery51.slug,
+          title: 'Chancellor of the Fifth Chancery Court District, Chancery Subdistrict 5-1',
+        },
+        {
+          slug: chancery52.slug,
+          title: 'Chancellor of the Fifth Chancery Court District, Chancery Subdistrict 5-2',
+        },
+        { slug: desotoJudge.slug, title: 'Judge of the County Court of DeSoto County' },
+      ],
+      units: [
+        { key: 'state:MS', name: 'Mississippi', kind: 'state' },
+        { key: 'census:168566', name: 'DeSoto County', kind: 'county' },
+      ],
+      existingElections: [],
+    });
+    expect(built.matched).toBe(3);
+    expect(built.unmatched).toBe(1); // ms-2027-senate-33 not in judicial refs
+    expect(
+      built.elections.map((e) => [e.office_key, e.election_date, e.kind, e.elects_outright]),
+    ).toEqual([
+      [supremeD2.slug, '2027-11-02', 'special', false],
+      [chancery51.slug, '2027-11-02', 'special', false],
+      [desotoJudge.slug, '2027-11-02', 'special', false],
+    ]);
+
+    const tracks = buildSpecialFilingTracks({
+      state: 'MS',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(tracks.implausible).toEqual([]);
+    expect(tracks.matchedElections).toBe(3);
+    expect(
+      tracks.tracks.map((t) => [
+        t.election_key,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+        t.where_to_file,
+      ]),
+    ).toEqual([
+      [
+        `${supremeD2.slug}|2027-11-02|special|`,
+        '2027-01-01',
+        '2027-01-29',
+        '17:00',
+        20000,
+        'State Board of Election Commissioners',
+      ],
+      [
+        `${chancery51.slug}|2027-11-02|special|`,
+        null,
+        null,
+        null,
+        10000,
+        'State Board of Election Commissioners',
+      ],
+      [
+        `${desotoJudge.slug}|2027-11-02|special|`,
+        null,
+        null,
+        null,
+        10000,
+        'DeSoto County Circuit Clerk',
+      ],
     ]);
   });
 });

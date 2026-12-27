@@ -1584,7 +1584,7 @@
   verified_on: 2026-12-25
   notes: 'Verified on official Maine Secretary of State upcoming elections page.'
 
-# --- Mississippi (1 verified legislative special election) ---
+# --- Mississippi (1 verified legislative + 3 verified judicial special elections) ---
 
 - id: ms-2027-senate-33
   state: MS
@@ -1614,6 +1614,97 @@
   rule_citation: null
   verified_on: 2026-12-25
   notes: 'Called December 11, 2026; dates verified on official Lauderdale County special election announcement.'
+
+- id: ms-2027-supreme-court-d2-p1
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-appellate-judge
+    template_key: supreme-court-justice-district-2
+    district_key: 'county_union:MS:court-supreme-district-2'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-01
+      closes_on: 2027-01-29
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: 20000
+      signatures: null
+      where_to_file: 'State Board of Election Commissioners'
+      basis: both
+      rule_citation: '2026 2nd Ex. Sess., S.B. 2001, § 1; Miss. Code Ann. § 23-15-977'
+  source_url: https://billstatus.ls.state.ms.us/documents/20262E/html/SB/2001-2099/SB2001SG.htm
+  quote: 'A special election shall be held for the office of Supreme Court District Number 2: Position Number 1 on the first Tuesday in November 2027. Any candidate for the office shall file his or her intent to be a candidate no later than 5:00 p.m. on January 29, 2027, and may not file his or her intent to be a candidate before January 1, 2027.'
+  rule_citation: '2026 2nd Ex. Sess., S.B. 2001, § 1'
+  verified_on: 2026-12-27
+  notes: 'Enacted during the 2026 2nd Extraordinary Session (signed December 10, 2026) following Supreme Court reapportionment; winner serves an eight-year term under Miss. Code Ann. § 23-15-991, with a runoff four weeks later if no candidate wins a majority (§ 23-15-981). Two Supreme Court District 3 appointed seats remain held pending official gubernatorial election orders.'
+
+- id: ms-2027-chancery-5-1
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: trial-judge
+    district_key: 'parent_fallback:state:MS:chancery-subdistrict-5-1'
+    seat_label: 'Chancery Subdistrict 5-1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: 10000
+      signatures: null
+      where_to_file: 'State Board of Election Commissioners'
+      basis: both
+      rule_citation: 'Miss. Code Ann. §§ 23-15-849(1), 23-15-977'
+  source_url: https://governorreeves.ms.gov/governor-reeves-appoints-c-louis-clifford-iv-chancellor-for-the-5th-chancery-court-district/
+  quote: 'This appointment will begin on November 18, 2026, and will expire on January 3, 2028, at which time the person elected in the November 2, 2027, special election to fill the vacancy will take office to complete the four-year term.'
+  rule_citation: 'Miss. Code Ann. § 23-15-849(1)'
+  verified_on: 2026-12-27
+  notes: 'Governor appointment notice of November 16, 2026 appointing C. Louis Clifford IV to the vacancy created by the death of Chancellor J. Dewayne Thomas (Subdistrict 5-1 / Place 1); qualifying dates not printed in the release.'
+
+- id: ms-2027-desoto-county-court-judge
+  state: MS
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: trial-judge
+    template_key: county-court-judge-desoto
+    jurisdiction_name: 'DeSoto County'
+    jurisdiction_kind: county
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: 10000
+      signatures: null
+      where_to_file: 'DeSoto County Circuit Clerk'
+      basis: both
+      rule_citation: 'Miss. Code Ann. §§ 9-9-5(1), 23-15-849(1), 23-15-977'
+  source_url: https://governorreeves.ms.gov/governor-reeves-appoints-russell-b-jordan-county-court-judge-for-desoto-county/
+  quote: "Jordan's appointment will begin on November 1, 2026, and he will serve until the position is filled by special election next November."
+  rule_citation: 'Miss. Code Ann. §§ 9-9-5(1), 23-15-849(1)'
+  verified_on: 2026-12-27
+  notes: 'Governor appointment notice of October 19, 2026 appointing Russell B. Jordan to fill the vacancy left when Judge Craig Treadway was appointed to the 21st Circuit Court District; qualifying dates not printed in the release.'
 
 # --- Wisconsin (3 verified municipal special elections) ---
 

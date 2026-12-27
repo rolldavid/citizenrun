@@ -15,9 +15,9 @@ import {
   refusedPlaceOverrides,
   unjoinedConnecticutTowns,
 } from './joins.ts';
-import { applyUnitOverrides } from './listing.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
-import { unitKind } from './listing.ts';
+import { loadUnitOverrides } from '../../lib/data-files.ts';
+import { applyUnitOverrides, isUnitEndedOn, isUnitOverrideActive, unitKind } from './listing.ts';
 
 const JOINS = join(import.meta.dirname, '..', '..', '__fixtures__', 's01', 'joins');
 const LAYERS: readonly JoinLayer[] = [
@@ -368,5 +368,56 @@ describe('the four joins match on each pilot state fixture', () => {
     const [out] = applyUnitOverrides([row], [{ pid6: '990001', fips_place: '71550', reason: 'r' }]);
     expect(out?.fips_place).toBe('71550');
     expect(out?.unit_name).toBe('CITY OF EXAMPLE');
+  });
+
+  it('applies dated Indiana township dissolutions and mergers on their effective dates', async () => {
+    const overrides = await loadUnitOverrides();
+    const mk = (pid6: string, unit_name: string) =>
+      ({
+        pid6,
+        unit_name,
+        web_address: null,
+        fips_place: '00000',
+      }) as unknown as Parameters<typeof applyUnitOverrides>[0][number];
+    const townships = [
+      mk('164024', 'TOWNSHIP OF RICHLAND'), // Monroe County -> ends 2027-01-01 (Ellettsville)
+      mk('225541', 'TOWNSHIP OF DEER CREEK'), // Carroll County -> Tri-Township 2026-01-01
+      mk('163753', 'TOWNSHIP OF MADISON'), // Carroll County -> merged into 225541
+      mk('126115', 'TOWNSHIP OF TIPPECANOE'), // Carroll County -> merged into 225541
+      mk('163949', 'TOWNSHIP OF FRANKLIN'), // Johnson County -> Franklin Union Needham 2022-01-01
+      mk('163951', 'TOWNSHIP OF NEEDHAM'), // Johnson County -> merged into 163949
+      mk('163952', 'TOWNSHIP OF UNION'), // Johnson County -> merged into 163949
+      mk('163950', 'TOWNSHIP OF HENSLEY'), // Johnson County -> Southern Johnson 2026-01-01
+      mk('103959', 'TOWNSHIP OF NINEVEH'), // Johnson County -> merged into 163950
+    ];
+
+    // On December 31, 2026: Richland Township still exists; Carroll and Johnson mergers are active.
+    const onDec31 = applyUnitOverrides(townships, overrides, '2026-12-31');
+    expect(onDec31.map((r) => [r.pid6, r.unit_name])).toEqual([
+      ['164024', 'TOWNSHIP OF RICHLAND'],
+      ['225541', 'Tri-Township'],
+      ['163949', 'Franklin Union Needham Township'],
+      ['163950', 'Southern Johnson Township'],
+    ]);
+
+    // On January 1, 2027: Richland Township ceases to exist; 9 listed units become 3 merged units.
+    const onJan1 = applyUnitOverrides(townships, overrides, '2027-01-01');
+    expect(onJan1.map((r) => [r.pid6, r.unit_name])).toEqual([
+      ['225541', 'Tri-Township'],
+      ['163949', 'Franklin Union Needham Township'],
+      ['163950', 'Southern Johnson Township'],
+    ]);
+
+    const richland = overrides.find((o) => o.pid6 === '164024');
+    if (richland === undefined) throw new Error('missing Richland Township override');
+    expect(richland.ended_on).toBe('2027-01-01');
+    expect(richland.successor_pid6).toBe('163619');
+    expect(isUnitEndedOn(richland, '2026-12-31')).toBe(false);
+    expect(isUnitEndedOn(richland, '2027-01-01')).toBe(true);
+
+    const triTownship = overrides.find((o) => o.pid6 === '225541');
+    if (triTownship === undefined) throw new Error('missing Tri-Township override');
+    expect(isUnitOverrideActive(triTownship, '2025-12-31')).toBe(false);
+    expect(isUnitOverrideActive(triTownship, '2026-01-01')).toBe(true);
   });
 });

@@ -191,6 +191,7 @@ import {
 import {
   UNIT_KINDS,
   applyUnitOverrides,
+  isUnitOverrideActive,
   loadKnownUnitTypes,
   nationalCounts,
   readCheckedListing,
@@ -857,9 +858,13 @@ export async function runState(
   }
   const listedByPid6 = new Map(listedRows.map((row) => [row.pid6, row]));
   const overrideNames = new Map(
-    overrides.flatMap((row) => (row.name === undefined ? [] : [[row.pid6, row.name] as const])),
+    overrides.flatMap((row) =>
+      row.name === undefined || !isUnitOverrideActive(row, ctx.today)
+        ? []
+        : [[row.pid6, row.name] as const],
+    ),
   );
-  const units: Unit[] = applyUnitOverrides(listedRows, overrides).map((row) => ({
+  const units: Unit[] = applyUnitOverrides(listedRows, overrides, ctx.today).map((row) => ({
     row,
     listed: listedByPid6.get(row.pid6) ?? row,
     kind: unitKind(row),
@@ -2083,6 +2088,7 @@ export async function refreshWebsites(
   const listed = applyUnitOverrides(
     (await parsedListingOnce(ctx)).filter((row) => row.fips_state === fips),
     overrides,
+    ctx.today,
   );
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
   const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);
